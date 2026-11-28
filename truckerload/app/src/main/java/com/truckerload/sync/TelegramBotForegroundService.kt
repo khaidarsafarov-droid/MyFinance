@@ -2,8 +2,12 @@ package com.truckerload.sync
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.remote.TelegramApi
@@ -23,10 +27,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * In-process Telegram long-poll. Stays up when the app is in the background so a
- * text or file sent from the Telegram chat is still received.
- * Not an Android foreground service. If the process is killed, [TelegramSyncWorker]
- * keeps polling. Call sites should use [TelegramBotPoller].
+ * In-process Telegram long-poll while the app is on screen, plus a short grace period
+ * after the user leaves (see [BACKGROUND_GRACE_MS]). It starts only when the process is
+ * in the foreground: a process that WorkManager, an alarm, a widget or boot started in
+ * the background polls through [TelegramSyncWorker] instead, so Doze can batch it.
+ * Not an Android foreground service. Call sites should use [TelegramBotPoller].
  */
 object TelegramBotForegroundService {
     private const val TAG = "TelegramBotPoller"
@@ -46,6 +51,21 @@ object TelegramBotForegroundService {
 
     fun isRunning(): Boolean = isRunningFlag.get()
 
+    /**
+     * True while an activity of this app is started. Tests replace it; a background process
+     * start (worker, alarm, widget, boot) reports false.
+     */
+    @Volatile
+    internal var isProcessForeground: () -> Boolean = {
+        runCatching {
+            ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        }.getOrDefault(false)
+    }
+
+    /** True when the network has internet. Tests replace it. */
+    @Volatile
+    internal var hasNetwork: (Context) -> Boolean = ::hasInternet
+
     fun canStart(context: Context): Boolean {
         val userId = AuthStore(context).currentUserIdOrNull() ?: return false
         return TelegramTokenStore(context, userId).getToken().isNotBlank()
@@ -54,6 +74,8 @@ object TelegramBotForegroundService {
     fun start(context: Context) {
         if (!com.truckerload.data.premium.PremiumAccess.get(context).isUnlocked()) return
         if (!canStart(context)) return
+        // A background process start must not hold a long-poll open: the worker polls instead.
+        if (!isProcessForeground()) return
         val app = context.applicationContext
         if (isRunningFlag.get() || TelegramPollCoordinator.isForegroundPolling()) return
         if (!startRequested.compareAndSet(false, true)) return
@@ -90,8 +112,11 @@ object TelegramBotForegroundService {
 
     fun stopForLogout(context: Context) = stop(context)
 
-    /** How long the in-process poll stays up after the app leaves the screen. */
-    const val BACKGROUND_GRACE_MS = 10 * 60 * 1000L
+    /**
+     * How long the in-process poll stays up after the app leaves the screen. Covers a quick
+     * switch to Telegram to forward a rate confirmation; after it the worker polls.
+     */
+    const val BACKGROUND_GRACE_MS = 2 * 60 * 1000L
 
     /**
      * The app has been in the background for [BACKGROUND_GRACE_MS]. Stop the in-process
@@ -134,19 +159,35 @@ object TelegramBotForegroundService {
     @Suppress("TooGenericExceptionCaught")
     private suspend fun pollLoop(app: Context, token: String, expectedUserId: String) {
         val engine = TelegramBotSyncEngine(app)
-        while (scope.isActive && isRunningFlag.get()) {
-            val pause = try {
-                pollOnce(app, engine, token, expectedUserId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // Any exception: the reported subset used to let the rest crash the process.
-                Log.e(TAG, "pollLoop error — retrying", LogRedactor.redactThrowable(e))
-                null
+        var retryAttempt = 0
+        var keepPolling = true
+        while (keepPolling && scope.isActive && isRunningFlag.get()) {
+            // No network (a dead zone on the road): wait with backoff instead of retrying DNS
+            // and TCP every few seconds.
+            if (!hasNetwork(app)) {
+                delay(TelegramSyncPolicy.pollRetryDelayMs(retryAttempt++))
+            } else {
+                keepPolling = try {
+                    pollOnce(app, engine, token, expectedUserId).also { retryAttempt = 0 }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Any exception: the reported subset used to let the rest crash the process.
+                    Log.e(TAG, "pollLoop error — retrying", LogRedactor.redactThrowable(e))
+                    delay(TelegramSyncPolicy.pollRetryDelayMs(retryAttempt++))
+                    true
+                }
             }
-            if (pause == null) delay(5_000)
-            if (pause == false) break
         }
+    }
+
+    private fun hasInternet(context: Context): Boolean {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return true
+        return runCatching {
+            val network = cm.activeNetwork ?: return@runCatching false
+            val caps = cm.getNetworkCapabilities(network) ?: return@runCatching false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }.getOrDefault(true)
     }
 
     /** One poll. False stops the loop (account or token changed). */

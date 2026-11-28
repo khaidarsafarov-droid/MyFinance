@@ -12,9 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Configuration
@@ -201,6 +199,12 @@ class TruckerLoadApp : Application(), Configuration.Provider {
                 if (authStore.sessionKnown.value) {
                     startTelegramForActiveUser()
                 }
+                if (TelegramBotPoller.isRunning()) {
+                    // The in-process poller owns the connection; no background chain on top.
+                    TelegramSyncWorker.cancelFollowUp(this@TruckerLoadApp)
+                }
+                // Re-arms the safety net after a logout and login in the same process.
+                runCatching { TelegramSyncWorker.scheduleWatchdog(this@TruckerLoadApp) }
                 WidgetDataUpdater.updateWidgetData(this@TruckerLoadApp)
             }
 
@@ -208,7 +212,14 @@ class TruckerLoadApp : Application(), Configuration.Provider {
                 // Keep the long-poll for a grace period. The driver often leaves this app to
                 // send a text or a file in Telegram; stopping at once dropped those updates.
                 // After the grace period WorkManager polls instead, so Doze can batch it.
-                TelegramSyncWorker.enqueueFollowUp(this@TruckerLoadApp)
+                // The backup follow-up fires when the grace ends, so a process killed during
+                // the grace (swiped away) still polls within about two minutes.
+                if (TelegramBotPoller.isRunning()) {
+                    TelegramSyncWorker.enqueueFollowUp(
+                        this@TruckerLoadApp,
+                        delaySeconds = TelegramBotPoller.BACKGROUND_GRACE_MS / 1000L,
+                    )
+                }
                 backgroundPollHandOff?.cancel()
                 backgroundPollHandOff = appScope.launch {
                     delay(TelegramBotPoller.BACKGROUND_GRACE_MS)
@@ -270,6 +281,7 @@ class TruckerLoadApp : Application(), Configuration.Provider {
         }
     }
 
+    /** Starts the in-process poller only in the foreground (see [TelegramBotPoller.start]). */
     private fun startTelegramForActiveUser() {
         val userId = authStore.currentUserIdOrNull() ?: return
         val tokenStore = TelegramTokenStore(this, userId)
@@ -288,15 +300,7 @@ class TruckerLoadApp : Application(), Configuration.Provider {
     }
 
     private fun scheduleTelegramWatchdog() {
-        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-        val request = PeriodicWorkRequestBuilder<TelegramSyncWorker>(15, TimeUnit.MINUTES)
-            .setConstraints(constraints)
-            .build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            TelegramSyncWorker.UNIQUE_WATCHDOG_WORK,
-            ExistingPeriodicWorkPolicy.KEEP,
-            request,
-        )
+        TelegramSyncWorker.scheduleWatchdog(this)
     }
 
     private fun scheduleDay7Survey() {

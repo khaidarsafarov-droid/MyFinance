@@ -13,9 +13,8 @@ class BackgroundStabilityGuardsTest {
 
     @Test
     fun followUpDelay_isAdaptive() {
-        assertEquals(15L, TelegramSyncWorker.followUpDelaySeconds(pollerRunning = false, hadUpdates = true))
-        assertEquals(120L, TelegramSyncWorker.followUpDelaySeconds(pollerRunning = false, hadUpdates = false))
-        assertEquals(45L, TelegramSyncWorker.followUpDelaySeconds(pollerRunning = true, hadUpdates = true))
+        assertEquals(15L, TelegramSyncWorker.followUpDelaySeconds(hadUpdates = true))
+        assertEquals(120L, TelegramSyncWorker.followUpDelaySeconds(hadUpdates = false))
     }
 
     @Test

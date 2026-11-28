@@ -15,6 +15,8 @@ object SessionTeardown {
     suspend fun beforeLogout(context: Context) {
         val app = context.applicationContext
         TelegramBotPoller.stopForLogout(app)
+        // No background poll for the account that is signing out. Login re-arms the works.
+        TelegramSyncWorker.cancelAll(app)
         delay(300)
     }
 

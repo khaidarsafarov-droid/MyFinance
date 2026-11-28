@@ -5,9 +5,11 @@ import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.truckerload.data.local.KeystoreLock
@@ -23,8 +25,8 @@ import java.util.concurrent.TimeUnit
 /**
  * Background Telegram poll via WorkManager.
  * One long-poll per run, then the next run is queued so texts and files still
- * arrive after the app leaves the screen. Skips the network call when the
- * in-process poller already holds the connection.
+ * arrive after the app leaves the screen or is closed. Skips the network call, and
+ * does not chain another run, while the in-process poller holds the connection.
  */
 @HiltWorker
 class TelegramSyncWorker @AssistedInject constructor(
@@ -68,24 +70,25 @@ class TelegramSyncWorker @AssistedInject constructor(
         /** Next poll after a quiet run. The 15-minute watchdog still covers a missed run. */
         const val FOLLOW_UP_IDLE_DELAY_SEC = 120L
 
-        /** Next check while the in-process poller already holds the connection. */
-        const val FOLLOW_UP_POLLER_DELAY_SEC = 45L
+        /** Watchdog: catches a missed follow-up (process killed, chain dropped). */
+        const val WATCHDOG_INTERVAL_MIN = 15L
 
-        internal fun followUpDelaySeconds(pollerRunning: Boolean, hadUpdates: Boolean): Long = when {
-            pollerRunning -> FOLLOW_UP_POLLER_DELAY_SEC
-            hadUpdates -> FOLLOW_UP_ACTIVE_DELAY_SEC
-            else -> FOLLOW_UP_IDLE_DELAY_SEC
-        }
+        internal fun followUpDelaySeconds(hadUpdates: Boolean): Long =
+            if (hadUpdates) FOLLOW_UP_ACTIVE_DELAY_SEC else FOLLOW_UP_IDLE_DELAY_SEC
 
         /**
-         * Queue the next poll. REPLACE keeps exactly one pending follow-up; the old
+         * Queue the next background poll. REPLACE keeps exactly one pending follow-up; the old
          * APPEND_OR_REPLACE chain grew with every caller and re-ran every 3 seconds.
-         * Each long-poll already waits on Telegram, so 15 s / 120 s does not delay a message
-         * by more than one interval.
+         * Each run is a 25 s long-poll, so 15 s / 120 s does not delay a message by more than
+         * one interval. While the in-process poller runs, nothing is chained: it is queued again
+         * when the poller hands off ([TelegramBotPoller.handOffToWorker]).
+         *
+         * [delaySeconds] overrides the adaptive delay (the hand-off backup queued on leaving
+         * the app fires when the grace period ends).
          */
-        fun enqueueFollowUp(context: Context, hadUpdates: Boolean = false) {
+        fun enqueueFollowUp(context: Context, hadUpdates: Boolean = false, delaySeconds: Long? = null) {
             val app = context.applicationContext
-            val delaySec = followUpDelaySeconds(TelegramBotPoller.isRunning(), hadUpdates)
+            val delaySec = delaySeconds ?: followUpDelaySeconds(hadUpdates)
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
@@ -98,6 +101,41 @@ class TelegramSyncWorker @AssistedInject constructor(
                 ExistingWorkPolicy.REPLACE,
                 request,
             )
+        }
+
+        /** The app is back on screen: the in-process poller owns the connection again. */
+        fun cancelFollowUp(context: Context) {
+            runCatching {
+                WorkManager.getInstance(context.applicationContext).cancelUniqueWork(UNIQUE_FOLLOW_UP_WORK)
+            }
+        }
+
+        /** Periodic safety net for the background poll. KEEP: calling it again is cheap. */
+        fun scheduleWatchdog(context: Context) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val request = PeriodicWorkRequestBuilder<TelegramSyncWorker>(WATCHDOG_INTERVAL_MIN, TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .build()
+            WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
+                UNIQUE_WATCHDOG_WORK,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request,
+            )
+        }
+
+        /** Unique Telegram works. Logout cancels all of them. */
+        val ALL_UNIQUE_WORK: List<String> = listOf(
+            UNIQUE_ENSURE_SERVICE_WORK,
+            UNIQUE_FOLLOW_UP_WORK,
+            UNIQUE_WATCHDOG_WORK,
+        )
+
+        /** Logout: no background poll for an account that is gone. Login re-arms them. */
+        fun cancelAll(context: Context) {
+            val wm = runCatching { WorkManager.getInstance(context.applicationContext) }.getOrNull() ?: return
+            ALL_UNIQUE_WORK.forEach { name -> runCatching { wm.cancelUniqueWork(name) } }
         }
     }
 
@@ -125,8 +163,8 @@ class TelegramSyncWorker @AssistedInject constructor(
         }
         runCatching { TelegramBotBranding.apply(applicationContext, token) }
         if (TelegramBotPoller.isRunning()) {
-            Log.d("TelegramSync", "In-process poller is active — schedule the next check")
-            enqueueFollowUp(applicationContext)
+            // The poller holds the connection. Hand-off queues the next background poll.
+            Log.d("TelegramSync", "In-process poller is active — skip background poll")
             return Result.success()
         }
         var hadUpdates = false
@@ -152,7 +190,10 @@ class TelegramSyncWorker @AssistedInject constructor(
                 null
             },
         )?.let { return it }
-        enqueueFollowUp(applicationContext, hadUpdates = hadUpdates)
+        // The user may have opened the app during this run; the poller then owns the chain.
+        if (!TelegramBotPoller.isRunning()) {
+            enqueueFollowUp(applicationContext, hadUpdates = hadUpdates)
+        }
         return Result.success()
     }
 }

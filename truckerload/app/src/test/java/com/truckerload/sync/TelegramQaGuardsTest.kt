@@ -67,8 +67,9 @@ class TelegramBotNoFgsContractGuardTest {
     }
 
     @Test
-    fun backgroundGrace_coversASwitchToTelegram() {
-        assertTrue(TelegramBotForegroundService.BACKGROUND_GRACE_MS >= 5 * 60 * 1000L)
+    fun backgroundGrace_coversASwitchToTelegramButNotLonger() {
+        // Two minutes covers forwarding a rate con from Telegram; ten kept the radio up too long.
+        assertEquals(2 * 60 * 1000L, TelegramBotForegroundService.BACKGROUND_GRACE_MS)
     }
 
     private fun readMain(relativePath: String): String {

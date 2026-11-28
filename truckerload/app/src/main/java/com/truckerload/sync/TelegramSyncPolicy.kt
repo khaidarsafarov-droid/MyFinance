@@ -13,6 +13,12 @@ object TelegramSyncPolicy {
         return exp.coerceAtMost(DEFAULT_MAX_DELAY_MS)
     }
 
+    /** First retry delay of the in-process poll after an error or with no network. */
+    const val POLL_RETRY_BASE_DELAY_MS = 5_000L
+
+    /** In-process poll retry: 5 s, 10 s, 20 s, then 30 s until a poll succeeds. */
+    fun pollRetryDelayMs(attemptIndex: Int): Long = backoffDelayMs(attemptIndex, POLL_RETRY_BASE_DELAY_MS)
+
     fun isRetryable(errorMessage: String?): Boolean {
         val m = errorMessage.orEmpty().lowercase()
         if (m.contains("401") || m.contains("unauthorized") || m.contains("token")) return false
