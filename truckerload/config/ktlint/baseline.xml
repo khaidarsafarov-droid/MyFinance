@@ -90,12 +90,12 @@
         <error line="20" column="57" source="standard:function-expression-body" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/DatabasePassphraseStore.kt">
-        <error line="228" column="5" source="standard:class-signature" />
-        <error line="228" column="32" source="standard:class-signature" />
-        <error line="296" column="5" source="standard:class-signature" />
-        <error line="296" column="31" source="standard:class-signature" />
-        <error line="342" column="5" source="standard:class-signature" />
-        <error line="342" column="20" source="standard:class-signature" />
+        <error line="230" column="5" source="standard:class-signature" />
+        <error line="230" column="32" source="standard:class-signature" />
+        <error line="301" column="5" source="standard:class-signature" />
+        <error line="301" column="31" source="standard:class-signature" />
+        <error line="349" column="5" source="standard:class-signature" />
+        <error line="349" column="20" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/DatabaseStartup.kt">
         <error line="3" column="1" source="standard:import-ordering" />

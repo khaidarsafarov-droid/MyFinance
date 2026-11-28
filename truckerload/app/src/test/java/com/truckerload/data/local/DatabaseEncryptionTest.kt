@@ -25,7 +25,7 @@ class DatabaseEncryptionTest {
         dir.mkdirs()
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         val store = DatabasePassphraseStore(
-            wrappedFile = File(dir, "db.wrap"),
+            file = File(dir, "db.wrap"),
             cipher = AesGcmPassphraseCipher(key),
         )
         val first = store.getOrCreate()

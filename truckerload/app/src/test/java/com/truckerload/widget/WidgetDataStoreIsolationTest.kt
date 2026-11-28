@@ -2,6 +2,7 @@ package com.truckerload.widget
 
 import com.truckerload.data.preferences.AuthStore
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -11,6 +12,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class WidgetDataStoreIsolationTest {
+
+    @Before
+    fun waitForBackgroundWidgetRefresh() {
+        // Widget refreshes run on IO now; one left over from an earlier test could save
+        // stats into this test's prefs and skip the legacy handover.
+        WidgetRefresh.awaitIdleForTests()
+    }
 
     @Test
     fun statsStayWithTheSingleDeviceProfile() {

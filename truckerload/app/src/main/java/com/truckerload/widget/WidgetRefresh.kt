@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -93,6 +94,22 @@ object WidgetRefresh {
             }
         }
     }
+
+    /**
+     * Test-only: wait (bounded) until no background refresh is running, so a refresh left
+     * over from an earlier Robolectric test cannot write widget prefs during the next one.
+     */
+    internal fun awaitIdleForTests(timeoutMs: Long = 5_000L) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        var idleChecks = 0
+        while (idleChecks < 2 && System.currentTimeMillis() < deadline) {
+            val busy = runBlocking { refreshMutex.withLock { refreshRunning } }
+            idleChecks = if (busy) 0 else idleChecks + 1
+            Thread.sleep(IDLE_POLL_MS)
+        }
+    }
+
+    private const val IDLE_POLL_MS = 25L
 
     /**
      * Paint last committed stats at the front of the main queue so the

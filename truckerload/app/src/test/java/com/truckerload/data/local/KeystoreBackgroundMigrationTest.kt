@@ -89,7 +89,7 @@ class KeystoreBackgroundMigrationTest {
         writeLegacyPassphrase(wrap)
         val failing = cipher(legacy = { throw java.security.InvalidKeyException("keystore said no") })
 
-        val result = runCatching { DatabasePassphraseStore(wrap, failing, isDeviceLocked = { true }).getOrCreate() }
+        val result = runCatching { DatabasePassphraseStore(wrap, failing, deviceLocked = { true }).getOrCreate() }
 
         assertTrue(result.exceptionOrNull() is KeystoreLockedException)
     }
