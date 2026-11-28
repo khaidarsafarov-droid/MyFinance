@@ -1,5 +1,6 @@
 package com.truckerload.domain.share
 
+import com.truckerload.domain.parser.BrokerAddressLines
 import com.truckerload.domain.parser.ParseUtils
 import java.util.Locale
 
@@ -129,11 +130,10 @@ object ShareLoadClassifier {
 
     private fun fillCities(text: String, pickup: String, delivery: String): Pair<String, String> {
         if (pickup.isNotBlank() && delivery.isNotBlank()) return pickup to delivery
-        val cities = cityState.findAll(text)
-            .map { it.groupValues[1].trim() }
-            .filterNot { boilerplate(it) }
-            .distinct()
-            .toList()
+        val found = cityState.findAll(text).toList()
+        val outside = citiesOf(BrokerAddressLines.outsideBroker(text, found))
+        // The broker's own office city is dropped only when two other cities remain.
+        val cities = if (outside.size >= 2) outside else citiesOf(found)
         val origin = pickup.ifBlank { cities.firstOrNull().orEmpty() }
         val dest = when {
             delivery.isNotBlank() -> delivery
@@ -143,6 +143,11 @@ object ShareLoadClassifier {
         if (origin.equals(dest, ignoreCase = true)) return origin to ""
         return origin to dest
     }
+
+    private fun citiesOf(matches: List<MatchResult>): List<String> = matches
+        .map { it.groupValues[1].trim() }
+        .filterNot { boilerplate(it) }
+        .distinct()
 
     private fun boilerplate(city: String): Boolean {
         val lower = city.lowercase(Locale.US)

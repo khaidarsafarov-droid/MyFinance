@@ -15,6 +15,10 @@ internal object KilometerMiles {
     private val deadhead = Regex("deadhead|empty|порожн|пустой", RegexOption.IGNORE_CASE)
     private const val TENTHS = 10.0
 
+    /** Plausible loaded distance in miles, the same bounds the rate-con and chat parsers use. */
+    const val KM_MIN_MILES = 20.0
+    const val KM_MAX_MILES = 5_000.0
+
     /** First kilometre figure whose mile value falls in [range], rounded to 0.1 mi. */
     fun firstAsMiles(text: String, range: ClosedFloatingPointRange<Double>): Double? {
         for (m in kmSuffix.findAll(text)) {

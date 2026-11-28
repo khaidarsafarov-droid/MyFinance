@@ -45,14 +45,17 @@ internal object RateConfirmationLoadParser {
         """fee|fine|charge|pallet|detention|per\s*day|per\s*pallet|comcheck|unloading|layover""",
         RegexOption.IGNORE_CASE,
     )
-    private val milesPattern = Regex("""(?:Total\s*Loaded\s*)?Miles\s*:\s*([\d.,]+)""", RegexOption.IGNORE_CASE)
+    private val milesPattern = Regex(
+        """(?:Total\s*Loaded\s*)?Miles\s*:\s*([\d.,]+)(?![\d.,])(?!\s*(?:km|км|kilomet))""",
+        RegexOption.IGNORE_CASE,
+    )
     private val pickupDatePattern = Regex(
         """Pick[\s\-]*Up\s*:\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})""",
         RegexOption.IGNORE_CASE,
     )
     private val addressLabel = Regex("""Address\s*:\s*(.+)""", RegexOption.IGNORE_CASE)
     private val cityStateZip = Regex(
-        """\b([A-Z][A-Za-z .'\-]{1,40},\s*[A-Z]{2}(?:\s+\d{5}(?:-\d{4})?)?)\b""",
+        "\\b([${LatinLetters.UPPER}][${LatinLetters.LETTER} .'\\-]{1,40},\\s*[A-Z]{2}(?:\\s+\\d{5}(?:-\\d{4})?)?)\\b",
     )
     private val pickupSection = Regex(
         """(?:Pick\s*Ups?|Pickup|Shipper|Origin)\b""",
@@ -88,10 +91,7 @@ internal object RateConfirmationLoadParser {
         val (pointA, pointB) = extractStops(text)
         if (pointA.isBlank() && pointB.isBlank()) return null
 
-        val miles = milesPattern.find(text)?.groupValues?.get(1)
-            ?.let { ParseUtils.parseMiles(it) }
-            ?.let { ParseUtils.sanitizeLoadedMiles(it, Money.fromDollars(rate)) }
-            ?: 0.0
+        val miles = loadedMiles(text, rate)
         val tripId = ParseUtils.firstMatch(text, tripIdPatterns)
             ?.uppercase(Locale.US)
             ?.let { token -> if (token.startsWith("PO-") || token.any { it.isLetter() }) token else "PO-$token" }
@@ -112,6 +112,13 @@ internal object RateConfirmationLoadParser {
             nowMillis = nowMillis,
         )
     }
+
+    /** Labelled miles first; kilometres (converted) only when the document has no mile figure. */
+    private fun loadedMiles(text: String, rate: Double): Double = milesPattern.find(text)?.groupValues?.get(1)
+        ?.let { ParseUtils.parseMiles(it) }
+        ?.let { ParseUtils.sanitizeLoadedMiles(it, Money.fromDollars(rate)) }
+        ?: KilometerMiles.firstAsMiles(text, KilometerMiles.KM_MIN_MILES..KilometerMiles.KM_MAX_MILES)
+        ?: 0.0
 
     internal fun bestRate(text: String): Double? {
         val labeled = labeledRatePatterns.mapNotNull { pattern ->

@@ -47,7 +47,7 @@ internal object ChatLoadParser {
 
     fun extract(raw: String, today: LocalDate? = null): RateConTextExtractor.Fields? {
         if (!looksLikeChat(raw)) return null
-        val text = deadlineClause.replace(penaltyClause.replace(raw, " "), " ")
+        val text = deadlineClause.replace(penaltyClause.replace(CyrillicCities.toLatin(raw), " "), " ")
         val (pickup, delivery) = stops(text)
         val date = findDate(text, today)
         val fields = RateConTextExtractor.Fields(findRate(text), findMiles(text), findLoadId(text), pickup, delivery, date)

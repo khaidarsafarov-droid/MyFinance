@@ -958,5 +958,61 @@
   "pointA": "Chicago, IL",
   "pointB": "Atlanta, GA",
   "miles": ""
+ },
+ "121": {
+  "date": "2026-11-18",
+  "rate": "3200",
+  "tripId": "PO-553201",
+  "pointA": "Tacoma, WA",
+  "pointB": "Boise, ID",
+  "miles": "495"
+ },
+ "122": {
+  "date": "2026-11-02",
+  "rate": "2150",
+  "tripId": "PO-664120",
+  "pointA": "Omaha, NE",
+  "pointB": "Chicago, IL",
+  "miles": "640"
+ },
+ "123": {
+  "date": "2026-11-18",
+  "rate": "4350",
+  "tripId": "PO-775330",
+  "pointA": "Columbus, OH",
+  "pointB": "Boston, MA",
+  "miles": "905"
+ },
+ "124": {
+  "date": "2026-11-18",
+  "rate": "900",
+  "tripId": "88L245",
+  "pointA": "Birmingham, AL",
+  "pointB": "Mobile, AL",
+  "miles": "260"
+ },
+ "125": {
+  "date": "",
+  "rate": "1800",
+  "tripId": "",
+  "pointA": "",
+  "pointB": "",
+  "miles": "925"
+ },
+ "126": {
+  "date": "",
+  "rate": "370",
+  "tripId": "",
+  "pointA": "",
+  "pointB": "",
+  "miles": ""
+ },
+ "127": {
+  "date": "2026-11-18",
+  "rate": "4900",
+  "tripId": "990412",
+  "pointA": "Laredo, TX",
+  "pointB": "Caribe Distribuidora",
+  "miles": "1780"
  }
 }

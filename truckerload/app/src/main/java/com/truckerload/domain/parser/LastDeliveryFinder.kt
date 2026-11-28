@@ -18,7 +18,8 @@ internal object LastDeliveryFinder {
     private const val WINDOW_LINES = 8
     private val header = Regex("""(?i)^\s*stop\s*#?\s*(\d{1,2})\s*[:\-]?\s*(?:delivery|drop|consignee|receiver|unload)""")
     private val anyStop = Regex("""(?i)^\s*stop\s*#?\s*\d{1,2}\b""")
-    private val cityState = Regex("""\b([A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]+){0,2}),\s*([A-Z]{2})\b""")
+    private const val CITY_WORD = "[${LatinLetters.UPPER}][${LatinLetters.LETTER}.'\\-]+"
+    private val cityState = Regex("\\b($CITY_WORD(?: $CITY_WORD){0,2}),\\s*([A-Z]{2})\\b")
 
     fun find(text: String): String? {
         val lines = text.lines()
