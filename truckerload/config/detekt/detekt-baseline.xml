@@ -171,7 +171,7 @@
     <ID>LongMethod:EditLoadViewModel.kt$EditLoadViewModel$private fun load()</ID>
     <ID>LongMethod:EmptyState.kt$@Composable private fun EmptyStateIllustration(icon: ImageVector)</ID>
     <ID>LongMethod:FirstRunNameScreen.kt$@Composable fun FirstRunNameScreen( viewModel: FirstRunViewModel = hiltViewModel(), )</ID>
-    <ID>LongMethod:ForecastCard.kt$@Composable fun ForecastCard( forecast: WeekForecast, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:ForecastCard.kt$@Composable fun ForecastCard(forecast: WeekForecast, modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:FuelAnalyticsCard.kt$@Composable fun FuelAnalyticsCard( analytics: FuelAnalytics, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:GalleryLoadScreen.kt$@Composable internal fun GalleryLoadGridContent( title: String, route: String, kind: GalleryKind, items: List&lt;GalleryMediaRef&gt;, phase: ScreenPhase, selecting: Boolean, selectedIds: Set&lt;String&gt;, onBack: () -&gt; Unit, onRetry: () -&gt; Unit, onStartSelect: () -&gt; Unit, onToggle: (String) -&gt; Unit, onOpen: (String) -&gt; Unit, onShare: () -&gt; Unit, )</ID>
     <ID>LongMethod:GalleryScreen.kt$@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class) @Composable internal fun GalleryScreenContent( tab: GalleryKind, filter: GalleryFilter, query: String, cards: List&lt;GalleryLoadCard&gt;, phase: ScreenPhase, filteredEmpty: Boolean, onBack: () -&gt; Unit, onTab: (GalleryKind) -&gt; Unit, onFilter: (GalleryFilter) -&gt; Unit, onQuery: (String) -&gt; Unit, onRetry: () -&gt; Unit, onOpenLoad: (String) -&gt; Unit, onCapture: () -&gt; Unit, )</ID>
@@ -190,9 +190,9 @@
     <ID>LongMethod:ImportDocumentHandler.kt$ImportDocumentHandler$suspend fun handle( chatId: String, fileId: String, fileName: String?, mimeType: String?, fileSize: Long?, telegramApi: TelegramApi, ): String</ID>
     <ID>LongMethod:ImportMessageHandler.kt$ImportMessageHandler$suspend fun handle( chatId: String, rawText: String, telegramApi: TelegramApi, ): String</ID>
     <ID>LongMethod:ImprovementFeedbackScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ImprovementFeedbackScreen( onBack: () -&gt; Unit, )</ID>
-    <ID>LongMethod:JournalListDetailHost.kt$@Composable fun JournalListDetailHost( navController: NavHostController, )</ID>
+    <ID>LongMethod:JournalListDetailHost.kt$@Composable fun JournalListDetailHost(navController: NavHostController)</ID>
     <ID>LongMethod:LegacyAbsorbDialog.kt$@Composable fun LegacyAbsorbDialog(onSessionRebuilt: (UserComponent) -&gt; Unit)</ID>
-    <ID>LongMethod:LoadCalendarWithDots.kt$@Composable fun LoadCalendarWithDots( year: Int, month: Int, datesWithLoads: Set&lt;String&gt;, selectedDate: String?, onDateSelect: (String) -&gt; Unit, onMonthChange: (year: Int, month: Int) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:LoadCalendarWithDots.kt$@Composable fun LoadCalendarWithDots( year: Int, month: Int, datesWithLoads: Set&lt;String&gt;, selectedDate: String?, onDateSelect: (String) -&gt; Unit, onMonthChange: (year: Int, month: Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:LoadCardOptionC.kt$@Composable internal fun LoadCardOptionC( card: LoadCardModel, onCameraClick: (() -&gt; Unit)?, onScanClick: (() -&gt; Unit)?, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:LoadDetailMediaSection.kt$@Composable internal fun LoadDetailMediaSection( photos: List&lt;PhotoEntity&gt;, scans: List&lt;ScanEntity&gt;, onPhotoClick: (String) -&gt; Unit, onCamera: () -&gt; Unit, onScanner: () -&gt; Unit, onScanClick: (ScanEntity) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:LoadDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun LoadDetailScreen( loadId: String, onBack: () -&gt; Unit, onEdit: () -&gt; Unit, onEditMiles: () -&gt; Unit = onEdit, onEditFinish: () -&gt; Unit, onDelete: () -&gt; Unit, onPhotoClick: (String) -&gt; Unit = {}, onScanClick: (String) -&gt; Unit = {}, onCamera: (loadId: String, tripId: String, loadDate: String) -&gt; Unit = { _, _, _ -&gt; }, onScanner: (loadId: String, tripId: String, loadDate: String) -&gt; Unit = { _, _, _ -&gt; }, onOpenPrivacy: () -&gt; Unit = {}, )</ID>
@@ -1397,6 +1397,12 @@
     <ID>MatchingDeclarationName:ShareReceiverScreen.kt$ShareReceiverMessage</ID>
     <ID>MatchingDeclarationName:SocialLoadStats.kt$LeaderboardStats</ID>
     <ID>MatchingDeclarationName:TabletSidebarDestinations.kt$TabletRailSpec</ID>
+    <ID>MaxLineLength:TruckColors.kt$fun</ID>
+    <ID>MaxLineLength:MainTabNavigation.kt$fun isPhoneDestinationSelected(currentRoute: String?, targetRoute: String): Boolean</ID>
+    <ID>MaxLineLength:LoadSharedElement.kt$fun</ID>
+    <ID>MaxLineLength:LoadCardOptionC.kt$private</ID>
+    <ID>MaxLineLength:GoogleMapsHeatmapCard.kt$private</ID>
+    <ID>MaxLineLength:EmptyState.kt$fun</ID>
     <ID>MaxLineLength:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$"Каждый лист — отдельная таблица. Откройте в Excel / Google Таблицах. Отправьте через Telegram, WhatsApp или почту."</ID>
     <ID>MaxLineLength:AddDieselViewModel.kt$AddDieselViewModel$gallonsText = fields.gallons?.let { formatAmount(DieselAmountUnits.displayVolume(it)) } ?: filled.gallonsText</ID>
     <ID>MaxLineLength:AddLoadViewModel.kt$AddLoadViewModel$error = getApplication&lt;Application&gt;().getString(com.truckerload.R.string.add_load_manual_address_required)</ID>
@@ -1677,7 +1683,7 @@
     <ID>ReturnCount:LocationHelper.kt$LocationHelper$private fun reverseGeocode(lat: Double, lon: Double): Triple&lt;String, String, String&gt;?</ID>
     <ID>ReturnCount:LocationUtils.kt$fun extractStateFromLocation(location: String): String?</ID>
     <ID>ReturnCount:MainTabNavigation.kt$fun phoneTabForRoute(currentRoute: String?): String?</ID>
-    <ID>ReturnCount:MainTabNavigation.kt$fun resolveMainTabClick( currentRoute: String?, targetTab: String, tabRootInBackStack: Boolean, ): MainTabClickAction</ID>
+    <ID>ReturnCount:MainTabNavigation.kt$fun resolveMainTabClick(currentRoute: String?, targetTab: String, tabRootInBackStack: Boolean): MainTabClickAction</ID>
     <ID>ReturnCount:MainTabNavigation.kt$fun shouldShowPhoneBottomBar(route: String?): Boolean</ID>
     <ID>ReturnCount:MaintenanceAlarmScheduler.kt$MaintenanceAlarmScheduler$@SuppressLint("MissingPermission") fun arm(context: Context, userId: String, occurrence: Occurrence): ArmMode</ID>
     <ID>ReturnCount:MaintenanceDrafts.kt$ArchiveDraft$fun validationError(): String?</ID>

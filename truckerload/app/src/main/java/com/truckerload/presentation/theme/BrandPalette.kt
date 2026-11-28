@@ -1,5 +1,6 @@
 package com.truckerload.presentation.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
@@ -8,6 +9,7 @@ import androidx.compose.ui.graphics.Color
  * Independent of Material dynamic color so a wallpaper accent cannot
  * recolor these surfaces.
  */
+@Immutable
 data class BrandPalette(
     val page: Color,
     val card: Color,
@@ -49,8 +51,7 @@ data class BrandPalette(
      * Label for a white chip or button. Light primary is indigo and clears AA on
      * white. Dark primary is champagne, which does not, so the label uses onPrimary.
      */
-    fun labelOnWhite(): Color =
-        if (ContrastRatios.passesAa(primary, Color.White)) primary else onPrimary
+    fun labelOnWhite(): Color = if (ContrastRatios.passesAa(primary, Color.White)) primary else onPrimary
 }
 
 object BrandPalettes {

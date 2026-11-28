@@ -28,6 +28,8 @@ import com.truckerload.presentation.components.QuickActionsBottomSheet
 import com.truckerload.presentation.components.mainTabSlideSign
 import com.truckerload.presentation.components.navigateToMainRoute
 import com.truckerload.presentation.components.shouldShowPhoneBottomBar
+import com.truckerload.presentation.components.topLevelExitTransition
+import com.truckerload.presentation.components.topLevelPopEnterTransition
 import com.truckerload.presentation.premium.PremiumFirstRunOffer
 import com.truckerload.presentation.screens.auth.ProfileSetupScreen
 import com.truckerload.presentation.screens.home.HomeScreen
@@ -54,19 +56,12 @@ fun NavGraph(
 ) {
     val gate: OnboardingGateViewModel = hiltViewModel()
     val isLoggedIn by gate.isLoggedIn.collectAsStateWithLifecycle()
-    var showMainContent by remember { mutableStateOf(true) }
-    LaunchedEffect(isLoggedIn) {
-        showMainContent = isLoggedIn
-    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val tablet = isTablet()
     val navigationRail = useNavigationRail()
 
     if (!isLoggedIn) {
         // First-run UI is hosted by MainActivity.
-        return
-    }
-    if (!showMainContent) {
         return
     }
 
@@ -97,8 +92,8 @@ fun NavGraph(
     }
 
     // Handle widget deep links only after NavHost is about to be composed (setup gates passed).
-    LaunchedEffect(deepLinkRoute, isLoggedIn, showMainContent, needsSetup, needsTelegramOnboarding) {
-        if (!isLoggedIn || !showMainContent) return@LaunchedEffect
+    LaunchedEffect(deepLinkRoute, isLoggedIn, needsSetup, needsTelegramOnboarding) {
+        if (!isLoggedIn) return@LaunchedEffect
         if (needsSetup != false || needsTelegramOnboarding != false) {
             return@LaunchedEffect
         }
@@ -226,16 +221,10 @@ fun NavGraph(
                                 )
                             },
                             exitTransition = {
-                                mainTabExit(
-                                    reduceMotion,
-                                    mainTabSlideSign(initialState.destination.route, targetState.destination.route),
-                                )
+                                topLevelExitTransition(reduceMotion, targetState.destination.route)
                             },
                             popEnterTransition = {
-                                mainTabEnter(
-                                    reduceMotion,
-                                    mainTabSlideSign(initialState.destination.route, targetState.destination.route),
-                                )
+                                topLevelPopEnterTransition(reduceMotion, initialState.destination.route)
                             },
                             popExitTransition = {
                                 mainTabExit(

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,12 +26,8 @@ import com.truckerload.presentation.theme.SoftUiColors
  * centered and the tip is not clipped by the corner radius.
  */
 @Composable
-fun AppBrandLogo(
-    modifier: Modifier = Modifier,
-    size: Dp = 96.dp,
-    cornerRadius: Dp = 20.dp,
-) {
-    val shape = RoundedCornerShape(cornerRadius)
+fun AppBrandLogo(modifier: Modifier = Modifier, size: Dp = 96.dp, cornerRadius: Dp = 20.dp) {
+    val shape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
     Box(
         modifier = modifier
             .size(size)

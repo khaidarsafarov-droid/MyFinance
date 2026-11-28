@@ -58,17 +58,20 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
     }
 
     if (showDatePicker) {
-        val today = Calendar.getInstance(Locale.US)
-        val todayIso = "%04d-%02d-%02d".format(
-            Locale.US,
-            today.get(Calendar.YEAR),
-            today.get(Calendar.MONTH) + 1,
-            today.get(Calendar.DAY_OF_MONTH),
-        )
+        val todayIso = remember {
+            val today = Calendar.getInstance(Locale.US)
+            "%04d-%02d-%02d".format(
+                Locale.US,
+                today.get(Calendar.YEAR),
+                today.get(Calendar.MONTH) + 1,
+                today.get(Calendar.DAY_OF_MONTH),
+            )
+        }
+        val todayYear = todayIso.take(4).toInt()
         val initialMillis = dateStringToUtcDatePickerMillis(load.disputeResponseDate ?: todayIso)
             ?: System.currentTimeMillis()
         val yearForRange = load.disputeResponseDate?.take(4)?.toIntOrNull()
-            ?: today.get(Calendar.YEAR)
+            ?: todayYear
         val dateState = rememberDatePickerState(
             initialSelectedDateMillis = initialMillis,
             yearRange = IntRange(yearForRange - 1, yearForRange + 2),

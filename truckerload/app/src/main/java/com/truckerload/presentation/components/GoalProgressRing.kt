@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -45,12 +45,12 @@ fun GoalProgressRing(
     val reduceMotion = LocalReduceMotion.current
     val motionMs = motionDurationMs(reduceMotion, 900)
     val ringSpec = if (animate && !reduceMotion) tween<Float>(durationMillis = motionMs) else snap()
-    val animatedProgress by animateFloatAsState(
+    val animatedProgressState = animateFloatAsState(
         targetValue = progressPercent.coerceIn(0f, 100f),
         animationSpec = ringSpec,
         label = "goalProgress",
     )
-    val animatedExpected by animateFloatAsState(
+    val animatedExpectedState = animateFloatAsState(
         targetValue = expectedProgressPercent.coerceIn(0f, 100f),
         animationSpec = ringSpec,
         label = "expectedProgress",
@@ -60,6 +60,13 @@ fun GoalProgressRing(
     val gradientStart = tc.AccentPrimary
     val gradientEnd = tc.AccentProfit
     val paceMarkerColor = tc.pace(paceStatus)
+    val progressBrush = remember(gradientStart, gradientEnd) {
+        Brush.sweepGradient(
+            0f to gradientStart,
+            0.5f to gradientEnd,
+            1f to gradientEnd,
+        )
+    }
 
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(size)) {
@@ -77,34 +84,30 @@ fun GoalProgressRing(
                 useCenter = false,
                 topLeft = topLeft,
                 size = arcSize,
-                style = Stroke(width = stroke, cap = StrokeCap.Round)
+                style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
 
-            val progressSweep = sweepTotal * (animatedProgress / 100f)
+            val progressSweep = sweepTotal * (animatedProgressState.value / 100f)
             if (progressSweep > 0f) {
                 drawArc(
-                    brush = Brush.sweepGradient(
-                        0f to gradientStart,
-                        0.5f to gradientEnd,
-                        1f to gradientEnd
-                    ),
+                    brush = progressBrush,
                     startAngle = startAngle,
                     sweepAngle = progressSweep,
                     useCenter = false,
                     topLeft = topLeft,
                     size = arcSize,
-                    style = Stroke(width = stroke, cap = StrokeCap.Round)
+                    style = Stroke(width = stroke, cap = StrokeCap.Round),
                 )
             }
 
-            val paceSweep = sweepTotal * (animatedExpected / 100f)
+            val paceSweep = sweepTotal * (animatedExpectedState.value / 100f)
             if (paceSweep > 0f) {
                 val paceAngle = Math.toRadians((startAngle + paceSweep).toDouble())
                 val radius = diameter / 2f
                 val center = Offset(size.toPx() / 2f, size.toPx() / 2f)
                 val markerCenter = Offset(
                     center.x + radius * kotlin.math.cos(paceAngle).toFloat(),
-                    center.y + radius * kotlin.math.sin(paceAngle).toFloat()
+                    center.y + radius * kotlin.math.sin(paceAngle).toFloat(),
                 )
                 drawCircle(color = paceMarkerColor, radius = stroke * 0.35f, center = markerCenter)
                 drawCircle(color = cs.surface, radius = stroke * 0.18f, center = markerCenter)

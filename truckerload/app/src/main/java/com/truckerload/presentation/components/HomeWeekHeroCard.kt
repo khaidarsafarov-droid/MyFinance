@@ -23,12 +23,12 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.MeasurementUnits
+import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
-import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
 import java.time.LocalDate
@@ -53,11 +53,17 @@ fun HomeWeekHeroCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = adaptiveHorizontalPadding(), vertical = 8.dp)
-            .then(if (onClick != null) Modifier.clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onClick,
-                ) else Modifier),
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
+            ),
         cornerRadius = BentoGlassTheme.CardRadius,
         useHeroGradient = true,
     ) {
@@ -70,12 +76,12 @@ fun HomeWeekHeroCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-            Text(
-                text = weekLabel,
-                style = AppTypography.CaptionMuted.copy(
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
-                ),
-            )
+                Text(
+                    text = weekLabel,
+                    style = AppTypography.CaptionMuted.copy(
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
+                    ),
+                )
             }
             AnimatedCircularProgress(
                 progressPercent = progressPercent,
@@ -150,8 +156,8 @@ private fun WeekDayDotsRow(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun rememberWeekLabel(): Triple<Int, Int, String> {
+private fun rememberWeekLabel(): Triple<Int, Int, String> = remember(WeekStartRuntime.loads) {
     val (week, year) = getCurrentWeekNumberAndYear()
     val (_, _, label) = getWeekRange(week, year)
-    return Triple(week, year, label)
+    Triple(week, year, label)
 }

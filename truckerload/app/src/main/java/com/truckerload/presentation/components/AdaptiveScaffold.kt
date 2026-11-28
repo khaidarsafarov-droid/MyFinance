@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
@@ -22,13 +23,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.BentoGlassTheme
+import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.utils.WindowSizeClass
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.presentation.utils.adaptiveVerticalPadding
@@ -56,6 +61,11 @@ fun AdaptiveScaffold(
     )
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    // Preserve NavHost + SharedTransitionLayout across drawer and phone/tablet switches.
+    val latestContent by rememberUpdatedState(content)
+    val movableContent = remember {
+        movableContentOf<PaddingValues> { padding -> latestContent(padding) }
+    }
     val body: @Composable () -> Unit = {
         AdaptiveScaffoldBody(
             modifier = modifier,
@@ -65,7 +75,7 @@ fun AdaptiveScaffold(
             onNavigate = onNavigate,
             onQuickAction = onQuickAction,
             onDrawerNavigate = onDrawerNavigate,
-            content = content,
+            content = movableContent,
         )
     }
 
@@ -123,6 +133,7 @@ private fun AdaptiveScaffoldBody(
                     content = content,
                 )
             }
+
             else -> {
                 PhoneScaffold(
                     modifier = modifier,
@@ -187,16 +198,21 @@ private fun PhoneScaffold(
     modifier: Modifier = Modifier,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     // Pill (82) + gap under it (8) + gap above it (12) + the gesture bar.
     // Content keeps that clearance so the last row can scroll clear of the pill,
     // while the pill itself floats over the page. Top and side safe-drawing
     // insets stay on the scaffold so screens still clear the status bar.
     // When the keyboard is open it is taller than the pill, so the content ends
     // on the keyboard instead of stacking the pill clearance on top of it.
-    val barClearance = if (showBottomBar) navBottom + 82.dp + 20.dp else 0.dp
-    val bottomPad = if (showBottomBar) maxOf(barClearance, imeBottom) else 0.dp
+    // Resolved in the layout phase via WindowInsets so IME animation does not recompose.
+    val bottomClearanceInsets = if (showBottomBar) {
+        WindowInsets.navigationBars
+            .add(WindowInsets(bottom = 102.dp))
+            .union(WindowInsets.ime)
+            .only(WindowInsetsSides.Bottom)
+    } else {
+        ZeroInsets
+    }
     val insetSides = if (showBottomBar) {
         WindowInsetsSides.Horizontal + WindowInsetsSides.Top
     } else {
@@ -211,7 +227,7 @@ private fun PhoneScaffold(
             Box(
                 modifier = Modifier
                     .padding(padding)
-                    .padding(bottom = bottomPad)
+                    .windowInsetsPadding(bottomClearanceInsets)
                     .consumeWindowInsets(WindowInsets.ime),
             ) {
                 content(PaddingValues(0.dp))
@@ -229,3 +245,5 @@ private fun PhoneScaffold(
         }
     }
 }
+
+private val ZeroInsets = WindowInsets(0, 0, 0, 0)

@@ -12,7 +12,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -20,23 +19,24 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.usecase.ForecastTrend
 import com.truckerload.domain.usecase.WeekForecast
+import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.theme.motionDurationMs
 import java.util.Locale
 
 @Composable
-fun ForecastCard(
-    forecast: WeekForecast,
-    modifier: Modifier = Modifier
-) {
+fun ForecastCard(forecast: WeekForecast, modifier: Modifier = Modifier) {
     val tc = LocalTruckColors.current
     val trendColor = when (forecast.trend) {
         ForecastTrend.ABOVE -> tc.AccentProfit
         ForecastTrend.ON_TRACK -> tc.AccentWarning
         ForecastTrend.BELOW -> tc.AccentExpense
     }
-    val animatedProgress by animateFloatAsState(
+    val reduceMotion = LocalReduceMotion.current
+    val animatedProgressState = animateFloatAsState(
         targetValue = forecast.progressPercent.coerceIn(0f, 1f),
-        animationSpec = tween(500)
+        animationSpec = tween(motionDurationMs(reduceMotion, 500)),
+        label = "forecastProgress",
     )
 
     val message = when (forecast.trend) {
@@ -48,45 +48,45 @@ fun ForecastCard(
     Card(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = tc.CardBackground)
+        colors = CardDefaults.cardColors(containerColor = tc.CardBackground),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(R.string.forecast_expected, forecast.basedOnWeeks),
                 style = MaterialTheme.typography.labelMedium,
-                color = tc.TextSecondary
+                color = tc.TextSecondary,
             )
             Text(
                 text = "$${String.format(Locale.US, "%,.0f", forecast.expectedRate)}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = tc.TextSecondary
+                color = tc.TextSecondary,
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.forecast_actual, forecast.currentRate),
                 style = MaterialTheme.typography.titleMedium,
-                color = tc.TextPrimary
+                color = tc.TextPrimary,
             )
             Spacer(modifier = Modifier.height(8.dp))
             LinearProgressIndicator(
-                progress = { animatedProgress },
+                progress = { animatedProgressState.value },
                 modifier = Modifier
                     .height(8.dp)
                     .padding(vertical = 4.dp),
                 color = trendColor,
-                trackColor = tc.Divider
+                trackColor = tc.Divider,
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodySmall,
-                color = trendColor
+                color = trendColor,
             )
             Text(
                 text = stringResource(R.string.forecast_based_on_weeks, forecast.basedOnWeeks),
                 style = MaterialTheme.typography.labelSmall,
                 color = tc.TextLabel,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }

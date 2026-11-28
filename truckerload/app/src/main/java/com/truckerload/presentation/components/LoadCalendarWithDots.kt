@@ -1,9 +1,6 @@
 package com.truckerload.presentation.components
 
-import com.truckerload.presentation.icons.AppIcons
-
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,24 +9,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
-import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.domain.week.WeekStartRuntime
-import java.util.Calendar
+import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.theme.LocalTruckColors
 import java.text.DateFormatSymbols
-import java.util.Locale
 import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 @Composable
 fun LoadCalendarWithDots(
@@ -39,42 +40,45 @@ fun LoadCalendarWithDots(
     selectedDate: String?,
     onDateSelect: (String) -> Unit,
     onMonthChange: (year: Int, month: Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val tc = LocalTruckColors.current
 
     // Reporting week follows the loads week-start day from Settings.
     val firstDayOfWeek = WeekStartRuntime.loads.calendarDay
-    val cal = Calendar.getInstance(Locale.US).apply {
-        this.firstDayOfWeek = firstDayOfWeek
-        minimalDaysInFirstWeek = 1
-        set(year, month - 1, 1)
-    }
-    var offset = (cal.get(Calendar.DAY_OF_WEEK) - firstDayOfWeek + 7) % 7
-    cal.add(Calendar.DAY_OF_YEAR, -offset)
+    val locale = LocalLocale.current.platformLocale
+    val monthTitle = remember(month, locale) { monthLongLabel(month, locale) }
+    val headers = remember(firstDayOfWeek, locale) { weekdayHeaders(firstDayOfWeek, locale) }
+    val weeks = remember(year, month, firstDayOfWeek) {
+        val cal = Calendar.getInstance(Locale.US).apply {
+            this.firstDayOfWeek = firstDayOfWeek
+            minimalDaysInFirstWeek = 1
+            set(year, month - 1, 1)
+        }
+        val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+        val offset = (cal.get(Calendar.DAY_OF_WEEK) - firstDayOfWeek + 7) % 7
+        cal.add(Calendar.DAY_OF_YEAR, -offset)
 
-    val daysInMonth = Calendar.getInstance(Locale.US).apply {
-        set(Calendar.YEAR, year)
-        set(Calendar.MONTH, month - 1)
-        set(Calendar.DAY_OF_MONTH, 1)
-    }.getActualMaximum(Calendar.DAY_OF_MONTH)
-
-    val totalCells = ((daysInMonth + offset + 6) / 7) * 7
-    val dayCells = mutableListOf<Triple<Int, Int, String?>>()
-    repeat(totalCells) { i ->
-        val y = cal.get(Calendar.YEAR)
-        val m = cal.get(Calendar.MONTH) + 1
-        val d = cal.get(Calendar.DAY_OF_MONTH)
-        val dateStr = "%04d-%02d-%02d".format(y, m, d)
-        dayCells.add(Triple(d, if (m == month) 1 else 0, dateStr))
-        cal.add(Calendar.DAY_OF_YEAR, 1)
+        val totalCells = ((daysInMonth + offset + 6) / 7) * 7
+        val cells = ArrayList<Triple<Int, Int, String?>>(totalCells)
+        repeat(totalCells) {
+            val y = cal.get(Calendar.YEAR)
+            val m = cal.get(Calendar.MONTH) + 1
+            val d = cal.get(Calendar.DAY_OF_MONTH)
+            val dateStr = "%04d-%02d-%02d".format(Locale.US, y, m, d)
+            cells.add(Triple(d, if (m == month) 1 else 0, dateStr))
+            cal.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        cells.chunked(7).map { chunk ->
+            if (chunk.size == 7) chunk else chunk + List(7 - chunk.size) { Triple(0, 0, null) }
+        }
     }
 
     Column(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = {
                 val (ny, nm) = if (month == 1) Pair(year - 1, 12) else Pair(year, month - 1)
@@ -83,17 +87,17 @@ fun LoadCalendarWithDots(
                 Icon(
                     AppIcons.ChevronLeft,
                     contentDescription = stringResource(R.string.calendar_prev_month_cd),
-                    tint = tc.TextPrimary
+                    tint = tc.TextPrimary,
                 )
             }
             Text(
                 text = stringResource(
                     R.string.finance_month_year_format,
-                    monthLongLabel(month),
-                    year
+                    monthTitle,
+                    year,
                 ),
                 style = MaterialTheme.typography.titleMedium,
-                color = tc.TextPrimary
+                color = tc.TextPrimary,
             )
             IconButton(onClick = {
                 val (ny, nm) = if (month == 12) Pair(year + 1, 1) else Pair(year, month + 1)
@@ -102,7 +106,7 @@ fun LoadCalendarWithDots(
                 Icon(
                     AppIcons.ChevronRight,
                     contentDescription = stringResource(R.string.calendar_next_month_cd),
-                    tint = tc.TextPrimary
+                    tint = tc.TextPrimary,
                 )
             }
         }
@@ -111,23 +115,22 @@ fun LoadCalendarWithDots(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            weekdayHeaders(firstDayOfWeek).forEach { h ->
+            headers.forEach { h ->
                 Text(
                     text = h,
                     style = MaterialTheme.typography.labelSmall,
                     color = tc.TextSecondary,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
 
-        dayCells.chunked(7).forEach { chunk ->
-            val week = chunk + List(7 - chunk.size) { Triple(0, 0, null as String?) }
+        weeks.forEach { week ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 week.forEach { (day, inMonth, dateStr) ->
                     val hasLoad = dateStr != null && dateStr in datesWithLoads
@@ -144,7 +147,7 @@ fun LoadCalendarWithDots(
                                     isSelected -> tc.AccentPrimary.copy(alpha = 0.3f)
                                     hasLoad && isCurrentMonth -> tc.AccentPrimary.copy(alpha = 0.15f)
                                     else -> Color.Transparent
-                                }
+                                },
                             )
                             .clickable(
                                 enabled = dateStr != null && isCurrentMonth,
@@ -152,7 +155,7 @@ fun LoadCalendarWithDots(
                                 dateStr?.let { onDateSelect(it) }
                             }
                             .padding(4.dp),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.Center,
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
@@ -162,7 +165,7 @@ fun LoadCalendarWithDots(
                                     !isCurrentMonth -> tc.TextSecondary.copy(alpha = 0.5f)
                                     isSelected -> tc.AccentPrimary
                                     else -> tc.TextPrimary
-                                }
+                                },
                             )
                             if (hasLoad && isCurrentMonth) {
                                 Box(
@@ -170,7 +173,7 @@ fun LoadCalendarWithDots(
                                         .padding(top = 2.dp)
                                         .size(6.dp)
                                         .clip(CircleShape)
-                                        .background(tc.AccentPrimary)
+                                        .background(tc.AccentPrimary),
                                 )
                             }
                         }
@@ -182,8 +185,7 @@ fun LoadCalendarWithDots(
 }
 
 /** Stand-alone month name (nominative in Russian: «Август», not genitive «Августа»). */
-private fun monthLongLabel(month: Int): String {
-    val locale = Locale.getDefault()
+private fun monthLongLabel(month: Int, locale: Locale): String {
     val cal = Calendar.getInstance(locale).apply {
         set(Calendar.MONTH, (month - 1).coerceIn(0, 11))
         set(Calendar.DAY_OF_MONTH, 1)
@@ -192,8 +194,8 @@ private fun monthLongLabel(month: Int): String {
     return raw.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
 }
 
-private fun weekdayHeaders(firstDayOfWeek: Int): List<String> {
-    val short = DateFormatSymbols(Locale.getDefault()).shortWeekdays
+private fun weekdayHeaders(firstDayOfWeek: Int, locale: Locale): List<String> {
+    val short = DateFormatSymbols(locale).shortWeekdays
     val sequence = buildList {
         var day = firstDayOfWeek
         repeat(7) {

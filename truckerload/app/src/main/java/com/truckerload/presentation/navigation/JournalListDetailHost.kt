@@ -14,6 +14,7 @@ import com.truckerload.presentation.components.ListDetailEmptyPane
 import com.truckerload.presentation.components.ListDetailLayout
 import com.truckerload.presentation.screens.detail.LoadDetailScreen
 import com.truckerload.presentation.screens.home.HomeScreen
+import com.truckerload.presentation.theme.ProvideLoadSharedElementScopes
 import com.truckerload.presentation.theme.navForwardEnter
 import com.truckerload.presentation.theme.navForwardExit
 import com.truckerload.presentation.theme.navPopEnter
@@ -29,90 +30,95 @@ private const val PANE_EMPTY = "pane_empty"
  * Edit / photo / camera actions still use the parent [navController].
  */
 @Composable
-fun JournalListDetailHost(
-    navController: NavHostController,
-) {
+fun JournalListDetailHost(navController: NavHostController) {
     val detailNavController = rememberNavController()
     val reduceMotion = rememberReduceMotion()
 
-    ListDetailLayout(
-        listContent = {
-            HomeScreen(
-                onLoadClick = { loadId ->
-                    detailNavController.navigate(Routes.loadDetail(loadId)) {
-                        popUpTo(PANE_EMPTY) { inclusive = false }
-                        launchSingleTop = true
+    // Two panes show list + detail side-by-side; clear parent shared-element scopes
+    // so matching loadId keys do not collide inside the outer SharedTransitionLayout.
+    ProvideLoadSharedElementScopes(
+        sharedTransitionScope = null,
+        animatedVisibilityScope = null,
+    ) {
+        ListDetailLayout(
+            listContent = {
+                HomeScreen(
+                    onLoadClick = { loadId ->
+                        detailNavController.navigate(Routes.loadDetail(loadId)) {
+                            popUpTo(PANE_EMPTY) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                    onAddLoad = { navController.navigate(Routes.ADD_LOAD) },
+                    onStats = { navController.navigate(Routes.ANALYTICS) },
+                    onWeeklyGoal = { navController.navigate(Routes.STATS) },
+                    onSettings = { navController.navigate(Routes.SETTINGS) },
+                    onAddDiesel = { navController.navigate(Routes.ADD_DIESEL) { launchSingleTop = true } },
+                    onOpenDiesel = { navController.navigate(Routes.DIESEL) },
+                    onOpenPaycheck = { navController.navigate(Routes.PAYCHECK) },
+                    onOpenExpense = { navController.navigate(Routes.MISC_EXPENSES) },
+                    onOpenScanner = { navController.navigate(Routes.SCANNER) },
+                    onAvatar = { navController.navigate(Routes.PROFILE) },
+                    onLoadCamera = { loadId, tripId, loadDate ->
+                        navController.navigate(Routes.cameraForLoad(loadId, tripId, loadDate))
+                    },
+                    onLoadScan = { loadId, tripId, loadDate ->
+                        navController.navigate(Routes.scannerForLoad(loadId, tripId, loadDate))
+                    },
+                    onOpenPrivacy = { navController.navigate(Routes.PRIVACY_SETTINGS) },
+                    onOpenPaywall = {
+                        navController.navigate(Routes.PAYWALL) { launchSingleTop = true }
+                    },
+                )
+            },
+            detailContent = {
+                NavHost(
+                    navController = detailNavController,
+                    startDestination = PANE_EMPTY,
+                    modifier = Modifier.fillMaxSize(),
+                    enterTransition = { navForwardEnter(reduceMotion) },
+                    exitTransition = { navForwardExit(reduceMotion) },
+                    popEnterTransition = { navPopEnter(reduceMotion) },
+                    popExitTransition = { navPopExit(reduceMotion) },
+                ) {
+                    composable(PANE_EMPTY) {
+                        ListDetailEmptyPane()
                     }
-                },
-                onAddLoad = { navController.navigate(Routes.ADD_LOAD) },
-                onStats = { navController.navigate(Routes.ANALYTICS) },
-                onWeeklyGoal = { navController.navigate(Routes.STATS) },
-                onSettings = { navController.navigate(Routes.SETTINGS) },
-                onAddDiesel = { navController.navigate(Routes.ADD_DIESEL) { launchSingleTop = true } },
-                onOpenDiesel = { navController.navigate(Routes.DIESEL) },
-                onOpenPaycheck = { navController.navigate(Routes.PAYCHECK) },
-                onOpenExpense = { navController.navigate(Routes.MISC_EXPENSES) },
-                onOpenScanner = { navController.navigate(Routes.SCANNER) },
-                onAvatar = { navController.navigate(Routes.PROFILE) },
-                onLoadCamera = { loadId, tripId, loadDate ->
-                    navController.navigate(Routes.cameraForLoad(loadId, tripId, loadDate))
-                },
-                onLoadScan = { loadId, tripId, loadDate ->
-                    navController.navigate(Routes.scannerForLoad(loadId, tripId, loadDate))
-                },
-                onOpenPrivacy = { navController.navigate(Routes.PRIVACY_SETTINGS) },
-                onOpenPaywall = {
-                    navController.navigate(Routes.PAYWALL) { launchSingleTop = true }
-                },
-            )
-        },
-        detailContent = {
-            NavHost(
-                navController = detailNavController,
-                startDestination = PANE_EMPTY,
-                modifier = Modifier.fillMaxSize(),
-                enterTransition = { navForwardEnter(reduceMotion) },
-                exitTransition = { navForwardExit(reduceMotion) },
-                popEnterTransition = { navPopEnter(reduceMotion) },
-                popExitTransition = { navPopExit(reduceMotion) },
-            ) {
-                composable(PANE_EMPTY) {
-                    ListDetailEmptyPane()
+                    composable(
+                        route = Routes.LOAD_DETAIL,
+                        arguments = listOf(navArgument("loadId") { type = NavType.StringType }),
+                        enterTransition = { navSharedElementEnter(reduceMotion) },
+                        exitTransition = { navSharedElementExit(reduceMotion) },
+                        popEnterTransition = { navSharedElementEnter(reduceMotion) },
+                        popExitTransition = { navSharedElementExit(reduceMotion) },
+                    ) { entry ->
+                        val loadId = Uri.decode(entry.arguments?.getString("loadId").orEmpty())
+                        LoadDetailScreen(
+                            loadId = loadId,
+                            onBack = {
+                                detailNavController.popBackStack(PANE_EMPTY, inclusive = false)
+                            },
+                            onEdit = { navController.navigate(Routes.editLoad(loadId)) },
+                            onEditMiles = { navController.navigate(Routes.editLoad(loadId, focusMiles = true)) },
+                            onEditFinish = {
+                                navController.navigate(Routes.editLoad(loadId, focusFinish = true))
+                            },
+                            onDelete = {
+                                detailNavController.popBackStack(PANE_EMPTY, inclusive = false)
+                            },
+                            onPhotoClick = { navController.navigate(Routes.photoDetail(it)) },
+                            onScanClick = { navController.navigate(Routes.scanDetail(it)) },
+                            onCamera = { id, tripId, loadDate ->
+                                navController.navigate(Routes.cameraForLoad(id, tripId, loadDate))
+                            },
+                            onScanner = { id, tripId, loadDate ->
+                                navController.navigate(Routes.scannerForLoad(id, tripId, loadDate))
+                            },
+                            onOpenPrivacy = { navController.navigate(Routes.PRIVACY_SETTINGS) },
+                        )
+                    }
                 }
-                composable(
-                    route = Routes.LOAD_DETAIL,
-                    arguments = listOf(navArgument("loadId") { type = NavType.StringType }),
-                    enterTransition = { navSharedElementEnter(reduceMotion) },
-                    exitTransition = { navSharedElementExit(reduceMotion) },
-                    popEnterTransition = { navSharedElementEnter(reduceMotion) },
-                    popExitTransition = { navSharedElementExit(reduceMotion) },
-                ) { entry ->
-                    val loadId = Uri.decode(entry.arguments?.getString("loadId").orEmpty())
-                    LoadDetailScreen(
-                        loadId = loadId,
-                        onBack = {
-                            detailNavController.popBackStack(PANE_EMPTY, inclusive = false)
-                        },
-                        onEdit = { navController.navigate(Routes.editLoad(loadId)) },
-                        onEditMiles = { navController.navigate(Routes.editLoad(loadId, focusMiles = true)) },
-                        onEditFinish = {
-                            navController.navigate(Routes.editLoad(loadId, focusFinish = true))
-                        },
-                        onDelete = {
-                            detailNavController.popBackStack(PANE_EMPTY, inclusive = false)
-                        },
-                        onPhotoClick = { navController.navigate(Routes.photoDetail(it)) },
-                        onScanClick = { navController.navigate(Routes.scanDetail(it)) },
-                        onCamera = { id, tripId, loadDate ->
-                            navController.navigate(Routes.cameraForLoad(id, tripId, loadDate))
-                        },
-                        onScanner = { id, tripId, loadDate ->
-                            navController.navigate(Routes.scannerForLoad(id, tripId, loadDate))
-                        },
-                        onOpenPrivacy = { navController.navigate(Routes.PRIVACY_SETTINGS) },
-                    )
-                }
-            }
-        },
-    )
+            },
+        )
+    }
 }

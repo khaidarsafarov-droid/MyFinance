@@ -9,13 +9,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.truckerload.presentation.theme.BentoGlassMetricCell
 import com.truckerload.presentation.theme.AppTypography
+import com.truckerload.presentation.theme.BentoGlassMetricCell
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.adaptiveGridColumns
 
@@ -36,14 +37,15 @@ fun BentoGrid(
     verticalSpacing: androidx.compose.ui.unit.Dp = 10.dp,
 ) {
     val tc = LocalTruckColors.current
+    val rows = remember(items, columns) { items.chunked(columns) }
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(verticalSpacing)
+        verticalArrangement = Arrangement.spacedBy(verticalSpacing),
     ) {
-        items.chunked(columns).forEach { rowItems ->
+        rows.forEach { rowItems ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(horizontalSpacing)
+                horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
             ) {
                 rowItems.forEach { item ->
                     BentoGlassMetricCell(
@@ -51,7 +53,7 @@ fun BentoGrid(
                         label = item.label,
                         value = item.value,
                         accent = item.color ?: tc.TextPrimary,
-                        highlight = item.highlight
+                        highlight = item.highlight,
                     )
                 }
                 repeat(columns - rowItems.size) {
@@ -61,4 +63,3 @@ fun BentoGrid(
         }
     }
 }
-

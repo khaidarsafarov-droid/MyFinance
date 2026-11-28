@@ -2,7 +2,7 @@ package com.truckerload.presentation.components
 
 import android.content.res.Configuration
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -23,7 +23,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import kotlinx.coroutines.isActive
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +36,7 @@ import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.TruckerLoadTheme
+import kotlinx.coroutines.isActive
 
 @Composable
 fun EmptyState(
@@ -101,8 +101,8 @@ private fun EmptyStateIllustration(icon: ImageVector) {
             return@LaunchedEffect
         }
         while (isActive) {
-            floatAnim.animateTo(6f, tween(durationMillis = 1800, easing = LinearEasing))
-            floatAnim.animateTo(-6f, tween(durationMillis = 1800, easing = LinearEasing))
+            floatAnim.animateTo(6f, tween(durationMillis = 1800, easing = FastOutSlowInEasing))
+            floatAnim.animateTo(-6f, tween(durationMillis = 1800, easing = FastOutSlowInEasing))
         }
     }
     Box(
@@ -158,12 +158,7 @@ private fun EmptyStateIllustration(icon: ImageVector) {
 }
 
 @Composable
-fun EmptyStateButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    icon: ImageVector? = null,
-) {
+fun EmptyStateButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     TlButton(
         onClick = onClick,
         modifier = modifier
@@ -178,12 +173,7 @@ fun EmptyStateButton(
 }
 
 @Composable
-fun EmptyStateSecondaryButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    icon: ImageVector? = null,
-) {
+fun EmptyStateSecondaryButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     TlOutlinedButton(
         onClick = onClick,
         modifier = modifier
@@ -198,11 +188,7 @@ fun EmptyStateSecondaryButton(
 }
 
 @Composable
-fun EmptyStateTextAction(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun EmptyStateTextAction(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     TextButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
         Text(label)
     }

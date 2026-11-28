@@ -10,11 +10,13 @@ import com.truckerload.data.repository.account.RegistrationService
 import com.truckerload.data.repository.social.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
@@ -50,6 +52,8 @@ class OnboardingGateViewModel @Inject constructor(
 
     fun onSetupCompleted() {
         _needsSetup.value = false
+        // SharedPreferences read is cheap; keep it synchronous so the next frame
+        // already knows whether Telegram onboarding should show (no gate flash).
         _needsTelegramOnboarding.value = telegramShouldPrompt()
     }
 
@@ -63,12 +67,18 @@ class OnboardingGateViewModel @Inject constructor(
             _needsTelegramOnboarding.value = null
             return
         }
-        profileRepository.syncIdentityFromUserProfile()
-        profileRepository.maybeMarkSetupCompleteFromExistingProfile()
         if (setupComplete) {
             _needsSetup.value = false
             _needsTelegramOnboarding.value = telegramShouldPrompt()
+            // Identity sync is not needed to decide the gate; keep it off the first frame.
+            viewModelScope.launch(Dispatchers.IO) {
+                profileRepository.syncIdentityFromUserProfile()
+            }
             return
+        }
+        withContext(Dispatchers.IO) {
+            profileRepository.syncIdentityFromUserProfile()
+            profileRepository.maybeMarkSetupCompleteFromExistingProfile()
         }
         val needsSetup = registrationService.needsRequiredOnboarding() ||
             profileRepository.needsProfileSetup()
