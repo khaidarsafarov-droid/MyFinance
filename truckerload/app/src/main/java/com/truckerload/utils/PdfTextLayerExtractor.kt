@@ -14,9 +14,8 @@ object PdfTextLayerExtractor {
         if (bytes.isEmpty() || ParseInputSanitizer.rejectIfTooLarge(bytes.size)) return ""
         return ParseInputSanitizer.runWithTimeout {
             PDDocument.load(bytes).use { doc ->
-                val pages = doc.numberOfPages.coerceAtMost(maxPages)
                 buildString {
-                    for (pageNumber in 1..pages) {
+                    for (pageNumber in layerPageNumbers(doc.numberOfPages, maxPages)) {
                         val fallback = runCatching { flatText(doc, pageNumber) }.getOrDefault("")
                         val rows = runCatching { pageRows(doc, pageNumber) }.getOrDefault("")
                         val pageText = when {
@@ -36,6 +35,10 @@ object PdfTextLayerExtractor {
             }
         }.orEmpty()
     }
+
+    /** 1-based pages to read: the first [maxPages], plus the last page of a longer PDF (rate/signature block). */
+    internal fun layerPageNumbers(total: Int, maxPages: Int): List<Int> =
+        (1..total.coerceAtMost(maxPages)).toList() + listOfNotNull(total.takeIf { it > maxPages })
 
     /** Text in content-stream order, as the PDF draws it. */
     private fun flatText(doc: PDDocument, pageNumber: Int): String {

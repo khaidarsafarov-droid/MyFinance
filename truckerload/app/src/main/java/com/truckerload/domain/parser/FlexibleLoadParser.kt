@@ -25,7 +25,11 @@ internal object FlexibleLoadParser {
     )
     private val milesPatterns = listOf(
         Regex("""Total\s*Loaded\s*Miles\s*[:\s]*([\d.,]+)""", RegexOption.IGNORE_CASE),
-        Regex("""(?:Loaded\s*Miles|Miles|Мил[иь]|Distance)\s*[:\s]*([\d.,]+)""", RegexOption.IGNORE_CASE),
+        // Not a kilometre figure: "Distance: 540 km" is read by the km fallback and converted.
+        Regex(
+            """(?:Loaded\s*Miles|Miles|Мил[иь]|Distance)\s*[:\s]*([\d.,]+)(?![\d.,])(?!\s*(?:km|км|kilomet))""",
+            RegexOption.IGNORE_CASE,
+        ),
         Regex("""([\d.,]+)\s*mi\b""", RegexOption.IGNORE_CASE),
     )
     private val pickupPatterns = listOf(
@@ -108,7 +112,8 @@ internal object FlexibleLoadParser {
         val pointA = labeledPickup?.takeIf { isPlace(it) } ?: generic.pickup ?: guessA
         val pointB = labeledDelivery?.takeIf { isPlace(it) } ?: generic.delivery ?: guessB
         val tripId = resolveTripId(text, generic.loadId)
-        val date = ParseUtils.normalizeDate(text).takeIf { it.length >= 10 }.orEmpty()
+        val dayFirst = ParseUtils.detectDayFirst(text)
+        val date = ParseUtils.normalizeDate(text, preferDayFirst = dayFirst).takeIf { it.length >= 10 }.orEmpty()
 
         return LoadDraftFields(
             tripId = tripId,
@@ -154,6 +159,9 @@ internal object FlexibleLoadParser {
     )
 
     private const val MIN_SPECIFIC_RATE = 50.0
+    private const val KM_MIN_MILES = 20.0
+    private const val KM_MAX_MILES = 5_000.0
+    private val KM_FALLBACK_MILES = KM_MIN_MILES..KM_MAX_MILES
 
     /** Specific labels win. A bare dollar or a generic "Pay:" on a miles/fee line is skipped. */
     private fun firstMoney(text: String, generic: Double?): Double? {
@@ -197,7 +205,7 @@ internal object FlexibleLoadParser {
             pattern.findAll(text).mapNotNull { match ->
                 ParseUtils.parseMiles(match.groupValues[1]).takeIf { it > 0.0 }
             }.maxOrNull()
-        }.maxOrNull()
+        }.maxOrNull() ?: KilometerMiles.firstAsMiles(text, KM_FALLBACK_MILES)
 
     private val dateOnlyValue = Regex("""^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$""")
 

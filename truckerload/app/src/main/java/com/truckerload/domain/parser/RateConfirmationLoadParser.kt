@@ -96,8 +96,9 @@ internal object RateConfirmationLoadParser {
             ?.uppercase(Locale.US)
             ?.let { token -> if (token.startsWith("PO-") || token.any { it.isLetter() }) token else "PO-$token" }
             .orEmpty()
+        val dayFirst = ParseUtils.detectDayFirst(text)
         val date = pickupDatePattern.find(text)?.groupValues?.get(1)
-            ?.let { ParseUtils.normalizeDate(it, referenceMillis = nowMillis) }
+            ?.let { ParseUtils.normalizeDate(it, referenceMillis = nowMillis, preferDayFirst = dayFirst) }
             .orEmpty()
 
         return ManualLoadFactory.build(
@@ -146,11 +147,14 @@ internal object RateConfirmationLoadParser {
         if (!pickup.isNullOrBlank() || !delivery.isNullOrBlank()) {
             return pickup.orEmpty() to delivery.orEmpty()
         }
-        val cities = cityStateZip.findAll(text)
-            .map { it.groupValues[1].trim() }
-            .filterNot { isBoilerplateCity(it) }
-            .distinct()
-            .toList()
+        // Last resort: first and last city, never from the broker's header/footer address.
+        val cities = BrokerAddressLines.preferNonBroker(text) { body ->
+            cityStateZip.findAll(body)
+                .map { it.groupValues[1].trim() }
+                .filterNot { isBoilerplateCity(it) }
+                .distinct()
+                .toList()
+        }
         return when {
             cities.size >= 2 -> cities.first() to cities.last()
             cities.size == 1 -> cities.first() to ""

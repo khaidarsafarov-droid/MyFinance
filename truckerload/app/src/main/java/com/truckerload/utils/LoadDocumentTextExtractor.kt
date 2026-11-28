@@ -98,9 +98,9 @@ class LoadDocumentTextExtractor(context: Context) {
         }
         return try {
             renderer.use { pdf ->
-                val pageCount = pdf.pageCount.coerceAtMost(MAX_PDF_PAGES)
-                val parts = ArrayList<String>(pageCount)
-                for (index in 0 until pageCount) {
+                val indices = pdfPageIndices(pdf.pageCount)
+                val parts = ArrayList<String>(indices.size)
+                for (index in indices) {
                     pdf.openPage(index).use { page ->
                         val (width, height, matrix) = scaledPdfRender(page.width, page.height)
                         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -153,6 +153,16 @@ class LoadDocumentTextExtractor(context: Context) {
 
     companion object {
         private const val MAX_PDF_PAGES = 8
+
+        /**
+         * First [MAX_PDF_PAGES] pages, plus the last page of a longer PDF: terms fill pages 2–8 while
+         * the rate and signature block usually sit on the final page.
+         */
+        internal fun pdfPageIndices(pageCount: Int): List<Int> = buildList {
+            for (i in 0 until pageCount.coerceAtMost(MAX_PDF_PAGES)) add(i)
+            if (pageCount > MAX_PDF_PAGES) add(pageCount - 1)
+        }
+
         // FIX: full-page ARGB bitmaps on large PDFs can OOM on tablets
         private const val MAX_PDF_EDGE_PX = 2048
         private const val MIN_PDF_TEXT = 40

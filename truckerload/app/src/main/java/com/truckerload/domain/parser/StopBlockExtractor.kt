@@ -26,7 +26,8 @@ internal object StopBlockExtractor {
         """^\s*(?:Rate Details|Payment|Total\b|Notes\b|Driving Directions|Instructions|Detention)""",
         RegexOption.IGNORE_CASE,
     )
-    private const val CITY = """([A-Za-z][A-Za-z.']*(?: [A-Za-z][A-Za-z.']*){0,2})"""
+    private const val CITY_WORD = "[${LatinLetters.LETTER}][${LatinLetters.LETTER}.']*"
+    private const val CITY = """($CITY_WORD(?: $CITY_WORD){0,2})"""
     private const val LEAD = """(?:^|\s{2,}|[|:]\s*|\d\s)"""
     private val withComma = Regex("""$LEAD$CITY\s*,\s*([A-Za-z]{2}|[A-Za-z]+(?: [A-Za-z]+)?)\s+\d{5}(?:-\d{4})?\b""")
     private val noComma = Regex("""$LEAD$CITY\s+([A-Z]{2})\s+\d{5}(?:-\d{4})?\b""")

@@ -125,7 +125,7 @@ internal object RateConTextExtractor {
 
     private val badMilesLine = Regex("deadhead|total\\s*mi\\b|empty|per\\s*mile|/\\s*mi\\b|\\bx\\s*\\.?\\d", RegexOption.IGNORE_CASE)
     private val milesLabeled = Regex(
-        "(?:loaded\\s*mi(?:les)?|distance|mileage|miles?)\\s*[:\\-]?\\s*(\\d[\\d,]*\\.?\\d*)",
+        "(?:loaded\\s*mi(?:les)?|distance|mileage|miles?)\\s*[:\\-]?\\s*(\\d[\\d,]*\\.?\\d*)(?![\\d.,])(?!\\s*(?:km|км|kilomet))",
         RegexOption.IGNORE_CASE,
     )
     private val milesSuffix = Regex("(?<![\\d$.,/])(\\d[\\d,]*\\.?\\d*)\\s*(?:loaded\\s*)?mi(?:les)?\\b", RegexOption.IGNORE_CASE)
@@ -141,7 +141,7 @@ internal object RateConTextExtractor {
             }
             if (hit != null) return hit
         }
-        return null
+        return KilometerMiles.firstAsMiles(good.joinToString("\n"), MIN_MILES..MAX_MILES)
     }
 
     // ---- load id -----------------------------------------------------------------------------
@@ -178,10 +178,11 @@ internal object RateConTextExtractor {
         RegexOption.IGNORE_CASE,
     )
     private val stateCodes = StateCodes.all
+    private const val PLACE_WORD = "[${LatinLetters.LETTER}][${LatinLetters.LETTER}.'\\-]*"
     private val cityStateZip = Regex(
-        "([A-Za-z][A-Za-z.'\\-]*(?: [A-Za-z][A-Za-z.'\\-]*){0,2}),? ([A-Z]{2})\\s+(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z]\\s?\\d[A-Z]\\d)\\b",
+        "($PLACE_WORD(?: $PLACE_WORD){0,2}),? ([A-Z]{2})\\s+(\\d{5}(?:-\\d{4})?|[A-Z]\\d[A-Z]\\s?\\d[A-Z]\\d)\\b",
     )
-    private val cityComma = Regex("([A-Za-z][A-Za-z.'\\-]*(?: [A-Za-z][A-Za-z.'\\-]*){0,2}), ?([A-Z]{2})\\b")
+    private val cityComma = Regex("($PLACE_WORD(?: $PLACE_WORD){0,2}), ?([A-Z]{2})\\b")
     private const val WINDOW = 14
 
     private fun cityStateOn(line: String): String? {
