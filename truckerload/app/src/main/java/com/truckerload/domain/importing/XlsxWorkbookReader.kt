@@ -29,14 +29,14 @@ object XlsxWorkbookReader {
         }
     }
 
-    @Suppress("MaxLineLength")
-    fun readPrimaryTable(bytes: ByteArray): List<List<String>> = readAllSheets(bytes).maxByOrNull { scoreTable(it) }.orEmpty()
-
-    private fun scoreTable(rows: List<List<String>>): Int {
-        if (rows.isEmpty()) return 0
-        val headerIdx = DieselSpreadsheetParser.findHeaderRowIndex(rows) ?: 0
-        val headerScore = rows.getOrNull(headerIdx)?.count { it.isNotBlank() } ?: 0
-        return rows.size * 10 + headerScore
+    /**
+     * The data sheet of a multi-sheet export: sheets with recognised column headers win over
+     * help/notes sheets (which have none); among those the largest wins, as before.
+     */
+    fun readPrimaryTable(bytes: ByteArray): List<List<String>> {
+        val tables = readAllSheets(bytes)
+        val withHeader = tables.filter { DieselSpreadsheetParser.findHeaderRowIndex(it) != null }
+        return withHeader.ifEmpty { tables }.maxByOrNull { it.size }.orEmpty()
     }
 
     internal fun readZipEntry(bytes: ByteArray, path: String): String? {

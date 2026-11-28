@@ -7,10 +7,12 @@ import java.util.zip.ZipOutputStream
 /** Builds a minimal .xlsx workbook for unit tests. */
 object MinimalXlsxBuilder {
 
-    fun build(headers: List<String>, rows: List<List<String>>): ByteArray {
-        val table = listOf(headers) + rows
+    fun build(headers: List<String>, rows: List<List<String>>): ByteArray = buildSheets(listOf(listOf(headers) + rows))
+
+    /** One worksheet per table (sheet1.xml, sheet2.xml, ...), sharing one string table. */
+    fun buildSheets(tables: List<List<List<String>>>): ByteArray {
         val strings = linkedSetOf<String>()
-        table.flatten().forEach { strings += it }
+        tables.flatten().flatten().forEach { strings += it }
         val stringList = strings.toList()
         val indexOf: (String) -> Int = { stringList.indexOf(it) }
 
@@ -23,21 +25,7 @@ object MinimalXlsxBuilder {
             append("</sst>")
         }
 
-        val sheetXml = buildString {
-            append("""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>""")
-            append("""<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>""")
-            table.forEachIndexed { rowIdx, row ->
-                val rowNumber = rowIdx + 1
-                append("""<row r="$rowNumber">""")
-                row.forEachIndexed { colIdx, cell ->
-                    val col = columnLetters(colIdx)
-                    val ref = "$col$rowNumber"
-                    append("""<c r="$ref" t="s"><v>${indexOf(cell)}</v></c>""")
-                }
-                append("</row>")
-            }
-            append("</sheetData></worksheet>")
-        }
+        val sheetXmls = tables.map { table -> sheetXml(table, indexOf) }
 
         val contentTypes = """
             <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -79,9 +67,23 @@ object MinimalXlsxBuilder {
             writeEntry(zip, "xl/workbook.xml", workbook)
             writeEntry(zip, "xl/_rels/workbook.xml.rels", rels)
             writeEntry(zip, "xl/sharedStrings.xml", sharedXml)
-            writeEntry(zip, "xl/worksheets/sheet1.xml", sheetXml)
+            sheetXmls.forEachIndexed { i, xml -> writeEntry(zip, "xl/worksheets/sheet${i + 1}.xml", xml) }
         }
         return out.toByteArray()
+    }
+
+    private fun sheetXml(table: List<List<String>>, indexOf: (String) -> Int): String = buildString {
+        append("""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>""")
+        append("""<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>""")
+        table.forEachIndexed { rowIdx, row ->
+            val rowNumber = rowIdx + 1
+            append("""<row r="$rowNumber">""")
+            row.forEachIndexed { colIdx, cell ->
+                append("""<c r="${columnLetters(colIdx)}$rowNumber" t="s"><v>${indexOf(cell)}</v></c>""")
+            }
+            append("</row>")
+        }
+        append("</sheetData></worksheet>")
     }
 
     private fun writeEntry(zip: ZipOutputStream, path: String, content: String) {

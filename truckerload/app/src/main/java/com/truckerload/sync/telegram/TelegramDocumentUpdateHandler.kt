@@ -6,6 +6,7 @@ import com.truckerload.R
 import com.truckerload.data.remote.TelegramApi
 import com.truckerload.data.remote.TelegramUpdate
 import com.truckerload.data.repository.LoadRepository
+import com.truckerload.domain.ingest.DocumentBytesDecoder
 import com.truckerload.sync.import.ImportDocumentHandler
 import com.truckerload.sync.import.ImportSessionManager
 
@@ -85,7 +86,7 @@ internal class TelegramDocumentUpdateHandler(
             return
         }
         val reply = messageParser.importMessageHandler(loadRepository, prefs)
-            .handle(update.chatId, bytes.toString(Charsets.UTF_8), apiClient.api())
+            .handle(update.chatId, DocumentBytesDecoder.decodeText(bytes), apiClient.api())
         if (reply.isNotBlank()) apiClient.sendWithMenu(update.chatId, reply)
     }
 

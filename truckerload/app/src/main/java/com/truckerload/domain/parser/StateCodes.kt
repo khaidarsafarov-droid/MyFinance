@@ -4,7 +4,8 @@ package com.truckerload.domain.parser
 internal object StateCodes {
     val all: Set<String> = (
         "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT " +
-            "NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY ON QC BC AB MB NS NB"
+            "NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY " +
+            "ON QC BC AB MB NS NB SK PE NL YT NT NU"
         ).split(' ').toSet()
 
     /** Full state names (upper case) to their two-letter codes, for "SAYREVILLE,New Jersey 08872". */
