@@ -42,7 +42,13 @@ internal object RateConTextExtractor {
 
     // ---- money -------------------------------------------------------------------------------
 
-    private val amount = Regex("""\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)""")
+    /** Optional currency prefix: `$`, `C$`/`CA$`, `€`, or an upper-case `CAD`/`USD`/`EUR` code. */
+    private val amount = Regex(
+        """(?:(?<![A-Za-z])(?:CAD|USD|EUR)\s?|(?<![A-Za-z])CA?\$|\$|€)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)""",
+    )
+    private val currencyCode = Regex("(?<![A-Za-z])(?:CAD|USD|EUR)")
+
+    private fun hasCurrency(token: String): Boolean = token.contains('$') || token.contains('€') || currencyCode.containsMatchIn(token)
     private val badMoneyLine = Regex(
         "no\\s+update|photo|chargeback|cancel|lumper|штраф|multa|shtraf|jarima|insurance|liabil|cargo|\\bvalue\\b|\\bfine[ds]?\\b|penalt|\\blate\\b|deduct|reduc|\\bfee\\b|advance|" +
             "quick\\s*pay|detention|tonu|\\bper\\s*(?:hour|hr|day|occurrence|every|stop)|/\\s*(?:hr|day)|deadhead|incentive|bonus|reserve|" +
@@ -65,7 +71,7 @@ internal object RateConTextExtractor {
     private const val MAX_RATE = 35_000.0
 
     private fun amountsOn(line: String, itemSum: Double = 0.0): List<Double> = amount.findAll(line).mapNotNull { m ->
-        val hasDollar = m.value.contains('$')
+        val hasDollar = hasCurrency(m.value)
         val parsed = m.groupValues[1].replace(",", "").toDoubleOrNull() ?: return@mapNotNull null
         // OCR reads "$" as "5" ("51,850" for "$1,850"): checked against the itemised lines BEFORE the cap drops it.
         val v = leadingFiveFix(parsed, itemSum)
@@ -106,7 +112,7 @@ internal object RateConTextExtractor {
         if (totals.isNotEmpty()) return mostCommonThenMax(totals)
         val labeled = good.filter { rateLabel.containsMatchIn(it) }.mapNotNull { amountsOn(it).lastOrNull() }
         if (labeled.isNotEmpty()) return labeled.first()
-        return good.flatMap { line -> amount.findAll(line).filter { it.value.contains('$') }.map { it.groupValues[1] } }
+        return good.flatMap { line -> amount.findAll(line).filter { hasCurrency(it.value) }.map { it.groupValues[1] } }
             .mapNotNull { it.replace(",", "").toDoubleOrNull() }
             .filter { it in MIN_RATE..MAX_RATE }
             .maxOrNull()

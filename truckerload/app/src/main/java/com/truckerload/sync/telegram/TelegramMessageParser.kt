@@ -16,6 +16,7 @@ import com.truckerload.data.repository.LoadImportRepositoryImpl
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PaycheckRepository
 import com.truckerload.domain.import.usecase.ImportLoadsUseCase
+import com.truckerload.domain.ingest.DocumentBytesDecoder
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Paycheck
 import com.truckerload.domain.parser.LoadParsingEngine
@@ -307,7 +308,7 @@ class TelegramMessageParser(
             Log.e(TAG, "download export file failed: ${LogRedactor.redact(e.message)}", LogRedactor.redactThrowable(e))
             return context.getString(R.string.restore_error, e.message.orEmpty())
         }
-        val text = bytes.toString(Charsets.UTF_8)
+        val text = DocumentBytesDecoder.decodeText(bytes)
         val config = parserConfig()
         val result = LoadImporter.importFromText(loadRepository, text, config)
         if (result.parsed == 0) {

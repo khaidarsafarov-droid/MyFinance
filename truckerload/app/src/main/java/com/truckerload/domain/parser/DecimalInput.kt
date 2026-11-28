@@ -22,7 +22,11 @@ object DecimalInput {
         if (raw == null) return null
         val compact = raw.trim()
             .replace("USD", "", ignoreCase = true)
-            .filterNot { it == '$' || it.isWhitespace() || it == '\u00A0' }
+            .replace("CAD", "", ignoreCase = true)
+            .replace("EUR", "", ignoreCase = true)
+            .replace("CA$", "", ignoreCase = true)
+            .replace("C$", "", ignoreCase = true)
+            .filterNot { it == '$' || it == '€' || it.isWhitespace() || it == '\u00A0' }
         if (compact.isEmpty()) return null
         val negative = compact.startsWith('-')
         val body = compact.removePrefix("-")

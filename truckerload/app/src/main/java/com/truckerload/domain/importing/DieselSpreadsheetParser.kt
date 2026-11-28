@@ -56,8 +56,7 @@ object DieselSpreadsheetParser {
     private val DRIVER_HEADERS = setOf("driver", "driver name", "driver's name", "водитель")
 
     fun parse(bytes: ByteArray, fileName: String): DieselSpreadsheetImport {
-        val tables = XlsxWorkbookReader.readAllSheets(bytes)
-        val table = tables.maxByOrNull { it.size }.orEmpty()
+        val table = XlsxWorkbookReader.readPrimaryTable(bytes)
         require(table.isNotEmpty()) { "empty_workbook" }
         val meta = parseFileName(fileName)
         val headerIdx = findHeaderRowIndex(table)

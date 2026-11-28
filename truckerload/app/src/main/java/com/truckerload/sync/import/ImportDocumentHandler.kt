@@ -7,6 +7,7 @@ import com.truckerload.domain.import.model.ImportException
 import com.truckerload.domain.import.parser.TelegramHtmlExportParser
 import com.truckerload.domain.import.parser.TelegramJsonExportParser
 import com.truckerload.domain.import.usecase.ImportLoadsUseCase
+import com.truckerload.domain.ingest.DocumentBytesDecoder
 
 class ImportDocumentHandler(
     private val context: Context,
@@ -52,7 +53,8 @@ class ImportDocumentHandler(
             return msg
         }
 
-        val fileContent = bytes.toString(Charsets.UTF_8)
+        // UTF-8 BOM and windows-1251 exports decode cleanly (CSV from Excel on a Russian Windows).
+        val fileContent = DocumentBytesDecoder.decodeText(bytes)
         val isJson = TelegramJsonExportParser.isTelegramJsonExport(fileContent) ||
             isSupportedJson(fileName, mimeType)
         val isCsv = isSupportedCsv(fileName, mimeType)
