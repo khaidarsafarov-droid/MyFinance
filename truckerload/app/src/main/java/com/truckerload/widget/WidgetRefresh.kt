@@ -7,6 +7,7 @@ import android.util.Log
 import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.utils.logFailure
 import com.truckerload.utils.runCatchingCancellable
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,7 +17,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private const val TAG = "WidgetRefresh"
-private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+// Runs when the app goes to the background (flushForHomeScreen). An unexpected error
+// while painting widgets is logged; it must not crash the process.
+private val scope = CoroutineScope(
+    SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, error ->
+        logFailure(TAG, "Widget refresh stopped by an unexpected error", error)
+    },
+)
 private val mainHandler = Handler(Looper.getMainLooper())
 
 object WidgetRefresh {
