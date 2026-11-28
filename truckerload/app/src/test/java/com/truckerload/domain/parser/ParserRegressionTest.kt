@@ -42,6 +42,10 @@ class ParserRegressionTest {
         return expected.isBlank() || expected == old.date.take(10)
     }
 
+    /** Adding the missing state to a bare city (`Gary` -> `Gary, IN`) only fills a blank. */
+    private fun placeChanged(old: String, now: String): Boolean =
+        old.isNotBlank() && old != now && !(!old.contains(',') && now.startsWith("$old, "))
+
     private fun changedFields(id: String, old: LoadDraftFields, now: LoadDraftFields): List<String> = listOfNotNull(
         "tripId ${old.tripId}->${now.tripId}".takeIf { old.tripId.isNotBlank() && old.tripId != now.tripId },
         "date ${old.date}->${now.date}".takeIf {
@@ -49,8 +53,8 @@ class ParserRegressionTest {
         },
         "rate ${old.rate}->${now.rate}".takeIf { old.rate.isNotBlank() && old.rate != now.rate },
         "miles ${old.miles}->${now.miles}".takeIf { old.miles.isNotBlank() && old.miles != now.miles },
-        "pointA ${old.pointA}->${now.pointA}".takeIf { old.pointA.isNotBlank() && old.pointA != now.pointA },
-        "pointB ${old.pointB}->${now.pointB}".takeIf { old.pointB.isNotBlank() && old.pointB != now.pointB },
+        "pointA ${old.pointA}->${now.pointA}".takeIf { placeChanged(old.pointA, now.pointA) },
+        "pointB ${old.pointB}->${now.pointB}".takeIf { placeChanged(old.pointB, now.pointB) },
     )
 
     /** Every value the old parser produced correctly stays byte-for-byte; the new schemes may only add blanks. */

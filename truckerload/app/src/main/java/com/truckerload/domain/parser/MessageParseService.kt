@@ -97,9 +97,10 @@ class MessageParseService {
         }
         // A revised / explicit total / currency-labelled rate line beats a line item or a previous rate.
         val explicitRate = RateSignals.explicitRate(rawMessage)?.let { LoadDraftFields.formatAmount(it) }
-        if (merged != null && !merged.isEmpty()) {
-            val lastDelivery = LastDeliveryFinder.find(rawMessage)
-            return merged.copy(rate = explicitRate ?: merged.rate, pointB = lastDelivery ?: merged.pointB)
+        val table = DelimitedDraftExtractor.extract(rawMessage)
+        val withTable = table?.let { withTable(merged ?: LoadDraftFields(), it) } ?: merged
+        if (withTable != null && !withTable.isEmpty()) {
+            return withSignals(withTable.copy(rate = explicitRate ?: withTable.rate), rawMessage)
         }
         val flattened = JsonLoadParser.flattenToText(rawMessage)
         return if (flattened.isBlank()) direct else FlexibleLoadParser.extractFields(flattened)
@@ -129,6 +130,38 @@ class MessageParseService {
 
     private fun todayOf(referenceMillis: Long): java.time.LocalDate =
         java.time.Instant.ofEpochMilli(referenceMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+
+    /** CSV / TSV exports: blanks from the header-aware draft, its total / payout column over a linehaul, `Gary` + `IN`. */
+    private fun withTable(draft: LoadDraftFields, table: DelimitedDraftExtractor.Draft): LoadDraftFields {
+        val tableRate = table.rate?.let { LoadDraftFields.formatAmount(it) }.orEmpty()
+        fun place(current: String, fromTable: String) =
+            if (current.isNotBlank() && !current.contains(',') && fromTable.startsWith("$current,")) fromTable else current
+        val filled = draft.fillBlanksFrom(
+            LoadDraftFields(
+                tripId = table.tripId,
+                rate = tableRate,
+                miles = table.miles?.let { LoadDraftFields.formatAmount(it) }.orEmpty(),
+                pointA = table.pickup,
+                pointB = table.delivery,
+            ),
+        )
+        return filled.copy(
+            rate = if (table.explicitTotal && tableRate.isNotBlank()) tableRate else filled.rate,
+            pointA = place(filled.pointA, table.pickup),
+            pointB = place(filled.pointB, table.delivery),
+        )
+    }
+
+    /** Fills a missing id / miles, replaces miles that are really the rate or include deadhead, and takes the last delivery stop. */
+    private fun withSignals(draft: LoadDraftFields, rawMessage: String): LoadDraftFields {
+        val lastDelivery = LastDeliveryFinder.find(rawMessage)
+        val tripId = draft.tripId.ifBlank { IdMilesSignals.loadId(rawMessage).orEmpty() }
+        val miles = IdMilesSignals.miles(rawMessage)?.let { (value, loaded) ->
+            val wrong = draft.miles.isBlank() || draft.miles == draft.rate || loaded
+            if (wrong) LoadDraftFields.formatAmount(value) else null
+        } ?: draft.miles
+        return draft.copy(tripId = tripId, miles = miles, pointB = lastDelivery ?: draft.pointB)
+    }
 
     private fun todayIso(referenceMillis: Long): String = todayOf(referenceMillis).toString()
 
