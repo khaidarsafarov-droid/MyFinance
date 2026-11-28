@@ -235,7 +235,7 @@ class AccountantWorkbookBuilderTest {
         assertEquals(blank(), byLabel.getValue(""))
         assertEquals("String", rows[0][0].type)
         assertEquals(number(input.year.toString(), "Integer"), byLabel.getValue("Год"))
-        assertEquals(number("50000.00", "Money"), byLabel.getValue("Валовой доход (paycheck), USD"))
+        assertEquals(number("50000.00", "Money"), byLabel.getValue("Валовой доход (зарплата), USD"))
         assertEquals(number("1", "Integer"), byLabel.getValue("Грузов"))
         assertEquals(
             number(input.loads.map { it.totalRate }.sum().formatPlain(), "Money"),

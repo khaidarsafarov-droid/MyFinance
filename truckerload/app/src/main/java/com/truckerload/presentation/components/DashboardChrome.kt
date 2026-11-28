@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,13 +26,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -40,6 +48,40 @@ import com.truckerload.presentation.theme.UiDimens
 private val HeroShape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
 private val CardShape = RoundedCornerShape(24.dp)
 private val TileShape = RoundedCornerShape(12.dp)
+
+/**
+ * Large screen title that never hyphenates mid-word and shrinks to fit
+ * instead of overflowing into a broken line (e.g. "Добави / ть груз").
+ */
+@Composable
+internal fun AutoshrinkLargeTitle(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+    maxLines: Int = 2,
+    minFontSize: TextUnit = 20.sp,
+) {
+    val maxFontSize = style.fontSize.let { if (it.isSp) it else 32.sp }
+    Text(
+        text = text,
+        color = color,
+        style = style.copy(
+            hyphens = Hyphens.None,
+            lineBreak = LineBreak.Heading,
+            lineHeight = 1.2.em,
+        ),
+        fontWeight = FontWeight.Bold,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = minFontSize,
+            maxFontSize = maxFontSize,
+            stepSize = 1.sp,
+        ),
+        modifier = modifier,
+    )
+}
 
 /**
  * Full-bleed indigo hero used by every Dashboard page.
@@ -89,13 +131,9 @@ fun DashboardHero(
                     }
                 }
             }
-            Text(
+            AutoshrinkLargeTitle(
                 text = title,
                 color = onHero,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
                     .padding(start = 8.dp, end = 8.dp),

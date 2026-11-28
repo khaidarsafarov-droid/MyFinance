@@ -66,10 +66,10 @@ fun OneUiLargeTitleHeader(
                 content = actions,
             )
         }
-        Text(
+        AutoshrinkLargeTitle(
             text = title,
-            style = AppTypography.ScreenTitle,
             color = cs.onBackground,
+            style = AppTypography.ScreenTitle,
             modifier = Modifier.padding(top = 4.dp),
         )
         subtitle?.takeIf { it.isNotBlank() }?.let {

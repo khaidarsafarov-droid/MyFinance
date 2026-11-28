@@ -153,10 +153,10 @@ fun SoftTabletPageHeader(
             }
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            AutoshrinkLargeTitle(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 color = tc.TextPrimary,
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
             )
             subtitle?.takeIf { it.isNotBlank() }?.let {
                 Text(
