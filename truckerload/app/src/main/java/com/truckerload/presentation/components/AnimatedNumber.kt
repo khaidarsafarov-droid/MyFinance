@@ -6,7 +6,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -27,15 +29,19 @@ fun AnimatedNumber(
     useNeon: Boolean = false,
 ) {
     val reduceMotion = LocalReduceMotion.current
-    val animatedValue by animateFloatAsState(
+    val animatedValueState = animateFloatAsState(
         targetValue = target.toFloat(),
         animationSpec = tween(
             motionDurationMs(reduceMotion, 800),
             easing = EaseOutCubic,
         ),
-        label = "animatedNumber"
+        label = "animatedNumber",
     )
-    val formatted = prefix + String.format(Locale.US, format, animatedValue.toDouble()) + suffix
+    val formatted by remember(format, prefix, suffix) {
+        derivedStateOf {
+            prefix + String.format(Locale.US, format, animatedValueState.value.toDouble()) + suffix
+        }
+    }
     if (useNeon) {
         NeonText(text = formatted, modifier = modifier, fontSize = fontSize, color = color)
     } else {

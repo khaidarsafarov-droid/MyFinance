@@ -1,8 +1,20 @@
 package com.truckerload.presentation.components
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import com.truckerload.presentation.navigation.Routes
+import com.truckerload.presentation.theme.navAddLoadEnter
+import com.truckerload.presentation.theme.navAddLoadExit
+import com.truckerload.presentation.theme.navFadeThroughEnter
+import com.truckerload.presentation.theme.navFadeThroughExit
+import com.truckerload.presentation.theme.navForwardExit
+import com.truckerload.presentation.theme.navModalExit
+import com.truckerload.presentation.theme.navModalPopEnter
+import com.truckerload.presentation.theme.navPopEnter
+import com.truckerload.presentation.theme.navSharedElementEnter
+import com.truckerload.presentation.theme.navSharedElementExit
 
 enum class MainTabClickAction {
     NO_OP,
@@ -17,8 +29,7 @@ fun shouldShowPhoneBottomBar(route: String?): Boolean {
     return phoneTabForRoute(current) != null || isPhoneChromeToolRoute(current)
 }
 
-fun isPhoneDestinationSelected(currentRoute: String?, targetRoute: String): Boolean =
-    phoneTabForRoute(currentRoute) == targetRoute
+fun isPhoneDestinationSelected(currentRoute: String?, targetRoute: String): Boolean = phoneTabForRoute(currentRoute) == targetRoute
 
 /**
  * Bottom-tab owner for the current destination. Nested screens (map, load
@@ -40,11 +51,7 @@ fun phoneTabForRoute(currentRoute: String?): String? {
  * Tapping the already-selected tab pops nested screens (map → statistics)
  * instead of trapping the user until system Back.
  */
-fun resolveMainTabClick(
-    currentRoute: String?,
-    targetTab: String,
-    tabRootInBackStack: Boolean,
-): MainTabClickAction {
+fun resolveMainTabClick(currentRoute: String?, targetTab: String, tabRootInBackStack: Boolean): MainTabClickAction {
     val currentTab = phoneTabForRoute(currentRoute)
     if (currentTab != targetTab) return MainTabClickAction.SWITCH_TAB
     if (currentRoute == targetTab) return MainTabClickAction.NO_OP
@@ -52,14 +59,12 @@ fun resolveMainTabClick(
     return MainTabClickAction.POP_ONCE
 }
 
-fun navigateToMainRoute(
-    route: String,
-    navController: NavHostController,
-) {
+fun navigateToMainRoute(route: String, navController: NavHostController) {
     val current = navController.currentDestination?.route
     val tabRootInBackStack = tabRootInBackStack(navController, route)
     when (resolveMainTabClick(current, route, tabRootInBackStack)) {
         MainTabClickAction.NO_OP -> Unit
+
         MainTabClickAction.POP_TO_TAB_ROOT,
         MainTabClickAction.POP_ONCE,
         -> {
@@ -67,6 +72,7 @@ fun navigateToMainRoute(
                 navController.popBackStack()
             }
         }
+
         MainTabClickAction.SWITCH_TAB -> {
             // Profile/settings stacks: pop to tab root when it exists instead of
             // launchSingleTop leaving tool screens on top.
@@ -99,45 +105,69 @@ internal fun mainTabSlideSign(fromRoute: String?, toRoute: String?): Int {
     return if (to > from) 1 else -1
 }
 
-internal fun isImmersivePhoneRoute(route: String): Boolean =
-    route == Routes.CAMERA ||
-        route.startsWith("camera_load") ||
-        route == Routes.SCANNER ||
-        route.startsWith("scanner_load") ||
-        route.startsWith("attach_pick") ||
-        route == Routes.SCAN_GALLERY ||
-        route == Routes.PHOTO_GALLERY ||
-        route == Routes.GALLERY ||
-        route == Routes.GALLERY_LOAD ||
-        route == Routes.GALLERY_VIEWER ||
-        route.startsWith("photo_detail") ||
-        route.startsWith("scan_detail") ||
-        route == Routes.ADD_PAYCHECK ||
-        route.startsWith(Routes.ADD_DIESEL) ||
-        route == Routes.MISC_EXPENSES
+internal fun isImmersivePhoneRoute(route: String): Boolean = route == Routes.CAMERA ||
+    route.startsWith("camera_load") ||
+    route == Routes.SCANNER ||
+    route.startsWith("scanner_load") ||
+    route.startsWith("attach_pick") ||
+    route == Routes.SCAN_GALLERY ||
+    route == Routes.PHOTO_GALLERY ||
+    route == Routes.GALLERY ||
+    route == Routes.GALLERY_LOAD ||
+    route == Routes.GALLERY_VIEWER ||
+    route.startsWith("photo_detail") ||
+    route.startsWith("scan_detail") ||
+    route == Routes.ADD_PAYCHECK ||
+    route.startsWith(Routes.ADD_DIESEL) ||
+    route == Routes.MISC_EXPENSES
+
+internal fun isPhoneTopLevelRoute(route: String?): Boolean =
+    route in phoneBottomDestinations || route == Routes.ANALYTICS || route == Routes.MAP
+
+internal fun isPhoneModalRoute(route: String?): Boolean = route != null && isImmersivePhoneRoute(route)
+
+internal fun isLoadDetailRoute(route: String?): Boolean = route == Routes.LOAD_DETAIL
+
+internal fun isAddLoadRoute(route: String?): Boolean = route == Routes.ADD_LOAD
 
 /** Non-immersive tool screens where phone users still need the bottom tab bar. */
-internal fun isPhoneChromeToolRoute(route: String): Boolean =
-    route == Routes.SETTINGS ||
-        route == Routes.PRIVACY_SETTINGS ||
-        route == Routes.LANGUAGE_SETTINGS ||
-        route == Routes.ABOUT ||
-        route == Routes.IMPROVE ||
-        route == Routes.MAINTENANCE ||
-        route == Routes.TAX_TRACKER ||
-        route == Routes.DIESEL ||
-        route == Routes.PAYCHECK
+internal fun isPhoneChromeToolRoute(route: String): Boolean = route == Routes.SETTINGS ||
+    route == Routes.PRIVACY_SETTINGS ||
+    route == Routes.LANGUAGE_SETTINGS ||
+    route == Routes.ABOUT ||
+    route == Routes.IMPROVE ||
+    route == Routes.MAINTENANCE ||
+    route == Routes.TAX_TRACKER ||
+    route == Routes.DIESEL ||
+    route == Routes.PAYCHECK
 
-internal fun isHomeTabRoute(route: String): Boolean =
-    route == Routes.HOME ||
-        route.startsWith("load_detail") ||
-        route.startsWith("edit_load") ||
-        route == Routes.ADD_LOAD
+internal fun isHomeTabRoute(route: String): Boolean = route == Routes.HOME ||
+    route.startsWith("load_detail") ||
+    route.startsWith("edit_load") ||
+    route == Routes.ADD_LOAD
 
-internal fun isStatsTabRoute(route: String): Boolean =
-    route == Routes.STATS ||
-        route == Routes.ANALYTICS ||
-        route == Routes.MAP
+internal fun isStatsTabRoute(route: String): Boolean = route == Routes.STATS ||
+    route == Routes.ANALYTICS ||
+    route == Routes.MAP
 
-internal fun isProfileTabRoute(route: String): Boolean =
-    route == Routes.PROFILE
+internal fun isProfileTabRoute(route: String): Boolean = route == Routes.PROFILE
+
+/**
+ * Route-aware exit/popEnter for top-level tabs so pushing a detail/settings/modal screen
+ * from a tab matches the incoming screen's motion and predictive back stays synced.
+ */
+fun topLevelExitTransition(reduceMotion: Boolean, targetRoute: String?): ExitTransition = when {
+    isPhoneTopLevelRoute(targetRoute) -> navFadeThroughExit(reduceMotion)
+    isAddLoadRoute(targetRoute) -> navAddLoadExit(reduceMotion)
+    isLoadDetailRoute(targetRoute) -> navSharedElementExit(reduceMotion)
+    isPhoneModalRoute(targetRoute) -> navModalExit(reduceMotion)
+    else -> navForwardExit(reduceMotion)
+}
+
+fun topLevelPopEnterTransition(reduceMotion: Boolean, initialRoute: String?): EnterTransition = when {
+    isPhoneTopLevelRoute(initialRoute) -> navFadeThroughEnter(reduceMotion)
+    isAddLoadRoute(initialRoute) -> navAddLoadEnter(reduceMotion)
+    isLoadDetailRoute(initialRoute) -> navSharedElementEnter(reduceMotion)
+    isPhoneModalRoute(initialRoute) -> navModalPopEnter(reduceMotion)
+    else -> navPopEnter(reduceMotion)
+}

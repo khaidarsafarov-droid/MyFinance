@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -20,6 +23,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -49,31 +53,30 @@ fun AnimatedCircularProgress(
     val tc = LocalTruckColors.current
     val cs = MaterialTheme.colorScheme
     val reduceMotion = LocalReduceMotion.current
-    val ringMotion = tween<Float>(
-        motionDurationMs(reduceMotion, 450),
-        easing = EaseOutCubic,
-    )
-    val animatedProgress by animateFloatAsState(
+    val ringMotion = remember(reduceMotion) {
+        tween<Float>(motionDurationMs(reduceMotion, 450), easing = EaseOutCubic)
+    }
+    val animatedProgressState = animateFloatAsState(
         targetValue = progressPercent.coerceIn(0f, 100f),
         animationSpec = ringMotion,
         label = "ringProgress",
     )
-    val animatedLabel by animateFloatAsState(
+    val animatedLabelState = animateFloatAsState(
         targetValue = progressPercent.coerceAtLeast(0f),
         animationSpec = ringMotion,
         label = "ringPercent",
     )
-    val animatedGross by animateFloatAsState(
+    val animatedGrossState = animateFloatAsState(
         targetValue = gross.toFloat(),
-        animationSpec = tween(
-            motionDurationMs(reduceMotion, 350),
-            easing = EaseOutCubic,
-        ),
+        animationSpec = remember(reduceMotion) {
+            tween(motionDurationMs(reduceMotion, 350), easing = EaseOutCubic)
+        },
         label = "ringGross",
     )
 
     val ringBrush = DarkGlassGradients.progressRing
     val onHero = MaterialTheme.colorScheme.onPrimary
+    val trackColor = if (onDarkBackground) onHero.copy(alpha = 0.25f) else tc.ProgressTrack
 
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(size)) {
@@ -83,11 +86,7 @@ fun AnimatedCircularProgress(
             val arcSize = Size(diameter, diameter)
 
             drawArc(
-                color = if (onDarkBackground) {
-                    onHero.copy(alpha = 0.25f)
-                } else {
-                    tc.ProgressTrack
-                },
+                color = trackColor,
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -96,7 +95,7 @@ fun AnimatedCircularProgress(
                 style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
 
-            val sweep = 360f * (animatedProgress / 100f)
+            val sweep = 360f * (animatedProgressState.value / 100f)
             if (sweep > 0f) {
                 drawArc(
                     brush = ringBrush,
@@ -111,13 +110,14 @@ fun AnimatedCircularProgress(
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = MoneyFormat.formatCurrency(animatedGross.toDouble()),
+            AnimatedGrossLabel(
+                grossState = animatedGrossState,
                 style = if (onDarkBackground) AppTypography.HeroNumberOnDark else AppTypography.HeroNumber,
             )
             if (goal > 0) {
+                val goalFormatted = remember(goal) { MoneyFormat.formatCurrency(goal) }
                 Text(
-                    text = stringResource(R.string.widget_goal_out_of, MoneyFormat.formatCurrency(goal)),
+                    text = stringResource(R.string.widget_goal_out_of, goalFormatted),
                     style = if (onDarkBackground) {
                         AppTypography.Subtitle.copy(color = onHero.copy(alpha = 0.75f))
                     } else {
@@ -126,8 +126,8 @@ fun AnimatedCircularProgress(
                 )
             }
             if (showPercent) {
-                Text(
-                    text = "${animatedLabel.toInt()}%",
+                AnimatedPercentLabel(
+                    percentState = animatedLabelState,
                     style = if (onDarkBackground) {
                         AppTypography.CardTitle.copy(
                             fontWeight = FontWeight.Bold,
@@ -142,4 +142,20 @@ fun AnimatedCircularProgress(
             }
         }
     }
+}
+
+@Composable
+private fun AnimatedGrossLabel(grossState: State<Float>, style: TextStyle) {
+    val formatted by remember {
+        derivedStateOf { MoneyFormat.formatCurrency(grossState.value.toDouble()) }
+    }
+    Text(text = formatted, style = style)
+}
+
+@Composable
+private fun AnimatedPercentLabel(percentState: State<Float>, style: TextStyle, modifier: Modifier = Modifier) {
+    val formatted by remember {
+        derivedStateOf { "${percentState.value.toInt()}%" }
+    }
+    Text(text = formatted, style = style, modifier = modifier)
 }

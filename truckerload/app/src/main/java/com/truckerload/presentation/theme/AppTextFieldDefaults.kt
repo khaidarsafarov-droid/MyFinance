@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
@@ -51,29 +52,48 @@ object AppTextFieldDefaults {
     }
 
     @Composable
-    fun outlined() = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = inputColor(),
-        unfocusedTextColor = inputColor(),
-        disabledTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        cursorColor = cursorColor(),
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        focusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        focusedPlaceholderColor = hintColor(),
-        unfocusedPlaceholderColor = hintColor(),
-        disabledPlaceholderColor = hintColor(),
-        focusedLeadingIconColor = iconColor(),
-        unfocusedLeadingIconColor = iconColor(),
-        disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        focusedTrailingIconColor = iconColor(),
-        unfocusedTrailingIconColor = iconColor(),
-        disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        focusedPrefixColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        unfocusedPrefixColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-    )
+    fun outlined(): androidx.compose.material3.TextFieldColors {
+        val cs = MaterialTheme.colorScheme
+        val brand = LocalBrandPalette.current
+        // luminance() is not @Composable, so it can be remembered; colors() is not.
+        val hint = remember(cs.surfaceVariant, brand.heroTextMuted, cs.onSurfaceVariant, cs.onSurface) {
+            readableOnField(
+                field = cs.surfaceVariant,
+                candidates = listOf(brand.heroTextMuted, cs.onSurfaceVariant),
+                fallback = cs.onSurface,
+            )
+        }
+        val icon = remember(cs.surfaceVariant, cs.primary, brand.heroTextMuted, cs.onSurface) {
+            readableOnField(
+                field = cs.surfaceVariant,
+                candidates = listOf(cs.primary, brand.heroTextMuted, cs.onSurface),
+                fallback = cs.onSurface,
+            )
+        }
+        return OutlinedTextFieldDefaults.colors(
+            focusedTextColor = cs.onSurface,
+            unfocusedTextColor = cs.onSurface,
+            disabledTextColor = cs.onSurfaceVariant,
+            cursorColor = cs.primary,
+            focusedBorderColor = cs.primary,
+            unfocusedBorderColor = cs.outline,
+            focusedLabelColor = cs.onSurfaceVariant,
+            unfocusedLabelColor = cs.onSurfaceVariant,
+            focusedPlaceholderColor = hint,
+            unfocusedPlaceholderColor = hint,
+            disabledPlaceholderColor = hint,
+            focusedLeadingIconColor = icon,
+            unfocusedLeadingIconColor = icon,
+            disabledLeadingIconColor = cs.onSurfaceVariant,
+            focusedTrailingIconColor = icon,
+            unfocusedTrailingIconColor = icon,
+            disabledTrailingIconColor = cs.onSurfaceVariant,
+            focusedPrefixColor = cs.onSurfaceVariant,
+            unfocusedPrefixColor = cs.onSurfaceVariant,
+            focusedContainerColor = cs.surfaceVariant,
+            unfocusedContainerColor = cs.surfaceVariant,
+        )
+    }
 }
 
 /**
@@ -84,11 +104,9 @@ internal fun readableOnField(field: Color, candidates: List<Color>, fallback: Co
     candidates.firstOrNull { ContrastRatios.passesAa(it, field) } ?: fallback
 
 /** Min height 48dp for comfortable tablet / finger input. */
-fun Modifier.appFormField(): Modifier =
-    defaultMinSize(minHeight = UiDimens.FormFieldMinHeight)
+fun Modifier.appFormField(): Modifier = defaultMinSize(minHeight = UiDimens.FormFieldMinHeight)
 
-fun Modifier.appFormFieldSpacing(): Modifier =
-    padding(bottom = UiDimens.FormFieldSpacing)
+fun Modifier.appFormFieldSpacing(): Modifier = padding(bottom = UiDimens.FormFieldSpacing)
 
 object AppFilterChipDefaults {
     private val chipShape = RoundedCornerShape(SoftUiDimens.ChipRadius)

@@ -67,12 +67,15 @@ fun CountryPickerField(
     if (showDialog) {
         val filtered = remember(query) {
             val q = query.trim()
-            if (q.isEmpty()) CountryCatalog.countries
-            else CountryCatalog.countries.filter {
-                it.nameEn.contains(q, ignoreCase = true) ||
-                    it.nameRu.contains(q, ignoreCase = true) ||
-                    it.iso2.contains(q, ignoreCase = true) ||
-                    it.dialCode.contains(q.filter { ch -> ch.isDigit() })
+            if (q.isEmpty()) {
+                CountryCatalog.countries
+            } else {
+                CountryCatalog.countries.filter {
+                    it.nameEn.contains(q, ignoreCase = true) ||
+                        it.nameRu.contains(q, ignoreCase = true) ||
+                        it.iso2.contains(q, ignoreCase = true) ||
+                        it.dialCode.contains(q.filter { ch -> ch.isDigit() })
+                }
             }
         }
         AlertDialog(
@@ -80,7 +83,7 @@ fun CountryPickerField(
             modifier = Modifier.dialogAboveIme(),
             title = { Text(label) },
             text = {
-                Column(modifier = Modifier.dialogBodyScroll()) {
+                Column {
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
@@ -179,12 +182,15 @@ fun PhoneWithCountryField(
     if (showDialPicker) {
         val filtered = remember(query) {
             val q = query.trim()
-            if (q.isEmpty()) CountryCatalog.countries
-            else CountryCatalog.countries.filter {
-                it.nameEn.contains(q, ignoreCase = true) ||
-                    it.nameRu.contains(q, ignoreCase = true) ||
-                    it.iso2.contains(q, ignoreCase = true) ||
-                    it.dialCode.contains(q.filter { ch -> ch.isDigit() })
+            if (q.isEmpty()) {
+                CountryCatalog.countries
+            } else {
+                CountryCatalog.countries.filter {
+                    it.nameEn.contains(q, ignoreCase = true) ||
+                        it.nameRu.contains(q, ignoreCase = true) ||
+                        it.iso2.contains(q, ignoreCase = true) ||
+                        it.dialCode.contains(q.filter { ch -> ch.isDigit() })
+                }
             }
         }
         AlertDialog(
@@ -192,7 +198,7 @@ fun PhoneWithCountryField(
             modifier = Modifier.dialogAboveIme(),
             title = { Text(stringResource(R.string.phone_country_code)) },
             text = {
-                Column(modifier = Modifier.dialogBodyScroll()) {
+                Column {
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },

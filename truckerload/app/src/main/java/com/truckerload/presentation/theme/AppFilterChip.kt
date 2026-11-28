@@ -1,9 +1,11 @@
 package com.truckerload.presentation.theme
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -47,11 +49,9 @@ import com.truckerload.presentation.icons.AppIcons
  * crossfades to a check. Unselected is the card surface with a 1dp border.
  * Visual height is 40dp; the outer box is 48dp so the touch target holds.
  */
-data class ChipChrome(
-    val container: Color,
-    val content: Color,
-    val border: Color,
-)
+private val FilterChipPillShape = RoundedCornerShape(percent = 50)
+
+data class ChipChrome(val container: Color, val content: Color, val border: Color)
 
 private val LocalChipEmphasized = compositionLocalOf { false }
 
@@ -59,26 +59,21 @@ private val LocalChipEmphasized = compositionLocalOf { false }
 fun rememberChipChrome(selected: Boolean): ChipChrome {
     val brand = LocalBrandPalette.current
     val reduceMotion = LocalReduceMotion.current
-    val spec: AnimationSpec<Color> = if (reduceMotion) {
+    val spec: FiniteAnimationSpec<Color> = if (reduceMotion) {
         snap()
     } else {
         tween(durationMillis = 180, easing = MotionEasingEmphasizedDecelerate)
     }
-    val container by androidx.compose.animation.animateColorAsState(
-        targetValue = if (selected) brand.primary else brand.card,
-        animationSpec = spec,
-        label = "chipContainer",
-    )
-    val content by androidx.compose.animation.animateColorAsState(
-        targetValue = if (selected) brand.onPrimary else brand.textPrimary,
-        animationSpec = spec,
-        label = "chipContent",
-    )
-    val border by androidx.compose.animation.animateColorAsState(
-        targetValue = if (selected) brand.primary else brand.cardBorder,
-        animationSpec = spec,
-        label = "chipBorder",
-    )
+    val transition = updateTransition(targetState = selected, label = "chipChrome")
+    val container by transition.animateColor(transitionSpec = { spec }, label = "chipContainer") { sel ->
+        if (sel) brand.primary else brand.card
+    }
+    val content by transition.animateColor(transitionSpec = { spec }, label = "chipContent") { sel ->
+        if (sel) brand.onPrimary else brand.textPrimary
+    }
+    val border by transition.animateColor(transitionSpec = { spec }, label = "chipBorder") { sel ->
+        if (sel) brand.primary else brand.cardBorder
+    }
     return ChipChrome(container, content, border)
 }
 
@@ -118,7 +113,7 @@ fun AppFilterChip(
     ) {
         Surface(
             modifier = Modifier.height(40.dp),
-            shape = RoundedCornerShape(50),
+            shape = FilterChipPillShape,
             color = chrome.container,
             contentColor = chrome.content,
             border = BorderStroke(1.dp, chrome.border),

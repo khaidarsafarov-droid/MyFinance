@@ -1,6 +1,7 @@
 package com.truckerload.presentation.theme
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -15,6 +16,7 @@ import com.truckerload.domain.goal.PaceStatus
  * [hero] on [SoftUiColors.SurfaceLight] / dark background meets AAA.
  * Kit fills (teal / orange / pink) stay on charts; these are the text hues.
  */
+@Immutable
 data class SemanticPalette(
     val success: Color,
     val warning: Color,

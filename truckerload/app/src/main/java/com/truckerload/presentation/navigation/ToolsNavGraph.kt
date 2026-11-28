@@ -9,14 +9,17 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.presentation.components.mainTabSlideSign
+import com.truckerload.presentation.components.topLevelExitTransition
+import com.truckerload.presentation.components.topLevelPopEnterTransition
 import com.truckerload.presentation.premium.PaywallScreen
 import com.truckerload.presentation.premium.PremiumGate
 import com.truckerload.presentation.screens.about.AboutAppScreen
-import com.truckerload.presentation.screens.feedback.ImprovementFeedbackScreen
 import com.truckerload.presentation.screens.analytics.AnalyticsScreen
 import com.truckerload.presentation.screens.attach.AttachLoadPickScreen
 import com.truckerload.presentation.screens.attach.AttachPickMode
 import com.truckerload.presentation.screens.camera.CameraFlowScreen
+import com.truckerload.presentation.screens.feedback.ImprovementFeedbackScreen
 import com.truckerload.presentation.screens.gallery.GalleryKind
 import com.truckerload.presentation.screens.gallery.GalleryLoadScreen
 import com.truckerload.presentation.screens.gallery.GalleryScreen
@@ -24,13 +27,15 @@ import com.truckerload.presentation.screens.gallery.GalleryViewerScreen
 import com.truckerload.presentation.screens.goal.WeeklyGoalScreen
 import com.truckerload.presentation.screens.maintenance.MaintenanceScreen
 import com.truckerload.presentation.screens.map.MapScreen
-import com.truckerload.presentation.screens.scanner.ScannerFlowScreen
 import com.truckerload.presentation.screens.privacy.PrivacySettingsScreen
+import com.truckerload.presentation.screens.scanner.ScannerFlowScreen
 import com.truckerload.presentation.screens.settings.DistanceUnitScreen
 import com.truckerload.presentation.screens.settings.LanguageSelectionScreen
 import com.truckerload.presentation.screens.settings.SettingsScreen
 import com.truckerload.presentation.screens.tax.TaxTrackerScreen
 import com.truckerload.presentation.theme.ProvideLoadSharedElementScopes
+import com.truckerload.presentation.theme.mainTabEnter
+import com.truckerload.presentation.theme.mainTabExit
 import com.truckerload.presentation.theme.navForwardEnter
 import com.truckerload.presentation.theme.navForwardExit
 import com.truckerload.presentation.theme.navModalEnter
@@ -39,9 +44,6 @@ import com.truckerload.presentation.theme.navModalPopEnter
 import com.truckerload.presentation.theme.navModalPopExit
 import com.truckerload.presentation.theme.navPopEnter
 import com.truckerload.presentation.theme.navPopExit
-import com.truckerload.presentation.components.mainTabSlideSign
-import com.truckerload.presentation.theme.mainTabEnter
-import com.truckerload.presentation.theme.mainTabExit
 import com.truckerload.presentation.theme.tabEnterTransition
 import com.truckerload.presentation.theme.tabExitTransition
 
@@ -64,12 +66,12 @@ fun NavGraphBuilder.toolsNavGraph(
             animatedVisibilityScope = this,
         ) {
             PremiumGate(PremiumFeature.ANALYTICS, onBack = { navController.popBackStack() }) {
-            AnalyticsScreen(
-                onBack = { navController.popBackStack() },
-                onLoadClick = { loadId -> navController.navigate(Routes.loadDetail(loadId)) },
-                onAbout = { navController.navigate(Routes.ABOUT) { launchSingleTop = true } },
-                onImprove = { navController.navigate(Routes.IMPROVE) { launchSingleTop = true } },
-            )
+                AnalyticsScreen(
+                    onBack = { navController.popBackStack() },
+                    onLoadClick = { loadId -> navController.navigate(Routes.loadDetail(loadId)) },
+                    onAbout = { navController.navigate(Routes.ABOUT) { launchSingleTop = true } },
+                    onImprove = { navController.navigate(Routes.IMPROVE) { launchSingleTop = true } },
+                )
             }
         }
     }
@@ -82,16 +84,10 @@ fun NavGraphBuilder.toolsNavGraph(
             )
         },
         exitTransition = {
-            mainTabExit(
-                reduceMotion,
-                mainTabSlideSign(initialState.destination.route, targetState.destination.route),
-            )
+            topLevelExitTransition(reduceMotion, targetState.destination.route)
         },
         popEnterTransition = {
-            mainTabEnter(
-                reduceMotion,
-                mainTabSlideSign(initialState.destination.route, targetState.destination.route),
-            )
+            topLevelPopEnterTransition(reduceMotion, initialState.destination.route)
         },
         popExitTransition = {
             mainTabExit(
@@ -233,22 +229,22 @@ fun NavGraphBuilder.toolsNavGraph(
             if (mode == AttachPickMode.SCANNER) PremiumFeature.SCANNER else PremiumFeature.CAMERA,
             onBack = { navController.popBackStack() },
         ) {
-        AttachLoadPickScreen(
-            mode = mode,
-            onCancel = { navController.popBackStack() },
-            onAddLoad = {
-                navController.popBackStack()
-                navController.navigate(Routes.ADD_LOAD) { launchSingleTop = true }
-            },
-            onLoadSelected = { load ->
-                navController.popBackStack()
-                val dest = when (mode) {
-                    AttachPickMode.CAMERA -> Routes.cameraForLoad(load.id, load.tripId, load.date)
-                    AttachPickMode.SCANNER -> Routes.scannerForLoad(load.id, load.tripId, load.date)
-                }
-                navController.navigate(dest) { launchSingleTop = true }
-            },
-        )
+            AttachLoadPickScreen(
+                mode = mode,
+                onCancel = { navController.popBackStack() },
+                onAddLoad = {
+                    navController.popBackStack()
+                    navController.navigate(Routes.ADD_LOAD) { launchSingleTop = true }
+                },
+                onLoadSelected = { load ->
+                    navController.popBackStack()
+                    val dest = when (mode) {
+                        AttachPickMode.CAMERA -> Routes.cameraForLoad(load.id, load.tripId, load.date)
+                        AttachPickMode.SCANNER -> Routes.scannerForLoad(load.id, load.tripId, load.date)
+                    }
+                    navController.navigate(dest) { launchSingleTop = true }
+                },
+            )
         }
     }
     composable(
@@ -259,10 +255,10 @@ fun NavGraphBuilder.toolsNavGraph(
         popExitTransition = { navModalPopExit(reduceMotion) },
     ) {
         PremiumGate(PremiumFeature.CAMERA, onBack = { navController.popBackStack() }) {
-        CameraFlowScreen(
-            onFinished = { navController.popBackStack() },
-            onOpenGallery = { navController.navigate(Routes.galleryPhotos()) },
-        )
+            CameraFlowScreen(
+                onFinished = { navController.popBackStack() },
+                onOpenGallery = { navController.navigate(Routes.galleryPhotos()) },
+            )
         }
     }
     composable(
@@ -282,22 +278,22 @@ fun NavGraphBuilder.toolsNavGraph(
         val loadDate = Uri.decode(entry.arguments?.getString("loadDate").orEmpty())
             .takeIf { it != "_" }.orEmpty()
         PremiumGate(PremiumFeature.CAMERA, onBack = { navController.popBackStack() }) {
-        CameraFlowScreen(
-            onFinished = {
-                if (loadId.isNotBlank() && loadId != "_") {
-                    navController.popBackStack()
-                    navController.navigate(Routes.loadDetail(loadId)) {
-                        launchSingleTop = true
+            CameraFlowScreen(
+                onFinished = {
+                    if (loadId.isNotBlank() && loadId != "_") {
+                        navController.popBackStack()
+                        navController.navigate(Routes.loadDetail(loadId)) {
+                            launchSingleTop = true
+                        }
+                    } else {
+                        navController.popBackStack()
                     }
-                } else {
-                    navController.popBackStack()
-                }
-            },
-            onOpenGallery = { navController.navigate(Routes.galleryPhotos()) },
-            attachLoadId = loadId.takeIf { it.isNotBlank() && it != "_" },
-            attachTripId = tripId.takeIf { it.isNotBlank() && it != "_" },
-            attachLoadDate = loadDate,
-        )
+                },
+                onOpenGallery = { navController.navigate(Routes.galleryPhotos()) },
+                attachLoadId = loadId.takeIf { it.isNotBlank() && it != "_" },
+                attachTripId = tripId.takeIf { it.isNotBlank() && it != "_" },
+                attachLoadDate = loadDate,
+            )
         }
     }
     composable(
@@ -308,14 +304,14 @@ fun NavGraphBuilder.toolsNavGraph(
         popExitTransition = { navModalPopExit(reduceMotion) },
     ) {
         PremiumGate(PremiumFeature.SCANNER, onBack = { navController.popBackStack() }) {
-        ScannerFlowScreen(
-            onFinished = { navController.popBackStack() },
-            onOpenGallery = { navController.navigate(Routes.galleryScans()) },
-            onCameraFallback = {
-                navController.popBackStack()
-                navController.navigate(Routes.CAMERA) { launchSingleTop = true }
-            },
-        )
+            ScannerFlowScreen(
+                onFinished = { navController.popBackStack() },
+                onOpenGallery = { navController.navigate(Routes.galleryScans()) },
+                onCameraFallback = {
+                    navController.popBackStack()
+                    navController.navigate(Routes.CAMERA) { launchSingleTop = true }
+                },
+            )
         }
     }
     composable(
@@ -335,23 +331,23 @@ fun NavGraphBuilder.toolsNavGraph(
         val loadDate = Uri.decode(entry.arguments?.getString("loadDate").orEmpty())
             .takeIf { it != "_" }.orEmpty()
         PremiumGate(PremiumFeature.SCANNER, onBack = { navController.popBackStack() }) {
-        ScannerFlowScreen(
-            onFinished = { navController.popBackStack() },
-            onOpenGallery = { navController.navigate(Routes.galleryScans()) },
-            onCameraFallback = {
-                navController.popBackStack()
-                if (loadId.isNotBlank() && loadId != "_") {
-                    navController.navigate(
-                        Routes.cameraForLoad(loadId, tripId, loadDate),
-                    ) { launchSingleTop = true }
-                } else {
-                    navController.navigate(Routes.CAMERA) { launchSingleTop = true }
-                }
-            },
-            attachLoadId = loadId.takeIf { it.isNotBlank() && it != "_" },
-            attachTripId = tripId.takeIf { it.isNotBlank() && it != "_" },
-            attachLoadDate = loadDate,
-        )
+            ScannerFlowScreen(
+                onFinished = { navController.popBackStack() },
+                onOpenGallery = { navController.navigate(Routes.galleryScans()) },
+                onCameraFallback = {
+                    navController.popBackStack()
+                    if (loadId.isNotBlank() && loadId != "_") {
+                        navController.navigate(
+                            Routes.cameraForLoad(loadId, tripId, loadDate),
+                        ) { launchSingleTop = true }
+                    } else {
+                        navController.navigate(Routes.CAMERA) { launchSingleTop = true }
+                    }
+                },
+                attachLoadId = loadId.takeIf { it.isNotBlank() && it != "_" },
+                attachTripId = tripId.takeIf { it.isNotBlank() && it != "_" },
+                attachLoadDate = loadDate,
+            )
         }
     }
     composable(

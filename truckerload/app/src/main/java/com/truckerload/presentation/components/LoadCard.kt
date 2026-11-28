@@ -195,23 +195,25 @@ fun formatRpm(totalRate: Double, totalMiles: Double, unitFormat: String): String
     )
 }
 
+private val LoadCardShape = RoundedCornerShape(22.dp)
+
 @Composable
 internal fun LoadCardSurface(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val brand = LocalBrandPalette.current
-    val shape = RoundedCornerShape(22.dp)
+    val border = remember(brand.cardBorder) { BorderStroke(1.dp, brand.cardBorder) }
     Surface(
         onClick = onClick,
         modifier = modifier
             .pressScale()
             .shadow(
                 elevation = 4.dp,
-                shape = shape,
+                shape = LoadCardShape,
                 ambientColor = brand.shadow,
                 spotColor = brand.shadow,
             ),
-        shape = shape,
+        shape = LoadCardShape,
         color = brand.card,
-        border = BorderStroke(1.dp, brand.cardBorder),
+        border = border,
         shadowElevation = 0.dp,
     ) {
         content()

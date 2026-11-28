@@ -46,6 +46,7 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.maps.android.data.geojson.GeoJsonFeature
 import com.google.maps.android.data.geojson.GeoJsonLayer
 import com.google.maps.android.data.geojson.GeoJsonPolygonStyle
 import com.truckerload.R
@@ -54,7 +55,9 @@ import com.truckerload.presentation.components.getStateDisplayName
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.AppTypography
+import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalSemantics
+import com.truckerload.presentation.theme.motionDurationMs
 import com.truckerload.utils.logFailure
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -115,8 +118,12 @@ fun GoogleMapsHeatmapCard(
     ) {
         value = withContext(Dispatchers.Default) { loadGeoJsonFromRaw(appContext) }
     }
-    val byCode = metrics.associateBy { it.code }
+    val byCode = remember(metrics) { metrics.associateBy { it.code } }
+    val topStateCodes = remember(metrics) {
+        metrics.sortedByDescending { it.revenue }.take(6).map { it.code }
+    }
     val selected = if (selectedCode.isNotBlank()) byCode[selectedCode] else null
+    val reduceMotion = LocalReduceMotion.current
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -137,6 +144,8 @@ fun GoogleMapsHeatmapCard(
             ) {
                 var mapView by remember { mutableStateOf<MapView?>(null) }
                 var geoJsonLayer by remember { mutableStateOf<GeoJsonLayer?>(null) }
+                var styledMetrics by remember { mutableStateOf<List<USStateMetric>?>(null) }
+                var styledSelected by remember { mutableStateOf<String?>(null) }
                 val lifecycleOwner = LocalLifecycleOwner.current
 
                 LaunchedEffect(geoJson, mapView) {
@@ -156,9 +165,24 @@ fun GoogleMapsHeatmapCard(
                 }
 
                 LaunchedEffect(metrics, selectedCode, geoJsonLayer) {
-                    geoJsonLayer?.let { layer ->
-                        applyStateStyles(layer, metrics.associateBy { it.code }, selectedCode)
+                    val layer = geoJsonLayer ?: return@LaunchedEffect
+                    if (styledMetrics === metrics && styledSelected != null) {
+                        if (styledSelected != selectedCode) {
+                            applyStateStyles(
+                                layer = layer,
+                                byCode = byCode,
+                                selectedCode = selectedCode,
+                                onlyCodes = setOfNotNull(
+                                    styledSelected?.takeIf { it.isNotBlank() },
+                                    selectedCode.takeIf { it.isNotBlank() },
+                                ),
+                            )
+                        }
+                    } else {
+                        applyStateStyles(layer, byCode, selectedCode)
                     }
+                    styledMetrics = metrics
+                    styledSelected = selectedCode
                 }
 
                 DisposableEffect(lifecycleOwner) {
@@ -176,6 +200,8 @@ fun GoogleMapsHeatmapCard(
                     onDispose {
                         lifecycleOwner.lifecycle.removeObserver(observer)
                         // FIX: leaving the Map screen while Activity lives never fired ON_DESTROY
+                        geoJsonLayer?.removeLayerFromMap()
+                        geoJsonLayer = null
                         mapView?.onPause()
                         mapView?.onStop()
                         mapView?.onDestroy()
@@ -324,7 +350,7 @@ fun GoogleMapsHeatmapCard(
                     onClick = { onStateSelected("") },
                     label = { Text(stringResource(R.string.stats_reset_filters)) },
                 )
-                metrics.sortedByDescending { it.revenue }.take(6).map { it.code }.forEach { code ->
+                topStateCodes.forEach { code ->
                     AppFilterChip(
                         selected = code == selectedCode,
                         onClick = { onStateSelected(code) },
@@ -332,10 +358,12 @@ fun GoogleMapsHeatmapCard(
                     )
                 }
             }
+            val enterMs = motionDurationMs(reduceMotion, 220)
+            val exitMs = motionDurationMs(reduceMotion, 180)
             AnimatedVisibility(
                 visible = selected != null,
-                enter = fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 4 },
-                exit = fadeOut(tween(180)) + slideOutVertically(tween(180)) { it / 4 },
+                enter = fadeIn(tween(enterMs)) + slideInVertically(tween(enterMs)) { it / 4 },
+                exit = fadeOut(tween(exitMs)) + slideOutVertically(tween(exitMs)) { it / 4 },
             ) {
                 selected?.let { state ->
                     val rpmNumber = if (com.truckerload.domain.units.DisplayUnits.isMetric) {
@@ -454,25 +482,34 @@ private fun GoogleMap.attachGeoJsonLayer(
     }
 }
 
-private fun applyStateStyles(layer: GeoJsonLayer, byCode: Map<String, USStateMetric>, selectedCode: String) {
+private fun applyStateStyles(
+    layer: GeoJsonLayer,
+    byCode: Map<String, USStateMetric>,
+    selectedCode: String,
+    onlyCodes: Set<String>? = null,
+) {
     for (feature in layer.features) {
-        val name = feature.getProperty("name") ?: continue
-        val code = STATE_NAME_TO_ABBR[name] ?: name
-        val metric = byCode[code]
-        val rating = metric?.rating ?: StateRating.NO_DATA
-        val isSelected = code == selectedCode
-        val fillColor = when (rating) {
-            StateRating.GOOD -> COLOR_GOOD
-            StateRating.BAD -> COLOR_BAD
-            StateRating.NEUTRAL -> COLOR_NEUTRAL
-            StateRating.NO_DATA -> COLOR_NO_DATA
-        }
-        val style = GeoJsonPolygonStyle().apply {
-            this.fillColor = fillColor
-            setStrokeColor(if (isSelected) COLOR_SELECTED_SHADOW else COLOR_BORDER)
-            setStrokeWidth(if (isSelected) STROKE_WIDTH_SELECTED else STROKE_WIDTH_NORMAL)
-            if (isSelected) setZIndex(10f)
-        }
-        feature.polygonStyle = style
+        applyFeatureStyle(feature, byCode, selectedCode, onlyCodes)
+    }
+}
+
+private fun applyFeatureStyle(feature: GeoJsonFeature, byCode: Map<String, USStateMetric>, selectedCode: String, onlyCodes: Set<String>?) {
+    val name = feature.getProperty("name") ?: return
+    val code = STATE_NAME_TO_ABBR[name] ?: name
+    if (onlyCodes != null && code !in onlyCodes) return
+    val metric = byCode[code]
+    val rating = metric?.rating ?: StateRating.NO_DATA
+    val isSelected = code == selectedCode
+    val fillColor = when (rating) {
+        StateRating.GOOD -> COLOR_GOOD
+        StateRating.BAD -> COLOR_BAD
+        StateRating.NEUTRAL -> COLOR_NEUTRAL
+        StateRating.NO_DATA -> COLOR_NO_DATA
+    }
+    feature.polygonStyle = GeoJsonPolygonStyle().apply {
+        this.fillColor = fillColor
+        setStrokeColor(if (isSelected) COLOR_SELECTED_SHADOW else COLOR_BORDER)
+        setStrokeWidth(if (isSelected) STROKE_WIDTH_SELECTED else STROKE_WIDTH_NORMAL)
+        if (isSelected) setZIndex(10f)
     }
 }

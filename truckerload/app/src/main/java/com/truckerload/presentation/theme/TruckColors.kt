@@ -3,11 +3,14 @@ package com.truckerload.presentation.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.truckerload.domain.goal.PaceStatus
 
+@Immutable
 data class TruckColorPalette(
     val Background: Color,
     val BackgroundBottom: Color,
@@ -43,10 +46,7 @@ data class TruckColorPalette(
 }
 
 /** Maps [ColorScheme] to the app's semantic palette (RPM, hero, cards, etc.). */
-fun truckPaletteFrom(
-    colorScheme: ColorScheme,
-    semantic: SemanticPalette = SemanticColors.Light,
-): TruckColorPalette = TruckColorPalette(
+fun truckPaletteFrom(colorScheme: ColorScheme, semantic: SemanticPalette = SemanticColors.Light): TruckColorPalette = TruckColorPalette(
     Background = colorScheme.background,
     BackgroundBottom = colorScheme.background,
     CardBackground = colorScheme.surface,
@@ -76,7 +76,7 @@ fun truckPaletteFrom(
 )
 
 private val DefaultTruckPalette = truckPaletteFrom(
-    androidx.compose.material3.lightColorScheme()
+    androidx.compose.material3.lightColorScheme(),
 )
 
 val LocalTruckColors = compositionLocalOf { DefaultTruckPalette }
@@ -99,8 +99,10 @@ object FinanceCockpitColors {
     val InactiveDate: Color @Composable get() = LocalTruckColors.current.TextLabel
     val GlowAccent: Color @Composable get() = LocalTruckColors.current.AccentPrimary.copy(alpha = 0.40f)
     val GlowEmerald: Color @Composable get() = LocalTruckColors.current.AccentProfit.copy(alpha = 0.32f)
+
     @Deprecated("Use GlowAccent", ReplaceWith("GlowAccent"))
     val GlowGold: Color @Composable get() = GlowAccent
+
     @Deprecated("Use GlowAccent", ReplaceWith("GlowAccent"))
     val GlowIndigo: Color @Composable get() = GlowAccent
 }
@@ -114,7 +116,7 @@ object DarkGlassGradients {
 
     val screenDark: Brush @Composable get() = screen
 
-        val cta: Brush
+    val cta: Brush
         @Composable get() {
             val cs = MaterialTheme.colorScheme
             return Brush.horizontalGradient(listOf(cs.primary, cs.primary))
@@ -123,13 +125,13 @@ object DarkGlassGradients {
     val button: Brush @Composable get() = cta
     val ctaGold: Brush @Composable get() = cta
     val horizontal: Brush @Composable get() = cta
-        val vertical: Brush
+    val vertical: Brush
         @Composable get() {
             val cs = MaterialTheme.colorScheme
             return Brush.verticalGradient(listOf(cs.primary, cs.tertiary))
         }
 
-        val cardShine: Brush
+    val cardShine: Brush
         @Composable get() {
             val cs = MaterialTheme.colorScheme
             return Brush.linearGradient(listOf(cs.primary, cs.tertiary))
@@ -146,9 +148,9 @@ object DarkGlassGradients {
     val progressRing: Brush
         @Composable get() {
             val cs = MaterialTheme.colorScheme
-            return Brush.sweepGradient(
-                listOf(cs.primary, cs.tertiary, cs.primary),
-            )
+            return remember(cs.primary, cs.tertiary) {
+                Brush.sweepGradient(listOf(cs.primary, cs.tertiary, cs.primary))
+            }
         }
 }
 

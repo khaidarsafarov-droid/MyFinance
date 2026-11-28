@@ -20,6 +20,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,11 +59,14 @@ fun DashboardHero(
 ) {
     val brand = LocalBrandPalette.current
     val onHero = brand.heroText
+    val heroBrush = remember(brand.heroStart, brand.heroEnd) {
+        Brush.horizontalGradient(listOf(brand.heroStart, brand.heroEnd))
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(HeroShape)
-            .background(Brush.horizontalGradient(listOf(brand.heroStart, brand.heroEnd)))
+            .background(heroBrush)
             .statusBarsPadding()
             .padding(bottom = 16.dp),
     ) {
@@ -78,6 +82,7 @@ fun DashboardHero(
                         Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.common_back), tint = onHero)
                     }
                 }
+
                 showMenu -> {
                     IconButton(onClick = onMenu, modifier = Modifier.size(UiDimens.ToolbarTouchTarget)) {
                         Icon(AppIcons.Menu, contentDescription = stringResource(R.string.common_menu), tint = onHero)
@@ -122,10 +127,7 @@ fun DashboardSectionHeader(title: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun DashboardCard(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
+fun DashboardCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val brand = LocalBrandPalette.current
     Column(
         modifier = modifier
@@ -255,12 +257,7 @@ fun DashboardPremiumTag(locked: Boolean, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun DashboardEmpty(
-    title: String,
-    message: String,
-    modifier: Modifier = Modifier,
-    action: @Composable () -> Unit = {},
-) {
+fun DashboardEmpty(title: String, message: String, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) {
     val brand = LocalBrandPalette.current
     Column(
         modifier = modifier

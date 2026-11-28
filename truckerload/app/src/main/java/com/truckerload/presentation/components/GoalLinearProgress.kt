@@ -11,7 +11,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -20,7 +19,9 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.goal.PaceStatus
 import com.truckerload.presentation.theme.AppTypography
+import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.theme.motionDurationMs
 import com.truckerload.presentation.utils.MoneyFormat
 
 /**
@@ -37,9 +38,10 @@ fun GoalLinearProgress(
 ) {
     val cs = MaterialTheme.colorScheme
     val tc = LocalTruckColors.current
-    val animatedProgress by animateFloatAsState(
+    val reduceMotion = LocalReduceMotion.current
+    val animatedProgressState = animateFloatAsState(
         targetValue = (progressPercent / 100f).coerceIn(0f, 1f),
-        animationSpec = tween(800),
+        animationSpec = tween(motionDurationMs(reduceMotion, 800)),
         label = "goalLinearProgress",
     )
     val trackColor = cs.onPrimary.copy(alpha = 0.2f)
@@ -55,7 +57,7 @@ fun GoalLinearProgress(
             style = AppTypography.Subtitle.copy(color = cs.onPrimary.copy(alpha = 0.85f)),
         )
         LinearProgressIndicator(
-            progress = { animatedProgress },
+            progress = { animatedProgressState.value },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 12.dp)

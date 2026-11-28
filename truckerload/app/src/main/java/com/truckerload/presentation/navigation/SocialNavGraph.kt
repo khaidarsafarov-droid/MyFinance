@@ -5,6 +5,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.truckerload.presentation.components.mainTabSlideSign
 import com.truckerload.presentation.components.navigateToMainRoute
+import com.truckerload.presentation.components.topLevelExitTransition
+import com.truckerload.presentation.components.topLevelPopEnterTransition
 import com.truckerload.presentation.screens.social.ProfileScreen
 import com.truckerload.presentation.theme.mainTabEnter
 import com.truckerload.presentation.theme.mainTabExit
@@ -19,16 +21,10 @@ fun NavGraphBuilder.profileNavGraph(navController: NavHostController, reduceMoti
             )
         },
         exitTransition = {
-            mainTabExit(
-                reduceMotion,
-                mainTabSlideSign(initialState.destination.route, targetState.destination.route),
-            )
+            topLevelExitTransition(reduceMotion, targetState.destination.route)
         },
         popEnterTransition = {
-            mainTabEnter(
-                reduceMotion,
-                mainTabSlideSign(initialState.destination.route, targetState.destination.route),
-            )
+            topLevelPopEnterTransition(reduceMotion, initialState.destination.route)
         },
         popExitTransition = {
             mainTabExit(

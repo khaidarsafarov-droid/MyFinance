@@ -1,6 +1,5 @@
 package com.truckerload.presentation.components
 
-import com.truckerload.presentation.icons.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,14 +23,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppTypography
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+
+private val JournalDateFormatters = ConcurrentHashMap<Locale, DateTimeFormatter>()
 
 fun formatJournalDate(raw: String): String {
     val parsed = runCatching { LocalDate.parse(raw.take(10)) }.getOrNull() ?: return raw
-    return parsed.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()))
+    val locale = Locale.getDefault()
+    val formatter = JournalDateFormatters.computeIfAbsent(locale) {
+        DateTimeFormatter.ofPattern("EEE, MMM d", it)
+    }
+    return parsed.format(formatter)
 }
 
 /**
@@ -124,11 +131,7 @@ fun LoadRouteBlock(
 }
 
 @Composable
-fun RouteDots(
-    origin: String,
-    destination: String,
-    modifier: Modifier = Modifier,
-) {
+fun RouteDots(origin: String, destination: String, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

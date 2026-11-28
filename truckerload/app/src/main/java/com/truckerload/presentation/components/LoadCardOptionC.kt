@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -37,15 +37,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.truckerload.R
-import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.Stop
+import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.BrandPalette
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.utils.MoneyFormat
 
 enum class LoadSourceTag { RELAY, MANUAL, BROKER }
+
+private val RELAY_MARKERS = arrayOf("Trip ID:", "Total Rate:", "Pu-address:", "Del-address:")
+private val PillShape = RoundedCornerShape(50)
+private val TonalActionShape = RoundedCornerShape(14.dp)
 
 /** Best-effort source from fields we already store. No schema change. */
 internal fun Load.journalSource(): LoadSourceTag {
@@ -54,8 +58,7 @@ internal fun Load.journalSource(): LoadSourceTag {
         return LoadSourceTag.RELAY
     }
     if (tripId.startsWith("M-")) return LoadSourceTag.MANUAL
-    val relayHits = listOf("Trip ID:", "Total Rate:", "Pu-address:", "Del-address:")
-        .count { raw.contains(it, ignoreCase = true) }
+    val relayHits = RELAY_MARKERS.count { raw.contains(it, ignoreCase = true) }
     if (relayHits >= 2) return LoadSourceTag.RELAY
     if (raw.isBlank()) return LoadSourceTag.MANUAL
     return LoadSourceTag.BROKER
@@ -69,31 +72,37 @@ internal fun LoadCardOptionC(
     modifier: Modifier = Modifier,
 ) {
     val brand = LocalBrandPalette.current
-    val rpmText = formatRpm(
-        card.totalRate,
-        card.drivenMiles,
-        stringResource(R.string.rpm_per_mile_format),
-    )
-    val trip = card.tripId.let { id ->
-        when {
-            id.isBlank() -> ""
-            id.startsWith("#") -> id
-            else -> "#$id"
-        }
+    val isMetric = DisplayUnits.isMetric
+    val rpmUnitFormat = stringResource(R.string.rpm_per_mile_format)
+    val rpmText = remember(card.totalRate, card.drivenMiles, rpmUnitFormat, isMetric) {
+        formatRpm(card.totalRate, card.drivenMiles, rpmUnitFormat)
     }
-    val dateLabel = formatJournalDate(card.headerDate)
-    val header = buildString {
-        append(dateLabel)
-        if (trip.isNotBlank()) {
-            append(" · ")
-            append(trip)
+    val header = remember(card.headerDate, card.tripId) {
+        val trip = card.tripId.let { id ->
+            when {
+                id.isBlank() -> ""
+                id.startsWith("#") -> id
+                else -> "#$id"
+            }
         }
+        val dateLabel = formatJournalDate(card.headerDate)
+        if (trip.isNotBlank()) "$dateLabel · $trip" else dateLabel
+    }
+    val rateText = remember(card.totalRate) { MoneyFormat.formatCurrency(card.totalRate, decimals = 0) }
+    val paceText = remember(card.pace) {
+        if (card.pace.isPositive()) MoneyFormat.formatCurrency(card.pace, decimals = 2) else ""
+    }
+    val milesText = remember(card.drivenMiles, isMetric) {
+        MoneyFormat.formatDistanceNumber(card.drivenMiles)
+    }
+    val headerBrush = remember(brand.heroStart, brand.heroEnd) {
+        Brush.horizontalGradient(listOf(brand.heroStart, brand.heroEnd))
     }
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.horizontalGradient(listOf(brand.heroStart, brand.heroEnd)))
+                .background(headerBrush)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -128,7 +137,7 @@ internal fun LoadCardOptionC(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = MoneyFormat.formatCurrency(card.totalRate, decimals = 0),
+                        text = rateText,
                         color = brand.textPrimary,
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontWeight = FontWeight.Bold,
@@ -144,7 +153,7 @@ internal fun LoadCardOptionC(
                         Text(
                             text = stringResource(
                                 R.string.load_card_per_day,
-                                MoneyFormat.formatCurrency(card.pace, decimals = 2),
+                                paceText,
                             ),
                             color = brand.textSecondary,
                             style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
@@ -183,7 +192,7 @@ internal fun LoadCardOptionC(
                 brand = brand,
             )
             FactsRow(
-                miles = MoneyFormat.formatDistanceNumber(card.drivenMiles),
+                miles = milesText,
                 stops = card.stopCount,
                 days = card.durationDays,
                 source = card.source,
@@ -194,13 +203,7 @@ internal fun LoadCardOptionC(
 }
 
 @Composable
-private fun RoutePair(
-    originCity: String,
-    originStreet: String,
-    destCity: String,
-    destStreet: String,
-    brand: BrandPalette,
-) {
+private fun RoutePair(originCity: String, originStreet: String, destCity: String, destStreet: String, brand: BrandPalette) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             RouteMark(filled = false, color = brand.primary)
@@ -274,13 +277,7 @@ private fun RouteMark(filled: Boolean, color: Color) {
 }
 
 @Composable
-private fun FactsRow(
-    miles: String,
-    stops: Int,
-    days: Int,
-    source: LoadSourceTag,
-    brand: BrandPalette,
-) {
+private fun FactsRow(miles: String, stops: Int, days: Int, source: LoadSourceTag, brand: BrandPalette) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -342,11 +339,13 @@ private fun SourceTag(source: LoadSourceTag, brand: BrandPalette) {
             brand.tagRelayFg,
             brand.tagRelayBg,
         )
+
         LoadSourceTag.MANUAL -> Triple(
             stringResource(R.string.load_source_manual),
             brand.tagManualFg,
             brand.tagManualBg,
         )
+
         LoadSourceTag.BROKER -> Triple(
             stringResource(R.string.load_source_broker),
             brand.tagBrokerFg,
@@ -359,7 +358,7 @@ private fun SourceTag(source: LoadSourceTag, brand: BrandPalette) {
         fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.labelSmall,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(PillShape)
             .background(bg)
             .padding(horizontal = 8.dp, vertical = 3.dp),
     )
@@ -367,12 +366,7 @@ private fun SourceTag(source: LoadSourceTag, brand: BrandPalette) {
 
 /** 40dp visual, 48dp touch, tonal container. */
 @Composable
-private fun TonalCardAction(
-    onClick: () -> Unit,
-    icon: ImageVector,
-    contentDescription: String,
-    brand: BrandPalette,
-) {
+private fun TonalCardAction(onClick: () -> Unit, icon: ImageVector, contentDescription: String, brand: BrandPalette) {
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -389,7 +383,7 @@ private fun TonalCardAction(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(TonalActionShape)
                 .background(brand.container),
             contentAlignment = Alignment.Center,
         ) {

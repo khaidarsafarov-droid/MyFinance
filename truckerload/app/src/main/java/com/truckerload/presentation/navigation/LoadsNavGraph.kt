@@ -3,8 +3,8 @@ package com.truckerload.presentation.navigation
 import android.net.Uri
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.remember
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -13,12 +13,12 @@ import androidx.navigation.navArgument
 import com.truckerload.presentation.screens.add.AddDieselScreen
 import com.truckerload.presentation.screens.add.AddLoadScreen
 import com.truckerload.presentation.screens.add.AddPaycheckScreen
-import com.truckerload.presentation.screens.diesel.DieselJournalScreen
-import com.truckerload.presentation.screens.paycheck.PaycheckJournalScreen
 import com.truckerload.presentation.screens.detail.LoadDetailScreen
+import com.truckerload.presentation.screens.diesel.DieselJournalScreen
 import com.truckerload.presentation.screens.edit.EditLoadScreen
 import com.truckerload.presentation.screens.expenses.MiscExpenseScreen
 import com.truckerload.presentation.screens.home.HomeViewModel
+import com.truckerload.presentation.screens.paycheck.PaycheckJournalScreen
 import com.truckerload.presentation.theme.ProvideLoadSharedElementScopes
 import com.truckerload.presentation.theme.navAddLoadEnter
 import com.truckerload.presentation.theme.navAddLoadExit
@@ -75,8 +75,8 @@ fun NavGraphBuilder.loadsNavGraph(
     composable(
         route = Routes.ADD_LOAD,
         enterTransition = { navAddLoadEnter(reduceMotion) },
-        exitTransition = { navAddLoadExit(reduceMotion) },
-        popEnterTransition = { navAddLoadEnter(reduceMotion) },
+        exitTransition = { navForwardExit(reduceMotion) },
+        popEnterTransition = { navPopEnter(reduceMotion) },
         popExitTransition = { navAddLoadExit(reduceMotion) },
     ) { addLoadEntry ->
         val homeEntry = remember(addLoadEntry) {
