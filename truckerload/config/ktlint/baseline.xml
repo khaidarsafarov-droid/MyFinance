@@ -2933,12 +2933,6 @@
         <error line="64" column="5" source="standard:function-signature" />
         <error line="64" column="35" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadManualForm.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="467" column="5" source="standard:function-signature" />
-        <error line="468" column="5" source="standard:function-signature" />
-        <error line="468" column="45" source="standard:function-signature" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadMode.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="44" column="37" source="standard:function-signature" />
@@ -2979,11 +2973,11 @@
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="232" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="253" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="318" column="5" source="standard:function-signature" />
-        <error line="319" column="5" source="standard:function-signature" />
+        <error line="254" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="320" column="5" source="standard:function-signature" />
-        <error line="320" column="26" source="standard:function-signature" />
+        <error line="321" column="5" source="standard:function-signature" />
+        <error line="322" column="5" source="standard:function-signature" />
+        <error line="322" column="26" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadViewModel.kt">
         <error line="2" column="1" source="standard:import-ordering" />
