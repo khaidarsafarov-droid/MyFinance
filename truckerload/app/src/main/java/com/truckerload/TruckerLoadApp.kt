@@ -58,6 +58,7 @@ import com.truckerload.utils.AppLocale
 import dagger.hilt.android.HiltAndroidApp
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -89,7 +90,14 @@ class TruckerLoadApp : Application(), Configuration.Provider {
             .setWorkerFactory(workerFactory)
             .build()
 
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    // Startup work also runs when WorkManager, an alarm or a widget starts the process in
+    // the background. A failure there is logged; it must not crash-loop the app.
+    private val appScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, error ->
+            Log.e(TAG, "Background startup task failed", error)
+            CrashReporting.recordException(error)
+        },
+    )
     private val unlockedStart = AtomicBoolean(false)
     private var backgroundPollHandOff: Job? = null
 

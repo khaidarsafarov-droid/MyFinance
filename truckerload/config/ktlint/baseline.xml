@@ -16,13 +16,13 @@
     </file>
     <file name="src/main/java/com/truckerload/TruckerLoadApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="73" column="24" source="standard:class-signature" />
-        <error line="73" column="39" source="standard:class-signature" />
-        <error line="252" column="9" source="standard:class-signature" />
-        <error line="253" column="9" source="standard:class-signature" />
-        <error line="254" column="9" source="standard:class-signature" />
-        <error line="254" column="49" source="standard:class-signature" />
-        <error line="319" column="20" source="standard:trailing-comma-on-call-site" />
+        <error line="74" column="24" source="standard:class-signature" />
+        <error line="74" column="39" source="standard:class-signature" />
+        <error line="260" column="9" source="standard:class-signature" />
+        <error line="261" column="9" source="standard:class-signature" />
+        <error line="262" column="9" source="standard:class-signature" />
+        <error line="262" column="49" source="standard:class-signature" />
+        <error line="327" column="20" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/truckerload/data/auth/PasswordPolicy.kt">
         <error line="29" column="1" source="standard:blank-line-between-when-conditions" />
@@ -5256,19 +5256,19 @@
         <error line="6" column="60" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/TelegramBotForegroundService.kt">
-        <error line="106" column="11" source="standard:multiline-if-else" />
-        <error line="124" column="88" source="standard:function-signature" />
+        <error line="113" column="11" source="standard:multiline-if-else" />
+        <error line="131" column="88" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/TelegramBotSyncEngine.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="51" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="185" column="66" source="standard:function-signature" />
-        <error line="189" column="13" source="standard:function-signature" />
-        <error line="190" column="13" source="standard:function-signature" />
-        <error line="191" column="13" source="standard:function-signature" />
-        <error line="192" column="13" source="standard:function-signature" />
-        <error line="192" column="24" source="standard:function-signature" />
-        <error line="193" column="27" source="standard:function-signature" />
+        <error line="52" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="235" column="66" source="standard:function-signature" />
+        <error line="239" column="13" source="standard:function-signature" />
+        <error line="240" column="13" source="standard:function-signature" />
+        <error line="241" column="13" source="standard:function-signature" />
+        <error line="242" column="13" source="standard:function-signature" />
+        <error line="242" column="24" source="standard:function-signature" />
+        <error line="243" column="27" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/TelegramChatRestore.kt">
         <error line="3" column="1" source="standard:import-ordering" />
