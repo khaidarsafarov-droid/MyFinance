@@ -95,7 +95,15 @@ class MessageParseService {
             val textDate = pickupDate.ifBlank { chat?.date.orEmpty() }.ifBlank { direct.date }
             mergePerField(others, listOfNotNull(relay, chat, stops), textDate, relay)
         }
-        // A revised / explicit total / currency-labelled rate line beats a line item or a previous rate.
+        return finishDraft(merged, rawMessage, direct)
+    }
+
+    /**
+     * Layers the unambiguous signals on top of the merged draft: a revised / explicit total /
+     * currency-labelled rate line beats a line item or a previous rate, CSV / TSV columns fill
+     * gaps, then id / miles / last stop.
+     */
+    private fun finishDraft(merged: LoadDraftFields?, rawMessage: String, direct: LoadDraftFields): LoadDraftFields {
         val explicitRate = RateSignals.explicitRate(rawMessage)?.let { LoadDraftFields.formatAmount(it) }
         val table = DelimitedDraftExtractor.extract(rawMessage)
         val withTable = table?.let { withTable(merged ?: LoadDraftFields(), it) } ?: merged
@@ -131,11 +139,13 @@ class MessageParseService {
     private fun todayOf(referenceMillis: Long): java.time.LocalDate =
         java.time.Instant.ofEpochMilli(referenceMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
 
-    /** CSV / TSV exports: blanks from the header-aware draft, its total / payout column over a linehaul, `Gary` + `IN`. */
+    /** CSV / TSV exports: blanks from the header draft, a total column over a linehaul, `Gary` + `IN`. */
     private fun withTable(draft: LoadDraftFields, table: DelimitedDraftExtractor.Draft): LoadDraftFields {
         val tableRate = table.rate?.let { LoadDraftFields.formatAmount(it) }.orEmpty()
-        fun place(current: String, fromTable: String) =
-            if (current.isNotBlank() && !current.contains(',') && fromTable.startsWith("$current,")) fromTable else current
+        fun place(current: String, fromTable: String): String {
+            val bareCity = current.isNotBlank() && !current.contains(',')
+            return if (bareCity && fromTable.startsWith("$current,")) fromTable else current
+        }
         val filled = draft.fillBlanksFrom(
             LoadDraftFields(
                 tripId = table.tripId,
@@ -152,7 +162,10 @@ class MessageParseService {
         )
     }
 
-    /** Fills a missing id / miles, replaces miles that are really the rate or include deadhead, and takes the last delivery stop. */
+    /**
+     * Fills a missing id / miles, replaces miles that are really the rate or include deadhead,
+     * and takes the last delivery stop.
+     */
     private fun withSignals(draft: LoadDraftFields, rawMessage: String): LoadDraftFields {
         val lastDelivery = LastDeliveryFinder.find(rawMessage)
         val tripId = draft.tripId.ifBlank { IdMilesSignals.loadId(rawMessage).orEmpty() }

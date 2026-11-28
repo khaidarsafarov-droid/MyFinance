@@ -7,11 +7,13 @@ package com.truckerload.domain.parser
 internal object LoadSynonyms {
     val pickup = listOf(
         "pu", "p/u", "pick ?ups?", "picks?", "origin", "loading",
-        "загрузка", "пикап", "берем", "берём", "carga", "recoge", "sale de", "yuklash", "olish", "oladi",
+        "загрузка", "пикап", "берем", "берём", "carga", "recoge", "sale de",
+        "yuklash", "olish", "oladi",
     )
     val delivery = listOf(
         "del", "drops?", "deliver(?:y|ies)", "destination", "stop\\s*[2-9]",
-        "выгрузка", "деливери", "сдаем", "сдаём", "descarga", "entrega", "llega", "tushirish", "yetkazish", "topshiradi",
+        "выгрузка", "деливери", "сдаем", "сдаём", "descarga", "entrega", "llega",
+        "tushirish", "yetkazish", "topshiradi",
     )
     val rate = listOf(
         "rate", "total", "payout", "all[\\s-]?in", "price", "рейт", "ставка", "платят", "баксов",

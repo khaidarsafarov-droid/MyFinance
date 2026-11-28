@@ -1,3 +1,12 @@
+@file:Suppress(
+    "MagicNumber",
+    "ReturnCount",
+    "MaxLineLength",
+    "CyclomaticComplexMethod",
+    "NestedBlockDepth",
+    "LoopWithTooManyJumpStatements",
+)
+
 package com.truckerload.domain.parser
 
 import com.truckerload.domain.import.parser.CsvLoadParser

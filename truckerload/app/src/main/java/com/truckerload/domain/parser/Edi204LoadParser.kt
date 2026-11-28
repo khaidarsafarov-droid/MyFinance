@@ -1,3 +1,12 @@
+@file:Suppress(
+    "MagicNumber",
+    "ReturnCount",
+    "MaxLineLength",
+    "CyclomaticComplexMethod",
+    "NestedBlockDepth",
+    "LoopWithTooManyJumpStatements",
+)
+
 package com.truckerload.domain.parser
 
 import com.truckerload.domain.model.Load
@@ -27,18 +36,22 @@ internal object Edi204LoadParser {
         for (el in segments) {
             when (el.first().uppercase()) {
                 "B2" -> shipmentId = el.getOrNull(4).orEmpty().ifBlank { el.getOrNull(2).orEmpty() }.trim()
+
                 "S5" -> el.getOrNull(2)?.uppercase()?.let { reason ->
                     if (reason in pickupReasons || reason in deliveryReasons) stops += Stop(pickup = reason in pickupReasons)
                 }
+
                 "N4" -> stops.lastOrNull()?.takeIf { it.place.isBlank() }?.let { stop ->
                     val city = el.getOrNull(1).orEmpty().trim()
                     val state = el.getOrNull(2).orEmpty().trim()
                     if (city.isNotBlank()) stop.place = if (state.length == 2) "$city, $state" else city
                 }
+
                 "G62" -> stops.lastOrNull()?.takeIf { it.date.isBlank() }?.let { stop ->
                     el.getOrNull(2)?.takeIf { it.length == 8 && it.all(Char::isDigit) }
                         ?.let { stop.date = "${it.take(4)}-${it.substring(4, 6)}-${it.substring(6)}" }
                 }
+
                 "L3" -> charge = chargeOf(el)
             }
         }

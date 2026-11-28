@@ -66,14 +66,17 @@ internal object ChatLoadParser {
         flags,
     )
 
+    private const val NOT_MILES = "(?![\\d,./:]|\\s*(?:mi|mil|miles?|миль|мил|lbs?|k\\b|%))"
+    private val rateWords = words(LoadSynonyms.rate)
+
     /** `рейт 3370`, `narx 2100`: a rate label straight before a number with no `$`, on the same line. */
-    private val labelThenBareAmount = Regex(
-        "(?<![\\p{L}])(?:${words(LoadSynonyms.rate)})[\\t :=\\-]{0,3}(\\d[\\d,]*(?:\\.\\d{1,2})?)(?![\\d,./:]|\\s*(?:mi|mil|miles?|миль|мил|lbs?|k\\b|%))",
-        flags,
-    )
+    private val labelThenBareAmount = Regex("(?<![\\p{L}])(?:$rateWords)[\\t :=\\-]{0,3}(\\d[\\d,]*(?:\\.\\d{1,2})?)$NOT_MILES", flags)
 
     /** `SAV GA > KIN TN 12/18 2250 1506mi`: one bare amount on a route line that also states miles. */
-    private val bareAmount = Regex("(?<![\\d/.:$#,\\-])(\\d{3,5}(?:\\.\\d{2})?)(?![\\d/:.,]|\\s*(?:mi|mil|miles?|миль|мил|lbs?|k\\b|%|am|pm))", flags)
+    private val bareAmount = Regex(
+        "(?<![\\d/.:$#,\\-])(\\d{3,5}(?:\\.\\d{2})?)(?![\\d/:.,]|\\s*(?:mi|mil|miles?|миль|мил|lbs?|k\\b|%|am|pm))",
+        flags,
+    )
 
     private fun bareRouteRate(text: String): Double? = text.lines()
         .filter { milesRegex.containsMatchIn(it) && placesIn(it).size >= 2 }

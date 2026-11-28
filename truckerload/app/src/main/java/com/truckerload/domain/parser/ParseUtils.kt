@@ -116,10 +116,10 @@ internal object ParseUtils {
         return ""
     }
 
-    /** Parses `Jul 15, 2026` / `July 15 2026` / `15 Jul 2026`. */
     /**
-     * `Nov 27, 2026`, `27 Nov 2026`. A 2-digit "year" that is really the hour of a time (`Nov 27, 10:45 AM`) is not a
-     * year. With [referenceMillis] a yearless `Nov 27` / `27 Nov` resolves to the closest year to that instant.
+     * Parses `Jul 15, 2026` / `July 15 2026` / `15 Jul 2026`. A 2-digit "year" that is really
+     * the hour of a time (`Nov 27, 10:45 AM`) is not a year. With [referenceMillis] a yearless
+     * `Nov 27` / `27 Nov` resolves to the closest year to that instant.
      */
     fun normalizeTextMonthDate(
         raw: String?,
@@ -167,24 +167,7 @@ internal object ParseUtils {
             return "%04d-%02d-%02d".format(year, month, day)
         }
         val ref = referenceMillis?.takeIf { it > 0L } ?: return ""
-        return yearlessTextMonthDate(trimmed, monthMap, ref)
-    }
-
-    private val monthNamePattern =
-        "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|" +
-            "sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
-    private val yearlessMonthDay = Regex("""(?i)\b$monthNamePattern\.?\s+(\d{1,2})\b(?![:\d])""")
-    private val yearlessDayMonth = Regex("""(?i)\b(\d{1,2})\s+$monthNamePattern\b\.?""")
-
-    /** Relay `Fri, Nov 27, 10:45 AM` / `Dec 23 07:30`: the year closest to [referenceMillis]. */
-    private fun yearlessTextMonthDate(text: String, monthMap: Map<String, Int>, referenceMillis: Long): String {
-        val md = yearlessMonthDay.find(text)?.let { monthMap[it.groupValues[1].lowercase(Locale.US)] to it.groupValues[2] }
-        val dm = yearlessDayMonth.find(text)?.let { monthMap[it.groupValues[2].lowercase(Locale.US)] to it.groupValues[1] }
-        val (month, dayText) = md ?: dm ?: return ""
-        val day = dayText.toIntOrNull() ?: return ""
-        if (month == null || day !in 1..31) return ""
-        val year = com.truckerload.utils.LoadDateRepair.resolveRelayYear(month, day, referenceMillis)
-        return "%04d-%02d-%02d".format(year, month, day)
+        return YearlessTextDate.resolve(trimmed, monthMap, ref)
     }
 
     /** Delegates to trucking week-year helpers in WeekUtils. */
