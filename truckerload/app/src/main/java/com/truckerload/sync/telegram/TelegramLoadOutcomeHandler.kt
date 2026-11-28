@@ -50,10 +50,7 @@ internal class TelegramLoadOutcomeHandler(
         val sourceFilePath: String?,
     )
 
-    suspend fun applyText(
-        pending: PendingIngest,
-        loadRepository: LoadRepository,
-    ) {
+    suspend fun applyText(pending: PendingIngest, loadRepository: LoadRepository) {
         val referenceMillis = pending.messageDateSeconds?.times(MILLIS_PER_SECOND)
             ?: System.currentTimeMillis()
         val outcome = LoadParsingEngine.parseDetailed(
@@ -127,6 +124,7 @@ internal class TelegramLoadOutcomeHandler(
         when {
             outcome is ParseOutcome.NeedsReview && parsedLoads.isNotEmpty() ->
                 askLoadReview(pending, outcome)
+
             outcome is ParseOutcome.Unrecognized || outcome is ParseOutcome.Rejected ->
                 if (isConfirmableReceipt(decision.preview.kind)) {
                     askConfirmation(
@@ -141,8 +139,10 @@ internal class TelegramLoadOutcomeHandler(
                         context.getString(R.string.sync_parse_unrecognized),
                     )
                 }
+
             outcome is ParseOutcome.Incomplete ->
                 offerIncomplete(pending, outcome.draft, outcome.completeness)
+
             decision.incompleteLoad != null -> {
                 val draft = parseService.extractLoadFields(
                     pending.text,
@@ -151,6 +151,7 @@ internal class TelegramLoadOutcomeHandler(
                 )
                 offerIncomplete(pending, draft, decision.incompleteLoad)
             }
+
             else -> askConfirmation(
                 pending.chatId,
                 decision.preview.copy(sourceFilePath = pending.sourceFilePath),
@@ -161,24 +162,23 @@ internal class TelegramLoadOutcomeHandler(
 
     private fun loadFieldLabel(field: LoadField): Int = when (field) {
         LoadField.RATE -> R.string.add_load_field_rate
+
         LoadField.PICKUP -> R.string.add_load_field_pickup
+
         LoadField.DELIVERY -> R.string.add_load_field_delivery
+
         LoadField.MILES -> if (com.truckerload.domain.units.DisplayUnits.isMetric) {
             R.string.add_load_field_miles_km
         } else {
             R.string.add_load_field_miles
         }
+
         LoadField.DATE -> R.string.add_load_field_date
+
         LoadField.TRIP_ID -> R.string.add_load_field_trip_id
     }
 
-
-    suspend fun askIncomplete(
-        chatId: String,
-        draft: LoadDraftFields,
-        gaps: LoadCompleteness,
-        typo: Boolean = false,
-    ) {
+    suspend fun askIncomplete(chatId: String, draft: LoadDraftFields, gaps: LoadCompleteness, typo: Boolean = false) {
         val missing = gaps.allMissing.joinToString(", ") { context.getString(loadFieldLabel(it)) }
         val message = if (typo) {
             val next = gaps.allMissing.firstOrNull()?.let { context.getString(loadFieldLabel(it)) } ?: missing
@@ -192,11 +192,7 @@ internal class TelegramLoadOutcomeHandler(
     private fun isConfirmableReceipt(kind: ReceiptKind): Boolean =
         kind == ReceiptKind.PAYCHECK || kind == ReceiptKind.DIESEL || kind == ReceiptKind.DEF
 
-    private suspend fun offerIncomplete(
-        pending: PendingIngest,
-        draft: LoadDraftFields,
-        gaps: LoadCompleteness,
-    ) {
+    private suspend fun offerIncomplete(pending: PendingIngest, draft: LoadDraftFields, gaps: LoadCompleteness) {
         PaycheckSourceFiles.delete(context, pending.sourceFilePath)
         if (IncompleteLoadFill.foundSummary(draft).isNotBlank()) {
             TelegramIncompleteLoadStore(pending.prefs).save(
@@ -218,10 +214,7 @@ internal class TelegramLoadOutcomeHandler(
         }
     }
 
-    private suspend fun askLoadReview(
-        pending: PendingIngest,
-        outcome: ParseOutcome.NeedsReview,
-    ) {
+    private suspend fun askLoadReview(pending: PendingIngest, outcome: ParseOutcome.NeedsReview) {
         TelegramIncompleteLoadStore(pending.prefs).save(
             pending.chatId,
             outcome.draft,
@@ -252,22 +245,20 @@ internal class TelegramLoadOutcomeHandler(
         ReviewFlag.STOP_ORDER -> R.string.add_load_review_flag_stop_order
     }
 
-    suspend fun handleLoadReviewCallback(
-        data: String,
-        chatId: String,
-        loadRepository: LoadRepository,
-        prefs: SharedPreferences,
-    ) {
+    @Suppress("MaxLineLength")
+    suspend fun handleLoadReviewCallback(data: String, chatId: String, loadRepository: LoadRepository, prefs: SharedPreferences) {
         val store = TelegramIncompleteLoadStore(prefs)
         val saved = store.load(chatId)
         when {
             saved == null ->
                 apiClient.sendWithMenu(chatId, context.getString(R.string.sync_receipt_expired))
+
             data == TelegramReceiptKeyboard.REVIEW_EDIT -> {
                 val gaps = LoadCompletenessChecker.of(saved.draft)
                 askIncomplete(chatId, saved.draft, gaps)
                 apiClient.sendWithMenu(chatId, context.getString(R.string.sync_load_review_edit_hint))
             }
+
             data == TelegramReceiptKeyboard.REVIEW_YES -> {
                 val referenceMillis = saved.messageDateSeconds?.times(MILLIS_PER_SECOND)
                     ?: System.currentTimeMillis()
