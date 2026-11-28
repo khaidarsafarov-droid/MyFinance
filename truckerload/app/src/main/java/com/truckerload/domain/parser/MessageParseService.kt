@@ -95,7 +95,12 @@ class MessageParseService {
             val textDate = pickupDate.ifBlank { chat?.date.orEmpty() }.ifBlank { direct.date }
             mergePerField(others, listOfNotNull(relay, chat, stops), textDate, relay)
         }
-        if (merged != null && !merged.isEmpty()) return merged
+        // A revised / explicit total / currency-labelled rate line beats a line item or a previous rate.
+        val explicitRate = RateSignals.explicitRate(rawMessage)?.let { LoadDraftFields.formatAmount(it) }
+        if (merged != null && !merged.isEmpty()) {
+            val lastDelivery = LastDeliveryFinder.find(rawMessage)
+            return merged.copy(rate = explicitRate ?: merged.rate, pointB = lastDelivery ?: merged.pointB)
+        }
         val flattened = JsonLoadParser.flattenToText(rawMessage)
         return if (flattened.isBlank()) direct else FlexibleLoadParser.extractFields(flattened)
     }

@@ -149,7 +149,7 @@ internal object FlexibleLoadParser {
 
     private val notRateLine = Regex(
         """mile|gallon|gal\b|deduct|fee|tax|surcharge|percent|%|per\s*mile|\brpm\b|ppg|#\s*\d|""" +
-            """\blate\b|penalt|no\s+update|photos?\b|\bfine\b|\bfined\b|chargeback""",
+            """\blate\b|penalt|no\s+update|photos?\b|\bfines?\b|\bfined\b|chargeback""",
         RegexOption.IGNORE_CASE,
     )
 
@@ -157,6 +157,7 @@ internal object FlexibleLoadParser {
 
     /** Specific labels win. A bare dollar or a generic "Pay:" on a miles/fee line is skipped. */
     private fun firstMoney(text: String, generic: Double?): Double? {
+        RateSignals.explicitRate(text)?.let { return it }
         val looseFrom = ratePatterns.size - 2
         return ratePatterns.indices.firstNotNullOfOrNull { index ->
             // The layout-aware total slots in right after the explicit "Total Rate" label.

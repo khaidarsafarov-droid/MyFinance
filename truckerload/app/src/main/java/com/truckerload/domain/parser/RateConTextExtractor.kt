@@ -29,9 +29,10 @@ internal object RateConTextExtractor {
     )
 
     fun extract(raw: String): Fields {
-        val lines = repairOcrMoney(raw).lines().map { it.trimEnd() }
+        val repaired = repairOcrMoney(raw)
+        val lines = repaired.lines().map { it.trimEnd() }
         return Fields(
-            rate = findRate(lines.map { perMile.replace(it, " ") }),
+            rate = RateSignals.explicitRate(repaired) ?: findRate(lines.map { perMile.replace(it, " ") }),
             miles = findMiles(lines),
             loadId = findLoadId(raw),
             pickup = findStop(lines, pickupHeader, last = false) ?: firstAndLastPlace(raw).first,
