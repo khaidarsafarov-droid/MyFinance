@@ -839,7 +839,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of com.patrykandpatrick.vico:compose than 1.15.0 is available: 3.3.1"
+        message="A newer version of com.patrykandpatrick.vico:compose than 1.15.0 is available: 3.4.0"
         errorLine1="vico = &quot;1.15.0&quot;"
         errorLine2="       ~~~~~~~~">
         <location
@@ -850,7 +850,7 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of com.patrykandpatrick.vico:compose-m3 than 1.15.0 is available: 3.3.1"
+        message="A newer version of com.patrykandpatrick.vico:compose-m3 than 1.15.0 is available: 3.4.0"
         errorLine1="vico = &quot;1.15.0&quot;"
         errorLine2="       ~~~~~~~~">
         <location
