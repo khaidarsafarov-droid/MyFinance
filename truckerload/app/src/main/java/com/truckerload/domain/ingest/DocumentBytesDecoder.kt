@@ -1,5 +1,6 @@
 package com.truckerload.domain.ingest
 
+import com.truckerload.domain.parser.ParseInputSanitizer
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
@@ -13,18 +14,24 @@ import java.util.zip.ZipInputStream
 object DocumentBytesDecoder {
 
     fun decode(bytes: ByteArray, fileName: String? = null, mimeType: String? = null): String? {
-        if (bytes.isEmpty()) return null
+        if (bytes.isEmpty() || ParseInputSanitizer.rejectIfTooLarge(bytes.size)) return null
         val name = fileName.orEmpty().lowercase(Locale.US)
         val mime = mimeType.orEmpty().lowercase(Locale.US)
         return when {
             isPdf(bytes, name, mime) -> null
+
             isZipOffice(bytes) && (name.endsWith(".docx") || mime.contains("wordprocessingml")) ->
-                extractZipXml(bytes, "word/document.xml", docx = true)
+                ParseInputSanitizer.runWithTimeout { extractZipXml(bytes, "word/document.xml", docx = true) }
+
             isZipOffice(bytes) && (name.endsWith(".xlsx") || mime.contains("spreadsheetml")) ->
-                extractXlsx(bytes)
+                ParseInputSanitizer.runWithTimeout { extractXlsx(bytes) }
+
             isHtml(name, mime, bytes) -> stripHtml(decodeText(bytes))
+
             isPlainish(name, mime) -> decodeText(bytes).trim().ifBlank { null }
+
             looksLikeText(bytes) -> decodeText(bytes).trim().ifBlank { null }
+
             else -> null
         }
     }
@@ -51,8 +58,8 @@ object DocumentBytesDecoder {
         return head.startsWith("RIFF") && head.contains("WEBP")
     }
 
-    private fun isZipOffice(bytes: ByteArray): Boolean =
-        bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()
+    @Suppress("MaxLineLength")
+    private fun isZipOffice(bytes: ByteArray): Boolean = bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()
 
     private fun isHtml(name: String, mime: String, bytes: ByteArray): Boolean {
         if (name.endsWith(".html") || name.endsWith(".htm") || mime.contains("html")) return true
@@ -89,24 +96,22 @@ object DocumentBytesDecoder {
         return utf8
     }
 
-    internal fun stripHtml(raw: String): String {
-        return raw
-            .replace(Regex("(?is)<script[^>]*>.*?</script>"), " ")
-            .replace(Regex("(?is)<style[^>]*>.*?</style>"), " ")
-            .replace(Regex("(?i)<br\\s*/?>"), "\n")
-            .replace(Regex("(?i)</p>"), "\n")
-            .replace(Regex("(?i)</tr>"), "\n")
-            .replace(Regex("(?i)</div>"), "\n")
-            .replace(Regex("<[^>]+>"), " ")
-            .replace(Regex("&nbsp;"), " ")
-            .replace(Regex("&amp;"), "&")
-            .replace(Regex("&lt;"), "<")
-            .replace(Regex("&gt;"), ">")
-            .replace(Regex("&quot;"), "\"")
-            .replace(Regex("\\s+\n"), "\n")
-            .replace(Regex("[ \\t]{2,}"), " ")
-            .trim()
-    }
+    internal fun stripHtml(raw: String): String = raw
+        .replace(Regex("(?is)<script[^>]*>.*?</script>"), " ")
+        .replace(Regex("(?is)<style[^>]*>.*?</style>"), " ")
+        .replace(Regex("(?i)<br\\s*/?>"), "\n")
+        .replace(Regex("(?i)</p>"), "\n")
+        .replace(Regex("(?i)</tr>"), "\n")
+        .replace(Regex("(?i)</div>"), "\n")
+        .replace(Regex("<[^>]+>"), " ")
+        .replace(Regex("&nbsp;"), " ")
+        .replace(Regex("&amp;"), "&")
+        .replace(Regex("&lt;"), "<")
+        .replace(Regex("&gt;"), ">")
+        .replace(Regex("&quot;"), "\"")
+        .replace(Regex("\\s+\n"), "\n")
+        .replace(Regex("[ \\t]{2,}"), " ")
+        .trim()
 
     private fun extractZipXml(bytes: ByteArray, path: String, docx: Boolean): String? {
         ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->

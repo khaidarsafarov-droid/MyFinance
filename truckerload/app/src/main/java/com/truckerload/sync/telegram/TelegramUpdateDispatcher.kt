@@ -40,6 +40,7 @@ class TelegramUpdateDispatcher(
         val stateMachine: TelegramStateMachine,
     )
 
+    @Suppress("TooGenericExceptionCaught")
     suspend fun handleUpdate(
         update: TelegramUpdate,
         loadRepository: LoadRepository,
@@ -49,17 +50,27 @@ class TelegramUpdateDispatcher(
         prefs: SharedPreferences,
         stateMachine: TelegramStateMachine,
     ) {
-        dispatch(
-            UpdateCall(
-                update = update,
-                loadRepository = loadRepository,
-                paycheckRepository = paycheckRepository,
-                dieselRepository = dieselRepository,
-                chatRestore = chatRestore,
-                prefs = prefs,
-                stateMachine = stateMachine,
-            ),
+        val incoming = UpdateCall(
+            update = update,
+            loadRepository = loadRepository,
+            paycheckRepository = paycheckRepository,
+            dieselRepository = dieselRepository,
+            chatRestore = chatRestore,
+            prefs = prefs,
+            stateMachine = stateMachine,
         )
+        try {
+            dispatch(incoming)
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Log.e(TAG, "Update ${update.updateId} failed safely: ${LogRedactor.redact(e.message)}", e)
+            runCatchingCancellable {
+                if (update.chatId.isNotBlank()) {
+                    apiClient.sendWithMenu(update.chatId, context.getString(R.string.sync_parse_failed))
+                }
+            }
+        }
     }
 
     /** Stages run in a fixed order; a stage that handles the update ends the chain. */

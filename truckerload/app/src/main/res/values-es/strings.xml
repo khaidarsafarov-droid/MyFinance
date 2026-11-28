@@ -1179,6 +1179,12 @@
     <string name="sync_receipt_load_parse_failed">No se pudo armar una carga con este archivo. Envía una confirmación de tarifa o texto con Rate / Miles / direcciones.</string>
     <string name="sync_load_missing_fields">📦 Parece una carga, pero falta esto: %1$s.\nEnvía un archivo con esos campos o agrega la carga en la app, donde puedes completarlos.</string>
     <string name="sync_load_found_ask">📦 Encontré: %1$s\nTodavía falta: %2$s\nResponde con el dato que falta o agrega la carga en la app.</string>
+    <string name="sync_load_needs_review">⚠️ Carga reconocida, pero revisa:\n%1$s\nGuárdala ahora (Sí) o edita los campos rellenados en la app (Editar).</string>
+    <string name="sync_load_review_yes">Sí</string>
+    <string name="sync_load_review_edit">Editar</string>
+    <string name="sync_load_review_edit_hint">Los campos ya están rellenados en Añadir carga en la app. También puedes responder aquí con el dato que falta.</string>
+    <string name="sync_load_typo_again">No lo entendí. Envía de nuevo el dato que falta (%1$s) o /cancel.</string>
+    <string name="sync_parse_unrecognized">❓ No se pudo leer esto como una carga. Envía una captura nítida o el texto de la carga, o introdúcela a mano en la app.</string>
     <string name="sync_load_undo_done">Quité la última carga que guardó este chat: %1$s</string>
     <string name="sync_load_undo_none">Este chat no tiene una carga para quitar.</string>
     <string name="sync_load_rate_updated">Tarifa actualizada para %1$s\n%2$s</string>
@@ -1189,7 +1195,7 @@
     <string name="sync_teach_ask_rate">Envía la tarifa total exactamente como aparece, por ejemplo 2500.00.</string>
     <string name="sync_teach_saved">Guardado. La próxima vez, un documento con \"%1$s\" y \"%2$s\" usa esas etiquetas. Amazon Relay y los brokers conocidos siguen primero.</string>
     <string name="sync_teach_miss">No encontré eso en el texto. Envíalo otra vez, como está impreso.</string>
-    <string name="sync_receipt_empty_ocr">No se pudo leer texto del archivo. Envía una foto más clara o un PDF.</string>
+    <string name="sync_receipt_empty_ocr">No se pudo leer texto del archivo. Envía una captura nítida o el texto de la carga, o introdúcela a mano en la app.</string>
     <string name="sync_receipt_extract_failed">No se pudo descargar el archivo: %1$s</string>
     <string name="sync_parse_failed">❓ No se reconoció como carga, pago o diésel. Envía texto con Trip ID / Grand Total / fuel Total. /help — consejos.</string>
     <string name="sync_restore_manual_prompt">🔄 Envíame mensajes viejos de cargas (uno o varios).\n\nPara salir: /cancel</string>

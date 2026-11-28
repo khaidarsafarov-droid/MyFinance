@@ -3,6 +3,7 @@ package com.truckerload.utils
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
 import com.tom_roush.pdfbox.text.TextPosition
+import com.truckerload.domain.parser.ParseInputSanitizer
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -10,8 +11,8 @@ import kotlin.math.roundToInt
 object PdfTextLayerExtractor {
 
     fun extract(bytes: ByteArray, maxPages: Int = 12): String {
-        if (bytes.isEmpty()) return ""
-        return runCatching {
+        if (bytes.isEmpty() || ParseInputSanitizer.rejectIfTooLarge(bytes.size)) return ""
+        return ParseInputSanitizer.runWithTimeout {
             PDDocument.load(bytes).use { doc ->
                 val pages = doc.numberOfPages.coerceAtMost(maxPages)
                 buildString {
@@ -20,8 +21,10 @@ object PdfTextLayerExtractor {
                         val rows = runCatching { pageRows(doc, pageNumber) }.getOrDefault("")
                         val pageText = when {
                             rows.isBlank() -> fallback
+
                             fallback.length > rows.length * 2 &&
                                 fallback.length - rows.length > 80 -> fallback
+
                             else -> rows
                         }
                         if (pageText.isNotBlank()) {
@@ -31,7 +34,7 @@ object PdfTextLayerExtractor {
                     }
                 }.trim()
             }
-        }.getOrDefault("")
+        }.orEmpty()
     }
 
     /** Text in content-stream order, as the PDF draws it. */

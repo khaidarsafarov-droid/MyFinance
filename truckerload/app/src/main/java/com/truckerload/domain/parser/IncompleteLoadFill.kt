@@ -23,10 +23,23 @@ object IncompleteLoadFill {
                 val amount = ParseUtils.parseMoney(text.filter { it.isDigit() || it == '.' || it == ',' })
                 if (amount <= 0.0) null else draft.copy(rate = LoadDraftFields.formatAmount(amount))
             }
+
             LoadField.PICKUP -> draft.copy(pointA = text)
+
             LoadField.DELIVERY -> draft.copy(pointB = text)
+
             LoadField.MILES, LoadField.DATE, LoadField.TRIP_ID -> null
         }
+    }
+
+    /**
+     * A short reply that did not fill the next field is a typo, not a new document.
+     * Long pastes and slash-commands are left for the outer dispatcher.
+     */
+    fun isFollowUpTypo(reply: String): Boolean {
+        val text = reply.trim()
+        val tooLong = text.length > MAX_REPLY_CHARS || text.lineSequence().count() > 3
+        return !text.startsWith("/") && !tooLong
     }
 
     fun foundSummary(draft: LoadDraftFields): String {

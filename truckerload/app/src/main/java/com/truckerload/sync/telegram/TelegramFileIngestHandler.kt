@@ -17,12 +17,10 @@ import com.truckerload.domain.ingest.ReceiptKind
 import com.truckerload.domain.ingest.ReceiptPreview
 import com.truckerload.domain.ingest.ReceiptPreviewFormatter
 import com.truckerload.domain.model.Load
-import com.truckerload.domain.parser.BrokerRateTemplateEngine
 import com.truckerload.domain.parser.IncompleteLoadFill
 import com.truckerload.domain.parser.LoadCompleteness
 import com.truckerload.domain.parser.LoadCompletenessChecker
 import com.truckerload.domain.parser.LoadDraftFields
-import com.truckerload.domain.parser.LoadField
 import com.truckerload.domain.parser.LoadParsingEngine
 import com.truckerload.domain.parser.ManualLoadFactory
 import com.truckerload.domain.parser.MessageParseService
@@ -39,11 +37,18 @@ class TelegramFileIngestHandler(
     private val writer: TelegramReceiptWriter = TelegramReceiptWriter(context),
     private val parseService: MessageParseService = MessageParseService(),
 ) {
-    suspend fun handleMedia(
-        update: TelegramUpdate,
-        loadRepository: LoadRepository,
-        prefs: SharedPreferences,
-    ) {
+    private val loadOutcomes by lazy {
+        TelegramLoadOutcomeHandler(
+            context = context,
+            apiClient = apiClient,
+            parseService = parseService,
+            saveLoads = ::saveLoads,
+            askConfirmation = ::askConfirmation,
+        )
+    }
+
+    @Suppress("ReturnCount")
+    suspend fun handleMedia(update: TelegramUpdate, loadRepository: LoadRepository, prefs: SharedPreferences) {
         val fileId = update.documentFileId ?: update.photoFileId
         if (fileId == null) return
         val declaredSize = update.documentFileSize
@@ -106,70 +111,17 @@ class TelegramFileIngestHandler(
         prefs: SharedPreferences,
         sourceFilePath: String? = null,
     ) {
-        val referenceMillis = messageDateSeconds?.times(1000) ?: System.currentTimeMillis()
-        val decision = InboundDocumentResolver.resolve(
-            text = text,
-            fileName = fileName,
-            messageDateSeconds = messageDateSeconds,
-            referenceMillis = referenceMillis,
-            parseService = parseService,
+        loadOutcomes.applyText(
+            pending = TelegramLoadOutcomeHandler.PendingIngest(
+                chatId = chatId,
+                text = text,
+                fileName = fileName,
+                messageDateSeconds = messageDateSeconds,
+                prefs = prefs,
+                sourceFilePath = sourceFilePath,
+            ),
+            loadRepository = loadRepository,
         )
-        if (decision.autoSaveLoads) {
-            val parts = BrokerRateTemplateEngine.ratePartCheck(text)
-            if (parts != null && parts.labeledCents != parts.partsCents) {
-                TelegramRatePartAsk(context, apiClient).ask(
-                    chatId = chatId,
-                    text = text,
-                    fileName = fileName,
-                    messageDateSeconds = messageDateSeconds,
-                    sourceFilePath = sourceFilePath,
-                    prefs = prefs,
-                    check = parts,
-                    load = decision.loads.firstOrNull(),
-                )
-                return
-            }
-            TelegramIncompleteLoadStore(prefs).clear(chatId)
-            PaycheckSourceFiles.delete(context, sourceFilePath)
-            saveLoads(chatId, decision.loads, text, messageDateSeconds, loadRepository)
-            return
-        }
-        decision.incompleteLoad?.let { gaps ->
-            PaycheckSourceFiles.delete(context, sourceFilePath)
-            val draft = parseService.extractLoadFields(text, referenceMillis, fileName)
-            if (IncompleteLoadFill.foundSummary(draft).isNotBlank()) {
-                TelegramIncompleteLoadStore(prefs).save(chatId, draft, text, messageDateSeconds)
-                askIncomplete(chatId, draft, gaps)
-            } else {
-                TelegramIncompleteLoadStore(prefs).clear(chatId)
-                apiClient.sendWithMenu(
-                    chatId,
-                    context.getString(
-                        R.string.sync_load_missing_fields,
-                        gaps.allMissing.joinToString(", ") { context.getString(loadFieldLabel(it)) },
-                    ),
-                )
-            }
-            return
-        }
-        askConfirmation(
-            chatId,
-            decision.preview.copy(sourceFilePath = sourceFilePath),
-            prefs,
-        )
-    }
-
-    private fun loadFieldLabel(field: LoadField): Int = when (field) {
-        LoadField.RATE -> R.string.add_load_field_rate
-        LoadField.PICKUP -> R.string.add_load_field_pickup
-        LoadField.DELIVERY -> R.string.add_load_field_delivery
-        LoadField.MILES -> if (com.truckerload.domain.units.DisplayUnits.isMetric) {
-            R.string.add_load_field_miles_km
-        } else {
-            R.string.add_load_field_miles
-        }
-        LoadField.DATE -> R.string.add_load_field_date
-        LoadField.TRIP_ID -> R.string.add_load_field_trip_id
     }
 
     suspend fun handleCallback(
@@ -183,6 +135,10 @@ class TelegramFileIngestHandler(
     ) {
         // Stop the button spinner before Room or prefs work. A late answer looks like a dead tap.
         callbackQueryId?.let { apiClient.answerCallbackQuery(it, "OK") }
+        if (TelegramReceiptKeyboard.isLoadReviewCallback(data)) {
+            loadOutcomes.handleLoadReviewCallback(data, chatId, loadRepository, prefs)
+            return
+        }
         val store = TelegramReceiptConfirmStore(prefs, context)
         if (data == TelegramReceiptKeyboard.CANCEL) {
             store.clear(chatId, discardFile = true)
@@ -217,11 +173,15 @@ class TelegramFileIngestHandler(
         }
         val kind = when (data) {
             TelegramReceiptKeyboard.LOAD -> ReceiptKind.LOAD
+
             TelegramReceiptKeyboard.DIESEL -> ReceiptKind.DIESEL
+
             TelegramReceiptKeyboard.DEF -> ReceiptKind.DEF
+
             TelegramReceiptKeyboard.PAYCHECK,
             TelegramReceiptKeyboard.CONFIRM,
             -> if (preview.kind == ReceiptKind.UNKNOWN) ReceiptKind.PAYCHECK else preview.kind
+
             else -> preview.kind
         }
         if (data == TelegramReceiptKeyboard.PAYCHECK ||
@@ -281,10 +241,7 @@ class TelegramFileIngestHandler(
         apiClient.sendWithMenu(chatId, reply)
     }
 
-    private fun loadFromPreview(
-        preview: ReceiptPreview,
-        referenceMillis: Long,
-    ): Load? {
+    private fun loadFromPreview(preview: ReceiptPreview, referenceMillis: Long): Load? {
         val rate = preview.amount?.takeIf { it > 0 } ?: return null
         return ManualLoadFactory.build(
             tripId = preview.tripId.orEmpty(),
@@ -298,11 +255,7 @@ class TelegramFileIngestHandler(
         )
     }
 
-    private suspend fun askConfirmation(
-        chatId: String,
-        preview: ReceiptPreview,
-        prefs: SharedPreferences,
-    ) {
+    private suspend fun askConfirmation(chatId: String, preview: ReceiptPreview, prefs: SharedPreferences) {
         TelegramReceiptConfirmStore(prefs, context).save(chatId, preview)
         if (preview.kind == ReceiptKind.PAYCHECK ||
             preview.kind == ReceiptKind.DIESEL ||
@@ -311,16 +264,9 @@ class TelegramFileIngestHandler(
             askAmountConfirm(chatId, preview, prefs)
             return
         }
-        val guessed = when (preview.kind) {
-            ReceiptKind.PAYCHECK -> context.getString(R.string.sync_receipt_guess_paycheck)
-            ReceiptKind.DIESEL -> context.getString(R.string.sync_receipt_guess_diesel)
-            ReceiptKind.DEF -> context.getString(R.string.sync_receipt_guess_def)
-            ReceiptKind.LOAD -> context.getString(R.string.sync_receipt_guess_load)
-            ReceiptKind.UNKNOWN -> context.getString(R.string.sync_receipt_guess_unknown)
-        }
         val html = ReceiptPreviewFormatter.toHtml(
             preview = preview,
-            guessedLabel = guessed,
+            guessedLabel = receiptGuess(preview.kind),
             askLabel = context.getString(R.string.sync_receipt_ask_type),
         )
         apiClient.sendHtml(
@@ -350,19 +296,23 @@ class TelegramFileIngestHandler(
         val saved = store.load(chatId) ?: return false
         val filled = IncompleteLoadFill.apply(saved.draft, text)
         if (filled == null) {
-            store.clear(chatId)
+            if (IncompleteLoadFill.isFollowUpTypo(text)) {
+                val gaps = LoadCompletenessChecker.of(saved.draft)
+                loadOutcomes.askIncomplete(chatId, saved.draft, gaps, typo = true)
+                return true
+            }
             return false
         }
         val gaps = LoadCompletenessChecker.of(filled)
         if (!gaps.canSave) {
             store.save(chatId, filled, saved.rawText, saved.messageDateSeconds)
-            askIncomplete(chatId, filled, gaps)
+            loadOutcomes.askIncomplete(chatId, filled, gaps)
             return true
         }
         val rate = filled.parsedRate()
         if (rate == null) {
             store.save(chatId, filled, saved.rawText, saved.messageDateSeconds)
-            askIncomplete(chatId, filled, gaps)
+            loadOutcomes.askIncomplete(chatId, filled, gaps)
             return true
         }
         store.clear(chatId)
@@ -385,14 +335,6 @@ class TelegramFileIngestHandler(
             loadRepository = loadRepository,
         )
         return true
-    }
-
-    private suspend fun askIncomplete(chatId: String, draft: LoadDraftFields, gaps: LoadCompleteness) {
-        val missing = gaps.allMissing.joinToString(", ") { context.getString(loadFieldLabel(it)) }
-        apiClient.sendWithMenu(
-            chatId,
-            context.getString(R.string.sync_load_found_ask, IncompleteLoadFill.foundSummary(draft), missing),
-        )
     }
 
     /**
@@ -467,11 +409,7 @@ class TelegramFileIngestHandler(
         return true
     }
 
-    private suspend fun savePickedLoad(
-        chatId: String,
-        preview: ReceiptPreview,
-        loadRepository: LoadRepository,
-    ) {
+    private suspend fun savePickedLoad(chatId: String, preview: ReceiptPreview, loadRepository: LoadRepository) {
         val referenceMillis = preview.messageDateSeconds?.times(1000) ?: System.currentTimeMillis()
         val load = loadFromPreview(preview, referenceMillis)
         if (load == null) {
@@ -489,11 +427,7 @@ class TelegramFileIngestHandler(
         PaycheckSourceFiles.delete(context, preview.sourceFilePath)
     }
 
-    private suspend fun askAmountConfirm(
-        chatId: String,
-        preview: ReceiptPreview,
-        prefs: SharedPreferences,
-    ) {
+    private suspend fun askAmountConfirm(chatId: String, preview: ReceiptPreview, prefs: SharedPreferences) {
         val amount = preview.amount
         if (amount == null || amount <= 0.0) {
             TelegramReceiptConfirmStore(prefs, context).save(
@@ -511,35 +445,30 @@ class TelegramFileIngestHandler(
         val formatted = String.format(Locale.US, "%,.2f", amount)
         val ask = if (!preview.includeStatement) {
             context.getString(R.string.sync_diesel_save_ask, formatted)
-        } else buildString {
-            append(context.getString(R.string.sync_amount_confirm_ask, formatted))
-            val others = choices.filter { kotlin.math.abs(it.amount - amount) >= 0.015 }
-            if (others.isNotEmpty()) {
-                append("\n")
-                append(context.getString(R.string.sync_amount_other_found))
-                others.forEach { choice ->
-                    append("\n• $")
-                    append(String.format(Locale.US, "%,.2f", choice.amount))
-                    amountCaption(choice.label)?.let { caption ->
-                        append(" (")
-                        append(caption)
-                        append(")")
+        } else {
+            buildString {
+                append(context.getString(R.string.sync_amount_confirm_ask, formatted))
+                val others = choices.filter { kotlin.math.abs(it.amount - amount) >= 0.015 }
+                if (others.isNotEmpty()) {
+                    append("\n")
+                    append(context.getString(R.string.sync_amount_other_found))
+                    others.forEach { choice ->
+                        append("\n• $")
+                        append(String.format(Locale.US, "%,.2f", choice.amount))
+                        amountCaption(choice.label)?.let { caption ->
+                            append(" (")
+                            append(caption)
+                            append(")")
+                        }
                     }
                 }
+                append("\n")
+                append(context.getString(R.string.sync_amount_or_type))
             }
-            append("\n")
-            append(context.getString(R.string.sync_amount_or_type))
-        }
-        val guessed = when (preview.kind) {
-            ReceiptKind.PAYCHECK -> context.getString(R.string.sync_receipt_guess_paycheck)
-            ReceiptKind.DIESEL -> context.getString(R.string.sync_receipt_guess_diesel)
-            ReceiptKind.DEF -> context.getString(R.string.sync_receipt_guess_def)
-            ReceiptKind.LOAD -> context.getString(R.string.sync_receipt_guess_load)
-            ReceiptKind.UNKNOWN -> context.getString(R.string.sync_receipt_guess_unknown)
         }
         val html = ReceiptPreviewFormatter.toHtml(
             preview = preview,
-            guessedLabel = guessed,
+            guessedLabel = receiptGuess(preview.kind),
             askLabel = ask,
         )
         apiClient.sendHtml(
@@ -556,6 +485,14 @@ class TelegramFileIngestHandler(
 
     private companion object {
         const val TAG = "TgFileIngest"
+    }
+
+    private fun receiptGuess(kind: ReceiptKind): String = when (kind) {
+        ReceiptKind.PAYCHECK -> context.getString(R.string.sync_receipt_guess_paycheck)
+        ReceiptKind.DIESEL -> context.getString(R.string.sync_receipt_guess_diesel)
+        ReceiptKind.DEF -> context.getString(R.string.sync_receipt_guess_def)
+        ReceiptKind.LOAD -> context.getString(R.string.sync_receipt_guess_load)
+        ReceiptKind.UNKNOWN -> context.getString(R.string.sync_receipt_guess_unknown)
     }
 
     private fun amountCaption(label: String): String? = when (label) {
