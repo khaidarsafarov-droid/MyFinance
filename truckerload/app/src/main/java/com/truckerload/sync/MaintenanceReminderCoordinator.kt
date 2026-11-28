@@ -52,7 +52,18 @@ object MaintenanceReminderCoordinator {
 
     fun syncBlocking(context: Context) {
         synchronized(lock) {
-            doSync(context.applicationContext)
+            doSync(context.applicationContext, DatabaseStartup.AWAIT_TIMEOUT_MS)
+        }
+    }
+
+    /**
+     * Broadcast path (goAsync). Waits at most [RECEIVER_DB_WAIT_MS] for the journal so the
+     * receiver finishes well inside the broadcast deadline. If the journal is not ready by
+     * then, alarms are re-armed and the full sync continues on [executor].
+     */
+    private fun syncFromReceiver(app: Context) {
+        synchronized(lock) {
+            doSync(app, RECEIVER_DB_WAIT_MS)
         }
     }
 
@@ -73,7 +84,7 @@ object MaintenanceReminderCoordinator {
             return
         }
         ensureAppStarted(app)
-        syncBlocking(app)
+        syncFromReceiver(app)
     }
 
     private fun onFire(app: Context, intent: Intent) {
@@ -90,7 +101,7 @@ object MaintenanceReminderCoordinator {
             return
         }
         ensureAppStarted(app)
-        syncBlocking(app)
+        syncFromReceiver(app)
     }
 
     private fun onAction(app: Context, intent: Intent, kind: PendingAction.Kind) {
@@ -121,16 +132,18 @@ object MaintenanceReminderCoordinator {
             }
         }
         ensureAppStarted(app)
-        syncBlocking(app)
+        syncFromReceiver(app)
     }
 
-    private fun doSync(app: Context) {
+    private fun doSync(app: Context, dbWaitMs: Long) {
         if (!DirectBoot.isUserUnlocked(app)) {
             rearmFuture(app)
             return
         }
-        if (!DatabaseStartup.awaitReadyBlockingOrFalse()) {
+        if (!DatabaseStartup.awaitReadyBlockingOrFalse(dbWaitMs)) {
             rearmFuture(app)
+            // Receiver path gave up early; finish the sync off the broadcast.
+            if (dbWaitMs < DatabaseStartup.AWAIT_TIMEOUT_MS) enqueue(app)
             return
         }
         val userId = runCatching { AuthStore(app).currentUserIdOrNull() }.getOrNull() ?: return
@@ -330,4 +343,7 @@ object MaintenanceReminderCoordinator {
     }
 
     private const val TAG = "MaintReminder"
+
+    /** Upper bound for the journal wait inside a goAsync() broadcast. */
+    private const val RECEIVER_DB_WAIT_MS = 5_000L
 }

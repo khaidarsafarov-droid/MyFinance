@@ -5,8 +5,10 @@ import androidx.core.content.edit
 import com.truckerload.BuildConfig
 import com.truckerload.data.local.AndroidKeystorePassphraseCipher
 import com.truckerload.data.local.DatabasePassphraseStore
+import com.truckerload.data.local.KeystoreLock
 import com.truckerload.data.local.PassphraseCipher
 import com.truckerload.data.local.SoftwarePassphraseCipher
+import com.truckerload.data.local.WrappedSecretFile
 import java.io.File
 
 /**
@@ -14,6 +16,10 @@ import java.io.File
  * that stays in the Android Keystore. A one-time read of the old
  * EncryptedSharedPreferences (and the older plaintext prefs) copies an existing
  * token so an update does not disconnect the bot.
+ *
+ * Reads on a locked screen throw [com.truckerload.data.local.KeystoreLockedException]
+ * while the token still uses the old unlocked-device-only key; the first read
+ * after unlock moves it to the background key (see [WrappedSecretFile]).
  */
 class TelegramTokenStore(
     context: Context,
@@ -24,6 +30,7 @@ class TelegramTokenStore(
     private val storeName = prefsName(resolvedUserId)
     private val tokenFile = File(appContext.filesDir, "telegram-tokens/$storeName.bin")
     private val cipher: PassphraseCipher = cipherFor(appContext)
+    private val secret = WrappedSecretFile(tokenFile, cipher) { KeystoreLock.isDeviceLocked(appContext) }
 
     fun getToken(): String {
         ensureMigrated()
@@ -34,7 +41,7 @@ class TelegramTokenStore(
         ensureMigrated()
         val trimmed = token.trim()
         if (trimmed.isBlank()) {
-            tokenFile.delete()
+            secret.delete()
             return
         }
         writeWrapped(trimmed)
@@ -50,7 +57,7 @@ class TelegramTokenStore(
 
     fun clearToken() {
         ensureMigrated()
-        tokenFile.delete()
+        secret.delete()
     }
 
     /**
@@ -124,20 +131,10 @@ class TelegramTokenStore(
         }
     }
 
-    private fun readWrapped(): String {
-        if (!tokenFile.exists() || tokenFile.length() == 0L) return ""
-        return cipher.unwrap(tokenFile.readBytes()).toString(Charsets.UTF_8)
-    }
+    private fun readWrapped(): String = secret.read()?.toString(Charsets.UTF_8).orEmpty()
 
     private fun writeWrapped(token: String) {
-        tokenFile.parentFile?.mkdirs()
-        val wrapped = cipher.wrap(token.toByteArray(Charsets.UTF_8))
-        val tmp = File(tokenFile.path + ".tmp")
-        tmp.writeBytes(wrapped)
-        if (!tmp.renameTo(tokenFile)) {
-            tokenFile.writeBytes(tmp.readBytes())
-            tmp.delete()
-        }
+        secret.write(token.toByteArray(Charsets.UTF_8))
     }
 
     companion object {

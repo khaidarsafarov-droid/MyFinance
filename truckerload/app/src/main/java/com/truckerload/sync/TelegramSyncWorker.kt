@@ -10,6 +10,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.truckerload.data.local.KeystoreLock
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.remote.TelegramBotBranding
@@ -61,10 +62,30 @@ class TelegramSyncWorker @AssistedInject constructor(
             )
         }
 
-        /** Queue the next poll. A short delay while the in-process poller is already running. */
-        fun enqueueFollowUp(context: Context) {
+        /** Next poll soon after a run that received updates; a driver often sends several in a row. */
+        const val FOLLOW_UP_ACTIVE_DELAY_SEC = 15L
+
+        /** Next poll after a quiet run. The 15-minute watchdog still covers a missed run. */
+        const val FOLLOW_UP_IDLE_DELAY_SEC = 120L
+
+        /** Next check while the in-process poller already holds the connection. */
+        const val FOLLOW_UP_POLLER_DELAY_SEC = 45L
+
+        internal fun followUpDelaySeconds(pollerRunning: Boolean, hadUpdates: Boolean): Long = when {
+            pollerRunning -> FOLLOW_UP_POLLER_DELAY_SEC
+            hadUpdates -> FOLLOW_UP_ACTIVE_DELAY_SEC
+            else -> FOLLOW_UP_IDLE_DELAY_SEC
+        }
+
+        /**
+         * Queue the next poll. REPLACE keeps exactly one pending follow-up; the old
+         * APPEND_OR_REPLACE chain grew with every caller and re-ran every 3 seconds.
+         * Each long-poll already waits on Telegram, so 15 s / 120 s does not delay a message
+         * by more than one interval.
+         */
+        fun enqueueFollowUp(context: Context, hadUpdates: Boolean = false) {
             val app = context.applicationContext
-            val delaySec = if (TelegramBotPoller.isRunning()) 45L else 3L
+            val delaySec = followUpDelaySeconds(TelegramBotPoller.isRunning(), hadUpdates)
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
@@ -74,7 +95,7 @@ class TelegramSyncWorker @AssistedInject constructor(
                 .build()
             WorkManager.getInstance(app).enqueueUniqueWork(
                 UNIQUE_FOLLOW_UP_WORK,
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                ExistingWorkPolicy.REPLACE,
                 request,
             )
         }
@@ -90,7 +111,14 @@ class TelegramSyncWorker @AssistedInject constructor(
             Log.w("TelegramSync", "No active user — skip background poll")
             return Result.success()
         }
-        val token = TelegramTokenStore(applicationContext, userId).getToken()
+        val token = try {
+            TelegramTokenStore(applicationContext, userId).getToken()
+        } catch (error: IllegalStateException) {
+            // Locked screen and the token still uses the unlocked-only key: try again later.
+            if (!KeystoreLock.isLockFailure(error)) throw error
+            Log.w("TelegramSync", "Keystore locked — retry background poll later")
+            return Result.retry()
+        }
         if (token.isBlank()) {
             Log.w("TelegramSync", "No bot token — skip background poll")
             return Result.success()
@@ -101,6 +129,7 @@ class TelegramSyncWorker @AssistedInject constructor(
             enqueueFollowUp(applicationContext)
             return Result.success()
         }
+        var hadUpdates = false
         runReportedSuspending(
             block = {
                 val engine = TelegramBotSyncEngine(applicationContext)
@@ -109,15 +138,21 @@ class TelegramSyncWorker @AssistedInject constructor(
                     Log.d("TelegramSync", "Poll lock contention — retry background poll")
                     return@runReportedSuspending Result.retry()
                 }
+                hadUpdates = result.processedUpdates > 0
                 Log.d("TelegramSync", "Background poll completed")
                 null
             },
             onFailure = { e ->
+                if (KeystoreLock.isLockFailure(e)) {
+                    // The journal key is locked until the user unlocks the phone.
+                    Log.w("TelegramSync", "Keystore locked during poll — retry later")
+                    return@runReportedSuspending Result.retry()
+                }
                 Log.w("TelegramSync", "Background poll failed", LogRedactor.redactThrowable(e))
                 null
             },
         )?.let { return it }
-        enqueueFollowUp(applicationContext)
+        enqueueFollowUp(applicationContext, hadUpdates = hadUpdates)
         return Result.success()
     }
 }

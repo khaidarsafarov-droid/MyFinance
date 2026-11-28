@@ -9,6 +9,7 @@ import androidx.core.content.edit
 import com.truckerload.data.local.DatabasePassphraseStore
 import com.truckerload.data.local.JournalRecoveryGate
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -92,7 +93,18 @@ class AuthStore internal constructor(
         if (!isSessionKnown()) {
             // Main thread stays non-blocking. Unknown is not signed-out.
             if (isMainThread()) return null
-            readyLatch().await()
+            // Bounded: a stuck cold start must not hang a worker or receiver thread forever.
+            val waitMs = authWaitTimeoutOverrideForTests ?: AUTH_WAIT_TIMEOUT_MS
+            val ready = try {
+                readyLatch().await(waitMs, TimeUnit.MILLISECONDS)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                false
+            }
+            if (!ready) {
+                Log.w(TAG, "Session not known after ${waitMs}ms; treating user as unknown")
+                return null
+            }
         }
         return peekedUserIdOrNull()
     }
@@ -376,6 +388,7 @@ class AuthStore internal constructor(
 
     companion object {
         private const val TAG = "AuthStore"
+        internal const val AUTH_WAIT_TIMEOUT_MS = 8_000L
         internal const val PREFS_NAME = "truckerload_auth_enc"
         internal const val LEGACY_PREFS_NAME = "truckerload_auth"
         internal const val MIGRATION_FLAG = "migrated_from_plain"
@@ -418,6 +431,9 @@ class AuthStore internal constructor(
         internal var bootstrapDispatcherOverride: kotlinx.coroutines.CoroutineDispatcher? = null
 
         internal var lastBootstrapModeForTests: String = ""
+
+        /** Test-only bound for [currentUserIdOrNull]'s wait. Null uses [AUTH_WAIT_TIMEOUT_MS]. */
+        @Volatile internal var authWaitTimeoutOverrideForTests: Long? = null
 
         /**
          * While true, the public constructor does not read prefs. Tests use this so a
@@ -548,6 +564,7 @@ class AuthStore internal constructor(
                 bootstrapJob = null
                 beforeApplyForTests = null
                 bootstrapDispatcherOverride = null
+                authWaitTimeoutOverrideForTests = null
                 bootstrapped = false
                 sessionKnown = false
                 sessionMutated = false

@@ -19,7 +19,9 @@ import com.truckerload.domain.premium.PlaySubscriptionOffer
 import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.domain.premium.PremiumPolicy
 import com.truckerload.domain.premium.TrialPurchaseObservation
+import com.truckerload.utils.logFailure
 import kotlin.coroutines.resume
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,7 +52,13 @@ class BillingManager(context: Context) {
     private val app = context.applicationContext
     private val cache = SubscriptionCache(app)
     private val trialReminders = TrialReminderCoordinator(app)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // Billing callbacks arrive on Play's threads, also in the background. A failure in
+    // follow-up work is logged; it must not crash the process.
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, error ->
+            logFailure("BillingManager", "Billing task stopped by an unexpected error", error)
+        },
+    )
     private val connectLock = Mutex()
 
     private val _isSubscribed = MutableStateFlow(cache.readFresh())

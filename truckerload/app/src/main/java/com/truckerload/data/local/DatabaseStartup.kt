@@ -44,7 +44,7 @@ sealed interface DbState {
  */
 object DatabaseStartup {
     private const val TAG = "DatabaseStartup"
-    private const val AWAIT_TIMEOUT_MS = 30_000L
+    const val AWAIT_TIMEOUT_MS = 30_000L
 
     private val _state = MutableStateFlow<DbState>(DbState.Loading)
     val state: StateFlow<DbState> = _state.asStateFlow()

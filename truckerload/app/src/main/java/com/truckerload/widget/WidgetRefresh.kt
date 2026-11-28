@@ -33,10 +33,7 @@ object WidgetRefresh {
     private var refreshRunning = false
     private var refreshQueued = false
 
-    /**
-     * Reload week stats from Room (IO), then apply Glance on Main so launchers
-     * actually paint instead of deferring until the next widget tap.
-     */
+    /** Reload week stats from Room (IO), then apply Glance. */
     suspend fun refreshAndUpdate(context: Context) {
         if (!DatabaseStartup.awaitReadyOrFalse()) return
         val appContext = context.applicationContext
@@ -44,10 +41,14 @@ object WidgetRefresh {
         applyGlance(appContext)
     }
 
-    /** Glance apply only — last committed [WidgetDataStore] snapshot. */
+    /**
+     * Glance apply only — last committed [WidgetDataStore] snapshot.
+     * Runs on IO: the state writes and the update hand-off touch DataStore and
+     * AppWidgetManager, which must not block the main thread.
+     */
     suspend fun applyGlance(context: Context) {
         val appContext = context.applicationContext
-        withContext(Dispatchers.Main.immediate) {
+        withContext(Dispatchers.IO) {
             runCatchingCancellable { com.truckerload.widget.glance.OneUiGlanceWidgets.updateAll(appContext) }
                 .onFailure { logFailure(TAG, "Glance widget update failed", it) }
                 .onSuccess { Log.d(TAG, "Glance widgets updated") }

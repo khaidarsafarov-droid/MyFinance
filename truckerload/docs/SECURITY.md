@@ -14,7 +14,9 @@ The Room passphrase is random. Android Keystore wraps it. The wrap key is **not*
 
 `setUserAuthenticationRequired(true)` would invalidate the key when the lock screen changes, and the database opens at startup and from background jobs with no prompt. That would lock people out of an existing journal. We do not set it.
 
-New keys on Android 15 and later use `setUnlockedDeviceRequired(true)`, which matches [the Keystore guidance](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder#setUnlockedDeviceRequired(boolean)): that flag had data-loss bugs on Android 12 through 14. Existing keys are left as they are, so an upgrade does not re-wrap or delete the journal.
+The wrap key does **not** use `setUnlockedDeviceRequired(true)`. With that flag, WorkManager jobs, alarms and widgets could not open the journal or read the Telegram bot token while the screen was locked, and background work failed on Android 15. Wraps (the database passphrase and the bot token) now use a background key, alias `<alias>_bg`, and start with format byte `2`.
+
+Android 15 installs from earlier versions created the old key with that flag. Their wraps (format byte `1`) are re-wrapped on the first read that succeeds, which is on an unlocked device. The old wrap is copied to `<file>.v1` first, the new wrap is decrypted and compared before it replaces the file, and the old key is never deleted. If the re-wrap fails, the old wrap stays in use. On a locked device before that read, background work gets `KeystoreLockedException` and retries later. Android 14 and older never had the flagged key and keep their wraps as they are.
 
 ## Passwords and CDL numbers
 

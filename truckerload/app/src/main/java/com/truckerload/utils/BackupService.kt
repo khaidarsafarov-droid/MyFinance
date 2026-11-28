@@ -24,6 +24,7 @@ import com.truckerload.data.preferences.AccountIds
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.sync.MaintenanceReminderCoordinator
 import com.truckerload.widget.WidgetDataUpdater
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -50,7 +51,13 @@ object BackupService {
     /** Cap a user-picked restore so a huge file cannot exhaust the only device copy. */
     private const val MAX_RESTORE_BYTES = 32 * 1024 * 1024
 
-    private val autoBackupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // Auto-backup runs after edits, often with the app in the background. A failure is
+    // logged; it must not crash the process.
+    private val autoBackupScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, error ->
+            logFailure(TAG, "Auto-backup stopped by an unexpected error", error)
+        },
+    )
     private val autoBackupTimestampRef = AtomicReference(SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US))
     private val autoBackupMutex = Mutex()
     @Volatile private var pendingAutoBackupJob: Job? = null
