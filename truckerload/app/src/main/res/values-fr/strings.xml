@@ -456,7 +456,7 @@
     <string name="finance_fuel_analytics_savings">Rabais économisé : $%1$s</string>
 
     <string name="stats_reset_filters">Réinitialiser</string>
-    <string name="map_title">Efficacité géographique</string>
+    <string name="map_title">Carte des tarifs</string>
     <string name="map_expand_fullscreen">Ouvrir la carte en plein écran</string>
     <string name="map_period_week">Semaine</string>
     <string name="map_period_month">Mois</string>
@@ -633,9 +633,9 @@
     <string name="add_load_mode_paste">Coller</string>
     <string name="add_load_mode_manual">Manuel</string>
     <string name="add_load_mode_document">Photo / PDF</string>
-    <string name="add_load_hint_paste">Copiez le texte d\'un courriel ou d\'un message — nous remplirons les champs. Vous pouvez aussi téléverser une photo ou un PDF.</string>
+    <string name="add_load_hint_paste">Copiez le texte d\'un courriel ou d\'un message — l\'application remplira les champs. Vous pouvez aussi téléverser une photo ou un PDF.</string>
     <string name="add_load_history_tip_title">Collez la confirmation de tarif</string>
-    <string name="add_load_history_tip_body">Copiez le texte d\'un courriel ou d\'un message — nous remplirons les champs. Vous pouvez aussi téléverser une photo ou un PDF.</string>
+    <string name="add_load_history_tip_body">Copiez le texte d\'un courriel ou d\'un message — l\'application remplira les champs. Vous pouvez aussi téléverser une photo ou un PDF.</string>
     <string name="add_load_hint_manual">Entrez le tarif et au moins une adresse. Le Trip ID est facultatif.</string>
     <string name="add_load_hint_document">Vérifiez les champs, remplissez ce qui manque, puis enregistrez.</string>
     <string name="add_load_manual_hint">Saisissez les détails du chargement. Le tarif et un point de cueillette ou de livraison sont obligatoires.</string>
@@ -1006,7 +1006,7 @@
     <string name="widget_metric_cpm">Tarif par mile</string>
     <string name="settings_restore_error">Erreur : %1$s</string>
     <string name="settings_telegram_title">Bot Telegram</string>
-    <string name="settings_telegram_desc">Obtenez un jeton auprès de @BotFather et appuyez sur Ajouter le bot. Nous nommons le bot TruckoRig et utilisons la photo de l\'application. Le jeton est stocké de façon sécurisée et n\'est pas affiché sur cet écran.</string>
+    <string name="settings_telegram_desc">Obtenez un jeton auprès de @BotFather et appuyez sur Ajouter le bot. L\'application nomme le bot TruckoRig et utilise la photo de l\'application. Le jeton est stocké de façon sécurisée et n\'est pas affiché sur cet écran.</string>
     <string name="settings_telegram_token_label">JETON DU BOT</string>
     <string name="settings_telegram_token_placeholder">123456789:AAH...</string>
     <string name="settings_telegram_token_configured">Jeton configuré (masqué)</string>
@@ -1470,9 +1470,9 @@
     <string name="empty_take_photo">Prendre une photo</string>
     <string name="load_detail_trip_line">Voyage n° %1$s</string>
     <string name="settings_units_title">Unités de distance</string>
-    <string name="settings_units_desc">Milles ou kilomètres. Votre choix est enregistré. Le français commence en kilomètres tant que vous n\'avez pas choisi.</string>
+    <string name="settings_units_desc">Miles ou kilomètres. Votre choix est enregistré. Le français commence en kilomètres tant que vous n\'avez pas choisi.</string>
     <string name="home_year_totals_km">%1$d chargements au total  •  $%2$.0f  •  %3$.0f km</string>
-    <string name="settings_units_miles">Milles</string>
+    <string name="settings_units_miles">Miles</string>
     <string name="settings_units_kilometers">Kilomètres</string>
     <string name="analytics_finance_gallons_km">Litres versés</string>
     <string name="analytics_finance_avg_price_km">Prix moyen par litre</string>
@@ -1562,7 +1562,7 @@
     <string name="load_cancel_edit_title">Paiement TONU</string>
     <string name="load_cancel_body">Le chargement reste dans votre journal. Le tarif devient le paiement TONU, les miles chargés passent à 0, le deadhead reste. Vous pourrez le restaurer.</string>
     <string name="load_cancel_tonu_hint">Le TONU (Truck Ordered Not Used) est payé quand un chargement réservé est annulé. Amazon paie souvent 175 $, beaucoup de courtiers 225 $. Saisissez ce que paie votre courtier.</string>
-    <string name="load_cancel_window_hint">Annulé moins de 2 heures avant le pickup : un TONU est généralement dû.</string>
+    <string name="load_cancel_window_hint">Annulé moins de 2 heures avant la cueillette : un TONU est généralement dû.</string>
     <string name="load_cancel_tonu_label">Montant TONU, $</string>
     <string name="load_cancel_no_pay">Sans paiement (0 $)</string>
     <string name="load_cancel_confirm">Marquer annulé</string>

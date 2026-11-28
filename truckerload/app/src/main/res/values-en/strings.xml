@@ -456,7 +456,7 @@
     <string name="finance_fuel_analytics_savings">Discount saved: $%1$s</string>
 
     <string name="stats_reset_filters">Reset</string>
-    <string name="map_title">Geographic efficiency</string>
+    <string name="map_title">Rate map</string>
     <string name="map_expand_fullscreen">Open map fullscreen</string>
     <string name="map_period_week">Week</string>
     <string name="map_period_month">Month</string>
@@ -635,9 +635,9 @@
     <string name="add_load_mode_paste">Paste</string>
     <string name="add_load_mode_manual">Manual</string>
     <string name="add_load_mode_document">Photo / PDF</string>
-    <string name="add_load_hint_paste">Copy the text from an email or message — we’ll fill in the fields. You can also upload a photo or PDF.</string>
+    <string name="add_load_hint_paste">Copy the text from an email or message — the app will fill in the fields. You can also upload a photo or PDF.</string>
     <string name="add_load_history_tip_title">Paste the rate confirmation</string>
-    <string name="add_load_history_tip_body">Copy the text from an email or message — we’ll fill in the fields. You can also upload a photo or PDF.</string>
+    <string name="add_load_history_tip_body">Copy the text from an email or message — the app will fill in the fields. You can also upload a photo or PDF.</string>
     <string name="add_load_hint_manual">Enter the rate and at least one address. Trip ID is optional.</string>
     <string name="add_load_hint_document">Check the fields, fill in anything missing, then save.</string>
     <string name="add_load_manual_hint">Type the load details. Rate and a pickup or delivery point are required.</string>
@@ -1008,7 +1008,7 @@
     <string name="widget_metric_cpm">Rate per mile</string>
     <string name="settings_restore_error">Error: %1$s</string>
     <string name="settings_telegram_title">Telegram Bot</string>
-    <string name="settings_telegram_desc">Get a token from @BotFather and tap Add bot. We set the bot name to TruckoRig and use the app photo. The token is stored securely and is not shown on this screen.</string>
+    <string name="settings_telegram_desc">Get a token from @BotFather and tap Add bot. The app sets the bot name to TruckoRig and uses the app photo. The token is stored securely and is not shown on this screen.</string>
     <string name="settings_telegram_token_label">BOT TOKEN</string>
     <string name="settings_telegram_token_placeholder">123456789:AAH...</string>
     <string name="settings_telegram_token_configured">Token configured (hidden)</string>

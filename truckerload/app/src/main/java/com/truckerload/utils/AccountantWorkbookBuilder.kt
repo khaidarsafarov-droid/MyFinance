@@ -107,7 +107,7 @@ object AccountantWorkbookBuilder {
         val rows = mutableListOf(
             listOf(text("${BrandConstants.DISPLAY_NAME} — отчёт для бухгалтера"), blank()),
             listOf(text("Год"), integerCell(input.year)),
-            listOf(text("Валовой доход (paycheck), USD"), moneyCell(input.grossIncome)),
+            listOf(text("Валовой доход (зарплата), USD"), moneyCell(input.grossIncome)),
             listOf(blank(), blank()),
         )
         if (AccountantExportSection.LOADS in sections) {

@@ -132,14 +132,14 @@
     <string name="period_report_equipment">Equipo</string>
     <string name="period_report_status">Estado</string>
     <string name="period_report_notes">Notas</string>
-    <string name="period_report_status_open">Disputa abierta</string>
-    <string name="period_report_status_closed">Disputa cerrada</string>
-    <string name="period_report_dispute_amount">Importe de la disputa</string>
+    <string name="period_report_status_open">Reclamo abierto</string>
+    <string name="period_report_status_closed">Reclamo cerrado</string>
+    <string name="period_report_dispute_amount">Importe del reclamo</string>
     <string name="period_report_week_range">Semana %1$d · %2$s – %3$s</string>
     <string name="period_report_month_range">%1$s · %2$s – %3$s</string>
     <string name="period_report_year">%1$d · %2$s – %3$s</string>
     <string name="period_report_all">Todas las cargas</string>
-    <string name="period_report_disputes">Disputas</string>
+    <string name="period_report_disputes">Reclamos</string>
     <string name="period_report_footer">Se guarda solo en este dispositivo hasta que lo compartas.</string>
     <string name="period_report_caption">%1$s — %2$s\n%3$s</string>
     <string name="tablet_sidebar_greeting">Hola, %1$s</string>
@@ -456,7 +456,7 @@
     <string name="finance_fuel_analytics_savings">Ahorro por descuento: $%1$s</string>
 
     <string name="stats_reset_filters">Restablecer</string>
-    <string name="map_title">Eficiencia geográfica</string>
+    <string name="map_title">Mapa de tarifas</string>
     <string name="map_expand_fullscreen">Abrir mapa a pantalla completa</string>
     <string name="map_period_week">Semana</string>
     <string name="map_period_month">Mes</string>
@@ -576,7 +576,7 @@
     <string name="diesel_import_added">Se agregaron %1$d cargas de combustible del archivo</string>
     <string name="diesel_import_replaced">Semana reemplazada con %1$d cargas de combustible del archivo</string>
     <string name="diesel_import_tap_to_edit">Toca para editar</string>
-    <string name="edit_diesel_title">Editar carga de combustible</string>
+    <string name="edit_diesel_title">Editar diésel</string>
     <string name="diesel_delete_title">¿Eliminar carga de combustible?</string>
     <string name="diesel_delete_message">Este registro se eliminará de forma permanente.</string>
     <string name="paycheck_delete_title">¿Eliminar pago?</string>
@@ -635,11 +635,11 @@
     <string name="add_load_mode_paste">Pegar</string>
     <string name="add_load_mode_manual">Manual</string>
     <string name="add_load_mode_document">Foto / PDF</string>
-    <string name="add_load_hint_paste">Copie el texto del correo o de un mensaje: completaremos los campos. También puede subir una foto o un PDF.</string>
-    <string name="add_load_history_tip_title">Pegue el rate confirmation</string>
-    <string name="add_load_history_tip_body">Copie el texto del correo o de un mensaje: completaremos los campos. También puede subir una foto o un PDF.</string>
-    <string name="add_load_hint_manual">Indique la tarifa y al menos una dirección. El número de viaje es opcional.</string>
-    <string name="add_load_hint_document">Revise los campos, complete lo que falte y guarde.</string>
+    <string name="add_load_hint_paste">Copia el texto del correo o de un mensaje: la app completará los campos. También puedes subir una foto o un PDF.</string>
+    <string name="add_load_history_tip_title">Pega el rate confirmation</string>
+    <string name="add_load_history_tip_body">Copia el texto del correo o de un mensaje: la app completará los campos. También puedes subir una foto o un PDF.</string>
+    <string name="add_load_hint_manual">Indica la tarifa y al menos una dirección. El número de viaje es opcional.</string>
+    <string name="add_load_hint_document">Revisa los campos, completa lo que falte y guarda.</string>
     <string name="add_load_manual_hint">Escribe los datos de la carga. Se requieren tarifa y un punto de pickup o entrega.</string>
     <string name="add_load_document_fields_hint">Revisa los campos reconocidos. Completa lo que falte y guarda.</string>
     <string name="add_load_trip_optional">Opcional</string>
@@ -719,7 +719,7 @@
     <string name="load_detail_stat_miles">Millas</string>
     <string name="load_detail_deadhead_title">Deadhead</string>
     <string name="load_detail_deadhead_add">Añadir deadhead</string>
-    <string name="load_detail_deadhead_hint">Millas que condujo vacío hasta recoger esta carga. Ejemplo: la carga es de 1,000 mi y condujo 100 mi hasta ella — escriba 100. Esas millas se suman a este viaje.</string>
+    <string name="load_detail_deadhead_hint">Millas que condujiste vacío hasta recoger esta carga. Ejemplo: la carga es de 1,000 mi y condujiste 100 mi hasta ella — escribe 100. Esas millas se suman a esta carga.</string>
     <string name="load_detail_deadhead_miles_label">Millas deadhead</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
@@ -864,8 +864,8 @@
     <string name="load_detail_chip_deadhead_value">Deadhead %1$s</string>
     <string name="load_detail_chip_complete">Completar carga</string>
     <string name="load_detail_chip_delivered">Entregado</string>
-    <string name="load_detail_chip_add_dispute">Añadir disputa</string>
-    <string name="load_detail_chip_dispute_open">Disputa abierta</string>
+    <string name="load_detail_chip_add_dispute">Agregar reclamo</string>
+    <string name="load_detail_chip_dispute_open">Reclamo abierto</string>
 
     <!-- Parsing -->
     <string name="load_added">✅ Nueva carga agregada: %1$s</string>
@@ -902,7 +902,7 @@
     <string name="settings_sound_title">Sonidos</string>
     <string name="settings_vibration_title">Vibración</string>
     <string name="settings_reduce_motion_title">Reducir movimiento</string>
-    <string name="settings_privacy_title">Privacidad &amp; permisos</string>
+    <string name="settings_privacy_title">Privacidad y permisos</string>
     <string name="settings_privacy_notifications">Notificaciones</string>
     <string name="settings_privacy_location">Ubicación</string>
     <string name="settings_privacy_camera">Cámara</string>
@@ -1008,7 +1008,7 @@
     <string name="widget_metric_cpm">Tarifa por milla</string>
     <string name="settings_restore_error">Error: %1$s</string>
     <string name="settings_telegram_title">Bot de Telegram</string>
-    <string name="settings_telegram_desc">Obtén un token de @BotFather y toca Agregar bot. Ponemos el nombre del bot en TruckoRig y usamos la foto de la app. El token se guarda de forma segura y no se muestra en esta pantalla.</string>
+    <string name="settings_telegram_desc">Obtén un token de @BotFather y toca Agregar bot. La app pone el nombre del bot en TruckoRig y usa la foto de la app. El token se guarda de forma segura y no se muestra en esta pantalla.</string>
     <string name="settings_telegram_token_label">BOT TOKEN</string>
     <string name="settings_telegram_token_placeholder">123456789:AAH...</string>
     <string name="settings_telegram_token_configured">Token configurado (oculto)</string>
@@ -1142,7 +1142,7 @@
     <string name="sync_help">📋 Cómo usar el bot de TruckoRig\n\nEnvía una confirmación de tarifa copiada de cualquier app: WhatsApp, correo, Amazon Relay o un PDF. Este chat es solo el lugar donde la mandas.\n\n1. Una carga clara se guarda al momento. La respuesta muestra el viaje, la tarifa, las millas y las ciudades.\n2. Una liquidación o un recibo de combustible pide confirmar el monto. Toca el botón o escribe el número.\n3. Si falta la tarifa o una ciudad, el bot muestra lo que encontró y espera el dato que falta.\n\n/status — registros en la app\n/stats — esta semana\n/import — importación masiva\n/restore — volver a cargar mensajes que el bot ya guardó\n/dedup — quitar duplicados\n/cancel — detener la importación, la restauración o una pregunta pendiente\n/undo — quitar la última carga que guardó este chat\n/rate 2500 — corregir la tarifa de esa carga\n/teach — recordar las etiquetas del número de carga y la tarifa\n\nEl bot escucha con la app abierta o en segundo plano. No sigue activo si el teléfono cierra la app por completo. Al abrirla de nuevo, se pone al día.</string>
     <string name="sync_status">📊 Estado de TruckoRig:\n• Cargas: %1$d\n• Pagos: %2$d\n• Diésel: %3$d\n\nEl bot está activo en segundo plano. Reenvía datos nuevos: los agregaré a la app.</string>
     <string name="sync_help_load">📦 Carga:\nCopia una confirmación de tarifa desde cualquier app — WhatsApp, correo, Amazon Relay — o envía una foto, PDF o DOCX.\nUna carga clara se guarda al momento. Si falta la tarifa o una ciudad, el bot pide solo eso.</string>
-    <string name="sync_help_pay">💰 Pago / diésel / DEF:\nEnvía una foto o archivo del recibo. El bot lee el texto, muestra el monto y pregunta el tipo con botones. Guarda después de que elijas.</string>
+    <string name="sync_help_pay">💰 Pago / diésel / DEF:\nEnvía una foto o archivo. El bot muestra el monto y otros totales del documento. Si eligió el incorrecto, toca otro o escribe el tuyo, p. ej. 4040.30.</string>
     <string name="sync_doc_not_supported">📎 Para importar cargas, envía archivos HTML de exportación de Telegram (messages.html) o /import.\nPDF/DOCX aún no se admiten: copia el texto o fotografía la página.</string>
     <string name="sync_no_new_data">🔄 Conexión establecida, pero no se encontraron datos nuevos para sincronizar.</string>
     <string name="sync_paycheck_not_found">🔄 Sincronización correcta. No se encontraron datos nuevos de pago (monto vacío).</string>
@@ -1416,7 +1416,7 @@
     <string name="add_load_preview_title">Vista previa de la carga</string>
     <string name="add_load_preview_gift">Ruta, tarifa y RPM: listo para guardar</string>
     <string name="add_load_preview_parsing">Leyendo mensaje…</string>
-    <string name="add_load_preview_incomplete">No se pudo armar la carga. Revise la tarifa y la dirección de recogida.</string>
+    <string name="add_load_preview_incomplete">No se pudo armar la carga. Revisa la tarifa y la dirección de recogida.</string>
     <string name="add_load_preview_missing_rate">Aún no hay tarifa. Agrega una línea Total Rate.</string>
     <string name="add_load_preview_missing_address">Aún no hay dirección. Se necesita una línea propia de Pu-address o Del-address.</string>
     <string name="add_load_preview_missing_both">Se necesitan Total Rate y una dirección de pickup o entrega, cada una en su propia línea.</string>
@@ -1467,7 +1467,7 @@
     <string name="add_load_route_label">Ruta</string>
     <string name="add_load_pay_label">Pago</string>
     <string name="add_load_rate_per_mile">Tarifa por milla</string>
-    <string name="empty_diesel_detail">El repostaje aparece aquí después de registrarlo. Fotografíe el recibo o la bomba: los galones y el precio se completan solos.</string>
+    <string name="empty_diesel_detail">El repostaje aparece aquí después de registrarlo. Fotografía el recibo o la bomba: los galones y el precio se completan solos.</string>
     <string name="empty_scan_receipt">Escanear recibo</string>
     <string name="empty_take_photo">Tomar foto</string>
     <string name="load_detail_trip_line">Viaje #%1$s</string>
