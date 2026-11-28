@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.add
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -83,10 +84,14 @@ fun AddLoadManualForm(
     onOpenDocuments: (() -> Unit)? = null,
     rpmThresholds: RpmThresholds? = null,
     rpmViewModel: RpmThresholdsViewModel? = null,
+    highlightMissing: Boolean = false,
 ) {
     val tc = LocalTruckColors.current
     val cs = MaterialTheme.colorScheme
     val colors = AppTextFieldDefaults.outlined()
+    val cellShape = RoundedCornerShape(BentoGlassTheme.CellRadius)
+    // After a paste/import that left a required field empty, outline it in the accent so it is filled by hand.
+    val missingOutline = Modifier.border(MISSING_OUTLINE_WIDTH, cs.primary, cellShape)
     val rateGate = rememberBlurGate()
     val milesGate = rememberBlurGate()
     val rateFocus = remember { FocusRequester() }
@@ -143,6 +148,7 @@ fun AddLoadManualForm(
         points.forEachIndexed { index, value ->
             val letter = ManualLoadFields.pointLetter(index)
             val lastPoint = index == points.lastIndex
+            val needsFill = highlightMissing && value.isBlank() && (index == 0 || lastPoint)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -155,7 +161,7 @@ fun AddLoadManualForm(
                     leadingIcon = {
                         Icon(AppIcons.Place, contentDescription = null, tint = cs.primary)
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).then(if (needsFill) missingOutline else Modifier),
                     singleLine = true,
                     keyboardOptions = formKeyboard(KeyboardType.Text, done = lastPoint),
                     keyboardActions = formKeyboardActions(
@@ -201,6 +207,7 @@ fun AddLoadManualForm(
                 label = { Text(stringResource(R.string.edit_load_total_rate)) },
                 modifier = Modifier
                     .weight(1f)
+                    .then(if (highlightMissing && fields.rate.isBlank()) missingOutline else Modifier)
                     .focusRequester(rateFocus)
                     .blurGate(rateGate),
                 singleLine = true,
@@ -508,3 +515,5 @@ internal fun applyPastedPreview(viewModel: AddLoadViewModel, load: com.truckerlo
         viewModel.setManualPoint(index, address)
     }
 }
+
+private val MISSING_OUTLINE_WIDTH = 1.5.dp
