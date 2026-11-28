@@ -106,7 +106,7 @@ internal object ChatLoadParser {
         val before = text.substring(maxOf(0, m.range.first - DEADHEAD_LOOKBACK), m.range.first)
         val miles = m.groupValues[1].replace(",", "").toDoubleOrNull()
         miles?.takeIf { it in MIN_MILES..MAX_MILES && !deadheadRegex.containsMatchIn(before) }
-    }
+    } ?: KilometerMiles.firstAsMiles(text, MIN_MILES..MAX_MILES)
 
     // ---- load id -----------------------------------------------------------------------------
 
@@ -138,7 +138,10 @@ internal object ChatLoadParser {
 
     // ---- stops -------------------------------------------------------------------------------
 
-    private val place = Regex("(?<![A-Za-z0-9])((?:[A-Z][A-Za-z.'\\-]+ +){0,3}?[A-Z][A-Za-z.'\\-]+)(?:, ?| +)([A-Z]{2})(?![A-Za-z])")
+    private const val PLACE_WORD = "[${LatinLetters.UPPER}][${LatinLetters.LETTER}.'\\-]+"
+    private val place = Regex(
+        "(?<![${LatinLetters.LETTER}0-9])((?:$PLACE_WORD +){0,3}?$PLACE_WORD)(?:, ?| +)([A-Z]{2})(?![${LatinLetters.LETTER}])",
+    )
     private val arrow = Regex("\\s*(?:->|→|—>|=>|➡️?)\\s*")
 
     private fun placesIn(segment: String): List<String> = place.findAll(segment)

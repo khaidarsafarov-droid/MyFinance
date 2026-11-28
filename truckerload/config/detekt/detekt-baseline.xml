@@ -84,7 +84,7 @@
     <ID>CyclomaticComplexMethod:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context, dbWaitMs: Long)</ID>
     <ID>CyclomaticComplexMethod:MaintenanceViewModel.kt$MaintenanceViewModel$fun saveTask()</ID>
     <ID>CyclomaticComplexMethod:MapStateMetrics.kt$MapStateMetrics$fun computeFromLoads(loads: List&lt;Load&gt;): List&lt;USStateMetric&gt;</ID>
-    <ID>CyclomaticComplexMethod:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, ): String</ID>
+    <ID>CyclomaticComplexMethod:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, preferDayFirst: Boolean = false, ): String</ID>
     <ID>CyclomaticComplexMethod:PaycheckTextParser.kt$PaycheckTextParser$fun parse(text: String, fileName: String? = null): PaycheckParseResult?</ID>
     <ID>CyclomaticComplexMethod:PeriodReportAssembler.kt$PeriodReportAssembler$private fun Load.toDraft(labels: PeriodReportLabels, numbers: PeriodReportNumbers): PeriodReportLoadDraft</ID>
     <ID>CyclomaticComplexMethod:ReceiptFieldExtractor.kt$ReceiptFieldExtractor$fun extract( text: String, fileName: String? = null, messageDateSeconds: Long? = null, ): ReceiptPreview</ID>
@@ -222,7 +222,7 @@
     <ID>LongMethod:MiscExpenseReceiptAttach.kt$@Composable fun MiscExpenseReceiptAttachSection( receiptPhotoPath: String?, initialReceiptPhotoPath: String?, enabled: Boolean, onReceiptPathChange: (String?) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:MiscExpenseScreen.kt$@Composable fun MiscExpenseScreen( onBack: () -&gt; Unit, )</ID>
     <ID>LongMethod:NavGraph.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class) @Composable fun NavGraph( navController: androidx.navigation.NavHostController = rememberNavController(), deepLinkRoute: String? = null, onDeepLinkHandled: () -&gt; Unit = {}, )</ID>
-    <ID>LongMethod:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, ): String</ID>
+    <ID>LongMethod:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, preferDayFirst: Boolean = false, ): String</ID>
     <ID>LongMethod:PaycheckCard.kt$@Composable fun PaycheckCard( paycheck: Paycheck, modifier: Modifier = Modifier, onClick: (() -&gt; Unit)? = null, onOpenFile: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:PaycheckEditorDialog.kt$@Composable fun PaycheckEditorDialog( editor: PaycheckEditorState, isSaving: Boolean, fileAvailable: Boolean, onDismiss: () -&gt; Unit, onChange: ((PaycheckEditorState) -&gt; PaycheckEditorState) -&gt; Unit, onSave: () -&gt; Unit, onDelete: () -&gt; Unit, onOpenFile: () -&gt; Unit, onAttachFile: () -&gt; Unit, )</ID>
     <ID>LongMethod:PaycheckJournalScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun PaycheckJournalScreen( onBack: () -&gt; Unit, onAdd: () -&gt; Unit, )</ID>
@@ -1717,7 +1717,7 @@
     <ID>ReturnCount:OcrReadingOrder.kt$OcrReadingOrder$fun join(lines: List&lt;OcrLine&gt;, rowSlack: Int = 12): String</ID>
     <ID>ReturnCount:PDFGenerator.kt$PDFGenerator$private fun pageImage(doc: PDDocument, bytes: ByteArray): PDImageXObject?</ID>
     <ID>ReturnCount:PDFGenerator.kt$PDFGenerator.Companion$fun formatFileSize(bytes: Long): String</ID>
-    <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, ): String</ID>
+    <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, preferDayFirst: Boolean = false, ): String</ID>
     <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun normalizeTextMonthDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, ): String</ID>
     <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun parseAddressLine(raw: String): AddressParts</ID>
     <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun parseMultiLineAddress(lines: List&lt;String&gt;): AddressParts</ID>

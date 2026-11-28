@@ -45,10 +45,28 @@ internal object ParseUtils {
     private const val MAX_FIXED_MILES = 5_000.0
     private val MILES_DECIMAL_FIX_DIVISORS = doubleArrayOf(100.0, 10.0, 1000.0)
 
+    /** d/m/y with a real year (`26` or `2026`): `24/7/365` or a phone fragment is not a date. */
+    private val slashDate = Regex("""(?<![\d/.-])(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})(?![\d/.-])""")
+
+    /**
+     * True when [doc] writes dates day-first: at least one unambiguous `25/03/2026` and no
+     * unambiguous month-first `03/25/2026`. Then `04/03/2026` in the same document is 4 March.
+     */
+    fun detectDayFirst(doc: String): Boolean {
+        val pairs = slashDate.findAll(doc).mapNotNull { m ->
+            val a = m.groupValues[1].toIntOrNull()
+            val b = m.groupValues[2].toIntOrNull()
+            if (a == null || b == null) null else a to b
+        }.toList()
+        val monthFirst = pairs.any { (a, b) -> b > 12 && a in 1..12 }
+        return !monthFirst && pairs.any { (a, b) -> a > 12 && b in 1..12 }
+    }
+
     fun normalizeDate(
         raw: String?,
         defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR),
         referenceMillis: Long? = null,
+        preferDayFirst: Boolean = false,
     ): String {
         if (raw.isNullOrBlank()) return ""
         val trimmed = raw.trim()
@@ -75,6 +93,7 @@ internal object ParseUtils {
             val (month, day) = when {
                 a > 12 && b in 1..12 -> b to a // DD/MM
                 b > 12 && a in 1..12 -> a to b // MM/DD
+                preferDayFirst -> b to a // the document writes dates day-first
                 else -> a to b // default US MM/DD
             }
             if (month !in 1..12 || day !in 1..31) return@let

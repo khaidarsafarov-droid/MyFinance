@@ -926,5 +926,37 @@
   "pointA": "",
   "pointB": "",
   "miles": "480"
+ },
+ "117": {
+  "date": "2026-11-18",
+  "rate": "1500",
+  "tripId": "CA55821",
+  "pointA": "Toronto, ON",
+  "pointB": "al, QC",
+  "miles": ""
+ },
+ "118": {
+  "date": "2026-11-18",
+  "rate": "6800",
+  "tripId": "448120",
+  "pointA": "me, QC",
+  "pointB": "San José, CA",
+  "miles": "3050"
+ },
+ "119": {
+  "date": "2026-11-18",
+  "rate": "2300",
+  "tripId": "902211",
+  "pointA": "Saskatoon, SK",
+  "pointB": "Winnipeg, MB",
+  "miles": "830"
+ },
+ "120": {
+  "date": "2026-11-18",
+  "rate": "2100",
+  "tripId": "778899",
+  "pointA": "Chicago, IL",
+  "pointB": "Atlanta, GA",
+  "miles": ""
  }
 }
