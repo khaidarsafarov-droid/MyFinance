@@ -50,6 +50,7 @@ internal object TelegramReceiptChoice {
         val text = raw.trim()
         if (text.isEmpty()) return null
         if (TelegramReceiptKeyboard.isReceiptCallback(text)) return text
+        if (TelegramReceiptKeyboard.isLoadReviewCallback(text)) return text
         return matchLabel(text, yes, typeOwn, cancel)?.toCallbackData()
     }
 }

@@ -12,8 +12,13 @@ object TelegramReceiptKeyboard {
     const val CANCEL = "rc:cancel"
     const val TYPE_AMOUNT = "rc:type"
     const val AMOUNT_PREFIX = "rc:amt:"
+    const val REVIEW_YES = "lr:yes"
+    const val REVIEW_EDIT = "lr:edit"
 
     fun isReceiptCallback(data: String): Boolean = data.startsWith("rc:")
+
+    fun isLoadReviewCallback(data: String): Boolean =
+        data == REVIEW_YES || data == REVIEW_EDIT
 
     fun amountCallback(amount: Double): String =
         AMOUNT_PREFIX + "%.2f".format(java.util.Locale.US, amount)
@@ -32,6 +37,21 @@ object TelegramReceiptKeyboard {
                         JSONArray().apply {
                             put(button(yes, CONFIRM))
                             put(button(no, CANCEL))
+                        },
+                    )
+                },
+            )
+        }
+
+    fun loadReview(yes: String, edit: String): JSONObject =
+        JSONObject().apply {
+            put(
+                "inline_keyboard",
+                JSONArray().apply {
+                    put(
+                        JSONArray().apply {
+                            put(button(yes, REVIEW_YES))
+                            put(button(edit, REVIEW_EDIT))
                         },
                     )
                 },

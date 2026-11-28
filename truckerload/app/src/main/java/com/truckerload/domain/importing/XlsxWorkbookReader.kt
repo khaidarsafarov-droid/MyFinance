@@ -1,5 +1,6 @@
 package com.truckerload.domain.importing
 
+import com.truckerload.domain.parser.ParseInputSanitizer
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipInputStream
@@ -11,9 +12,13 @@ import java.util.zip.ZipInputStream
 object XlsxWorkbookReader {
 
     fun readAllSheets(bytes: ByteArray): List<List<List<String>>> {
-        if (bytes.size < 4 || bytes[0] != 0x50.toByte() || bytes[1] != 0x4B.toByte()) {
-            return emptyList()
-        }
+        val tooLarge = ParseInputSanitizer.rejectIfTooLarge(bytes.size)
+        val notZip = bytes.size < 4 || bytes[0] != 0x50.toByte() || bytes[1] != 0x4B.toByte()
+        if (tooLarge || notZip) return emptyList()
+        return ParseInputSanitizer.runWithTimeout { readAllSheetsUnchecked(bytes) }.orEmpty()
+    }
+
+    private fun readAllSheetsUnchecked(bytes: ByteArray): List<List<List<String>>> {
         val shared = readZipEntry(bytes, "xl/sharedStrings.xml")?.let(::parseSharedStrings).orEmpty()
         val sheetPaths = listZipEntries(bytes)
             .filter { it.startsWith("xl/worksheets/sheet") && it.endsWith(".xml") }

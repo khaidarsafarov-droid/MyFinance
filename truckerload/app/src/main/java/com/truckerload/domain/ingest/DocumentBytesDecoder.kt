@@ -1,5 +1,6 @@
 package com.truckerload.domain.ingest
 
+import com.truckerload.domain.parser.ParseInputSanitizer
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
@@ -13,15 +14,15 @@ import java.util.zip.ZipInputStream
 object DocumentBytesDecoder {
 
     fun decode(bytes: ByteArray, fileName: String? = null, mimeType: String? = null): String? {
-        if (bytes.isEmpty()) return null
+        if (bytes.isEmpty() || ParseInputSanitizer.rejectIfTooLarge(bytes.size)) return null
         val name = fileName.orEmpty().lowercase(Locale.US)
         val mime = mimeType.orEmpty().lowercase(Locale.US)
         return when {
             isPdf(bytes, name, mime) -> null
             isZipOffice(bytes) && (name.endsWith(".docx") || mime.contains("wordprocessingml")) ->
-                extractZipXml(bytes, "word/document.xml", docx = true)
+                ParseInputSanitizer.runWithTimeout { extractZipXml(bytes, "word/document.xml", docx = true) }
             isZipOffice(bytes) && (name.endsWith(".xlsx") || mime.contains("spreadsheetml")) ->
-                extractXlsx(bytes)
+                ParseInputSanitizer.runWithTimeout { extractXlsx(bytes) }
             isHtml(name, mime, bytes) -> stripHtml(decodeText(bytes))
             isPlainish(name, mime) -> decodeText(bytes).trim().ifBlank { null }
             looksLikeText(bytes) -> decodeText(bytes).trim().ifBlank { null }

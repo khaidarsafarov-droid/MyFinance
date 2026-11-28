@@ -1,7 +1,9 @@
 package com.truckerload.domain.parser
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IncompleteLoadFillTest {
@@ -26,5 +28,23 @@ class IncompleteLoadFillTest {
         val draft = LoadDraftFields(pointA = "Garner, NC", pointB = "Dallas, TX")
         val filled = IncompleteLoadFill.apply(draft, "$2,500.00")
         assertEquals("2500", filled?.rate)
+    }
+
+    @Test
+    fun shortUnparseableRateIsAFollowUpTypo() {
+        val draft = LoadDraftFields(pointA = "Dallas, TX", pointB = "Atlanta, GA")
+        assertNull(IncompleteLoadFill.apply(draft, "abc"))
+        assertTrue(IncompleteLoadFill.isFollowUpTypo("abc"))
+    }
+
+    @Test
+    fun longPasteIsNotAFollowUpTypo() {
+        val pasted = "Total Rate: 2500\n".repeat(20)
+        assertFalse(IncompleteLoadFill.isFollowUpTypo(pasted))
+    }
+
+    @Test
+    fun slashCommandIsNotAFollowUpTypo() {
+        assertFalse(IncompleteLoadFill.isFollowUpTypo("/cancel"))
     }
 }
