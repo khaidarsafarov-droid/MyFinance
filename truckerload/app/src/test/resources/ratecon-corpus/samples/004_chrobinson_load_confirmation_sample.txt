@@ -73,3 +73,11 @@ RECEIVER #6:
   C.H. Robinson Contract Addendum and Carrier Load Confirmation - #123456789
                                                        Rate Details
 Service for Load #123456789                                           Amount                    Rate           Extended
+Service for Load #123456789                                           Amount                    Rate           Extended
+Line Haul - FLAT RATE                                                      1               $4,500.00           $4,500.00
+                                                                                                        ______________
+Total:                                                                                                        $4,500.00
+
+                                               Fuel Surcharge Information
+Please note that C.H. Robinson has included a $285.90 fuel surcharge within the listed transportation rate on this
+confirmation. The fuel surcharge is an estimate based off of a weekly national average fuel price from the U.S. Department
