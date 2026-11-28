@@ -19,14 +19,17 @@ internal object LoadMessageParser {
         Regex("""\b(T-[A-Z0-9]{6,})\b""", RegexOption.IGNORE_CASE),
     )
     private val totalRatePattern = Regex("""Total\s*Rate\s*[:\s]*\$?\s*([\d.,]+)""", RegexOption.IGNORE_CASE)
-    private val totalMilesPattern = Regex("""Total\s*Loaded\s*Miles\s*[:\s]*([\d.,]+)""", RegexOption.IGNORE_CASE)
+    private val totalMilesPattern = Regex(
+        """Total\s*Loaded\s*Miles\s*[:\s]*([\d.,]+)(?![\d.,])(?!\s*(?:km|км|kilomet))""",
+        RegexOption.IGNORE_CASE,
+    )
     /** `Rate: $1771.47`, `Payout - $900`, `Total Pay: 1,200.00` on its own line (never "Per mile"). */
     private val labeledRatePattern = Regex(
         """(?im)^\s*(?:Total\s*)?(?:Rate|Payout|Pay|Gross(?:\s*Pay)?|Total)\s*[:\-]\s*\$?\s*([\d][\d.,]*)""",
     )
     private val labeledMilesPattern = Regex(
         """(?im)^\s*(?:Total\s*(?:Loaded\s*)?Miles|Trip\s*Distance|Distance|Miles|Trip)""" +
-            """\s*[:\-]\s*([\d][\d.,]*)""",
+            """\s*[:\-]\s*([\d][\d.,]*)(?![\d.,])(?!\s*(?:km|км|kilomet))""",
     )
     private val inlineRatePattern = Regex("""Rate\s+([\d.,]+)""", RegexOption.IGNORE_CASE)
     private val inlineMilesPattern = Regex("""([\d.,]+)\s*mi\b""", RegexOption.IGNORE_CASE)
@@ -116,6 +119,8 @@ internal object LoadMessageParser {
                     ParseUtils.parseMiles(match.groupValues[1]).takeIf { it > 0.0 }
                 }
                 .maxOrNull()
+            // Kilometres only when no mile figure exists at all: converted to canonical miles.
+            ?: KilometerMiles.firstAsMiles(block, KilometerMiles.KM_MIN_MILES..KilometerMiles.KM_MAX_MILES)
             ?: 0.0
 
     private fun isIncomplete(rate: Money, pointA: String, pointB: String): Boolean =

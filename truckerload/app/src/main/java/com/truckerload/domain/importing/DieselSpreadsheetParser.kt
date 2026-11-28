@@ -55,6 +55,9 @@ object DieselSpreadsheetParser {
     )
     private val DRIVER_HEADERS = setOf("driver", "driver name", "driver's name", "водитель")
 
+    private const val HEADER_SEARCH_ROWS = 20
+    private const val MIN_HEADER_SCORE = 2
+
     fun parse(bytes: ByteArray, fileName: String): DieselSpreadsheetImport {
         val table = XlsxWorkbookReader.readPrimaryTable(bytes)
         require(table.isNotEmpty()) { "empty_workbook" }
@@ -86,8 +89,12 @@ object DieselSpreadsheetParser {
         )
     }
 
+    /** How many fuel columns the best header row of [rows] recognises (0 when there is no header row). */
+    internal fun headerQuality(rows: List<List<String>>): Int =
+        rows.take(HEADER_SEARCH_ROWS).maxOfOrNull { headerScore(it) }?.takeIf { it >= MIN_HEADER_SCORE } ?: 0
+
     internal fun findHeaderRowIndex(rows: List<List<String>>): Int? {
-        val limit = minOf(rows.size, 20)
+        val limit = minOf(rows.size, HEADER_SEARCH_ROWS)
         var bestIdx: Int? = null
         var bestScore = 0
         for (i in 0 until limit) {
@@ -97,7 +104,7 @@ object DieselSpreadsheetParser {
                 bestIdx = i
             }
         }
-        return bestIdx?.takeIf { bestScore >= 2 }
+        return bestIdx?.takeIf { bestScore >= MIN_HEADER_SCORE }
     }
 
     private fun headerScore(row: List<String>): Int {

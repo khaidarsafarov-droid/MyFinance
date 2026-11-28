@@ -30,14 +30,12 @@ object XlsxWorkbookReader {
     }
 
     /**
-     * The data sheet of a multi-sheet export: sheets with recognised column headers win over
-     * help/notes sheets (which have none); among those the largest wins, as before.
+     * The data sheet of a multi-sheet export: the sheet whose header row recognises the most fuel
+     * columns wins (help and summary sheets have few or none); ties go to the larger sheet.
      */
-    fun readPrimaryTable(bytes: ByteArray): List<List<String>> {
-        val tables = readAllSheets(bytes)
-        val withHeader = tables.filter { DieselSpreadsheetParser.findHeaderRowIndex(it) != null }
-        return withHeader.ifEmpty { tables }.maxByOrNull { it.size }.orEmpty()
-    }
+    fun readPrimaryTable(bytes: ByteArray): List<List<String>> = readAllSheets(bytes)
+        .maxWithOrNull(compareBy({ DieselSpreadsheetParser.headerQuality(it) }, { it.size }))
+        .orEmpty()
 
     internal fun readZipEntry(bytes: ByteArray, path: String): String? {
         ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->

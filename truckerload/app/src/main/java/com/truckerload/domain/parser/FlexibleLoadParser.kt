@@ -47,10 +47,11 @@ internal object FlexibleLoadParser {
         ),
     )
     private val cityStateLine = Regex(
-        """^[A-Za-z0-9 .#'\-/]{2,40},\s*[A-Za-z]{2}(?:\s+\d{5}(?:-\d{4})?)?$""",
+        "^[${LatinLetters.LETTER}0-9 .#'\\-/]{2,40},\\s*[A-Za-z]{2}(?:\\s+\\d{5}(?:-\\d{4})?)?$",
     )
+    private const val ANYWHERE_CITY = "[${LatinLetters.UPPER}][${LatinLetters.LETTER} .'\\-]{1,32}"
     private val cityStateAnywhere = Regex(
-        """\b([A-Z][A-Za-z .'\-]{1,32},\s*[A-Za-z]{2}(?:\s+\d{5}(?:-\d{4})?)?)\b""",
+        "\\b($ANYWHERE_CITY,\\s*[A-Za-z]{2}(?:\\s+\\d{5}(?:-\\d{4})?)?)\\b",
     )
     private val standaloneLabel = Regex(
         """^(?:Trip\s*ID|Load\s*(?:ID|#|Number)|Confirmation(?:\s*(?:#|No\.?|Number))?|Total\s*Rate|Line\s*-?\s*Haul(?:\s*Rate)?|All[\s-]?in(?:\s*rate)?|Rate|Pay|Оплата|Ставка|Total\s*Loaded\s*Miles|Loaded\s*Miles|Miles|Мил[иь]|Distance|Pu[\s\-]*address|Pickup(?:\s*(?:Location|City))?|Origin|Shipper|Погрузка|Del[\s\-]*address|Delivery(?:\s*(?:Location|City))?|Destination|Consignee|Разгрузка|Date|Load\s*Date)\s*:?\s*$""",
@@ -159,9 +160,7 @@ internal object FlexibleLoadParser {
     )
 
     private const val MIN_SPECIFIC_RATE = 50.0
-    private const val KM_MIN_MILES = 20.0
-    private const val KM_MAX_MILES = 5_000.0
-    private val KM_FALLBACK_MILES = KM_MIN_MILES..KM_MAX_MILES
+    private val KM_FALLBACK_MILES = KilometerMiles.KM_MIN_MILES..KilometerMiles.KM_MAX_MILES
 
     /** Specific labels win. A bare dollar or a generic "Pay:" on a miles/fee line is skipped. */
     private fun firstMoney(text: String, generic: Double?): Double? {
