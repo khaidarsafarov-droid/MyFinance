@@ -21,7 +21,7 @@ class CrowdRpmRepository(
     suspend fun snapshot(): CrowdRpmSnapshot = withContext(Dispatchers.IO) {
         val window = CrowdWeekWindow.current()
         val stats = db.loadDao().getWeeklyLoadStatsOnce(window.week, window.year)
-        val myRpm = if (stats.totalMiles > 0) stats.totalRevenue / stats.totalMiles else 0.0
+        val myRpm = weeklyRpmDollars(stats.totalRevenue, stats.totalMiles)
         val loads = db.loadDao().getLoadsByWeekOnce(window.week, window.year)
         val myLanes = loads.mapNotNull(::laneOf).toSet()
         val since = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)
@@ -34,6 +34,12 @@ class CrowdRpmRepository(
         )
     }
 }
+
+private const val CENTS_PER_DOLLAR = 100.0
+
+/** [totalRevenueCents] is a SUM of cents (LoadStatsAgg); crowd RPM is dollars per mile. */
+internal fun weeklyRpmDollars(totalRevenueCents: Long, totalMiles: Double): Double =
+    if (totalMiles > 0.0) totalRevenueCents / CENTS_PER_DOLLAR / totalMiles else 0.0
 
 internal fun laneOf(load: LoadEntity): Pair<String, String>? {
     val from = extractStateFromLocation(load.pointA)

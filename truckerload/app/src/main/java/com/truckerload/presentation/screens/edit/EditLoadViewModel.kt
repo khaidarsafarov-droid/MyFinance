@@ -233,8 +233,6 @@ class EditLoadViewModel @Inject constructor(
                     it.copy(saveError = saveErrorFormatter(e.message.orEmpty()))
                 }
             
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: IllegalStateException) {
                 _uiState.update {
                     it.copy(saveError = saveErrorFormatter(e.message.orEmpty()))
@@ -320,8 +318,6 @@ class EditLoadViewModel @Inject constructor(
                     it.copy(isLoading = false, loadError = e.message)
                 }
             
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: IllegalStateException) {
                 if (generation != loadGeneration) return@launch
                 _uiState.update {

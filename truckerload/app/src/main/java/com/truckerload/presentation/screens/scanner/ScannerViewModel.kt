@@ -148,8 +148,6 @@ class ScannerViewModel @Inject constructor(
                     )
                 }
             
-            } catch (e: CancellationException) {
-                throw e
             } catch (_: IllegalStateException) {
                 _uiState.update {
                     it.copy(
