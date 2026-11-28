@@ -10,7 +10,8 @@ import com.truckerload.data.remote.TelegramApi
 import com.truckerload.data.remote.TelegramBotBranding
 import com.truckerload.data.remote.TelegramBotTokenFingerprint
 import com.truckerload.utils.LogRedactor
-import com.truckerload.utils.runReportedSuspending
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,7 +32,13 @@ object TelegramBotForegroundService {
     private const val TAG = "TelegramBotPoller"
     private const val KEY_BOT_FEATURES_SETUP = "bot_features_setup_v4"
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // The poll keeps running after the app leaves the screen, often in a process the
+    // system started in the background. An exception that escapes here must not kill it.
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, error ->
+            Log.e(TAG, "Telegram poll stopped by an unexpected error", LogRedactor.redactThrowable(error))
+        },
+    )
     private val isRunningFlag = AtomicBoolean(false)
     private val startRequested = AtomicBoolean(false)
     private val pollGeneration = AtomicInteger(0)
@@ -124,34 +131,47 @@ object TelegramBotForegroundService {
     private fun storedTokenFingerprint(prefs: SharedPreferences, key: String): String =
         prefs.all[key] as? String ?: ""
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun pollLoop(app: Context, token: String, expectedUserId: String) {
         val engine = TelegramBotSyncEngine(app)
         while (scope.isActive && isRunningFlag.get()) {
-            val pause = runReportedSuspending(
-                block = {
-                    val activeUserId = AuthStore(app).currentUserIdOrNull()
-                    if (activeUserId.isNullOrBlank() || activeUserId != expectedUserId) {
-                        Log.w(TAG, "Active user changed — stopping pollLoop")
-                        return@runReportedSuspending false
-                    }
-                    val activeToken = TelegramTokenStore(app, activeUserId).getToken()
-                    if (activeToken.isBlank() || activeToken != token) {
-                        Log.w(TAG, "Bot token changed — stopping pollLoop")
-                        return@runReportedSuspending false
-                    }
-                    val result = engine.runOnce(token, expectedUserId = expectedUserId)
-                    val delaySec = result.nextDelaySeconds.coerceIn(0, 60)
-                    if (delaySec > 0L) delay(delaySec * 1000)
-                    true
-                },
-                onFailure = { e ->
-                    Log.e(TAG, "pollLoop error — retrying", LogRedactor.redactThrowable(e))
-                    null
-                },
-            )
+            val pause = try {
+                pollOnce(app, engine, token, expectedUserId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Any exception: the reported subset used to let the rest crash the process.
+                Log.e(TAG, "pollLoop error — retrying", LogRedactor.redactThrowable(e))
+                null
+            }
             if (pause == null) delay(5_000)
             if (pause == false) break
         }
+    }
+
+    /** One poll. False stops the loop (account or token changed). */
+    private suspend fun pollOnce(app: Context, engine: TelegramBotSyncEngine, token: String, userId: String): Boolean {
+        val activeUserId = AuthStore(app).currentUserIdOrNull()
+        val activeToken = activeUserId?.let { TelegramTokenStore(app, it).getToken() }.orEmpty()
+        val keepPolling = when {
+            activeUserId.isNullOrBlank() || activeUserId != userId -> {
+                Log.w(TAG, "Active user changed — stopping pollLoop")
+                false
+            }
+
+            activeToken.isBlank() || activeToken != token -> {
+                Log.w(TAG, "Bot token changed — stopping pollLoop")
+                false
+            }
+
+            else -> {
+                val result = engine.runOnce(token, expectedUserId = userId)
+                val delaySec = result.nextDelaySeconds.coerceIn(0, 60)
+                if (delaySec > 0L) delay(delaySec * 1000)
+                true
+            }
+        }
+        return keepPolling
     }
 }
 

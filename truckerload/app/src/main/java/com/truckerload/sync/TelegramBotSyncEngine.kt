@@ -2,9 +2,11 @@ package com.truckerload.sync
 
 import android.content.Context
 import android.util.Log
+import androidx.core.content.edit
 import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.SettingsDataStore
+import com.truckerload.data.remote.TelegramUpdate
 import com.truckerload.di.userComponentManager
 import com.truckerload.sync.telegram.TelegramApiClient
 import com.truckerload.sync.telegram.TelegramMessageParser
@@ -15,7 +17,6 @@ import com.truckerload.sync.telegram.TelegramUpdateDispatcher
 import com.truckerload.utils.LogRedactor
 import com.truckerload.utils.logFailure
 import com.truckerload.utils.runCatchingCancellable
-import com.truckerload.utils.runReportedSuspending
 import java.io.File
 import kotlinx.coroutines.CancellationException
 
@@ -90,6 +91,7 @@ class TelegramBotSyncEngine(private val context: Context) {
 
         Log.d(TAG, "📥 Received ${result.updates.size} updates (rawMax=${result.rawMaxUpdateId})")
 
+        val batch = Batch(apiClient, prefs, settingsDataStore)
         var processed = 0
         var stoppedOnFailure = false
         for (update in result.updates) {
@@ -99,53 +101,22 @@ class TelegramBotSyncEngine(private val context: Context) {
             }
             processed++
             Log.d(TAG, "📥 Processing updateId=${update.updateId}")
-            val stop = runReportedSuspending(
-                block = {
-                    dispatcher.handleUpdate(
-                        update = update,
-                        loadRepository = loadRepository,
-                        paycheckRepository = paycheckRepository,
-                        dieselRepository = dieselRepository,
-                        chatRestore = chatRestore,
-                        prefs = prefs,
-                        stateMachine = stateMachine,
-                    )
-                    nextRequestOffset = update.updateId + 1
-                    syncScheduler.persistNextRequestOffset(prefs, settingsDataStore, nextRequestOffset)
-                    clearPoisonFailures(prefs, update.updateId)
-                    false
-                },
-                onFailure = { e ->
-                    Log.e(
-                        TAG,
-                        "handleUpdate failed for updateId=${update.updateId}: ${LogRedactor.redact(e.message)}",
-                        LogRedactor.redactThrowable(e),
-                    )
-                    // FIX: after N failures, dead-letter and advance so one poison update cannot stall forever
-                    val failures = incrementPoisonFailures(prefs, update.updateId)
-                    if (failures >= MAX_POISON_RETRIES) {
-                        Log.e(TAG, "Dead-letter updateId=${update.updateId} after $failures failures")
-                        nextRequestOffset = update.updateId + 1
-                        syncScheduler.persistNextRequestOffset(prefs, settingsDataStore, nextRequestOffset)
-                        clearPoisonFailures(prefs, update.updateId)
-                        runCatchingCancellable {
-                            apiClient.sendMessage(
-                                update.chatId,
-                                context.getString(com.truckerload.R.string.sync_update_skipped_error),
-                            )
-                        }.onFailure { notice ->
-                            logFailure(TAG, "dead-letter notice failed", notice)
-                        }
-                        false
-                    } else {
-                        true
-                    }
-                },
-            )
-            if (stop) {
+            val next = processUpdate(batch, update) {
+                dispatcher.handleUpdate(
+                    update = update,
+                    loadRepository = loadRepository,
+                    paycheckRepository = paycheckRepository,
+                    dieselRepository = dieselRepository,
+                    chatRestore = chatRestore,
+                    prefs = prefs,
+                    stateMachine = stateMachine,
+                )
+            }
+            if (next == null) {
                 stoppedOnFailure = true
                 break
             }
+            nextRequestOffset = next
         }
 
         if (!stoppedOnFailure) {
@@ -160,6 +131,85 @@ class TelegramBotSyncEngine(private val context: Context) {
         val nextDelay = syncScheduler.nextDelaySeconds(processed, result.updates.isNotEmpty())
         Log.d(TAG, "📥 runOnce done processed=$processed nextOffset=$nextRequestOffset")
         return SyncRunResult(skipped = false, processedUpdates = processed, nextDelaySeconds = nextDelay)
+    }
+
+    private class Batch(
+        val apiClient: TelegramApiClient,
+        val prefs: android.content.SharedPreferences,
+        val settingsDataStore: SettingsDataStore,
+    )
+
+    /**
+     * Handles one update. Returns the next request offset, or null to stop the batch and
+     * retry this update on the next poll.
+     *
+     * The attempt is counted before handling, with a synchronous write. An update that kills
+     * the process (OOM, a native crash, or before this fix any exception outside the reported
+     * subset) never reached the failure branch, so one message could crash the app on every
+     * background poll. After [MAX_POISON_RETRIES] attempts the update is skipped.
+     */
+    private suspend fun processUpdate(batch: Batch, update: TelegramUpdate, handle: suspend () -> Unit): Long? {
+        val attempt = recordAttempt(batch.prefs, update.updateId)
+        val next = if (attempt > MAX_POISON_RETRIES) {
+            deadLetter(batch, update)
+        } else {
+            tryUpdate(batch, update, attempt, handle)
+        }
+        return next
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun tryUpdate(batch: Batch, update: TelegramUpdate, tries: Int, block: suspend () -> Unit): Long? {
+        val failure: Throwable? = try {
+            block()
+            null
+        } catch (e: CancellationException) {
+            // A cancelled poll is not a failure of this update.
+            setAttempts(batch.prefs, update.updateId, tries - 1)
+            throw e
+        } catch (e: Exception) {
+            // Any exception, not only the reported ones: the rest used to escape to the
+            // poller's scope and crash the process.
+            e
+        } catch (e: StackOverflowError) {
+            // Deep regex backtracking on a very long message.
+            e
+        }
+        val next = when {
+            failure == null -> {
+                val offset = update.updateId + 1
+                syncScheduler.persistNextRequestOffset(batch.prefs, batch.settingsDataStore, offset)
+                clearPoisonFailures(batch.prefs, update.updateId)
+                offset
+            }
+
+            else -> {
+                Log.e(
+                    TAG,
+                    "handleUpdate failed for updateId=${update.updateId}: ${LogRedactor.redact(failure.message)}",
+                    LogRedactor.redactThrowable(failure),
+                )
+                if (tries < MAX_POISON_RETRIES) null else deadLetter(batch, update)
+            }
+        }
+        return next
+    }
+
+    /** Skips one update that keeps failing, so it cannot stall or crash the poll forever. */
+    private suspend fun deadLetter(batch: Batch, update: TelegramUpdate): Long {
+        Log.e(TAG, "Dead-letter updateId=${update.updateId} after $MAX_POISON_RETRIES attempts")
+        val next = update.updateId + 1
+        syncScheduler.persistNextRequestOffset(batch.prefs, batch.settingsDataStore, next)
+        clearPoisonFailures(batch.prefs, update.updateId)
+        runCatchingCancellable {
+            batch.apiClient.sendMessage(
+                update.chatId,
+                context.getString(com.truckerload.R.string.sync_update_skipped_error),
+            )
+        }.onFailure { notice ->
+            logFailure(TAG, "dead-letter notice failed", notice)
+        }
+        return next
     }
 
     data class SyncRunResult(
@@ -192,15 +242,25 @@ class TelegramBotSyncEngine(private val context: Context) {
             file: File,
         ): Result<Unit> = TelegramApiClient.sendFileToTelegram(context, token, chatId, file)
 
-        private fun incrementPoisonFailures(prefs: android.content.SharedPreferences, updateId: Long): Int {
+        /** Counts one handling attempt. Written with commit() so it survives a process crash. */
+        private fun recordAttempt(prefs: android.content.SharedPreferences, updateId: Long): Int {
             val key = KEY_POISON_PREFIX + updateId
             val next = prefs.getInt(key, 0) + 1
-            prefs.edit().putInt(key, next).apply()
+            prefs.edit(commit = true) { putInt(key, next) }
             return next
         }
 
+        private fun setAttempts(prefs: android.content.SharedPreferences, updateId: Long, count: Int) {
+            val key = KEY_POISON_PREFIX + updateId
+            if (count <= 0) {
+                prefs.edit { remove(key) }
+            } else {
+                prefs.edit { putInt(key, count) }
+            }
+        }
+
         private fun clearPoisonFailures(prefs: android.content.SharedPreferences, updateId: Long) {
-            prefs.edit().remove(KEY_POISON_PREFIX + updateId).apply()
+            prefs.edit { remove(KEY_POISON_PREFIX + updateId) }
         }
     }
 }

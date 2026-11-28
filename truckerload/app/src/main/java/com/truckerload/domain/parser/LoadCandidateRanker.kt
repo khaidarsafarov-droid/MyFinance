@@ -9,6 +9,7 @@ import com.truckerload.domain.model.Load
 internal enum class LoadParseSource(val bonus: Int) {
     JSON(30),
     RELAY(28),
+    EDI_204(26),
     TEMPLATE(23),
     RATE_CONFIRMATION(22),
     DELIMITED(18),

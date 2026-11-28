@@ -671,6 +671,7 @@
     <ID>MagicNumber:LoadCandidateRanker.kt$LoadCandidateRanker$40</ID>
     <ID>MagicNumber:LoadCandidateRanker.kt$LoadCandidateRanker$8</ID>
     <ID>MagicNumber:LoadCandidateRanker.kt$LoadParseSource.DELIMITED$18</ID>
+    <ID>MagicNumber:LoadCandidateRanker.kt$LoadParseSource.EDI_204$26</ID>
     <ID>MagicNumber:LoadCandidateRanker.kt$LoadParseSource.FLEXIBLE$8</ID>
     <ID>MagicNumber:LoadCandidateRanker.kt$LoadParseSource.JSON$30</ID>
     <ID>MagicNumber:LoadCandidateRanker.kt$LoadParseSource.RATE_CONFIRMATION$22</ID>
@@ -1481,8 +1482,8 @@
     <ID>MaxLineLength:NavGraph.kt$DrawerDestination.MISC_EXPENSES -&gt; navController.navigate(Routes.MISC_EXPENSES) { launchSingleTop = true }</ID>
     <ID>MaxLineLength:LoadCard.kt$fun computeRpm(totalRate: com.truckerload.domain.money.Money, totalMiles: Double): Double?</ID>
     <ID>MaxLineLength:TelegramOnboardingScreen.kt$fun</ID>
-    <ID>MaxLineLength:ParseUtils.kt$ParseUtils$"""(?i)\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{2,4})\b"""</ID>
-    <ID>MaxLineLength:ParseUtils.kt$ParseUtils$"""(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:,)?\s+(\d{2,4})\b"""</ID>
+    <ID>MaxLineLength:ParseUtils.kt$ParseUtils$"""(?i)\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)"""</ID>
+    <ID>MaxLineLength:ParseUtils.kt$ParseUtils$"""(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:,)?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)"""</ID>
     <ID>MaxLineLength:ParseUtils.kt$ParseUtils$"""^([A-Za-z0-9][A-Za-z0-9\-]{0,23}),\s*(.+),\s*([A-Za-z]{2}|[A-Za-z][A-Za-z .]+[A-Za-z])\s*(\d{5}(?:-\d{4})?)?\s*$"""</ID>
     <ID>MaxLineLength:PaycheckTextParser.kt$PaycheckTextParser$"""(?:Gross\s*(?:Pay(?:\s*Total)?|Earnings|Compensation|Amount)|Total\s*(?:Earnings|Compensation|Gross))[^\d$]{0,40}$moneyCapture"""</ID>
     <ID>MaxLineLength:PaycheckTextParser.kt$PaycheckTextParser$"""(?:Week\s*Start|Period\s*(?:Start|Beginning|Begin)|Cutoff\s*Date|Week\s*(?:Beginning|Of))\s*[:\s]*([^\n]+)"""</ID>
@@ -1717,7 +1718,7 @@
     <ID>ReturnCount:PDFGenerator.kt$PDFGenerator$private fun pageImage(doc: PDDocument, bytes: ByteArray): PDImageXObject?</ID>
     <ID>ReturnCount:PDFGenerator.kt$PDFGenerator.Companion$fun formatFileSize(bytes: Long): String</ID>
     <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, ): String</ID>
-    <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun normalizeTextMonthDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), ): String</ID>
+    <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun normalizeTextMonthDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, ): String</ID>
     <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun parseAddressLine(raw: String): AddressParts</ID>
     <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun parseMultiLineAddress(lines: List&lt;String&gt;): AddressParts</ID>
     <ID>ReturnCount:ParseUtils.kt$ParseUtils$fun sanitizeLoadedMiles(miles: Double, totalRate: com.truckerload.domain.money.Money): Double</ID>

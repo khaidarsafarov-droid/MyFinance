@@ -42,6 +42,10 @@ object LoadParsingEngine {
         return listOf(
             LoadParseGroup(LoadParseSource.JSON, JsonLoadParser.parseAll(rawMessage, referenceMillis)),
             LoadParseGroup(LoadParseSource.RELAY, LoadMessageParser.parseAll(rawMessage, referenceMillis)),
+            LoadParseGroup(
+                LoadParseSource.EDI_204,
+                listOfNotNull(Edi204LoadParser.parseOne(rawMessage, referenceMillis)),
+            ),
             LoadParseGroup(LoadParseSource.DELIMITED, DelimitedLoadParser.parseAll(rawMessage, referenceMillis)),
             LoadParseGroup(
                 LoadParseSource.TEMPLATE,
