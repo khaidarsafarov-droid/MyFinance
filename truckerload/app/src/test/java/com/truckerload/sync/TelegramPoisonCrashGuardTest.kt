@@ -20,7 +20,7 @@ class TelegramPoisonCrashGuardTest {
         assertTrue("attempt must be recorded", attempt > 0)
         assertTrue("attempt must be recorded before handling", attempt < handle)
         assertTrue(engine.contains("processUpdate(batch, update) {"))
-        assertTrue(engine.contains("putInt(key, next).commit()"))
+        assertTrue(engine.contains("prefs.edit(commit = true) { putInt(key, next) }"))
         assertTrue(engine.contains("attempt > MAX_POISON_RETRIES"))
         assertTrue(engine.contains("catch (e: CancellationException)"))
         assertTrue(engine.contains("catch (e: Exception)"))

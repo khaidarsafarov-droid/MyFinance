@@ -2,6 +2,7 @@ package com.truckerload.sync
 
 import android.content.Context
 import android.util.Log
+import androidx.core.content.edit
 import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.SettingsDataStore
@@ -245,21 +246,21 @@ class TelegramBotSyncEngine(private val context: Context) {
         private fun recordAttempt(prefs: android.content.SharedPreferences, updateId: Long): Int {
             val key = KEY_POISON_PREFIX + updateId
             val next = prefs.getInt(key, 0) + 1
-            prefs.edit().putInt(key, next).commit()
+            prefs.edit(commit = true) { putInt(key, next) }
             return next
         }
 
         private fun setAttempts(prefs: android.content.SharedPreferences, updateId: Long, count: Int) {
             val key = KEY_POISON_PREFIX + updateId
             if (count <= 0) {
-                prefs.edit().remove(key).apply()
+                prefs.edit { remove(key) }
             } else {
-                prefs.edit().putInt(key, count).apply()
+                prefs.edit { putInt(key, count) }
             }
         }
 
         private fun clearPoisonFailures(prefs: android.content.SharedPreferences, updateId: Long) {
-            prefs.edit().remove(KEY_POISON_PREFIX + updateId).apply()
+            prefs.edit { remove(KEY_POISON_PREFIX + updateId) }
         }
     }
 }
