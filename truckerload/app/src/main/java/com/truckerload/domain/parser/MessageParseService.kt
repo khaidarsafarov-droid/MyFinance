@@ -78,7 +78,9 @@ class MessageParseService {
         val relay = LoadMessageParser.parseDraft(rawMessage, referenceMillis)?.let { LoadDraftFields.fromLoad(it) }
         val chat = if (relay == null) chatDraft(rawMessage, referenceMillis) else null
         val generic = LoadDraftFields.fromExtracted(RateConTextExtractor.extract(rawMessage))
-        val others = listOfNotNull(relay, chat, ranked, direct, generic).map { it.dropImplausible() }
+        val stops = StopBlockExtractor.extract(rawMessage)
+            ?.let { LoadDraftFields(pointA = it.pickup.orEmpty(), pointB = it.delivery.orEmpty()) }
+        val others = listOfNotNull(relay, chat, ranked, stops, direct, generic).map { it.dropImplausible() }
         val merged = if (existing.isComplete() && existing.hasValidPlaces()) {
             // A complete, valid answer from the existing parsers is kept as is; the other schemes only fill blanks.
             val filled = others.fold(existing) { best, next -> best.fillBlanksFrom(next) }
@@ -87,15 +89,34 @@ class MessageParseService {
             val date = chat?.date.orEmpty().ifBlank { if (defaulted) direct.date else "" }.ifBlank { filled.date }
             filled.copy(date = date)
         } else {
-            // Otherwise the most complete valid value per field wins, specialised schemes first. A date found in
-            // the text wins; the parsers that default to "today" only fill what is left.
-            val best = others.reduceOrNull { first, next -> first.fillBlanksFrom(next) }
-            val date = chat?.date.orEmpty().ifBlank { direct.date }.ifBlank { relay?.date.orEmpty() }
-            best?.copy(date = date.ifBlank { best.date })
+            val textDate = chat?.date.orEmpty().ifBlank { direct.date }
+            mergePerField(others, listOfNotNull(relay, chat, stops), textDate, relay)
         }
         if (merged != null && !merged.isEmpty()) return merged
         val flattened = JsonLoadParser.flattenToText(rawMessage)
         return if (flattened.isBlank()) direct else FlexibleLoadParser.extractFields(flattened)
+    }
+
+    /**
+     * The most complete valid value per field wins, specialised schemes first. A date found in the text wins; the
+     * parsers that default to "today" only fill what is left. A real "City, ST" beats a billing/facility name that
+     * a parser earlier in the chain picked up; stop blocks name the stop cities themselves, so they go before
+     * parsers that may read a carrier address.
+     */
+    private fun mergePerField(
+        others: List<LoadDraftFields>,
+        placeFirst: List<LoadDraftFields>,
+        textDate: String,
+        relay: LoadDraftFields?,
+    ): LoadDraftFields? {
+        val best = others.reduceOrNull { first, next -> first.fillBlanksFrom(next) } ?: return null
+        val date = textDate.ifBlank { relay?.date.orEmpty() }
+        val placeOrder = placeFirst.map { it.dropImplausible() } + others
+        return best.copy(
+            date = date.ifBlank { best.date },
+            pointA = placeOrder.firstOrNull { LoadDraftFields.isPlace(it.pointA) }?.pointA ?: best.pointA,
+            pointB = placeOrder.firstOrNull { LoadDraftFields.isPlace(it.pointB) }?.pointB ?: best.pointB,
+        )
     }
 
     private fun todayOf(referenceMillis: Long): java.time.LocalDate =

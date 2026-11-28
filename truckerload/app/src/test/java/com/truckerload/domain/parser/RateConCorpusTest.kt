@@ -11,8 +11,8 @@ import java.io.File
  */
 class RateConCorpusTest {
 
-    private val realFloor = 0.6
-    private val syntheticFloor = 0.45
+    private val realFloor = 0.9
+    private val syntheticFloor = 0.75
 
     private data class Case(val id: String, val real: Boolean, val failures: List<String>)
 

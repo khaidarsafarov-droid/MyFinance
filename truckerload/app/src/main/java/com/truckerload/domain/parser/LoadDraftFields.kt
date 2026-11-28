@@ -60,6 +60,9 @@ data class LoadDraftFields(
             RegexOption.IGNORE_CASE,
         )
 
+        /** True when [value] looks like a city (optionally with state/ZIP), not a facility or label. */
+        fun isPlace(value: String): Boolean = value.isNotBlank() && isPlaceName(value)
+
         private fun isPlaceName(value: String): Boolean {
             val v = value.trim()
             val shaped = cityState.containsMatchIn(v) || plainPlace.matches(v)
