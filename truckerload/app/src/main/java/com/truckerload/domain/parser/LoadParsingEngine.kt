@@ -25,10 +25,7 @@ object LoadParsingEngine {
      * Fault-tolerant entry: size/garbage guard, isolated strategies, quality gate,
      * and a partial-draft fallback when no complete load was ranked.
      */
-    fun parseDetailed(
-        input: ParseInput,
-        parseService: MessageParseService = MessageParseService(),
-    ): ParseOutcome {
+    fun parseDetailed(input: ParseInput, parseService: MessageParseService = MessageParseService()): ParseOutcome {
         val sanitized = ParseInputSanitizer.sanitize(input.text)
         val clean = sanitized as? ParseInputSanitizer.SanitizeResult.Clean
         val loads = clean?.let { chooseLoads(it.text, input.referenceMillis, input.fileName) }.orEmpty()
@@ -42,13 +39,16 @@ object LoadParsingEngine {
         return when {
             sanitized is ParseInputSanitizer.SanitizeResult.Rejected ->
                 ParseOutcome.Rejected(sanitized.reason)
+
             loads.isNotEmpty() && clean != null ->
                 LoadQualityGate.evaluate(clean.text, loads, clean.wasTruncated)
+
             !draft.isEmpty() && clean != null -> ParseOutcome.Incomplete(
                 draft = draft,
                 completeness = LoadCompletenessChecker.of(draft),
                 hint = PasteParseHint.of(clean.text),
             )
+
             else -> ParseOutcome.Unrecognized(PasteParseHint.of(clean?.text.orEmpty()))
         }
     }
@@ -122,9 +122,8 @@ object LoadParsingEngine {
         )
     }
 
-    private inline fun safeStrategy(name: String, block: () -> List<Load>): List<Load> =
-        safeRun(name, emptyList(), block)
-
+    @Suppress("MaxLineLength")
+    private inline fun safeStrategy(name: String, block: () -> List<Load>): List<Load> = safeRun(name, emptyList(), block)
 
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
     private inline fun <T> safeRun(name: String, fallback: T, block: () -> T): T = try {

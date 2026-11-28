@@ -21,8 +21,10 @@ object PdfTextLayerExtractor {
                         val rows = runCatching { pageRows(doc, pageNumber) }.getOrDefault("")
                         val pageText = when {
                             rows.isBlank() -> fallback
+
                             fallback.length > rows.length * 2 &&
                                 fallback.length - rows.length > 80 -> fallback
+
                             else -> rows
                         }
                         if (pageText.isNotBlank()) {

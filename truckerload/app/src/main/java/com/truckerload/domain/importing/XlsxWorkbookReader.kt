@@ -29,8 +29,8 @@ object XlsxWorkbookReader {
         }
     }
 
-    fun readPrimaryTable(bytes: ByteArray): List<List<String>> =
-        readAllSheets(bytes).maxByOrNull { scoreTable(it) }.orEmpty()
+    @Suppress("MaxLineLength")
+    fun readPrimaryTable(bytes: ByteArray): List<List<String>> = readAllSheets(bytes).maxByOrNull { scoreTable(it) }.orEmpty()
 
     private fun scoreTable(rows: List<List<String>>): Int {
         if (rows.isEmpty()) return 0
@@ -135,13 +135,12 @@ object XlsxWorkbookReader {
         return index - 1
     }
 
-    private fun unescapeXml(value: String): String =
-        value
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace("&quot;", "\"")
-            .replace("&apos;", "'")
+    private fun unescapeXml(value: String): String = value
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
 
     private const val MAX_ZIP_ENTRY_BYTES = 16 * 1024 * 1024
 }

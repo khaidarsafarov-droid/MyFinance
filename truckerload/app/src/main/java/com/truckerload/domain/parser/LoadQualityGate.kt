@@ -14,12 +14,8 @@ object LoadQualityGate {
         ReviewFlag.PICKUP_AFTER_DELIVERY,
     )
 
-    fun evaluate(
-        cleanText: String,
-        loads: List<Load>,
-        wasTruncated: Boolean,
-        today: LocalDate = LocalDate.now(),
-    ): ParseOutcome {
+    @Suppress("MaxLineLength")
+    fun evaluate(cleanText: String, loads: List<Load>, wasTruncated: Boolean, today: LocalDate = LocalDate.now()): ParseOutcome {
         val primary = loads.firstOrNull()
         val draft = primary?.let { LoadDraftFields.fromLoad(it) }
         val completeness = draft?.let { LoadCompletenessChecker.of(it) }
@@ -29,16 +25,19 @@ object LoadQualityGate {
         return when {
             primary == null || draft == null || review == null ->
                 ParseOutcome.Unrecognized(PasteParseHint.of(cleanText))
+
             completeness == null || !completeness.canSave -> ParseOutcome.Incomplete(
                 draft = draft,
                 completeness = completeness ?: LoadCompletenessChecker.of(draft),
                 hint = PasteParseHint.of(cleanText),
             )
+
             !hasBlockingFlag && !criticalLowConf -> ParseOutcome.Ready(
                 loads = loads,
                 review = review,
                 wasTruncated = wasTruncated,
             )
+
             else -> ParseOutcome.NeedsReview(
                 loads = loads,
                 draft = draft,

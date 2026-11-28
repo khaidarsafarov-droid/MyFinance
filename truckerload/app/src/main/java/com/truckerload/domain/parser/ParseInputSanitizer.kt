@@ -45,8 +45,7 @@ object ParseInputSanitizer {
         }
     }
 
-    fun rejectIfTooLarge(byteCount: Int, maxBytes: Int = MAX_DOCUMENT_BYTES): Boolean =
-        byteCount > maxBytes
+    fun rejectIfTooLarge(byteCount: Int, maxBytes: Int = MAX_DOCUMENT_BYTES): Boolean = byteCount > maxBytes
 
     /**
      * Runs blocking document I/O with a deadline. Returns null on timeout or any

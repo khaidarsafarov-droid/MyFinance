@@ -8,26 +8,17 @@ import com.truckerload.domain.model.Load
  */
 sealed interface ParseOutcome {
     /** Clean recognition; safe to auto-save. */
-    data class Ready(
-        val loads: List<Load>,
-        val review: LoadReview,
-        val wasTruncated: Boolean = false,
-    ) : ParseOutcome
+    @Suppress("MaxLineLength")
+    data class Ready(val loads: List<Load>, val review: LoadReview, val wasTruncated: Boolean = false) : ParseOutcome
 
     /** Recognized, but anomalies (RPM, swapped dates, low confidence) need a check. */
-    data class NeedsReview(
-        val loads: List<Load>,
-        val draft: LoadDraftFields,
-        val completeness: LoadCompleteness,
-        val review: LoadReview,
-    ) : ParseOutcome
+    @Suppress("MaxLineLength")
+    data class NeedsReview(val loads: List<Load>, val draft: LoadDraftFields, val completeness: LoadCompleteness, val review: LoadReview) :
+        ParseOutcome
 
     /** Looks like a load but required fields are missing. */
-    data class Incomplete(
-        val draft: LoadDraftFields,
-        val completeness: LoadCompleteness,
-        val hint: PasteParseGap,
-    ) : ParseOutcome
+    @Suppress("MaxLineLength")
+    data class Incomplete(val draft: LoadDraftFields, val completeness: LoadCompleteness, val hint: PasteParseGap) : ParseOutcome
 
     /** Valid text that is not a load (receipt, paycheck, or chat noise). */
     data class Unrecognized(val hint: PasteParseGap) : ParseOutcome

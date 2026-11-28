@@ -24,10 +24,7 @@ object InboundDocumentResolver {
         val outcome: ParseOutcome? = null,
     )
 
-    data class PriorParse(
-        val loads: List<Load>,
-        val outcome: ParseOutcome?,
-    )
+    data class PriorParse(val loads: List<Load>, val outcome: ParseOutcome?)
 
     data class Request(
         val text: String,
@@ -111,7 +108,7 @@ object InboundDocumentResolver {
         val jsonOk = JsonLoadParser.parseAll(request.text, request.referenceMillis).isNotEmpty()
         val kindOk = preview.kind == ReceiptKind.LOAD ||
             preview.kind == ReceiptKind.UNKNOWN ||
-            loadScore >= 6 && loadScore >= fuelScore
+            (loadScore >= 6 && loadScore >= fuelScore)
         return when {
             loads.isEmpty() || blocksAutoSave(outcome) -> false
             jsonOk -> paycheckScore <= loadScore
@@ -119,11 +116,10 @@ object InboundDocumentResolver {
         }
     }
 
-    private fun blocksAutoSave(outcome: ParseOutcome?): Boolean =
-        outcome is ParseOutcome.NeedsReview ||
-            outcome is ParseOutcome.Incomplete ||
-            outcome is ParseOutcome.Rejected ||
-            outcome is ParseOutcome.Unrecognized
+    private fun blocksAutoSave(outcome: ParseOutcome?): Boolean = outcome is ParseOutcome.NeedsReview ||
+        outcome is ParseOutcome.Incomplete ||
+        outcome is ParseOutcome.Rejected ||
+        outcome is ParseOutcome.Unrecognized
 
     internal fun combinedText(text: String, fileName: String?): String {
         val name = fileName?.replace('-', ' ')
