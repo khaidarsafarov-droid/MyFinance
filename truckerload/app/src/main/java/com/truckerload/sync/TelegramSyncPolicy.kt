@@ -34,4 +34,10 @@ object TelegramSyncPolicy {
 
     fun shouldResetOffset(conflictDetected: Boolean, unauthorized: Boolean): Boolean =
         conflictDetected && !unauthorized
+
+    /**
+     * The background watchdog is wanted unless there is no bot token or Play said there is
+     * no Premium. Null [hasToken] (token key still locked) keeps it so loads are not missed.
+     */
+    fun watchdogWanted(hasToken: Boolean?, premiumLocked: Boolean): Boolean = hasToken != false && !premiumLocked
 }

@@ -313,7 +313,7 @@ object BackupService {
     suspend fun restoreLatestCompanionBackupIfEmpty(context: Context): Result<String>? = withContext(Dispatchers.IO) {
         val appContext = context.applicationContext
         val db = AppDatabase.getInstanceForActiveUser(appContext) ?: return@withContext null
-        if (db.loadDao().getAllLoadsOnce().isNotEmpty()) return@withContext null
+        if (db.loadDao().countLoads() > 0) return@withContext null
         // User deleted the last load — do not resurrect it from an older companion file.
         if (com.truckerload.data.local.DeletedLoadLedger.hasAny(appContext)) return@withContext null
 

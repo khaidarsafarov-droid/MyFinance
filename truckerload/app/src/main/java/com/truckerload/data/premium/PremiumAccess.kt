@@ -31,13 +31,32 @@ class PremiumAccess private constructor(context: Context) {
         .map { PremiumPolicy.status(it) }
         .stateIn(scope, SharingStarted.Eagerly, PremiumPolicy.status(billing.isSubscribed.value))
 
+    @Volatile
+    private var lastAttemptAtMs = 0L
+
     init {
-        billing.start()
+        // Any process start (also a background worker) asks Play only when the cached answer
+        // is old, so a paid user whose app stays closed keeps Premium before the cache expires.
+        refreshIfStale(PremiumPolicy.BACKGROUND_REFRESH_AGE_MS)
     }
 
     fun refresh() {
+        lastAttemptAtMs = System.currentTimeMillis()
         scope.launch(Dispatchers.IO) { billing.refresh() }
     }
+
+    /**
+     * Ask Play only when the last answer is older than [minAgeMs] and no request started in
+     * the last few minutes. Opening the app uses [PremiumPolicy.FOREGROUND_REFRESH_AGE_MS].
+     */
+    fun refreshIfStale(minAgeMs: Long = PremiumPolicy.FOREGROUND_REFRESH_AGE_MS) {
+        val now = System.currentTimeMillis()
+        if (!PremiumPolicy.shouldRefresh(now, billing.lastOnlineCheckAtMs(), lastAttemptAtMs, minAgeMs)) return
+        refresh()
+    }
+
+    /** True only when Play itself said there is no subscription; an old cache is not an answer. */
+    fun isKnownLocked(): Boolean = billing.isKnownUnsubscribed()
 
     /**
      * Play's answer after a fresh query. Null when Play did not answer, so a reminder

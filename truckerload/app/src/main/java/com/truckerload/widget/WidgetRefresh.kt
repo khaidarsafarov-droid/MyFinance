@@ -29,20 +29,49 @@ private val mainHandler = Handler(Looper.getMainLooper())
 
 object WidgetRefresh {
 
+    /** Two leave events (activity onPause, then process onStop) closer than this paint once. */
+    const val FLUSH_DEBOUNCE_MS = 2_000L
+
     private val refreshMutex = Mutex()
     private var refreshRunning = false
     private var refreshQueued = false
+    private var queuedForce = false
+
+    /** Fingerprint of the stats last painted by a Room refresh. Null until the first paint. */
+    @Volatile
+    private var lastPaintedFingerprint: Int? = null
+
+    @Volatile
+    private var lastFlushAtMs = 0L
 
     /**
      * Reload week stats from Room (IO), then apply Glance on Main so launchers
      * actually paint instead of deferring until the next widget tap.
+     *
+     * [force] false (periodic worker, leaving the app) skips the Glance redraw when the
+     * stats are the same as the last paint. Journal writes and settings changes force it,
+     * because theme, language and units are not part of the stats.
      */
-    suspend fun refreshAndUpdate(context: Context) {
+    suspend fun refreshAndUpdate(context: Context, force: Boolean = true) {
         if (!DatabaseStartup.awaitReadyOrFalse()) return
         val appContext = context.applicationContext
-        WidgetDataProvider.refresh(appContext)
+        val stats = WidgetDataProvider.refresh(appContext)
+        val fingerprint = renderFingerprint(stats)
+        if (!shouldRepaint(force, lastPaintedFingerprint, fingerprint)) {
+            Log.d(TAG, "Widget stats unchanged — skip redraw")
+            return
+        }
         applyGlance(appContext)
+        lastPaintedFingerprint = fingerprint
     }
+
+    internal fun renderFingerprint(stats: WidgetStats): Int = stats.hashCode()
+
+    internal fun shouldRepaint(force: Boolean, lastPainted: Int?, fingerprint: Int): Boolean =
+        force || lastPainted == null || lastPainted != fingerprint
+
+    internal fun shouldFlush(nowMs: Long, lastFlushMs: Long): Boolean =
+        lastFlushMs <= 0L || nowMs < lastFlushMs || nowMs - lastFlushMs >= FLUSH_DEBOUNCE_MS
 
     /** Glance apply only — last committed [WidgetDataStore] snapshot. */
     suspend fun applyGlance(context: Context) {
@@ -54,12 +83,13 @@ object WidgetRefresh {
         }
     }
 
-    fun refreshAndUpdateAsync(context: Context) {
+    fun refreshAndUpdateAsync(context: Context, force: Boolean = true) {
         val appContext = context.applicationContext
         scope.launch {
             val alreadyRunning = refreshMutex.withLock {
                 if (refreshRunning) {
                     refreshQueued = true
+                    queuedForce = queuedForce || force
                     true
                 } else {
                     refreshRunning = true
@@ -67,14 +97,18 @@ object WidgetRefresh {
                 }
             }
             if (alreadyRunning) return@launch
+            var runForce = force
             try {
                 do {
-                    runCatchingCancellable { refreshAndUpdate(appContext) }
+                    val thisForce = runForce
+                    runCatchingCancellable { refreshAndUpdate(appContext, thisForce) }
                         .onFailure { logFailure(TAG, "Widget refresh failed", it) }
                 } while (
                     refreshMutex.withLock {
                         if (refreshQueued) {
                             refreshQueued = false
+                            runForce = queuedForce
+                            queuedForce = false
                             true
                         } else {
                             refreshRunning = false
@@ -87,6 +121,7 @@ object WidgetRefresh {
                     if (refreshRunning) {
                         refreshRunning = false
                         refreshQueued = false
+                        queuedForce = false
                     }
                 }
             }
@@ -108,13 +143,18 @@ object WidgetRefresh {
     }
 
     /**
-     * Leaving the app: paint cache this frame, then refresh Room and paint again.
-     * OEM launchers often ignore Glance updates once the process is backgrounded
-     * until the user taps the widget — this is the tap-then-it-updates bug.
+     * Leaving the app: paint cache this frame, then refresh Room and paint again only if
+     * the stats changed. OEM launchers often ignore Glance updates once the process is
+     * backgrounded until the user taps the widget — this is the tap-then-it-updates bug.
+     * MainActivity.onPause and the process onStop both call this; the second call within
+     * [FLUSH_DEBOUNCE_MS] is skipped so one leave paints once.
      */
     fun flushForHomeScreen(context: Context) {
+        val now = System.currentTimeMillis()
+        if (!shouldFlush(now, lastFlushAtMs)) return
+        lastFlushAtMs = now
         val appContext = context.applicationContext
         paintCached(appContext)
-        refreshAndUpdateAsync(appContext)
+        refreshAndUpdateAsync(appContext, force = false)
     }
 }

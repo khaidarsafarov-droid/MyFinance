@@ -51,6 +51,22 @@ object PremiumPolicy {
     /** Offline cache of a successful Play check. After this, Premium stays off until Play answers. */
     const val SUBSCRIPTION_CACHE_TTL_MS = 72L * 60L * 60L * 1000L
 
+    /** Opening the app asks Play again only when the last answer is older than this. */
+    const val FOREGROUND_REFRESH_AGE_MS = 6L * 60L * 60L * 1000L
+
+    /** A background process start asks Play only when the last answer is older than this. */
+    const val BACKGROUND_REFRESH_AGE_MS = 24L * 60L * 60L * 1000L
+
+    /** Two refresh requests this close together (process start, then onStart) count as one. */
+    const val REFRESH_ATTEMPT_DEDUPE_MS = 10L * 60L * 1000L
+
+    /** A clock set back (check time in the future) counts as stale, so Play is asked again. */
+    fun shouldRefresh(nowMs: Long, lastCheckAtMs: Long, lastAttemptAtMs: Long, minAgeMs: Long): Boolean {
+        val attemptedRecently = lastAttemptAtMs > 0L && nowMs - lastAttemptAtMs in 0 until REFRESH_ATTEMPT_DEDUPE_MS
+        if (attemptedRecently) return false
+        return lastCheckAtMs <= 0L || nowMs < lastCheckAtMs || nowMs - lastCheckAtMs >= minAgeMs
+    }
+
     fun subscriptionManagementUrl(packageName: String): String =
         "https://play.google.com/store/account/subscriptions?sku=$PLAY_PRODUCT_ID&package=$packageName"
 

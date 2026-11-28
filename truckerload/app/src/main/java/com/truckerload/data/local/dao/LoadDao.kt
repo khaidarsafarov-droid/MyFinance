@@ -52,6 +52,10 @@ interface LoadDao {
     @Query("SELECT * FROM loads ORDER BY parsedAt DESC")
     suspend fun getAllLoadsOnce(): List<LoadEntity>
 
+    /** Row count without loading every load into memory (startup checks). */
+    @Query("SELECT COUNT(*) FROM loads")
+    suspend fun countLoads(): Int
+
     /**
      * Candidates for [ParseUtils.sanitizeLoadedMiles]: absurd miles with crushed RPM.
      * Matches the Kotlin guard (miles ≥ 10_000 and rate/miles < 0.5).
