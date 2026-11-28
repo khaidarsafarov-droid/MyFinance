@@ -89,11 +89,8 @@ class AuthStore internal constructor(
     }
 
     fun currentUserIdOrNull(): String? {
-        if (!isSessionKnown()) {
-            // Main thread stays non-blocking. Unknown is not signed-out.
-            if (isMainThread()) return null
-            readyLatch().await()
-        }
+        // Main thread stays non-blocking. Unknown is not signed-out. Background waits are bounded.
+        if (!isSessionKnown() && (isMainThread() || !AuthSessionWait.await(readyLatch()))) return null
         return peekedUserIdOrNull()
     }
 
@@ -548,6 +545,7 @@ class AuthStore internal constructor(
                 bootstrapJob = null
                 beforeApplyForTests = null
                 bootstrapDispatcherOverride = null
+                AuthSessionWait.timeoutOverrideForTests = null
                 bootstrapped = false
                 sessionKnown = false
                 sessionMutated = false

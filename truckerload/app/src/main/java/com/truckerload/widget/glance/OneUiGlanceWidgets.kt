@@ -1,7 +1,6 @@
 package com.truckerload.widget.glance
 
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -66,7 +65,8 @@ object OneUiGlanceWidgets {
         bumpRevision(app, OneUiWideGlanceWidget())
         OneUiSquareGlanceWidget().updateAll(app)
         OneUiWideGlanceWidget().updateAll(app)
-        notifyLaunchers(app)
+        // No extra ACTION_APPWIDGET_UPDATE broadcast: updateAll already pushes the new
+        // RemoteViews, and the broadcast made every widget render twice.
     }
 
     private suspend fun bumpRevision(context: Context, widget: GlanceAppWidget) {
@@ -81,23 +81,6 @@ object OneUiGlanceWidgets {
                 }
             }
         }
-    }
-
-    private fun notifyLaunchers(context: Context) {
-        val manager = AppWidgetManager.getInstance(context)
-        val ids = listOf(
-            OneUiSquareGlanceReceiver::class.java,
-            OneUiWideGlanceReceiver::class.java,
-        ).flatMap { receiver ->
-            manager.getAppWidgetIds(ComponentName(context, receiver)).toList()
-        }.toIntArray()
-        if (ids.isEmpty()) return
-        context.sendBroadcast(
-            Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).apply {
-                `package` = context.packageName
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-            },
-        )
     }
 }
 

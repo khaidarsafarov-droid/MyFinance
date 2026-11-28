@@ -78,7 +78,8 @@ class WidgetBudgetRingActionsTest {
         assertTrue(refresh.contains("WidgetDataProvider.refresh"))
         val glance = readSource("widget/glance/OneUiGlanceWidgets.kt")
         assertTrue(glance.contains("WidgetGlanceRevisionKey"))
-        assertTrue(glance.contains("ACTION_APPWIDGET_UPDATE"))
+        // updateAll pushes RemoteViews itself; an extra broadcast rendered every widget twice.
+        assertTrue(!glance.contains("sendBroadcast"))
         assertTrue(glance.contains("PreferencesGlanceStateDefinition"))
         val activity = readSource("presentation/MainActivity.kt")
         assertTrue(activity.contains("override fun onPause()"))

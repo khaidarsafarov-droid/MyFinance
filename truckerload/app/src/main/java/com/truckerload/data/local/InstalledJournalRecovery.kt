@@ -216,6 +216,14 @@ object InstalledJournalRecovery {
         } else if (targetWrap.exists()) {
             targetWrap.delete()
         }
+        // The pre-migration copy belongs to its wrap; never pair it with another journal's.
+        val sourceLegacy = File(sourceWrap.path + WrappedSecretFile.LEGACY_SUFFIX)
+        val targetLegacy = File(targetWrap.path + WrappedSecretFile.LEGACY_SUFFIX)
+        if (sourceWrap.exists() && sourceLegacy.exists() && sourceLegacy.length() > 0L) {
+            sourceLegacy.copyTo(targetLegacy, overwrite = true)
+        } else if (targetLegacy.exists()) {
+            targetLegacy.delete()
+        }
     }
 
     private suspend fun copyLink(context: Context, sourceUserId: String?, targetUserId: String) {
