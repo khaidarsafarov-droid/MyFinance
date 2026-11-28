@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
 
 /** Shared-bounds key for load list card ↔ detail route header. */
 fun loadSharedBoundsKey(loadId: String): String = "load-bounds-$loadId"
@@ -21,14 +22,13 @@ fun loadSharedBoundsKey(loadId: String): String = "load-bounds-$loadId"
 /** Shared-bounds key for the home add-load FAB ↔ add form container transform. */
 const val ADD_LOAD_SHARED_KEY = "add-load-container"
 
-@OptIn(ExperimentalSharedTransitionApi::class)
-private val LoadSharedBoundsTransform = BoundsTransform { _, _ ->
-    // Keep the existing 450ms timing; do not adopt MotionPushDurationMs (320ms).
-    tween(durationMillis = 450, easing = MotionEasingEmphasizedDecelerate)
-}
+/** Matches LoadCardShape and SwipeableLoadCard (22.dp). Used only as the overlay clip during the transition. */
+private val SharedCardClipShape = RoundedCornerShape(22.dp)
 
 @OptIn(ExperimentalSharedTransitionApi::class)
-private val SharedCardOverlayClipShape = RoundedCornerShape(BentoGlassTheme.CardRadius)
+private val LoadSharedBoundsTransform = BoundsTransform { _, _ ->
+    tween(durationMillis = MotionPushDurationMs, easing = MotionEasingEmphasizedDecelerate)
+}
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
@@ -70,7 +70,7 @@ private fun Modifier.sharedBoundsModifier(key: String, enabled: Boolean): Modifi
         this
     } else {
         val overlayClip = remember(sharedScope) {
-            with(sharedScope) { OverlayClip(SharedCardOverlayClipShape) }
+            with(sharedScope) { OverlayClip(SharedCardClipShape) }
         }
         with(sharedScope) {
             sharedBounds(
