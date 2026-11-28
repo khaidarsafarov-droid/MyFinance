@@ -18,6 +18,12 @@ object TelegramBotBranding {
     internal const val KEY_NAME = "bot_display_name_fp"
     internal const val KEY_PHOTO = "bot_profile_photo_fp"
 
+    /** When the last profile-photo upload failed. Telegram allows one photo change a day. */
+    internal const val KEY_PHOTO_LAST_FAILURE_MS = "bot_profile_photo_last_failure_ms"
+
+    /** No new photo upload for this long after a failed one (no JPEG encode, no POST). */
+    const val PHOTO_RETRY_COOLDOWN_MS = 24L * 60L * 60L * 1000L
+
     /**
      * Artwork revision mixed into the photo stamp only.
      * Existing installs stored the bare token fingerprint and will upload once more.
@@ -38,14 +44,22 @@ object TelegramBotBranding {
     fun isPhotoApplied(prefs: SharedPreferences, token: String): Boolean =
         stored(prefs, KEY_PHOTO) == photoStamp(TelegramBotTokenFingerprint.of(token))
 
+    /** False within [PHOTO_RETRY_COOLDOWN_MS] after a failed photo upload. */
+    fun isPhotoRetryAllowed(prefs: SharedPreferences, nowMillis: Long): Boolean {
+        val lastFailure = prefs.getLong(KEY_PHOTO_LAST_FAILURE_MS, 0L)
+        if (lastFailure <= 0L || lastFailure > nowMillis) return true
+        return nowMillis - lastFailure >= PHOTO_RETRY_COOLDOWN_MS
+    }
+
     suspend fun apply(context: Context, token: String, forceName: Boolean = false) {
+        val now = System.currentTimeMillis()
         val trimmed = token.trim()
         if (trimmed.isBlank()) return
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val fp = TelegramBotTokenFingerprint.of(trimmed)
         val needName = forceName || !isNameApplied(prefs, trimmed)
-        val needPhoto = !isPhotoApplied(prefs, trimmed)
+        val needPhoto = !isPhotoApplied(prefs, trimmed) && isPhotoRetryAllowed(prefs, now)
         if (!needName && !needPhoto) return
         val api = TelegramApi(trimmed)
         if (needName) {
@@ -53,14 +67,22 @@ object TelegramBotBranding {
                 .onSuccess { prefs.edit { putString(KEY_NAME, nameStamp(fp)) } }
                 .onFailure { e -> Log.w(TAG, "setMyName: ${LogRedactor.redact(e.message)}") }
         }
-        if (needPhoto) {
-            val jpeg = TelegramBotLogoJpeg.encode(app) ?: return
-            api.setMyProfilePhoto(jpeg)
-                .onSuccess { prefs.edit { putString(KEY_PHOTO, photoStamp(fp)) } }
-                .onFailure { e ->
-                    Log.w(TAG, "setMyProfilePhoto: ${LogRedactor.redact(e.message)}")
+        if (needPhoto) uploadPhoto(app, api, prefs, fp, now)
+    }
+
+    private suspend fun uploadPhoto(app: Context, api: TelegramApi, prefs: SharedPreferences, fp: String, now: Long) {
+        val jpeg = TelegramBotLogoJpeg.encode(app) ?: return
+        api.setMyProfilePhoto(jpeg)
+            .onSuccess {
+                prefs.edit {
+                    putString(KEY_PHOTO, photoStamp(fp))
+                    remove(KEY_PHOTO_LAST_FAILURE_MS)
                 }
-        }
+            }
+            .onFailure { e ->
+                prefs.edit { putLong(KEY_PHOTO_LAST_FAILURE_MS, now) }
+                Log.w(TAG, "setMyProfilePhoto: ${LogRedactor.redact(e.message)}")
+            }
     }
 
     private fun stored(prefs: SharedPreferences, key: String): String =
