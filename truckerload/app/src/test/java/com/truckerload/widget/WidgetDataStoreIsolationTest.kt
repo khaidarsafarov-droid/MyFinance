@@ -1,6 +1,7 @@
 package com.truckerload.widget
 
 import com.truckerload.data.preferences.AuthStore
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -14,10 +15,16 @@ import org.robolectric.annotation.Config
 class WidgetDataStoreIsolationTest {
 
     @Before
-    fun waitForBackgroundWidgetRefresh() {
-        // Widget refreshes run on IO now; one left over from an earlier test could save
-        // stats into this test's prefs and skip the legacy handover.
+    fun pauseBackgroundWidgetRefresh() {
+        // Widget refreshes finish on IO now. A background refresh saving empty stats
+        // while this test runs would overwrite the handed-over legacy values.
+        WidgetRefresh.pausedForTests = true
         WidgetRefresh.awaitIdleForTests()
+    }
+
+    @After
+    fun resumeBackgroundWidgetRefresh() {
+        WidgetRefresh.pausedForTests = false
     }
 
     @Test

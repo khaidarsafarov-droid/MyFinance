@@ -56,7 +56,11 @@ object WidgetRefresh {
         }
     }
 
+    /** Test-only: while true, [refreshAndUpdateAsync] does nothing. */
+    @Volatile internal var pausedForTests = false
+
     fun refreshAndUpdateAsync(context: Context) {
+        if (pausedForTests) return
         val appContext = context.applicationContext
         scope.launch {
             val alreadyRunning = refreshMutex.withLock {
