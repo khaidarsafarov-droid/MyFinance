@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -34,7 +33,10 @@ object WidgetRefresh {
     private var refreshRunning = false
     private var refreshQueued = false
 
-    /** Reload week stats from Room (IO), then apply Glance. */
+    /**
+     * Reload week stats from Room (IO), then apply Glance on Main so launchers
+     * actually paint instead of deferring until the next widget tap.
+     */
     suspend fun refreshAndUpdate(context: Context) {
         if (!DatabaseStartup.awaitReadyOrFalse()) return
         val appContext = context.applicationContext
@@ -42,25 +44,17 @@ object WidgetRefresh {
         applyGlance(appContext)
     }
 
-    /**
-     * Glance apply only — last committed [WidgetDataStore] snapshot.
-     * Runs on IO: the state writes and the update hand-off touch DataStore and
-     * AppWidgetManager, which must not block the main thread.
-     */
+    /** Glance apply only — last committed [WidgetDataStore] snapshot. */
     suspend fun applyGlance(context: Context) {
         val appContext = context.applicationContext
-        withContext(Dispatchers.IO) {
+        withContext(Dispatchers.Main.immediate) {
             runCatchingCancellable { com.truckerload.widget.glance.OneUiGlanceWidgets.updateAll(appContext) }
                 .onFailure { logFailure(TAG, "Glance widget update failed", it) }
                 .onSuccess { Log.d(TAG, "Glance widgets updated") }
         }
     }
 
-    /** Test-only: while true, [refreshAndUpdateAsync] does nothing. */
-    @Volatile internal var pausedForTests = false
-
     fun refreshAndUpdateAsync(context: Context) {
-        if (pausedForTests) return
         val appContext = context.applicationContext
         scope.launch {
             val alreadyRunning = refreshMutex.withLock {
@@ -98,22 +92,6 @@ object WidgetRefresh {
             }
         }
     }
-
-    /**
-     * Test-only: wait (bounded) until no background refresh is running, so a refresh left
-     * over from an earlier Robolectric test cannot write widget prefs during the next one.
-     */
-    internal fun awaitIdleForTests(timeoutMs: Long = 5_000L) {
-        val deadline = System.currentTimeMillis() + timeoutMs
-        var idleChecks = 0
-        while (idleChecks < 2 && System.currentTimeMillis() < deadline) {
-            val busy = runBlocking { refreshMutex.withLock { refreshRunning } }
-            idleChecks = if (busy) 0 else idleChecks + 1
-            Thread.sleep(IDLE_POLL_MS)
-        }
-    }
-
-    private const val IDLE_POLL_MS = 25L
 
     /**
      * Paint last committed stats at the front of the main queue so the

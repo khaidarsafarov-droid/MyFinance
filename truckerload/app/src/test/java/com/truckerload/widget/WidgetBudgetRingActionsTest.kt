@@ -69,9 +69,9 @@ class WidgetBudgetRingActionsTest {
     }
 
     @Test
-    fun widgetRefresh_appliesGlanceOffMainAndFlushesOnLeave() {
+    fun widgetRefresh_appliesGlanceOnMainAndFlushesOnLeave() {
         val refresh = readSource("widget/WidgetRefresh.kt")
-        assertTrue(refresh.contains("withContext(Dispatchers.IO)"))
+        assertTrue(refresh.contains("Dispatchers.Main.immediate"))
         assertTrue(refresh.contains("OneUiGlanceWidgets.updateAll"))
         assertTrue(refresh.contains("flushForHomeScreen"))
         assertTrue(refresh.contains("postAtFrontOfQueue"))
