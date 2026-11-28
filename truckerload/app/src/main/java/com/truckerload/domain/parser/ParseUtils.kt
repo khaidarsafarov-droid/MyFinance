@@ -112,14 +112,19 @@ internal object ParseUtils {
             return "$year-$month-$day"
         }
 
-        normalizeTextMonthDate(trimmed, defaultYear).takeIf { it.isNotBlank() }?.let { return it }
+        normalizeTextMonthDate(trimmed, defaultYear, referenceMillis).takeIf { it.isNotBlank() }?.let { return it }
         return ""
     }
 
-    /** Parses `Jul 15, 2026` / `July 15 2026` / `15 Jul 2026`. */
+    /**
+     * Parses `Jul 15, 2026` / `July 15 2026` / `15 Jul 2026`. A 2-digit "year" that is really
+     * the hour of a time (`Nov 27, 10:45 AM`) is not a year. With [referenceMillis] a yearless
+     * `Nov 27` / `27 Nov` resolves to the closest year to that instant.
+     */
     fun normalizeTextMonthDate(
         raw: String?,
         defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR),
+        referenceMillis: Long? = null,
     ): String {
         if (raw.isNullOrBlank()) return ""
         val trimmed = raw.trim()
@@ -139,7 +144,7 @@ internal object ParseUtils {
         )
 
         val mdY = Regex(
-            """(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:,)?\s+(\d{2,4})\b""",
+            """(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:,)?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)""",
         ).find(trimmed)
         if (mdY != null) {
             val month = monthMap[mdY.groupValues[1].lowercase(Locale.US)] ?: return ""
@@ -151,7 +156,7 @@ internal object ParseUtils {
         }
 
         val dMY = Regex(
-            """(?i)\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{2,4})\b""",
+            """(?i)\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)""",
         ).find(trimmed)
         if (dMY != null) {
             val day = dMY.groupValues[1].toIntOrNull() ?: return ""
@@ -161,7 +166,8 @@ internal object ParseUtils {
             if (day !in 1..31) return ""
             return "%04d-%02d-%02d".format(year, month, day)
         }
-        return ""
+        val ref = referenceMillis?.takeIf { it > 0L } ?: return ""
+        return YearlessTextDate.resolve(trimmed, monthMap, ref)
     }
 
     /** Delegates to trucking week-year helpers in WeekUtils. */

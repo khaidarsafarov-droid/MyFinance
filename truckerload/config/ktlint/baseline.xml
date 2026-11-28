@@ -1437,12 +1437,12 @@
         <error line="16" column="126" source="standard:argument-list-wrapping" />
         <error line="16" column="141" source="standard:max-line-length" />
         <error line="16" column="149" source="standard:argument-list-wrapping" />
-        <error line="176" column="74" source="standard:function-signature" />
-        <error line="194" column="52" source="standard:function-signature" />
-        <error line="225" column="9" source="standard:function-signature" />
+        <error line="177" column="74" source="standard:function-signature" />
+        <error line="195" column="52" source="standard:function-signature" />
         <error line="226" column="9" source="standard:function-signature" />
         <error line="227" column="9" source="standard:function-signature" />
-        <error line="227" column="34" source="standard:function-signature" />
+        <error line="228" column="9" source="standard:function-signature" />
+        <error line="228" column="34" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/parser/IncompleteLoadFill.kt">
         <error line="26" column="1" source="standard:blank-line-between-when-conditions" />
@@ -1451,50 +1451,50 @@
     </file>
     <file name="src/main/java/com/truckerload/domain/parser/JsonLoadParser.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="26" column="29" source="standard:argument-list-wrapping" />
-        <error line="26" column="44" source="standard:argument-list-wrapping" />
-        <error line="26" column="58" source="standard:argument-list-wrapping" />
-        <error line="26" column="67" source="standard:argument-list-wrapping" />
-        <error line="26" column="78" source="standard:argument-list-wrapping" />
-        <error line="37" column="23" source="standard:argument-list-wrapping" />
-        <error line="37" column="33" source="standard:argument-list-wrapping" />
-        <error line="37" column="45" source="standard:argument-list-wrapping" />
-        <error line="37" column="58" source="standard:argument-list-wrapping" />
-        <error line="37" column="70" source="standard:argument-list-wrapping" />
-        <error line="44" column="18" source="standard:argument-list-wrapping" />
-        <error line="44" column="31" source="standard:argument-list-wrapping" />
-        <error line="44" column="41" source="standard:argument-list-wrapping" />
-        <error line="44" column="50" source="standard:argument-list-wrapping" />
-        <error line="44" column="58" source="standard:argument-list-wrapping" />
-        <error line="44" column="69" source="standard:argument-list-wrapping" />
-        <error line="44" column="78" source="standard:argument-list-wrapping" />
-        <error line="64" column="91" source="standard:function-signature" />
-        <error line="85" column="9" source="standard:function-signature" />
+        <error line="27" column="29" source="standard:argument-list-wrapping" />
+        <error line="27" column="44" source="standard:argument-list-wrapping" />
+        <error line="27" column="58" source="standard:argument-list-wrapping" />
+        <error line="27" column="67" source="standard:argument-list-wrapping" />
+        <error line="27" column="78" source="standard:argument-list-wrapping" />
+        <error line="38" column="23" source="standard:argument-list-wrapping" />
+        <error line="38" column="33" source="standard:argument-list-wrapping" />
+        <error line="38" column="45" source="standard:argument-list-wrapping" />
+        <error line="38" column="58" source="standard:argument-list-wrapping" />
+        <error line="38" column="70" source="standard:argument-list-wrapping" />
+        <error line="45" column="18" source="standard:argument-list-wrapping" />
+        <error line="45" column="31" source="standard:argument-list-wrapping" />
+        <error line="45" column="41" source="standard:argument-list-wrapping" />
+        <error line="45" column="50" source="standard:argument-list-wrapping" />
+        <error line="45" column="58" source="standard:argument-list-wrapping" />
+        <error line="45" column="69" source="standard:argument-list-wrapping" />
+        <error line="45" column="78" source="standard:argument-list-wrapping" />
+        <error line="65" column="91" source="standard:function-signature" />
         <error line="86" column="9" source="standard:function-signature" />
         <error line="87" column="9" source="standard:function-signature" />
         <error line="88" column="9" source="standard:function-signature" />
-        <error line="88" column="20" source="standard:function-signature" />
-        <error line="155" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="156" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="157" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="165" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="184" column="73" source="standard:function-signature" />
-        <error line="191" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="192" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="196" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="211" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="218" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="232" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="233" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="237" column="49" source="standard:function-signature" />
-        <error line="240" column="56" source="standard:function-signature" />
-        <error line="243" column="48" source="standard:function-signature" />
+        <error line="89" column="9" source="standard:function-signature" />
+        <error line="89" column="20" source="standard:function-signature" />
+        <error line="158" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="159" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="160" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="168" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="187" column="73" source="standard:function-signature" />
+        <error line="194" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="195" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="199" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="214" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="221" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="235" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="236" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="240" column="49" source="standard:function-signature" />
+        <error line="243" column="56" source="standard:function-signature" />
+        <error line="246" column="48" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/parser/LoadCandidateRanker.kt">
-        <error line="19" column="5" source="standard:class-signature" />
         <error line="20" column="5" source="standard:class-signature" />
-        <error line="20" column="27" source="standard:class-signature" />
-        <error line="69" column="57" source="standard:function-signature" />
+        <error line="21" column="5" source="standard:class-signature" />
+        <error line="21" column="27" source="standard:class-signature" />
+        <error line="70" column="57" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/parser/LoadComparison.kt">
         <error line="18" column="33" source="standard:function-signature" />
@@ -1621,7 +1621,7 @@
         <error line="39" column="60" source="standard:function-signature" />
         <error line="40" column="23" source="standard:function-signature" />
         <error line="55" column="61" source="standard:function-signature" />
-        <error line="135" column="26" source="standard:function-signature" />
+        <error line="189" column="26" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/parser/MessageType.kt">
         <error line="7" column="12" source="standard:trailing-comma-on-declaration-site" />
@@ -1636,16 +1636,13 @@
         <error line="102" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="103" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="105" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="121" column="9" source="standard:function-signature" />
-        <error line="122" column="9" source="standard:function-signature" />
-        <error line="122" column="70" source="standard:function-signature" />
-        <error line="172" column="9" source="standard:class-signature" />
-        <error line="173" column="9" source="standard:class-signature" />
-        <error line="174" column="9" source="standard:class-signature" />
-        <error line="175" column="9" source="standard:class-signature" />
-        <error line="176" column="9" source="standard:class-signature" />
-        <error line="176" column="24" source="standard:class-signature" />
-        <error line="176" column="24" source="standard:trailing-comma-on-declaration-site" />
+        <error line="178" column="9" source="standard:class-signature" />
+        <error line="179" column="9" source="standard:class-signature" />
+        <error line="180" column="9" source="standard:class-signature" />
+        <error line="181" column="9" source="standard:class-signature" />
+        <error line="182" column="9" source="standard:class-signature" />
+        <error line="182" column="24" source="standard:class-signature" />
+        <error line="182" column="24" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="src/main/java/com/truckerload/domain/parser/PaycheckStatementFields.kt">
         <error line="52" column="48" source="standard:function-signature" />
@@ -7548,44 +7545,44 @@
     <file name="src/main/java/com/truckerload/domain/parser/ChatLoadParser.kt">
         <error line="61" column="34" source="standard:argument-list-wrapping" />
         <error line="61" column="51" source="standard:argument-list-wrapping" />
-        <error line="69" column="55" source="standard:function-signature" />
+        <error line="85" column="55" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/parser/LoadDraftFields.kt">
         <error line="72" column="65" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/parser/RateConTextExtractor.kt">
-        <error line="46" column="141" source="standard:max-line-length" />
         <error line="47" column="141" source="standard:max-line-length" />
-        <error line="72" column="18" source="standard:function-literal" />
-        <error line="72" column="84" source="standard:argument-list-wrapping" />
-        <error line="72" column="90" source="standard:argument-list-wrapping" />
-        <error line="72" column="115" source="standard:argument-list-wrapping" />
-        <error line="72" column="138" source="standard:argument-list-wrapping" />
-        <error line="72" column="139" source="standard:argument-list-wrapping" />
-        <error line="72" column="141" source="standard:max-line-length" />
-        <error line="72" column="142" source="standard:function-literal" />
-        <error line="84" column="28" source="standard:property-wrapping" />
-        <error line="84" column="35" source="standard:argument-list-wrapping" />
-        <error line="84" column="120" source="standard:argument-list-wrapping" />
-        <error line="84" column="140" source="standard:max-line-length" />
-        <error line="84" column="143" source="standard:argument-list-wrapping" />
-        <error line="115" column="24" source="standard:function-literal" />
-        <error line="115" column="25" source="standard:wrapping" />
-        <error line="115" column="29" source="standard:function-literal" />
-        <error line="115" column="50" source="standard:argument-list-wrapping" />
-        <error line="115" column="103" source="standard:function-literal" />
-        <error line="115" column="104" source="standard:wrapping" />
-        <error line="115" column="119" source="standard:function-literal" />
-        <error line="115" column="138" source="standard:function-literal" />
-        <error line="115" column="139" source="standard:wrapping" />
-        <error line="115" column="141" source="standard:max-line-length" />
-        <error line="115" column="147" source="standard:function-literal" />
-        <error line="115" column="148" source="standard:argument-list-wrapping" />
-        <error line="150" column="26" source="standard:property-wrapping" />
-        <error line="150" column="33" source="standard:argument-list-wrapping" />
-        <error line="150" column="128" source="standard:argument-list-wrapping" />
-        <error line="150" column="140" source="standard:max-line-length" />
-        <error line="150" column="151" source="standard:argument-list-wrapping" />
+        <error line="48" column="141" source="standard:max-line-length" />
+        <error line="73" column="18" source="standard:function-literal" />
+        <error line="73" column="84" source="standard:argument-list-wrapping" />
+        <error line="73" column="90" source="standard:argument-list-wrapping" />
+        <error line="73" column="115" source="standard:argument-list-wrapping" />
+        <error line="73" column="138" source="standard:argument-list-wrapping" />
+        <error line="73" column="139" source="standard:argument-list-wrapping" />
+        <error line="73" column="141" source="standard:max-line-length" />
+        <error line="73" column="142" source="standard:function-literal" />
+        <error line="85" column="28" source="standard:property-wrapping" />
+        <error line="85" column="35" source="standard:argument-list-wrapping" />
+        <error line="85" column="120" source="standard:argument-list-wrapping" />
+        <error line="85" column="140" source="standard:max-line-length" />
+        <error line="85" column="143" source="standard:argument-list-wrapping" />
+        <error line="116" column="24" source="standard:function-literal" />
+        <error line="116" column="25" source="standard:wrapping" />
+        <error line="116" column="29" source="standard:function-literal" />
+        <error line="116" column="50" source="standard:argument-list-wrapping" />
+        <error line="116" column="103" source="standard:function-literal" />
+        <error line="116" column="104" source="standard:wrapping" />
+        <error line="116" column="119" source="standard:function-literal" />
+        <error line="116" column="138" source="standard:function-literal" />
+        <error line="116" column="139" source="standard:wrapping" />
+        <error line="116" column="141" source="standard:max-line-length" />
+        <error line="116" column="147" source="standard:function-literal" />
+        <error line="116" column="148" source="standard:argument-list-wrapping" />
+        <error line="151" column="26" source="standard:property-wrapping" />
+        <error line="151" column="33" source="standard:argument-list-wrapping" />
+        <error line="151" column="128" source="standard:argument-list-wrapping" />
+        <error line="151" column="140" source="standard:max-line-length" />
+        <error line="151" column="151" source="standard:argument-list-wrapping" />
     </file>
     <file name="src/test/java/com/truckerload/domain/parser/CorpusCheck.kt">
         <error line="22" column="37" source="standard:function-signature" />

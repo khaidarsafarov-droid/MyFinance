@@ -40,27 +40,46 @@ internal object MultilingualDate {
     private val slash = Regex("(?<![\\d/$.])(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}|\\d{2}))?(?![\\d/])")
     private val dot = Regex("(?<![\\d$.,])(\\d{2})\\.(\\d{2})(?:\\.(\\d{4}|\\d{2}))?(?![\\d.])")
 
-    private class Hit(val position: Int, val date: LocalDate)
+    private val monthNames = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+    private const val MONTH_WORD = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?"
+    private val monthDay = Regex("$LETTERS$MONTH_WORD\\s+(\\d{1,2})(?![\\d:])", RegexOption.IGNORE_CASE)
+    private val dayMonth = Regex("(?<![\\d$.,])(\\d{1,2})\\s+$MONTH_WORD$END", RegexOption.IGNORE_CASE)
+
+    /** [tier] 0 = an explicit date or a today/tomorrow word, 1 = a bare weekday name (only used when nothing else). */
+    private class Hit(val position: Int, val date: LocalDate, val tier: Int = 0)
 
     /** Day-first when the document says so (a first part above 12 and no second part above 12). */
     private fun dayFirst(doc: String): Boolean {
-        val parts = slash.findAll(doc).map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }.toList()
+        val parts = slash.findAll(doc).filter { it.value != "24/7" }.map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }.toList()
         if (parts.any { it.second > MAX_MONTH && it.first <= MAX_MONTH }) return false
         return parts.any { it.first > MAX_MONTH && it.second <= MAX_MONTH }
     }
 
-    /** First date in [text]; [doc] (the whole message) decides the slash order. Null when none. */
-    fun extract(text: String, today: LocalDate, doc: String = text): LocalDate? {
-        val dayFirst = dayFirst(doc)
+    /**
+     * First date in [text]; [doc] (the whole message) decides the slash order. Null when none.
+     * An explicit date beats a weekday name (`Pickup: Mon 12/14` is Dec 14, not the next Monday).
+     * [explicitOnly] skips today/tomorrow words and weekday names.
+     */
+    fun extract(text: String, today: LocalDate, doc: String = text, explicitOnly: Boolean = false): LocalDate? {
         val hits = mutableListOf<Hit>()
+        if (!explicitOnly) addWordHits(text, today, hits)
+        addNumericHits(text, today, dayFirst(doc), hits)
+        addMonthNameHits(text, today, hits)
+        return hits.minWithOrNull(compareBy<Hit> { it.tier }.thenBy { it.position })?.date
+    }
+
+    private fun addWordHits(text: String, today: LocalDate, hits: MutableList<Hit>) {
         relative.forEach { (words, offset) ->
             Regex("$LETTERS(?:$words)$END", RegexOption.IGNORE_CASE).findAll(text)
                 .forEach { hits += Hit(it.range.first, today.plusDays(offset)) }
         }
         weekdays.forEach { (words, day) ->
             Regex("$LETTERS(?:$words)$END", RegexOption.IGNORE_CASE).findAll(text)
-                .forEach { hits += Hit(it.range.first, nextWeekday(today, day)) }
+                .forEach { hits += Hit(it.range.first, nextWeekday(today, day), tier = 1) }
         }
+    }
+
+    private fun addNumericHits(text: String, today: LocalDate, dayFirst: Boolean, hits: MutableList<Hit>) {
         slash.findAll(text).forEach { m ->
             if (m.value == "24/7") return@forEach
             val (a, b) = m.groupValues[1].toInt() to m.groupValues[2].toInt()
@@ -70,7 +89,17 @@ internal object MultilingualDate {
         dot.findAll(text).forEach { m ->
             dateOf(today, m.groupValues[2].toInt(), m.groupValues[1].toInt(), m.groupValues[3])?.let { hits += Hit(m.range.first, it) }
         }
-        return hits.minByOrNull { it.position }?.date
+    }
+
+    private fun addMonthNameHits(text: String, today: LocalDate, hits: MutableList<Hit>) {
+        monthDay.findAll(text).forEach { m ->
+            dateOf(today, monthNames.indexOf(m.groupValues[1].lowercase()) + 1, m.groupValues[2].toInt(), "")
+                ?.let { hits += Hit(m.range.first, it) }
+        }
+        dayMonth.findAll(text).forEach { m ->
+            dateOf(today, monthNames.indexOf(m.groupValues[2].lowercase()) + 1, m.groupValues[1].toInt(), "")
+                ?.let { hits += Hit(m.range.first, it) }
+        }
     }
 
     private fun nextWeekday(today: LocalDate, day: DayOfWeek): LocalDate =

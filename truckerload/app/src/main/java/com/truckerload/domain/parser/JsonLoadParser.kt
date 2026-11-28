@@ -19,6 +19,7 @@ internal object JsonLoadParser {
     )
     private val rateKeys = listOf(
         "totalrate", "linehaul", "linehaulrate", "allin", "allinrate", "carrierrate",
+        "carrierpay", "totalcarrierpay", "totalpay", "carriertotal", "payout",
         "estimatedrate", "agreedrate", "rate", "revenue", "gross", "grossamount",
         "amount", "pay", "price", "total",
     )
@@ -117,7 +118,7 @@ internal object JsonLoadParser {
             ParseUtils.sanitizeLoadedMiles(it, Money.fromDollars(rate))
         } ?: 0.0
         val tripId = textFor(index, tripKeys)?.uppercase(Locale.US).orEmpty()
-        val date = textFor(index, dateKeys)
+        val date = (textFor(index, dateKeys) ?: JsonStops.firstStopDate(node))
             ?.let { ParseUtils.normalizeDate(it, referenceMillis = referenceMillis) }
             .orEmpty()
 
@@ -133,12 +134,14 @@ internal object JsonLoadParser {
         )
     }
 
+    @Suppress("ReturnCount")
     private fun routeOf(node: JSONObject, index: Map<String, Any>): Pair<String, String> {
         val labeledPickup = index.entryFor(pickupKeys)?.let { addressOf(it) }.orEmpty()
         val labeledDelivery = index.entryFor(deliveryKeys)?.let { addressOf(it) }.orEmpty()
         if (labeledPickup.isNotBlank() || labeledDelivery.isNotBlank()) {
             return labeledPickup to labeledDelivery
         }
+        JsonStops.typed(node, ::addressOf)?.let { return it }
         val stops = node.optJSONArray("stops")?.objects()
             ?.map { addressOf(it) }
             ?.filter { it.isNotBlank() }
