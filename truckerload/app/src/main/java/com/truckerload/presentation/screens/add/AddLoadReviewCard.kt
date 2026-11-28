@@ -15,6 +15,9 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.parser.LoadCompleteness
 import com.truckerload.domain.parser.LoadField
+import com.truckerload.domain.parser.LoadReview
+import com.truckerload.domain.parser.ReviewFlag
+import com.truckerload.domain.parser.TimeWindowText
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
 
@@ -43,6 +46,7 @@ private fun labels(fields: List<LoadField>): String =
 fun AddLoadReviewCard(
     completeness: LoadCompleteness,
     modifier: Modifier = Modifier,
+    review: LoadReview? = null,
 ) {
     val tc = LocalTruckColors.current
     BentoGlassCard(modifier = modifier.fillMaxWidth()) {
@@ -56,35 +60,91 @@ fun AddLoadReviewCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = tc.Success,
                 )
-                return@Column
+            } else {
+                MissingFields(completeness)
             }
-            Text(
-                text = stringResource(R.string.add_load_review_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = tc.TextPrimary,
-            )
-            if (completeness.missingRequired.isNotEmpty()) {
-                Text(
-                    text = stringResource(
-                        R.string.add_load_review_required,
-                        labels(completeness.missingRequired),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tc.AccentExpense,
-                )
-            }
-            if (completeness.missingOptional.isNotEmpty()) {
-                Text(
-                    text = stringResource(
-                        R.string.add_load_review_optional,
-                        labels(completeness.missingOptional),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tc.TextSecondary,
-                )
-            }
+            review?.let { ReviewInsights(it) }
         }
     }
+}
+
+@Composable
+private fun MissingFields(completeness: LoadCompleteness) {
+    val tc = LocalTruckColors.current
+    Text(
+        text = stringResource(R.string.add_load_review_title),
+        style = MaterialTheme.typography.titleSmall,
+        color = tc.TextPrimary,
+    )
+    if (completeness.missingRequired.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.add_load_review_required, labels(completeness.missingRequired)),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.AccentExpense,
+        )
+    }
+    if (completeness.missingOptional.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.add_load_review_optional, labels(completeness.missingOptional)),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.TextSecondary,
+        )
+    }
+}
+
+/** Warnings (yellow), fields worth a second look, and what was read about broker and appointment windows. */
+@Composable
+private fun ReviewInsights(review: LoadReview) {
+    val tc = LocalTruckColors.current
+    review.flags.sortedBy { it.ordinal }.forEach { flag ->
+        Text(
+            text = stringResource(flagText(flag)),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.Warning,
+        )
+    }
+    if (review.lowConfidence.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.add_load_review_check, labels(review.lowConfidence.sortedBy { it.ordinal })),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.Warning,
+        )
+    }
+    review.broker?.let {
+        Text(
+            text = stringResource(R.string.add_load_review_broker, it),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.TextSecondary,
+        )
+    }
+    review.pickupWindow?.let { windowText(it) }?.let {
+        Text(
+            text = stringResource(R.string.add_load_review_pickup_window, it),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.TextSecondary,
+        )
+    }
+    review.deliveryWindow?.let { windowText(it) }?.let {
+        Text(
+            text = stringResource(R.string.add_load_review_delivery_window, it),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.TextSecondary,
+        )
+    }
+}
+
+private fun flagText(flag: ReviewFlag): Int = when (flag) {
+    ReviewFlag.RPM_LOW -> R.string.add_load_review_flag_rpm_low
+    ReviewFlag.RPM_HIGH -> R.string.add_load_review_flag_rpm_high
+    ReviewFlag.REVISED -> R.string.add_load_review_flag_revised
+    ReviewFlag.PICKUP_AFTER_DELIVERY -> R.string.add_load_review_flag_pickup_after_delivery
+    ReviewFlag.STOP_ORDER -> R.string.add_load_review_flag_stop_order
+}
+
+/** "2026-12-05 08:00–16:00", "08:00", or the date alone. */
+internal fun windowText(window: TimeWindowText): String? {
+    val time = listOfNotNull(window.start, window.end).joinToString("–").ifBlank { null }
+    return listOfNotNull(window.date?.toString(), time).joinToString(" ").ifBlank { null }
 }
 
 /** Final gate before storing a load that is missing non-blocking fields. */

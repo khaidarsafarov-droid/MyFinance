@@ -230,7 +230,7 @@ fun AddLoadScreen(
                     onSubmit = saveCurrent,
                 )
                 AddLoadInputMode.MANUAL -> {
-                    uiState.completeness?.let { AddLoadReviewCard(completeness = it) }
+                    uiState.completeness?.let { AddLoadReviewCard(completeness = it, review = uiState.review) }
                     AddLoadManualForm(
                         fields = uiState.manual,
                         onTripId = viewModel::setManualTripId,
@@ -243,6 +243,7 @@ fun AddLoadScreen(
                         showFieldErrors = uiState.showFieldErrors,
                         fieldErrorNonce = uiState.fieldErrorNonce,
                         highlightMissing = uiState.completeness?.isComplete == false,
+                        checkFields = uiState.review?.lowConfidence.orEmpty(),
                         onSubmit = saveCurrent,
                         equipment = uiState.equipmentType,
                         onEquipment = viewModel::setEquipmentType,
@@ -259,7 +260,7 @@ fun AddLoadScreen(
                         onDocumentPicked = viewModel::importDocument,
                     )
                     if (uiState.rawText.isNotBlank() && !uiState.isExtractingDocument) {
-                        uiState.completeness?.let { AddLoadReviewCard(completeness = it) }
+                        uiState.completeness?.let { AddLoadReviewCard(completeness = it, review = uiState.review) }
                         AddLoadManualForm(
                             fields = uiState.manual,
                             onTripId = viewModel::setManualTripId,
@@ -273,6 +274,7 @@ fun AddLoadScreen(
                             showFieldErrors = uiState.showFieldErrors,
                             fieldErrorNonce = uiState.fieldErrorNonce,
                             highlightMissing = uiState.completeness?.isComplete == false,
+                            checkFields = uiState.review?.lowConfidence.orEmpty(),
                             onSubmit = saveCurrent,
                             equipment = uiState.equipmentType,
                             onEquipment = viewModel::setEquipmentType,

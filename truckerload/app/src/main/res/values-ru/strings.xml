@@ -665,6 +665,15 @@
     <string name="add_load_review_complete">Все поля распознаны — можно сохранять.</string>
     <string name="add_load_review_required">Обязательно заполните: %1$s</string>
     <string name="add_load_review_optional">Не распозналось: %1$s. Заполните или сохраните как есть.</string>
+    <string name="add_load_review_flag_rpm_low">Ставка за милю слишком низкая. Проверьте ставку и мили.</string>
+    <string name="add_load_review_flag_rpm_high">Ставка за милю слишком высокая. Проверьте ставку и мили.</string>
+    <string name="add_load_review_flag_revised">Это исправленный рейт-кон. Сравните с предыдущим.</string>
+    <string name="add_load_review_flag_pickup_after_delivery">Погрузка позже выгрузки. Проверьте даты.</string>
+    <string name="add_load_review_flag_stop_order">Стопы не по порядку времени. Проверьте список.</string>
+    <string name="add_load_review_broker">Брокер: %1$s</string>
+    <string name="add_load_review_pickup_window">Окно погрузки: %1$s</string>
+    <string name="add_load_review_delivery_window">Окно выгрузки: %1$s</string>
+    <string name="add_load_review_check">Проверьте: %1$s</string>
     <string name="add_load_review_needed">Груз собрался не полностью. Проверьте поля ниже и сохраните.</string>
     <string name="add_load_confirm_incomplete_title">Сохранить неполный груз?</string>
     <string name="add_load_confirm_incomplete_body">Не хватает: %1$s. Сохранить груз как есть?</string>
