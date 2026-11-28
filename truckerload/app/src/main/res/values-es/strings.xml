@@ -661,6 +661,15 @@
     <string name="add_load_review_complete">Todos los campos reconocidos: listo para guardar.</string>
     <string name="add_load_review_required">Obligatorio: %1$s</string>
     <string name="add_load_review_optional">No reconocido: %1$s. Complétalos o guarda así.</string>
+    <string name="add_load_review_flag_rpm_low">La tarifa por milla parece muy baja. Revisa la tarifa y las millas.</string>
+    <string name="add_load_review_flag_rpm_high">La tarifa por milla parece muy alta. Revisa la tarifa y las millas.</string>
+    <string name="add_load_review_flag_revised">Es una confirmación revisada. Compárala con la anterior.</string>
+    <string name="add_load_review_flag_pickup_after_delivery">La recogida es después de la entrega. Revisa las fechas.</string>
+    <string name="add_load_review_flag_stop_order">Las paradas no están en orden de tiempo. Revisa la lista.</string>
+    <string name="add_load_review_broker">Bróker: %1$s</string>
+    <string name="add_load_review_pickup_window">Ventana de recogida: %1$s</string>
+    <string name="add_load_review_delivery_window">Ventana de entrega: %1$s</string>
+    <string name="add_load_review_check">Revisa: %1$s</string>
     <string name="add_load_review_needed">La carga está incompleta. Revisa los campos de abajo y guarda.</string>
     <string name="add_load_confirm_incomplete_title">¿Guardar una carga incompleta?</string>
     <string name="add_load_confirm_incomplete_body">Falta: %1$s. ¿Guardar la carga así?</string>

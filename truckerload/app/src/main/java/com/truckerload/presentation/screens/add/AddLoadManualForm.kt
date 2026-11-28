@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.data.preferences.RpmThresholds
 import com.truckerload.domain.model.EquipmentType
+import com.truckerload.domain.parser.LoadField
 import com.truckerload.presentation.components.RpmTier
 import com.truckerload.presentation.components.blurGate
 import com.truckerload.presentation.components.errorSupport
@@ -85,6 +86,7 @@ fun AddLoadManualForm(
     rpmThresholds: RpmThresholds? = null,
     rpmViewModel: RpmThresholdsViewModel? = null,
     highlightMissing: Boolean = false,
+    checkFields: Set<LoadField> = emptySet(),
 ) {
     val tc = LocalTruckColors.current
     val cs = MaterialTheme.colorScheme
@@ -92,6 +94,13 @@ fun AddLoadManualForm(
     val cellShape = RoundedCornerShape(BentoGlassTheme.CellRadius)
     // After a paste/import that left a required field empty, outline it in the accent so it is filled by hand.
     val missingOutline = Modifier.border(MISSING_OUTLINE_WIDTH, cs.primary, cellShape)
+    // A filled value the parser was unsure about (e.g. a number not found next to a rate label) gets a yellow outline.
+    val checkOutline = Modifier.border(MISSING_OUTLINE_WIDTH, LocalTruckColors.current.Warning, cellShape)
+    fun outline(field: LoadField, value: String, required: Boolean): Modifier = when {
+        highlightMissing && required && value.isBlank() -> missingOutline
+        field in checkFields && value.isNotBlank() -> checkOutline
+        else -> Modifier
+    }
     val rateGate = rememberBlurGate()
     val milesGate = rememberBlurGate()
     val rateFocus = remember { FocusRequester() }
@@ -148,7 +157,11 @@ fun AddLoadManualForm(
         points.forEachIndexed { index, value ->
             val letter = ManualLoadFields.pointLetter(index)
             val lastPoint = index == points.lastIndex
-            val needsFill = highlightMissing && value.isBlank() && (index == 0 || lastPoint)
+            val pointOutline = when {
+                index == 0 -> outline(LoadField.PICKUP, value, required = true)
+                lastPoint -> outline(LoadField.DELIVERY, value, required = true)
+                else -> Modifier
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -161,7 +174,7 @@ fun AddLoadManualForm(
                     leadingIcon = {
                         Icon(AppIcons.Place, contentDescription = null, tint = cs.primary)
                     },
-                    modifier = Modifier.weight(1f).then(if (needsFill) missingOutline else Modifier),
+                    modifier = Modifier.weight(1f).then(pointOutline),
                     singleLine = true,
                     keyboardOptions = formKeyboard(KeyboardType.Text, done = lastPoint),
                     keyboardActions = formKeyboardActions(
@@ -207,7 +220,7 @@ fun AddLoadManualForm(
                 label = { Text(stringResource(R.string.edit_load_total_rate)) },
                 modifier = Modifier
                     .weight(1f)
-                    .then(if (highlightMissing && fields.rate.isBlank()) missingOutline else Modifier)
+                    .then(outline(LoadField.RATE, fields.rate, required = true))
                     .focusRequester(rateFocus)
                     .blurGate(rateGate),
                 singleLine = true,
@@ -234,6 +247,7 @@ fun AddLoadManualForm(
                 },
                 modifier = Modifier
                     .weight(1f)
+                    .then(outline(LoadField.MILES, fields.miles, required = false))
                     .focusRequester(milesFocus)
                     .blurGate(milesGate),
                 singleLine = true,

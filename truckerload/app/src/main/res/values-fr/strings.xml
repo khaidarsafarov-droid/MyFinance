@@ -659,6 +659,15 @@
     <string name="add_load_review_complete">Tous les champs sont reconnus — prêt à enregistrer.</string>
     <string name="add_load_review_required">Obligatoire : %1$s</string>
     <string name="add_load_review_optional">Non reconnu : %1$s. Remplissez-les ou enregistrez tel quel.</string>
+    <string name="add_load_review_flag_rpm_low">Le tarif par mile semble trop bas. Vérifiez le tarif et les miles.</string>
+    <string name="add_load_review_flag_rpm_high">Le tarif par mile semble trop élevé. Vérifiez le tarif et les miles.</string>
+    <string name="add_load_review_flag_revised">Confirmation révisée. Comparez-la avec la précédente.</string>
+    <string name="add_load_review_flag_pickup_after_delivery">Le chargement est après la livraison. Vérifiez les dates.</string>
+    <string name="add_load_review_flag_stop_order">Les arrêts ne sont pas dans l’ordre chronologique. Vérifiez la liste.</string>
+    <string name="add_load_review_broker">Courtier : %1$s</string>
+    <string name="add_load_review_pickup_window">Créneau de chargement : %1$s</string>
+    <string name="add_load_review_delivery_window">Créneau de livraison : %1$s</string>
+    <string name="add_load_review_check">À vérifier : %1$s</string>
     <string name="add_load_review_needed">Le chargement est incomplet. Vérifiez les champs ci-dessous et enregistrez.</string>
     <string name="add_load_confirm_incomplete_title">Enregistrer un chargement incomplet ?</string>
     <string name="add_load_confirm_incomplete_body">Manque : %1$s. Enregistrer le chargement tel quel ?</string>

@@ -2956,56 +2956,57 @@
         <error line="100" column="35" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadReviewCard.kt">
-        <error line="25" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="26" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="27" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="32" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="33" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="38" column="54" source="standard:function-signature" />
-        <error line="44" column="5" source="standard:function-signature" />
-        <error line="45" column="5" source="standard:function-signature" />
-        <error line="45" column="35" source="standard:function-signature" />
-        <error line="93" column="5" source="standard:function-signature" />
-        <error line="94" column="5" source="standard:function-signature" />
-        <error line="95" column="5" source="standard:function-signature" />
-        <error line="95" column="27" source="standard:function-signature" />
+        <error line="28" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="29" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="30" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="35" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="36" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="41" column="54" source="standard:function-signature" />
+        <error line="47" column="5" source="standard:function-signature" />
+        <error line="48" column="5" source="standard:function-signature" />
+        <error line="49" column="5" source="standard:function-signature" />
+        <error line="49" column="32" source="standard:function-signature" />
+        <error line="153" column="5" source="standard:function-signature" />
+        <error line="154" column="5" source="standard:function-signature" />
+        <error line="155" column="5" source="standard:function-signature" />
+        <error line="155" column="27" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="232" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="254" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="320" column="5" source="standard:function-signature" />
-        <error line="321" column="5" source="standard:function-signature" />
+        <error line="255" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="322" column="5" source="standard:function-signature" />
-        <error line="322" column="26" source="standard:function-signature" />
+        <error line="323" column="5" source="standard:function-signature" />
+        <error line="324" column="5" source="standard:function-signature" />
+        <error line="324" column="26" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadViewModel.kt">
         <error line="2" column="1" source="standard:import-ordering" />
         <error line="7" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="189" column="9" source="standard:function-signature" />
-        <error line="190" column="9" source="standard:function-signature" />
-        <error line="191" column="9" source="standard:function-signature" />
-        <error line="191" column="47" source="standard:function-signature" />
-        <error line="281" column="9" source="standard:function-signature" />
-        <error line="282" column="9" source="standard:function-signature" />
-        <error line="282" column="47" source="standard:function-signature" />
-        <error line="384" column="9" source="standard:function-signature" />
-        <error line="385" column="9" source="standard:function-signature" />
-        <error line="386" column="9" source="standard:function-signature" />
-        <error line="386" column="47" source="standard:function-signature" />
-        <error line="432" column="9" source="standard:function-signature" />
-        <error line="433" column="9" source="standard:function-signature" />
-        <error line="434" column="9" source="standard:function-signature" />
-        <error line="434" column="47" source="standard:function-signature" />
-        <error line="489" column="1" source="standard:no-trailing-spaces" />
-        <error line="489" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="494" column="1" source="standard:no-trailing-spaces" />
-        <error line="494" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="499" column="1" source="standard:no-trailing-spaces" />
-        <error line="499" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="506" column="1" source="standard:no-trailing-spaces" />
-        <error line="506" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="524" column="37" source="standard:function-signature" />
+        <error line="197" column="9" source="standard:function-signature" />
+        <error line="198" column="9" source="standard:function-signature" />
+        <error line="199" column="9" source="standard:function-signature" />
+        <error line="199" column="47" source="standard:function-signature" />
+        <error line="293" column="9" source="standard:function-signature" />
+        <error line="294" column="9" source="standard:function-signature" />
+        <error line="294" column="47" source="standard:function-signature" />
+        <error line="396" column="9" source="standard:function-signature" />
+        <error line="397" column="9" source="standard:function-signature" />
+        <error line="398" column="9" source="standard:function-signature" />
+        <error line="398" column="47" source="standard:function-signature" />
+        <error line="445" column="9" source="standard:function-signature" />
+        <error line="446" column="9" source="standard:function-signature" />
+        <error line="447" column="9" source="standard:function-signature" />
+        <error line="447" column="47" source="standard:function-signature" />
+        <error line="503" column="1" source="standard:no-trailing-spaces" />
+        <error line="503" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="508" column="1" source="standard:no-trailing-spaces" />
+        <error line="508" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="513" column="1" source="standard:no-trailing-spaces" />
+        <error line="513" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="520" column="1" source="standard:no-trailing-spaces" />
+        <error line="520" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="538" column="37" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddPaycheckScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -661,6 +661,15 @@
     <string name="add_load_review_complete">All fields recognized — ready to save.</string>
     <string name="add_load_review_required">Required: %1$s</string>
     <string name="add_load_review_optional">Not recognized: %1$s. Fill them in or save as is.</string>
+    <string name="add_load_review_flag_rpm_low">Rate per mile looks too low. Check the rate and miles.</string>
+    <string name="add_load_review_flag_rpm_high">Rate per mile looks too high. Check the rate and miles.</string>
+    <string name="add_load_review_flag_revised">This is a revised confirmation. Compare it with the earlier one.</string>
+    <string name="add_load_review_flag_pickup_after_delivery">Pickup is after delivery. Check the dates.</string>
+    <string name="add_load_review_flag_stop_order">Stops are not in time order. Check the stop list.</string>
+    <string name="add_load_review_broker">Broker: %1$s</string>
+    <string name="add_load_review_pickup_window">Pickup window: %1$s</string>
+    <string name="add_load_review_delivery_window">Delivery window: %1$s</string>
+    <string name="add_load_review_check">Please check: %1$s</string>
     <string name="add_load_review_needed">The load is incomplete. Check the fields below and save.</string>
     <string name="add_load_confirm_incomplete_title">Save an incomplete load?</string>
     <string name="add_load_confirm_incomplete_body">Missing: %1$s. Save the load as is?</string>

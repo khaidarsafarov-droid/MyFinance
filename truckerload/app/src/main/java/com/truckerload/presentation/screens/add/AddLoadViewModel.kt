@@ -15,7 +15,12 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.normalizeTripId
+import com.truckerload.domain.parser.FieldConfidence
 import com.truckerload.domain.parser.LoadCompleteness
+import com.truckerload.domain.parser.LoadDraftFields
+import com.truckerload.domain.parser.LoadField
+import com.truckerload.domain.parser.LoadReview
+import com.truckerload.domain.parser.LoadReviewAnalyzer
 import com.truckerload.domain.parser.ManualLoadFactory
 import com.truckerload.domain.parser.PasteParseGap
 import com.truckerload.domain.parser.PasteParseHint
@@ -66,6 +71,8 @@ data class AddLoadUiState(
     val equipmentType: EquipmentType? = null,
     /** Gaps in the imported draft; drives the review card. */
     val completeness: LoadCompleteness? = null,
+    /** Confidence, warnings, broker and windows of the last imported text; null for typed loads. */
+    val review: LoadReview? = null,
     /** Set when save is held back until the driver confirms an incomplete load. */
     val confirmIncomplete: LoadCompleteness? = null,
     val showFieldErrors: Boolean = false,
@@ -163,6 +170,7 @@ class AddLoadViewModel @Inject constructor(
                 documentName = name,
                 error = null,
                 completeness = null,
+                review = null,
                 confirmIncomplete = null,
             )
         }
@@ -259,10 +267,13 @@ class AddLoadViewModel @Inject constructor(
                 isParsingPreview = false,
                 manual = fields,
                 completeness = fields.completeness(),
+                review = reviewOf(text, draft),
                 confirmIncomplete = null,
             )
         }
     }
+
+    private fun reviewOf(text: String, draft: LoadDraftFields) = LoadReviewAnalyzer.analyze(text, draft)
 
     private fun updateManual(transform: (ManualLoadFields) -> ManualLoadFields) {
         _uiState.update { state ->
@@ -271,6 +282,7 @@ class AddLoadViewModel @Inject constructor(
                 manual = manual,
                 error = null,
                 completeness = if (state.completeness == null) null else manual.completeness(),
+                review = state.review?.afterEdit(state.manual, manual),
                 confirmIncomplete = null,
             )
         }
@@ -420,6 +432,7 @@ class AddLoadViewModel @Inject constructor(
                 mode = AddLoadInputMode.MANUAL,
                 manual = fields,
                 completeness = fields.completeness(),
+                review = reviewOf(text, draft),
                 confirmIncomplete = null,
                 error = getApplication<Application>().getString(
                     com.truckerload.R.string.add_load_review_needed,
@@ -479,6 +492,7 @@ class AddLoadViewModel @Inject constructor(
                         previewHint = null,
                         isParsingPreview = false,
                         completeness = null,
+                        review = null,
                         confirmIncomplete = null,
                     )
                 }
@@ -537,4 +551,18 @@ class AddLoadViewModel @Inject constructor(
         private const val PREVIEW_DEBOUNCE_MS = 450L
         private const val MIN_PREVIEW_CHARS = 40
     }
+}
+
+/** A field the driver edited by hand is no longer "please check". */
+internal fun LoadReview.afterEdit(before: ManualLoadFields, after: ManualLoadFields): LoadReview {
+    val edited = buildSet {
+        if (before.rate != after.rate) add(LoadField.RATE)
+        if (before.miles != after.miles) add(LoadField.MILES)
+        if (before.pointA != after.pointA) add(LoadField.PICKUP)
+        if (before.pointB != after.pointB) add(LoadField.DELIVERY)
+        if (before.tripId != after.tripId) add(LoadField.TRIP_ID)
+        if (before.date != after.date) add(LoadField.DATE)
+    }
+    if (edited.isEmpty()) return this
+    return copy(confidence = confidence + edited.associateWith { FieldConfidence.HIGH })
 }
