@@ -231,8 +231,6 @@ class CameraViewModel @Inject constructor(
                     it.copy(isProcessing = false, errorMessage = "save_failed")
                 }
             
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: IllegalStateException) {
                 logFailure(TAG, "Failed to save captured photo", e)
                 bitmap?.recycle()
@@ -391,8 +389,6 @@ class CameraViewModel @Inject constructor(
                 it.copy(isProcessing = false, errorMessage = "save_failed")
             }
         
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: IllegalStateException) {
             logFailure(TAG, "Failed to persist session photos", e)
             _uiState.update {

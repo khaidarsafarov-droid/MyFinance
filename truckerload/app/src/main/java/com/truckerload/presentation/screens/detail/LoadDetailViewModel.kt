@@ -129,8 +129,6 @@ class LoadDetailViewModel @Inject constructor(
                         load = null,
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: IllegalStateException) {
                 if (generation != refreshGeneration) return@launch
                 _uiState.update {

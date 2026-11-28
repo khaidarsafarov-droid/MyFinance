@@ -303,8 +303,6 @@ object BackupService {
             Log.e(TAG, "restoreFromUri failed: ${e.javaClass.simpleName}")
             Result.failure(e)
         
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: IllegalStateException) {
             Log.e(TAG, "restoreFromUri failed: ${e.javaClass.simpleName}")
             Result.failure(e)
@@ -445,8 +443,6 @@ object BackupService {
             Log.e(TAG, "restore snapshot failed: ${e.javaClass.simpleName}")
             return Result.failure(BackupRestoreException.ReadFailed())
         
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: IllegalStateException) {
             Log.e(TAG, "restore snapshot failed: ${e.javaClass.simpleName}")
             return Result.failure(BackupRestoreException.ReadFailed())

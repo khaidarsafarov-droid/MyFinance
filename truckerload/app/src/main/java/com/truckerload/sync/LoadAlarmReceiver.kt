@@ -10,8 +10,9 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.truckerload.R
 import com.truckerload.presentation.MainActivity
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** Fires a high-priority notification when a scheduled load pickup alarm triggers. */
@@ -45,7 +46,7 @@ class LoadAlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val pickupLabel = if (pickupMillis > 0L) {
-            TIME_FMT.format(Date(pickupMillis))
+            formatPickupLabel(pickupMillis, ZoneId.systemDefault())
         } else {
             "—"
         }
@@ -93,6 +94,11 @@ class LoadAlarmReceiver : BroadcastReceiver() {
     companion object {
         const val CHANNEL_ID = "truckerload_load_alarms"
         private const val NOTIFY_BASE = 4200
-        private val TIME_FMT = SimpleDateFormat("dd.MM HH:mm", Locale.getDefault())
+
+        /** Thread-safe (immutable) formatter; SimpleDateFormat is not safe across concurrent receivers. */
+        private val TIME_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM HH:mm", Locale.getDefault())
+
+        internal fun formatPickupLabel(pickupMillis: Long, zone: ZoneId): String =
+            TIME_FMT.format(Instant.ofEpochMilli(pickupMillis).atZone(zone))
     }
 }

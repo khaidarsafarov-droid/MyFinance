@@ -38,8 +38,6 @@ fun CoroutineScope.launchExclusive(
             logFailure(tag, "action failed", e)
             onError(e)
         
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: IllegalStateException) {
             logFailure(tag, "action failed", e)
             onError(e)
