@@ -35,9 +35,18 @@ class ParserRegressionTest {
     private val defaultDate = java.time.Instant.ofEpochMilli(CorpusCheck.REFERENCE_MILLIS)
         .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
 
-    private fun changedFields(old: LoadDraftFields, now: LoadDraftFields): List<String> = listOfNotNull(
+    /** An old date that disagrees with the expected pickup date was wrong (e.g. `Nov 27, 10:45` read as 2010) and may change. */
+    private fun oldDateWasRight(id: String, old: LoadDraftFields): Boolean {
+        val pickup = CorpusCheck.expected(id).optJSONObject("pickup")
+        val expected = if (pickup == null || pickup.isNull("date")) "" else pickup.getString("date")
+        return expected.isBlank() || expected == old.date.take(10)
+    }
+
+    private fun changedFields(id: String, old: LoadDraftFields, now: LoadDraftFields): List<String> = listOfNotNull(
         "tripId ${old.tripId}->${now.tripId}".takeIf { old.tripId.isNotBlank() && old.tripId != now.tripId },
-        "date ${old.date}->${now.date}".takeIf { old.date.isNotBlank() && old.date != defaultDate && old.date != now.date },
+        "date ${old.date}->${now.date}".takeIf {
+            old.date.isNotBlank() && old.date != defaultDate && old.date != now.date && oldDateWasRight(id, old)
+        },
         "rate ${old.rate}->${now.rate}".takeIf { old.rate.isNotBlank() && old.rate != now.rate },
         "miles ${old.miles}->${now.miles}".takeIf { old.miles.isNotBlank() && old.miles != now.miles },
         "pointA ${old.pointA}->${now.pointA}".takeIf { old.pointA.isNotBlank() && old.pointA != now.pointA },
@@ -51,7 +60,7 @@ class ParserRegressionTest {
         assertTrue("expected a meaningful set of previously-correct samples, got ${correct.size}", correct.size >= 15)
         val changed = correct.associateWith {
             val now = MessageParseService().extractLoadFields(CorpusCheck.sample(it), CorpusCheck.REFERENCE_MILLIS)
-            changedFields(old(it), now)
+            changedFields(it, old(it), now)
         }.filterValues { it.isNotEmpty() }
         assertEquals("previously correct samples whose result changed: $changed", emptyMap<String, List<String>>(), changed)
     }

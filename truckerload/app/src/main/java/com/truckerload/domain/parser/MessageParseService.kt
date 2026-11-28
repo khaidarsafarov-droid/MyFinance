@@ -80,16 +80,19 @@ class MessageParseService {
         val generic = LoadDraftFields.fromExtracted(RateConTextExtractor.extract(rawMessage))
         val stops = StopBlockExtractor.extract(rawMessage)
             ?.let { LoadDraftFields(pointA = it.pickup.orEmpty(), pointB = it.delivery.orEmpty()) }
+        // The first pickup stop's date beats a header / issue / agreement date.
+        val pickupDate = PickupDateFinder.find(rawMessage, referenceMillis, todayOf(referenceMillis))
         val others = listOfNotNull(relay, chat, ranked, stops, direct, generic).map { it.dropImplausible() }
         val merged = if (existing.isComplete() && existing.hasValidPlaces()) {
             // A complete, valid answer from the existing parsers is kept as is; the other schemes only fill blanks.
             val filled = others.fold(existing) { best, next -> best.fillBlanksFrom(next) }
             // A ranked draft without a date in the text carries "today"; a date the text really has is better.
             val defaulted = existing.date.isBlank() || existing.date == todayIso(referenceMillis)
-            val date = chat?.date.orEmpty().ifBlank { if (defaulted) direct.date else "" }.ifBlank { filled.date }
+            val date = pickupDate.ifBlank { chat?.date.orEmpty() }.ifBlank { if (defaulted) direct.date else "" }
+                .ifBlank { filled.date }
             filled.copy(date = date)
         } else {
-            val textDate = chat?.date.orEmpty().ifBlank { direct.date }
+            val textDate = pickupDate.ifBlank { chat?.date.orEmpty() }.ifBlank { direct.date }
             mergePerField(others, listOfNotNull(relay, chat, stops), textDate, relay)
         }
         if (merged != null && !merged.isEmpty()) return merged
