@@ -81,7 +81,7 @@
     <ID>CyclomaticComplexMethod:LoadRepositorySync.kt$internal suspend fun syncLoadsCdcImpl( db: AppDatabase, loadDao: com.truckerload.data.local.dao.LoadDao, stopDao: com.truckerload.data.local.dao.StopDao, incomingLoads: List&lt;Load&gt;, messageDateSeconds: Long?, playFeedback: Boolean, onPersisted: () -&gt; Unit, ): SyncLoadsResult</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt$MainActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
     <ID>CyclomaticComplexMethod:MainTabNavigation.kt$internal fun isImmersivePhoneRoute(route: String): Boolean</ID>
-    <ID>CyclomaticComplexMethod:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context)</ID>
+    <ID>CyclomaticComplexMethod:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context, dbWaitMs: Long)</ID>
     <ID>CyclomaticComplexMethod:MaintenanceViewModel.kt$MaintenanceViewModel$fun saveTask()</ID>
     <ID>CyclomaticComplexMethod:MapStateMetrics.kt$MapStateMetrics$fun computeFromLoads(loads: List&lt;Load&gt;): List&lt;USStateMetric&gt;</ID>
     <ID>CyclomaticComplexMethod:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, ): String</ID>
@@ -209,7 +209,7 @@
     <ID>LongMethod:MaintenanceAddArchiveDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun AddArchiveDialog( draft: ArchiveDraft, isSaving: Boolean, errorKey: String?, onDismiss: () -&gt; Unit, onChange: ((ArchiveDraft) -&gt; ArchiveDraft) -&gt; Unit, onSave: () -&gt; Unit, onScanPhoto: () -&gt; Unit, )</ID>
     <ID>LongMethod:MaintenanceAddTaskDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun AddTaskDialog( draft: TaskDraft, isSaving: Boolean, errorKey: String?, onDismiss: () -&gt; Unit, onChange: ((TaskDraft) -&gt; TaskDraft) -&gt; Unit, onSave: () -&gt; Unit, )</ID>
     <ID>LongMethod:MaintenanceArchiveSection.kt$@Composable private fun VisitCard( visit: MaintenanceVisit, onDelete: () -&gt; Unit, onOpenPhoto: (String) -&gt; Unit, )</ID>
-    <ID>LongMethod:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context)</ID>
+    <ID>LongMethod:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context, dbWaitMs: Long)</ID>
     <ID>LongMethod:MaintenanceReminderPrompts.kt$@Composable fun MaintenanceReminderHost(taskSaved: SharedFlow&lt;Unit&gt;)</ID>
     <ID>LongMethod:MaintenanceScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun MaintenanceScreen(onBack: () -&gt; Unit)</ID>
     <ID>LongMethod:MaintenanceTasksSection.kt$@Composable private fun ActiveTaskCard( progress: MaintenanceProgress, onComplete: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
@@ -1535,7 +1535,7 @@
     <ID>NestedBlockDepth:LoadDocumentTextExtractor.kt$LoadDocumentTextExtractor$private suspend fun extractPdf(uri: Uri): String</ID>
     <ID>NestedBlockDepth:LoadMessageParser.kt$LoadMessageParser$private fun parseLabelPairStops(block: String, tripId: String): List&lt;Stop&gt;</ID>
     <ID>NestedBlockDepth:LoadMessageParser.kt$LoadMessageParser$private fun parseRelaySections(segment: String): Map&lt;String, List&lt;String&gt;&gt;</ID>
-    <ID>NestedBlockDepth:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context)</ID>
+    <ID>NestedBlockDepth:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context, dbWaitMs: Long)</ID>
     <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$private fun dateCell(iso: String): Cell</ID>
     <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$private fun optionalUnitPrice(value: UnitPrice?, metric: Boolean): Cell</ID>
     <ID>ReturnCount:ActualFinishDate.kt$ActualFinishDate$fun normalize(raw: String?): String?</ID>
@@ -1690,7 +1690,7 @@
     <ID>ReturnCount:MaintenanceMileageUseCase.kt$MaintenanceMileageUseCase$fun resolveEndDate(load: LoadInput, zoneId: ZoneId = ZoneId.systemDefault()): String?</ID>
     <ID>ReturnCount:MaintenanceProgressCalculator.kt$MaintenanceProgressCalculator$fun shouldNotify(progress: MaintenanceProgress): Boolean</ID>
     <ID>ReturnCount:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun deliverWhileLocked(app: Context, userId: String, alarmId: Long)</ID>
-    <ID>ReturnCount:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context)</ID>
+    <ID>ReturnCount:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context, dbWaitMs: Long)</ID>
     <ID>ReturnCount:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun ensureAppStarted(app: Context)</ID>
     <ID>ReturnCount:MaintenanceReminderNotifier.kt$MaintenanceReminderNotifier$fun ensureChannel(context: Context)</ID>
     <ID>ReturnCount:MaintenanceReminderNotifier.kt$MaintenanceReminderNotifier$fun show(context: Context, userId: String, taskId: Long, title: String): Boolean</ID>

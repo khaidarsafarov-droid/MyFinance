@@ -34,11 +34,7 @@ import javax.crypto.spec.GCMParameterSpec
  * [WrappedSecretFile]). The old key and a copy of the old wrap are kept, so
  * the migration cannot lose the journal.
  */
-internal class DatabasePassphraseStore(
-    wrappedFile: File,
-    cipher: PassphraseCipher,
-    isDeviceLocked: () -> Boolean = { false },
-) {
+internal class DatabasePassphraseStore(wrappedFile: File, cipher: PassphraseCipher, isDeviceLocked: () -> Boolean = { false }) {
     private val secret = WrappedSecretFile(wrappedFile, cipher, isDeviceLocked)
 
     fun readIfPresent(): ByteArray? = runCatching { secret.read() }.getOrNull()
@@ -81,15 +77,13 @@ internal class DatabasePassphraseStore(
 }
 
 /** A Keystore key cannot be used until the user unlocks the device. Callers retry later. */
-class KeystoreLockedException(cause: Throwable) :
-    IllegalStateException("Keystore key is unavailable while the device is locked", cause)
+class KeystoreLockedException(cause: Throwable) : IllegalStateException("Keystore key is unavailable while the device is locked", cause)
 
 internal object KeystoreLock {
-    fun isDeviceLocked(context: Context): Boolean =
-        runCatching {
-            val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-            keyguard?.isDeviceLocked == true
-        }.getOrDefault(false)
+    fun isDeviceLocked(context: Context): Boolean = runCatching {
+        val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        keyguard?.isDeviceLocked == true
+    }.getOrDefault(false)
 
     /** True when [error] or one of its causes is a Keystore lock or a [KeystoreLockedException]. */
     fun isLockFailure(error: Throwable?): Boolean {
@@ -136,13 +130,14 @@ internal class WrappedSecretFile(
         val plain = try {
             cipher.unwrap(raw)
         } catch (error: Exception) {
-            recoverFromLegacyCopy()?.let { return it }
-            if (KeystoreLock.isLockFailure(error) || isDeviceLocked()) throw KeystoreLockedException(error)
-            throw error
+            recoverFromLegacyCopy() ?: throw lockAware(error)
         }
         if (cipher.needsRewrap(raw)) rewrap(raw, plain)
         return plain
     }
+
+    private fun lockAware(error: Exception): Exception =
+        if (KeystoreLock.isLockFailure(error) || isDeviceLocked()) KeystoreLockedException(error) else error
 
     fun write(plain: ByteArray) {
         synchronized(MIGRATION_LOCK) {
@@ -159,11 +154,12 @@ internal class WrappedSecretFile(
     }
 
     private fun recoverFromLegacyCopy(): ByteArray? {
-        if (!legacyCopy.hasContent()) return null
-        val legacy = legacyCopy.readBytes()
-        val plain = runCatching { cipher.unwrap(legacy) }.getOrNull() ?: return null
-        Log.w(TAG, "Wrapped secret did not decrypt; recovered it from the pre-migration copy")
-        rewrap(file.readBytesOrNull(), plain)
+        val legacy = legacyCopy.takeIf { it.hasContent() }?.readBytes() ?: return null
+        val plain = runCatching { cipher.unwrap(legacy) }.getOrNull()
+        if (plain != null) {
+            Log.w(TAG, "Wrapped secret did not decrypt; recovered it from the pre-migration copy")
+            rewrap(file.readBytesOrNull(), plain)
+        }
         return plain
     }
 
@@ -281,8 +277,7 @@ internal class BackgroundKeyPassphraseCipher(
         }
     }
 
-    override fun needsRewrap(wrapped: ByteArray): Boolean =
-        wrapped.isNotEmpty() && wrapped[0] != FORMAT_BACKGROUND && rewrapLegacy()
+    override fun needsRewrap(wrapped: ByteArray): Boolean = wrapped.isNotEmpty() && wrapped[0] != FORMAT_BACKGROUND && rewrapLegacy()
 
     companion object {
         const val FORMAT_BACKGROUND: Byte = 2
@@ -315,8 +310,7 @@ internal class AndroidKeystorePassphraseCipher(
 
     override fun needsRewrap(wrapped: ByteArray): Boolean = delegate.needsRewrap(wrapped)
 
-    private fun existingKey(target: String): SecretKey? =
-        synchronized(KEY_LOCK) { keyStore.getKey(target, null) as? SecretKey }
+    private fun existingKey(target: String): SecretKey? = synchronized(KEY_LOCK) { keyStore.getKey(target, null) as? SecretKey }
 
     /** Generated once, without setUnlockedDeviceRequired, so it works on a locked screen. */
     private fun backgroundKey(): SecretKey = synchronized(KEY_LOCK) {

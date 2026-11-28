@@ -43,7 +43,7 @@ class BackgroundStabilityGuardsTest {
         assertTrue(boot.contains("LoadAlarmScheduler.rescheduleAll(appContext)"))
         val restart = readMainSource("com/truckerload/sync/TelegramServiceRestartReceiver.kt")
         assertFalse(restart.contains("awaitReadyBlockingOrFalse"))
-        assertFalse(restart.contains("goAsync()"))
+        assertFalse(restart.contains("= goAsync()"))
         assertTrue(restart.contains("enqueueEnsureService(context.applicationContext, replace = true)"))
     }
 

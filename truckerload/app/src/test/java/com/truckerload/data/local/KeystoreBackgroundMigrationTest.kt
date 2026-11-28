@@ -1,13 +1,6 @@
 package com.truckerload.data.local
 
 import android.security.keystore.UserNotAuthenticatedException
-import java.io.File
-import java.util.concurrent.Callable
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,6 +11,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
+import java.util.concurrent.Callable
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
 
 /**
  * Moving existing wraps from the unlocked-device-only key to the background key
@@ -231,10 +231,7 @@ class KeystoreBackgroundMigrationTest {
         return passphrase
     }
 
-    private fun cipher(
-        legacy: () -> SecretKey? = { legacyKey },
-        rewrap: Boolean = true,
-    ) = BackgroundKeyPassphraseCipher(
+    private fun cipher(legacy: () -> SecretKey? = { legacyKey }, rewrap: Boolean = true) = BackgroundKeyPassphraseCipher(
         legacyKey = legacy,
         backgroundKey = { backgroundKey },
         createBackgroundKey = { backgroundKey },

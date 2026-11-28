@@ -52,6 +52,7 @@ class BillingManager(context: Context) {
     private val app = context.applicationContext
     private val cache = SubscriptionCache(app)
     private val trialReminders = TrialReminderCoordinator(app)
+
     // Billing callbacks arrive on Play's threads, also in the background. A failure in
     // follow-up work is logged; it must not crash the process.
     private val scope = CoroutineScope(

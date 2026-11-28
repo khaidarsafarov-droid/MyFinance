@@ -73,8 +73,7 @@ class TelegramMessageArchive(
     /** Size and mtime of the file when the index last matched it. */
     private data class FileStamp(val length: Long, val modified: Long) {
         companion object {
-            fun of(file: File): FileStamp =
-                if (file.exists()) FileStamp(file.length(), file.lastModified()) else FileStamp(-1L, 0L)
+            fun of(file: File): FileStamp = if (file.exists()) FileStamp(file.length(), file.lastModified()) else FileStamp(-1L, 0L)
         }
     }
 

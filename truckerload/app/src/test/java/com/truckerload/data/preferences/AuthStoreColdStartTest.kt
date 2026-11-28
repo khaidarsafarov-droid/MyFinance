@@ -169,7 +169,7 @@ class AuthStoreColdStartTest {
     fun backgroundCaller_doesNotWaitForeverForAStuckColdStart() {
         AuthStore.ignoreBootstrapForTests = true
         AuthStore.resetForTests()
-        AuthStore.authWaitTimeoutOverrideForTests = 200L
+        AuthSessionWait.timeoutOverrideForTests = 200L
         val store = AuthStore(context, AuthStore.ColdStart.SKIP)
         var result: String? = "not returned"
         val worker = Thread { result = store.currentUserIdOrNull() }
@@ -182,7 +182,7 @@ class AuthStoreColdStartTest {
         assertFalse("background caller is still blocked", worker.isAlive)
         assertNull(result)
         assertTrue("returned after ${elapsedMs}ms", elapsedMs < 5_000L)
-        assertEquals(8_000L, AuthStore.AUTH_WAIT_TIMEOUT_MS)
+        assertEquals(8_000L, AuthSessionWait.TIMEOUT_MS)
     }
 
     @Test
