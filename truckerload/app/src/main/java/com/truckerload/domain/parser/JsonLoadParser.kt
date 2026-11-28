@@ -19,6 +19,7 @@ internal object JsonLoadParser {
     )
     private val rateKeys = listOf(
         "totalrate", "linehaul", "linehaulrate", "allin", "allinrate", "carrierrate",
+        "carrierpay", "totalcarrierpay", "totalpay", "carriertotal", "payout",
         "estimatedrate", "agreedrate", "rate", "revenue", "gross", "grossamount",
         "amount", "pay", "price", "total",
     )
@@ -117,7 +118,7 @@ internal object JsonLoadParser {
             ParseUtils.sanitizeLoadedMiles(it, Money.fromDollars(rate))
         } ?: 0.0
         val tripId = textFor(index, tripKeys)?.uppercase(Locale.US).orEmpty()
-        val date = textFor(index, dateKeys)
+        val date = (textFor(index, dateKeys) ?: firstStopDate(node))
             ?.let { ParseUtils.normalizeDate(it, referenceMillis = referenceMillis) }
             .orEmpty()
 
@@ -139,6 +140,7 @@ internal object JsonLoadParser {
         if (labeledPickup.isNotBlank() || labeledDelivery.isNotBlank()) {
             return labeledPickup to labeledDelivery
         }
+        typedStops(node)?.let { return it }
         val stops = node.optJSONArray("stops")?.objects()
             ?.map { addressOf(it) }
             ?.filter { it.isNotBlank() }
@@ -148,6 +150,36 @@ internal object JsonLoadParser {
             stops.size == 1 -> stops.first() to ""
             else -> "" to ""
         }
+    }
+
+    private val stopDateKeys = listOf("apptstart", "appointment", "appointmentstart", "earliest", "windowstart", "date", "datetime")
+    private val pickupType = Regex("(?i)^(?:pick\\s*-?\\s*up|pu|shipper|origin|load(?:ing)?)$")
+    private val deliveryType = Regex("(?i)^(?:deliver(?:y)?|del|drop(?:off)?|consignee|destination|unload(?:ing)?)$")
+
+    private fun stopType(stop: JSONObject): String =
+        stop.keys().asSequence().firstOrNull { normalize(it) in setOf("type", "stoptype", "kind") }?.let { stop.optString(it) }.orEmpty()
+
+    /** `stops: [{type: PICKUP, city, state}, {type: STOP}, {type: DELIVERY}]`: first pickup to last delivery, as `City, ST`. */
+    private fun typedStops(node: JSONObject): Pair<String, String>? {
+        val stops = node.optJSONArray("stops")?.objects().orEmpty()
+        val pickup = stops.firstOrNull { pickupType.matches(stopType(it).trim()) } ?: return null
+        val delivery = stops.lastOrNull { deliveryType.matches(stopType(it).trim()) } ?: return null
+        return cityState(pickup) to cityState(delivery)
+    }
+
+    private fun cityState(stop: JSONObject): String {
+        fun part(key: String) = stop.keys().asSequence().firstOrNull { normalize(it) == key }?.let { stop.optString(it).trim() }.orEmpty()
+        val city = part("city")
+        val state = part("state")
+        return if (city.isNotBlank() && state.isNotBlank()) "$city, $state" else addressOf(stop)
+    }
+
+    /** Appointment of the first pickup stop (or the first stop) when the load has no top-level date. */
+    private fun firstStopDate(node: JSONObject): String? {
+        val stops = node.optJSONArray("stops")?.objects().orEmpty()
+        val stop = stops.firstOrNull { pickupType.matches(stopType(it).trim()) } ?: stops.firstOrNull() ?: return null
+        return stop.keys().asSequence().firstOrNull { normalize(it) in stopDateKeys }?.let { stop.optString(it) }
+            ?.takeIf { it.isNotBlank() }
     }
 
     private fun addressOf(value: Any?): String = when (value) {
