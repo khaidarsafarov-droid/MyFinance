@@ -1282,6 +1282,8 @@
     <string name="auto_restore_success">✅ Données restaurées. Chargements : %1$d</string>
     <string name="auto_restore_failed">Impossible de restaurer : %1$s</string>
     <string name="auto_restore_no_file">Sauvegarde automatique introuvable</string>
+    <string name="auto_restore_in_progress">Restauration…</string>
+    <string name="auto_restore_backup_date">Dernière sauvegarde intacte : %1$s</string>
     <string name="load_detail_not_found">Chargement introuvable</string>
 
     <!-- Communauté -->

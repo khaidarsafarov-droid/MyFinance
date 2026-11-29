@@ -1284,6 +1284,8 @@
     <string name="auto_restore_success">✅ Data restored. Loads: %1$d</string>
     <string name="auto_restore_failed">Could not restore: %1$s</string>
     <string name="auto_restore_no_file">Auto-backup not found</string>
+    <string name="auto_restore_in_progress">Restoring…</string>
+    <string name="auto_restore_backup_date">Latest intact backup: %1$s</string>
     <string name="load_detail_not_found">Load not found</string>
 
     <!-- Community -->
