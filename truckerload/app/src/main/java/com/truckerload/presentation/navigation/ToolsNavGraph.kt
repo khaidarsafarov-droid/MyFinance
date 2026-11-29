@@ -3,6 +3,7 @@ package com.truckerload.presentation.navigation
 import android.net.Uri
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -99,9 +100,8 @@ fun NavGraphBuilder.toolsNavGraph(
         // Defer the goal ring, focus, and celebration until this fade-through
         // has settled. They were starting on the first frame, on top of Home's exit.
         val motionSettled = reduceMotion || transition.currentState == transition.targetState
-        PremiumGate(PremiumFeature.WEEKLY_GOAL, onBack = { navController.popBackStack() }) {
-            WeeklyGoalScreen(motionSettled = motionSettled)
-        }
+        // The weekly goal is free; only its pace / day plan is Premium (teaser inside).
+        WeeklyGoalScreen(motionSettled = motionSettled)
     }
     composable(
         route = Routes.MAP,
@@ -225,10 +225,8 @@ fun NavGraphBuilder.toolsNavGraph(
             "scanner" -> AttachPickMode.SCANNER
             else -> AttachPickMode.CAMERA
         }
-        PremiumGate(
-            if (mode == AttachPickMode.SCANNER) PremiumFeature.SCANNER else PremiumFeature.CAMERA,
-            onBack = { navController.popBackStack() },
-        ) {
+        // Plain photos are free; the scanner stays Premium.
+        val picker: @Composable () -> Unit = {
             AttachLoadPickScreen(
                 mode = mode,
                 onCancel = { navController.popBackStack() },
@@ -246,6 +244,11 @@ fun NavGraphBuilder.toolsNavGraph(
                 },
             )
         }
+        if (mode == AttachPickMode.SCANNER) {
+            PremiumGate(PremiumFeature.SCANNER, onBack = { navController.popBackStack() }) { picker() }
+        } else {
+            picker()
+        }
     }
     composable(
         route = Routes.CAMERA,
@@ -254,12 +257,10 @@ fun NavGraphBuilder.toolsNavGraph(
         popEnterTransition = { navModalPopEnter(reduceMotion) },
         popExitTransition = { navModalPopExit(reduceMotion) },
     ) {
-        PremiumGate(PremiumFeature.CAMERA, onBack = { navController.popBackStack() }) {
-            CameraFlowScreen(
-                onFinished = { navController.popBackStack() },
-                onOpenGallery = { navController.navigate(Routes.galleryPhotos()) },
-            )
-        }
+        CameraFlowScreen(
+            onFinished = { navController.popBackStack() },
+            onOpenGallery = { navController.navigate(Routes.galleryPhotos()) },
+        )
     }
     composable(
         route = Routes.CAMERA_FOR_LOAD,
@@ -277,24 +278,22 @@ fun NavGraphBuilder.toolsNavGraph(
         val tripId = Uri.decode(entry.arguments?.getString("tripId").orEmpty())
         val loadDate = Uri.decode(entry.arguments?.getString("loadDate").orEmpty())
             .takeIf { it != "_" }.orEmpty()
-        PremiumGate(PremiumFeature.CAMERA, onBack = { navController.popBackStack() }) {
-            CameraFlowScreen(
-                onFinished = {
-                    if (loadId.isNotBlank() && loadId != "_") {
-                        navController.popBackStack()
-                        navController.navigate(Routes.loadDetail(loadId)) {
-                            launchSingleTop = true
-                        }
-                    } else {
-                        navController.popBackStack()
+        CameraFlowScreen(
+            onFinished = {
+                if (loadId.isNotBlank() && loadId != "_") {
+                    navController.popBackStack()
+                    navController.navigate(Routes.loadDetail(loadId)) {
+                        launchSingleTop = true
                     }
-                },
-                onOpenGallery = { navController.navigate(Routes.galleryPhotos()) },
-                attachLoadId = loadId.takeIf { it.isNotBlank() && it != "_" },
-                attachTripId = tripId.takeIf { it.isNotBlank() && it != "_" },
-                attachLoadDate = loadDate,
-            )
-        }
+                } else {
+                    navController.popBackStack()
+                }
+            },
+            onOpenGallery = { navController.navigate(Routes.galleryPhotos()) },
+            attachLoadId = loadId.takeIf { it.isNotBlank() && it != "_" },
+            attachTripId = tripId.takeIf { it.isNotBlank() && it != "_" },
+            attachLoadDate = loadDate,
+        )
     }
     composable(
         route = Routes.SCANNER,

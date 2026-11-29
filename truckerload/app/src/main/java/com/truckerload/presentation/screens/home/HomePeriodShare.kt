@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -13,7 +12,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,12 +24,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.filter.LoadFilter
+import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
+import com.truckerload.presentation.premium.PremiumPaywallOverlay
+import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.utils.PeriodReportFormat
@@ -51,6 +51,13 @@ internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): ()
     val error by viewModel.error.collectAsStateWithLifecycle()
     val preparing by viewModel.preparing.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
+    // Text summary is free; the PDF report is part of Premium export.
+    val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
+    val pdfUnlocked = premium.allows(PremiumFeature.EXPORT)
+    var paywallOpen by remember { mutableStateOf(false) }
+    if (paywallOpen) {
+        PremiumPaywallOverlay(PremiumFeature.EXPORT, onDismiss = { paywallOpen = false })
+    }
 
     LaunchedEffect(ready) {
         val share = ready ?: return@LaunchedEffect
@@ -70,7 +77,14 @@ internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): ()
         PeriodReportFormatDialog(
             preparing = preparing,
             onDismiss = { if (!preparing) open = false },
-            onPick = { format -> viewModel.share(state, driverName, format) },
+            onPick = { format ->
+                if (format == PeriodReportFormat.PDF && !pdfUnlocked) {
+                    open = false
+                    paywallOpen = true
+                } else {
+                    viewModel.share(state, driverName, format)
+                }
+            },
         )
     }
     return { open = true }
@@ -126,6 +140,8 @@ internal fun HomeRecentHeader(
 
 @Composable
 private fun PeriodReportFormatDialog(preparing: Boolean, onDismiss: () -> Unit, onPick: (PeriodReportFormat) -> Unit) {
+    // Text summary is free; the PDF button names Premium until export is unlocked.
+    val pdfOpen = rememberPremiumAccess().status.collectAsStateWithLifecycle().value.allows(PremiumFeature.EXPORT)
     val tc = LocalTruckColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -150,7 +166,12 @@ private fun PeriodReportFormatDialog(preparing: Boolean, onDismiss: () -> Unit, 
                     enabled = !preparing,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(stringResource(R.string.period_report_as_pdf), color = tc.AccentPrimary)
+                    val pdfLabel = if (pdfOpen) {
+                        R.string.period_report_as_pdf
+                    } else {
+                        R.string.period_report_as_pdf_premium
+                    }
+                    Text(stringResource(pdfLabel), color = tc.AccentPrimary)
                 }
                 TextButton(
                     onClick = { onPick(PeriodReportFormat.TEXT) },

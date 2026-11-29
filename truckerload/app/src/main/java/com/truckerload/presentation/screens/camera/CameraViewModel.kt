@@ -13,6 +13,7 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PhotoRepository
 import com.truckerload.domain.model.effectiveFinishDate
 import com.truckerload.presentation.utils.decodeSampledBitmap
+import com.truckerload.data.premium.PremiumAccess
 import com.truckerload.utils.LocationData
 import com.truckerload.utils.LocationHelper
 import com.truckerload.utils.PhotoManager
@@ -159,7 +160,10 @@ class CameraViewModel @Inject constructor(
                     return@launch
                 }
                 val timestamp = System.currentTimeMillis()
-                val location = locationHelper.getCurrentLocation() ?: LocationData()
+                // Plain photos are free; the GPS + time proof stamp is Premium.
+                val proofStamp = PremiumAccess.get(app).isUnlocked()
+                photoManager.proofStamp = proofStamp
+                val location = if (proofStamp) locationHelper.getCurrentLocation() ?: LocationData() else LocationData()
                 val decoded = bitmap
                 val savedFile = withContext(Dispatchers.IO) {
                     photoManager.savePhoto(
