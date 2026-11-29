@@ -51,6 +51,8 @@ data class CameraUiState(
     /** Trip ID used for watermark / filenames (from load card or latest load). */
     val watermarkTripId: String? = null,
     val confirmDiscardAttached: Boolean = false,
+    /** Photo waiting for "Delete / Cancel" in batch review (audit G2-12); survives rotation. */
+    val pendingRemovePhoto: CapturedPhoto? = null,
 )
 
 /** Resolves which load a camera session should attach to (pure for unit tests). */
@@ -255,12 +257,35 @@ class CameraViewModel @Inject constructor(
     }
 
     fun removePhotoAt(index: Int) {
+        val photo = _uiState.value.sessionPhotos.getOrNull(index) ?: return
+        removePhoto(photo)
+    }
+
+    /** One tap on the bin only asks; the photo is kept by itself, not by a shifting index. */
+    fun requestRemovePhotoAt(index: Int) {
+        val photo = _uiState.value.sessionPhotos.getOrNull(index) ?: return
+        _uiState.update { it.copy(pendingRemovePhoto = photo) }
+    }
+
+    fun dismissRemovePhoto() {
+        _uiState.update { it.copy(pendingRemovePhoto = null) }
+    }
+
+    fun confirmRemovePhoto() {
+        val photo = _uiState.value.pendingRemovePhoto ?: return
+        _uiState.update { it.copy(pendingRemovePhoto = null) }
+        removePhoto(photo)
+    }
+
+    private fun removePhoto(target: CapturedPhoto) {
         val photos = _uiState.value.sessionPhotos.toMutableList()
-        if (index !in photos.indices) return
-        val removed = photos.removeAt(index)
-        removed.file.delete()
-        if (removed.savedToDb && removed.dbId != null) {
-            viewModelScope.launch { photoRepository.deletePhoto(removed.dbId) }
+        // Match by file: the entry may have been saved (dbId set) while the dialog was open.
+        val photo = photos.firstOrNull { it.file == target.file } ?: return
+        photos.remove(photo)
+        // File I/O off the main thread (Gemini safeguard).
+        viewModelScope.launch(Dispatchers.IO) { photo.file.delete() }
+        if (photo.savedToDb && photo.dbId != null) {
+            viewModelScope.launch { photoRepository.deletePhoto(photo.dbId) }
         }
         _uiState.update {
             it.copy(

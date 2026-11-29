@@ -38,6 +38,14 @@
     <string name="common_save_failed">Save failed</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Delete</string>
+    <string name="maintenance_delete_task_title">Delete reminder?</string>
+    <string name="maintenance_delete_task_message">The reminder will be deleted. This cannot be undone.</string>
+    <string name="maintenance_delete_task_message_named">“%1$s” will be deleted. This cannot be undone.</string>
+    <string name="maintenance_delete_visit_title">Delete visit?</string>
+    <string name="maintenance_delete_visit_message">The service visit and its receipt photos will be deleted. This cannot be undone.</string>
+    <string name="maintenance_delete_visit_message_no_photo">The service visit will be deleted. This cannot be undone.</string>
+    <string name="camera_delete_photo_title">Delete photo?</string>
+    <string name="camera_delete_photo_message">The photo will be removed from this batch and deleted from the phone.</string>
     <string name="common_undo">Undo</string>
     <string name="common_done">Done</string>
     <string name="common_loading">Loading…</string>
@@ -488,7 +496,7 @@
     <string name="calendar_next_month_cd">Next month</string>
 
     <string name="tax_title">Taxes</string>
-    <string name="tax_disclaimer">Estimate only. Not a substitute for professional tax advice.</string>
+    <string name="tax_disclaimer">Estimate only: federal tax for a single filer (no QBI deduction, credits or state tax). Not a substitute for professional tax advice.</string>
     <string name="tax_next_quarter">Next quarter: %1$s</string>
     <string name="tax_in_days">In %1$d days</string>
     <string name="tax_income">Income</string>
@@ -497,9 +505,16 @@
     <string name="tax_per_diem">Per Diem (%1$d days × $80 × 80%%): -$%2$.2f</string>
     <string name="tax_total_deductions">Total deductions: -$%1$.2f</string>
     <string name="taxable_income">Taxable income</string>
-    <string name="tax_total_owed">Total owed: $%1$.2f</string>
-    <string name="tax_se_tax">SE Tax (~15.3%%): $%1$.2f</string>
-    <string name="tax_federal_tax">Federal Tax: $%1$.2f</string>
+    <string name="tax_total_owed">Estimated tax: $%1$.2f</string>
+    <string name="tax_se_tax">Self-employment tax (15.3%% of 92.35%%): $%1$.2f</string>
+    <string name="tax_federal_tax">Federal income tax: $%1$.2f</string>
+    <string name="tax_maintenance_deduction">Maintenance: -$%1$.2f</string>
+    <string name="tax_misc_deduction">Other expenses: -$%1$.2f</string>
+    <string name="tax_net_profit">Net profit: $%1$.2f</string>
+    <string name="tax_half_se_deduction">Half of self-employment tax: -$%1$.2f</string>
+    <string name="tax_standard_deduction">Standard deduction (single, %1$d): -$%2$.2f</string>
+    <string name="tax_table_year_note">IRS figures not out yet for %1$d; using %2$d.</string>
+    <string name="tax_due_today">Due today</string>
 
     <string name="forecast_above">Ahead of schedule! Gross income is $%1$.0f above expected</string>
     <string name="forecast_on_track">On track</string>
@@ -515,6 +530,9 @@
     <string name="add_paycheck_file_hint">Pick a PDF, photo, or document — the app fills in the total. Nothing is saved until you confirm.</string>
     <string name="add_paycheck_parsing">Reading file…</string>
     <string name="add_paycheck_file_name">File: %1$s</string>
+    <string name="add_paycheck_replace_title">Replace this week’s paycheck?</string>
+    <string name="add_paycheck_replace_message">There is already a paycheck for %1$s: %2$s. Replace it with %3$s?</string>
+    <string name="add_paycheck_replace_confirm">Replace</string>
     <string name="add_paycheck_file_parsed">Paycheck recognized. Check the amount and week, then tap Save.</string>
     <string name="add_paycheck_file_totals_mismatch">The totals on this statement do not match each other. Check the amount and week before saving.</string>
     <string name="add_paycheck_file_read_failed">Could not read the file. Try another document or enter the amount manually.</string>
@@ -1226,7 +1244,7 @@
     <string name="sync_receipt_extract_failed">Could not download the file: %1$s</string>
     <string name="sync_parse_failed">❓ Could not recognize as load, paycheck, or diesel. Send text with Trip ID / Grand Total / fuel Total. /help — tips.</string>
     <string name="sync_restore_manual_prompt">🔄 Send me old load messages (one or several).\n\nTo exit: /cancel</string>
-    <string name="sync_restore_manual_added">✅ Load #%1$s added: %2$d miles for $%3$s</string>
+    <string name="sync_restore_manual_added">✅ Load #%1$s added: %2$.0f miles for $%3$s</string>
     <string name="sync_restore_manual_not_load">❌ Does not look like a load. Skipping.</string>
     <string name="sync_restore_manual_cancelled">Restore mode cancelled.</string>
     <string name="sync_restore_not_active">Restore mode is not active.</string>
@@ -1296,6 +1314,8 @@
     <string name="auto_restore_success">✅ Data restored. Loads: %1$d</string>
     <string name="auto_restore_failed">Could not restore: %1$s</string>
     <string name="auto_restore_no_file">Auto-backup not found</string>
+    <string name="auto_restore_in_progress">Restoring…</string>
+    <string name="auto_restore_backup_date">Latest intact backup: %1$s</string>
     <string name="load_detail_not_found">Load not found</string>
 
     <!-- Community -->
@@ -1324,10 +1344,12 @@
     <string name="settings_delete_account_success">All data deleted</string>
     <string name="settings_delete_account_error">Could not delete account</string>
     <string name="biometric_unlock_title">Unlock</string>
-    <string name="biometric_unlock_subtitle">Confirm with fingerprint or Face ID</string>
+    <string name="biometric_unlock_subtitle">Confirm with fingerprint, face or phone PIN</string>
     <string name="biometric_unlock_retry">Try again</string>
     <string name="biometric_unlock_cancelled">Unlock cancelled</string>
     <string name="biometric_unlock_failed">Not recognized. Try again</string>
+    <string name="biometric_unlock_no_screen_lock">Screen lock is off on this phone. Turn on a PIN or fingerprint in phone settings, or sign in with your password.</string>
+    <string name="biometric_unlock_sign_in_password">Sign in with password</string>
     <string name="biometric_opt_in_title">Quick unlock</string>
     <string name="biometric_opt_in_message">Use fingerprint or Face ID to unlock the app after sign-in?</string>
     <string name="biometric_opt_in_enable">Enable</string>

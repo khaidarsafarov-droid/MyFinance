@@ -7,12 +7,15 @@ import com.truckerload.R
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.MaintenanceRepository
+import com.truckerload.data.repository.MiscExpenseRepository
 import com.truckerload.data.repository.PaycheckRepository
 import com.truckerload.data.repository.PerDiemOverrideRepository
 import com.truckerload.domain.money.sum
 import com.truckerload.domain.tax.AccountantExportSection
 import com.truckerload.domain.tax.PerDiemCalculator
 import com.truckerload.domain.tax.PerDiemDayOverrides
+import com.truckerload.domain.tax.QuarterlyTaxDates
+import com.truckerload.domain.tax.TaxEstimator
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.utils.AccountantWorkbookBuilder
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +27,7 @@ import com.truckerload.utils.runCatchingCancellable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.util.Calendar
 import javax.inject.Inject
 
@@ -32,11 +36,19 @@ data class TaxTrackerUiState(
     val calendarMonth: Int = Calendar.getInstance().get(Calendar.MONTH) + 1,
     val totalGrossIncome: Double = 0.0,
     val dieselDeductions: Double = 0.0,
+    val maintenanceDeductions: Double = 0.0,
+    val miscDeductions: Double = 0.0,
+    /** Diesel + maintenance + other expenses (per diem is shown separately). */
     val totalDeductions: Double = 0.0,
     val perDiemDays: Int = 0,
     val perDiemAmount: Double = 0.0,
     /** Unique on-duty YYYY-MM-DD dates for [year] (calendar dots), after manual edits. */
     val perDiemDates: Set<String> = emptySet(),
+    val netProfit: Double = 0.0,
+    val halfSeDeduction: Double = 0.0,
+    val standardDeduction: Double = 0.0,
+    /** IRS table year used; differs from [year] when that year's figures are not out yet. */
+    val taxTableYear: Int = 0,
     val taxableIncome: Double = 0.0,
     val selfEmploymentTax: Double = 0.0,
     val federalTax: Double = 0.0,
@@ -51,13 +63,8 @@ data class TaxTrackerUiState(
     val exportMessage: String? = null,
 )
 
-private val QUARTERLY_DATES = listOf(
-    Triple(4, 15, "Q1"),
-    Triple(6, 15, "Q2"),
-    Triple(9, 15, "Q3"),
-    Triple(1, 15, "Q4"),
-)
-
+// Hilt-injected repositories: every tax input has its own source.
+@Suppress("LongParameterList")
 @HiltViewModel
 class TaxTrackerViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
@@ -66,6 +73,7 @@ class TaxTrackerViewModel @Inject constructor(
     private val loadRepository: LoadRepository,
     private val maintenanceRepository: MaintenanceRepository,
     private val perDiemOverrideRepository: PerDiemOverrideRepository,
+    private val miscExpenseRepository: MiscExpenseRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TaxTrackerUiState())
@@ -212,6 +220,12 @@ class TaxTrackerViewModel @Inject constructor(
                     paycheck.grossAmount?.takeIf { it.isPositive() } ?: paycheck.netAmount
                 }.sum().cents / 100.0
                 val dieselDed = diesel.map { it.totalAmount }.sum().cents / 100.0
+                val maintenanceDed = maintenanceRepository.getArchiveForYear(year)
+                    .map { it.amount }.sum().cents / 100.0
+                val yearPrefix = "%04d-".format(year)
+                val miscDed = miscExpenseRepository.getAllOnce()
+                    .filter { it.date.startsWith(yearPrefix) }
+                    .map { it.amount }.sum().cents / 100.0
                 val autoDates = PerDiemCalculator.uniqueOnDutyDates(loads, year)
                 val perDiemDates = PerDiemDayOverrides.apply(
                     autoDates,
@@ -219,16 +233,18 @@ class TaxTrackerViewModel @Inject constructor(
                 )
                 val perDiemDays = perDiemDates.size
                 val perDiemAmt = PerDiemCalculator.deductibleAmount(perDiemDays)
-                val totalDed = dieselDed
-                val taxable = (totalGross - totalDed - perDiemAmt).coerceAtLeast(0.0)
-
-                val seTax = taxable * 0.153 * 0.9235
-                val fedTax = calculateFederalTax(taxable)
-                val totalOwed = seTax + fedTax
-
-                val (daysUntil, nextDate) = getNextQuarterlyDate()
+                val totalDed = dieselDed + maintenanceDed + miscDed
+                val estimate = TaxEstimator.estimate(
+                    year = year,
+                    grossIncome = totalGross,
+                    businessExpenses = totalDed,
+                    perDiemDeduction = perDiemAmt,
+                )
+                val deadline = QuarterlyTaxDates.next(LocalDate.now())
+                val due = deadline.date
+                val nextDate = "Q${deadline.quarter} ${due.monthValue}/${due.dayOfMonth}/${due.year}"
                 val reserved = 0.0
-                val shortfall = (totalOwed - reserved).coerceAtLeast(0.0)
+                val shortfall = (estimate.totalEstimatedTax - reserved).coerceAtLeast(0.0)
                 if (generation != taxGeneration) return@runCatchingCancellable
                 autoPerDiemDates = autoDates
                 _uiState.update {
@@ -236,15 +252,21 @@ class TaxTrackerViewModel @Inject constructor(
                         year = year,
                         totalGrossIncome = totalGross,
                         dieselDeductions = dieselDed,
+                        maintenanceDeductions = maintenanceDed,
+                        miscDeductions = miscDed,
                         totalDeductions = totalDed,
                         perDiemDays = perDiemDays,
                         perDiemAmount = perDiemAmt,
                         perDiemDates = perDiemDates,
-                        taxableIncome = taxable,
-                        selfEmploymentTax = seTax,
-                        federalTax = fedTax,
-                        totalTaxOwed = totalOwed,
-                        daysUntilNextQuarterly = daysUntil,
+                        netProfit = estimate.netProfit,
+                        halfSeDeduction = estimate.halfSeDeduction,
+                        standardDeduction = estimate.standardDeduction,
+                        taxTableYear = estimate.tableYear,
+                        taxableIncome = estimate.taxableIncome,
+                        selfEmploymentTax = estimate.selfEmploymentTax,
+                        federalTax = estimate.federalIncomeTax,
+                        totalTaxOwed = estimate.totalEstimatedTax,
+                        daysUntilNextQuarterly = deadline.daysUntil,
                         nextQuarterlyDate = nextDate,
                         reservedAmount = reserved,
                         shortfall = shortfall,
@@ -262,49 +284,5 @@ class TaxTrackerViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    private fun calculateFederalTax(taxable: Double): Double {
-        if (taxable <= 0) return 0.0
-        val brackets = listOf(
-            11600.0 to 0.10,
-            47150.0 to 0.12,
-            100525.0 to 0.22,
-            191950.0 to 0.24,
-            243725.0 to 0.32,
-            609350.0 to 0.35,
-            Double.MAX_VALUE to 0.37,
-        )
-        var tax = 0.0
-        var remaining = taxable
-        var prevLimit = 0.0
-        for ((limit, rate) in brackets) {
-            val bracketSize = (limit - prevLimit).coerceAtLeast(0.0)
-            val inBracket = minOf(remaining, bracketSize)
-            tax += inBracket * rate
-            remaining -= inBracket
-            if (remaining <= 0) break
-            prevLimit = limit
-        }
-        return tax
-    }
-
-    private fun getNextQuarterlyDate(): Pair<Int, String> {
-        val todayCal = Calendar.getInstance()
-        val todayYear = todayCal.get(Calendar.YEAR)
-        for ((month, day, label) in QUARTERLY_DATES) {
-            val qCal = Calendar.getInstance().apply {
-                clear()
-                set(Calendar.YEAR, if (month == 1) todayYear + 1 else todayYear)
-                set(Calendar.MONTH, month - 1)
-                set(Calendar.DAY_OF_MONTH, day)
-            }
-            val millisUntil = qCal.timeInMillis - todayCal.timeInMillis
-            val daysUntil = ((millisUntil + 23 * 60 * 60 * 1000L) / (24 * 60 * 60 * 1000L)).toInt()
-            if (daysUntil > 0) {
-                return Pair(daysUntil, "$label $month/$day")
-            }
-        }
-        return Pair(0, "")
     }
 }

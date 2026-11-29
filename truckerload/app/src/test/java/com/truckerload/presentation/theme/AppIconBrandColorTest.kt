@@ -6,7 +6,7 @@ import javax.imageio.ImageIO
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Launcher mark is Midnight & Gold. In-app logo plate stays on the theme primary. */
+/** Launcher mark is Midnight & Gold. In-app logo plate uses the same midnight hero. */
 class AppIconBrandColorTest {
 
     @Test
@@ -30,10 +30,15 @@ class AppIconBrandColorTest {
     }
 
     @Test
-    fun inAppLogoPlate_usesForestPrimary() {
+    fun inAppLogoPlate_isMidnightGold() {
         val src = readSource("presentation/components/AppBrandLogo.kt")
-        assertTrue(src.contains("SoftUiColors.ForestPrimary"))
+        assertTrue(src.contains("LocalBrandPalette"))
+        assertTrue(src.contains("heroStart"))
+        assertTrue(src.contains("heroEnd"))
+        assertTrue(src.contains("goldEnd"))
+        assertTrue(!src.contains("SoftUiColors.ForestPrimary"))
         assertTrue(!src.contains("0xFF143882"))
+        assertTrue(!src.contains("0xFF3F3D9E"))
     }
 
     @Test

@@ -33,9 +33,9 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
 import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.theme.LocalTruckColors
 import java.io.File
-import java.time.Instant
+import com.truckerload.utils.dateStringToUtcDatePickerMillis
+import com.truckerload.utils.utcDatePickerMillisToDateString
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -126,19 +126,14 @@ internal fun IsoDatePickerDialog(
     onConfirm: (String) -> Unit,
 ) {
     val tc = LocalTruckColors.current
-    val zone = ZoneId.systemDefault()
-    val initialMillis = runCatching {
-        LocalDate.parse(initial).atStartOfDay(zone).toInstant().toEpochMilli()
-    }.getOrElse { System.currentTimeMillis() }
+    val initialMillis = isoDatePickerInitialMillis(initial)
     val state = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {
                 val millis = state.selectedDateMillis ?: return@TextButton
-                val date = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
-                    .format(DateTimeFormatter.ISO_LOCAL_DATE)
-                onConfirm(date)
+                onConfirm(utcDatePickerMillisToDateString(millis))
             }) {
                 Text(stringResource(R.string.common_save))
             }
@@ -157,6 +152,7 @@ internal fun IsoDatePickerDialog(
 @Composable
 internal fun errorText(key: String): String = when (key) {
     "empty_title" -> stringResource(R.string.maintenance_error_empty_title)
+
     "invalid_interval" -> stringResource(
         if (com.truckerload.domain.units.DisplayUnits.isMetric) {
             R.string.maintenance_error_interval_km
@@ -164,6 +160,7 @@ internal fun errorText(key: String): String = when (key) {
             R.string.maintenance_error_interval
         },
     )
+
     "invalid_odometer" -> stringResource(
         if (com.truckerload.domain.units.DisplayUnits.isMetric) {
             R.string.maintenance_error_odometer_km
@@ -171,10 +168,27 @@ internal fun errorText(key: String): String = when (key) {
             R.string.maintenance_error_odometer
         },
     )
+
     "invalid_due_date" -> stringResource(R.string.maintenance_error_due_date)
+
     "invalid_repeat" -> stringResource(R.string.maintenance_error_repeat)
+
     "empty_description" -> stringResource(R.string.maintenance_error_description)
+
     "invalid_amount" -> stringResource(R.string.maintenance_error_amount)
+
     "empty_lines" -> stringResource(R.string.maintenance_error_empty_lines)
+
     else -> stringResource(R.string.common_save_failed)
 }
+
+/**
+ * Material3 DatePicker works in UTC-midnight millis. Reading them in the phone's zone shifted
+ * every picked maintenance date one day back in the US (audit G5-02/03). When [initial] is empty
+ * or broken we fall back to the phone's *local* today: raw System.currentTimeMillis() is already
+ * "tomorrow" in UTC after ~7 PM Eastern.
+ */
+internal fun isoDatePickerInitialMillis(initial: String, today: LocalDate = LocalDate.now()): Long =
+    dateStringToUtcDatePickerMillis(initial)
+        ?: dateStringToUtcDatePickerMillis(today.format(DateTimeFormatter.ISO_LOCAL_DATE))
+        ?: 0L
