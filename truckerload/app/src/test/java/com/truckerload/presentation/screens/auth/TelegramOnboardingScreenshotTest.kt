@@ -99,7 +99,7 @@ class TelegramOnboardingScreenshotTest {
                 code = "482913",
                 botUsername = "ivan_truckorig_bot",
                 lookup = lookup,
-                openLabelRes = R.string.telegram_onboarding_open_bot_start,
+                openLabel = R.string.telegram_onboarding_open_bot_start,
                 onRetry = {},
             )
         }

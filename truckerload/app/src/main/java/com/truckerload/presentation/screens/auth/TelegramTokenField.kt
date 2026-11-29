@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
  * «Вставить» and the eye toggle sit inside the field, so there is no separate button below it.
  */
 @Composable
-internal fun TelegramTokenField(value: String, onValueChange: (String) -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
+internal fun TelegramTokenField(value: String, onValueChange: (String) -> Unit, enabled: Boolean) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     var visible by remember { mutableStateOf(false) }
@@ -46,7 +46,7 @@ internal fun TelegramTokenField(value: String, onValueChange: (String) -> Unit, 
         onValueChange = onValueChange,
         label = { Text(stringResource(R.string.settings_telegram_token_label)) },
         placeholder = { Text(stringResource(R.string.settings_telegram_token_placeholder)) },
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         singleLine = true,
         enabled = enabled,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -76,14 +76,11 @@ internal fun TelegramTokenField(value: String, onValueChange: (String) -> Unit, 
 }
 
 /** First clipboard item as trimmed text, or null when there is nothing to paste. */
-internal fun clipboardText(context: Context): String? = runCatching { context.getSystemService(ClipboardManager::class.java)?.primaryClip }
-    .getOrNull()
-    ?.takeIf { it.itemCount > 0 }
-    ?.getItemAt(0)
-    ?.coerceToText(context)
-    ?.toString()
-    ?.trim()
-    ?.takeIf { it.isNotEmpty() }
+internal fun clipboardText(context: Context): String? {
+    val clip = runCatching { context.getSystemService(ClipboardManager::class.java)?.primaryClip }.getOrNull()
+    val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
+    return text?.takeIf { it.isNotEmpty() }
+}
 
 /** Maps a [com.truckerload.data.remote.TelegramTokenActivator] failure to user text. */
 internal fun telegramTokenErrorText(context: Context, error: Throwable): String = when (error.message) {

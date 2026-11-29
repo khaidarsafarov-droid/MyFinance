@@ -110,7 +110,7 @@ internal fun TelegramOnboardingPairStep(onDone: () -> Unit) {
     )
     TelegramPairingBlock(
         onStatus = { status = it },
-        openLabelRes = R.string.telegram_onboarding_open_bot_start,
+        openLabel = R.string.telegram_onboarding_open_bot_start,
     )
     status?.let {
         Text(it, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)

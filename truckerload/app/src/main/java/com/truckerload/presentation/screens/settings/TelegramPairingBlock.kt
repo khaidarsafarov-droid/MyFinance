@@ -41,7 +41,7 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
  * shown instead of the button silently disappearing.
  */
 @Composable
-fun TelegramPairingBlock(onStatus: (String) -> Unit, @StringRes openLabelRes: Int = R.string.settings_telegram_open_bot) {
+fun TelegramPairingBlock(onStatus: (String) -> Unit, @StringRes openLabel: Int = R.string.settings_telegram_open_bot) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val tc = LocalTruckColors.current
@@ -91,7 +91,7 @@ fun TelegramPairingBlock(onStatus: (String) -> Unit, @StringRes openLabelRes: In
         code = code,
         botUsername = botUsername,
         lookup = lookup,
-        openLabelRes = openLabelRes,
+        openLabel = openLabel,
         onRetry = { attempt++ },
     )
 }
@@ -102,7 +102,7 @@ internal fun TelegramPairingPrompt(
     code: String?,
     botUsername: String?,
     lookup: BotLookup,
-    @StringRes openLabelRes: Int,
+    @StringRes openLabel: Int,
     onRetry: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -126,7 +126,7 @@ internal fun TelegramPairingPrompt(
             },
             modifier = Modifier.fillMaxWidth().height(48.dp),
         ) {
-            Text(stringResource(openLabelRes))
+            Text(stringResource(openLabel))
         }
 
         lookup == BotLookup.FAILED -> {
