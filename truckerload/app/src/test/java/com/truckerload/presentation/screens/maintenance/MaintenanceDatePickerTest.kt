@@ -5,8 +5,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import com.truckerload.utils.utcDatePickerMillisToDateString
-import java.time.LocalDate
-import java.util.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -16,6 +14,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.LocalDate
+import java.util.TimeZone
 
 /** Audit G5-02/03: the maintenance date must not shift a day in US time zones. */
 @RunWith(RobolectricTestRunner::class)
