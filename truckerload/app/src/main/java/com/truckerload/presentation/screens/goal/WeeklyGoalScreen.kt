@@ -14,6 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,8 +26,12 @@ import com.truckerload.R
 import com.truckerload.domain.goal.DayPlanRow
 import com.truckerload.domain.goal.PaceStatus
 import com.truckerload.domain.goal.WeeklyGoalProgress
+import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.components.WeeklyGoalSkeleton
 import com.truckerload.presentation.components.verticalContentScroll
+import com.truckerload.presentation.premium.PremiumPaywallOverlay
+import com.truckerload.presentation.premium.PremiumTeaserCard
+import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.focusAfterNavigate
 import com.truckerload.presentation.utils.useNavigationRail
@@ -68,6 +75,11 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
         }
     }
 
+    val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
+    var paywallOpen by remember { mutableStateOf(false) }
+    if (paywallOpen) {
+        PremiumPaywallOverlay(PremiumFeature.WEEKLY_GOAL, onDismiss = { paywallOpen = false })
+    }
     val brand = LocalBrandPalette.current
     // Phone chrome already applies the status-bar inset. A second scaffold inset
     // would leave a page-colored band above the hero.
@@ -100,6 +112,8 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
             onSaveGoal = viewModel::saveGoal,
             onCancelEdit = viewModel::cancelEditingGoal,
             onSuggestedGoal = viewModel::applySuggestedGoal,
+            paceUnlocked = premium.allows(PremiumFeature.WEEKLY_GOAL),
+            onOpenPremium = { paywallOpen = true },
             modifier = Modifier
                 .fillMaxSize()
                 .focusAfterNavigate(key = "weekly-goal", enabled = motionSettled)
@@ -124,6 +138,8 @@ internal fun WeeklyGoalContent(
     onCancelEdit: () -> Unit,
     onSuggestedGoal: (Double) -> Unit,
     modifier: Modifier = Modifier,
+    paceUnlocked: Boolean = true,
+    onOpenPremium: () -> Unit = {},
 ) {
     val brand = LocalBrandPalette.current
     val bottomGap = if (useNavigationRail()) 24.dp else 96.dp
@@ -155,11 +171,22 @@ internal fun WeeklyGoalContent(
             )
         }
         Spacer(Modifier.height(16.dp))
-        WeeklyGoalDayPlanCard(
-            progress = progress,
-            dayPlan = dayPlan,
-            motionSettled = motionSettled,
-        )
+        if (paceUnlocked) {
+            WeeklyGoalDayPlanCard(
+                progress = progress,
+                dayPlan = dayPlan,
+                motionSettled = motionSettled,
+            )
+        } else {
+            // Free goal: target and progress above. Pace / day plan is a soft Premium teaser.
+            PremiumTeaserCard(
+                title = stringResource(R.string.goal_premium_teaser_title),
+                body = stringResource(R.string.goal_premium_teaser_body),
+                action = stringResource(R.string.premium_teaser_open),
+                onOpen = onOpenPremium,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
         Spacer(Modifier.height(bottomGap))
     }
 }

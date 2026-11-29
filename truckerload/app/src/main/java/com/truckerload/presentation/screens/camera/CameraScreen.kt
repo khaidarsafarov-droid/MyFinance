@@ -57,6 +57,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.truckerload.R
+import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.presentation.premium.PremiumPaywallOverlay
+import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.theme.BentoGlassTheme
@@ -100,16 +103,18 @@ fun CameraScreen(
                 grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
     }
 
-    LaunchedEffect(Unit) {
-        if (!hasCameraPermission || !hasLocationPermission) {
-            permissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.CAMERA,
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                ),
-            )
+    // Location is only needed for the Premium GPS stamp; free photos ask for the camera only.
+    val proofStamp by rememberPremiumAccess().status.collectAsStateWithLifecycle()
+    val stampUnlocked = proofStamp.allows(PremiumFeature.CAMERA)
+    var stampPaywall by remember { mutableStateOf(false) }
+    LaunchedEffect(stampUnlocked) {
+        val wantLocation = stampUnlocked && !hasLocationPermission
+        if (!hasCameraPermission || wantLocation) {
+            permissionLauncher.launch(CameraPermissions.request(stampUnlocked))
         }
+    }
+    if (stampPaywall) {
+        PremiumPaywallOverlay(PremiumFeature.CAMERA, onDismiss = { stampPaywall = false })
     }
 
     // Seed with current size so remounting after batch review does not re-toast old photos.
@@ -272,7 +277,21 @@ fun CameraScreen(
                             .padding(16.dp),
                     )
 
-                    if (!hasLocationPermission) {
+                    if (!stampUnlocked) {
+                        Text(
+                            text = stringResource(R.string.camera_proof_stamp_teaser),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 88.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                    CircleShape,
+                                )
+                                .clickable { stampPaywall = true }
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    } else if (!hasLocationPermission) {
                         Text(
                             text = stringResource(R.string.camera_continue_without_gps),
                             color = MaterialTheme.colorScheme.onSurface,
@@ -368,4 +387,17 @@ private fun PermissionMessage(message: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.padding(24.dp),
     )
+}
+
+/** Camera permission set: location only when the Premium GPS stamp will use it. */
+internal object CameraPermissions {
+    fun request(proofStamp: Boolean): Array<String> = if (proofStamp) {
+        arrayOf(
+            Manifest.permission.CAMERA,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        )
+    } else {
+        arrayOf(Manifest.permission.CAMERA)
+    }
 }

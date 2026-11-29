@@ -16,6 +16,13 @@ import java.util.concurrent.atomic.AtomicReference
 
 class PhotoManager(private val context: Context) {
 
+    /**
+     * Premium proof stamp: date/time, city, ZIP and GPS printed on the photo. When false
+     * (free plan) the photo keeps only the trip title, and no location is printed.
+     */
+    @Volatile
+    var proofStamp: Boolean = true
+
     private val photosDir: File
         get() = MediaStorage.photosDir(context)
 
@@ -89,17 +96,21 @@ class PhotoManager(private val context: Context) {
         val header = title?.takeIf { it.isNotBlank() }
             ?: context.getString(com.truckerload.R.string.watermark_app_name)
         val dateLine = formatDateTime(timestamp)
-        val lines = listOf(
-            header,
-            dateLine,
-            locationData.cityStateLine.ifBlank { unknown },
-            locationData.zipCode.ifBlank { unknown },
-            resolveGpsWatermarkLine(
-                hasCoordinates = locationData.hasCoordinates,
-                coordinatesLine = locationData.coordinatesLine,
-                unknownLabel = unknown,
-            ),
-        )
+        val lines = if (!proofStamp) {
+            listOf(header)
+        } else {
+            listOf(
+                header,
+                dateLine,
+                locationData.cityStateLine.ifBlank { unknown },
+                locationData.zipCode.ifBlank { unknown },
+                resolveGpsWatermarkLine(
+                    hasCoordinates = locationData.hasCoordinates,
+                    coordinatesLine = locationData.coordinatesLine,
+                    unknownLabel = unknown,
+                ),
+            )
+        }
 
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
