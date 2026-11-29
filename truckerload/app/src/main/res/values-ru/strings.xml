@@ -290,14 +290,18 @@
     <string name="goal_tile_remaining">Осталось</string>
     <string name="goal_tile_per_day">Нужно в день</string>
     <string name="goal_day_plan_title">План по дням</string>
+    <string name="goal_day_plan_norm">Дневная норма (цель ÷ 7)</string>
     <string name="goal_days_left_chip">Осталось %1$d дн.</string>
     <string name="goal_day_today">Сегодня · %1$s</string>
     <string name="goal_day_fact">факт · %1$d%% плана</string>
     <string name="goal_day_needed">нужно</string>
+    <string name="goal_day_by_load">по грузу · %1$d%% плана</string>
     <string name="goal_day_today_cd">Сегодня</string>
     <string name="goal_day_met_cd">День закрыт по плану</string>
     <string name="goal_day_missed_cd">День ниже плана</string>
     <string name="goal_day_future_cd">День ещё впереди</string>
+    <string name="goal_day_booked_cd">День с запланированным грузом</string>
+    <string name="goal_day_plan_reconcile">В днях %1$s · в итоге недели %2$s — часть груза в другой неделе</string>
     <string name="nav_settings">Настройки</string>
 
     <!-- Camera & scanner -->

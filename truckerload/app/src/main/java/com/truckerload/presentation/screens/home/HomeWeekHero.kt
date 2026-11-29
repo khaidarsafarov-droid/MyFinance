@@ -304,7 +304,7 @@ private fun HomeGoalRingLabels(percent: Float, caption: String, onHero: Color) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "${percent.toInt()}%",
+            text = "${WeeklyGoalCalculator.displayPercentLabel(percent)}%",
             maxLines = 1,
             softWrap = false,
             textAlign = TextAlign.Center,
