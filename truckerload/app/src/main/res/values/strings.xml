@@ -644,7 +644,6 @@
     <string name="misc_expense_receipt_remove">Remove</string>
     <string name="misc_expense_total">Total: %1$s</string>
     <string name="misc_expense_empty">No expenses yet. Tap + to add one.</string>
-    <string name="misc_expense_error_amount">Enter an amount greater than zero</string>
     <string name="misc_expense_error_description">Add a description</string>
     <string name="misc_expense_error_date">Pick a date</string>
     <string name="misc_expense_delete_title">Delete expense?</string>

@@ -648,7 +648,6 @@
     <string name="misc_expense_receipt_remove">Убрать</string>
     <string name="misc_expense_total">Всего: %1$s</string>
     <string name="misc_expense_empty">Пока нет расходов. Нажмите +, чтобы добавить.</string>
-    <string name="misc_expense_error_amount">Укажите сумму больше нуля</string>
     <string name="misc_expense_error_description">Добавьте описание</string>
     <string name="misc_expense_error_date">Выберите дату</string>
     <string name="misc_expense_delete_title">Удалить расход?</string>
