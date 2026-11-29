@@ -1715,9 +1715,9 @@
         <error line="7" column="5" source="standard:class-signature" />
         <error line="8" column="5" source="standard:class-signature" />
         <error line="8" column="32" source="standard:class-signature" />
-        <error line="39" column="5" source="standard:class-signature" />
-        <error line="40" column="5" source="standard:class-signature" />
-        <error line="40" column="36" source="standard:class-signature" />
+        <error line="46" column="5" source="standard:class-signature" />
+        <error line="47" column="5" source="standard:class-signature" />
+        <error line="47" column="36" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/premium/PremiumPolicy.kt">
         <error line="16" column="5" source="standard:class-signature" />
