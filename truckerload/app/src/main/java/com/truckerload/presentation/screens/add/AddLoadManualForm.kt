@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
@@ -301,7 +302,7 @@ fun AddLoadManualForm(
                 onClick = { showDatePicker = true },
                 label = {
                     AppChipLabel(
-                        customDate?.let { formatAddLoadDate(it, java.util.Locale.getDefault()) }
+                        customDate?.let { formatAddLoadDate(it, LocalLocale.current.platformLocale) }
                             ?: stringResource(R.string.add_load_date_pick),
                     )
                 },
