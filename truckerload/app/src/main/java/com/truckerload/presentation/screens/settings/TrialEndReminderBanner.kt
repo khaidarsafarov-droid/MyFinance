@@ -60,7 +60,7 @@ internal fun TrialEndReminderBanner(onManage: () -> Unit) {
     if (!decision.showBanner) return
 
     val brand = LocalBrandPalette.current
-    val price = PremiumOfferPrice.display(state.formattedPrice)
+    val price = PremiumOfferPrice.fromPlay(state.formattedPrice)
     val date = TrialReminderPolicy.endDate(state.trialEndMillis, locale, ZoneId.systemDefault())
     Column(
         modifier = Modifier
@@ -72,7 +72,11 @@ internal fun TrialEndReminderBanner(onManage: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Text(
-                text = stringResource(R.string.trial_reminder_body, date, price),
+                text = if (price != null) {
+                    stringResource(R.string.trial_reminder_body, date, price)
+                } else {
+                    stringResource(R.string.trial_reminder_body_no_price, date)
+                },
                 color = brand.heroText,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier

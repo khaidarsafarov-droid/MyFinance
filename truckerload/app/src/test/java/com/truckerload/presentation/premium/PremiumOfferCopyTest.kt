@@ -5,6 +5,7 @@ import com.truckerload.domain.premium.PremiumOfferPrice
 import com.truckerload.domain.premium.PremiumPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,11 +18,36 @@ import org.robolectric.annotation.Config
 class PremiumOfferCopyTest {
 
     @Test
-    fun price_usesPlayTextOrTheUsCatalogConstant() {
-        assertEquals("$2.99", PremiumPolicy.usMonthlyPriceLabel())
-        assertEquals("$2.99", PremiumOfferPrice.display(null))
-        assertEquals("$2.99", PremiumOfferPrice.display("  "))
-        assertEquals("2,99 €", PremiumOfferPrice.display(" 2,99 € "))
+    fun price_usesOnlyPlayText() {
+        assertNull(PremiumOfferPrice.fromPlay(null))
+        assertNull(PremiumOfferPrice.fromPlay("  "))
+        assertEquals("2,99 €", PremiumOfferPrice.fromPlay(" 2,99 € "))
+        assertEquals(2_990_000L, PremiumPolicy.US_MONTHLY_PRICE_MICROS)
+    }
+
+    @Test
+    fun copy_neverHardcodesTheCatalogPrice() {
+        listOf("", "ru", "es", "fr").forEach { qualifier ->
+            val resources = localized(qualifier)
+            listOf(
+                R.string.premium_body,
+                R.string.premium_price_pill_no_price,
+                R.string.premium_offer_price_line_no_price,
+            ).forEach { res ->
+                val text = resources.getString(res)
+                assertFalse("$qualifier: $text", text.contains("2.99") || text.contains("2,99"))
+            }
+            assertTrue(resources.getString(R.string.premium_price_pill, "X€").contains("X€"))
+            assertTrue(resources.getString(R.string.premium_price_pill_paid, "X€").contains("X€"))
+            assertTrue(resources.getString(R.string.trial_reminder_body_no_price, "D1").contains("D1"))
+        }
+    }
+
+    private fun localized(qualifier: String): android.content.res.Resources {
+        val app = RuntimeEnvironment.getApplication()
+        val config = android.content.res.Configuration(app.resources.configuration)
+        config.setLocale(if (qualifier.isEmpty()) java.util.Locale.US else java.util.Locale.forLanguageTag(qualifier))
+        return app.createConfigurationContext(config).resources
     }
 
     @Test

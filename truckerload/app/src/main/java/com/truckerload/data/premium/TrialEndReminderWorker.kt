@@ -114,8 +114,12 @@ class TrialEndReminderWorker @AssistedInject constructor(
                 Locale.getDefault(),
                 ZoneId.systemDefault(),
             )
-            val price = PremiumOfferPrice.display(formattedPrice)
-            val body = context.getString(R.string.trial_reminder_body, date, price)
+            val price = PremiumOfferPrice.fromPlay(formattedPrice)
+            val body = if (price != null) {
+                context.getString(R.string.trial_reminder_body, date, price)
+            } else {
+                context.getString(R.string.trial_reminder_body_no_price, date)
+            }
             val pending = manageIntent(context)
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_premium)

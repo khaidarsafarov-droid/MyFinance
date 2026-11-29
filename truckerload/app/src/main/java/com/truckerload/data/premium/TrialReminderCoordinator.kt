@@ -95,6 +95,7 @@ class TrialReminderCoordinator(context: Context) {
 
     private fun isFreeMonthOffer(offer: PlaySubscriptionOffer): Boolean =
         offer.includesFreeMonth ||
+            offer.includesFreeTrial ||
             offer.offerId == PremiumPolicy.FREE_MONTH_OFFER_ID ||
             PremiumPolicy.FREE_MONTH_OFFER_TAG in offer.offerTags
 }

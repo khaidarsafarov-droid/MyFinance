@@ -25,6 +25,13 @@ data class PlaySubscriptionOffer(
                 phases.any { it.priceAmountMicros > 0L }
         }
 
+    /** First phase is free (any length: the live `free-week`, `free-2-weeks`, …), then a paid renewal. */
+    val includesFreeTrial: Boolean
+        get() {
+            val first = phases.firstOrNull() ?: return false
+            return first.priceAmountMicros == 0L && phases.any { it.priceAmountMicros > 0L }
+        }
+
     /** Recurring price Play will charge after the free phase. Null if Play sent no paid phase. */
     val recurringFormattedPrice: String?
         get() = phases.lastOrNull { it.priceAmountMicros > 0L }?.formattedPrice?.takeIf { it.isNotBlank() }
@@ -43,17 +50,16 @@ data class PremiumOfferQuote(
 /**
  * Picks the offer to buy.
  *
- * Eligible new subscribers get the free month. Someone who already used the trial
- * only receives the paid base plan from Play, and that plan is what we launch.
+ * Eligible new subscribers get whatever free trial Play returns for the base plan, chosen by
+ * its free pricing phase, never by offer ID or tag. Someone who already used the trial only
+ * receives the paid base plan from Play, and that plan is what we launch.
  */
 object PlayOfferSelector {
     fun select(offers: List<PlaySubscriptionOffer>): PlaySubscriptionOffer? {
         if (offers.isEmpty()) return null
         val monthly = offers.filter { it.basePlanId == PremiumPolicy.PLAY_BASE_PLAN_ID }
         val pool = monthly.ifEmpty { offers }
-        return pool.firstOrNull { PremiumPolicy.FREE_MONTH_OFFER_TAG in it.offerTags }
-            ?: pool.firstOrNull { it.offerId == PremiumPolicy.FREE_MONTH_OFFER_ID }
-            ?: pool.firstOrNull { it.includesFreeMonth }
+        return pool.firstOrNull { it.includesFreeTrial }
             ?: pool.firstOrNull { it.offerId.isNullOrBlank() }
             ?: pool.first()
     }
