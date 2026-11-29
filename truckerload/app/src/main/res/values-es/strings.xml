@@ -153,6 +153,8 @@
     <string name="tablet_stat_gross">Bruto</string>
     <string name="tablet_home_goal_of">de %1$s esta semana</string>
     <string name="tablet_home_goal_set">Fija una meta semanal</string>
+    <string name="tablet_home_show_all">Mostrar todas (%1$d)</string>
+    <string name="tablet_home_collapse">Contraer</string>
     <string name="home_period_filter_label">Período</string>
     <string name="home_add_load_button">Agregar carga</string>
     <string name="analytics_export_cd">Compartir informe</string>
