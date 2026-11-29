@@ -18,7 +18,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Arms one alarm per reminder (and one daily miles anchor).
- * Exact path: [AlarmManager.setAlarmClock] when the ring is within a day, otherwise
+ * Exact path: [AlarmManager.setAlarmClock] only when an audible ring is within
+ * [MaintenanceReminderPlanner.SOON_WINDOW_MILLIS] (two hours), otherwise
  * [AlarmManager.setExactAndAllowWhileIdle]. Both still fire in Doze when exact alarms
  * are allowed. Otherwise an inexact while-idle alarm plus a WorkManager one-shot.
  */
@@ -31,6 +32,9 @@ object MaintenanceAlarmScheduler {
     const val EXTRA_ALARM_ID = "alarm_id"
     const val EXTRA_TASK_ID = "task_id"
     const val SAFETY_WORK = "maintenance_reminder_safety"
+
+    /** Re-sync interval of the WorkManager safety net (alarms lost to a force-stop or update). */
+    const val SAFETY_INTERVAL_HOURS = 12L
 
     enum class ArmMode {
         ALARM_CLOCK,
@@ -97,19 +101,33 @@ object MaintenanceAlarmScheduler {
         cancelOneShot(app, userId, alarmId)
     }
 
+    /**
+     * Safety net only while reminders can ring: notifications on and an open task.
+     * Otherwise it is cancelled so the phone is not woken for nothing.
+     */
+    fun syncSafetyNet(context: Context, wanted: Boolean) {
+        if (wanted) ensureSafetyNet(context) else cancelSafetyNet(context)
+    }
+
     fun ensureSafetyNet(context: Context) {
         val app = context.applicationContext
-        val request = PeriodicWorkRequestBuilder<MaintenanceReminderSafetyWorker>(6, TimeUnit.HOURS)
+        val request = PeriodicWorkRequestBuilder<MaintenanceReminderSafetyWorker>(SAFETY_INTERVAL_HOURS, TimeUnit.HOURS)
             .build()
         runCatching {
+            // UPDATE moves an existing 6-hour schedule to the new interval.
             WorkManager.getInstance(app).enqueueUniquePeriodicWork(
                 SAFETY_WORK,
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 request,
             )
         }.onFailure { error ->
             Log.w(TAG, "safety net not enqueued", error)
         }
+    }
+
+    fun cancelSafetyNet(context: Context) {
+        runCatching { WorkManager.getInstance(context.applicationContext).cancelUniqueWork(SAFETY_WORK) }
+            .onFailure { error -> Log.w(TAG, "safety net not cancelled", error) }
     }
 
     fun fireIntent(context: Context, userId: String, occurrence: Occurrence): PendingIntent {

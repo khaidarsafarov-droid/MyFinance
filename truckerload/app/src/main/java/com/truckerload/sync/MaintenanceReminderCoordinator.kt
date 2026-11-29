@@ -161,7 +161,8 @@ object MaintenanceReminderCoordinator {
         if (!notificationsOn) {
             cancelAlarms(app, userId, saved.alarms)
             store.write(userId, saved.copy(alarms = emptyList(), pending = emptyList()))
-            MaintenanceAlarmScheduler.ensureSafetyNet(app)
+            // Reminders are off: nothing to re-arm, so no periodic wake.
+            MaintenanceAlarmScheduler.syncSafetyNet(app, wanted = false)
             return
         }
         val db = runCatching { AppDatabase.getInstance(app, userId) }.getOrElse { error ->
@@ -257,7 +258,7 @@ object MaintenanceReminderCoordinator {
             userId,
             UserAlarms(states = states, alarms = desired, pending = emptyList()),
         )
-        MaintenanceAlarmScheduler.ensureSafetyNet(app)
+        MaintenanceAlarmScheduler.syncSafetyNet(app, wanted = tasks.any { !it.isCompleted })
     }
 
     private fun cancelAlarms(app: Context, userId: String, alarms: List<Occurrence>) {
