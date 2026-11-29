@@ -1,5 +1,7 @@
 package com.truckerload.presentation.screens.paycheck
 
+import com.truckerload.R
+
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -38,6 +40,7 @@ data class PaycheckEditorState(
     val originalSourceFilePath: String?,
     val error: PaycheckSalaryFields.Error? = null,
     val attachFailed: Boolean = false,
+    val actionErrorRes: Int? = null,
 )
 
 data class PaycheckJournalUiState(
@@ -91,7 +94,7 @@ class PaycheckJournalViewModel @Inject constructor(
             showAllWeeks = showAll,
             searchQuery = query,
             entries = if (result.isSuccess) visible else emptyList(),
-            total = if (result.isSuccess) scoped.map { it.netAmount }.sum().cents / 100.0 else 0.0,
+            total = if (result.isSuccess) visible.map { it.netAmount }.sum().cents / 100.0 else 0.0,
             phase = result.toPhase(visible.isEmpty()),
         )
     }
@@ -137,6 +140,10 @@ class PaycheckJournalViewModel @Inject constructor(
 
     fun showAllWeeks() {
         allWeeks.value = true
+    }
+
+    fun showThisWeek() {
+        allWeeks.value = false
     }
 
     fun setSearchQuery(value: String) {
@@ -213,7 +220,7 @@ class PaycheckJournalViewModel @Inject constructor(
         viewModelScope.launchExclusive(
             isSaving,
             TAG,
-            onError = { editor.value = current.copy(error = PaycheckSalaryFields.Error.NET) },
+            onError = { editor.value = current.copy(actionErrorRes = R.string.paycheck_save_failed) },
         ) {
             paycheckRepository.updatePaycheck(
                 current.paycheck.copy(
@@ -236,7 +243,7 @@ class PaycheckJournalViewModel @Inject constructor(
         viewModelScope.launchExclusive(
             isSaving,
             TAG,
-            onError = { editor.value = current.copy(error = PaycheckSalaryFields.Error.NET) },
+            onError = { editor.value = current.copy(actionErrorRes = R.string.paycheck_delete_failed) },
         ) {
             val paths = buildSet {
                 current.sourceFilePath?.let { add(it) }

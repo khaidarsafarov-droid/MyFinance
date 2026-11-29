@@ -1,8 +1,5 @@
 package com.truckerload.presentation.screens.edit
 
-import com.truckerload.presentation.icons.AppIcons
-
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -36,26 +33,30 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.model.Load
 import com.truckerload.presentation.components.DashboardHero
 import com.truckerload.presentation.components.DisputeSection
-import com.truckerload.presentation.components.formKeyboard
-import com.truckerload.presentation.components.formKeyboardActions
+import com.truckerload.presentation.components.EditLoadSkeleton
+import com.truckerload.presentation.components.OneUiBottomActionBar
 import com.truckerload.presentation.components.blurGate
 import com.truckerload.presentation.components.errorSupport
+import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.components.rememberBlurGate
 import com.truckerload.presentation.components.rememberFormBack
-import com.truckerload.utils.FieldErrors
-import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.add.EquipmentTypeChipRow
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
-import com.truckerload.utils.formatDateTimeForDisplay
-import com.truckerload.presentation.components.EditLoadSkeleton
 import com.truckerload.presentation.theme.focusAfterNavigate
+import com.truckerload.utils.FieldErrors
+import com.truckerload.utils.formatDateTimeForDisplay
+import com.truckerload.presentation.components.TlButton as Button
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,6 +95,7 @@ fun EditLoadScreen(
         } else {
             R.string.field_error_miles
         }
+
         else -> FieldErrors.milesRes(uiState.totalMiles)
     }
     val showRate = rateGate.visibleRes(rateError, uiState.showFieldErrors)
@@ -144,6 +146,28 @@ fun EditLoadScreen(
                     enabled = !uiState.isLoading && uiState.original != null,
                 ),
             )
+        },
+        bottomBar = {
+            if (!uiState.isLoading && uiState.original != null) {
+                OneUiBottomActionBar {
+                    Button(
+                        onClick = saveEdits,
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        enabled = !uiState.isSaving,
+                    ) {
+                        Text(
+                            if (uiState.isSaving) {
+                                stringResource(R.string.add_load_saving)
+                            } else {
+                                stringResource(R.string.edit_load_save_changes)
+                            },
+                        )
+                    }
+                    uiState.saveError?.let { err ->
+                        Text(err, color = tc.AccentExpense, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+            }
         },
     ) { padding ->
         Column(
@@ -287,6 +311,10 @@ fun EditLoadScreen(
                             shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
                             colors = fieldColors,
                         )
+                        EquipmentTypeChipRow(
+                            selected = uiState.equipmentType,
+                            onSelect = viewModel::setEquipmentType,
+                        )
                     }
                 }
                 uiState.disputeLoad?.let { dispute ->
@@ -299,24 +327,7 @@ fun EditLoadScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(24.dp))
-                Button(
-                    onClick = saveEdits,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    enabled = !uiState.isSaving,
-                ) {
-                    Text(
-                        if (uiState.isSaving) {
-                            stringResource(R.string.add_load_saving)
-                        } else {
-                            stringResource(R.string.edit_load_save_changes)
-                        },
-                    )
-                }
-                uiState.saveError?.let { err ->
-                    Text(err, color = tc.AccentExpense, modifier = Modifier.padding(top = 8.dp))
-                }
             }
         }
     }
 }
-

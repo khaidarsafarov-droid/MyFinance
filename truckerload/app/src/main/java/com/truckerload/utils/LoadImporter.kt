@@ -14,43 +14,33 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import com.truckerload.domain.parser.DecimalInput
+import com.truckerload.domain.units.MeasurementUnits
 
 object LoadImporter {
 
+    @Suppress("MaxLineLength")
     private val linePattern = Regex(
-        """^\s*(?:\d+\.\s*)?(\d{2}\.\d{2}\.\d{4})\s*\|\s*(.+?)\s*(?:→|->)\s*(.+?)\s*\|\s*([\d,]+)\s*mi\s*\|\s*\$?\s*([\d,]+(?:\.\d+)?)\s*$""",
-        RegexOption.IGNORE_CASE
+        """^\s*(?:\d+\.\s*)?(\d{2}\.\d{2}\.\d{4})\s*\|\s*(.+?)\s*(?:→|->)\s*(.+?)\s*\|\s*([\d.,]+)\s*(mi|miles|km|kilometers?|км)\s*\|\s*\$?\s*([\d.,]+)\s*$""",
+        RegexOption.IGNORE_CASE,
     )
 
-    data class ImportResult(
-        val imported: Int,
-        val skipped: Int,
-        val parsed: Int,
-        val updated: Int = 0,
-        val replaced: Int = 0,
-    )
+    @Suppress("MaxLineLength")
+    data class ImportResult(val imported: Int, val skipped: Int, val parsed: Int, val updated: Int = 0, val replaced: Int = 0)
 
-    data class ParsedLoadRow(
-        val date: String,
-        val pointA: String,
-        val pointB: String,
-        val totalMiles: Double,
-        val totalRate: Double
-    )
+    @Suppress("MaxLineLength")
+    data class ParsedLoadRow(val date: String, val pointA: String, val pointB: String, val totalMiles: Double, val totalRate: Double)
 
-    fun parseExportText(text: String): List<ParsedLoadRow> {
-        return text.lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
-            .mapNotNull { line -> parseLine(line) }
-            .toList()
-    }
+    fun parseExportText(text: String): List<ParsedLoadRow> = text.lineSequence()
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+        .mapNotNull { line -> parseLine(line) }
+        .toList()
 
     fun toLoads(rows: List<ParsedLoadRow>, rawSource: String = ""): List<Load> {
         val now = System.currentTimeMillis()
-        return rows.mapIndexed { index, row ->
+        return rows.map { row ->
             val isoDate = toIsoDate(row.date)
-            val tripId = buildTripId(isoDate, row.pointA, row.pointB, index)
+            val tripId = buildTripId(isoDate, row.pointA, row.pointB)
             val load = Load(
                 id = tripId,
                 tripId = tripId,
@@ -105,7 +95,7 @@ object LoadImporter {
                         )
                     },
                 ),
-                penalties = emptyList()
+                penalties = emptyList(),
             )
             val (weekNumber, year) = getLoadReportingWeek(load)
             load.copy(weekNumber = weekNumber, year = year)
@@ -114,29 +104,27 @@ object LoadImporter {
 
     fun duplicateKey(load: Load): String = load.tripId.uppercase(Locale.US)
 
-    suspend fun importFromText(
-        loadRepository: LoadRepository,
-        text: String,
-        config: ParserConfig = ParserConfig(),
-    ): ImportResult = withContext(Dispatchers.IO) {
-        val rows = parseExportText(text)
-        if (rows.isEmpty()) return@withContext ImportResult(0, 0, 0)
-        val loads = toLoads(rows, text.take(500))
-        val processor = LoadProcessor(RoomLoadStore(loadRepository), DeletedLoadLookupImpl.fromOpenDatabase())
-        val stats = LoadImportHelper.processAll(
-            processor = processor,
-            loads = loads,
-            config = config,
-            playFeedback = true,
-        )
-        ImportResult(
-            imported = stats.changed,
-            skipped = stats.skipped,
-            parsed = rows.size,
-            updated = stats.updated,
-            replaced = stats.replaced,
-        )
-    }
+    @Suppress("MaxLineLength")
+    suspend fun importFromText(loadRepository: LoadRepository, text: String, config: ParserConfig = ParserConfig()): ImportResult =
+        withContext(Dispatchers.IO) {
+            val rows = parseExportText(text)
+            if (rows.isEmpty()) return@withContext ImportResult(0, 0, 0)
+            val loads = toLoads(rows, text.take(500))
+            val processor = LoadProcessor(RoomLoadStore(loadRepository), DeletedLoadLookupImpl.fromOpenDatabase())
+            val stats = LoadImportHelper.processAll(
+                processor = processor,
+                loads = loads,
+                config = config,
+                playFeedback = true,
+            )
+            ImportResult(
+                imported = stats.changed,
+                skipped = stats.skipped,
+                parsed = rows.size,
+                updated = stats.updated,
+                replaced = stats.replaced,
+            )
+        }
 
     private fun parseLine(line: String): ParsedLoadRow? {
         if (line.startsWith("=") || line.startsWith("🚛") || line.startsWith("📦") ||
@@ -154,11 +142,21 @@ object LoadImporter {
         val date = match.groupValues[1]
         val pointA = match.groupValues[2].trim()
         val pointB = match.groupValues[3].trim()
-        val miles = parseNumber(match.groupValues[4])
-        val rate = parseNumber(match.groupValues[5])
+        val distance = parseNumber(match.groupValues[DISTANCE_GROUP])
+        val unit = match.groupValues[UNIT_GROUP].lowercase(Locale.US)
+        val miles = if (unit == "km" || unit == "км" || unit.startsWith("kilometer")) {
+            MeasurementUnits.storedDistance(distance, metric = true)
+        } else {
+            distance
+        }
+        val rate = parseNumber(match.groupValues[RATE_GROUP])
         if (pointA.isBlank() || pointB.isBlank() || miles <= 0 || rate <= 0) return null
         return ParsedLoadRow(date, pointA, pointB, miles, rate)
     }
+
+    private const val DISTANCE_GROUP = 4
+    private const val UNIT_GROUP = 5
+    private const val RATE_GROUP = 6
 
     private fun parseNumber(raw: String): Double = DecimalInput.parse(raw) ?: 0.0
 
@@ -168,8 +166,8 @@ object LoadImporter {
         return "${parts[2]}-${parts[1]}-${parts[0]}"
     }
 
-    private fun buildTripId(isoDate: String, pointA: String, pointB: String, index: Int): String {
-        val hash = "${isoDate}|${pointA}|${pointB}|$index"
+    private fun buildTripId(isoDate: String, pointA: String, pointB: String): String {
+        val hash = "$isoDate|$pointA|$pointB"
             .uppercase(Locale.US)
             .hashCode()
             .toUInt()

@@ -37,16 +37,17 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import com.truckerload.R
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
+import com.truckerload.presentation.components.CameraPermissionDeniedPanel
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.MiscExpenseReceiptStore
 import com.truckerload.utils.ShareHelper
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 /**
  * Attach a parking / scales / wash receipt photo — no OCR, just a file to send to the company.
@@ -122,9 +123,17 @@ fun MiscExpenseReceiptAttachSection(
         takePictureLauncher.launch(uri)
     }
 
+    var cameraDenied by remember { mutableStateOf(false) }
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { granted -> if (granted) launchCamera() }
+    ) { granted ->
+        if (granted) {
+            cameraDenied = false
+            launchCamera()
+        } else {
+            cameraDenied = true
+        }
+    }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -132,6 +141,10 @@ fun MiscExpenseReceiptAttachSection(
             style = MaterialTheme.typography.bodySmall,
             color = tc.TextSecondary,
         )
+
+        if (cameraDenied) {
+            CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
+        }
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -143,7 +156,9 @@ fun MiscExpenseReceiptAttachSection(
                         context,
                         Manifest.permission.CAMERA,
                     ) == PackageManager.PERMISSION_GRANTED
-                    if (granted) launchCamera() else {
+                    if (granted) {
+                        launchCamera()
+                    } else {
                         cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                     }
                 },

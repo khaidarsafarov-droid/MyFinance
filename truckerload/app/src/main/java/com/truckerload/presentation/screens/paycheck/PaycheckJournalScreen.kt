@@ -1,3 +1,9 @@
+@file:Suppress(
+    "ktlint:standard:blank-line-between-when-conditions",
+    "ktlint:standard:import-ordering",
+    "ktlint:standard:function-signature",
+)
+
 package com.truckerload.presentation.screens.paycheck
 
 import android.net.Uri
@@ -156,11 +162,25 @@ fun PaycheckJournalScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = stringResource(R.string.paycheck_filter_all_weeks),
+                            text = stringResource(
+                                if (ui.showAllWeeks) {
+                                    R.string.paycheck_filter_this_week
+                                } else {
+                                    R.string.paycheck_filter_show_all_weeks
+                                },
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (ui.showAllWeeks) tc.AccentPrimary else tc.TextSecondary,
+                            color = tc.AccentPrimary,
                             modifier = Modifier
-                                .buttonTap(onClick = viewModel::showAllWeeks)
+                                .buttonTap(
+                                    onClick = {
+                                        if (ui.showAllWeeks) {
+                                            viewModel.showThisWeek()
+                                        } else {
+                                            viewModel.showAllWeeks()
+                                        }
+                                    },
+                                )
                                 .padding(vertical = 8.dp, horizontal = 4.dp),
                         )
                     }
@@ -183,7 +203,11 @@ fun PaycheckJournalScreen(
                     )
                     Text(
                         text = stringResource(
-                            if (ui.showAllWeeks) R.string.paycheck_all_total else R.string.paycheck_week_total,
+                            when {
+                                ui.searchQuery.isNotBlank() -> R.string.paycheck_search_total
+                                ui.showAllWeeks -> R.string.paycheck_all_total
+                                else -> R.string.paycheck_week_total
+                            },
                             MoneyFormat.formatCurrency(ui.total, decimals = 2),
                         ),
                         style = MaterialTheme.typography.titleMedium,

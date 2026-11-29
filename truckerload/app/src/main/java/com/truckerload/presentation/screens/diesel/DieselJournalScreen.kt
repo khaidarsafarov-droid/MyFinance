@@ -1,4 +1,8 @@
-@file:Suppress("ktlint")
+@file:Suppress(
+    "ktlint:standard:blank-line-between-when-conditions",
+    "ktlint:standard:import-ordering",
+    "ktlint:standard:function-signature",
+)
 
 package com.truckerload.presentation.screens.diesel
 
@@ -227,8 +231,16 @@ fun DieselJournalScreen(
                 ScreenPhase.Empty -> item(contentType = "empty") {
                     EmptyState(
                         icon = AppIcons.LocalGasStation,
-                        title = stringResource(R.string.diesel_empty_week),
-                        message = stringResource(R.string.empty_diesel_detail),
+                        title = stringResource(
+                            if (ui.selectedDateIso != null) R.string.diesel_empty_day else R.string.diesel_empty_week,
+                        ),
+                        message = stringResource(
+                            if (ui.selectedDateIso != null) {
+                                R.string.diesel_empty_day_detail
+                            } else {
+                                R.string.empty_diesel_detail
+                            },
+                        ),
                         primaryAction = {
                             EmptyStateButton(
                                 label = stringResource(R.string.empty_log_diesel),
