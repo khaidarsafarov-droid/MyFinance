@@ -1310,10 +1310,12 @@
     <string name="settings_delete_account_success">Toutes les données ont été supprimées</string>
     <string name="settings_delete_account_error">Impossible de supprimer le compte</string>
     <string name="biometric_unlock_title">Déverrouiller</string>
-    <string name="biometric_unlock_subtitle">Confirmez par empreinte ou Face ID</string>
+    <string name="biometric_unlock_subtitle">Confirmez par empreinte, visage ou code du téléphone</string>
     <string name="biometric_unlock_retry">Réessayer</string>
     <string name="biometric_unlock_cancelled">Déverrouillage annulé</string>
     <string name="biometric_unlock_failed">Non reconnu. Réessayez</string>
+    <string name="biometric_unlock_no_screen_lock">Le verrouillage d’écran est désactivé. Activez un code ou l’empreinte dans les réglages du téléphone, ou connectez-vous avec votre mot de passe.</string>
+    <string name="biometric_unlock_sign_in_password">Se connecter avec le mot de passe</string>
     <string name="biometric_opt_in_title">Déverrouillage rapide</string>
     <string name="biometric_opt_in_message">Utiliser l\'empreinte ou Face ID pour déverrouiller l\'application après la connexion ?</string>
     <string name="biometric_opt_in_enable">Activer</string>

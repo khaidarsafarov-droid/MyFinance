@@ -26,6 +26,7 @@ import androidx.fragment.app.FragmentActivity
 import com.truckerload.R
 import com.truckerload.data.preferences.BiometricUnlockStore
 import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 
@@ -46,7 +47,11 @@ object BiometricSession {
 }
 
 @Composable
-fun BiometricUnlockGate(enabled: Boolean, content: @Composable () -> Unit) {
+fun BiometricUnlockGate(
+    enabled: Boolean,
+    onSignInWithPassword: () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     var unlocked by remember { mutableStateOf(BiometricSession.unlockedThisProcess) }
     if (!enabled || unlocked) {
         content()
@@ -55,6 +60,7 @@ fun BiometricUnlockGate(enabled: Boolean, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val resources = LocalResources.current
     var error by remember { mutableStateOf<String?>(null) }
+    var noScreenLock by remember { mutableStateOf(false) }
     val activity = context as? FragmentActivity
 
     val controller = remember(activity) {
@@ -64,32 +70,48 @@ fun BiometricUnlockGate(enabled: Boolean, content: @Composable () -> Unit) {
                     activity = it,
                     title = resources.getString(R.string.biometric_unlock_title),
                     subtitle = resources.getString(R.string.biometric_unlock_subtitle),
-                    negativeText = resources.getString(R.string.common_cancel),
                 )
             },
             messages = object : BiometricUnlockMessages {
                 override fun failed() = context.getString(R.string.biometric_unlock_failed)
 
                 override fun cancelled() = context.getString(R.string.biometric_unlock_cancelled)
+
+                override fun noScreenLock() = context.getString(R.string.biometric_unlock_no_screen_lock)
             },
             onUnlocked = {
                 BiometricSession.unlockedThisProcess = true
                 unlocked = true
                 error = null
+                noScreenLock = false
             },
             onError = { error = it },
+            onNoScreenLock = { noScreenLock = true },
         )
     }
 
-    fun launchPrompt() = controller.launch()
+    fun launchPrompt() {
+        noScreenLock = false
+        controller.launch()
+    }
 
     LaunchedEffect(Unit) { launchPrompt() }
 
-    BiometricLockedScreen(error = error, onRetry = { launchPrompt() })
+    BiometricLockedScreen(
+        error = error,
+        showPasswordSignIn = noScreenLock,
+        onRetry = { launchPrompt() },
+        onSignInWithPassword = onSignInWithPassword,
+    )
 }
 
 @Composable
-private fun BiometricLockedScreen(error: String?, onRetry: () -> Unit) {
+internal fun BiometricLockedScreen(
+    error: String?,
+    showPasswordSignIn: Boolean,
+    onRetry: () -> Unit,
+    onSignInWithPassword: () -> Unit,
+) {
     val tc = LocalTruckColors.current
     Box(
         modifier = Modifier
@@ -117,6 +139,13 @@ private fun BiometricLockedScreen(error: String?, onRetry: () -> Unit) {
             }
             Button(onClick = onRetry) {
                 Text(stringResource(R.string.biometric_unlock_retry))
+            }
+            if (showPasswordSignIn) {
+                // Escape when the phone has neither biometrics nor a PIN: sign in again with the
+                // email password (the account's real secret) instead of a permanent lockout.
+                TextButton(onClick = onSignInWithPassword) {
+                    Text(stringResource(R.string.biometric_unlock_sign_in_password))
+                }
             }
             // FIX: skip must not unlock — that bypassed biometric for anyone with the phone
         }

@@ -1,6 +1,8 @@
 package com.truckerload.presentation.auth
 
 import android.content.Context
+import android.os.Build
+import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
@@ -24,7 +26,33 @@ interface BiometricUnlockMessages {
     fun failed(): String
 
     fun cancelled(): String
+
+    /** Neither fingerprint/face nor a phone PIN/pattern is set up, so no prompt can unlock. */
+    fun noScreenLock(): String = failed()
 }
+
+/**
+ * Authenticators the app lock accepts: fingerprint/face **or** the phone's PIN, pattern or
+ * password, so a wet finger or a broken sensor never locks the driver out (audit G4-02).
+ *
+ * API 30+: BIOMETRIC_STRONG | BIOMETRIC_WEAK | DEVICE_CREDENTIAL.
+ * API < 30: only BIOMETRIC_WEAK | DEVICE_CREDENTIAL is a supported pair — STRONG | DEVICE_CREDENTIAL
+ * (and DEVICE_CREDENTIAL alone) throws IllegalArgumentException on API 28–29.
+ */
+fun unlockAuthenticators(sdkInt: Int = Build.VERSION.SDK_INT): Int =
+    if (sdkInt >= Build.VERSION_CODES.R) {
+        BiometricManager.Authenticators.BIOMETRIC_STRONG or
+            BiometricManager.Authenticators.BIOMETRIC_WEAK or
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+    } else {
+        BiometricManager.Authenticators.BIOMETRIC_WEAK or
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+    }
+
+/** True when the app lock can actually be opened on this phone (biometrics or a PIN exist). */
+fun canOpenAppLock(context: Context): Boolean =
+    BiometricManager.from(context).canAuthenticate(unlockAuthenticators()) ==
+        BiometricManager.BIOMETRIC_SUCCESS
 
 /**
  * Decides what each prompt outcome means. It unlocks only on an explicit success;
@@ -35,10 +63,17 @@ class BiometricUnlockController(
     private val messages: BiometricUnlockMessages,
     private val onUnlocked: () -> Unit,
     private val onError: (String?) -> Unit,
+    private val onNoScreenLock: () -> Unit = {},
 ) {
     fun launch() {
-        if (authenticator == null || !authenticator.isAvailable()) {
+        if (authenticator == null) {
             onError(messages.failed())
+            return
+        }
+        if (!authenticator.isAvailable()) {
+            // Stay locked, but let the gate offer a password sign-in instead of a dead end.
+            onError(messages.noScreenLock())
+            onNoScreenLock()
             return
         }
         authenticator.authenticate(
@@ -61,11 +96,10 @@ internal class AndroidBiometricAuthenticator(
     private val activity: FragmentActivity,
     private val title: String,
     private val subtitle: String,
-    private val negativeText: String,
 ) : BiometricAuthenticator {
     private val context: Context get() = activity
 
-    override fun isAvailable(): Boolean = canUseBiometricUnlock(context)
+    override fun isAvailable(): Boolean = canOpenAppLock(context)
 
     override fun authenticate(callback: BiometricAuthenticator.Callback) {
         val prompt = BiometricPrompt(
@@ -86,7 +120,9 @@ internal class AndroidBiometricAuthenticator(
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
             .setSubtitle(subtitle)
-            .setNegativeButtonText(negativeText)
+            // DEVICE_CREDENTIAL shows the phone's own PIN/pattern button; a negative button
+            // together with it throws IllegalArgumentException, so none is set.
+            .setAllowedAuthenticators(unlockAuthenticators())
             .build()
         prompt.authenticate(info)
     }
