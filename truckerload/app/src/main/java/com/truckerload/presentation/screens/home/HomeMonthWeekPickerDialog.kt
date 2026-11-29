@@ -16,23 +16,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekLabelShort
+import com.truckerload.utils.getWeekRange
 import com.truckerload.utils.getWeeksInMonth
-import java.text.DateFormatSymbols
+import java.time.format.TextStyle
 import java.util.Calendar
-import java.util.Locale
 
 /**
  * Pick a calendar month for Home totals, then optionally drill into
@@ -47,29 +50,43 @@ internal fun HomeMonthWeekPickerDialog(
     onSelectMonth: (year: Int, month: Int) -> Unit,
     onSelectWeek: (year: Int, month: Int, weekNumber: Int, weekYear: Int) -> Unit,
     onDismiss: () -> Unit,
+    availableYears: List<Int> = emptyList(),
 ) {
     val tc = LocalTruckColors.current
+    val locale = LocalLocale.current.platformLocale
     val today = remember { Calendar.getInstance() }
-    val maxYear = today.get(Calendar.YEAR)
+    val todayYear = today.get(Calendar.YEAR)
     val maxMonth = today.get(Calendar.MONTH) + 1
-    val minYear = maxYear - 2
+    val yearBounds = remember(availableYears, todayYear, initialYear) {
+        monthPickerYearBounds(availableYears, todayYear, initialYear)
+    }
+    val minYear = yearBounds.first
+    val maxYear = yearBounds.last
 
-    var year by remember(initialYear) {
+    var year by remember(initialYear, minYear, maxYear) {
         mutableIntStateOf(initialYear.coerceIn(minYear, maxYear))
     }
     var month by remember(initialMonth, initialYear) {
         mutableIntStateOf(initialMonth.coerceIn(1, 12))
     }
 
-    val months = remember(year, maxYear, maxMonth) {
-        val last = if (year == maxYear) maxMonth else 12
+    val months = remember(year, maxYear, todayYear, maxMonth) {
+        val last = if (year == todayYear) maxMonth else 12
         (1..last).toList()
     }
-    if (month !in months) {
-        month = months.last()
+    LaunchedEffect(year, months) {
+        if (month !in months) {
+            month = months.last()
+        }
     }
 
     val weeks = remember(year, month) { getWeeksInMonth(year, month) }
+    val (currentWeekNumber, currentWeekYear) = remember { getCurrentWeekNumberAndYear() }
+    val spillMonths = remember(weeks, month, year, locale) {
+        weeks.mapNotNull { (weekNumber, weekYear) ->
+            weekSpillMonthNames(weekNumber, weekYear, month, year, locale)
+        }.flatMap { it.split(", ") }.toCollection(LinkedHashSet())
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -129,7 +146,7 @@ internal fun HomeMonthWeekPickerDialog(
                         AppFilterChip(
                             selected = month == m,
                             onClick = { month = m },
-                            label = { Text(monthShortLabel(m)) },
+                            label = { Text(standaloneMonthName(m, locale, TextStyle.SHORT_STANDALONE)) },
                         )
                     }
                 }
@@ -153,13 +170,17 @@ internal fun HomeMonthWeekPickerDialog(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     weeks.forEachIndexed { index, (weekNumber, weekYear) ->
-                        val label = stringResource(
-                            R.string.home_month_week_n,
-                            index + 1,
-                            getWeekLabelShort(weekNumber, weekYear),
-                        )
+                        val isCurrent = weekNumber == currentWeekNumber && weekYear == currentWeekYear
+                        val weekStart = getWeekRange(weekNumber, weekYear).first
+                        val isSelected = selectedWeekStart == weekStart
+                        val shortLabel = getWeekLabelShort(weekNumber, weekYear)
+                        val label = if (isCurrent) {
+                            stringResource(R.string.home_month_picker_current_week, shortLabel)
+                        } else {
+                            stringResource(R.string.home_month_week_n, index + 1, shortLabel)
+                        }
                         AppFilterChip(
-                            selected = false,
+                            selected = isSelected,
                             onClick = {
                                 onSelectWeek(year, month, weekNumber, weekYear)
                                 onDismiss()
@@ -167,6 +188,16 @@ internal fun HomeMonthWeekPickerDialog(
                             label = { Text(label) },
                         )
                     }
+                }
+                if (spillMonths.isNotEmpty()) {
+                    Text(
+                        text = stringResource(
+                            R.string.home_calendar_week_spills,
+                            spillMonths.joinToString(", "),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tc.TextSecondary,
+                    )
                 }
             }
         },
@@ -176,15 +207,4 @@ internal fun HomeMonthWeekPickerDialog(
             }
         },
     )
-}
-
-private fun monthShortLabel(month: Int): String {
-    val short = DateFormatSymbols(Locale.getDefault())
-        .shortMonths
-        .getOrNull((month - 1).coerceIn(0, 11))
-        .orEmpty()
-        .replace(".", "")
-    return short.replaceFirstChar {
-        if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString()
-    }
 }

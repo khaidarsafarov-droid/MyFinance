@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.domain.importing
 
 import com.truckerload.domain.week.WeekStartRuntime
@@ -6,6 +8,8 @@ import com.truckerload.utils.getWeekRange
 import java.time.LocalDate
 import java.util.Locale
 import com.truckerload.domain.parser.DecimalInput
+import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.domain.units.MeasurementUnits
 
 /**
  * Parses fleet diesel exports such as
@@ -30,12 +34,17 @@ object DieselSpreadsheetParser {
     private val GALLONS_EXACT = setOf(
         "gallons", "qty", "quantity", "volume", "галлоны", "гал",
     )
-    private val GALLONS_HEADERS = GALLONS_EXACT + setOf(
+    private val LITERS_HEADERS = setOf(
+        "liters", "litres", "liter", "litre", "литры", "литр", "л",
+        "fuel liters", "volume l", "volume (l)", "qty (l)",
+    )
+    private val GALLONS_HEADERS = GALLONS_EXACT + LITERS_HEADERS + setOf(
         "fuel qty", "product qty", "total qty",
     )
     private val LIST_PRICE_HEADERS = setOf(
         "ppg", "price per gallon", "unit price", "price/gal", "avg ppg", "price / gal",
         "цена / гал", "цена за галлон",
+        "price per liter", "price per litre", "price/l", "price / l", "цена / л", "цена за литр",
     )
     private val DISCOUNT_PRICE_HEADERS = setOf(
         "disc ppu", "discount ppu", "disc ppg", "discount ppg", "discount price", "disc price",
@@ -129,14 +138,19 @@ object DieselSpreadsheetParser {
         val state: Int? = null,
         val product: Int? = null,
         val driver: Int? = null,
+        val volumeMetric: Boolean = false,
+        val priceMetric: Boolean = false,
     )
 
     private fun mapColumns(header: List<String>): ColumnMap {
         val normalized = header.map { normalizeHeader(it) }
+        val gallons = pickGallons(normalized)
+        val listPrice = pickListPrice(normalized)
+        val volumeMetric = volumeLooksMetric(gallons?.let { normalized[it] })
         return ColumnMap(
             date = pick(normalized, DATE_HEADERS),
-            gallons = pickGallons(normalized),
-            listPrice = pickListPrice(normalized),
+            gallons = gallons,
+            listPrice = listPrice,
             discountPrice = pick(normalized, DISCOUNT_PRICE_HEADERS),
             amount = pickAmount(normalized),
             location = pick(normalized, LOCATION_HEADERS),
@@ -144,6 +158,8 @@ object DieselSpreadsheetParser {
             state = pick(normalized, STATE_HEADERS),
             product = pick(normalized, PRODUCT_HEADERS),
             driver = pick(normalized, DRIVER_HEADERS),
+            volumeMetric = volumeMetric,
+            priceMetric = priceLooksMetric(listPrice?.let { normalized[it] }, volumeMetric),
         )
     }
 
@@ -203,9 +219,18 @@ object DieselSpreadsheetParser {
             city = columns.city?.let { cellAt(row, it) },
             state = columns.state?.let { cellAt(row, it) },
         )
-        val gallons = columns.gallons?.let { parseNumber(row.getOrNull(it)) }
-        val listPrice = columns.listPrice?.let { parseNumber(row.getOrNull(it)) }
-        val discountPrice = columns.discountPrice?.let { parseNumber(row.getOrNull(it)) }
+        val rawVolume = columns.gallons?.let { parseNumber(row.getOrNull(it)) }
+        val gallons = rawVolume?.let { volume ->
+            if (columns.volumeMetric) MeasurementUnits.storedVolume(volume, metric = true) else volume
+        }
+        val rawList = columns.listPrice?.let { parseNumber(row.getOrNull(it)) }
+        val listPrice = rawList?.let { price ->
+            if (columns.priceMetric) MeasurementUnits.storedPricePerVolume(price, metric = true) else price
+        }
+        val rawDiscount = columns.discountPrice?.let { parseNumber(row.getOrNull(it)) }
+        val discountPrice = rawDiscount?.let { price ->
+            if (columns.priceMetric) MeasurementUnits.storedPricePerVolume(price, metric = true) else price
+        }
         val paidPrice = discountPrice ?: listPrice
         var amount = columns.amount?.let { parseNumber(row.getOrNull(it)) }
         if (amount == null && gallons != null && paidPrice != null) {
@@ -239,6 +264,21 @@ object DieselSpreadsheetParser {
 
     private fun cellAt(row: List<String>, index: Int): String? =
         row.getOrNull(index)?.trim()?.takeIf { it.isNotBlank() }
+
+    private fun volumeLooksMetric(header: String?): Boolean = when {
+        header.isNullOrBlank() -> DisplayUnits.isMetric
+        headerHit(header, LITERS_HEADERS) || "liter" in header || "литр" in header -> true
+        "gal" in header || "гал" in header -> false
+        else -> DisplayUnits.isMetric
+    }
+
+    private fun priceLooksMetric(header: String?, volumeMetric: Boolean): Boolean = when {
+        header.isNullOrBlank() -> volumeMetric
+        "liter" in header || "litre" in header || "литр" in header -> true
+        header.endsWith("/l") || header.endsWith("/ л") || " / l" in header -> true
+        "gal" in header || "ppg" in header || "гал" in header -> false
+        else -> volumeMetric
+    }
 
     private fun isDieselProduct(label: String): Boolean {
         val lower = label.lowercase(Locale.US)

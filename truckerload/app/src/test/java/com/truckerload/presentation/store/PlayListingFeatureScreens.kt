@@ -166,7 +166,6 @@ internal fun PlayDashboard(loads: List<Load>, maintenance: MaintenanceRepository
             SoftBottomBar(
                 currentRoute = Routes.HOME,
                 onNavigate = {},
-                onQuickAction = {},
                 modifier = Modifier.align(Alignment.BottomCenter),
                 viewModel = badge,
             )

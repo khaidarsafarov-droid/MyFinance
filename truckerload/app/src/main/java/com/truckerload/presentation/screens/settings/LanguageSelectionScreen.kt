@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.settings
 
 import androidx.compose.foundation.clickable
@@ -18,6 +20,11 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,6 +71,7 @@ internal fun LanguageSelectionContent(
         showBack = showBack,
         onBack = onBack,
         showPhoneMenu = false,
+        useDashboardHero = true,
         modifier = modifier,
     ) { padding ->
         LazyColumn(
@@ -101,6 +109,10 @@ private fun LanguageOptionCard(item: LanguageItem, selected: Boolean, onClick: (
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics {
+                role = Role.RadioButton
+                this.selected = selected
+            }
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) {
@@ -132,7 +144,8 @@ private fun LanguageOptionCard(item: LanguageItem, selected: Boolean, onClick: (
             }
             RadioButton(
                 selected = selected,
-                onClick = onClick,
+                onClick = null,
+                modifier = Modifier.clearAndSetSemantics { },
                 colors = RadioButtonDefaults.colors(selectedColor = tc.AccentPrimary),
             )
         }

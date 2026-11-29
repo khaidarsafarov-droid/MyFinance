@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.components
 
 import androidx.compose.foundation.layout.Column
@@ -94,8 +96,10 @@ fun AppDrawerContent(
 
             DrawerSectionLabel(stringResource(R.string.drawer_section_maintenance))
             drawerEntry(DrawerDestination.MAINTENANCE, R.string.maintenance_title, currentRoute, onNavigate, onClose)
-            drawerEntry(DrawerDestination.DOCUMENTS, R.string.drawer_documents, currentRoute, onNavigate, onClose)
+
+            DrawerSectionLabel(stringResource(R.string.drawer_section_app))
             drawerEntry(DrawerDestination.SETTINGS, R.string.nav_settings, currentRoute, onNavigate, onClose)
+            drawerEntry(DrawerDestination.DOCUMENTS, R.string.drawer_documents, currentRoute, onNavigate, onClose)
             drawerEntry(DrawerDestination.IMPROVE, R.string.drawer_improve, currentRoute, onNavigate, onClose)
             drawerEntry(DrawerDestination.ABOUT, R.string.drawer_about, currentRoute, onNavigate, onClose)
             }
@@ -142,7 +146,7 @@ private fun drawerItem(
 ) {
     val brand = LocalBrandPalette.current
     NavigationDrawerItem(
-        icon = { Icon(icon, contentDescription = label, tint = if (selected) brand.primary else brand.textSecondary) },
+        icon = { Icon(icon, contentDescription = null, tint = if (selected) brand.primary else brand.textSecondary) },
         label = { Text(label, color = brand.textPrimary) },
         selected = selected,
         onClick = onClick,

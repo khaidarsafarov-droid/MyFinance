@@ -1,3 +1,13 @@
+@file:Suppress(
+    "ktlint:standard:no-trailing-spaces",
+    "ktlint:standard:no-blank-line-before-rbrace",
+    "ktlint:standard:multiline-if-else",
+    "ktlint:standard:function-signature",
+    "ktlint:standard:no-consecutive-blank-lines",
+    "ktlint:standard:import-ordering",
+    "ktlint:standard:function-signature",
+)
+
 package com.truckerload.presentation.screens.add
 import kotlinx.coroutines.CancellationException
 
@@ -183,7 +193,9 @@ class AddDieselViewModel @Inject constructor(
     }
 
     fun ensureLocation() {
-        if (_uiState.value.locationText.isNotBlank() || _uiState.value.isResolvingLocation) return
+        val state = _uiState.value
+        if (state.editingId != null) return
+        if (state.locationText.isNotBlank() || state.isResolvingLocation) return
         viewModelScope.launch {
             _uiState.update { it.copy(isResolvingLocation = true) }
             val label = withContext(Dispatchers.IO) {

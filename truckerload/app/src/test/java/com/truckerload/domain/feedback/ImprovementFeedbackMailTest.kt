@@ -16,6 +16,7 @@ class ImprovementFeedbackMailTest {
                 topicLabel = "Need to add",
                 appVersion = "1.0 (1)",
                 androidRelease = "14",
+                topicLine = "Topic:",
             ),
         )
     }
@@ -28,11 +29,12 @@ class ImprovementFeedbackMailTest {
             topicLabel = "Does not work",
             appVersion = "1.4.2 (88)",
             androidRelease = "14",
+            topicLine = "Topic:",
         )!!
 
         assertEquals("Truckorig@gmail.com", draft.to)
         assertEquals("[TruckoRig] Does not work", draft.subject)
-        assertTrue(draft.body.contains("Тема: Does not work"))
+        assertTrue(draft.body.contains("Topic: Does not work"))
         assertTrue(draft.body.contains("Diesel save button does nothing"))
         assertTrue(draft.body.contains("TruckoRig 1.4.2 (88)"))
         assertTrue(draft.body.contains("Android 14"))

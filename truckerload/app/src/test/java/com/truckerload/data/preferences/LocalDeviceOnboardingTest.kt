@@ -32,6 +32,7 @@ class LocalDeviceOnboardingTest {
         assertFalse(LocalDeviceOnboarding.namesAreValid(""))
         assertFalse(LocalDeviceOnboarding.namesAreValid("   "))
         assertTrue(LocalDeviceOnboarding.namesAreValid(" Ivan "))
+        assertTrue(LocalDeviceOnboarding.namesAreValid("", " Petrov "))
     }
 
     @Test

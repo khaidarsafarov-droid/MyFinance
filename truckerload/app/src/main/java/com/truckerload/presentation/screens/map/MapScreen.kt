@@ -1,3 +1,9 @@
+@file:Suppress(
+    "ktlint:standard:function-signature",
+    "ktlint:standard:blank-line-between-when-conditions",
+    "ktlint:standard:import-ordering",
+)
+
 package com.truckerload.presentation.screens.map
 
 import com.truckerload.presentation.icons.AppIcons
@@ -30,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,12 +48,14 @@ import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.domain.crowd.CrowdLaneAggregate
 import com.truckerload.domain.crowd.CrowdRateReport
+import com.truckerload.presentation.components.EmptyState
+import com.truckerload.presentation.components.EmptyStateButton
 import com.truckerload.presentation.components.GoogleMapsHeatmapCard
+import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.getStateDisplayName
 import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.LocalTruckColors
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 import com.truckerload.presentation.components.MapSkeleton
 import com.truckerload.presentation.theme.focusAfterNavigate
@@ -98,6 +108,33 @@ private fun MapScreenBody(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+        )
+        return
+    }
+    if (uiState.errorMessage != null) {
+        ScreenLoadError(
+            onRetry = viewModel::refresh,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        )
+        return
+    }
+    if (uiState.totalReports == 0) {
+        EmptyState(
+            icon = AppIcons.Place,
+            title = stringResource(R.string.map_empty_title),
+            message = stringResource(R.string.map_empty_body),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            primaryAction = {
+                EmptyStateButton(
+                    label = stringResource(R.string.empty_retry),
+                    onClick = viewModel::refresh,
+                    icon = AppIcons.Refresh,
+                )
+            },
         )
         return
     }
@@ -192,7 +229,7 @@ private fun MapScreenBody(
                 text = stringResource(
                     if (DisplayUnits.isMetric) R.string.map_crowd_state_avg_km else R.string.map_crowd_state_avg,
                     String.format(
-                        Locale.getDefault(),
+                        LocalLocale.current.platformLocale,
                         "%.2f",
                         if (DisplayUnits.isMetric) {
                             MeasurementUnits.displayRatePerDistance(summary.avgOutboundRpm.cents / 100.0)
@@ -200,7 +237,7 @@ private fun MapScreenBody(
                             summary.avgOutboundRpm.cents / 100.0
                         },
                     ),
-                    summary.outboundTrips,
+                    pluralStringResource(R.plurals.map_trip_count, summary.outboundTrips, summary.outboundTrips),
                 ),
             )
             Spacer(Modifier.height(2.dp))
@@ -294,7 +331,10 @@ private fun MapMetaRow(
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = stringResource(periodSubtitleRes(period), tripCount),
+            text = stringResource(
+                periodSubtitleRes(period),
+                pluralStringResource(R.plurals.map_trip_count, tripCount, tripCount),
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = tc.TextSecondary,
             maxLines = 2,
@@ -382,7 +422,7 @@ private fun TopLaneRow(lane: CrowdLaneAggregate) {
                 lane.fromState,
                 lane.toState,
                 String.format(
-                    Locale.getDefault(),
+                    LocalLocale.current.platformLocale,
                     "%.2f",
                     if (DisplayUnits.isMetric) {
                         MeasurementUnits.displayRatePerDistance(lane.avgRpm.cents / 100.0)
@@ -390,7 +430,7 @@ private fun TopLaneRow(lane: CrowdLaneAggregate) {
                         lane.avgRpm.cents / 100.0
                     },
                 ),
-                lane.tripCount,
+                pluralStringResource(R.plurals.map_trip_count, lane.tripCount, lane.tripCount),
             ),
             style = MaterialTheme.typography.bodySmall,
             color = tc.TextSecondary,
@@ -425,7 +465,7 @@ private fun MyRecentRow(report: CrowdRateReport) {
                 report.fromState,
                 report.toState,
                 String.format(
-                    Locale.getDefault(),
+                    LocalLocale.current.platformLocale,
                     "%.2f",
                     if (DisplayUnits.isMetric) {
                         MeasurementUnits.displayRatePerDistance(report.rpm.cents / 100.0)

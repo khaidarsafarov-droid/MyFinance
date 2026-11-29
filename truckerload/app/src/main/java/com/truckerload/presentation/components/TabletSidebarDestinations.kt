@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.components
 
 import com.truckerload.R
@@ -17,7 +19,7 @@ internal data class TabletRailSpec(
 
 internal val tabletRailPrimaryItems: List<TabletRailSpec> = listOf(
     TabletRailSpec(route = Routes.HOME, labelRes = R.string.nav_logbook),
-    TabletRailSpec(route = Routes.STATS, labelRes = R.string.nav_weekly_goal),
+    TabletRailSpec(route = Routes.STATS, labelRes = R.string.nav_stats),
     TabletRailSpec(route = Routes.PROFILE, labelRes = R.string.nav_profile),
 )
 

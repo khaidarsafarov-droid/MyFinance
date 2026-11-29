@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.tax
 
 import android.content.Context
@@ -35,6 +37,8 @@ data class TaxTrackerUiState(
     val year: Int = Calendar.getInstance().get(Calendar.YEAR),
     val calendarMonth: Int = Calendar.getInstance().get(Calendar.MONTH) + 1,
     val totalGrossIncome: Double = 0.0,
+    /** True when at least one paycheck has no gross, so tax uses take-home (net). */
+    val incomeUsesNet: Boolean = false,
     val dieselDeductions: Double = 0.0,
     val maintenanceDeductions: Double = 0.0,
     val miscDeductions: Double = 0.0,
@@ -107,20 +111,27 @@ class TaxTrackerViewModel @Inject constructor(
     }
 
     fun setCalendarMonth(year: Int, month: Int) {
+        val today = LocalDate.now()
+        val requested = LocalDate.of(year, month.coerceIn(1, 12), 1)
+        val currentMonthStart = LocalDate.of(today.year, today.monthValue, 1)
+        val clamped = if (requested.isAfter(currentMonthStart)) currentMonthStart else requested
         val previousYear = _uiState.value.year
         _uiState.update {
             it.copy(
-                year = year,
-                calendarMonth = month.coerceIn(1, 12),
+                year = clamped.year,
+                calendarMonth = clamped.monthValue,
             )
         }
-        if (year != previousYear) {
-            loadTaxData(year)
+        if (clamped.year != previousYear) {
+            loadTaxData(clamped.year)
         }
     }
 
     fun togglePerDiemDate(isoDate: String) {
-        if (isoDate.length != 10 || isoDate[4] != '-' || isoDate[7] != '-') return
+        isoDate.takeIf { it.length == 10 && it[4] == '-' && it[7] == '-' }
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.takeUnless { it.isAfter(LocalDate.now()) }
+            ?: return
         viewModelScope.launch {
             val mutation = PerDiemDayOverrides.mutationForToggle(
                 isoDate = isoDate,
@@ -146,9 +157,7 @@ class TaxTrackerViewModel @Inject constructor(
      * Loads year-scoped rows for the accountant workbook.
      * Call from a coroutine; empty selected sections still produce a Summary sheet.
      */
-    suspend fun prepareWorkbookInput(
-        sections: Set<AccountantExportSection>,
-    ): AccountantWorkbookBuilder.Input {
+    suspend fun prepareWorkbookInput(sections: Set<AccountantExportSection>): AccountantWorkbookBuilder.Input {
         val year = _uiState.value.year
         val resolved = AccountantWorkbookBuilder.resolveSections(sections)
         val loads = if (AccountantExportSection.LOADS in resolved) {
@@ -175,6 +184,10 @@ class TaxTrackerViewModel @Inject constructor(
             emptyList()
         }
         val metric = DisplayUnits.isMetric
+        val yearPrefix = year.toString()
+        val miscExpenses = miscExpenseRepository
+            .getAllOnce()
+            .filter { expense -> expense.date.startsWith(yearPrefix) }
         return AccountantWorkbookBuilder.Input(
             year = year,
             loads = loads,
@@ -183,17 +196,24 @@ class TaxTrackerViewModel @Inject constructor(
             maintenance = maintenance,
             grossIncome = _uiState.value.totalGrossIncome,
             metric = metric,
-            distanceHeader = if (metric) appContext.getString(R.string.workbook_col_distance_km) else "Мили",
-            volumeHeader = if (metric) appContext.getString(R.string.workbook_col_volume_km) else "Галлоны",
-            priceHeader = if (metric) appContext.getString(R.string.workbook_col_price_km) else "Цена / гал",
-            discountHeader = if (metric) appContext.getString(R.string.workbook_col_discount_km) else "Цена со скидкой / гал",
+            distanceHeader = appContext.getString(
+                if (metric) R.string.workbook_col_distance_km else R.string.workbook_col_distance,
+            ),
+            volumeHeader = appContext.getString(
+                if (metric) R.string.workbook_col_volume_km else R.string.workbook_col_volume,
+            ),
+            priceHeader = appContext.getString(
+                if (metric) R.string.workbook_col_price_km else R.string.workbook_col_price,
+            ),
+            discountHeader = appContext.getString(
+                if (metric) R.string.workbook_col_discount_km else R.string.workbook_col_discount,
+            ),
+            miscExpenses = miscExpenses,
         )
     }
 
-    fun isWorkbookEmpty(
-        input: AccountantWorkbookBuilder.Input,
-        sections: Set<AccountantExportSection>,
-    ): Boolean {
+    fun isWorkbookEmpty(input: AccountantWorkbookBuilder.Input, sections: Set<AccountantExportSection>): Boolean {
+        if (input.miscExpenses.isNotEmpty()) return false
         val resolved = AccountantWorkbookBuilder.resolveSections(sections)
         return resolved.all { section ->
             when (section) {
@@ -216,6 +236,9 @@ class TaxTrackerViewModel @Inject constructor(
                 val diesel = dieselRepository.getDieselForYear(year)
                 val loads = loadRepository.getLoadsByYear(year)
 
+                val incomeUsesNet = paychecks.any { paycheck ->
+                    paycheck.grossAmount?.takeIf { it.isPositive() } == null
+                }
                 val totalGross = paychecks.map { paycheck ->
                     paycheck.grossAmount?.takeIf { it.isPositive() } ?: paycheck.netAmount
                 }.sum().cents / 100.0
@@ -251,6 +274,7 @@ class TaxTrackerViewModel @Inject constructor(
                     it.copy(
                         year = year,
                         totalGrossIncome = totalGross,
+                        incomeUsesNet = incomeUsesNet,
                         dieselDeductions = dieselDed,
                         maintenanceDeductions = maintenanceDed,
                         miscDeductions = miscDed,

@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.analytics
 
 import android.app.Application
+import com.truckerload.data.preferences.AnalyticsShareNameStore
 import com.truckerload.data.preferences.UserProfileStore
 import com.truckerload.data.repository.AnalyticsDashboard
 import com.truckerload.data.repository.AnalyticsRepository
@@ -42,6 +43,7 @@ class AnalyticsViewModelTest {
     private lateinit var repository: AnalyticsRepository
     private lateinit var profileRepository: ProfileRepository
     private lateinit var userProfileStore: UserProfileStore
+    private lateinit var shareNameStore: AnalyticsShareNameStore
     private lateinit var app: Application
 
     @Before
@@ -49,8 +51,11 @@ class AnalyticsViewModelTest {
         repository = mock()
         profileRepository = mock()
         userProfileStore = mock()
+        shareNameStore = mock()
         app = mock()
         whenever(app.getString(any())).thenReturn("error")
+        whenever(shareNameStore.given()).thenReturn("")
+        whenever(shareNameStore.family()).thenReturn("")
         whenever(userProfileStore.profile).thenReturn(MutableStateFlow(null))
         whenever(profileRepository.watchMyProfile()).thenReturn(emptyFlow())
     }
@@ -87,7 +92,7 @@ class AnalyticsViewModelTest {
         }
         whenever(repository.getLoadsForWeek(any(), any())).thenReturn(emptyList())
 
-        val viewModel = AnalyticsViewModel(repository, profileRepository, userProfileStore, app)
+        val viewModel = AnalyticsViewModel(repository, profileRepository, userProfileStore, shareNameStore, app)
         runCurrent()
 
         viewModel.setPeriod(AnalyticsPeriod.ALL_TIME)
@@ -111,7 +116,7 @@ class AnalyticsViewModelTest {
         )
         whenever(repository.getLoadsForWeek(any(), any())).thenReturn(emptyList())
 
-        val viewModel = AnalyticsViewModel(repository, profileRepository, userProfileStore, app)
+        val viewModel = AnalyticsViewModel(repository, profileRepository, userProfileStore, shareNameStore, app)
         runCurrent()
 
         viewModel.selectYear(2025)
