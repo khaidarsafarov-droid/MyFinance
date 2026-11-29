@@ -368,9 +368,13 @@
     <string name="share_photo">Share photo</string>
     <string name="share_photos_batch">Share photos</string>
     <string name="camera_permission_denied">Camera permission denied</string>
+    <string name="camera_open_settings">Open settings</string>
+    <string name="camera_continue_without_photo">Continue without a photo</string>
+    <string name="camera_shutter_cd">Shutter</string>
+    <string name="camera_leave_session_title">Leave without the photos?</string>
+    <string name="camera_leave_session_body">Photos already taken in this session will be kept until you finish or discard them. Leave the camera?</string>
     <string name="camera_photo_added">Photo added (%1$d)</string>
     <string name="camera_finish_batch">Done (%1$d)</string>
-    <string name="camera_batch_count">Photos: %1$d</string>
     <string name="camera_batch_title">Session (%1$d)</string>
     <string name="camera_photo_preview">Photo preview</string>
     <string name="camera_add_another">Add more</string>

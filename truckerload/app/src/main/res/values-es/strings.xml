@@ -368,9 +368,13 @@
     <string name="share_photo">Compartir foto</string>
     <string name="share_photos_batch">Compartir fotos</string>
     <string name="camera_permission_denied">Permiso de cámara denegado</string>
+    <string name="camera_open_settings">Abrir ajustes</string>
+    <string name="camera_continue_without_photo">Continuar sin foto</string>
+    <string name="camera_shutter_cd">Disparador</string>
+    <string name="camera_leave_session_title">¿Salir sin las fotos?</string>
+    <string name="camera_leave_session_body">Las fotos de esta sesión se conservan hasta que termines o las descartes. ¿Salir de la cámara?</string>
     <string name="camera_photo_added">Foto agregada (%1$d)</string>
     <string name="camera_finish_batch">Listo (%1$d)</string>
-    <string name="camera_batch_count">Fotos: %1$d</string>
     <string name="camera_batch_title">Sesión (%1$d)</string>
     <string name="camera_photo_preview">Vista previa de la foto</string>
     <string name="camera_add_another">Agregar más</string>
