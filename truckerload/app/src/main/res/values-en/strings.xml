@@ -350,7 +350,7 @@
     <string name="gallery_empty_filter_body">Try another period or a different search.</string>
     <string name="gallery_delete_selected_title">Delete selected?</string>
     <plurals name="gallery_delete_selected_message">
-        <item quantity="one">This item will be deleted from this phone. This cannot be undone.</item>
+        <item quantity="one">%d item will be deleted from this phone. This cannot be undone.</item>
         <item quantity="other">%d items will be deleted from this phone. This cannot be undone.</item>
     </plurals>
     <string name="gallery_share_failed">Couldn\'t share these files. Try again.</string>

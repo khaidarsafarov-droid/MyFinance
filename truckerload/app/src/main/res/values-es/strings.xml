@@ -350,7 +350,7 @@
     <string name="gallery_empty_filter_body">Prueba otro periodo o una búsqueda distinta.</string>
     <string name="gallery_delete_selected_title">¿Eliminar lo seleccionado?</string>
     <plurals name="gallery_delete_selected_message">
-        <item quantity="one">Este elemento se eliminará de este teléfono. Esta acción no se puede deshacer.</item>
+        <item quantity="one">Se eliminará %d elemento de este teléfono. Esta acción no se puede deshacer.</item>
         <item quantity="other">Se eliminarán %d elementos de este teléfono. Esta acción no se puede deshacer.</item>
         <item quantity="many">Se eliminarán %d elementos de este teléfono. Esta acción no se puede deshacer.</item>
     </plurals>

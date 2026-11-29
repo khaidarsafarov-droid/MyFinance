@@ -350,7 +350,7 @@
     <string name="gallery_empty_filter_body">Essayez une autre période ou une autre recherche.</string>
     <string name="gallery_delete_selected_title">Supprimer la sélection ?</string>
     <plurals name="gallery_delete_selected_message">
-        <item quantity="one">Cet élément sera supprimé de ce téléphone. Cette action est irréversible.</item>
+        <item quantity="one">%d élément sera supprimé de ce téléphone. Cette action est irréversible.</item>
         <item quantity="many">%d éléments seront supprimés de ce téléphone. Cette action est irréversible.</item>
         <item quantity="other">%d éléments seront supprimés de ce téléphone. Cette action est irréversible.</item>
     </plurals>
