@@ -60,8 +60,8 @@ class SettingsDataStoreThemeTest {
         assertEquals(true, store.getReduceMotionOnce())
         assertEquals(true, store.getOledDarkOnce())
         assertEquals(true, store.getQuietHoursEnabledOnce())
-        assertEquals(21, store.getQuietHoursStartOnce())
-        assertEquals(6, store.getQuietHoursEndOnce())
+        assertEquals(21 * 60, store.getQuietHoursStartOnce())
+        assertEquals(6 * 60, store.getQuietHoursEndOnce())
         assertEquals(false, store.getNotifyMissingWeekOnce())
         assertEquals(false, store.getNotifyMaintenanceOnce())
     }

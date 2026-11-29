@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.diesel
 
 import androidx.compose.foundation.clickable
@@ -23,9 +25,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.domain.importing.DieselImportAction
 import com.truckerload.domain.importing.DieselImportReview
 import com.truckerload.domain.model.Diesel
@@ -237,13 +242,17 @@ private fun ComparisonCard(review: DieselImportReview) {
 @Composable
 private fun CompareLine(label: String, count: Int, total: Double, gallons: Double) {
     val tc = LocalTruckColors.current
+    val locale = LocalLocale.current.platformLocale
+    val metric = DisplayUnits.isMetric
+    val volume = if (metric) MeasurementUnits.displayVolume(gallons, true) else gallons
+    val unit = stringResource(if (metric) R.string.add_diesel_gallons_km else R.string.add_diesel_gallons)
     Text(
         text = stringResource(
             R.string.diesel_import_compare_line,
             label,
             count,
             MoneyFormat.formatCurrency(total, decimals = 2),
-            String.format(Locale.US, "%.1f", gallons),
+            String.format(locale, "%.1f %s", volume, unit),
         ),
         style = MaterialTheme.typography.bodyMedium,
         color = tc.TextSecondary,
@@ -275,7 +284,7 @@ private fun ImportFillRow(diesel: Diesel, editable: Boolean, onClick: () -> Unit
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = formatDateForDisplay(diesel.addedAt),
+                    text = formatDateForDisplay(diesel.addedAt, LocalLocale.current.platformLocale),
                     style = MaterialTheme.typography.titleSmall,
                     color = tc.TextPrimary,
                 )

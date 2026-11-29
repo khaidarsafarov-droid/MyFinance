@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync
 
 import android.Manifest
@@ -118,23 +120,24 @@ object Day7SurveyNotifications {
         if (!notificationsGranted) return
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         createChannel(context)
-        val openPaywall = Intent(context, MainActivity::class.java).apply {
+        val openHome = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(MainActivity.EXTRA_ROUTE, Routes.PAYWALL)
-            data = "truckerload://app/${Routes.PAYWALL}".toUri()
+            putExtra(MainActivity.EXTRA_ROUTE, Routes.HOME)
+            data = "truckerload://app/${Routes.HOME}".toUri()
         }
         val pending = PendingIntent.getActivity(
             context,
             NOTIFICATION_ID,
-            openPaywall,
+            openHome,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        val title = context.getString(R.string.day7_survey_title)
         val question = context.getString(R.string.day7_survey_question)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(question)
+            .setSmallIcon(R.drawable.ic_stat_truckorig)
+            .setContentTitle(title)
             .setContentText(question)
             .setStyle(NotificationCompat.BigTextStyle().bigText(question))
             .setContentIntent(pending)

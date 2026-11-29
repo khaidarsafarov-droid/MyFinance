@@ -159,6 +159,7 @@ fun MaintenanceScreen(onBack: () -> Unit) {
         AddArchiveDialog(
             draft = uiState.archiveDraft,
             isSaving = uiState.isSaving,
+            isProcessingPhoto = uiState.isProcessingPhoto,
             errorKey = uiState.errorMessage,
             onDismiss = viewModel::dismissAddArchive,
             onChange = viewModel::updateArchiveDraft,

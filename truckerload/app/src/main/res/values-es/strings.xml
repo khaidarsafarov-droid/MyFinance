@@ -65,6 +65,10 @@
     <string name="analytics_top_routes_hint">Rutas que más te pagaron en este período.</string>
     <string name="analytics_daily_distribution_hint">Qué días de la semana suelen traer más dinero: útil para planear días libres.</string>
     <string name="analytics_rpm_legend_hint">Color de la carga = cuánto te pagan por milla.</string>
+    <string name="analytics_rpm_legend_hint_km">El color de la carga = cuánto te pagan por kilómetro.</string>
+    <string name="map_empty_title">Aún no hay viajes en el mapa</string>
+    <string name="map_empty_body">Los viajes con recogida o entrega en un estado de EE. UU. aparecerán aquí.</string>
+
     <string name="analytics_total_loads">Cargas</string>
     <string name="analytics_total_gross">Ganado en cargas</string>
     <string name="analytics_total_miles">Millas recorridas</string>
@@ -352,25 +356,41 @@
     <string name="gallery_empty_scans">No hay escaneos guardados</string>
     <string name="gallery_empty_scans_body">Los escaneos de una carga aparecen aquí.</string>
     <string name="gallery_empty_filter">Nada para este filtro</string>
+    <string name="gallery_empty_filter_title">Nada coincide con este filtro</string>
+    <string name="gallery_empty_filter_body">Prueba otro periodo o una búsqueda distinta.</string>
+    <string name="gallery_delete_selected_title">¿Eliminar lo seleccionado?</string>
+    <plurals name="gallery_delete_selected_message">
+        <item quantity="one">Se eliminará %d elemento de este teléfono. Esta acción no se puede deshacer.</item>
+        <item quantity="other">Se eliminarán %d elementos de este teléfono. Esta acción no se puede deshacer.</item>
+        <item quantity="many">Se eliminarán %d elementos de este teléfono. Esta acción no se puede deshacer.</item>
+    </plurals>
+    <string name="gallery_share_failed">No se pudieron compartir estos archivos. Inténtalo de nuevo.</string>
+
     <string name="gallery_select">Seleccionar</string>
     <string name="gallery_selected">%1$d seleccionados</string>
     <string name="gallery_page">%1$d / %2$d</string>
     <plurals name="gallery_photo_count">
         <item quantity="one">%d foto</item>
         <item quantity="other">%d fotos</item>
+        <item quantity="many">%d fotos</item>
     </plurals>
     <plurals name="gallery_scan_count">
         <item quantity="one">%d escaneo</item>
         <item quantity="other">%d escaneos</item>
+        <item quantity="many">%d escaneos</item>
     </plurals>
     <string name="retake">🔄 Repetir</string>
     <string name="share">Compartir</string>
     <string name="share_photo">Compartir foto</string>
     <string name="share_photos_batch">Compartir fotos</string>
     <string name="camera_permission_denied">Permiso de cámara denegado</string>
+    <string name="camera_open_settings">Abrir ajustes</string>
+    <string name="camera_continue_without_photo">Continuar sin foto</string>
+    <string name="camera_shutter_cd">Disparador</string>
+    <string name="camera_leave_session_title">¿Salir sin las fotos?</string>
+    <string name="camera_leave_session_body">Las fotos de esta sesión se conservan hasta que termines o las descartes. ¿Salir de la cámara?</string>
     <string name="camera_photo_added">Foto agregada (%1$d)</string>
     <string name="camera_finish_batch">Listo (%1$d)</string>
-    <string name="camera_batch_count">Fotos: %1$d</string>
     <string name="camera_batch_title">Sesión (%1$d)</string>
     <string name="camera_photo_preview">Vista previa de la foto</string>
     <string name="camera_add_another">Agregar más</string>
@@ -426,11 +446,24 @@
     <string name="home_calendar_title">Calendario de cargas</string>
     <string name="home_year_format">%1$d</string>
     <string name="home_search_hint">Trip ID, ciudad o fecha (10/25/2023)…</string>
+    <string name="home_journal_nothing_found">No se encontró nada</string>
+    <string name="home_search_clear">Borrar búsqueda</string>
+    <string name="home_reset_filter">Restablecer filtro</string>
+    <string name="home_goal_ring_caption">del objetivo</string>
+    <string name="home_week_hero_goal_cd">%1$s ganados, %2$s de un objetivo de %3$s</string>
+    <string name="period_report_preparing">Preparando el informe…</string>
+    <string name="unit_km">km</string>
+    <string name="unit_mi">mi</string>
+    <string name="unit_liter_short">L</string>
+    <string name="unit_gallon_short">gal</string>
     <string name="home_filter_calendar">Calendario</string>
     <string name="home_filter_yesterday">Ayer</string>
     <string name="home_filter_this_week">Esta semana</string>
     <string name="home_filter_last_week">Semana pasada</string>
     <string name="home_filter_month">Mes</string>
+    <string name="home_filter_all_loads">Todas las cargas</string>
+    <string name="home_calendar_week_spills">También incluye días de %1$s</string>
+    <string name="home_month_picker_current_week">Esta semana · %1$s</string>
     <string name="home_month_picker_title">Elegir mes</string>
     <string name="home_month_picker_months">Mes</string>
     <string name="home_month_picker_weeks">Semana del mes</string>
@@ -504,6 +537,7 @@
     <string name="tax_next_quarter">Próximo trimestre: %1$s</string>
     <string name="tax_in_days">En %1$d días</string>
     <string name="tax_income">Ingresos</string>
+    <string name="tax_income_from_net">La estimación de impuestos usa el pago neto (en mano) cuando el cheque no incluye el importe bruto.</string>
     <string name="tax_deductions">Deducciones</string>
     <string name="tax_diesel_deduction">Diésel: -$%1$.2f</string>
     <string name="tax_per_diem">Per Diem (%1$d días × $80 × 80%%): -$%2$.2f</string>
@@ -561,7 +595,7 @@
     <string name="add_diesel_discount_above_price">El precio con descuento no puede ser mayor que el precio de lista</string>
     <string name="add_diesel_photograph">Foto</string>
     <string name="add_diesel_gallery">Galería</string>
-    <string name="add_diesel_scan_hint">Fotografía el recibo o la bomba. Galones y precio se llenan solos. Deja el resto en blanco y escríbelo tú.</string>
+    <string name="add_diesel_scan_hint">Fotografía el recibo o la bomba. El volumen y el precio se rellenan solos. Completa tú los campos que falten.</string>
     <string name="add_diesel_scanning">Leyendo recibo…</string>
     <string name="add_diesel_scan_found">Leído: %1$s. Revisa y guarda.</string>
     <string name="add_diesel_scan_none">No se pudieron leer galones y precio. Llena los campos tú.</string>
@@ -573,6 +607,9 @@
     <string name="add_diesel_confirm">Guardar</string>
     <string name="diesel_location_unknown">Ubicación no definida</string>
     <string name="diesel_empty_week">No hay cargas de combustible esta semana</string>
+    <string name="diesel_empty_day">No hay repostajes este día</string>
+    <string name="diesel_empty_day_detail">Prueba otro día o registra un repostaje para esta fecha.</string>
+
     <string name="diesel_filter_all_days">Todos los días</string>
     <string name="diesel_filter_pick_date">Elegir fecha</string>
     <string name="diesel_week_total">Esta semana: %1$s</string>
@@ -612,10 +649,16 @@
     <string name="paycheck_empty_week">No hay pago esta semana</string>
     <string name="paycheck_empty_all">Aún no hay pagos</string>
     <string name="paycheck_empty_search">Nada coincidió</string>
-    <string name="paycheck_filter_all_weeks">Todas las semanas</string>
+    <string name="paycheck_filter_show_all_weeks">Mostrar todas las semanas</string>
+    <string name="paycheck_filter_this_week">Solo esta semana</string>
+    <string name="paycheck_search_total">Total de estos resultados: %1$s</string>
+
     <string name="paycheck_search_hint">Buscar: semana, monto o archivo</string>
     <string name="paycheck_week_total">Esta semana: %1$s</string>
     <string name="paycheck_all_total">Total: %1$s</string>
+    <string name="paycheck_save_failed">No se pudo guardar esta nómina. Inténtalo de nuevo.</string>
+    <string name="paycheck_delete_failed">No se pudo eliminar esta nómina. Inténtalo de nuevo.</string>
+
     <string name="paycheck_week_fallback">Semana %1$d · %2$d</string>
     <string name="paycheck_gross_line">Bruto: %1$s</string>
     <string name="paycheck_edit_title">Editar pago</string>
@@ -643,7 +686,6 @@
     <string name="misc_expense_receipt_remove">Quitar</string>
     <string name="misc_expense_total">Total: %1$s</string>
     <string name="misc_expense_empty">Aún no hay gastos. Toca + para agregar uno.</string>
-    <string name="misc_expense_error_amount">Ingresa un monto mayor que cero</string>
     <string name="misc_expense_error_description">Agrega una descripción</string>
     <string name="misc_expense_error_date">Elige una fecha</string>
     <string name="misc_expense_delete_title">¿Eliminar gasto?</string>
@@ -651,12 +693,14 @@
     <string name="misc_expense_send_title">Enviar datos</string>
     <string name="misc_expense_send_empty">Aún no hay nada que enviar</string>
     <string name="misc_expense_send_error">No se pudo preparar el archivo</string>
+    <string name="misc_expense_save_failed">No se pudo guardar este gasto. Inténtalo de nuevo.</string>
+    <string name="misc_expense_delete_failed">No se pudo eliminar este gasto. Inténtalo de nuevo.</string>
     <string name="add_load_title">Agregar carga</string>
     <string name="add_or_edit_week_format">Semana %1$d • %2$s</string>
     <string name="add_select_week">📅 Elegir semana</string>
     <string name="add_load_input_label">Pega un rate confirmation</string>
     <string name="add_load_input_placeholder">Pega el texto copiado de cualquier app…</string>
-    <string name="add_load_parse_failed">Se necesita una línea Total Rate y una línea Pu-address o Del-address.</string>
+    <string name="add_load_parse_failed">Hace falta la tarifa y una dirección de carga o de descarga.</string>
     <string name="add_load_saving">Guardando…</string>
     <string name="add_load_saved_ack">Guardado</string>
     <string name="add_load_mode_title">Cómo agregar una carga</string>
@@ -734,20 +778,27 @@
     <string name="edit_load_finish_help">El valor predeterminado es el último DEL. Define fecha y hora para recalcular duración, ritmo y la ruta del mapa.</string>
     <string name="edit_load_finish_help_with_del">Último DEL: %1$s. Cambia la fecha y hora para recalcular duración, ritmo y la ruta del mapa.</string>
     <string name="edit_load_finish_pick_datetime">Elegir fecha y hora</string>
-    <string name="edit_load_total_rate">Total Rate</string>
+    <string name="edit_load_total_rate">Tarifa</string>
     <string name="edit_load_total_miles">Millas totales</string>
-    <string name="edit_load_point_a">Punto A</string>
-    <string name="edit_load_point_b">Punto B</string>
+    <string name="edit_load_point_a">Carga</string>
+    <string name="edit_load_point_b">Descarga</string>
     <string name="load_detail_title">Carga</string>
     <string name="load_invalid">Carga no válida</string>
     <string name="load_error_loading">Error al abrir la carga</string>
     <string name="load_raw_message">Mensaje original</string>
+    <string name="common_not_specified">No especificado</string>
+    <string name="load_detail_show_all">Ver todo</string>
+    <string name="load_detail_show_less">Ver menos</string>
+    <string name="dispute_clear_confirm_title">¿Quitar esta disputa?</string>
+    <string name="dispute_clear_confirm_body">Se borrarán la fecha y el importe ya introducidos.</string>
+    <string name="dispute_clear_confirm">Quitar</string>
     <string name="load_detail_cd_delete">Eliminar</string>
     <string name="load_detail_stat_miles">Millas</string>
-    <string name="load_detail_deadhead_title">Deadhead</string>
-    <string name="load_detail_deadhead_add">Añadir deadhead</string>
+    <string name="load_detail_deadhead_title">Millas en vacío</string>
+    <string name="load_detail_deadhead_add">Añadir millas en vacío</string>
     <string name="load_detail_deadhead_hint">Millas que condujiste vacío hasta recoger esta carga. Ejemplo: la carga es de 1,000 mi y condujiste 100 mi hasta ella — escribe 100. Esas millas se suman a esta carga.</string>
-    <string name="load_detail_deadhead_miles_label">Millas deadhead</string>
+    <string name="load_detail_deadhead_hint_km">Kilómetros que condujiste vacío hasta recoger esta carga. Ejemplo: la carga es de 1.000 km y condujiste 100 km hasta ella — escribe 100. Esos kilómetros se suman a esta carga.</string>
+    <string name="load_detail_deadhead_miles_label">Millas en vacío</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
     <string name="premium_body">El primer mes es gratis. Después, Google Play cobra el precio del botón: 2,99 $ al mes en Estados Unidos.</string>
@@ -773,7 +824,7 @@
     <string name="premium_free_loads">Cargas</string>
     <string name="premium_free_diesel">Diésel</string>
     <string name="premium_free_pay">Pagos</string>
-    <string name="premium_free_deadhead">Deadhead</string>
+    <string name="premium_free_deadhead">Millas en vacío</string>
     <string name="premium_subscribe">Probar 1 mes gratis</string>
     <string name="premium_subscribe_price">Probar 1 mes gratis (luego %1$s/mes)</string>
     <string name="premium_subscribe_paid">Suscribirse — %1$s/mes</string>
@@ -789,6 +840,7 @@
     <string name="premium_offer_feature_insights">Analítica y meta semanal</string>
     <string name="premium_offer_feature_tools">Escáner, mapa y exportación</string>
     <string name="premium_offer_continue_free">Seguir con la versión gratis</string>
+    <string name="day7_survey_title">Una pregunta rápida</string>
     <string name="day7_survey_question">¿Te basta la versión gratuita?</string>
     <string name="day7_survey_enough">Me basta</string>
     <string name="day7_survey_more">Quiero más</string>
@@ -873,10 +925,12 @@
     <plurals name="load_card_duration_days">
         <item quantity="one">%d día</item>
         <item quantity="other">%d días</item>
+        <item quantity="many">%d días</item>
     </plurals>
     <plurals name="load_card_stops">
         <item quantity="one">%d parada</item>
         <item quantity="other">%d paradas</item>
+        <item quantity="many">%d paradas</item>
     </plurals>
     <string name="load_card_attach_photo">Tomar foto de la carga</string>
     <string name="load_card_attach_scan">Escanear documento de la carga</string>
@@ -887,7 +941,7 @@
     <string name="load_detail_stops_empty">No hay paradas en esta carga</string>
     <string name="load_detail_photos_scans">Fotos y escaneos</string>
     <string name="load_detail_chip_add_miles">Añadir millas</string>
-    <string name="load_detail_chip_deadhead_value">Deadhead %1$s</string>
+    <string name="load_detail_chip_deadhead_value">Vacío %1$s</string>
     <string name="load_detail_chip_complete">Completar carga</string>
     <string name="load_detail_chip_delivered">Entregado</string>
     <string name="load_detail_chip_add_dispute">Agregar reclamo</string>
@@ -967,8 +1021,10 @@
     <string name="settings_privacy_status_denied">No otorgado</string>
     <string name="settings_notify_missing_week">Recordatorios de la semana pasada</string>
     <string name="settings_notify_maintenance">Recordatorios de mantenimiento</string>
+    <string name="settings_open_system_notifications">Abrir ajustes de notificaciones del sistema</string>
+    <string name="settings_open_system_notifications_failed">No se pudieron abrir los ajustes del sistema. Ábrelos tú en Notificaciones de esta app.</string>
     <string name="settings_quiet_hours_title">Horario silencioso</string>
-    <string name="settings_quiet_hours_desc">Los recordatorios inteligentes se quedan en silencio en esta ventana</string>
+    <string name="settings_quiet_hours_desc">No se enviarán recordatorios durante este horario</string>
     <string name="settings_quiet_hours_start">Empieza</string>
     <string name="settings_quiet_hours_end">Termina</string>
     <string name="quick_actions_title">Acciones rápidas</string>
@@ -1109,7 +1165,7 @@
     <string name="maintenance_empty_tasks">Aún no hay recordatorios. Toca + para agregar uno (p. ej. cambio de aceite).</string>
     <string name="maintenance_empty_archive">Aún no hay servicios. Toca + para agregar trabajo completado.</string>
     <string name="maintenance_add_task_title">Recordatorio</string>
-    <string name="maintenance_add_archive_title">Servicio completado</string>
+    <string name="maintenance_add_archive_title">Registro de visita</string>
     <string name="maintenance_edit_receipt_hint">Agrega trabajos y precios. Puedes fotografiar un recibo: cada línea se reconoce por separado.</string>
     <string name="maintenance_has_receipt">Recibo en archivo</string>
     <string name="maintenance_field_title">Qué hacer</string>
@@ -1123,6 +1179,8 @@
     <string name="maintenance_service_date">Fecha del servicio: %1$s</string>
     <string name="maintenance_urgent_badge">Urgente</string>
     <string name="maintenance_urgent_message">¡Se necesita servicio ahora!</string>
+    <string name="maintenance_ok_status">Al día</string>
+    <string name="maintenance_task_content_description">%1$s, %2$s, %3$s</string>
     <string name="maintenance_miles_progress">Recorrido desde el servicio: %1$s mi (%3$d cargas) · quedan %2$s mi</string>
     <string name="maintenance_odometer_estimate">Odómetro ≈ %1$s / meta %2$s mi</string>
     <string name="maintenance_due_badge">Vence</string>
@@ -1138,7 +1196,7 @@
     <string name="maintenance_reminder_channel_name">Alarmas de mantenimiento</string>
     <string name="maintenance_reminder_channel_desc">Recordatorios fuertes para el cambio de aceite y otros servicios</string>
     <string name="maintenance_notif_permission_title">Permitir notificaciones</string>
-    <string name="maintenance_notif_permission_denied">Las notificaciones están desactivadas, así que los recordatorios de mantenimiento no suenan. Actívalas en los ajustes del sistema.</string>
+    <string name="maintenance_notif_permission_denied">Las notificaciones están desactivadas, así que los recordatorios de mantenimiento no aparecerán. Actívalas en los ajustes del sistema.</string>
     <string name="maintenance_notif_open_settings">Ajustes de notificaciones</string>
     <string name="maintenance_exact_alarm_title">Permitir alarmas exactas</string>
     <string name="maintenance_exact_alarm_body">Android está bloqueando las alarmas exactas, así que un recordatorio puede llegar tarde. Permítelas para TruckoRig. Hasta entonces sigue habiendo una comprobación de respaldo.</string>
@@ -1151,7 +1209,7 @@
     <string name="maintenance_ocr_processing">Leyendo recibo…</string>
     <string name="maintenance_retake_photo">Elegir otra foto</string>
     <string name="maintenance_scan_source_title">Escanear recibo</string>
-    <string name="maintenance_scan_source_hint">Usa la cámara o una foto de la galería. El texto se reconoce con ML Kit.</string>
+    <string name="maintenance_scan_source_hint">Usa la cámara o una foto de la galería. La app leerá el texto del recibo.</string>
     <string name="maintenance_receipt_photo">Foto del recibo</string>
     <string name="maintenance_archive_service">Taller / compañía</string>
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>
@@ -1177,6 +1235,10 @@
     <string name="notify_channel_alerts_name">Recordatorios</string>
 
     <string name="sync_processing">Mensaje recibido. Lo leo ahora.</string>
+    <string name="sync_maintenance_receipt_in_app">Agrega los recibos de mantenimiento en la app, en la pantalla Mantenimiento.</string>
+    <string name="sync_teach_file_unsupported">Para /teach, pega la confirmación como texto. En este paso no se admiten archivos.</string>
+    <string name="sync_receipt_download_failed">No se pudo descargar el archivo. Envíalo de nuevo.</string>
+    <string name="sync_import_error_generic">La importación falló. Inténtalo de nuevo o envía otro archivo.</string>
     <string name="sync_update_skipped_error">Mensaje omitido por un error interno. Reenvíalo.</string>
     <string name="sync_chat_not_authorized">Este bot ya está vinculado a otro chat. Desvincúlalo en TruckoRig → Ajustes → Bot de Telegram.</string>
     <string name="sync_chat_pair_required">Para vincular este chat, pulsa Iniciar en Telegram o envía /start.</string>
@@ -1198,12 +1260,12 @@
     <string name="sync_doc_not_supported">📎 Para importar cargas, envía archivos HTML de exportación de Telegram (messages.html) o /import.\nPDF/DOCX aún no se admiten: copia el texto o fotografía la página.</string>
     <string name="sync_no_new_data">🔄 Conexión establecida, pero no se encontraron datos nuevos para sincronizar.</string>
     <string name="sync_paycheck_not_found">🔄 Sincronización correcta. No se encontraron datos nuevos de pago (monto vacío).</string>
-    <string name="sync_paycheck_exists">✅ Todos los datos ya están guardados. El pago de la semana %1$d ya está en la base de datos. Envía datos nuevos para agregar más.</string>
-    <string name="sync_last_paycheck">📥 ¡Sincronización completa!\nÚltimo agregado: pago $%1$s (semana %2$d)</string>
+    <string name="sync_paycheck_exists">El pago de la semana %1$d ya está en el diario. Envía uno nuevo para agregar otro.</string>
+    <string name="sync_last_paycheck">Pago guardado: $%1$s (semana %2$d).</string>
     <string name="sync_diesel_not_found">🔄 Sincronización correcta. No se encontraron datos nuevos de diésel (monto vacío).</string>
-    <string name="sync_duplicate_diesel">✅ Todos los datos ya están guardados. Envía datos nuevos para agregar más.</string>
-    <string name="sync_last_diesel">📥 ¡Sincronización completa!\nÚltimo agregado: diésel $%1$s (semana %2$d)</string>
-    <string name="sync_last_def">📥 ¡Sincronización completa!\nÚltimo agregado: DEF $%1$s (semana %2$d)</string>
+    <string name="sync_duplicate_diesel">Esta carga de diésel ya está en el diario. Envía una nueva para agregar otra.</string>
+    <string name="sync_last_diesel">Diésel guardado: $%1$s (semana %2$d).</string>
+    <string name="sync_last_def">DEF guardado: $%1$s (semana %2$d).</string>
     <string name="sync_receipt_guess_paycheck">Reconocido: pago</string>
     <string name="sync_receipt_guess_diesel">Reconocido: diésel</string>
     <string name="sync_receipt_guess_def">Reconocido: DEF</string>
@@ -1248,7 +1310,6 @@
     <string name="sync_teach_saved">Guardado. La próxima vez, un documento con \"%1$s\" y \"%2$s\" usa esas etiquetas. Amazon Relay y los brokers conocidos siguen primero.</string>
     <string name="sync_teach_miss">No encontré eso en el texto. Envíalo otra vez, como está impreso.</string>
     <string name="sync_receipt_empty_ocr">No se pudo leer texto del archivo. Envía una captura nítida o el texto de la carga, o introdúcela a mano en la app.</string>
-    <string name="sync_receipt_extract_failed">No se pudo descargar el archivo: %1$s</string>
     <string name="sync_parse_failed">❓ No se reconoció como carga, pago o diésel. Envía texto con Trip ID / Grand Total / fuel Total. /help — consejos.</string>
     <string name="sync_restore_manual_prompt">🔄 Envíame mensajes viejos de cargas (uno o varios).\n\nPara salir: /cancel</string>
     <string name="sync_restore_manual_added">✅ Carga #%1$s agregada: %2$.0f millas por $%3$s</string>
@@ -1266,7 +1327,6 @@
     <string name="sync_import_too_many">❌ Demasiadas cargas: %1$d (máximo %2$d)</string>
     <string name="sync_import_timeout">⏱️ Importación interrumpida: se superó el límite de %1$d s</string>
     <string name="sync_import_nothing_found">❌ No se encontraron cargas. Revisa el formato (Trip ID, Total Rate, PU/DEL).</string>
-    <string name="sync_import_error">❌ Error de importación: %1$s</string>
     <string name="sync_import_done_title">✅ ¡Importación completa!</string>
     <string name="sync_import_result_header">📊 Resultado:</string>
     <string name="sync_import_found">• Encontradas: %1$d</string>
@@ -1347,9 +1407,9 @@
     <string name="settings_delete_subtitle">Diario, fotos y ajustes de este dispositivo</string>
     <string name="settings_delete_account_button">Borrar todos los datos</string>
     <string name="settings_delete_account_confirm_title">¿Borrar todos los datos de forma permanente?</string>
-    <string name="settings_delete_account_confirm_message">Se borrarán todos los registros, archivos y ajustes de este teléfono y la app se cerrará. Los archivos de respaldo guardados fuera de la app se conservan.</string>
+    <string name="settings_delete_account_confirm_message">Se borrarán todos los registros del diario, archivos y ajustes de este teléfono y la app se cerrará. Esto no se puede deshacer. Las copias de seguridad que ya hayas guardado fuera de la app se quedan.</string>
     <string name="settings_delete_account_success">Datos borrados</string>
-    <string name="settings_delete_account_error">No se pudo eliminar la cuenta</string>
+    <string name="settings_delete_account_error">No se pudieron borrar todos los datos.</string>
     <string name="biometric_unlock_title">Desbloquear</string>
     <string name="biometric_unlock_subtitle">Confirma con huella, rostro o PIN del teléfono</string>
     <string name="biometric_unlock_retry">Intentar de nuevo</string>
@@ -1358,15 +1418,23 @@
     <string name="biometric_unlock_no_screen_lock">El bloqueo de pantalla está desactivado. Activa un PIN o la huella en los ajustes del teléfono, o inicia sesión con tu contraseña.</string>
     <string name="biometric_unlock_sign_in_password">Iniciar sesión con contraseña</string>
     <string name="biometric_opt_in_title">Desbloqueo rápido</string>
-    <string name="biometric_opt_in_message">¿Usar huella o Face ID para desbloquear la app después de iniciar sesión?</string>
+    <string name="biometric_opt_in_message">¿Usar huella o el desbloqueo facial para desbloquear la app después de iniciar sesión?</string>
     <string name="biometric_opt_in_enable">Activar</string>
     <string name="biometric_opt_in_skip">Ahora no</string>
     <string name="settings_privacy_data_title">Tus datos</string>
     <string name="settings_privacy_data_loads">Las cargas, pagos y diésel se guardan en local en tu dispositivo.</string>
     <string name="privacy_screen_title">Privacidad</string>
-    <string name="privacy_settings_row_subtitle">Dónde se guardan tus cargas</string>
+    <string name="privacy_settings_row_subtitle">Qué se queda en este teléfono y qué eliges enviar</string>
     <string name="privacy_card_loads_title">Tus cargas y tarifas</string>
-    <string name="privacy_card_loads_body_device">Guardado solo en este dispositivo.</string>
+    <string name="privacy_card_loads_body_device">Tu diario — cargas, pagos, diésel y mantenimiento — se guarda en este teléfono.</string>
+    <string name="settings_notifications_open_failed">No se pudieron abrir los ajustes de notificaciones del sistema.</string>
+    <string name="settings_quiet_hours_notifications_off">Las notificaciones de esta app están desactivadas en los ajustes del sistema, así que las horas silenciosas no ocultarán avisos. Toca aquí para abrir los ajustes de notificaciones.</string>
+    <string name="privacy_card_play_body">Si te suscribes, Google Play gestiona la compra. El diario no se envía a Play.</string>
+    <string name="privacy_card_play_title">Google Play</string>
+    <string name="privacy_card_backup_body">Una copia de seguridad es un archivo que tú eliges guardar o compartir. La app no sube el diario por su cuenta.</string>
+    <string name="privacy_card_backup_title">Copias de seguridad</string>
+    <string name="privacy_card_bot_body">Si conectas el bot, los mensajes y archivos que le envíes se procesan para añadir registros al diario en este teléfono. Telegram también ve esos mensajes en el chat.</string>
+    <string name="privacy_card_bot_title">Bot de Telegram</string>
 <string name="privacy_badge_device_only">Solo en este dispositivo</string>
     <string name="home_country">País</string>
     <string name="phone_country_code">Código de país</string>
@@ -1424,16 +1492,17 @@
     <string name="tax_send_subtitle">Año %1$d: elige qué incluir</string>
     <string name="tax_send_what_label">Incluir en el archivo</string>
     <string name="tax_send_section_all">Todo (un archivo, hojas separadas)</string>
-    <string name="tax_send_section_loads">Solo cargas</string>
-    <string name="tax_send_section_diesel">Solo diésel</string>
-    <string name="tax_send_section_per_diem">Solo per diem</string>
-    <string name="tax_send_section_maintenance">Solo mantenimiento</string>
+    <string name="tax_send_section_loads">Cargas</string>
+    <string name="tax_send_section_diesel">Diésel</string>
+    <string name="tax_send_section_per_diem">Per diem</string>
+    <string name="tax_send_section_maintenance">Mantenimiento</string>
     <string name="tax_send_apps_hint">Después de Enviar, elige una app: Telegram, WhatsApp, correo, etc.</string>
     <string name="tax_send_preparing">Preparando archivo…</string>
     <string name="tax_send_action">Enviar</string>
     <string name="tax_send_share_body">Informe de TruckoRig: %1$s</string>
     <string name="tax_send_chooser_title">Enviar por…</string>
     <string name="tax_send_empty">Nada que enviar de este año</string>
+    <string name="tax_send_nothing_selected">Selecciona al menos una sección para enviar.</string>
     <string name="map_rating_bad">Malo</string>
     <string name="map_rating_neutral">Neutral</string>
     <string name="map_rating_no_data">Sin datos</string>
@@ -1452,7 +1521,10 @@
     <string name="map_rpm_per_mile">$%1$s / milla</string>
     <string name="map_gross_label">Bruto: $%1$s</string>
     <string name="map_rating_format">Calificación: %1$s</string>
-    <string name="notification_permission_rationale">Las notificaciones son necesarias para la sincronización de Telegram en segundo plano en Android 13+</string>
+    <string name="notification_permission_rationale">TruckerLoad puede avisarte sobre pagos, diésel y mantenimiento. Permite las notificaciones en el siguiente paso.</string>
+    <string name="notification_permission_not_now">Ahora no</string>
+    <string name="notification_permission_continue">Continuar</string>
+    <string name="notification_permission_rationale_title">Mantente al día</string>
     <string name="home_calendar_select_week">Elegir semana</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
     <string name="ux_activation_title">Primeros pasos</string>
@@ -1500,12 +1572,11 @@
     <string name="nav_stats">Estadísticas</string>
     <string name="home_week_chip">Semana %1$d · %2$s</string>
     <string name="home_week_of_goal">de la meta %1$s</string>
-    <string name="home_goal_of_percent">%1$d%% de la meta</string>
     <string name="home_stat_rate_per_mile">Tarifa por milla</string>
     <string name="home_stat_miles">Millas</string>
     <string name="home_stat_loads">Cargas</string>
     <string name="home_quick_diesel">Diésel</string>
-    <string name="home_quick_paycheck">Cheque</string>
+    <string name="home_quick_paycheck">Nómina</string>
     <string name="home_quick_expense">Gasto</string>
     <string name="home_quick_scanner">Escáner</string>
     <string name="rpm_badge_good">Bueno</string>
@@ -1518,6 +1589,8 @@
     <string name="add_load_date_pick">Elegir fecha</string>
     <string name="add_load_paste_banner">¿Copiaste una confirmación de tarifa? Pégala: los campos se llenan solos.</string>
     <string name="add_load_paste_action">Pegar</string>
+    <string name="add_load_paste_parsing">Leyendo el mensaje…</string>
+    <string name="add_load_rate_empty">Introduce tarifa y millas</string>
     <string name="add_load_paste_empty">El portapapeles está vacío.</string>
     <string name="add_load_rpm_live">%1$s · %2$s</string>
     <string name="add_load_save_load">Guardar carga</string>
@@ -1602,6 +1675,9 @@
     <string name="workbook_per_diem_days">Días en ruta (viáticos)</string>
     <string name="workbook_per_diem_rate">Tarifa de viáticos, USD/día</string>
     <string name="workbook_per_diem_total">Viáticos total, USD</string>
+    <string name="workbook_col_deductible">Deducible (80%), USD</string>
+    <string name="workbook_per_diem_deductible">Viáticos deducibles (80%), USD</string>
+    <string name="workbook_per_diem_full">Viáticos 100%, USD</string>
     <string name="workbook_maint_count">Registros de mantenimiento</string>
     <string name="workbook_maint_total">Mantenimiento total, USD</string>
     <string name="workbook_misc_count">Otros gastos</string>
@@ -1652,6 +1728,7 @@
     <plurals name="share_loads_added">
         <item quantity="one">%d carga añadida</item>
         <item quantity="other">%d cargas añadidas</item>
+        <item quantity="many">%d cargas añadidas</item>
     </plurals>
     <string name="share_field_rate">tarifa</string>
     <string name="share_field_pickup">origen</string>
@@ -1662,10 +1739,10 @@
     <string name="share_direct_label">A cargas</string>
     <string name="db_startup_loading">Abriendo tu diario</string>
     <string name="db_startup_failed_title">No se pudo abrir tu diario</string>
-    <string name="db_startup_failed_body">TruckoRig no pudo desbloquear el diario en este teléfono. Tus cargas siguen en el dispositivo. Inténtalo de nuevo o recupera el diario.</string>
+    <string name="db_startup_failed_body">TruckoRig no pudo desbloquear el diario en este teléfono. Tus cargas siguen aquí. Reintentar vuelve a abrir el mismo diario. Recuperar busca otro diario ya guardado en este teléfono; no se descarga de la nube. Si hay una copia, puede reemplazar la que no se pudo abrir.</string>
     <string name="db_startup_retry">Intentar de nuevo</string>
     <string name="db_startup_recover">Recuperar diario</string>
-    <string name="load_cancel_action">Carga cancelada</string>
+    <string name="load_cancel_action">Cancelar carga</string>
     <string name="load_cancel_badge_tonu">Cancelada · TONU %1$s</string>
     <string name="load_cancel_badge">Cancelada</string>
     <string name="load_cancel_title">¿Carga cancelada?</string>

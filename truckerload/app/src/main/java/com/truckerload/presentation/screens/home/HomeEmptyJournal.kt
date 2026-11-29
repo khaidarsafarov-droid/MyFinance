@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.EmptyStateButton
+import com.truckerload.presentation.components.EmptyStateSecondaryButton
 import com.truckerload.presentation.icons.AppIcons
 
 @Composable
@@ -13,6 +14,8 @@ internal fun HomeEmptyJournal(
     ctaLabel: String,
     onCta: () -> Unit,
     modifier: Modifier = Modifier,
+    secondaryLabel: String? = null,
+    onSecondary: (() -> Unit)? = null,
 ) {
     EmptyState(
         icon = AppIcons.LocalShipping,
@@ -22,6 +25,11 @@ internal fun HomeEmptyJournal(
         leading = { EmptyJournalMark() },
         primaryAction = {
             EmptyStateButton(label = ctaLabel, onClick = onCta)
+        },
+        secondaryAction = {
+            if (secondaryLabel != null && onSecondary != null) {
+                EmptyStateSecondaryButton(label = secondaryLabel, onClick = onSecondary)
+            }
         },
     )
 }

@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync
 
 import android.Manifest
@@ -69,8 +71,9 @@ class SmartNotificationWorker @AssistedInject constructor(
         val quietEnabled = settingsDataStore.getQuietHoursEnabledOnce()
         val quietStart = settingsDataStore.getQuietHoursStartOnce()
         val quietEnd = settingsDataStore.getQuietHoursEndOnce()
-        val nowHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        if (QuietHours.isActive(nowHour, quietStart, quietEnd, quietEnabled)) {
+        val now = Calendar.getInstance()
+        val nowMinutes = now.get(Calendar.HOUR_OF_DAY) * QuietHours.MINUTES_PER_HOUR + now.get(Calendar.MINUTE)
+        if (QuietHours.isActive(nowMinutes, quietStart, quietEnd, quietEnabled)) {
             return Result.success()
         }
 
