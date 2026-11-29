@@ -3,6 +3,7 @@ package com.truckerload.presentation.screens.tax
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.MaintenanceRepository
+import com.truckerload.data.repository.MiscExpenseRepository
 import com.truckerload.data.repository.PaycheckRepository
 import com.truckerload.data.repository.PerDiemOverrideRepository
 import com.truckerload.domain.model.Diesel
@@ -42,6 +43,7 @@ class TaxTrackerViewModelYearSwitchTest {
     private lateinit var loadRepository: LoadRepository
     private lateinit var maintenanceRepository: MaintenanceRepository
     private lateinit var perDiemOverrideRepository: PerDiemOverrideRepository
+    private lateinit var miscExpenseRepository: MiscExpenseRepository
     private lateinit var viewModel: TaxTrackerViewModel
 
     @Before
@@ -52,6 +54,7 @@ class TaxTrackerViewModelYearSwitchTest {
         loadRepository = org.mockito.kotlin.mock()
         maintenanceRepository = org.mockito.kotlin.mock()
         perDiemOverrideRepository = org.mockito.kotlin.mock()
+        miscExpenseRepository = org.mockito.kotlin.mock()
 
         whenever(paycheckRepository.getPaychecksForYear(2025)).thenReturn(
             listOf(paycheck(net = 10_000.0, year = 2025)),
@@ -98,6 +101,7 @@ class TaxTrackerViewModelYearSwitchTest {
             loadRepository,
             maintenanceRepository,
             perDiemOverrideRepository,
+            miscExpenseRepository,
         )
         advanceUntilIdle()
     }
