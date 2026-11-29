@@ -605,7 +605,6 @@
     <string name="paycheck_empty_week">No paycheck this week</string>
     <string name="paycheck_empty_all">No paychecks yet</string>
     <string name="paycheck_empty_search">Nothing matched</string>
-    <string name="paycheck_filter_all_weeks">All weeks</string>
     <string name="paycheck_filter_show_all_weeks">Show all weeks</string>
     <string name="paycheck_filter_this_week">This week only</string>
     <string name="paycheck_search_total">Total for these results: %1$s</string>

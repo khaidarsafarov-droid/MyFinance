@@ -605,7 +605,6 @@
     <string name="paycheck_empty_week">No hay pago esta semana</string>
     <string name="paycheck_empty_all">Aún no hay pagos</string>
     <string name="paycheck_empty_search">Nada coincidió</string>
-    <string name="paycheck_filter_all_weeks">Todas las semanas</string>
     <string name="paycheck_filter_show_all_weeks">Mostrar todas las semanas</string>
     <string name="paycheck_filter_this_week">Solo esta semana</string>
     <string name="paycheck_search_total">Total de estos resultados: %1$s</string>

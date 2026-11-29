@@ -603,7 +603,6 @@
     <string name="paycheck_empty_week">Aucune paie cette semaine</string>
     <string name="paycheck_empty_all">Aucun chèque de paie pour l\'instant</string>
     <string name="paycheck_empty_search">Aucun résultat</string>
-    <string name="paycheck_filter_all_weeks">Toutes les semaines</string>
     <string name="paycheck_filter_show_all_weeks">Afficher toutes les semaines</string>
     <string name="paycheck_filter_this_week">Cette semaine uniquement</string>
     <string name="paycheck_search_total">Total pour ces résultats : %1$s</string>
