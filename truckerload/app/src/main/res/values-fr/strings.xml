@@ -153,7 +153,6 @@
     <string name="period_report_caption">%1$s — %2$s\n%3$s</string>
     <string name="tablet_sidebar_greeting">Bonjour, %1$s</string>
     <string name="tablet_sidebar_backup_title">Sauvegarde</string>
-    <string name="tablet_sidebar_backup_body">Les fichiers de sauvegarde sont dans Paramètres. Telegram se synchronise automatiquement.</string>
     <string name="tablet_sidebar_backup_cta">Ouvrir les paramètres</string>
     <string name="tablet_home_search_hint">Rechercher des chargements…</string>
     <string name="tablet_stat_loads">Chargements</string>

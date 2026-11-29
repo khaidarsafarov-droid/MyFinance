@@ -152,7 +152,6 @@
     <string name="period_report_caption">%1$s — %2$s\n%3$s</string>
     <string name="tablet_sidebar_greeting">Hola, %1$s</string>
     <string name="tablet_sidebar_backup_title">Respaldo</string>
-    <string name="tablet_sidebar_backup_body">Los archivos de respaldo están en Ajustes. Telegram se sincroniza solo.</string>
     <string name="tablet_sidebar_backup_cta">Abrir ajustes</string>
     <string name="tablet_home_search_hint">Buscar cargas…</string>
     <string name="tablet_stat_loads">Cargas</string>

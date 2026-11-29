@@ -152,7 +152,6 @@
     <string name="period_report_caption">%1$s — %2$s\n%3$s</string>
     <string name="tablet_sidebar_greeting">Привет, %1$s</string>
     <string name="tablet_sidebar_backup_title">Резервная копия</string>
-    <string name="tablet_sidebar_backup_body">Файлы резервных копий — в Настройках. Telegram синхронизируется сам.</string>
     <string name="tablet_sidebar_backup_cta">Открыть настройки</string>
     <string name="tablet_home_search_hint">Поиск груза…</string>
     <string name="tablet_stat_loads">Грузы</string>
