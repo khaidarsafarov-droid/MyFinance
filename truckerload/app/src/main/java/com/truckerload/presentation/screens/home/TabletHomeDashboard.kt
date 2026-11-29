@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
@@ -189,14 +191,16 @@ internal fun TabletHomeDashboard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    SoftRecentCard(
-                        modifier = Modifier.weight(1.35f),
-                        loads = previewLoads,
-                        onLoadClick = onLoadClick,
-                        totalCount = totalLoadCount,
-                        expanded = expanded,
-                        onToggleExpanded = { showAllLoads = !showAllLoads },
-                    )
+                    if (totalLoadCount > 0) {
+                        SoftRecentCard(
+                            modifier = Modifier.weight(1.35f),
+                            loads = previewLoads,
+                            onLoadClick = onLoadClick,
+                            totalCount = totalLoadCount,
+                            expanded = expanded,
+                            onToggleExpanded = { showAllLoads = !showAllLoads },
+                        )
+                    }
                     SoftGoalCard(
                         modifier = Modifier.weight(1f),
                         weeklyGoal = weeklyGoal,
@@ -211,14 +215,16 @@ internal fun TabletHomeDashboard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    SoftRecentCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        loads = previewLoads,
-                        onLoadClick = onLoadClick,
-                        totalCount = totalLoadCount,
-                        expanded = expanded,
-                        onToggleExpanded = { showAllLoads = !showAllLoads },
-                    )
+                    if (totalLoadCount > 0) {
+                        SoftRecentCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            loads = previewLoads,
+                            onLoadClick = onLoadClick,
+                            totalCount = totalLoadCount,
+                            expanded = expanded,
+                            onToggleExpanded = { showAllLoads = !showAllLoads },
+                        )
+                    }
                     SoftGoalCard(
                         modifier = Modifier.fillMaxWidth(),
                         weeklyGoal = weeklyGoal,

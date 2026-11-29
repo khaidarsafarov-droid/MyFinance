@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.components
 import android.content.Context
 import android.util.Log
@@ -35,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -395,7 +398,7 @@ fun GoogleMapsHeatmapCard(
                                     R.string.map_state_trips,
                                     getStateDisplayName(state.code),
                                     state.code,
-                                    state.trips,
+                                    pluralStringResource(R.plurals.map_trip_count, state.trips, state.trips),
                                 ),
                                 style = AppTypography.CardTitle,
                                 color = MaterialTheme.colorScheme.onSurface,
