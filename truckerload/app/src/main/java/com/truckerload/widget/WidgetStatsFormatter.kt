@@ -5,16 +5,20 @@ import com.truckerload.domain.units.MeasurementUnits
 import java.util.Locale
 
 object WidgetStatsFormatter {
+    private const val TENTHS = 10.0
+    private const val THOUSAND = 1_000.0
+    private const val MILLION = 1_000_000.0
 
-    fun formatGross(value: Double): String =
-        String.format(Locale.US, "%,.0f$", value)
+    /** Below this a thousand shows one decimal ($99.9k); above, whole k up to the M switch. */
+    private const val SHORT_K_DECIMAL_LIMIT = 99_950.0
+    private const val SHORT_K_LIMIT = 999_500.0
+
+    fun formatGross(value: Double): String = String.format(Locale.US, "%,.0f$", value)
 
     /** USD with leading dollar sign for home-screen widget. */
-    fun formatGrossUsd(value: Double): String =
-        String.format(Locale.US, "$%,.0f", value)
+    fun formatGrossUsd(value: Double): String = String.format(Locale.US, "$%,.0f", value)
 
-    fun formatCpm(value: Double): String =
-        String.format(Locale.US, "%.2f$", value)
+    fun formatCpm(value: Double): String = String.format(Locale.US, "%.2f$", value)
 
     fun formatMiles(value: Double): String {
         val shown = MeasurementUnits.displayDistance(value)
@@ -23,11 +27,10 @@ object WidgetStatsFormatter {
     }
 
     /** Compact value for bento cell (no unit suffix — label carries context). */
-    fun formatMilesShort(value: Double): String =
-        String.format(Locale.US, "%,.0f", MeasurementUnits.displayDistance(value))
+    @Suppress("MaxLineLength")
+    fun formatMilesShort(value: Double): String = String.format(Locale.US, "%,.0f", MeasurementUnits.displayDistance(value))
 
-    fun formatProgressPercent(progress: Float): String =
-        String.format(Locale.US, "%.1f%%", progress.coerceAtLeast(0f))
+    fun formatProgressPercent(progress: Float): String = String.format(Locale.US, "%.1f%%", progress.coerceAtLeast(0f))
 
     /** Ring hole copy: `0%`, `72%`, `130%`, or `72.4%` — no `0,0%` clutter. */
     fun formatRingPercent(progress: Float): String {
@@ -61,8 +64,8 @@ object WidgetStatsFormatter {
     }
 
     /** Mockup metric value: `$1.74`. */
-    fun formatUsdRpm(rpm: Double): String =
-        String.format(Locale.US, "$%.2f", MeasurementUnits.displayRatePerDistance(rpm))
+    @Suppress("MaxLineLength")
+    fun formatUsdRpm(rpm: Double): String = String.format(Locale.US, "$%.2f", MeasurementUnits.displayRatePerDistance(rpm))
 
     @Deprecated("Use formatRpmPerMile(context, rpm) for localized unit")
     fun formatRpmPerMile(rpm: Double): String {
@@ -71,8 +74,31 @@ object WidgetStatsFormatter {
         return String.format(Locale.US, "$%.2f$suffix", shown)
     }
 
-    fun avgRpm(totalRate: Double, totalMiles: Double): Double =
-        if (totalMiles > 0) totalRate / totalMiles else 0.0
+    /**
+     * Compact USD for tight widget cells: `$950`, `$3.8k`, `$11.6k`, `$116k`, `$1.2M`.
+     * A trailing `.0` is dropped (`$4k`, not `$4.0k`).
+     */
+    fun formatShortUsd(value: Double): String {
+        val v = kotlin.math.abs(value)
+        val sign = if (value < 0) "-" else ""
+        fun oneDecimal(x: Double, suffix: String): String {
+            val rounded = kotlin.math.round(x * TENTHS) / TENTHS
+            val body = if (rounded == kotlin.math.floor(rounded)) {
+                String.format(Locale.US, "%.0f", rounded)
+            } else {
+                String.format(Locale.US, "%.1f", rounded)
+            }
+            return "$sign$$body$suffix"
+        }
+        return when {
+            v < THOUSAND -> String.format(Locale.US, "%s$%.0f", sign, v)
+            v < SHORT_K_DECIMAL_LIMIT -> oneDecimal(v / THOUSAND, "k")
+            v < SHORT_K_LIMIT -> String.format(Locale.US, "%s$%.0fk", sign, v / THOUSAND)
+            else -> oneDecimal(v / MILLION, "M")
+        }
+    }
+
+    fun avgRpm(totalRate: Double, totalMiles: Double): Double = if (totalMiles > 0) totalRate / totalMiles else 0.0
 
     /** Compact pace for widget inline row, e.g. $607/d */
     fun formatDailyPaceShort(value: Double): String {

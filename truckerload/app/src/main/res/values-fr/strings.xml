@@ -953,7 +953,6 @@
     <string name="widget_brand_title">📝🚛 TruckoRig</string>
     <string name="widget_brand_title_plain">TruckoRig</string>
     <string name="widget_goal_out_of">sur %1$s</string>
-    <string name="widget_weekly_summary">Résumé hebdomadaire</string>
     <string name="widget_camera">Caméra</string>
     <string name="widget_scanner">Numériseur</string>
     <string name="widget_camera_short">Caméra</string>
@@ -963,10 +962,7 @@
     <string name="widget_metric_rpm">RPM</string>
     <string name="widget_metric_goal_value">Objectif %1$s</string>
     <string name="widget_day_today">Aujourd\'hui</string>
-    <string name="widget_header_revenue">Revenu</string>
-    <string name="widget_goal_percent">%1$s de l\'objectif</string>
     <string name="widget_goal_remaining">%1$s restants</string>
-    <string name="widget_goal_micro">%1$s · objectif %2$s</string>
     <string name="widget_rpm_pill">RPM %1$s</string>
     <string name="widget_weekday_sun">Di</string>
     <string name="widget_weekday_mon">Lu</string>
@@ -977,6 +973,8 @@
     <string name="widget_weekday_sat">Sa</string>
     <string name="rpm_per_mile_format">$%1$.2f/mi</string>
     <string name="widget_goal_not_set">Aucun objectif</string>
+    <string name="widget_goal_met">Objectif atteint ! 🎉</string>
+    <string name="widget_goal_over">+%1$s au-delà de l\'objectif</string>
     <string name="widget_configure_title">Réglages du widget</string>
     <string name="widget_configure_subtitle">Choisissez un affichage — l\'aperçu se met à jour tout de suite</string>
     <string name="widget_configure_preview">Aperçu</string>

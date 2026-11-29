@@ -5,13 +5,13 @@ import android.content.res.Configuration
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.truckerload.data.preferences.AppThemeMode
+import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.presentation.theme.BrandPalette
 import com.truckerload.presentation.theme.BrandPalettes
 import com.truckerload.presentation.theme.SemanticColors
 import com.truckerload.presentation.theme.forestDarkColorScheme
 import com.truckerload.presentation.theme.forestLightColorScheme
-import com.truckerload.data.preferences.AppThemeMode
-import com.truckerload.data.preferences.SettingsDataStore
 
 /**
  * Widget paint from [BrandPalettes]. Dynamic color does not recolor the plate.
@@ -43,6 +43,17 @@ data class WidgetCabinColors(
     val rpmFg: Int = 0xFF3D6A55.toInt(),
     val rpmBg: Int = 0xFFE5EDE8.toInt(),
     val onHeader: Int = Color.White.toArgb(),
+    /** HUD RPM pill: champagne gold with espresso text in dark, indigo with white in light. */
+    val pillBg: Int = accent,
+    val pillText: Int = onFilled,
+    /** HUD gauge track and day-line rest colour. */
+    val track: Int = actionChip,
+    /** HUD goal-met / overage line. */
+    val success: Int = rpmFg,
+    /** HUD gauge figure (gross) — hero text on the plate. */
+    val hero: Int = text,
+    /** Thin rim around HUD buttons. */
+    val buttonRim: Int = actionStroke,
 ) {
     companion object {
         fun fromBrand(brand: BrandPalette, dark: Boolean = false): WidgetCabinColors {
@@ -74,6 +85,12 @@ data class WidgetCabinColors(
                 rpmFg = status.success.toArgb(),
                 rpmBg = status.successContainer.toArgb(),
                 onHeader = Color.White.toArgb(),
+                pillBg = brand.primary.toArgb(),
+                pillText = brand.onPrimary.toArgb(),
+                track = brand.container.toArgb(),
+                success = status.success.toArgb(),
+                hero = brand.textPrimary.toArgb(),
+                buttonRim = brand.primary.copy(alpha = if (dark) 0.55f else 0.35f).toArgb(),
             )
         }
 
@@ -110,7 +127,9 @@ data class WidgetCabinColors(
 
         fun isDarkTheme(context: Context, mode: AppThemeMode): Boolean = when (mode) {
             AppThemeMode.LIGHT -> false
+
             AppThemeMode.DARK -> true
+
             AppThemeMode.SYSTEM -> {
                 val night = context.resources.configuration.uiMode and
                     Configuration.UI_MODE_NIGHT_MASK
@@ -121,17 +140,15 @@ data class WidgetCabinColors(
         /**
          * Brand palette only. Wallpaper dynamic color does not recolor the widget.
          */
-        suspend fun resolve(context: Context): Pair<ColorScheme, WidgetCabinColors> {
-            return runCatching {
-                val app = context.applicationContext
-                val settings = SettingsDataStore(app)
-                val dark = isDarkTheme(app, settings.getThemeModeOnce())
-                if (dark) {
-                    forestDarkColorScheme() to ForestDark
-                } else {
-                    forestLightColorScheme() to ForestLight
-                }
-            }.getOrElse { forestLightColorScheme() to ForestLight }
-        }
+        suspend fun resolve(context: Context): Pair<ColorScheme, WidgetCabinColors> = runCatching {
+            val app = context.applicationContext
+            val settings = SettingsDataStore(app)
+            val dark = isDarkTheme(app, settings.getThemeModeOnce())
+            if (dark) {
+                forestDarkColorScheme() to ForestDark
+            } else {
+                forestLightColorScheme() to ForestLight
+            }
+        }.getOrElse { forestLightColorScheme() to ForestLight }
     }
 }

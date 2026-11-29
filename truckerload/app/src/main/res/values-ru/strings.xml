@@ -963,7 +963,6 @@
     <string name="widget_brand_title">📝🚛 TruckoRig</string>
     <string name="widget_brand_title_plain">TruckoRig</string>
     <string name="widget_goal_out_of">из %1$s</string>
-    <string name="widget_weekly_summary">Недельный отчёт</string>
     <string name="widget_camera">Камера</string>
     <string name="widget_scanner">Сканер</string>
     <string name="widget_camera_short">Камера</string>
@@ -973,10 +972,7 @@
     <string name="widget_metric_rpm">RPM</string>
     <string name="widget_metric_goal_value">Цель %1$s</string>
     <string name="widget_day_today">Сегодня</string>
-    <string name="widget_header_revenue">Выручка</string>
-    <string name="widget_goal_percent">%1$s цели</string>
     <string name="widget_goal_remaining">Осталось %1$s</string>
-    <string name="widget_goal_micro">%1$s · цель %2$s</string>
     <string name="widget_rpm_pill">RPM %1$s</string>
     <string name="widget_weekday_sun">Вс</string>
     <string name="widget_weekday_mon">Пн</string>
@@ -987,6 +983,8 @@
     <string name="widget_weekday_sat">Сб</string>
     <string name="rpm_per_mile_format">$%1$.2f/ми</string>
     <string name="widget_goal_not_set">Цель не задана</string>
+    <string name="widget_goal_met">Цель выполнена! 🎉</string>
+    <string name="widget_goal_over">+%1$s сверх цели</string>
     <string name="widget_configure_title">Настройка виджета</string>
     <string name="widget_configure_subtitle">Выберите вид — превью обновляется сразу</string>
     <string name="widget_configure_preview">Превью</string>

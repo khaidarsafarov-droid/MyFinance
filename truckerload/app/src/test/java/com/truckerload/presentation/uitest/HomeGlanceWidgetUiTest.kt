@@ -6,11 +6,12 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
 import androidx.glance.testing.unit.hasContentDescription
 import androidx.glance.testing.unit.hasText
+import androidx.glance.testing.unit.hasTextEqualTo
 import androidx.test.core.app.ApplicationProvider
 import com.truckerload.widget.WidgetStats
 import com.truckerload.widget.glance.CabinSize2x2
 import com.truckerload.widget.glance.CabinSize4x2
-import com.truckerload.widget.glance.SplitCabinBody
+import com.truckerload.widget.glance.HudBody
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -18,7 +19,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Home-screen Glance widget composition. The square and wide receivers both
- * paint [SplitCabinBody]; these tests feed it demo week stats and the empty
+ * paint the Dashboard HUD [HudBody]; these tests feed it demo week stats and the empty
  * default (no goal, no loads).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -30,18 +31,18 @@ class HomeGlanceWidgetUiTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         setAppWidgetSize(CabinSize2x2)
         provideComposable {
-            SplitCabinBody(
+            HudBody(
                 context = context,
                 shown = demoWeek(),
                 week = demoWeek(),
                 selectedOffset = 0,
-                wide = false,
             )
         }
         awaitIdle()
-        onNode(hasText("$2,500")).assertExists()
-        onNode(hasText("50% · goal $5,000")).assertExists()
+        onNode(hasTextEqualTo("$2,500")).assertExists()
+        onNode(hasTextEqualTo("50%")).assertExists()
         onNode(hasContentDescription("Camera")).assertExists()
+        onNode(hasContentDescription("Scanner")).assertExists()
     }
 
     @Test
@@ -49,34 +50,49 @@ class HomeGlanceWidgetUiTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         setAppWidgetSize(CabinSize4x2)
         provideComposable {
-            SplitCabinBody(
+            HudBody(
                 context = context,
                 shown = demoWeek(),
                 week = demoWeek(),
                 selectedOffset = 1,
-                wide = true,
             )
         }
         awaitIdle()
-        onNode(hasText("$2,500")).assertExists()
+        onNode(hasTextEqualTo("$2,500")).assertExists()
+        onNode(hasTextEqualTo("Goal $5,000")).assertExists()
+        onNode(hasTextEqualTo("$2,500 left")).assertExists()
         onNode(hasContentDescription("Camera")).assertExists()
+        onNode(hasContentDescription("Diesel")).assertExists()
     }
 
     @Test
     fun emptyState_showsNoGoalSet() = runGlanceAppWidgetUnitTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        setAppWidgetSize(DpSize(170.dp, 170.dp))
+        setAppWidgetSize(DpSize(360.dp, 190.dp))
         provideComposable {
-            SplitCabinBody(
+            HudBody(
                 context = context,
                 shown = WidgetStats(),
                 week = WidgetStats(),
                 selectedOffset = 0,
-                wide = false,
             )
         }
         awaitIdle()
-        onNode(hasText("No goal set")).assertExists()
+        onNode(hasTextEqualTo("No goal set")).assertExists()
+    }
+
+    @Test
+    fun goalMet_showsCelebrationAndOverage_neverZeroLeft() = runGlanceAppWidgetUnitTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        setAppWidgetSize(CabinSize4x2)
+        val met = demoWeek().copy(totalLoadRate = 6200.0, goalProgressPercent = 124f, goalRemainingAmount = 0.0)
+        provideComposable {
+            HudBody(context = context, shown = met, week = met, selectedOffset = 1)
+        }
+        awaitIdle()
+        onNode(hasTextEqualTo("Goal met! 🎉")).assertExists()
+        onNode(hasTextEqualTo("+$1,200 over goal")).assertExists()
+        onNode(hasText("$0 left")).assertDoesNotExist()
     }
 
     private fun demoWeek() = WidgetStats(

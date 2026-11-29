@@ -955,7 +955,6 @@
     <string name="widget_brand_title">📝🚛 TruckoRig</string>
     <string name="widget_brand_title_plain">TruckoRig</string>
     <string name="widget_goal_out_of">out of %1$s</string>
-    <string name="widget_weekly_summary">Weekly Summary</string>
     <string name="widget_camera">Camera</string>
     <string name="widget_scanner">Scanner</string>
     <string name="widget_camera_short">Camera</string>
@@ -965,10 +964,7 @@
     <string name="widget_metric_rpm">RPM</string>
     <string name="widget_metric_goal_value">Goal %1$s</string>
     <string name="widget_day_today">Today</string>
-    <string name="widget_header_revenue">Revenue</string>
-    <string name="widget_goal_percent">%1$s of goal</string>
     <string name="widget_goal_remaining">%1$s left</string>
-    <string name="widget_goal_micro">%1$s · goal %2$s</string>
     <string name="widget_rpm_pill">RPM %1$s</string>
     <string name="widget_weekday_sun">Su</string>
     <string name="widget_weekday_mon">Mo</string>
@@ -979,6 +975,8 @@
     <string name="widget_weekday_sat">Sa</string>
     <string name="rpm_per_mile_format">$%1$.2f/mi</string>
     <string name="widget_goal_not_set">No goal set</string>
+    <string name="widget_goal_met">Goal met! 🎉</string>
+    <string name="widget_goal_over">+%1$s over goal</string>
     <string name="widget_configure_title">Widget settings</string>
     <string name="widget_configure_subtitle">Pick a look — the preview updates instantly</string>
     <string name="widget_configure_preview">Preview</string>

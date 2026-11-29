@@ -108,4 +108,15 @@ class WidgetStatsFormatterTest {
         assertEquals(16f, WidgetStatsFormatter.percentSp(20f), 0.01f)
         assertEquals(8f, WidgetStatsFormatter.percentSp(4f), 0.01f)
     }
+
+    @Test
+    fun formatShortUsd_compactsForTheHud() {
+        assertEquals("$0", WidgetStatsFormatter.formatShortUsd(0.0))
+        assertEquals("$950", WidgetStatsFormatter.formatShortUsd(950.0))
+        assertEquals("$3.8k", WidgetStatsFormatter.formatShortUsd(3_800.0))
+        assertEquals("$11.6k", WidgetStatsFormatter.formatShortUsd(11_606.0))
+        assertEquals("$13k", WidgetStatsFormatter.formatShortUsd(13_000.0))
+        assertEquals("$116k", WidgetStatsFormatter.formatShortUsd(116_000.0))
+        assertEquals("$1.2M", WidgetStatsFormatter.formatShortUsd(1_200_000.0))
+    }
 }
