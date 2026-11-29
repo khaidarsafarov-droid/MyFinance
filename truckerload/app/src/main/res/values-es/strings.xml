@@ -352,6 +352,7 @@
     <plurals name="gallery_delete_selected_message">
         <item quantity="one">Este elemento se eliminará de este teléfono. Esta acción no se puede deshacer.</item>
         <item quantity="other">Se eliminarán %d elementos de este teléfono. Esta acción no se puede deshacer.</item>
+        <item quantity="many">Se eliminarán %d elementos de este teléfono. Esta acción no se puede deshacer.</item>
     </plurals>
     <string name="gallery_share_failed">No se pudieron compartir estos archivos. Inténtalo de nuevo.</string>
 
@@ -361,10 +362,12 @@
     <plurals name="gallery_photo_count">
         <item quantity="one">%d foto</item>
         <item quantity="other">%d fotos</item>
+        <item quantity="many">%d fotos</item>
     </plurals>
     <plurals name="gallery_scan_count">
         <item quantity="one">%d escaneo</item>
         <item quantity="other">%d escaneos</item>
+        <item quantity="many">%d escaneos</item>
     </plurals>
     <string name="retake">🔄 Repetir</string>
     <string name="share">Compartir</string>
@@ -873,10 +876,12 @@
     <plurals name="load_card_duration_days">
         <item quantity="one">%d día</item>
         <item quantity="other">%d días</item>
+        <item quantity="many">%d días</item>
     </plurals>
     <plurals name="load_card_stops">
         <item quantity="one">%d parada</item>
         <item quantity="other">%d paradas</item>
+        <item quantity="many">%d paradas</item>
     </plurals>
     <string name="load_card_attach_photo">Tomar foto de la carga</string>
     <string name="load_card_attach_scan">Escanear documento de la carga</string>
@@ -1600,6 +1605,7 @@
     <plurals name="share_loads_added">
         <item quantity="one">%d carga añadida</item>
         <item quantity="other">%d cargas añadidas</item>
+        <item quantity="many">%d cargas añadidas</item>
     </plurals>
     <string name="share_field_rate">tarifa</string>
     <string name="share_field_pickup">origen</string>
