@@ -158,9 +158,11 @@
     <string name="tablet_stat_loads">Грузы</string>
     <string name="tablet_stat_miles">Мили</string>
     <string name="tablet_stat_rpm">RPM</string>
-    <string name="tablet_stat_gross">Ставка</string>
+    <string name="tablet_stat_gross">Гросс</string>
     <string name="tablet_home_goal_of">из %1$s за неделю</string>
     <string name="tablet_home_goal_set">Задайте цель недели</string>
+    <string name="tablet_home_show_all">Показать все (%1$d)</string>
+    <string name="tablet_home_collapse">Свернуть</string>
     <string name="home_period_filter_label">Период</string>
     <string name="home_add_load_button">Добавить груз</string>
     <string name="analytics_export_cd">Поделиться отчётом</string>

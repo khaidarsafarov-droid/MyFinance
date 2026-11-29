@@ -162,6 +162,8 @@
     <string name="tablet_stat_gross">Brut</string>
     <string name="tablet_home_goal_of">sur %1$s cette semaine</string>
     <string name="tablet_home_goal_set">Fixer un objectif hebdomadaire</string>
+    <string name="tablet_home_show_all">Tout afficher (%1$d)</string>
+    <string name="tablet_home_collapse">Réduire</string>
     <string name="home_period_filter_label">Période</string>
     <string name="home_add_load_button">Ajouter un chargement</string>
     <string name="analytics_export_cd">Partager le rapport</string>
