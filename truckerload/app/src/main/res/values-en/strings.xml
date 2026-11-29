@@ -1412,6 +1412,7 @@
     <string name="home_delete_failed">Could not delete load</string>
     <string name="ocr_image_disabled">OCR is disabled — send load or receipt text</string>
     <string name="settings_cd_export_csv">Export CSV</string>
+    <string name="settings_cd_export_csv_locked">Export CSV, requires Premium</string>
     <string name="tax_per_diem_hint">Per-diem days follow your loads. Tap a day on the calendar to add or remove it.</string>
     <string name="tax_per_diem_calendar_title">Per-diem calendar</string>
     <string name="tax_per_diem_calendar_subtitle">On-duty days: %1$d × $%2$d</string>
