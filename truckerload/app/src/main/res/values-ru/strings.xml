@@ -1240,6 +1240,10 @@
     <string name="notify_channel_alerts_name">Напоминания</string>
 
     <string name="sync_processing">Сообщение получил. Сейчас читаю.</string>
+    <string name="sync_maintenance_receipt_in_app">Чеки ТО добавляйте в приложении, на экране «ТО».</string>
+    <string name="sync_teach_file_unsupported">Для /teach вставьте подтверждение текстом. На этом шаге файлы не принимаются.</string>
+    <string name="sync_receipt_download_failed">Не удалось скачать файл. Отправьте его снова.</string>
+    <string name="sync_import_error_generic">Не удалось импортировать. Попробуйте ещё раз или отправьте другой файл.</string>
     <string name="sync_update_skipped_error">Сообщение пропущено из‑за внутренней ошибки. Пришлите его ещё раз.</string>
     <string name="sync_chat_not_authorized">Этот бот уже привязан к другому чату. Отвяжите его в TruckoRig → Настройки → Telegram-бот.</string>
     <string name="sync_chat_pair_required">Чтобы привязать этот чат, нажмите «Запустить» в Telegram или отправьте /start.</string>
@@ -1261,12 +1265,12 @@
     <string name="sync_doc_not_supported">📎 Для импорта грузов отправьте HTML-файлы экспорта Telegram (messages.html) или /import.\nPDF/DOCX пока не поддерживаются — скопируйте текст или сфотографируйте страницу.</string>
     <string name="sync_no_new_data">🔄 Связь установлена, но новых данных для синхронизации не обнаружено.</string>
     <string name="sync_paycheck_not_found">🔄 Синхронизация прошла успешно. Новых данных о зарплате не обнаружено (сумма пуста).</string>
-    <string name="sync_paycheck_exists">✅ Все данные уже заполнены. Зарплата за неделю %1$d уже в базе. Отправьте новые данные, чтобы их добавить.</string>
-    <string name="sync_last_paycheck">📥 Синхронизация завершена!\nПоследнее добавленное: зарплата $%1$s (неделя %2$d)</string>
+    <string name="sync_paycheck_exists">Зарплата за неделю %1$d уже есть в журнале. Отправьте новую, чтобы добавить ещё одну.</string>
+    <string name="sync_last_paycheck">Сохранена зарплата $%1$s (неделя %2$d).</string>
     <string name="sync_diesel_not_found">🔄 Синхронизация прошла успешно. Новых данных о дизеле не обнаружено (сумма пуста).</string>
-    <string name="sync_duplicate_diesel">✅ Все данные уже заполнены. Отправьте новые данные, чтобы их добавить.</string>
-    <string name="sync_last_diesel">📥 Синхронизация завершена!\nПоследнее добавленное: дизель $%1$s (неделя %2$d)</string>
-    <string name="sync_last_def">📥 Синхронизация завершена!\nПоследнее добавленное: DEF $%1$s (неделя %2$d)</string>
+    <string name="sync_duplicate_diesel">Эта заправка уже есть в журнале. Отправьте новую, чтобы добавить ещё одну.</string>
+    <string name="sync_last_diesel">Сохранён дизель $%1$s (неделя %2$d).</string>
+    <string name="sync_last_def">Сохранён DEF $%1$s (неделя %2$d).</string>
     <string name="sync_receipt_guess_paycheck">Распознал: зарплата</string>
     <string name="sync_receipt_guess_diesel">Распознал: дизель</string>
     <string name="sync_receipt_guess_def">Распознал: DEF</string>
@@ -1311,7 +1315,6 @@
     <string name="sync_teach_saved">Сохранил. В следующий раз документ с «%1$s» и «%2$s» читается по этим подписям. Amazon Relay и известные брокеры по-прежнему первые.</string>
     <string name="sync_teach_miss">Не нашёл это в тексте. Пришлите ещё раз, как напечатано.</string>
     <string name="sync_receipt_empty_ocr">Не удалось прочитать текст из файла. Пришлите чёткий скриншот или текст груза либо введите вручную в приложении.</string>
-    <string name="sync_receipt_extract_failed">Не скачал файл: %1$s</string>
     <string name="sync_parse_failed">❓ Не удалось распознать как груз, зарплату или дизель. Отправьте текст с Trip ID / Grand Total / fuel Total. /help — подсказка.</string>
     <string name="sync_restore_manual_prompt">🔄 Отправьте старые сообщения с грузами (по одному или несколько).\n\nДля выхода: /cancel</string>
     <string name="sync_restore_manual_added">✅ Груз #%1$s добавлен: %2$.0f миль за $%3$s</string>
@@ -1329,7 +1332,6 @@
     <string name="sync_import_too_many">❌ Слишком много грузов: %1$d (максимум %2$d)</string>
     <string name="sync_import_timeout">⏱️ Импорт прерван: превышен лимит %1$d сек</string>
     <string name="sync_import_nothing_found">❌ Грузы не найдены. Проверьте формат (Trip ID, Total Rate, PU/DEL).</string>
-    <string name="sync_import_error">❌ Ошибка импорта: %1$s</string>
     <string name="sync_import_done_title">✅ Импорт завершён!</string>
     <string name="sync_import_result_header">📊 Результат:</string>
     <string name="sync_import_found">• Найдено: %1$d</string>

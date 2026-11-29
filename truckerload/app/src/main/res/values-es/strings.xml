@@ -1235,6 +1235,10 @@
     <string name="notify_channel_alerts_name">Recordatorios</string>
 
     <string name="sync_processing">Mensaje recibido. Lo leo ahora.</string>
+    <string name="sync_maintenance_receipt_in_app">Agrega los recibos de mantenimiento en la app, en la pantalla Mantenimiento.</string>
+    <string name="sync_teach_file_unsupported">Para /teach, pega la confirmación como texto. En este paso no se admiten archivos.</string>
+    <string name="sync_receipt_download_failed">No se pudo descargar el archivo. Envíalo de nuevo.</string>
+    <string name="sync_import_error_generic">La importación falló. Inténtalo de nuevo o envía otro archivo.</string>
     <string name="sync_update_skipped_error">Mensaje omitido por un error interno. Reenvíalo.</string>
     <string name="sync_chat_not_authorized">Este bot ya está vinculado a otro chat. Desvincúlalo en TruckoRig → Ajustes → Bot de Telegram.</string>
     <string name="sync_chat_pair_required">Para vincular este chat, pulsa Iniciar en Telegram o envía /start.</string>
@@ -1256,12 +1260,12 @@
     <string name="sync_doc_not_supported">📎 Para importar cargas, envía archivos HTML de exportación de Telegram (messages.html) o /import.\nPDF/DOCX aún no se admiten: copia el texto o fotografía la página.</string>
     <string name="sync_no_new_data">🔄 Conexión establecida, pero no se encontraron datos nuevos para sincronizar.</string>
     <string name="sync_paycheck_not_found">🔄 Sincronización correcta. No se encontraron datos nuevos de pago (monto vacío).</string>
-    <string name="sync_paycheck_exists">✅ Todos los datos ya están guardados. El pago de la semana %1$d ya está en la base de datos. Envía datos nuevos para agregar más.</string>
-    <string name="sync_last_paycheck">📥 ¡Sincronización completa!\nÚltimo agregado: pago $%1$s (semana %2$d)</string>
+    <string name="sync_paycheck_exists">El pago de la semana %1$d ya está en el diario. Envía uno nuevo para agregar otro.</string>
+    <string name="sync_last_paycheck">Pago guardado: $%1$s (semana %2$d).</string>
     <string name="sync_diesel_not_found">🔄 Sincronización correcta. No se encontraron datos nuevos de diésel (monto vacío).</string>
-    <string name="sync_duplicate_diesel">✅ Todos los datos ya están guardados. Envía datos nuevos para agregar más.</string>
-    <string name="sync_last_diesel">📥 ¡Sincronización completa!\nÚltimo agregado: diésel $%1$s (semana %2$d)</string>
-    <string name="sync_last_def">📥 ¡Sincronización completa!\nÚltimo agregado: DEF $%1$s (semana %2$d)</string>
+    <string name="sync_duplicate_diesel">Esta carga de diésel ya está en el diario. Envía una nueva para agregar otra.</string>
+    <string name="sync_last_diesel">Diésel guardado: $%1$s (semana %2$d).</string>
+    <string name="sync_last_def">DEF guardado: $%1$s (semana %2$d).</string>
     <string name="sync_receipt_guess_paycheck">Reconocido: pago</string>
     <string name="sync_receipt_guess_diesel">Reconocido: diésel</string>
     <string name="sync_receipt_guess_def">Reconocido: DEF</string>
@@ -1306,7 +1310,6 @@
     <string name="sync_teach_saved">Guardado. La próxima vez, un documento con \"%1$s\" y \"%2$s\" usa esas etiquetas. Amazon Relay y los brokers conocidos siguen primero.</string>
     <string name="sync_teach_miss">No encontré eso en el texto. Envíalo otra vez, como está impreso.</string>
     <string name="sync_receipt_empty_ocr">No se pudo leer texto del archivo. Envía una captura nítida o el texto de la carga, o introdúcela a mano en la app.</string>
-    <string name="sync_receipt_extract_failed">No se pudo descargar el archivo: %1$s</string>
     <string name="sync_parse_failed">❓ No se reconoció como carga, pago o diésel. Envía texto con Trip ID / Grand Total / fuel Total. /help — consejos.</string>
     <string name="sync_restore_manual_prompt">🔄 Envíame mensajes viejos de cargas (uno o varios).\n\nPara salir: /cancel</string>
     <string name="sync_restore_manual_added">✅ Carga #%1$s agregada: %2$.0f millas por $%3$s</string>
@@ -1324,7 +1327,6 @@
     <string name="sync_import_too_many">❌ Demasiadas cargas: %1$d (máximo %2$d)</string>
     <string name="sync_import_timeout">⏱️ Importación interrumpida: se superó el límite de %1$d s</string>
     <string name="sync_import_nothing_found">❌ No se encontraron cargas. Revisa el formato (Trip ID, Total Rate, PU/DEL).</string>
-    <string name="sync_import_error">❌ Error de importación: %1$s</string>
     <string name="sync_import_done_title">✅ ¡Importación completa!</string>
     <string name="sync_import_result_header">📊 Resultado:</string>
     <string name="sync_import_found">• Encontradas: %1$d</string>
