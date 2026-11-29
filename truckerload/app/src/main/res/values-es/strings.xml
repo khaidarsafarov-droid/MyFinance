@@ -745,6 +745,12 @@
     <string name="load_invalid">Carga no válida</string>
     <string name="load_error_loading">Error al abrir la carga</string>
     <string name="load_raw_message">Mensaje original</string>
+    <string name="common_not_specified">No especificado</string>
+    <string name="load_detail_show_all">Ver todo</string>
+    <string name="load_detail_show_less">Ver menos</string>
+    <string name="dispute_clear_confirm_title">¿Quitar esta disputa?</string>
+    <string name="dispute_clear_confirm_body">Se borrarán la fecha y el importe ya introducidos.</string>
+    <string name="dispute_clear_confirm">Quitar</string>
     <string name="load_detail_cd_delete">Eliminar</string>
     <string name="load_detail_stat_miles">Millas</string>
     <string name="load_detail_deadhead_title">Deadhead</string>
@@ -1668,7 +1674,7 @@
     <string name="db_startup_failed_body">TruckoRig no pudo desbloquear el diario en este teléfono. Tus cargas siguen en el dispositivo. Inténtalo de nuevo o recupera el diario.</string>
     <string name="db_startup_retry">Intentar de nuevo</string>
     <string name="db_startup_recover">Recuperar diario</string>
-    <string name="load_cancel_action">Carga cancelada</string>
+    <string name="load_cancel_action">Cancelar carga</string>
     <string name="load_cancel_badge_tonu">Cancelada · TONU %1$s</string>
     <string name="load_cancel_badge">Cancelada</string>
     <string name="load_cancel_title">¿Carga cancelada?</string>

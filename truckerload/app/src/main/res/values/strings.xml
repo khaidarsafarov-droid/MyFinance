@@ -745,6 +745,12 @@
     <string name="load_invalid">Invalid load</string>
     <string name="load_error_loading">Error loading load</string>
     <string name="load_raw_message">Original message</string>
+    <string name="common_not_specified">Not specified</string>
+    <string name="load_detail_show_all">Show all</string>
+    <string name="load_detail_show_less">Show less</string>
+    <string name="dispute_clear_confirm_title">Remove this dispute?</string>
+    <string name="dispute_clear_confirm_body">The date and amount already entered will be cleared.</string>
+    <string name="dispute_clear_confirm">Remove</string>
     <string name="load_detail_cd_delete">Delete</string>
     <string name="load_detail_stat_miles">Miles</string>
     <string name="load_detail_deadhead_title">Deadhead</string>
@@ -1668,7 +1674,7 @@
     <string name="db_startup_failed_body">TruckoRig couldn\'t unlock the journal on this phone. Your loads are still on this device. Try again, or recover the journal.</string>
     <string name="db_startup_retry">Try again</string>
     <string name="db_startup_recover">Recover journal</string>
-    <string name="load_cancel_action">Load cancelled</string>
+    <string name="load_cancel_action">Cancel load</string>
     <string name="load_cancel_badge_tonu">Cancelled · TONU %1$s</string>
     <string name="load_cancel_badge">Cancelled</string>
     <string name="load_cancel_title">Load cancelled?</string>
