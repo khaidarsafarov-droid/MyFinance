@@ -146,9 +146,7 @@ class TaxTrackerViewModel @Inject constructor(
      * Loads year-scoped rows for the accountant workbook.
      * Call from a coroutine; empty selected sections still produce a Summary sheet.
      */
-    suspend fun prepareWorkbookInput(
-        sections: Set<AccountantExportSection>,
-    ): AccountantWorkbookBuilder.Input {
+    suspend fun prepareWorkbookInput(sections: Set<AccountantExportSection>): AccountantWorkbookBuilder.Input {
         val year = _uiState.value.year
         val resolved = AccountantWorkbookBuilder.resolveSections(sections)
         val loads = if (AccountantExportSection.LOADS in resolved) {
@@ -175,6 +173,10 @@ class TaxTrackerViewModel @Inject constructor(
             emptyList()
         }
         val metric = DisplayUnits.isMetric
+        val yearPrefix = year.toString()
+        val miscExpenses = miscExpenseRepository
+            .getAllOnce()
+            .filter { expense -> expense.date.startsWith(yearPrefix) }
         return AccountantWorkbookBuilder.Input(
             year = year,
             loads = loads,
@@ -183,17 +185,24 @@ class TaxTrackerViewModel @Inject constructor(
             maintenance = maintenance,
             grossIncome = _uiState.value.totalGrossIncome,
             metric = metric,
-            distanceHeader = if (metric) appContext.getString(R.string.workbook_col_distance_km) else "Мили",
-            volumeHeader = if (metric) appContext.getString(R.string.workbook_col_volume_km) else "Галлоны",
-            priceHeader = if (metric) appContext.getString(R.string.workbook_col_price_km) else "Цена / гал",
-            discountHeader = if (metric) appContext.getString(R.string.workbook_col_discount_km) else "Цена со скидкой / гал",
+            distanceHeader = appContext.getString(
+                if (metric) R.string.workbook_col_distance_km else R.string.workbook_col_distance,
+            ),
+            volumeHeader = appContext.getString(
+                if (metric) R.string.workbook_col_volume_km else R.string.workbook_col_volume,
+            ),
+            priceHeader = appContext.getString(
+                if (metric) R.string.workbook_col_price_km else R.string.workbook_col_price,
+            ),
+            discountHeader = appContext.getString(
+                if (metric) R.string.workbook_col_discount_km else R.string.workbook_col_discount,
+            ),
+            miscExpenses = miscExpenses,
         )
     }
 
-    fun isWorkbookEmpty(
-        input: AccountantWorkbookBuilder.Input,
-        sections: Set<AccountantExportSection>,
-    ): Boolean {
+    fun isWorkbookEmpty(input: AccountantWorkbookBuilder.Input, sections: Set<AccountantExportSection>): Boolean {
+        if (input.miscExpenses.isNotEmpty()) return false
         val resolved = AccountantWorkbookBuilder.resolveSections(sections)
         return resolved.all { section ->
             when (section) {
