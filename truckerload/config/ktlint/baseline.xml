@@ -1984,16 +1984,6 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="35" column="55" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/components/AutoRestoreDialog.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="74" column="108" source="standard:trailing-comma-on-call-site" />
-        <error line="90" column="54" source="standard:trailing-comma-on-call-site" />
-        <error line="98" column="54" source="standard:trailing-comma-on-call-site" />
-        <error line="100" column="30" source="standard:trailing-comma-on-call-site" />
-        <error line="103" column="18" source="standard:trailing-comma-on-call-site" />
-        <error line="113" column="18" source="standard:trailing-comma-on-call-site" />
-        <error line="117" column="10" source="standard:trailing-comma-on-call-site" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/components/BentoGrid.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="41" column="68" source="standard:trailing-comma-on-call-site" />
@@ -5622,63 +5612,63 @@
         <error line="102" column="88" source="standard:trailing-comma-on-call-site" />
         <error line="111" column="55" source="standard:function-signature" />
         <error line="119" column="88" source="standard:trailing-comma-on-call-site" />
-        <error line="125" column="58" source="standard:function-signature" />
-        <error line="128" column="55" source="standard:function-signature" />
-        <error line="165" column="9" source="standard:function-signature" />
-        <error line="166" column="9" source="standard:function-signature" />
-        <error line="167" column="9" source="standard:function-signature" />
-        <error line="167" column="46" source="standard:function-signature" />
-        <error line="217" column="1" source="standard:no-trailing-spaces" />
-        <error line="217" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="221" column="1" source="standard:no-trailing-spaces" />
-        <error line="221" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="225" column="1" source="standard:no-trailing-spaces" />
-        <error line="225" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="131" column="58" source="standard:function-signature" />
+        <error line="134" column="55" source="standard:function-signature" />
+        <error line="171" column="9" source="standard:function-signature" />
+        <error line="172" column="9" source="standard:function-signature" />
+        <error line="173" column="9" source="standard:function-signature" />
+        <error line="173" column="46" source="standard:function-signature" />
+        <error line="223" column="1" source="standard:no-trailing-spaces" />
+        <error line="223" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="227" column="1" source="standard:no-trailing-spaces" />
+        <error line="227" column="9" source="standard:no-blank-line-before-rbrace" />
         <error line="231" column="1" source="standard:no-trailing-spaces" />
         <error line="231" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="246" column="57" source="standard:trailing-comma-on-call-site" />
-        <error line="261" column="57" source="standard:trailing-comma-on-call-site" />
-        <error line="266" column="9" source="standard:function-signature" />
-        <error line="267" column="9" source="standard:function-signature" />
-        <error line="268" column="9" source="standard:function-signature" />
-        <error line="268" column="46" source="standard:function-signature" />
-        <error line="269" column="25" source="standard:function-signature" />
-        <error line="297" column="1" source="standard:no-trailing-spaces" />
-        <error line="297" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="301" column="1" source="standard:no-trailing-spaces" />
-        <error line="301" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="305" column="1" source="standard:no-trailing-spaces" />
-        <error line="305" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="309" column="1" source="standard:no-trailing-spaces" />
-        <error line="309" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="335" column="35" source="standard:trailing-comma-on-call-site" />
-        <error line="340" column="86" source="standard:function-signature" />
-        <error line="382" column="67" source="standard:function-signature" />
-        <error line="403" column="9" source="standard:function-signature" />
-        <error line="404" column="9" source="standard:function-signature" />
-        <error line="405" column="9" source="standard:function-signature" />
-        <error line="405" column="46" source="standard:function-signature" />
-        <error line="417" column="9" source="standard:function-signature" />
-        <error line="418" column="9" source="standard:function-signature" />
-        <error line="419" column="9" source="standard:function-signature" />
-        <error line="419" column="38" source="standard:function-signature" />
-        <error line="437" column="1" source="standard:no-trailing-spaces" />
-        <error line="437" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="441" column="1" source="standard:no-trailing-spaces" />
-        <error line="441" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="445" column="1" source="standard:no-trailing-spaces" />
-        <error line="445" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="449" column="1" source="standard:no-trailing-spaces" />
-        <error line="449" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="473" column="1" source="standard:no-trailing-spaces" />
-        <error line="473" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="485" column="1" source="standard:no-trailing-spaces" />
-        <error line="485" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="497" column="1" source="standard:no-trailing-spaces" />
-        <error line="497" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="509" column="1" source="standard:no-trailing-spaces" />
-        <error line="509" column="9" source="standard:no-blank-line-before-rbrace" />
-        <error line="513" column="54" source="standard:function-signature" />
+        <error line="237" column="1" source="standard:no-trailing-spaces" />
+        <error line="237" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="252" column="57" source="standard:trailing-comma-on-call-site" />
+        <error line="267" column="57" source="standard:trailing-comma-on-call-site" />
+        <error line="272" column="9" source="standard:function-signature" />
+        <error line="273" column="9" source="standard:function-signature" />
+        <error line="274" column="9" source="standard:function-signature" />
+        <error line="274" column="46" source="standard:function-signature" />
+        <error line="275" column="25" source="standard:function-signature" />
+        <error line="303" column="1" source="standard:no-trailing-spaces" />
+        <error line="303" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="307" column="1" source="standard:no-trailing-spaces" />
+        <error line="307" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="311" column="1" source="standard:no-trailing-spaces" />
+        <error line="311" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="315" column="1" source="standard:no-trailing-spaces" />
+        <error line="315" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="341" column="35" source="standard:trailing-comma-on-call-site" />
+        <error line="346" column="86" source="standard:function-signature" />
+        <error line="388" column="67" source="standard:function-signature" />
+        <error line="409" column="9" source="standard:function-signature" />
+        <error line="410" column="9" source="standard:function-signature" />
+        <error line="411" column="9" source="standard:function-signature" />
+        <error line="411" column="46" source="standard:function-signature" />
+        <error line="423" column="9" source="standard:function-signature" />
+        <error line="424" column="9" source="standard:function-signature" />
+        <error line="425" column="9" source="standard:function-signature" />
+        <error line="425" column="38" source="standard:function-signature" />
+        <error line="443" column="1" source="standard:no-trailing-spaces" />
+        <error line="443" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="447" column="1" source="standard:no-trailing-spaces" />
+        <error line="447" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="451" column="1" source="standard:no-trailing-spaces" />
+        <error line="451" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="455" column="1" source="standard:no-trailing-spaces" />
+        <error line="455" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="479" column="1" source="standard:no-trailing-spaces" />
+        <error line="479" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="491" column="1" source="standard:no-trailing-spaces" />
+        <error line="491" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="503" column="1" source="standard:no-trailing-spaces" />
+        <error line="503" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="515" column="1" source="standard:no-trailing-spaces" />
+        <error line="515" column="9" source="standard:no-blank-line-before-rbrace" />
+        <error line="519" column="54" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/utils/BrandConstants.kt">
         <error line="8" column="5" source="standard:spacing-between-declarations-with-comments" />

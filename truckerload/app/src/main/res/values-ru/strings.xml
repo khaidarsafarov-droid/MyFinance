@@ -1320,6 +1320,8 @@
     <string name="auto_restore_success">✅ Данные восстановлены. Грузов: %1$d</string>
     <string name="auto_restore_failed">Не удалось восстановить: %1$s</string>
     <string name="auto_restore_no_file">Авто-бэкап не найден</string>
+    <string name="auto_restore_in_progress">Восстанавливаем…</string>
+    <string name="auto_restore_backup_date">Последний целый бэкап: %1$s</string>
     <string name="load_detail_not_found">Груз не найден</string>
 
     <!-- Сообщество -->

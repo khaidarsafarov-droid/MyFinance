@@ -1312,6 +1312,8 @@
     <string name="auto_restore_success">✅ Datos restaurados. Cargas: %1$d</string>
     <string name="auto_restore_failed">No se pudo restaurar: %1$s</string>
     <string name="auto_restore_no_file">No se encontró el respaldo automático</string>
+    <string name="auto_restore_in_progress">Restaurando…</string>
+    <string name="auto_restore_backup_date">Último respaldo válido: %1$s</string>
     <string name="load_detail_not_found">Carga no encontrada</string>
 
     <!-- Community -->
