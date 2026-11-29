@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.goal.DayPlanRow
 import com.truckerload.domain.goal.DayPlanStatus
+import com.truckerload.domain.goal.WeeklyDayPlan
 import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -76,13 +77,19 @@ internal fun WeeklyGoalDayPlanCard(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = stringResource(R.string.goal_day_plan_title),
-                color = brand.textPrimary,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.goal_day_plan_title),
+                    color = brand.textPrimary,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.goal_day_plan_norm),
+                    color = brand.textSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
@@ -110,7 +117,7 @@ internal fun WeeklyGoalDayPlanCard(
                 dayPlan.forEachIndexed { index, row ->
                     DayPlanLine(
                         row = row,
-                        needed = MoneyFormat.formatCurrency(progress.dailyTargetNeeded),
+                        needed = MoneyFormat.formatCurrency(WeeklyDayPlan.dailyNorm(progress.targetAmount)),
                         motionSettled = motionSettled,
                         index = index,
                     )

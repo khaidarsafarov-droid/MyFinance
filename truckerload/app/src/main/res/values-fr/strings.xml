@@ -263,7 +263,7 @@
     <string name="goal_error_positive">L\'objectif doit être supérieur à zéro</string>
     <string name="goal_metric_remaining">Reste</string>
     <string name="goal_metric_days_left">Jours restants</string>
-    <string name="goal_metric_daily_needed">Requis par jour</string>
+    <string name="goal_metric_daily_needed">Requis par jour (d\'après le reste)</string>
     <string name="goal_metric_actual_pace">Rythme réel</string>
     <string name="goal_metric_pace_matched">Rythme actuel</string>
     <string name="goal_metric_pace_matched_hint">Correspond à la cible</string>
@@ -280,8 +280,9 @@
     <string name="goal_percent_caption">%1$d%% de l\'objectif</string>
     <string name="goal_expected_caption">au rythme %1$s</string>
     <string name="goal_tile_remaining">Restant</string>
-    <string name="goal_tile_per_day">Requis par jour</string>
+    <string name="goal_tile_per_day">Requis par jour (d\'après le reste)</string>
     <string name="goal_day_plan_title">Plan du jour</string>
+    <string name="goal_day_plan_norm">Norme quotidienne (objectif ÷ 7)</string>
     <string name="goal_days_left_chip">%1$d jours restants</string>
     <string name="goal_day_today">Aujourd\'hui · %1$s</string>
     <string name="goal_day_fact">réel · %1$d%% du plan</string>

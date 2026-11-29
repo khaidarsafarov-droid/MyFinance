@@ -263,7 +263,7 @@
     <string name="goal_error_positive">La meta debe ser mayor que cero</string>
     <string name="goal_metric_remaining">Para la meta</string>
     <string name="goal_metric_days_left">Días restantes</string>
-    <string name="goal_metric_daily_needed">Necesitas por día</string>
+    <string name="goal_metric_daily_needed">Necesitas por día (del resto)</string>
     <string name="goal_metric_actual_pace">Ritmo real</string>
     <string name="goal_metric_pace_matched">Ritmo actual</string>
     <string name="goal_metric_pace_matched_hint">Coincide con la meta</string>
@@ -280,8 +280,9 @@
     <string name="goal_percent_caption">%1$d%% de la meta</string>
     <string name="goal_expected_caption">según el plan %1$s</string>
     <string name="goal_tile_remaining">Restante</string>
-    <string name="goal_tile_per_day">Por día</string>
+    <string name="goal_tile_per_day">Por día (del resto)</string>
     <string name="goal_day_plan_title">Plan por días</string>
+    <string name="goal_day_plan_norm">Norma diaria (objetivo ÷ 7)</string>
     <string name="goal_days_left_chip">Quedan %1$d d.</string>
     <string name="goal_day_today">Hoy · %1$s</string>
     <string name="goal_day_fact">real · %1$d%% del plan</string>

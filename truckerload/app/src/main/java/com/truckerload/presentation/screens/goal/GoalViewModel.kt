@@ -145,7 +145,7 @@ class GoalViewModel @Inject constructor(
                         weekNumber = progress.weekNumber,
                         year = progress.year,
                         grossCents = progress.currentGross.cents,
-                        dailyNeeded = progress.dailyTargetNeeded,
+                        dailyNeeded = WeeklyDayPlan.dailyNorm(progress.targetAmount),
                     )
                 }
             }.distinctUntilChanged().collectLatest { request ->

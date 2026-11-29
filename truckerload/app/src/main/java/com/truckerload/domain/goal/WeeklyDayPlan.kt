@@ -27,6 +27,11 @@ data class DayPlanRow(
  * Gross is keyed by SQLite weekday so it matches [com.truckerload.data.local.dao.LoadDao.getDailyDistribution].
  */
 object WeeklyDayPlan {
+    private const val DAYS_IN_WEEK = 7L
+
+    /** Stable daily amount (goal ÷ 7). Past-day status must use this, not the remainder pace. */
+    fun dailyNorm(targetAmount: Money): Money = Money.fromCents(targetAmount.cents / DAYS_IN_WEEK)
+
     fun rows(
         weekStart: LocalDate,
         today: LocalDate,
