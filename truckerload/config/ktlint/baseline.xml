@@ -3276,21 +3276,12 @@
         <error line="35" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="37" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/diesel/DieselImportReviewSheet.kt">
-        <error line="208" column="5" source="standard:function-signature" />
-        <error line="209" column="5" source="standard:function-signature" />
-        <error line="210" column="5" source="standard:function-signature" />
-        <error line="210" column="25" source="standard:function-signature" />
-        <error line="261" column="58" source="standard:function-signature" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/screens/diesel/DieselImportViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="48" column="5" source="standard:class-signature" />
         <error line="49" column="5" source="standard:class-signature" />
-        <error line="49" column="52" source="standard:class-signature" />
         <error line="50" column="5" source="standard:class-signature" />
-        <error line="92" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="122" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="50" column="52" source="standard:class-signature" />
+        <error line="51" column="5" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/diesel/DieselJournalScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -4373,11 +4364,6 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/tax/TaxTrackerViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="150" column="9" source="standard:function-signature" />
-        <error line="150" column="48" source="standard:function-signature" />
-        <error line="194" column="9" source="standard:function-signature" />
-        <error line="195" column="9" source="standard:function-signature" />
-        <error line="195" column="48" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/startup/DatabaseStartupScreen.kt">
         <error line="52" column="5" source="standard:function-signature" />
@@ -5124,14 +5110,6 @@
     </file>
     <file name="src/main/java/com/truckerload/utils/AccountantWorkbookBuilder.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="77" column="1" source="standard:indent" />
-        <error line="89" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="267" column="63" source="standard:function-signature" />
-        <error line="305" column="43" source="standard:function-signature" />
-        <error line="313" column="9" source="standard:class-signature" />
-        <error line="314" column="9" source="standard:class-signature" />
-        <error line="315" column="9" source="standard:class-signature" />
-        <error line="315" column="37" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/utils/AnalyticsExportLabelsFactory.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -6898,14 +6876,6 @@
     </file>
     <file name="src/test/java/com/truckerload/sync/telegram/TelegramSyncSplitArchitectureTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/test/java/com/truckerload/utils/AccountantWorkbookBuilderTest.kt">
-        <error line="396" column="55" source="standard:function-signature" />
-        <error line="399" column="36" source="standard:function-signature" />
-        <error line="454" column="9" source="standard:class-signature" />
-        <error line="455" column="9" source="standard:class-signature" />
-        <error line="456" column="9" source="standard:class-signature" />
-        <error line="456" column="27" source="standard:class-signature" />
     </file>
     <file name="src/test/java/com/truckerload/utils/AmountInputValidatorExtraTest.kt">
         <error line="9" column="1" source="standard:spacing-between-declarations-with-annotations" />
