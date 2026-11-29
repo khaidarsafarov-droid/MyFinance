@@ -114,12 +114,18 @@ object BackupService {
     suspend fun restoreLatestAutoBackup(context: Context): Result<Int> = withContext(Dispatchers.IO) {
         // Newest file that still decodes: a torn or damaged latest file must not hide
         // the older good ones.
-        val latest = getAutoBackups(context).firstOrNull { isDecodableBackup(it) }
+        val latest = latestRestorable(getAutoBackups(context))
             ?: return@withContext Result.failure(
                 IllegalStateException(context.getString(R.string.auto_restore_no_file))
             )
         restoreFromFile(context, latest)
     }
+
+    /** Newest auto-backup that still decodes, or null. Blocking I/O: call off the main thread. */
+    fun getLatestRestorableAutoBackup(context: Context): File? = latestRestorable(getAutoBackups(context))
+
+    /** First readable file of [newestFirst]; damaged newer files are skipped, not offered. */
+    internal fun latestRestorable(newestFirst: List<File>): File? = newestFirst.firstOrNull { isDecodableBackup(it) }
 
     /** True when [file] holds a backup the codec accepts (not empty, not truncated, not too new). */
     internal fun isDecodableBackup(file: File): Boolean =
