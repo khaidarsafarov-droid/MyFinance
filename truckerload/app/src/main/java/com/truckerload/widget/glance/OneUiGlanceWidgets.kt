@@ -5,15 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.compose.material3.ColorScheme
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceTheme
-import androidx.glance.LocalSize
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -22,9 +21,9 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
+import androidx.glance.material3.ColorProviders
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.state.PreferencesGlanceStateDefinition
-import androidx.glance.material3.ColorProviders
 import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.presentation.MainActivity
 import com.truckerload.widget.WidgetCabinColors
@@ -147,19 +146,10 @@ private suspend fun GlanceAppWidget.provideCabinGlance(context: Context, id: Gla
     }
 }
 
+/** One HUD for both providers; [HudBody] reads the exact cell size and decides what fits. */
 @Composable
-private fun CabinBudgetBySize(
-    context: Context,
-    shown: WidgetStats,
-    week: WidgetStats,
-    selectedOffset: Int,
-) {
-    val size = LocalSize.current
-    if (size.width >= CabinWideMinWidth) {
-        WideBudgetContent(context, shown, week, selectedOffset)
-    } else {
-        SquareBudgetContent(context, shown)
-    }
+private fun CabinBudgetBySize(context: Context, shown: WidgetStats, week: WidgetStats, selectedOffset: Int) {
+    HudBody(context, shown, week, selectedOffset)
 }
 
 @Composable
@@ -173,19 +163,7 @@ private fun CabinGlanceTheme(scheme: ColorScheme, content: @Composable () -> Uni
     )
 }
 
-@Composable
-private fun SquareBudgetContent(context: Context, stats: WidgetStats) {
-    SplitCabinBody(
-        context = context,
-        shown = stats,
-        week = stats,
-        selectedOffset = WidgetDayProjection.todayOffset(),
-        wide = false,
-    )
+internal fun routeIntent(context: Context, route: String): Intent = Intent(context, MainActivity::class.java).apply {
+    putExtra(MainActivity.EXTRA_ROUTE, route)
+    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
 }
-
-internal fun routeIntent(context: Context, route: String): Intent =
-    Intent(context, MainActivity::class.java).apply {
-        putExtra(MainActivity.EXTRA_ROUTE, route)
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-    }

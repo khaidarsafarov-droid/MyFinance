@@ -11,12 +11,9 @@ import com.truckerload.widget.WidgetDeepLink
  * Left-to-right order. Every size reads [priority] and drops from the end
  * when the cell cannot fit another 48dp target.
  */
-internal enum class CabinQuickAction(
-    val iconRes: Int,
-    val labelRes: Int,
-) {
+internal enum class CabinQuickAction(val iconRes: Int, val labelRes: Int) {
     CAMERA(R.drawable.ic_widget_camera, R.string.widget_camera_short),
-    SCANNER(R.drawable.ic_widget_scanner, R.string.widget_scanner_short),
+    SCANNER(R.drawable.ic_widget_viewfinder, R.string.widget_scanner_short),
     DIESEL(R.drawable.ic_widget_diesel, R.string.widget_diesel_short),
     ;
 
@@ -29,8 +26,7 @@ internal enum class CabinQuickAction(
     companion object {
         val priority: List<CabinQuickAction> = entries
 
-        fun visible(count: Int): List<CabinQuickAction> =
-            priority.take(count.coerceIn(1, priority.size))
+        fun visible(count: Int): List<CabinQuickAction> = priority.take(count.coerceIn(1, priority.size))
 
         /** How many [priority] actions fit in [width], never fewer than Camera. */
         fun countFor(width: Dp): Int {

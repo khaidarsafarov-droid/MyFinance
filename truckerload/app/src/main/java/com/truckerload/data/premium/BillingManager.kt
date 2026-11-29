@@ -83,6 +83,12 @@ class BillingManager(context: Context) {
         scope.launch { refresh() }
     }
 
+    /** Last successful Play answer (epoch ms), 0 when none. Used to skip fresh refreshes. */
+    fun lastOnlineCheckAtMs(): Long = cache.checkedAtMs()
+
+    /** Play answered recently that there is no subscription (not just an expired cache). */
+    fun isKnownUnsubscribed(): Boolean = !_isSubscribed.value && cache.isFresh()
+
     /**
      * Онлайн-проверка. Если Play недоступен (нет сети, сервисов), остаётся кэш
      * последней успешной проверки.
@@ -328,6 +334,13 @@ class BillingManager(context: Context) {
             val checkedAt = prefs.getLong(KEY_CHECKED_AT, 0L)
             if (checkedAt <= 0L || now - checkedAt > PremiumPolicy.SUBSCRIPTION_CACHE_TTL_MS) return false
             return prefs.getBoolean(KEY_SUBSCRIBED, false)
+        }
+
+        fun checkedAtMs(): Long = if (encrypted) prefs.getLong(KEY_CHECKED_AT, 0L) else 0L
+
+        fun isFresh(now: Long = System.currentTimeMillis()): Boolean {
+            val checkedAt = checkedAtMs()
+            return checkedAt > 0L && now - checkedAt in 0..PremiumPolicy.SUBSCRIPTION_CACHE_TTL_MS
         }
 
         fun save(subscribed: Boolean) {

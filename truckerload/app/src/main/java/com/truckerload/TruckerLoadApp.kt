@@ -9,6 +9,7 @@ import com.truckerload.sync.AppJournalWriteEffects
 import com.truckerload.sync.MaintenanceReminderCoordinator
 import com.truckerload.utils.DirectBoot
 import java.util.concurrent.atomic.AtomicBoolean
+import androidx.core.content.edit
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -39,6 +40,7 @@ import com.truckerload.presentation.startup.AfterFirstFrame
 import com.truckerload.presentation.theme.ThemeManager
 import com.truckerload.di.UserComponentManager
 import com.truckerload.sync.TelegramBotPoller
+import com.truckerload.sync.TelegramSyncPolicy
 import com.truckerload.sync.TelegramSyncWorker
 import com.truckerload.data.premium.Day7SurveyStore
 import com.truckerload.data.premium.PremiumAccess
@@ -154,7 +156,6 @@ class TruckerLoadApp : Application(), Configuration.Provider {
         // Returns immediately. The SQLCipher open continues on Dispatchers.IO.
         DatabaseStartup.start(this, authStore)
         initializeCrashReporting()
-        com.truckerload.data.premium.PremiumAccess.get(this).refresh()
         if (DatabasePassphraseStore.isRobolectric()) {
             // Tests replace Dispatchers.Main with UnconfinedTestDispatcher. Finishing
             // this read on that dispatcher crashes the next runTest.
@@ -167,9 +168,9 @@ class TruckerLoadApp : Application(), Configuration.Provider {
             }
         }
         DynamicColors.applyToActivitiesIfAvailable(this)
-        cancelRetiredCloudWork()
         if (!DatabasePassphraseStore.isRobolectric()) {
             appScope.launch(Dispatchers.IO) {
+                cancelRetiredCloudWorkOnce()
                 com.truckerload.data.backup.RemovedDriveSyncCleanup.runOnce(this@TruckerLoadApp)
             }
         }
@@ -179,10 +180,10 @@ class TruckerLoadApp : Application(), Configuration.Provider {
             startTelegramForActiveUser()
         }
         scheduleTelegramSync()
-        scheduleTelegramWatchdog()
+        watchPremiumForTelegramWatchdog()
         scheduleSmartNotifications()
-        WidgetUpdateWorker.schedule(this)
-        // Not needed for the first screen. Run after its first frame so cold start stays light.
+        WidgetUpdateWorker.syncScheduling(this)
+        // UI-only work: runs after the first frame of an opened screen, never on a background wake.
         AfterFirstFrame.run(this) {
             scheduleDay7Survey()
             // One deferred widget paint at cold start; periodic worker keeps it fresh.
@@ -204,7 +205,10 @@ class TruckerLoadApp : Application(), Configuration.Provider {
                     TelegramSyncWorker.cancelFollowUp(this@TruckerLoadApp)
                 }
                 // Re-arms the safety net after a logout and login in the same process.
-                runCatching { TelegramSyncWorker.scheduleWatchdog(this@TruckerLoadApp) }
+                syncTelegramWatchdog()
+                // Billing is asked on open, and only when the last Play answer is old.
+                PremiumAccess.get(this@TruckerLoadApp).refreshIfStale()
+                WidgetUpdateWorker.syncScheduling(this@TruckerLoadApp)
                 WidgetDataUpdater.updateWidgetData(this@TruckerLoadApp)
             }
 
@@ -226,6 +230,9 @@ class TruckerLoadApp : Application(), Configuration.Provider {
                     TelegramBotPoller.handOffToWorker(this@TruckerLoadApp)
                 }
                 WidgetRefresh.flushForHomeScreen(this@TruckerLoadApp)
+                // A bot token or Premium set up on this visit, or a widget just pinned.
+                syncTelegramWatchdog()
+                WidgetUpdateWorker.syncScheduling(this@TruckerLoadApp)
             }
         })
         MaintenanceReminderCoordinator.enqueue(this)
@@ -299,8 +306,36 @@ class TruckerLoadApp : Application(), Configuration.Provider {
         TelegramSyncWorker.enqueueEnsureService(this)
     }
 
-    private fun scheduleTelegramWatchdog() {
-        TelegramSyncWorker.scheduleWatchdog(this)
+    /** The 15-minute Telegram watchdog runs only for a bot token with Premium. */
+    private fun syncTelegramWatchdog() {
+        if (DatabasePassphraseStore.isRobolectric()) {
+            runCatching { TelegramSyncWorker.scheduleWatchdog(this) }
+            return
+        }
+        appScope.launch(Dispatchers.IO) {
+            authStore.awaitReady()
+            val userId = authStore.currentUserIdOrNull()
+            // Null: the token key is locked (phone not unlocked yet). Keep the watchdog then.
+            val hasToken: Boolean? = if (userId == null) {
+                false
+            } else {
+                runCatching { TelegramTokenStore(this@TruckerLoadApp, userId).hasToken() }.getOrNull()
+            }
+            val premiumKnownLocked = PremiumAccess.get(this@TruckerLoadApp).isKnownLocked()
+            val wanted = TelegramSyncPolicy.watchdogWanted(hasToken, premiumKnownLocked)
+            runCatching { TelegramSyncWorker.syncWatchdog(this@TruckerLoadApp, wanted) }
+        }
+    }
+
+    /** Premium turning on or off (Play answer, purchase) re-checks the watchdog. */
+    private fun watchPremiumForTelegramWatchdog() {
+        if (DatabasePassphraseStore.isRobolectric()) {
+            syncTelegramWatchdog()
+            return
+        }
+        appScope.launch {
+            PremiumAccess.get(this@TruckerLoadApp).isSubscribed.collect { syncTelegramWatchdog() }
+        }
     }
 
     private fun scheduleDay7Survey() {
@@ -336,7 +371,9 @@ class TruckerLoadApp : Application(), Configuration.Provider {
      * Drop leftover WorkManager jobs from the removed Ktor/Supabase cloud stack
      * so upgrades do not keep retrying missing worker classes.
      */
-    private fun cancelRetiredCloudWork() {
+    private fun cancelRetiredCloudWorkOnce() {
+        val prefs = getSharedPreferences(STARTUP_MIGRATIONS_PREFS, MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_RETIRED_CLOUD_WORK_CANCELLED, false)) return
         val wm = WorkManager.getInstance(this)
         listOf(
             "cloud_sync_oneshot",
@@ -352,6 +389,7 @@ class TruckerLoadApp : Application(), Configuration.Provider {
         ).forEach { name ->
             wm.cancelUniqueWork(name)
         }
+        prefs.edit { putBoolean(KEY_RETIRED_CLOUD_WORK_CANCELLED, true) }
     }
 
     /**
@@ -417,5 +455,7 @@ class TruckerLoadApp : Application(), Configuration.Provider {
 
     companion object {
         private const val TAG = "TruckerLoadApp"
+        private const val STARTUP_MIGRATIONS_PREFS = "startup_migrations"
+        private const val KEY_RETIRED_CLOUD_WORK_CANCELLED = "retired_cloud_work_cancelled_v1"
     }
 }

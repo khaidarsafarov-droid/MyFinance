@@ -60,7 +60,7 @@ python3 scripts/build_play_store_assets.py
 `PlayListingCaptureTest` (Robolectric, API 33, 420 dpi, светлая тема). Он вызывает
 текущие Compose-экраны с вымышленными грузами (Алекс Морган, Garner NC, Dallas TX,
 Amarillo TX). Статус-бар на кадре — 9:41, полная батарея и сигнал. Виджет — живой
-Glance `SplitCabinBody`, не рисунок. Русские исходники для `screenshots/phone`
+Glance `HudBody` (Dashboard HUD), не рисунок. Русские исходники для `screenshots/phone`
 кропаются из `store/google-play/captures/ru/` без увеличения.
 
 ```bash

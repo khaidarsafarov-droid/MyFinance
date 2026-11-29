@@ -13,12 +13,11 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Runs cold-start work that the first screen does not need after that screen's first frame.
  *
  * When an activity resumes, the block waits for the next frame and then one more main-loop
- * turn. A start with no activity (a receiver or a worker) runs it after [FALLBACK_DELAY_MS].
+ * turn. A start with no activity (a receiver, a worker or an alarm) never runs it: that work
+ * is UI-only and a background wake must stay light for the battery.
  * The block runs once, on the main thread. Robolectric runs it at once so tests see it.
  */
 object AfterFirstFrame {
-
-    const val FALLBACK_DELAY_MS = 5_000L
 
     fun run(app: Application, block: () -> Unit) {
         if (DatabasePassphraseStore.isRobolectric()) {
@@ -42,9 +41,5 @@ object AfterFirstFrame {
             override fun onActivityDestroyed(activity: Activity) = Unit
         }
         app.registerActivityLifecycleCallbacks(callbacks)
-        main.postDelayed({
-            app.unregisterActivityLifecycleCallbacks(callbacks)
-            once.run()
-        }, FALLBACK_DELAY_MS)
     }
 }

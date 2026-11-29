@@ -1,8 +1,8 @@
 package com.truckerload.widget
 
-import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * Guards the mockup-style cabin widget: progress bar, stats row, day chips, actions.
@@ -10,37 +10,48 @@ import org.junit.Test
 class WidgetBudgetRingActionsTest {
 
     @Test
-    fun glanceWideBudget_matchesKitMockup() {
-        val wide = readSource("widget/glance/CabinWideGlanceContent.kt")
-        val split = readSource("widget/glance/CabinSplitContent.kt")
+    fun glanceHud_keepsRoutesActionsAndThemes() {
+        val hud = readSource("widget/glance/HudContent.kt")
+        val layout = readSource("widget/glance/HudLayout.kt")
         val actions = readSource("widget/glance/CabinQuickAction.kt")
         val core = readSource("widget/glance/OneUiGlanceWidgets.kt")
         val chrome = readSource("widget/glance/CabinChrome.kt")
         val colors = readSource("widget/WidgetCabinColors.kt")
+        val bitmaps = readSource("widget/WidgetHudBitmaps.kt")
         assertTrue(chrome.contains("cabinPlate"))
         assertTrue(chrome.contains("ColorProvider"))
         assertTrue(chrome.contains("colors.bg"))
         assertTrue(chrome.contains("cornerRadius"))
-        assertTrue(wide.contains("SplitCabinBody"))
-        assertTrue(split.contains("WidgetSplitBitmaps"))
-        assertTrue(split.contains("formatSplitWeekRange"))
-        assertTrue(split.contains("widget_goal_percent"))
-        assertTrue(split.contains("widget_goal_remaining"))
-        assertTrue(split.contains("formatUsdRpm"))
-        assertTrue(split.contains("SelectWidgetDayAction"))
-        assertTrue(split.contains("CabinQuickAction.visible"))
-        assertTrue(split.contains("text = chip.label"))
-        assertTrue(!split.contains("text = todayLabel"))
+        assertTrue(core.contains("HudBody"))
+        assertTrue(hud.contains("hudLayoutFor"))
+        assertTrue(hud.contains("LocalSize.current"))
+        assertTrue(hud.contains("LocalWidgetSizeMode.current"))
+        assertTrue(hud.contains("WidgetHudBitmaps.gauge"))
+        assertTrue(hud.contains("formatSplitWeekRange"))
+        assertTrue(hud.contains("widget_goal_remaining"))
+        assertTrue(hud.contains("widget_goal_met"))
+        assertTrue(hud.contains("widget_goal_over"))
+        assertTrue(hud.contains("formatUsdRpm"))
+        assertTrue(hud.contains("SelectWidgetDayAction"))
+        assertTrue(hud.contains("WidgetDeepLink.ROUTE_HOME"))
+        assertTrue(hud.contains("WidgetDeepLink.ROUTE_STATS"))
+        assertTrue(hud.contains("WidgetDeepLink.ROUTE_WEEKLY_GOAL"))
+        assertTrue(hud.contains("action.launchIntent"))
+        assertTrue(hud.contains("text = day.label"))
+        assertTrue(!hud.contains("text = todayLabel"))
+        assertTrue(layout.contains("HUD_MIN_TAP_DP = 48f"))
+        assertTrue(bitmaps.contains("MAX_GAUGE_PX"))
         assertTrue(actions.indexOf("CAMERA") < actions.indexOf("SCANNER"))
         assertTrue(actions.indexOf("SCANNER") < actions.indexOf("DIESEL"))
         assertTrue(colors.contains("BrandPalettes"))
+        assertTrue(colors.contains("pillBg"))
         assertTrue(!colors.contains("dynamicDarkColorScheme"))
         assertTrue(core.contains("WidgetCabinColors.resolve"))
         assertTrue(core.contains("LocalCabinColors"))
         assertTrue(!core.contains("R.string.widget_goal_out_of"))
-        assertTrue(!split.contains("widget_metric_diesel"))
-        assertTrue(!split.contains("week.dieselAmount"))
-        assertTrue(!split.contains("week.netProfit"))
+        assertTrue(!hud.contains("widget_metric_diesel"))
+        assertTrue(!hud.contains("week.dieselAmount"))
+        assertTrue(!hud.contains("week.netProfit"))
         assertTrue(core.contains("CabinSize4x3"))
         assertTrue(core.contains("SizeMode.Exact"))
         assertTrue(core.contains("SizeMode.Responsive"))

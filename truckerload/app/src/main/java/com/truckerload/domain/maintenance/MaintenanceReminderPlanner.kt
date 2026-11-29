@@ -20,8 +20,12 @@ object MaintenanceReminderPlanner {
     const val REMINDER_HOUR = 8
     const val REMINDER_MINUTE = 0
     const val SNOOZE_MILLIS = 60L * 60L * 1000L
-    /** Audible user-visible alarms inside this window use setAlarmClock. */
-    const val SOON_WINDOW_MILLIS = 24L * 60L * 60L * 1000L
+    /**
+     * Audible reminders that ring within this window use setAlarmClock (status-bar alarm
+     * icon, wakes the phone out of Doze ahead of time). Later reminders use
+     * setExactAndAllowWhileIdle, which still rings on time in Doze.
+     */
+    const val SOON_WINDOW_MILLIS = 2L * 60L * 60L * 1000L
 
     private val iso = DateTimeFormatter.ISO_LOCAL_DATE
 

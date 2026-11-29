@@ -41,9 +41,9 @@ import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.widget.WidgetCabinColors
 import com.truckerload.widget.WidgetSizeMode
 import com.truckerload.widget.WidgetStats
+import com.truckerload.widget.glance.HudBody
 import com.truckerload.widget.glance.LocalCabinColors
 import com.truckerload.widget.glance.LocalWidgetSizeMode
-import com.truckerload.widget.glance.SplitCabinBody
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -320,12 +320,11 @@ class PlayListingCaptureTest {
                     LocalCabinColors provides WidgetCabinColors.Forest,
                     LocalWidgetSizeMode provides WidgetSizeMode.LARGE,
                 ) {
-                    SplitCabinBody(
+                    HudBody(
                         context = activity,
                         shown = demoWidgetStats(),
                         week = demoWidgetStats(),
                         selectedOffset = selectedOffset,
-                        wide = true,
                         today = today,
                         weekRange = weekRange,
                     )
