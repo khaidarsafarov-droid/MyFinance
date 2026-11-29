@@ -1322,10 +1322,12 @@
     <string name="settings_delete_account_success">Datos borrados</string>
     <string name="settings_delete_account_error">No se pudo eliminar la cuenta</string>
     <string name="biometric_unlock_title">Desbloquear</string>
-    <string name="biometric_unlock_subtitle">Confirma con huella o Face ID</string>
+    <string name="biometric_unlock_subtitle">Confirma con huella, rostro o PIN del teléfono</string>
     <string name="biometric_unlock_retry">Intentar de nuevo</string>
     <string name="biometric_unlock_cancelled">Desbloqueo cancelado</string>
     <string name="biometric_unlock_failed">No se reconoció. Inténtalo de nuevo</string>
+    <string name="biometric_unlock_no_screen_lock">El bloqueo de pantalla está desactivado. Activa un PIN o la huella en los ajustes del teléfono, o inicia sesión con tu contraseña.</string>
+    <string name="biometric_unlock_sign_in_password">Iniciar sesión con contraseña</string>
     <string name="biometric_opt_in_title">Desbloqueo rápido</string>
     <string name="biometric_opt_in_message">¿Usar huella o Face ID para desbloquear la app después de iniciar sesión?</string>
     <string name="biometric_opt_in_enable">Activar</string>

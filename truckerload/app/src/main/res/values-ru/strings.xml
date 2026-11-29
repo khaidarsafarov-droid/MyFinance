@@ -1330,10 +1330,12 @@
     <string name="settings_delete_account_success">Все данные удалены</string>
     <string name="settings_delete_account_error">Не удалось удалить аккаунт</string>
     <string name="biometric_unlock_title">Разблокировка</string>
-    <string name="biometric_unlock_subtitle">Подтвердите личность отпечатком или Face ID</string>
+    <string name="biometric_unlock_subtitle">Подтвердите отпечатком, лицом или PIN-кодом телефона</string>
     <string name="biometric_unlock_retry">Повторить</string>
     <string name="biometric_unlock_cancelled">Разблокировка отменена</string>
     <string name="biometric_unlock_failed">Не удалось распознать. Попробуйте ещё раз</string>
+    <string name="biometric_unlock_no_screen_lock">На телефоне выключена блокировка экрана. Включите PIN-код или отпечаток в настройках телефона или войдите по паролю.</string>
+    <string name="biometric_unlock_sign_in_password">Войти по паролю</string>
     <string name="biometric_opt_in_title">Быстрый вход</string>
     <string name="biometric_opt_in_message">Использовать отпечаток или Face ID для разблокировки приложения после входа?</string>
     <string name="biometric_opt_in_enable">Включить</string>

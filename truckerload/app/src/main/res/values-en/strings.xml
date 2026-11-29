@@ -1322,10 +1322,12 @@
     <string name="settings_delete_account_success">All data deleted</string>
     <string name="settings_delete_account_error">Could not delete account</string>
     <string name="biometric_unlock_title">Unlock</string>
-    <string name="biometric_unlock_subtitle">Confirm with fingerprint or Face ID</string>
+    <string name="biometric_unlock_subtitle">Confirm with fingerprint, face or phone PIN</string>
     <string name="biometric_unlock_retry">Try again</string>
     <string name="biometric_unlock_cancelled">Unlock cancelled</string>
     <string name="biometric_unlock_failed">Not recognized. Try again</string>
+    <string name="biometric_unlock_no_screen_lock">Screen lock is off on this phone. Turn on a PIN or fingerprint in phone settings, or sign in with your password.</string>
+    <string name="biometric_unlock_sign_in_password">Sign in with password</string>
     <string name="biometric_opt_in_title">Quick unlock</string>
     <string name="biometric_opt_in_message">Use fingerprint or Face ID to unlock the app after sign-in?</string>
     <string name="biometric_opt_in_enable">Enable</string>
