@@ -39,20 +39,18 @@ interface BiometricUnlockMessages {
  * API < 30: only BIOMETRIC_WEAK | DEVICE_CREDENTIAL is a supported pair — STRONG | DEVICE_CREDENTIAL
  * (and DEVICE_CREDENTIAL alone) throws IllegalArgumentException on API 28–29.
  */
-fun unlockAuthenticators(sdkInt: Int = Build.VERSION.SDK_INT): Int =
-    if (sdkInt >= Build.VERSION_CODES.R) {
-        BiometricManager.Authenticators.BIOMETRIC_STRONG or
-            BiometricManager.Authenticators.BIOMETRIC_WEAK or
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL
-    } else {
+fun unlockAuthenticators(sdkInt: Int = Build.VERSION.SDK_INT): Int = if (sdkInt >= Build.VERSION_CODES.R) {
+    BiometricManager.Authenticators.BIOMETRIC_STRONG or
         BiometricManager.Authenticators.BIOMETRIC_WEAK or
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL
-    }
+        BiometricManager.Authenticators.DEVICE_CREDENTIAL
+} else {
+    BiometricManager.Authenticators.BIOMETRIC_WEAK or
+        BiometricManager.Authenticators.DEVICE_CREDENTIAL
+}
 
 /** True when the app lock can actually be opened on this phone (biometrics or a PIN exist). */
-fun canOpenAppLock(context: Context): Boolean =
-    BiometricManager.from(context).canAuthenticate(unlockAuthenticators()) ==
-        BiometricManager.BIOMETRIC_SUCCESS
+fun canOpenAppLock(context: Context): Boolean = BiometricManager.from(context).canAuthenticate(unlockAuthenticators()) ==
+    BiometricManager.BIOMETRIC_SUCCESS
 
 /**
  * Decides what each prompt outcome means. It unlocks only on an explicit success;

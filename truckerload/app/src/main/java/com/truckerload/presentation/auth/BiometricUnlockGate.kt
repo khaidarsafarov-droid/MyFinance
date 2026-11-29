@@ -47,11 +47,7 @@ object BiometricSession {
 }
 
 @Composable
-fun BiometricUnlockGate(
-    enabled: Boolean,
-    onSignInWithPassword: () -> Unit = {},
-    content: @Composable () -> Unit,
-) {
+fun BiometricUnlockGate(enabled: Boolean, onSignInWithPassword: () -> Unit = {}, content: @Composable () -> Unit) {
     var unlocked by remember { mutableStateOf(BiometricSession.unlockedThisProcess) }
     if (!enabled || unlocked) {
         content()
@@ -106,12 +102,7 @@ fun BiometricUnlockGate(
 }
 
 @Composable
-internal fun BiometricLockedScreen(
-    error: String?,
-    showPasswordSignIn: Boolean,
-    onRetry: () -> Unit,
-    onSignInWithPassword: () -> Unit,
-) {
+internal fun BiometricLockedScreen(error: String?, showPasswordSignIn: Boolean, onRetry: () -> Unit, onSignInWithPassword: () -> Unit) {
     val tc = LocalTruckColors.current
     Box(
         modifier = Modifier
