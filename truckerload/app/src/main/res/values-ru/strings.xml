@@ -843,6 +843,7 @@
     <string name="premium_offer_feature_insights">Аналитика и цель на неделю</string>
     <string name="premium_offer_feature_tools">Сканер, карта и экспорт</string>
     <string name="premium_offer_continue_free">Остаться на бесплатной версии</string>
+    <string name="day7_survey_title">Короткий вопрос</string>
     <string name="day7_survey_question">Хватает ли вам бесплатной версии?</string>
     <string name="day7_survey_enough">Мне хватает</string>
     <string name="day7_survey_more">Хочу больше</string>
@@ -1025,6 +1026,8 @@
     <string name="settings_privacy_status_denied">Не выдано</string>
     <string name="settings_notify_missing_week">Напоминания о прошлой неделе</string>
     <string name="settings_notify_maintenance">Напоминания об обслуживании</string>
+    <string name="settings_open_system_notifications">Открыть системные настройки уведомлений</string>
+    <string name="settings_open_system_notifications_failed">Не удалось открыть системные настройки. Откройте уведомления этого приложения вручную.</string>
     <string name="settings_quiet_hours_title">Тихие часы</string>
     <string name="settings_quiet_hours_desc">В это время смарт-напоминания не приходят</string>
     <string name="settings_quiet_hours_start">Начало</string>
@@ -1198,7 +1201,7 @@
     <string name="maintenance_reminder_channel_name">Сигналы ТО</string>
     <string name="maintenance_reminder_channel_desc">Громкие напоминания о замене масла и другом обслуживании</string>
     <string name="maintenance_notif_permission_title">Разрешите уведомления</string>
-    <string name="maintenance_notif_permission_denied">Уведомления выключены, поэтому напоминания ТО без звука. Включите их в настройках системы.</string>
+    <string name="maintenance_notif_permission_denied">Уведомления выключены, поэтому напоминания ТО не появятся. Включите их в настройках системы.</string>
     <string name="maintenance_notif_open_settings">Настройки уведомлений</string>
     <string name="maintenance_exact_alarm_title">Разрешите точные будильники</string>
     <string name="maintenance_exact_alarm_body">Android блокирует точные будильники, поэтому напоминание может прийти с опозданием. Разрешите их для TruckoRig. Пока этого нет, запасная проверка всё равно запускается.</string>
