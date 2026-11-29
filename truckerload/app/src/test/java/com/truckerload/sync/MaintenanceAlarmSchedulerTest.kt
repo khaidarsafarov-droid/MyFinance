@@ -34,7 +34,7 @@ class MaintenanceAlarmSchedulerTest {
     }
 
     @Test
-    fun arm_usesAlarmClock_whenTheRingIsWithinADay() {
+    fun arm_usesAlarmClock_whenTheRingIsWithinTwoHours() {
         val context = context()
         allowExact(context, true)
         val trigger = System.currentTimeMillis() + 60L * 60L * 1000L
@@ -42,6 +42,43 @@ class MaintenanceAlarmSchedulerTest {
         assertEquals(MaintenanceAlarmScheduler.ArmMode.ALARM_CLOCK, mode)
         val alarm = shadowOf(alarmManager(context)).scheduledAlarms.single()
         assertEquals(trigger, alarm.alarmClockInfo?.triggerTime)
+    }
+
+    @Test
+    fun arm_usesExactWhileIdle_forAReminderLaterToday() {
+        // Battery: setAlarmClock only inside the two-hour window; later rings stay exact in Doze.
+        val context = context()
+        allowExact(context, true)
+        val trigger = System.currentTimeMillis() + 5L * 60L * 60L * 1000L
+        val mode = MaintenanceAlarmScheduler.arm(context, "local", occurrence(4L, trigger, alerts = true))
+        assertEquals(MaintenanceAlarmScheduler.ArmMode.EXACT_IDLE, mode)
+        val alarm = shadowOf(alarmManager(context)).scheduledAlarms.single()
+        assertEquals(trigger, alarm.triggerAtTime)
+        assertTrue(alarm.isAllowWhileIdle)
+        assertEquals(null, alarm.alarmClockInfo)
+    }
+
+    @Test
+    fun arm_silentAnchorNeverUsesAlarmClock() {
+        val context = context()
+        allowExact(context, true)
+        val trigger = System.currentTimeMillis() + 30L * 60L * 1000L
+        val mode = MaintenanceAlarmScheduler.arm(context, "local", occurrence(4L, trigger, alerts = false))
+        assertEquals(MaintenanceAlarmScheduler.ArmMode.EXACT_IDLE, mode)
+    }
+
+    @Test
+    fun safetyNet_isTwelveHoursAndOnlyWhileRemindersCanRing() {
+        assertEquals(2L * 60L * 60L * 1000L, MaintenanceReminderPlanner.SOON_WINDOW_MILLIS)
+        assertEquals(12L, MaintenanceAlarmScheduler.SAFETY_INTERVAL_HOURS)
+        val scheduler = readMain("sync/MaintenanceAlarmScheduler.kt")
+        assertTrue(scheduler.contains("ExistingPeriodicWorkPolicy.UPDATE"))
+        assertTrue(scheduler.contains("cancelUniqueWork(SAFETY_WORK)"))
+        val coordinator = readMain("sync/MaintenanceReminderCoordinator.kt")
+        assertFalse(coordinator.contains("ensureSafetyNet(app)"))
+        val off = coordinator.substringAfter("if (!notificationsOn) {").substringBefore("return")
+        assertTrue(off.contains("MaintenanceAlarmScheduler.syncSafetyNet(app, wanted = false)"))
+        assertTrue(coordinator.contains("MaintenanceAlarmScheduler.syncSafetyNet(app, wanted = tasks.any { !it.isCompleted })"))
     }
 
     @Test
@@ -104,6 +141,16 @@ class MaintenanceAlarmSchedulerTest {
     }
 
     private fun context(): Application = ApplicationProvider.getApplicationContext()
+
+    private fun readMain(relativePath: String): String {
+        val candidates = listOf(
+            java.io.File("src/main/java/com/truckerload/$relativePath"),
+            java.io.File("app/src/main/java/com/truckerload/$relativePath"),
+            java.io.File("../app/src/main/java/com/truckerload/$relativePath"),
+        )
+        return candidates.firstOrNull(java.io.File::isFile)?.readText()
+            ?: error("Source not found: $relativePath")
+    }
 
     private fun alarmManager(context: Application): AlarmManager =
         context.getSystemService(AlarmManager::class.java)

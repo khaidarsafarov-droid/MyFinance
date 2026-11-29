@@ -1240,29 +1240,29 @@
     </file>
     <file name="src/main/java/com/truckerload/domain/maintenance/MaintenanceReminderPlanner.kt">
         <error line="23" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="31" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="36" column="9" source="standard:class-signature" />
-        <error line="37" column="9" source="standard:class-signature" />
-        <error line="38" column="9" source="standard:class-signature" />
-        <error line="38" column="30" source="standard:class-signature" />
-        <error line="69" column="9" source="standard:class-signature" />
-        <error line="70" column="9" source="standard:class-signature" />
-        <error line="70" column="38" source="standard:class-signature" />
-        <error line="73" column="62" source="standard:function-signature" />
-        <error line="146" column="9" source="standard:function-signature" />
-        <error line="147" column="9" source="standard:function-signature" />
-        <error line="147" column="35" source="standard:function-signature" />
-        <error line="166" column="9" source="standard:class-signature" />
-        <error line="167" column="9" source="standard:class-signature" />
-        <error line="167" column="35" source="standard:class-signature" />
-        <error line="204" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="339" column="9" source="standard:function-signature" />
-        <error line="340" column="9" source="standard:function-signature" />
-        <error line="341" column="9" source="standard:function-signature" />
-        <error line="342" column="9" source="standard:function-signature" />
+        <error line="35" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="40" column="9" source="standard:class-signature" />
+        <error line="41" column="9" source="standard:class-signature" />
+        <error line="42" column="9" source="standard:class-signature" />
+        <error line="42" column="30" source="standard:class-signature" />
+        <error line="73" column="9" source="standard:class-signature" />
+        <error line="74" column="9" source="standard:class-signature" />
+        <error line="74" column="38" source="standard:class-signature" />
+        <error line="77" column="62" source="standard:function-signature" />
+        <error line="150" column="9" source="standard:function-signature" />
+        <error line="151" column="9" source="standard:function-signature" />
+        <error line="151" column="35" source="standard:function-signature" />
+        <error line="170" column="9" source="standard:class-signature" />
+        <error line="171" column="9" source="standard:class-signature" />
+        <error line="171" column="35" source="standard:class-signature" />
+        <error line="208" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="343" column="9" source="standard:function-signature" />
-        <error line="343" column="28" source="standard:function-signature" />
-        <error line="410" column="60" source="standard:function-signature" />
+        <error line="344" column="9" source="standard:function-signature" />
+        <error line="345" column="9" source="standard:function-signature" />
+        <error line="346" column="9" source="standard:function-signature" />
+        <error line="347" column="9" source="standard:function-signature" />
+        <error line="347" column="28" source="standard:function-signature" />
+        <error line="414" column="60" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/maintenance/MaintenanceVisits.kt">
         <error line="19" column="80" source="standard:function-signature" />
@@ -5104,17 +5104,17 @@
         <error line="33" column="47" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/MaintenanceAlarmScheduler.kt">
-        <error line="131" column="9" source="standard:function-signature" />
-        <error line="132" column="9" source="standard:function-signature" />
-        <error line="133" column="9" source="standard:function-signature" />
-        <error line="134" column="9" source="standard:function-signature" />
-        <error line="134" column="22" source="standard:function-signature" />
-        <error line="157" column="9" source="standard:function-signature" />
-        <error line="158" column="9" source="standard:function-signature" />
-        <error line="159" column="9" source="standard:function-signature" />
-        <error line="160" column="9" source="standard:function-signature" />
-        <error line="160" column="19" source="standard:function-signature" />
-        <error line="199" column="69" source="standard:function-signature" />
+        <error line="149" column="9" source="standard:function-signature" />
+        <error line="150" column="9" source="standard:function-signature" />
+        <error line="151" column="9" source="standard:function-signature" />
+        <error line="152" column="9" source="standard:function-signature" />
+        <error line="152" column="22" source="standard:function-signature" />
+        <error line="175" column="9" source="standard:function-signature" />
+        <error line="176" column="9" source="standard:function-signature" />
+        <error line="177" column="9" source="standard:function-signature" />
+        <error line="178" column="9" source="standard:function-signature" />
+        <error line="178" column="19" source="standard:function-signature" />
+        <error line="217" column="69" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/MaintenanceAlarmStore.kt">
         <error line="62" column="9" source="standard:class-signature" />
@@ -7347,8 +7347,8 @@
     </file>
     <file name="src/test/java/com/truckerload/sync/MaintenanceAlarmSchedulerTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="108" column="67" source="standard:function-signature" />
-        <error line="115" column="71" source="standard:function-signature" />
+        <error line="155" column="67" source="standard:function-signature" />
+        <error line="162" column="71" source="standard:function-signature" />
     </file>
     <file name="src/test/java/com/truckerload/sync/TelegramFgsQuotaTest.kt">
         <error line="1" column="1" source="standard:filename" />
