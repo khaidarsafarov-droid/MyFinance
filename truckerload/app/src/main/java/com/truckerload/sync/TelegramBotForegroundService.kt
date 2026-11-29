@@ -134,7 +134,7 @@ object TelegramBotForegroundService {
         val featuresDone = storedTokenFingerprint(prefs, KEY_BOT_FEATURES_SETUP) == tokenFp
         if (featuresDone &&
             TelegramBotBranding.isNameApplied(prefs, token) &&
-            TelegramBotBranding.isPhotoApplied(prefs, token)
+            TelegramBotBranding.isPhotoAndDescriptionApplied(prefs, token)
         ) return
         scope.launch {
             val api = TelegramApi(token)

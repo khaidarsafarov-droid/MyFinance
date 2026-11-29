@@ -10,6 +10,7 @@ import com.truckerload.data.remote.TelegramUpdate
 import com.truckerload.di.userComponentManager
 import com.truckerload.sync.telegram.TelegramApiClient
 import com.truckerload.sync.telegram.TelegramMessageParser
+import com.truckerload.sync.telegram.TelegramPollStatus
 import com.truckerload.sync.telegram.TelegramStateMachine
 import com.truckerload.sync.telegram.TelegramSyncRunResult
 import com.truckerload.sync.telegram.TelegramSyncScheduler
@@ -89,6 +90,7 @@ class TelegramBotSyncEngine(private val context: Context) {
             return apiClient.mapGetUpdatesFailure(e).toPublic()
         }
 
+        TelegramPollStatus.record(prefs, System.currentTimeMillis())
         Log.d(TAG, "📥 Received ${result.updates.size} updates (rawMax=${result.rawMaxUpdateId})")
 
         val batch = Batch(apiClient, prefs, settingsDataStore)
