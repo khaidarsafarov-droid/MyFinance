@@ -37,6 +37,7 @@ import com.truckerload.R
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.presentation.components.LoadCardModel
+import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.components.rememberLoadCards
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.settings.RpmThresholdsViewModel
@@ -173,6 +174,9 @@ internal fun SoftRecentCard(
     modifier: Modifier,
     loads: List<Load>,
     onLoadClick: (String) -> Unit,
+    totalCount: Int = loads.size,
+    expanded: Boolean = false,
+    onToggleExpanded: (() -> Unit)? = null,
 ) {
     val tc = LocalTruckColors.current
     val thresholds by hiltViewModel<RpmThresholdsViewModel>().thresholds.collectAsStateWithLifecycle()
@@ -212,6 +216,17 @@ internal fun SoftRecentCard(
         } else {
             cards.forEach { card ->
                 SoftLoadRow(card = card, onClick = { onLoadClick(card.id) })
+            }
+        }
+        if (onToggleExpanded != null && totalCount > TABLET_HOME_PREVIEW_LOADS) {
+            TlTextButton(onClick = onToggleExpanded, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = if (expanded) {
+                        stringResource(R.string.tablet_home_collapse)
+                    } else {
+                        stringResource(R.string.tablet_home_show_all, totalCount)
+                    },
+                )
             }
         }
     }
@@ -300,6 +315,7 @@ internal fun SoftGoalCard(
     currentGross: Double,
     progress: Float,
     onOpenWeeklyGoal: () -> Unit,
+    showThisWeekChip: Boolean = false,
 ) {
     val tc = LocalTruckColors.current
     Column(
@@ -331,7 +347,19 @@ internal fun SoftGoalCard(
                 text = stringResource(R.string.nav_weekly_goal),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = tc.TextPrimary,
+                modifier = Modifier.weight(1f),
             )
+            if (showThisWeekChip) {
+                Text(
+                    text = stringResource(R.string.home_filter_this_week),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clip(SoftUiShapes.Chip)
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
         }
         if (weeklyGoal > 0) {
             Text(
@@ -377,97 +405,56 @@ internal fun SoftGoalCard(
 }
 
 @Composable
-internal fun TabletStatsGrid(
-    loadCount: String,
-    miles: String,
-    rpm: String,
-    gross: String,
-    compact: Boolean,
-) {
+internal fun TabletStatsGrid(loadCount: String, miles: String, rpm: String, gross: String, compact: Boolean) {
+    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+    val successContainer = LocalSemantics.current.successContainer
+    val warningContainer = LocalSemantics.current.warningContainer
+    val milesLabel = stringResource(
+        if (DisplayUnits.isMetric) R.string.tablet_stat_miles_km else R.string.tablet_stat_miles,
+    )
+    val cards = listOf(
+        StatSpec(AppIcons.LocalShipping, primaryContainer, stringResource(R.string.tablet_stat_loads), loadCount),
+        StatSpec(AppIcons.Route, successContainer, milesLabel, miles),
+        StatSpec(AppIcons.Speed, warningContainer, stringResource(R.string.tablet_stat_rpm), rpm, hero = true),
+        StatSpec(
+            AppIcons.Payments,
+            primaryContainer,
+            stringResource(R.string.tablet_stat_gross),
+            gross,
+            hero = true,
+        ),
+    )
+
     @Composable
-    fun StatsRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    fun StatsRow(items: List<StatSpec>) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
+        ) {
+            items.forEach { spec ->
+                SoftStatCard(
+                    modifier = Modifier.weight(1f),
+                    icon = spec.icon,
+                    tint = spec.tint,
+                    label = spec.label,
+                    value = spec.value,
+                    hero = spec.hero,
+                )
+            }
+        }
     }
     if (compact) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            StatsRow {
-                SoftStatCard(
-                    modifier = Modifier.weight(1f),
-                    icon = AppIcons.LocalShipping,
-                    tint = MaterialTheme.colorScheme.primaryContainer,
-                    label = stringResource(R.string.tablet_stat_loads),
-                    value = loadCount,
-                )
-                SoftStatCard(
-                    modifier = Modifier.weight(1f),
-                    icon = AppIcons.Route,
-                    tint = LocalSemantics.current.successContainer,
-                    label = stringResource(
-                        if (DisplayUnits.isMetric) R.string.tablet_stat_miles_km else R.string.tablet_stat_miles,
-                    ),
-                    value = miles,
-                )
-            }
-            StatsRow {
-                SoftStatCard(
-                    modifier = Modifier.weight(1f),
-                    icon = AppIcons.Speed,
-                    tint = LocalSemantics.current.warningContainer,
-                    label = stringResource(R.string.tablet_stat_rpm),
-                    value = rpm,
-                    hero = true,
-                )
-                SoftStatCard(
-                    modifier = Modifier.weight(1f),
-                    icon = AppIcons.LocalGasStation,
-                    tint = MaterialTheme.colorScheme.primaryContainer,
-                    label = stringResource(R.string.tablet_stat_gross),
-                    value = gross,
-                    hero = true,
-                )
-            }
+            StatsRow(cards.take(2))
+            StatsRow(cards.drop(2))
         }
     } else {
-        StatsRow {
-            SoftStatCard(
-                modifier = Modifier.weight(1f),
-                icon = AppIcons.LocalShipping,
-                tint = MaterialTheme.colorScheme.primaryContainer,
-                label = stringResource(R.string.tablet_stat_loads),
-                value = loadCount,
-            )
-            SoftStatCard(
-                modifier = Modifier.weight(1f),
-                icon = AppIcons.Route,
-                tint = LocalSemantics.current.successContainer,
-                label = stringResource(
-                    if (DisplayUnits.isMetric) R.string.tablet_stat_miles_km else R.string.tablet_stat_miles,
-                ),
-                value = miles,
-            )
-            SoftStatCard(
-                modifier = Modifier.weight(1f),
-                icon = AppIcons.Speed,
-                tint = LocalSemantics.current.warningContainer,
-                label = stringResource(R.string.tablet_stat_rpm),
-                value = rpm,
-                hero = true,
-            )
-            SoftStatCard(
-                modifier = Modifier.weight(1f),
-                icon = AppIcons.LocalGasStation,
-                tint = MaterialTheme.colorScheme.primaryContainer,
-                label = stringResource(R.string.tablet_stat_gross),
-                value = gross,
-                hero = true,
-            )
-        }
+        StatsRow(cards)
     }
 }
+
+@Suppress("MaxLineLength")
+private data class StatSpec(val icon: ImageVector, val tint: Color, val label: String, val value: String, val hero: Boolean = false)
