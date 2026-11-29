@@ -2197,10 +2197,6 @@
         <error line="77" column="1" source="standard:indent" />
         <error line="78" column="1" source="standard:indent" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/components/LegacyAbsorbDialog.kt">
-        <error line="32" column="5" source="standard:function-signature" />
-        <error line="32" column="47" source="standard:function-signature" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/components/ListDetailLayout.kt">
         <error line="62" column="5" source="standard:function-signature" />
         <error line="62" column="35" source="standard:function-signature" />
@@ -4561,12 +4557,12 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/settings/SettingsDataSection.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="54" column="5" source="standard:function-signature" />
-        <error line="54" column="42" source="standard:function-signature" />
-        <error line="109" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="117" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="137" column="38" source="standard:multiline-if-else" />
-        <error line="138" column="26" source="standard:multiline-if-else" />
+        <error line="55" column="5" source="standard:function-signature" />
+        <error line="55" column="42" source="standard:function-signature" />
+        <error line="111" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="119" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="139" column="38" source="standard:multiline-if-else" />
+        <error line="140" column="26" source="standard:multiline-if-else" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/settings/SettingsDetailSheet.kt">
         <error line="54" column="1" source="standard:blank-line-between-when-conditions" />

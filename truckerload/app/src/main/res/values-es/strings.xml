@@ -1381,6 +1381,7 @@
     <string name="home_delete_failed">No se pudo eliminar la carga</string>
     <string name="ocr_image_disabled">OCR está desactivado: envía el texto de la carga o el recibo</string>
     <string name="settings_cd_export_csv">Exportar CSV</string>
+    <string name="settings_cd_export_csv_locked">Exportar CSV, requiere Premium</string>
     <string name="tax_per_diem_hint">Los días de per diem siguen tus cargas. Toca un día en el calendario para agregarlo o quitarlo.</string>
     <string name="tax_per_diem_calendar_title">Calendario de per diem</string>
     <string name="tax_per_diem_calendar_subtitle">Días en servicio: %1$d × $%2$d</string>
