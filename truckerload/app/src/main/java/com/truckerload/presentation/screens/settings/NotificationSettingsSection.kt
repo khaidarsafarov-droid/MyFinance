@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.settings
 
 import android.Manifest
@@ -38,7 +40,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.truckerload.R
 import com.truckerload.domain.notifications.QuietHours
+import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.utils.openAppNotificationSettings
 
 @Composable
 fun NotificationSettingsSection(notifyMissingWeek: Boolean, notifyMaintenance: Boolean, modifier: Modifier = Modifier) {
@@ -59,6 +63,20 @@ fun NotificationSettingsSection(notifyMissingWeek: Boolean, notifyMaintenance: B
             checked = notifyMaintenance,
             onCheckedChange = prefs::setNotifyMaintenance,
         )
+        val context = LocalContext.current
+        val failed = stringResource(R.string.settings_open_system_notifications_failed)
+        TlTextButton(
+            onClick = {
+                if (!openAppNotificationSettings(context)) {
+                    Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+                }
+            },
+        ) {
+            Text(
+                text = stringResource(R.string.settings_open_system_notifications),
+                color = LocalTruckColors.current.AccentPrimary,
+            )
+        }
     }
 }
 

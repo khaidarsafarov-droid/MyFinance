@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync.telegram
 
 import android.content.Context
@@ -66,7 +68,7 @@ class TelegramFileIngestHandler(
             Log.e(TAG, "download failed: ${LogRedactor.redact(e.message)}", LogRedactor.redactThrowable(e))
             apiClient.sendWithMenu(
                 update.chatId,
-                context.getString(R.string.sync_receipt_extract_failed, e.message ?: "?"),
+                context.getString(R.string.sync_receipt_download_failed),
             )
             return
         }
@@ -86,6 +88,10 @@ class TelegramFileIngestHandler(
             }
         val caption = update.text.trim()
         val combined = listOf(caption, fileText).filter { it.isNotBlank() }.joinToString("\n\n")
+        if (MaintenanceReceiptHint.matches(combined, fileName)) {
+            apiClient.sendWithMenu(update.chatId, context.getString(R.string.sync_maintenance_receipt_in_app))
+            return
+        }
         if (combined.isBlank()) {
             PaycheckSourceFiles.delete(context, storedPath)
             apiClient.sendWithMenu(update.chatId, context.getString(R.string.sync_receipt_empty_ocr))

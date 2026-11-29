@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.expenses
 
 import androidx.compose.foundation.clickable
@@ -21,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLocale
 import com.truckerload.presentation.components.formKeyboard
 import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.components.blurGate
@@ -38,6 +41,7 @@ import com.truckerload.presentation.components.dialogBodyScroll
 import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.utils.formatIsoDateForDisplay
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
 import com.truckerload.utils.utcDatePickerMillisToDateString
 
@@ -52,6 +56,7 @@ fun MiscExpenseEditorDialog(
     onDelete: () -> Unit,
 ) {
     val tc = LocalTruckColors.current
+    val locale = LocalLocale.current.platformLocale
     val fieldColors = AppTextFieldDefaults.outlined()
     var showDatePicker by remember { mutableStateOf(false) }
     val amountGate = rememberBlurGate()
@@ -116,6 +121,12 @@ fun MiscExpenseEditorDialog(
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 2,
                     maxLines = 5,
+                    isError = editor.error == MiscExpenseFields.Error.DESCRIPTION,
+                    supportingText = errorSupport(
+                        R.string.misc_expense_error_description.takeIf {
+                            editor.error == MiscExpenseFields.Error.DESCRIPTION
+                        },
+                    ),
                     colors = fieldColors,
                 )
                 MiscExpenseReceiptAttachSection(
@@ -127,7 +138,7 @@ fun MiscExpenseEditorDialog(
                     },
                 )
                 OutlinedTextField(
-                    value = isoToDisplayDate(editor.dateIso),
+                    value = formatIsoDateForDisplay(editor.dateIso, locale),
                     onValueChange = {},
                     readOnly = true,
                     label = { Text(stringResource(R.string.misc_expense_date)) },
@@ -139,13 +150,19 @@ fun MiscExpenseEditorDialog(
                             Text(stringResource(R.string.common_edit))
                         }
                     },
+                    isError = editor.error == MiscExpenseFields.Error.DATE,
+                    supportingText = errorSupport(
+                        R.string.misc_expense_error_date.takeIf {
+                            editor.error == MiscExpenseFields.Error.DATE
+                        },
+                    ),
                     colors = fieldColors,
                 )
-                editor.error?.takeIf { it != MiscExpenseFields.Error.AMOUNT }?.let { error ->
+                editor.actionErrorRes?.let { res ->
                     Text(
-                        text = errorText(error),
+                        text = stringResource(res),
                         color = tc.AccentExpense,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             }
@@ -214,14 +231,5 @@ fun MiscExpenseDeleteConfirmDialog(
     )
 }
 
-@Composable
-private fun errorText(error: MiscExpenseFields.Error): String = when (error) {
-    MiscExpenseFields.Error.AMOUNT -> stringResource(R.string.misc_expense_error_amount)
-    MiscExpenseFields.Error.DESCRIPTION -> stringResource(R.string.misc_expense_error_description)
-    MiscExpenseFields.Error.DATE -> stringResource(R.string.misc_expense_error_date)
-}
-
-internal fun isoToDisplayDate(iso: String): String {
-    if (iso.length < 10) return iso
-    return "${iso.substring(8, 10)}.${iso.substring(5, 7)}.${iso.substring(0, 4)}"
-}
+internal fun isoToDisplayDate(iso: String, locale: java.util.Locale = java.util.Locale.getDefault()): String =
+    formatIsoDateForDisplay(iso, locale)

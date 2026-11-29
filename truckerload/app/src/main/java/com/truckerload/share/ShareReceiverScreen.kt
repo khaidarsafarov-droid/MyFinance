@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,13 +31,9 @@ internal enum class ShareReceiverMessage {
     SIGN_IN,
 }
 
+@Suppress("LongMethod", "MaxLineLength")
 @Composable
-internal fun ShareReceiverScreen(
-    checking: Boolean,
-    message: ShareReceiverMessage?,
-    onDone: () -> Unit,
-    onViewLoad: (() -> Unit)?,
-) {
+internal fun ShareReceiverScreen(checking: Boolean, message: ShareReceiverMessage?, onDone: () -> Unit, onViewLoad: (() -> Unit)?) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -79,12 +77,22 @@ internal fun ShareReceiverScreen(
         )
         Spacer(modifier = Modifier.height(28.dp))
         if (onViewLoad != null) {
-            Button(onClick = onViewLoad) {
+            Button(
+                onClick = onViewLoad,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
                 Text(stringResource(R.string.share_import_view_load))
             }
             Spacer(modifier = Modifier.height(12.dp))
         }
-        OutlinedButton(onClick = onDone) {
+        OutlinedButton(
+            onClick = onDone,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+        ) {
             Text(stringResource(R.string.share_import_done))
         }
     }

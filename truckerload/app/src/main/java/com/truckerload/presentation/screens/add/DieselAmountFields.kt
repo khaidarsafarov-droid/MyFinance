@@ -192,13 +192,16 @@ fun DieselAmountFields(
                 singleLine = true,
             )
         }
-        uiState.paidTotal?.let { total ->
-            Text(
-                text = stringResource(R.string.add_diesel_paid_total, MoneyFormat.formatCurrency(total)),
-                style = if (compact) MaterialTheme.typography.titleMedium else AppTypography.HeroNumber,
-                color = tc.TextPrimary,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+        val hasDiscount = uiState.savings?.isPositive() == true
+        if (hasDiscount) {
+            uiState.paidTotal?.let { total ->
+                Text(
+                    text = stringResource(R.string.add_diesel_paid_total, MoneyFormat.formatCurrency(total)),
+                    style = if (compact) MaterialTheme.typography.titleMedium else AppTypography.HeroNumber,
+                    color = tc.TextPrimary,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
         uiState.savings?.takeIf { it.isPositive() }?.let { saved ->
             Text(

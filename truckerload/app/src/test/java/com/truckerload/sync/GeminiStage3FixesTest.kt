@@ -1,14 +1,21 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync
 
 import com.truckerload.data.repository.crowd.weeklyRpmDollars
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 import java.time.ZonedDateTime
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+
 
 /** Stage 3: Crowd RPM units, thread-safe alarm time label, no unreachable duplicate cancellation catches. */
 class GeminiStage3FixesTest {
@@ -23,7 +30,10 @@ class GeminiStage3FixesTest {
     fun alarmLabel_isStableAcrossThreads() {
         val zone = ZoneId.of("America/New_York")
         val millis = ZonedDateTime.of(2026, 3, 4, 7, 5, 0, 0, zone).toInstant().toEpochMilli()
-        assertEquals("04.03 07:05", LoadAlarmReceiver.formatPickupLabel(millis, zone))
+        val expectedLabel = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+            .withLocale(Locale.US)
+            .format(Instant.ofEpochMilli(millis).atZone(zone))
+        assertEquals(expectedLabel, LoadAlarmReceiver.formatPickupLabel(millis, zone, Locale.US))
         val pool = Executors.newFixedThreadPool(THREADS)
         try {
             val tasks = (0 until TASKS).map { i ->

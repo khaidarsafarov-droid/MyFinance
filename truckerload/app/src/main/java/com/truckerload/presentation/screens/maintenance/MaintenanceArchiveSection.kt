@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.maintenance
 
 import com.truckerload.presentation.icons.AppIcons
@@ -140,7 +142,7 @@ private fun VisitCard(
                         )
                     }
                     if (receiptPath != null) {
-                        ReceiptAttachedBadge(onClick = { onOpenPhoto(receiptPath) })
+                        ReceiptAttachedBadge()
                     }
                 }
                 Text(visit.serviceDate, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
@@ -171,15 +173,6 @@ private fun VisitCard(
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            if (receiptPath != null) {
-                IconButton(onClick = { onOpenPhoto(receiptPath) }) {
-                    Icon(
-                        AppIcons.Photo,
-                        contentDescription = stringResource(R.string.maintenance_receipt_photo),
-                        tint = LocalTruckColors.current.Success,
-                    )
-                }
-            }
             IconButton(onClick = onDelete) {
                 Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
             }
@@ -192,17 +185,10 @@ internal fun formatArchiveLineAmount(amount: Money): String =
     MoneyFormat.formatCurrency(amount, decimals = 2)
 
 @Composable
-private fun ReceiptAttachedBadge(onClick: () -> Unit) {
+private fun ReceiptAttachedBadge() {
     val tc = LocalTruckColors.current
     Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick,
-            )
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {

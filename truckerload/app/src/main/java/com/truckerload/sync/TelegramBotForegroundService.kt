@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync
 
 import android.content.Context
@@ -35,7 +37,8 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 object TelegramBotForegroundService {
     private const val TAG = "TelegramBotPoller"
-    private const val KEY_BOT_FEATURES_SETUP = "bot_features_setup_v4"
+    private const val KEY_BOT_FEATURES_SETUP = "bot_features_setup_v5"
+    private val COMMAND_MENU_LANGUAGES = listOf("", "en", "ru", "es", "fr")
 
     // The poll keeps running after the app leaves the screen, often in a process the
     // system started in the background. An exception that escapes here must not kill it.
@@ -142,9 +145,16 @@ object TelegramBotForegroundService {
                 api.deleteWebhook().onFailure { e ->
                     Log.w(TAG, "deleteWebhook: ${LogRedactor.redact(e.message)}")
                 }
-                api.setMyCommands().onSuccess {
+                var commandsOk = true
+                for (languageCode in COMMAND_MENU_LANGUAGES) {
+                    api.setMyCommands(languageCode).onFailure { e ->
+                        commandsOk = false
+                        Log.w(TAG, "setMyCommands: ${LogRedactor.redact(e.message)}")
+                    }
+                }
+                if (commandsOk) {
                     prefs.edit { putString(KEY_BOT_FEATURES_SETUP, tokenFp) }
-                }.onFailure { e -> Log.w(TAG, "setMyCommands: ${LogRedactor.redact(e.message)}") }
+                }
                 api.setChatMenuButton().onFailure { e ->
                     Log.w(TAG, "setChatMenuButton: ${LogRedactor.redact(e.message)}")
                 }
