@@ -352,6 +352,17 @@
     <string name="gallery_empty_scans">Нет сохранённых сканов</string>
     <string name="gallery_empty_scans_body">Сканы груза появятся здесь.</string>
     <string name="gallery_empty_filter">Ничего по этому фильтру</string>
+    <string name="gallery_empty_filter_title">Ничего не найдено по этому фильтру</string>
+    <string name="gallery_empty_filter_body">Попробуйте другой период или другой поиск.</string>
+    <string name="gallery_delete_selected_title">Удалить выбранное?</string>
+    <plurals name="gallery_delete_selected_message">
+        <item quantity="one">%d файл будет удалён с телефона. Это нельзя отменить.</item>
+        <item quantity="few">С телефона будут удалены %d файла. Это нельзя отменить.</item>
+        <item quantity="many">С телефона будет удалено %d файлов. Это нельзя отменить.</item>
+        <item quantity="other">С телефона будет удалено элементов: %d. Это нельзя отменить.</item>
+    </plurals>
+    <string name="gallery_share_failed">Не удалось отправить эти файлы. Попробуйте ещё раз.</string>
+
     <string name="gallery_select">Выбрать</string>
     <string name="gallery_selected">Выбрано: %1$d</string>
     <string name="gallery_page">%1$d / %2$d</string>
@@ -582,7 +593,7 @@
     <string name="add_diesel_discount_above_price">Цена со скидкой не может быть выше обычной</string>
     <string name="add_diesel_photograph">Фото</string>
     <string name="add_diesel_gallery">Галерея</string>
-    <string name="add_diesel_scan_hint">Сфотографируйте чек или колонку — галлоны и цена подставятся сами. Пустые поля заполните вручную.</string>
+    <string name="add_diesel_scan_hint">Сфотографируйте чек или колонку — объём и цена подставятся сами. Пустые поля заполните вручную.</string>
     <string name="add_diesel_scanning">Чтение чека…</string>
     <string name="add_diesel_scan_found">Считано: %1$s. Проверьте и сохраните.</string>
     <string name="add_diesel_scan_none">Не удалось прочитать галлоны и цену. Заполните поля вручную.</string>

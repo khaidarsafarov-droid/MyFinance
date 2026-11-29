@@ -93,8 +93,10 @@ class GalleryCatalogTest {
             media("p2", "l2", now.timeInMillis - DAY, "rate-confirmation.pdf"),
             media("loose", null, now.timeInMillis, "note.jpg"),
         )
+        val allUnfiltered = GalleryCatalog.buildCards(items, loads, GalleryFilter.ALL, "", now, "Unlinked", locale)
+        assertEquals(3, allUnfiltered.size)
         val all = GalleryCatalog.buildCards(items, loads, GalleryFilter.ALL, "Garner", now, "Unlinked", locale)
-        assertEquals(3, all.size)
+        assertEquals(listOf("l1"), all.map { it.loadKey })
 
         val garner = GalleryCatalog.buildCards(items, loads, GalleryFilter.BY_LOAD, "  GARNER ", now, "Unlinked", locale)
         assertEquals(listOf("l1"), garner.map { it.loadKey })
@@ -114,6 +116,50 @@ class GalleryCatalogTest {
             blank.map { it.loadKey },
         )
         val none = GalleryCatalog.buildCards(items, loads, GalleryFilter.BY_LOAD, "zzzz", now, "Unlinked", locale)
+        assertTrue(none.isEmpty())
+    }
+
+    @Test
+    fun queryMatchesOcrTextAndCategoryLabelsOnAnyFilter() {
+        val now = cal(2026, Calendar.OCTOBER, 20, 15, 0)
+        val loads = listOf(load("l1", "T-116KYL6KW", "Garner, NC", "Dallas, TX", "2026-10-20"))
+        val items = listOf(
+            media("p1", "l1", now.timeInMillis, "scan.pdf", ocrText = "rate confirmation 8821", category = "PAYCHECK"),
+            media("p2", "l1", now.timeInMillis, "other.pdf", ocrText = "lumper receipt", category = "OTHER"),
+        )
+        val labels = mapOf("PAYCHECK" to "Pay stub", "OTHER" to "Other")
+        val byOcr = GalleryCatalog.buildCards(
+            items,
+            loads,
+            GalleryFilter.TODAY,
+            "8821",
+            now,
+            "Unlinked",
+            locale,
+            labels,
+        )
+        assertEquals(listOf("l1"), byOcr.map { it.loadKey })
+        val byLabel = GalleryCatalog.buildCards(
+            items,
+            loads,
+            GalleryFilter.ALL,
+            "pay stub",
+            now,
+            "Unlinked",
+            locale,
+            labels,
+        )
+        assertEquals(listOf("l1"), byLabel.map { it.loadKey })
+        val none = GalleryCatalog.buildCards(
+            items,
+            loads,
+            GalleryFilter.ALL,
+            "bol",
+            now,
+            "Unlinked",
+            locale,
+            labels,
+        )
         assertTrue(none.isEmpty())
     }
 
@@ -138,8 +184,8 @@ class GalleryCatalogTest {
     private fun load(id: String, trip: String, origin: String, destination: String, date: String) =
         GalleryLoadInfo(id, trip, origin, destination, "", date)
 
-    private fun media(id: String, loadId: String?, timestamp: Long, fileName: String) =
-        GalleryMediaRef(id, loadId, timestamp, "/files/$fileName", fileName)
+    private fun media(id: String, loadId: String?, timestamp: Long, fileName: String, ocrText: String = "", category: String = "") =
+        GalleryMediaRef(id, loadId, timestamp, "/files/$fileName", fileName, ocrText, category)
 
     private fun cal(year: Int, month: Int, day: Int, hour: Int, minute: Int): Calendar =
         Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {

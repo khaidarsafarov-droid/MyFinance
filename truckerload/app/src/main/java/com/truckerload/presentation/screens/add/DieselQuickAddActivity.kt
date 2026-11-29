@@ -52,7 +52,7 @@ class DieselQuickAddActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setFinishOnTouchOutside(true)
+        setFinishOnTouchOutside(false)
         // Floating dialog windows ignore adjustResize. Track the IME and pin the
         // card to the top only while the keyboard is open.
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
