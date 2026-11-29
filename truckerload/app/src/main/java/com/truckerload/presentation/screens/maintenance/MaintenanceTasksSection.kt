@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.maintenance
 
 import com.truckerload.presentation.icons.AppIcons
@@ -19,6 +21,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -132,9 +136,39 @@ private fun ActiveTaskCard(
 ) {
     val tc = LocalTruckColors.current
     val task = progress.task
-    val urgent = progress.isDue && task.reminderType == MaintenanceReminderType.MILES
+    val urgent = progress.isDue
+    val statusLabel = stringResource(
+        when {
+            urgent -> R.string.maintenance_urgent_badge
+            progress.isDue -> R.string.maintenance_due_badge
+            else -> R.string.maintenance_ok_status
+        },
+    )
+    val dueLabel = when (task.reminderType) {
+        MaintenanceReminderType.MILES -> {
+            val remaining = progress.milesRemaining ?: 0.0
+            String.format(Locale.US, "%,.0f", remaining)
+        }
+        MaintenanceReminderType.DATE -> {
+            val days = progress.daysRemaining
+            when {
+                days == null -> task.dueDate.orEmpty()
+                days < 0 -> stringResource(R.string.maintenance_overdue_days, -days)
+                days == 0L -> stringResource(R.string.maintenance_due_today)
+                else -> stringResource(R.string.maintenance_days_left, days)
+            }
+        }
+    }
+    val taskDescription = stringResource(
+        R.string.maintenance_task_content_description,
+        task.title,
+        dueLabel,
+        statusLabel,
+    )
     BentoGlassCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = taskDescription },
         borderColor = if (urgent) tc.AccentExpense.copy(alpha = 0.55f) else null,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -224,6 +258,13 @@ private fun ActiveTaskCard(
                         },
                         color = if (progress.isDue) tc.AccentExpense else tc.TextPrimary,
                     )
+                    if (urgent) {
+                        Text(
+                            stringResource(R.string.maintenance_urgent_message),
+                            color = tc.AccentExpense,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

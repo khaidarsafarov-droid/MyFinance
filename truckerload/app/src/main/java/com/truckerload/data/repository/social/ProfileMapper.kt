@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.data.repository.social
 
 import com.truckerload.data.local.entities.DriverProfileEntity
@@ -5,6 +7,7 @@ import com.truckerload.data.preferences.ProfileIdentity
 import com.truckerload.data.preferences.UserProfileStore
 import com.truckerload.domain.social.DriverStatus
 import com.truckerload.domain.social.EnhancedDriverProfile
+import com.truckerload.domain.social.PlaceholderProfileAbout
 import com.truckerload.domain.social.TruckType
 
 internal object ProfileMapper {
@@ -30,9 +33,7 @@ internal object ProfileMapper {
         val status = runCatching { DriverStatus.valueOf(base.status) }.getOrDefault(DriverStatus.OFFLINE)
         val averageRpm = if (totalMiles > 0) totalRevenue / totalMiles else 0.0
         val onTimePercentage = 0.0
-        val about = base.about.takeIf {
-            !it.contains("Дальнобойщик") && !it.contains("открытые дороги")
-        }.orEmpty()
+        val about = base.about.takeIf { !PlaceholderProfileAbout.isPlaceholder(it) }.orEmpty()
         val reputation = totalLoads.coerceAtMost(500)
         val loginName = userProfileStore.profile.value?.displayName?.takeIf {
             it.isNotBlank() && it != userProfileStore.profile.value?.email

@@ -1,16 +1,23 @@
 package com.truckerload.domain.geo
 
+import java.util.Locale
+
 /**
  * ISO country + dialing code for worldwide signup / phone verification.
  * [iso2] is stored in [com.truckerload.data.local.entities.DriverProfileEntity.homeState].
  */
-data class CountryInfo(
-    val iso2: String,
-    val dialCode: String,
-    val nameEn: String,
-    val nameRu: String,
-) {
-    fun displayName(isRussian: Boolean): String = if (isRussian) nameRu else nameEn
+data class CountryInfo(val iso2: String, val dialCode: String, val nameEn: String, val nameRu: String) {
+    fun displayName(isRussian: Boolean): String = displayName(if (isRussian) Locale("ru") else Locale.ENGLISH)
+
+    fun displayName(locale: Locale): String {
+        val localized = Locale.Builder().setRegion(iso2).build().getDisplayCountry(locale)
+        return when {
+            localized.isNotBlank() && !localized.equals(iso2, ignoreCase = true) -> localized
+            locale.language.equals("ru", ignoreCase = true) -> nameRu
+            else -> nameEn
+        }
+    }
+
     val dialLabel: String get() = "$iso2 +$dialCode"
 }
 
@@ -78,8 +85,7 @@ object CountryCatalog {
 
     val default: CountryInfo = countries.first { it.iso2 == "US" }
 
-    fun byIso2(iso2: String?): CountryInfo? =
-        countries.firstOrNull { it.iso2.equals(iso2?.trim(), ignoreCase = true) }
+    fun byIso2(iso2: String?): CountryInfo? = countries.firstOrNull { it.iso2.equals(iso2?.trim(), ignoreCase = true) }
 
     fun byDialCode(dial: String): CountryInfo? {
         val digits = dial.filter { it.isDigit() }
@@ -107,4 +113,27 @@ object CountryCatalog {
         val national = nationalNumber.filter { it.isDigit() }
         return "+${country.dialCode}$national"
     }
+
+    fun matchesSearch(country: CountryInfo, query: String, locale: Locale): Boolean {
+        val q = query.trim()
+        if (q.isEmpty()) return true
+        val letters = q.any { it.isLetter() }
+        val digits = q.filter { it.isDigit() }
+        val name = country.displayName(locale)
+        val nameHit =
+            name.contains(q, ignoreCase = true) ||
+                country.nameEn.contains(q, ignoreCase = true) ||
+                country.nameRu.contains(q, ignoreCase = true) ||
+                country.iso2.contains(q, ignoreCase = true)
+        val digitHit = digits.isNotEmpty() && country.dialCode.contains(digits)
+        return when {
+            letters && digits.isNotEmpty() -> nameHit || digitHit
+            letters -> nameHit
+            digits.isNotEmpty() -> digitHit || country.iso2.contains(q, ignoreCase = true)
+            else -> nameHit
+        }
+    }
+
+    @Suppress("MaxLineLength")
+    fun filterCountries(query: String, locale: Locale): List<CountryInfo> = countries.filter { matchesSearch(it, query, locale) }
 }

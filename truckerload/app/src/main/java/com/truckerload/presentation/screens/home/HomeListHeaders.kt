@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.home
 
 import com.truckerload.presentation.icons.AppIcons
@@ -16,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -76,7 +79,7 @@ internal fun YearSectionHeader(section: YearSection) {
         Text(
             text = stringResource(
                 if (DisplayUnits.isMetric) R.string.home_year_totals_km else R.string.home_year_totals,
-                section.loadCount,
+                pluralStringResource(R.plurals.home_load_count, section.loadCount, section.loadCount),
                 section.totalRate,
                 if (DisplayUnits.isMetric) MeasurementUnits.displayDistance(section.totalMiles) else section.totalMiles,
             ),

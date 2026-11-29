@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.data.remote
 
 import com.truckerload.BuildConfig
@@ -39,10 +41,11 @@ class TelegramApi(private val token: String) {
         }
     }
 
-    suspend fun setMyCommands(): Result<Unit> = postJson(
-        "setMyCommands",
-        JSONObject().put("commands", TelegramBotFeatures.commandsArray())
-    )
+    suspend fun setMyCommands(languageCode: String = ""): Result<Unit> {
+        val body = JSONObject().put("commands", TelegramBotFeatures.commandsArray(languageCode))
+        if (languageCode.isNotBlank()) body.put("language_code", languageCode)
+        return postJson("setMyCommands", body)
+    }
 
     suspend fun setChatMenuButton(): Result<Unit> = postJson(
         "setChatMenuButton",

@@ -23,7 +23,15 @@ class TelegramBotFeaturesTest {
                 add(array.getJSONObject(i).getString("command"))
             }
         }
-        assertEquals(listOf("start", "help", "status", "import", "cancel"), names)
+        assertEquals(listOf("start", "help", "status", "stats", "import", "cancel"), names)
+    }
+
+    @Test
+    fun commandsArray_usesRussianDescriptions() {
+        val array = TelegramBotFeatures.commandsArray("ru")
+        val stats = array.getJSONObject(3)
+        assertEquals("stats", stats.getString("command"))
+        assertEquals("Итоги за неделю", stats.getString("description"))
     }
 
     @Test

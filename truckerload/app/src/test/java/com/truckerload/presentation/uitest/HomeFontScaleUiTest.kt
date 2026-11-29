@@ -73,7 +73,6 @@ class HomeFontScaleUiTest {
                     SoftBottomBar(
                         currentRoute = Routes.HOME,
                         onNavigate = {},
-                        onQuickAction = {},
                         viewModel = badge,
                     )
                 }

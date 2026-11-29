@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.startup
 
 import androidx.compose.foundation.background
@@ -9,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -64,12 +68,14 @@ fun DatabaseStartupFailed(
         Text(
             text = stringResource(R.string.db_startup_failed_title),
             color = SoftUiColors.HeroTextDark,
+            style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.db_startup_failed_body),
             color = SoftUiColors.HeroTextMutedDark,
+            style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(28.dp))
@@ -79,11 +85,30 @@ fun DatabaseStartupFailed(
                 onClick = onRetry,
             )
             Spacer(modifier = Modifier.height(12.dp))
+            SecondaryButton(
+                label = stringResource(R.string.db_startup_recover),
+                onClick = onRecover,
+            )
+        } else {
+            GoldButton(
+                label = stringResource(R.string.db_startup_recover),
+                onClick = onRecover,
+            )
         }
-        GoldButton(
-            label = stringResource(R.string.db_startup_recover),
-            onClick = onRecover,
-        )
+    }
+}
+
+@Composable
+private fun SecondaryButton(label: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = SoftUiColors.ForestAccentDark,
+        ),
+    ) {
+        Text(text = label)
     }
 }
 

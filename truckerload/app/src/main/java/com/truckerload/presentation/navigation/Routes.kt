@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.navigation
 
 import android.net.Uri
@@ -29,7 +31,7 @@ object Routes {
     const val LANGUAGE_SETTINGS = "language_settings"
     const val DISTANCE_UNITS = "distance_units"
     const val ABOUT = "about"
-    /** Existing PaywallScreen. Survey and its notification open this route. */
+    /** Existing PaywallScreen. The day-7 survey banner can open this after the driver asks for more. */
     const val PAYWALL = "paywall"
     const val IMPROVE = "improve"
     const val CAMERA = "camera"

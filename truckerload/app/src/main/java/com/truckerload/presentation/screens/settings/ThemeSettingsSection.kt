@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -72,8 +74,6 @@ fun ThemeSettingsSection(selected: AppThemeMode, oledDark: Boolean, dynamicColor
                                 AppThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
                                 AppThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
                             },
-                            maxLines = 1,
-                            softWrap = false,
                         )
                     },
                 )

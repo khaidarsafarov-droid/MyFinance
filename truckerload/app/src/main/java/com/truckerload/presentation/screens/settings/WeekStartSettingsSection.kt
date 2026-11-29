@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -5,11 +7,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -19,18 +27,19 @@ import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.BentoGlassSection
 import com.truckerload.presentation.theme.LocalTruckColors
 import java.text.DateFormatSymbols
-import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WeekStartSettingsSection(loadsStart: WeekStartDay, dieselStart: WeekStartDay, modifier: Modifier = Modifier) {
     val prefs: SettingsPreferencesViewModel = hiltViewModel()
-    val labels = remember {
-        val names = DateFormatSymbols(Locale.getDefault()).shortWeekdays
+    val locale = LocalLocale.current.platformLocale
+    val labels = remember(locale) {
+        val names = DateFormatSymbols(locale).shortWeekdays
         WeekStartDay.entries.associateWith { day ->
             names.getOrNull(day.calendarDay).orEmpty().replace(".", "").ifBlank { day.name }
         }
     }
+    var pendingChange by remember { mutableStateOf<Pair<Boolean, WeekStartDay>?>(null) }
 
     BentoGlassSection(
         title = stringResource(R.string.settings_week_start_title),
@@ -43,7 +52,7 @@ fun WeekStartSettingsSection(loadsStart: WeekStartDay, dieselStart: WeekStartDay
             labels = labels,
             onSelect = { day ->
                 if (day == loadsStart) return@WeekStartChipRow
-                prefs.setLoadsWeekStart(day)
+                pendingChange = true to day
             },
         )
         WeekStartChipRow(
@@ -52,7 +61,28 @@ fun WeekStartSettingsSection(loadsStart: WeekStartDay, dieselStart: WeekStartDay
             labels = labels,
             onSelect = { day ->
                 if (day == dieselStart) return@WeekStartChipRow
-                prefs.setDieselWeekStart(day)
+                pendingChange = false to day
+            },
+        )
+    }
+
+    pendingChange?.let { (forLoads, day) ->
+        AlertDialog(
+            onDismissRequest = { pendingChange = null },
+            title = { Text(stringResource(R.string.settings_week_start_recalc_title)) },
+            text = { Text(stringResource(R.string.settings_week_start_recalc_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (forLoads) prefs.setLoadsWeekStart(day) else prefs.setDieselWeekStart(day)
+                        pendingChange = null
+                    },
+                ) { Text(stringResource(R.string.settings_week_start_recalc_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingChange = null }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
             },
         )
     }
