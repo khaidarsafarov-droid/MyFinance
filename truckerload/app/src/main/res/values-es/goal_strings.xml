@@ -25,9 +25,33 @@
     <string name="goal_breakeven_setup">Añade costos fijos semanales para ver el equilibrio</string>
     <string name="goal_fixed_costs_label">Costos fijos semanales (opcional)</string>
     <string name="goal_fixed_costs_hint">Camión, remolque, seguro — para el punto de equilibrio</string>
+    <string name="goal_day_plan_norm_workdays">Norma diaria (meta ÷ días de trabajo: %1$d)</string>
+    <string name="goal_day_off">descanso / reset</string>
+    <string name="goal_day_off_cd">Día libre o reset de 34 h</string>
+    <string name="goal_day_mark_off">Marcar descanso / reset 34 h</string>
+    <string name="goal_day_mark_work">Volver a día de trabajo</string>
+    <string name="goal_day_no_loads">Sin cargas este día</string>
+    <string name="goal_day_load_share">%1$s de %2$s</string>
+    <string name="goal_tonu_tag">TONU</string>
+    <string name="goal_day_expand_cd">Ver cargas del %1$s</string>
+    <string name="goal_need_title">¿Qué carga necesito?</string>
+    <string name="goal_need_summary">Faltan %1$s · días de trabajo: %2$d</string>
+    <string name="goal_need_one_load">Una carga de ~%1$s a %2$s</string>
+    <string name="goal_need_two_loads">o dos cargas de %1$s cada una</string>
+    <string name="goal_need_rate_label">Tarifa: %1$s</string>
+    <string name="goal_need_offer_label">Oferta del bróker</string>
+    <string name="goal_need_offer_closes">Esta carga cierra la semana</string>
+    <string name="goal_need_offer_left">Después faltarán %1$s</string>
+    <string name="goal_history_title">Semanas anteriores</string>
+    <string name="goal_history_vs_last">%1$s frente a la semana pasada</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d carga</item>
         <item quantity="many">%d cargas</item>
         <item quantity="other">%d cargas</item>
+    </plurals>
+    <plurals name="goal_streak_weeks">
+        <item quantity="one">%d semana seguida</item>
+        <item quantity="many">%d semanas seguidas</item>
+        <item quantity="other">%d semanas seguidas</item>
     </plurals>
 </resources>

@@ -25,10 +25,35 @@
     <string name="goal_breakeven_setup">Укажите фикс-расходы — покажем окупаемость</string>
     <string name="goal_fixed_costs_label">Фикс-расходы в неделю (необязательно)</string>
     <string name="goal_fixed_costs_hint">Трак, прицеп, страховка — для отметки окупаемости</string>
+    <string name="goal_day_plan_norm_workdays">Дневная норма (цель ÷ рабочих дней: %1$d)</string>
+    <string name="goal_day_off">выходной / reset</string>
+    <string name="goal_day_off_cd">Выходной или 34-часовой reset</string>
+    <string name="goal_day_mark_off">Отметить выходной / 34h reset</string>
+    <string name="goal_day_mark_work">Сделать рабочим днём</string>
+    <string name="goal_day_no_loads">В этот день грузов нет</string>
+    <string name="goal_day_load_share">%1$s из %2$s</string>
+    <string name="goal_tonu_tag">TONU</string>
+    <string name="goal_day_expand_cd">Показать грузы за %1$s</string>
+    <string name="goal_need_title">Какой груз нужен?</string>
+    <string name="goal_need_summary">Осталось %1$s · раб. дней: %2$d</string>
+    <string name="goal_need_one_load">1 груз на ~%1$s по %2$s</string>
+    <string name="goal_need_two_loads">или 2 рейса по %1$s</string>
+    <string name="goal_need_rate_label">Ставка: %1$s</string>
+    <string name="goal_need_offer_label">Предложение брокера</string>
+    <string name="goal_need_offer_closes">Этот груз закроет неделю</string>
+    <string name="goal_need_offer_left">После него останется %1$s</string>
+    <string name="goal_history_title">Прошлые недели</string>
+    <string name="goal_history_vs_last">%1$s к прошлой неделе</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d груз</item>
         <item quantity="few">%d груза</item>
         <item quantity="many">%d грузов</item>
         <item quantity="other">%d груза</item>
+    </plurals>
+    <plurals name="goal_streak_weeks">
+        <item quantity="one">%d неделя подряд</item>
+        <item quantity="few">%d недели подряд</item>
+        <item quantity="many">%d недель подряд</item>
+        <item quantity="other">%d недели подряд</item>
     </plurals>
 </resources>

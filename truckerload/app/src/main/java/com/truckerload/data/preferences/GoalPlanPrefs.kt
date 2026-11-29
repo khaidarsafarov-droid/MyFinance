@@ -7,9 +7,12 @@ import com.truckerload.domain.goal.GoalViewMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDate
 
 private const val KEY_VIEW_MODE = "goal_view_mode"
 private const val KEY_FIXED_COSTS = "goal_weekly_fixed_costs"
+private const val KEY_OFF_DAYS = "goal_off_days"
+private const val OFF_DAYS_KEEP_DAYS = 70L
 
 /**
  * Goal-screen options that are not the goal amount itself: gross vs after-diesel
@@ -29,6 +32,23 @@ class GoalPlanPrefs(context: Context, userId: String = defaultGoalUserId(context
 
     /** Dollars per week; 0 means "not set". */
     val fixedCosts: StateFlow<Double> = _fixedCosts.asStateFlow()
+
+    private val _offDays = MutableStateFlow(readOffDays())
+
+    /** Days marked "off / 34h reset" on the day plan (recent weeks only). */
+    val offDays: StateFlow<Set<LocalDate>> = _offDays.asStateFlow()
+
+    fun toggleOffDay(date: LocalDate, today: LocalDate) {
+        val keepFrom = today.minusDays(OFF_DAYS_KEEP_DAYS)
+        val next = _offDays.value.filter { !it.isBefore(keepFrom) }.toMutableSet()
+        if (!next.add(date)) next.remove(date)
+        prefs.edit { putStringSet(KEY_OFF_DAYS, next.map(LocalDate::toString).toSet()) }
+        _offDays.value = next
+    }
+
+    private fun readOffDays(): Set<LocalDate> = prefs.getStringSet(KEY_OFF_DAYS, emptySet()).orEmpty()
+        .mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
+        .toSet()
 
     fun setViewMode(mode: GoalViewMode) {
         prefs.edit { putString(KEY_VIEW_MODE, mode.name) }

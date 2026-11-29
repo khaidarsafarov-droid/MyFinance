@@ -25,9 +25,33 @@
     <string name="goal_breakeven_setup">Ajoutez vos frais fixes hebdo pour voir la rentabilité</string>
     <string name="goal_fixed_costs_label">Frais fixes hebdo (facultatif)</string>
     <string name="goal_fixed_costs_hint">Camion, remorque, assurance — pour le seuil</string>
+    <string name="goal_day_plan_norm_workdays">Norme du jour (objectif ÷ jours travaillés : %1$d)</string>
+    <string name="goal_day_off">repos / reset</string>
+    <string name="goal_day_off_cd">Jour de repos ou reset 34 h</string>
+    <string name="goal_day_mark_off">Marquer repos / reset 34 h</string>
+    <string name="goal_day_mark_work">Remettre en jour travaillé</string>
+    <string name="goal_day_no_loads">Aucun chargement ce jour</string>
+    <string name="goal_day_load_share">%1$s sur %2$s</string>
+    <string name="goal_tonu_tag">TONU</string>
+    <string name="goal_day_expand_cd">Voir les chargements du %1$s</string>
+    <string name="goal_need_title">Quel chargement me faut-il ?</string>
+    <string name="goal_need_summary">Reste %1$s · jours travaillés : %2$d</string>
+    <string name="goal_need_one_load">Un chargement de ~%1$s à %2$s</string>
+    <string name="goal_need_two_loads">ou deux chargements de %1$s chacun</string>
+    <string name="goal_need_rate_label">Tarif : %1$s</string>
+    <string name="goal_need_offer_label">Offre du courtier</string>
+    <string name="goal_need_offer_closes">Ce chargement boucle la semaine</string>
+    <string name="goal_need_offer_left">Après lui, il restera %1$s</string>
+    <string name="goal_history_title">Semaines passées</string>
+    <string name="goal_history_vs_last">%1$s par rapport à la semaine dernière</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d chargement</item>
         <item quantity="many">%d chargements</item>
         <item quantity="other">%d chargements</item>
+    </plurals>
+    <plurals name="goal_streak_weeks">
+        <item quantity="one">%d semaine d\'affilée</item>
+        <item quantity="many">%d semaines d\'affilée</item>
+        <item quantity="other">%d semaines d\'affilée</item>
     </plurals>
 </resources>

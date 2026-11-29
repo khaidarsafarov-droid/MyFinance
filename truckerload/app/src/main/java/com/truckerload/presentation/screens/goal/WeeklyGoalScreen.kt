@@ -23,7 +23,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.goal.DayPlanRow
+import com.truckerload.domain.goal.GoalHeadline
 import com.truckerload.domain.goal.GoalNetMath
+import com.truckerload.domain.goal.GoalPlanTools
 import com.truckerload.domain.goal.GoalViewMode
 import com.truckerload.domain.goal.PaceStatus
 import com.truckerload.domain.goal.WeeklyGoalProgress
@@ -38,6 +40,7 @@ import com.truckerload.presentation.theme.focusAfterNavigate
 import com.truckerload.presentation.utils.useNavigationRail
 import com.truckerload.utils.FeedbackManager
 import com.truckerload.utils.GoalCelebrationStore
+import java.time.LocalDate
 
 @Composable
 fun WeeklyGoalScreen(motionSettled: Boolean = true) {
@@ -120,6 +123,8 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
             onModeChange = viewModel::setViewMode,
             fixedCostsInput = uiState.fixedCostsInput,
             onFixedCostsChange = viewModel::onFixedCostsInputChange,
+            tools = uiState.tools,
+            onToggleOffDay = viewModel::toggleOffDay,
             modifier = Modifier
                 .fillMaxSize()
                 .focusAfterNavigate(key = "weekly-goal", enabled = motionSettled)
@@ -128,6 +133,7 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
     }
 }
 
+@Suppress("LongMethod")
 @Composable
 internal fun WeeklyGoalContent(
     progress: WeeklyGoalProgress,
@@ -152,6 +158,8 @@ internal fun WeeklyGoalContent(
     onModeChange: (GoalViewMode) -> Unit = {},
     fixedCostsInput: String = "",
     onFixedCostsChange: (String) -> Unit = {},
+    tools: GoalPlanToolsUi = GoalPlanToolsUi(),
+    onToggleOffDay: (LocalDate) -> Unit = {},
 ) {
     val brand = LocalBrandPalette.current
     val bottomGap = if (useNavigationRail()) 24.dp else 96.dp
@@ -188,13 +196,25 @@ internal fun WeeklyGoalContent(
                 fixedCostsInput = fixedCostsInput,
                 onFixedCostsChange = onFixedCostsChange,
             ),
+            streakWeeks = GoalPlanTools.streak(tools.history),
         )
         Spacer(Modifier.height(16.dp))
+        // Loads are gross, so the helper works on the gross remainder.
+        if (showsLoadNeed(progress)) {
+            GoalLoadNeedCard(
+                remaining = progress.remainingAmount,
+                workDaysLeft = progress.daysRemainingInWeek,
+                weekRate = GoalHeadline.ratePerMile(progress.currentGross, progress.totalMiles),
+            )
+            Spacer(Modifier.height(16.dp))
+        }
         if (paceUnlocked) {
             WeeklyGoalDayPlanCard(
                 progress = progress,
                 dayPlan = dayPlan,
                 motionSettled = motionSettled,
+                tools = tools,
+                onToggleOffDay = onToggleOffDay,
             )
         } else {
             // Free goal: target and progress above. Pace / day plan is a soft Premium teaser.
@@ -206,6 +226,11 @@ internal fun WeeklyGoalContent(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
+        Spacer(Modifier.height(16.dp))
+        GoalHistoryCard(history = tools.history, currentGross = progress.currentGross)
         Spacer(Modifier.height(bottomGap))
     }
 }
+
+private fun showsLoadNeed(p: WeeklyGoalProgress): Boolean =
+    p.targetAmount.isPositive() && p.remainingAmount.isPositive() && p.daysRemainingInWeek > 0

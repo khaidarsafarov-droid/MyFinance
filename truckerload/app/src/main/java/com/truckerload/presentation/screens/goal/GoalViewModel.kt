@@ -8,18 +8,24 @@ import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.goal.ClosedWeekGross
+import com.truckerload.domain.goal.DayLoadShare
 import com.truckerload.domain.goal.DayPlanRow
+import com.truckerload.domain.goal.GoalPlanTools
 import com.truckerload.domain.goal.GoalViewMode
+import com.truckerload.domain.goal.GoalWeekRecord
+import com.truckerload.domain.goal.GoalWorkDays
 import com.truckerload.domain.goal.WeeklyDayAllocation
 import com.truckerload.domain.goal.WeeklyDayPlan
 import com.truckerload.domain.goal.WeeklyGoalCalculator
 import com.truckerload.domain.goal.WeeklyGoalProgress
+import com.truckerload.domain.model.Load
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.ux.UxMotivation
 import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.utils.AppTime
 import com.truckerload.utils.getPreviousWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
+import com.truckerload.utils.shiftWeekNumberAndYear
 import com.truckerload.widget.WidgetDataUpdater
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -52,6 +58,8 @@ data class WeeklyGoalUiState(
     /** Gross vs after-diesel basis, this week's diesel and weekly fixed costs. */
     val basis: GoalBasisUi = GoalBasisUi(),
     val fixedCostsInput: String = "",
+    /** Day loads, week history and work-day count for the P2 tools. */
+    val tools: GoalPlanToolsUi = GoalPlanToolsUi(),
 )
 
 /**
@@ -81,20 +89,22 @@ class GoalViewModel @Inject constructor(
         goalStore.goalAmount,
         loadRepository.watchCurrentWeekYieldSnapshot(),
         WeekStartRuntime.revision,
-        dieselRepository.getAllDiesel(),
-    ) { loads, goal, sqlYield, _, diesel ->
+        combine(dieselRepository.getAllDiesel(), planPrefs.offDays, ::Pair),
+    ) { loads, goal, sqlYield, _, (diesel, offDays) ->
         val today = AppTime.localDate()
         val target = Money.fromDollars(goal)
-        val progress = WeeklyGoalCalculator.calculateCurrentWeek(target, loads, sqlYield)
-        val (start, end, _) = getWeekRange(progress.weekNumber, progress.year)
+        val rawProgress = WeeklyGoalCalculator.calculateCurrentWeek(target, loads, sqlYield)
+        val (start, end, _) = getWeekRange(rawProgress.weekNumber, rawProgress.year)
         val weekStart = LocalDate.parse(start)
         val weekEnd = LocalDate.parse(end)
+        val progress = GoalWorkDays.adjust(rawProgress, weekStart, today, offDays)
         val dayPlan = WeeklyDayPlan.rows(
             weekStart = weekStart,
             today = today,
             grossCentsByDate = WeeklyDayAllocation.centsByDateInRange(loads, weekStart, weekEnd),
-            dailyPlanNorm = WeeklyDayPlan.dailyNorm(target),
+            dailyPlanNorm = WeeklyDayPlan.dailyNorm(target, GoalWorkDays.workDays(weekStart, offDays)),
             targetAmount = target,
+            offDates = offDays,
         )
         val (closedWeek, closedYear) = getPreviousWeekNumberAndYear()
         GoalFeed(
@@ -104,6 +114,11 @@ class GoalViewModel @Inject constructor(
             weekDiesel = diesel
                 .filter { it.weekNumber == progress.weekNumber && it.year == progress.year }
                 .fold(Money.ZERO) { acc, fill -> acc + fill.totalAmount },
+            tools = GoalPlanToolsUi(
+                dayLoads = GoalPlanTools.sharesByDate(loads, weekStart, weekEnd),
+                history = weekHistory(loads, progress, target),
+                workDays = GoalWorkDays.workDays(weekStart, offDays),
+            ),
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GoalFeed())
@@ -167,6 +182,7 @@ class GoalViewModel @Inject constructor(
                         isLoading = progress == null,
                         suggestedGoals = UxMotivation.suggestedWeeklyGoals(feed.closedWeekGross),
                         lastWeekGross = feed.closedWeekGross,
+                        tools = feed.tools,
                         basis = GoalBasisUi(
                             mode = snap.mode,
                             weekDiesel = feed.weekDiesel,
@@ -192,6 +208,22 @@ class GoalViewModel @Inject constructor(
     }
 
     fun setViewMode(mode: GoalViewMode) = planPrefs.setViewMode(mode)
+
+    fun toggleOffDay(date: LocalDate) = planPrefs.toggleOffDay(date, AppTime.localDate())
+
+    /** Last closed weeks, newest first, judged against the current goal. */
+    private fun weekHistory(loads: List<Load>, progress: WeeklyGoalProgress, target: Money): List<GoalWeekRecord> =
+        (1..HISTORY_WEEKS).map { back ->
+            val (week, year) = shiftWeekNumberAndYear(progress.weekNumber, progress.year, -back)
+            val gross = Money.fromDollars(ClosedWeekGross.dollars(loads, week, year))
+            GoalWeekRecord(
+                weekNumber = week,
+                year = year,
+                label = getWeekRange(week, year).third,
+                gross = gross,
+                met = target.isPositive() && gross >= target,
+            )
+        }
 
     fun onFixedCostsInputChange(value: String) {
         _uiState.update { it.copy(fixedCostsInput = WeeklyGoalInputValidator.sanitize(value)) }
@@ -262,6 +294,7 @@ class GoalViewModel @Inject constructor(
         val closedWeekGross: Double = 0.0,
         val dayPlan: List<DayPlanRow> = emptyList(),
         val weekDiesel: Money = Money.ZERO,
+        val tools: GoalPlanToolsUi = GoalPlanToolsUi(),
     )
 
     private data class FeedSnapshot(val ready: Boolean, val feed: GoalFeed, val mode: GoalViewMode, val fixed: Double)
@@ -280,3 +313,12 @@ data class GoalBasisUi(
     /** Weekly fixed truck costs; zero = breakeven mark off. */
     val fixedCosts: Money = Money.ZERO,
 )
+
+/** P2 tools: loads behind each day, closed-week history, work days in the week. */
+data class GoalPlanToolsUi(
+    val dayLoads: Map<LocalDate, List<DayLoadShare>> = emptyMap(),
+    val history: List<GoalWeekRecord> = emptyList(),
+    val workDays: Int = 7,
+)
+
+private const val HISTORY_WEEKS = 6
