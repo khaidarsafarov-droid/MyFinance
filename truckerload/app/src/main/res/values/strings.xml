@@ -567,6 +567,9 @@
     <string name="add_diesel_confirm">Save</string>
     <string name="diesel_location_unknown">Location not set</string>
     <string name="diesel_empty_week">No fills this week</string>
+    <string name="diesel_empty_day">No fills on this day</string>
+    <string name="diesel_empty_day_detail">Try another day, or log a fill for this date.</string>
+
     <string name="diesel_filter_all_days">All days</string>
     <string name="diesel_filter_pick_date">Pick a date</string>
     <string name="diesel_week_total">This week: %1$s</string>
@@ -603,9 +606,16 @@
     <string name="paycheck_empty_all">No paychecks yet</string>
     <string name="paycheck_empty_search">Nothing matched</string>
     <string name="paycheck_filter_all_weeks">All weeks</string>
+    <string name="paycheck_filter_show_all_weeks">Show all weeks</string>
+    <string name="paycheck_filter_this_week">This week only</string>
+    <string name="paycheck_search_total">Total for these results: %1$s</string>
+
     <string name="paycheck_search_hint">Find: week, amount, or file</string>
     <string name="paycheck_week_total">This week: %1$s</string>
     <string name="paycheck_all_total">Total: %1$s</string>
+    <string name="paycheck_save_failed">Couldn\'t save this paycheck. Try again.</string>
+    <string name="paycheck_delete_failed">Couldn\'t delete this paycheck. Try again.</string>
+
     <string name="paycheck_week_fallback">Week %1$d · %2$d</string>
     <string name="paycheck_gross_line">Gross: %1$s</string>
     <string name="paycheck_edit_title">Edit paycheck</string>
