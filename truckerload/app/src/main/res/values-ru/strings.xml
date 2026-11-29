@@ -435,6 +435,9 @@
     <string name="home_filter_this_week">Эта неделя</string>
     <string name="home_filter_last_week">Прошлая неделя</string>
     <string name="home_filter_month">Месяц</string>
+    <string name="home_filter_all_loads">Все грузы</string>
+    <string name="home_calendar_week_spills">Также захватывает дни %1$s</string>
+    <string name="home_month_picker_current_week">Эта неделя · %1$s</string>
     <string name="home_month_picker_title">Выберите месяц</string>
     <string name="home_month_picker_months">Месяц</string>
     <string name="home_month_picker_weeks">Неделя в месяце</string>
@@ -1513,7 +1516,7 @@
     <string name="home_stat_miles">Мили</string>
     <string name="home_stat_loads">Грузы</string>
     <string name="home_quick_diesel">Дизель</string>
-    <string name="home_quick_paycheck">Чек</string>
+    <string name="home_quick_paycheck">Зарплата</string>
     <string name="home_quick_expense">Расход</string>
     <string name="home_quick_scanner">Сканер</string>
     <string name="rpm_badge_good">Хорошо</string>

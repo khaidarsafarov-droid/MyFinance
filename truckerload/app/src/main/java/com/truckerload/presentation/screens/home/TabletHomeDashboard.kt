@@ -163,6 +163,7 @@ internal fun TabletHomeDashboard(
                         onFilterSelected = viewModel::setFilter,
                         onOpenCalendar = onOpenCalendar,
                         onOpenMonthPicker = onOpenMonthPicker,
+                        onSelectAllLoads = viewModel::selectAllLoads,
                         style = PeriodFilterStyle.HeroPill,
                     )
                 },
