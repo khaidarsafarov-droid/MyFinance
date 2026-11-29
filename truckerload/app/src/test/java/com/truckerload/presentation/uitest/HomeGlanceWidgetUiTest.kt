@@ -91,7 +91,9 @@ class HomeGlanceWidgetUiTest {
         }
         awaitIdle()
         onNode(hasTextEqualTo("Goal met! 🎉")).assertExists()
-        onNode(hasTextEqualTo("+$1,200 over goal")).assertExists()
+        // 4×2 puts both goal lines beside the gauge, so the overage may use its short form.
+        onNode(hasText("over goal")).assertExists()
+        onNode(hasText("+$1")).assertExists()
         onNode(hasText("$0 left")).assertDoesNotExist()
     }
 

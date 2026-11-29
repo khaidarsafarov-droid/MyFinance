@@ -139,7 +139,7 @@ internal fun hudModel(
     return HudModel(texts, fraction, goalMet, hasGoal, days)
 }
 
-/** Dashboard HUD: gauge, goal lines, week + RPM pill, trip-day line, Camera / Scanner / Diesel. */
+/** Dashboard HUD: gauge, week + RPM pill, goal lines, trip-day line, Camera / Scanner / Diesel. */
 @Composable
 internal fun HudBody(
     context: Context,
@@ -178,19 +178,17 @@ private fun HudStack(c: HudCtx) {
         if (s.showWeek) {
             Text(
                 text = c.model.texts.week,
-                style = hudFace(c.colors.muted, s.weekSp, FontWeight.Medium, TextAlign.Center),
+                style = hudFace(c.colors.secondary, s.weekSp, FontWeight.Medium, TextAlign.Center),
                 maxLines = 1,
                 modifier = GlanceModifier.fillMaxWidth().padding(bottom = s.gap.dp),
             )
         }
         Spacer(modifier = GlanceModifier.defaultWeight())
         HudGauge(c)
-        if (s.goalLines > 0) {
-            HudGoalLines(c, GlanceModifier.fillMaxWidth().padding(top = s.gap.dp), center = true)
+        if (s.showRpm || s.goalLines > 0) {
+            HudInfo(c, GlanceModifier.fillMaxWidth().padding(top = s.gap.dp), week = false, center = true)
         }
         Spacer(modifier = GlanceModifier.defaultWeight())
-        if (s.days != HudDays.NONE) HudDayLine(c, GlanceModifier.fillMaxWidth().padding(top = s.gap.dp))
-        if (s.days != HudDays.NONE && s.buttonCount > 0) Spacer(modifier = GlanceModifier.defaultWeight())
         if (s.buttonCount > 0) HudButtons(c, GlanceModifier.fillMaxWidth().padding(top = s.gap.dp))
     }
 }
@@ -200,16 +198,13 @@ private fun HudStrip(c: HudCtx) {
     val s = c.spec
     Row(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         HudGauge(c)
-        if (s.goalLines > 0) {
+        if (s.showRpm || s.goalLines > 0) {
             Spacer(modifier = GlanceModifier.width(s.gap.dp))
-            HudGoalLines(c, GlanceModifier.defaultWeight(), center = false)
-        } else {
-            Spacer(modifier = GlanceModifier.defaultWeight())
+            HudInfo(c, GlanceModifier.width(s.infoW.dp), week = false, center = false)
         }
-        if (s.buttonCount > 0) {
-            Spacer(modifier = GlanceModifier.width(s.gap.dp))
-            HudButtons(c, GlanceModifier.width(s.rightW.dp))
-        }
+        // Buttons hug the right edge; whatever width is left stays between the info and the buttons.
+        Spacer(modifier = GlanceModifier.defaultWeight())
+        if (s.buttonCount > 0) HudButtons(c, GlanceModifier)
     }
 }
 
@@ -217,26 +212,11 @@ private fun HudStrip(c: HudCtx) {
 private fun HudWide(c: HudCtx) {
     val s = c.spec
     Column(modifier = GlanceModifier.fillMaxSize()) {
-        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            Column(modifier = GlanceModifier.width(s.leftW.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                HudGauge(c)
-                if (s.goalLines > 0) {
-                    HudGoalLines(c, GlanceModifier.fillMaxWidth().padding(top = s.gap.dp), center = true)
-                }
-            }
+        Row(modifier = GlanceModifier.fillMaxWidth().height(s.topH.dp), verticalAlignment = Alignment.CenterVertically) {
+            HudGauge(c)
             Spacer(modifier = GlanceModifier.width((s.gap * 2f).dp))
             Column(modifier = GlanceModifier.defaultWeight()) {
-                Text(
-                    text = c.model.texts.week,
-                    style = hudFace(c.colors.muted, s.weekSp, FontWeight.Medium),
-                    maxLines = 1,
-                    modifier = GlanceModifier.fillMaxWidth()
-                        .clickable(actionStartActivity(routeIntent(c.context, WidgetDeepLink.ROUTE_HOME))),
-                )
-                if (s.showRpm) {
-                    Spacer(modifier = GlanceModifier.height(s.gap.dp))
-                    HudRpmPill(c)
-                }
+                HudInfo(c, GlanceModifier.fillMaxWidth(), week = s.showWeek, center = false)
                 if (s.days == HudDays.INLINE) {
                     Spacer(modifier = GlanceModifier.height(s.gap.dp))
                     HudDayLine(c, GlanceModifier.fillMaxWidth())
@@ -257,44 +237,92 @@ private fun HudGauge(c: HudCtx) {
     val s = c.spec
     val density = c.context.resources.displayMetrics.density
     val (wPx, hPx) = WidgetHudBitmaps.gaugePx(s.gaugeW, s.gaugeH, density)
+    val fill = if (c.model.goalMet) c.colors.success else c.colors.accent
     val bitmap = WidgetHudBitmaps.gauge(
         widthPx = wPx,
         heightPx = hPx,
-        strokeRatio = s.stroke / s.gaugeW,
         fraction = c.model.fraction,
-        fill = if (c.model.goalMet) c.colors.success else c.colors.accent,
+        fill = fill,
         track = c.colors.track,
-        tick = (c.colors.muted and 0x00FFFFFF) or (0x66 shl 24),
+        tick = (c.colors.secondary and 0x00FFFFFF) or (0x99 shl 24),
+        notch = (c.colors.bg and 0x00FFFFFF) or (0xB3 shl 24),
     )
     val t = c.model.texts
     val gross = if (s.shortGross) t.grossShort else t.grossFull
     Box(
         modifier = GlanceModifier.width(s.gaugeW.dp).height(s.gaugeH.dp)
             .clickable(actionStartActivity(routeIntent(c.context, WidgetDeepLink.ROUTE_HOME))),
-        contentAlignment = Alignment.BottomCenter,
+        contentAlignment = Alignment.TopCenter,
     ) {
         Image(
             provider = ImageProvider(bitmap),
             contentDescription = "${t.percent} · $gross",
             modifier = GlanceModifier.fillMaxSize(),
         )
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            modifier = GlanceModifier.fillMaxWidth().padding(top = s.gaugeTextTop.coerceAtLeast(0f).dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
                 text = t.percent,
-                style = hudFace(if (c.model.goalMet) c.colors.success else c.colors.accent, s.percentSp, FontWeight.Bold, TextAlign.Center),
+                style = hudFace(fill, s.percentSp, FontWeight.Bold, TextAlign.Center),
                 maxLines = 1,
             )
             Text(
                 text = gross,
-                style = hudFace(c.colors.hero, s.grossSp, FontWeight.Bold, TextAlign.Center),
+                style = hudFace(if (c.model.goalMet) c.colors.success else c.colors.hero, s.grossSp, FontWeight.Bold, TextAlign.Center),
                 maxLines = 1,
             )
         }
     }
 }
 
+/** Week dates + RPM pill, then «Цель» / «Осталось»; each pair stacked or side by side as the spec decides. */
 @Composable
-private fun HudGoalLines(c: HudCtx, modifier: GlanceModifier, center: Boolean) {
+private fun HudInfo(c: HudCtx, modifier: GlanceModifier, week: Boolean, center: Boolean) {
+    val s = c.spec
+    val hAlign = if (center) Alignment.CenterHorizontally else Alignment.Start
+    val inlineHeader = s.headerInline && week && s.showRpm
+    val parts = buildList {
+        if (inlineHeader) add(InfoPart.HEADER)
+        if (!inlineHeader && week) add(InfoPart.WEEK)
+        if (!inlineHeader && s.showRpm) add(InfoPart.RPM)
+        if (s.goalLines > 0) add(InfoPart.GOAL)
+    }
+    Column(modifier = modifier, horizontalAlignment = hAlign) {
+        parts.forEachIndexed { i, part ->
+            if (i > 0) Spacer(modifier = GlanceModifier.height(s.gap.dp))
+            when (part) {
+                InfoPart.HEADER -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    HudWeek(c, center = false)
+                    Spacer(modifier = GlanceModifier.defaultWeight())
+                    HudRpmPill(c)
+                }
+
+                InfoPart.WEEK -> HudWeek(c, center)
+
+                InfoPart.RPM -> HudRpmPill(c)
+
+                InfoPart.GOAL -> HudGoalLines(c, center)
+            }
+        }
+    }
+}
+
+private enum class InfoPart { HEADER, WEEK, RPM, GOAL }
+
+@Composable
+private fun HudWeek(c: HudCtx, center: Boolean) {
+    Text(
+        text = c.model.texts.week,
+        style = hudFace(c.colors.secondary, c.spec.weekSp, FontWeight.Medium, if (center) TextAlign.Center else TextAlign.Start),
+        maxLines = 1,
+        modifier = GlanceModifier.clickable(actionStartActivity(routeIntent(c.context, WidgetDeepLink.ROUTE_HOME))),
+    )
+}
+
+@Composable
+private fun HudGoalLines(c: HudCtx, center: Boolean) {
     val s = c.spec
     val t = c.model.texts
     val lines = when (s.goalLines) {
@@ -305,25 +333,38 @@ private fun HudGoalLines(c: HudCtx, modifier: GlanceModifier, center: Boolean) {
             if (s.shortGoal) t.secondShort else t.secondFull,
         )
     }
-    val align = if (center) TextAlign.Center else TextAlign.Start
-    Column(
-        modifier = modifier.clickable(actionStartActivity(routeIntent(c.context, WidgetDeepLink.ROUTE_WEEKLY_GOAL))),
-        horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start,
-    ) {
-        lines.forEachIndexed { i, line ->
-            val color = when {
-                c.model.goalMet -> c.colors.success
-                i == 0 && lines.size > 1 -> c.colors.text
-                else -> c.colors.muted
-            }
-            Text(
-                text = line,
-                style = hudFace(color, s.goalSp, if (i == 0) FontWeight.Medium else FontWeight.Normal, align),
-                maxLines = 1,
-                modifier = GlanceModifier.fillMaxWidth(),
-            )
+    val click = GlanceModifier.clickable(actionStartActivity(routeIntent(c.context, WidgetDeepLink.ROUTE_WEEKLY_GOAL)))
+    if (s.linesInline && lines.size > 1) {
+        Row(modifier = click, verticalAlignment = Alignment.CenterVertically) {
+            HudGoalLine(c, lines[0], emphasis = false, center)
+            Spacer(modifier = GlanceModifier.width((s.gap * 2f).dp))
+            HudGoalLine(c, lines[1], emphasis = true, center)
+        }
+    } else {
+        Column(modifier = click, horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start) {
+            lines.forEachIndexed { i, text -> HudGoalLine(c, text, emphasis = lines.size == 1 || i == 1, center) }
         }
     }
+}
+
+/** «Осталось» (or the single line) is bold ink; «Цель» is secondary; everything turns success-green once the goal is met. */
+@Composable
+private fun HudGoalLine(c: HudCtx, text: String, emphasis: Boolean, center: Boolean) {
+    val color = when {
+        c.model.goalMet -> c.colors.success
+        emphasis -> c.colors.text
+        else -> c.colors.secondary
+    }
+    Text(
+        text = text,
+        style = hudFace(
+            color,
+            c.spec.goalSp,
+            if (emphasis) FontWeight.Bold else FontWeight.Medium,
+            if (center) TextAlign.Center else TextAlign.Start,
+        ),
+        maxLines = 1,
+    )
 }
 
 @Composable
@@ -356,6 +397,9 @@ private fun HudDayLine(c: HudCtx, modifier: GlanceModifier) {
     }
 }
 
+/** Day amount as drawn: `10.2k` without the `$` when the cells are tight (see [HudSpec.dayAmountsBare]). */
+internal fun hudDayAmount(s: HudSpec, amount: String): String = if (s.dayAmountsBare) amount.removePrefix("$") else amount
+
 @Suppress("LongParameterList")
 @Composable
 private fun RowScope.HudDayCell(c: HudCtx, i: Int, day: HudDay, todayIndex: Int, todayLabel: String, modifier: GlanceModifier) {
@@ -376,8 +420,13 @@ private fun RowScope.HudDayCell(c: HudCtx, i: Int, day: HudDay, todayIndex: Int,
     Column(modifier = cell, horizontalAlignment = Alignment.CenterHorizontally) {
         if (s.showDayAmounts) {
             Text(
-                text = day.amount,
-                style = hudFace(if (day.isToday) c.colors.accent else c.colors.muted, s.dayAmountSp, FontWeight.Medium, TextAlign.Center),
+                text = hudDayAmount(s, day.amount),
+                style = hudFace(
+                    if (day.isToday || selected) c.colors.accent else c.colors.secondary,
+                    s.dayAmountSp,
+                    if (day.isToday) FontWeight.Bold else FontWeight.Medium,
+                    TextAlign.Center,
+                ),
                 maxLines = 1,
                 modifier = GlanceModifier.fillMaxWidth(),
             )
@@ -397,7 +446,7 @@ private fun RowScope.HudDayCell(c: HudCtx, i: Int, day: HudDay, todayIndex: Int,
         Text(
             text = day.label,
             style = hudFace(
-                if (day.isToday || selected) c.colors.accent else c.colors.muted,
+                if (day.isToday || selected) c.colors.accent else c.colors.secondary,
                 s.dayLabelSp,
                 if (day.isToday) FontWeight.Bold else FontWeight.Medium,
                 TextAlign.Center,
@@ -408,6 +457,7 @@ private fun RowScope.HudDayCell(c: HudCtx, i: Int, day: HudDay, todayIndex: Int,
     }
 }
 
+/** Full rows use the spec width; a short last row stretches to the block width (a lone Diesel spans it all). */
 @Composable
 private fun HudButtons(c: HudCtx, modifier: GlanceModifier) {
     val s = c.spec
@@ -416,7 +466,8 @@ private fun HudButtons(c: HudCtx, modifier: GlanceModifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         rows.forEachIndexed { r, rowActions ->
             if (r > 0) Spacer(modifier = GlanceModifier.height(s.buttonGap.dp))
-            Row(modifier = GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            val rowMod = if (s.form == HudForm.STRIP) GlanceModifier else GlanceModifier.fillMaxWidth()
+            Row(modifier = rowMod, horizontalAlignment = Alignment.CenterHorizontally) {
                 rowActions.forEachIndexed { i, action ->
                     if (i > 0) Spacer(modifier = GlanceModifier.width(s.buttonGap.dp))
                     HudButton(c, action, buttonWidthMod(s, rowActions.size))
@@ -426,15 +477,17 @@ private fun HudButtons(c: HudCtx, modifier: GlanceModifier) {
     }
 }
 
-/** Full rows share the width; a short last row keeps the same button width (centred). */
 @Composable
-private fun RowScope.buttonWidthMod(s: HudSpec, inRow: Int): GlanceModifier = if (s.form == HudForm.STRIP || inRow < s.buttonCols) {
+private fun RowScope.buttonWidthMod(s: HudSpec, inRow: Int): GlanceModifier = if (s.form == HudForm.STRIP || inRow == s.buttonCols) {
     GlanceModifier.width(hudButtonWidth(s).dp)
 } else {
     GlanceModifier.defaultWeight()
 }
 
 internal fun hudButtonWidth(s: HudSpec): Float = s.boxes.firstOrNull { it.name == "button-0" }?.w ?: HUD_MIN_TAP_DP
+
+/** Accent bar on top only when a stacked button has room for it. */
+internal fun hudButtonBar(s: HudSpec): Boolean = s.buttonStyle == HudButtonStyle.STACKED && s.buttonH >= 56f
 
 @Composable
 private fun HudButton(c: HudCtx, action: CabinQuickAction, modifier: GlanceModifier) {
@@ -443,45 +496,51 @@ private fun HudButton(c: HudCtx, action: CabinQuickAction, modifier: GlanceModif
     Box(
         modifier = modifier.height(s.buttonH.dp)
             .hudSurface(R.drawable.hud_round_button, c.colors.buttonRim)
-            .cornerRadius(18.dp)
-            .padding(1.5.dp)
+            .cornerRadius(14.dp)
+            .padding(1.dp)
             .clickable(actionStartActivity(action.launchIntent(c.context))),
     ) {
         Box(
             modifier = GlanceModifier.fillMaxSize()
                 .hudSurface(R.drawable.hud_round_button, c.colors.actionChip)
-                .cornerRadius(17.dp),
+                .cornerRadius(13.dp),
             contentAlignment = Alignment.Center,
         ) {
             when (s.buttonStyle) {
                 HudButtonStyle.STACKED -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    HudIcon(c, action, label)
+                    if (hudButtonBar(s)) {
+                        Box(
+                            modifier = GlanceModifier.width(18.dp).height(3.dp)
+                                .hudSurface(R.drawable.hud_round_pill, c.colors.accent).cornerRadius(2.dp),
+                        ) {}
+                        Spacer(modifier = GlanceModifier.height(4.dp))
+                    }
+                    HudIcon(c, action, label, s.buttonIcon)
                     Text(text = label, style = hudFace(c.colors.text, s.buttonLabelSp, FontWeight.Medium, TextAlign.Center), maxLines = 1)
-                    Spacer(modifier = GlanceModifier.height(3.dp))
-                    Box(
-                        modifier = GlanceModifier.width(18.dp).height(3.dp).cornerRadius(2.dp).background(cabinColor(c.colors.accent)),
-                    ) {}
                 }
 
                 HudButtonStyle.ROW -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    HudIcon(c, action, label)
+                    HudIcon(c, action, label, s.buttonIcon)
                     Spacer(modifier = GlanceModifier.width(6.dp))
                     Text(text = label, style = hudFace(c.colors.text, s.buttonLabelSp, FontWeight.Medium), maxLines = 1)
                 }
 
-                HudButtonStyle.ICON -> HudIcon(c, action, label)
+                HudButtonStyle.ICON -> HudIcon(c, action, label, hudIconOnly(s))
             }
         }
     }
 }
 
+/** Icon-only buttons get a larger glyph (no label competes for the space). */
+internal fun hudIconOnly(s: HudSpec): Float = minOf(s.buttonH * 0.5f, hudButtonWidth(s) * 0.5f, 28f).coerceAtLeast(s.buttonIcon)
+
 @Composable
-private fun HudIcon(c: HudCtx, action: CabinQuickAction, label: String) {
+private fun HudIcon(c: HudCtx, action: CabinQuickAction, label: String, sizeDp: Float) {
     Image(
         provider = ImageProvider(action.iconRes),
         contentDescription = label,
         colorFilter = ColorFilter.tint(cabinColor(c.colors.accent)),
-        modifier = GlanceModifier.size(c.spec.buttonIcon.dp),
+        modifier = GlanceModifier.size(sizeDp.dp),
     )
 }
 

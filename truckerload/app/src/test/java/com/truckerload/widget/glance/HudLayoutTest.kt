@@ -128,38 +128,138 @@ class HudLayoutTest {
     @Test
     fun launcherCells_showWhatFits() {
         fun at(w: Int, h: Int) = hudLayoutFor(w.toFloat(), h.toFloat(), ru())
-        // Tiny: the gauge plus one line (remaining / goal met).
+        // Tiny: the gauge plus RPM (no buttons fit), text never below 10 sp.
         at(110, 110).let {
             assertEquals(0, it.buttonCount)
             assertTrue(it.goalLines <= 1)
+            assertTrue(it.showRpm)
+            assertTrue(minTextSp(it) >= 10f - EPS)
         }
         // 2×2: gauge + two buttons.
         at(170, 170).let {
             assertEquals(2, it.buttonCount)
             assertEquals(HudForm.STACK, it.form)
         }
-        // 4×2 and wider: full HUD — goal lines, week, RPM pill, day markers, three buttons.
-        for ((w, h) in listOf(270 to 190, 360 to 190, 450 to 190, 360 to 236)) {
+        // 4×2 / 5×2: full HUD — week, RPM pill, goal lines, day markers with amounts, three buttons.
+        for ((w, h) in listOf(360 to 190, 450 to 190, 360 to 236)) {
             val s = at(w, h)
             assertEquals("${w}x$h", HudForm.WIDE, s.form)
             assertTrue(s.showRpm)
             assertTrue(s.days != HudDays.NONE)
+            assertTrue("${w}x$h amounts", s.showDayAmounts)
             assertEquals(3, s.buttonCount)
             assertEquals(2, s.goalLines)
         }
-        // 4×3 / 4×4: day row with amounts.
+        // 4×3 / 4×4 / 3×3: day row with amounts.
         for ((w, h) in listOf(360 to 300, 360 to 360, 270 to 300)) {
             val s = at(w, h)
             assertEquals(HudDays.ROW, s.days)
             assertTrue(s.showDayAmounts)
         }
-        // 2×3: tall stack with week, lines, day row and wrapped buttons.
+        // 2×3: stack with RPM + goal lines, no day line, buttons wrap and the lone Diesel spans the width.
         at(170, 300).let {
             assertEquals(HudForm.STACK, it.form)
             assertEquals(3, it.buttonCount)
-            assertTrue(it.days != HudDays.NONE)
+            assertEquals(HudDays.NONE, it.days)
+            assertTrue(it.showRpm)
+            assertEquals(2, it.goalLines)
+            val diesel = it.boxes.first { b -> b.name == "button-2" }
+            val camera = it.boxes.first { b -> b.name == "button-0" }
+            val scanner = it.boxes.first { b -> b.name == "button-1" }
+            assertEquals(scanner.x + scanner.w - camera.x, diesel.w, 0.5f)
         }
     }
+
+    @Test
+    fun narrowerThan270_dropsTheDayLineForRpmAndGoal() {
+        for ((w, h) in listOf(270 to 190, 170 to 300, 245 to 200, 250 to 300, 260 to 400)) {
+            val s = hudLayoutFor(w.toFloat(), h.toFloat(), ru())
+            if (w < HUD_DAYS_MIN_W) assertEquals("${w}x$h", HudDays.NONE, s.days)
+        }
+        hudLayoutFor(270f, 190f, ru()).let {
+            assertEquals(HudForm.WIDE, it.form)
+            assertTrue(it.showRpm)
+            assertEquals(2, it.goalLines)
+        }
+    }
+
+    @Test
+    fun rpmIsBack_onStripsAndOddCells() {
+        for ((w, h) in listOf(360 to 110, 170 to 300, 245 to 200, 300 to 150, 110 to 110)) {
+            assertTrue("${w}x$h", hudLayoutFor(w.toFloat(), h.toFloat(), ru()).showRpm)
+        }
+        // 245×200 and 300×150: gauge + info column (week, RPM, goal) with buttons below.
+        for ((w, h) in listOf(245 to 200, 300 to 150)) {
+            val s = hudLayoutFor(w.toFloat(), h.toFloat(), ru())
+            assertEquals("${w}x$h", HudForm.WIDE, s.form)
+            assertEquals(3, s.buttonCount)
+            assertTrue(s.goalLines >= 1)
+            val gauge = s.boxes.first { it.name == "gauge" }
+            val button = s.boxes.first { it.name == "button-0" }
+            assertTrue(button.y >= gauge.y + gauge.h - EPS)
+        }
+    }
+
+    @Test
+    fun goalLinesSitBesideTheGauge_andGrossIsBigger() {
+        for ((w, h) in listOf(360 to 300, 360 to 360, 270 to 300)) {
+            val s = hudLayoutFor(w.toFloat(), h.toFloat(), ru())
+            val gauge = s.boxes.first { it.name == "gauge" }
+            val lines = s.boxes.filter { it.name.startsWith("goal-line") }
+            assertEquals(2, lines.size)
+            lines.forEach { assertTrue("${w}x$h ${it.name}", it.x >= gauge.x + gauge.w - EPS) }
+            val rpm = s.boxes.first { it.name == "rpm" }
+            assertTrue(lines.all { it.y >= rpm.y + rpm.h - EPS })
+        }
+        // Round 1 drew the 4×3 gross at ~23.8 sp, 4×4 ~29.8 sp, 3×3 ~20.8 sp.
+        assertTrue(hudLayoutFor(360f, 300f, ru()).grossSp >= 23.8f * 1.18f)
+        assertTrue(hudLayoutFor(360f, 360f, ru()).grossSp >= 29.8f * 1.15f)
+        assertTrue(hudLayoutFor(270f, 300f, ru()).grossSp >= 20.8f * 1.15f)
+    }
+
+    @Test
+    fun smallCells_keepTextReadable() {
+        for ((w, h) in listOf(110 to 110, 110 to 360, 140 to 230, 170 to 110, 360 to 110)) {
+            val s = hudLayoutFor(w.toFloat(), h.toFloat(), ru())
+            assertTrue("${w}x$h ${minTextSp(s)}", minTextSp(s) >= 10f - EPS)
+        }
+        // 140×230: three buttons, icon-only (labels did not fit).
+        hudLayoutFor(140f, 230f, ru()).let {
+            assertEquals(3, it.buttonCount)
+            assertEquals(HudButtonStyle.ICON, it.buttonStyle)
+        }
+        // 250×120: gauge left, buttons anchored to the right edge.
+        hudLayoutFor(250f, 120f, ru()).let {
+            val last = it.boxes.filter { b -> b.name.matches(Regex("button-\\d")) }.maxBy { b -> b.x }
+            assertEquals(250f - it.padH, last.x + last.w, 0.5f)
+        }
+    }
+
+    @Test
+    fun bigDayAmounts_neverCollide() {
+        val stress = ru().copy(
+            grossFull = "$84,960",
+            grossShort = "$85k",
+            dayAmounts = listOf("$12.4k", "$10.8k", "$11.6k", "$13.2k", "$10.1k", "$14.9k", "$12.0k"),
+        )
+        for ((w, h) in listOf(270 to 300, 360 to 300, 360 to 360, 360 to 190, 450 to 190, 300 to 400)) {
+            val s = hudLayoutFor(w.toFloat(), h.toFloat(), stress)
+            assertTrue("${w}x$h ${problems(s)}", problems(s).isEmpty())
+            val amounts = s.boxes.filter { it.name.startsWith("day-amount-") }
+            if (s.showDayAmounts) {
+                assertEquals(7, amounts.size)
+                amounts.zipWithNext().forEach { (a, b) -> assertTrue("${w}x$h", a.x + a.w <= b.x + EPS) }
+                amounts.forEach { assertTrue(ApproxHudMeasure.widthDp(it.text!!, it.sp, false) <= it.w + EPS) }
+            }
+        }
+        // 3×3 drops the `$` (`12.4k`) rather than shrinking the figures into each other.
+        hudLayoutFor(270f, 300f, stress).let {
+            assertTrue(it.dayAmountsBare)
+            assertTrue(it.boxes.filter { b -> b.name.startsWith("day-amount-") }.none { b -> b.text!!.startsWith("$") })
+        }
+    }
+
+    private fun minTextSp(s: HudSpec): Float = s.boxes.filter { it.text != null && !it.name.startsWith("day") }.minOf { it.sp }
 
     @Test
     fun formerResizeFailures_areFixed() {

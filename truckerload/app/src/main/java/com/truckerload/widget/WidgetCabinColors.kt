@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.truckerload.data.preferences.AppThemeMode
 import com.truckerload.data.preferences.SettingsDataStore
@@ -50,10 +51,12 @@ data class WidgetCabinColors(
     val track: Int = actionChip,
     /** HUD goal-met / overage line. */
     val success: Int = rpmFg,
-    /** HUD gauge figure (gross) — hero text on the plate. */
+    /** HUD gauge figure (gross): champagne gold on the dark plate, ink on the light one. */
     val hero: Int = text,
     /** Thin rim around HUD buttons. */
     val buttonRim: Int = actionStroke,
+    /** HUD secondary text (week, «Цель», day labels); ~20% darker than [muted] on the light plate for contrast. */
+    val secondary: Int = muted,
 ) {
     companion object {
         fun fromBrand(brand: BrandPalette, dark: Boolean = false): WidgetCabinColors {
@@ -89,10 +92,20 @@ data class WidgetCabinColors(
                 pillText = brand.onPrimary.toArgb(),
                 track = brand.container.toArgb(),
                 success = status.success.toArgb(),
-                hero = brand.textPrimary.toArgb(),
-                buttonRim = brand.primary.copy(alpha = if (dark) 0.55f else 0.35f).toArgb(),
+                hero = if (dark) brand.primary.toArgb() else brand.textPrimary.toArgb(),
+                // Pre-blended over the card: a translucent tint is drawn SRC_ATOP over the white shape.
+                buttonRim = lerp(brand.card, brand.primary, if (dark) RIM_MIX_DARK else RIM_MIX_LIGHT).toArgb(),
+                secondary = if (dark) {
+                    brand.textSecondary.toArgb()
+                } else {
+                    lerp(brand.textSecondary, Color.Black, LIGHT_SECONDARY_DARKEN).toArgb()
+                },
             )
         }
+
+        private const val RIM_MIX_DARK = 0.4f
+        private const val RIM_MIX_LIGHT = 0.28f
+        private const val LIGHT_SECONDARY_DARKEN = 0.2f
 
         val ForestLight = fromBrand(BrandPalettes.Light)
 

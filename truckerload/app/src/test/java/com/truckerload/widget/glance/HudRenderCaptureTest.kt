@@ -94,11 +94,24 @@ class HudRenderCaptureTest {
                 problems += r.issues.map { "$label/$theme: $it" }
             }
         }
-        val met = render(activity, DpSize(360.dp, 300.dp), WidgetCabinColors.ForestDark, stats(goalMet = true))
-        save(met.framed, dir, "hud-4x3-goal-met-dark.png")
-        met.framed.recycle()
-        problems += met.issues.map { "4x3-goal-met: $it" }
-        report.appendLine(describe("4x3 goal met", DpSize(360.dp, 300.dp), met))
+        val extras = listOf(
+            Extra("4x3-goal-met-dark", DpSize(360.dp, 300.dp), WidgetCabinColors.ForestDark, stats(goalMet = true)),
+            Extra("4x3-goal-met-light", DpSize(360.dp, 300.dp), WidgetCabinColors.ForestLight, stats(goalMet = true)),
+            Extra("3x3-goal-met-dark", DpSize(270.dp, 300.dp), WidgetCabinColors.ForestDark, stats(goalMet = true)),
+            Extra("3x2-goal-met-dark", DpSize(270.dp, 190.dp), WidgetCabinColors.ForestDark, stats(goalMet = true)),
+            Extra("2x3-goal-met-dark", DpSize(170.dp, 300.dp), WidgetCabinColors.ForestDark, stats(goalMet = true)),
+            Extra("3x3-stress-dark", DpSize(270.dp, 300.dp), WidgetCabinColors.ForestDark, stressStats(), stressDay),
+            Extra("3x3-stress-light", DpSize(270.dp, 300.dp), WidgetCabinColors.ForestLight, stressStats(), stressDay),
+            Extra("4x3-stress-dark", DpSize(360.dp, 300.dp), WidgetCabinColors.ForestDark, stressStats(), stressDay),
+            Extra("5x2-stress-dark", DpSize(450.dp, 190.dp), WidgetCabinColors.ForestDark, stressStats(), stressDay),
+        )
+        for (e in extras) {
+            val r = render(activity, e.size, e.colors, e.stats, e.day)
+            save(r.framed, dir, "hud-${e.name}.png")
+            r.framed.recycle()
+            problems += r.issues.map { "${e.name}: $it" }
+            report.appendLine(describe(e.name, e.size, r))
+        }
         report.appendLine("issues: ${if (problems.isEmpty()) "none" else problems.joinToString("; ")}")
         File(dir, "hud-results.txt").writeText(report.toString())
         println(report)
@@ -123,6 +136,34 @@ class HudRenderCaptureTest {
         }
         return "$label (${size.width.value.toInt()}x${size.height.value.toInt()}): ${s.features.name} ${s.form} · " +
             parts.joinToString(", ") + " · gauge bitmap ${r.gaugeBytes} B · RemoteViews bitmaps ${r.remoteBitmapBytes ?: "n/a"} B"
+    }
+
+    private class Extra(
+        val name: String,
+        val size: DpSize,
+        val colors: WidgetCabinColors,
+        val stats: WidgetStats,
+        val day: LocalDate = LocalDate.of(2026, 11, 24),
+    )
+
+    /** Saturday: every day of the week already driven. */
+    private val stressDay = LocalDate.of(2026, 11, 28)
+
+    /** Seven $10k+ days: the day amounts must still never collide. */
+    private fun stressStats(): WidgetStats {
+        val days = listOf(12_400.0, 10_800.0, 11_600.0, 13_200.0, 10_100.0, 14_900.0, 12_000.0)
+        return WidgetStats(
+            loadsCount = 9,
+            totalMiles = 9_870.0,
+            totalLoadRate = days.sum(),
+            weeklyProfitGoal = 90_000.0,
+            goalProgressPercent = (days.sum() / 90_000.0 * 100.0).toFloat(),
+            goalRemainingAmount = 90_000.0 - days.sum(),
+            weekLoadMask = 0b1111111,
+            dayLoads = listOf(1, 1, 2, 1, 1, 2, 1),
+            dayGross = days,
+            updatedAtMillis = 1L,
+        )
     }
 
     private fun stats(goalMet: Boolean = false): WidgetStats {
@@ -150,7 +191,13 @@ class HudRenderCaptureTest {
     )
 
     @OptIn(ExperimentalGlanceRemoteViewsApi::class, ExperimentalCoroutinesApi::class)
-    private fun render(activity: ComponentActivity, size: DpSize, colors: WidgetCabinColors, shown: WidgetStats): Rendered {
+    private fun render(
+        activity: ComponentActivity,
+        size: DpSize,
+        colors: WidgetCabinColors,
+        shown: WidgetStats,
+        day: LocalDate = today,
+    ): Rendered {
         val done = CompletableDeferred<RemoteViews>()
         CoroutineScope(Dispatchers.Main).launch {
             val result = GlanceRemoteViews().compose(context = activity, size = size) {
@@ -158,7 +205,7 @@ class HudRenderCaptureTest {
                     LocalCabinColors provides colors,
                     LocalWidgetSizeMode provides WidgetSizeMode.AUTO,
                 ) {
-                    HudBody(activity, shown, shown, selectedOffset = 2, today = today, weekRange = weekRange)
+                    HudBody(activity, shown, shown, selectedOffset = 2, today = day, weekRange = weekRange)
                 }
             }
             done.complete(result.remoteViews)
@@ -183,10 +230,10 @@ class HudRenderCaptureTest {
         val widget = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         host.draw(Canvas(widget))
 
-        val model = hudModel(activity, shown, shown, today, weekRange)
+        val model = hudModel(activity, shown, shown, day, weekRange)
         val spec = hudLayoutFor(size.width.value, size.height.value, model.texts, PaintHudMeasure(1f))
         val (gw, gh) = WidgetHudBitmaps.gaugePx(spec.gaugeW, spec.gaugeH, density)
-        val gauge = WidgetHudBitmaps.gauge(gw, gh, spec.stroke / spec.gaugeW, model.fraction, colors.accent, colors.track, colors.muted)
+        val gauge = WidgetHudBitmaps.gauge(gw, gh, model.fraction, colors.accent, colors.track, colors.secondary, colors.bg)
         val gaugeBytes = gauge.byteCount
         gauge.recycle()
         val issues = checkViews(host, density, model.texts.buttonLabels).toMutableList()

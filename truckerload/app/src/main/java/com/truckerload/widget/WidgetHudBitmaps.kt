@@ -7,20 +7,23 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import androidx.core.graphics.createBitmap
+import com.truckerload.widget.glance.HudGaugeGeometry
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The HUD gauge: Glance has no Canvas, so the semicircle is one small bitmap.
+ * The HUD gauge: Glance has no Canvas, so the 230° dial is one small bitmap.
  * Width is capped at [MAX_GAUGE_PX] so the RemoteViews payload stays far below the 1 MB limit
- * (420 × 222 ARGB_8888 ≈ 373 KB worst case); the launcher scales it to the gauge box.
+ * (400 × 302 ARGB_8888 ≈ 483 KB worst case); the launcher scales it to the gauge box.
  */
 internal object WidgetHudBitmaps {
-    const val MAX_GAUGE_PX = 420
+    const val MAX_GAUGE_PX = 400
     private const val MIN_GAUGE_PX = 48
-    private const val TICKS = 10
-    private const val GLOW_ALPHA = 0x26
+    private const val TICKS = 30
+    private const val MAJOR_EVERY = 5
+    private const val GLOW_OUTER_ALPHA = 0x1A
+    private const val GLOW_INNER_ALPHA = 0x33
 
     /** Pixel size for a gauge drawn at [widthDp] × [heightDp] on a [density] screen. */
     fun gaugePx(widthDp: Float, heightDp: Float, density: Float): Pair<Int, Int> {
@@ -31,20 +34,22 @@ internal object WidgetHudBitmaps {
     }
 
     /**
-     * Semicircle from 9 o'clock to 3 o'clock. [fraction] 0..1 (clamped) fills it with [fill];
-     * the rest is [track]. A wide low-alpha stroke under the fill stands in for the mockup's glow.
+     * Horseshoe dial ([HudGaugeGeometry.START_DEG] + [HudGaugeGeometry.SWEEP_DEG]). [fraction] 0..1 (clamped)
+     * fills it with [fill] over a two-layer soft glow; the rest is [track]. Minor ticks are notches cut across
+     * the band in [notch] (the plate colour); every fifth also gets a short inner mark in [tick].
      */
     @Suppress("LongParameterList")
-    fun gauge(widthPx: Int, heightPx: Int, strokeRatio: Float, fraction: Float, fill: Int, track: Int, tick: Int): Bitmap {
+    fun gauge(widthPx: Int, heightPx: Int, fraction: Float, fill: Int, track: Int, tick: Int, notch: Int): Bitmap {
         val w = widthPx.coerceAtLeast(MIN_GAUGE_PX)
         val h = heightPx.coerceAtLeast(MIN_GAUGE_PX / 2)
         val bitmap = createBitmap(w, h)
         val canvas = Canvas(bitmap)
-        val stroke = w * strokeRatio
-        val glowStroke = stroke * 1.6f
-        val r = w / 2f - glowStroke / 2f
-        val cx = w / 2f
-        val cy = w / 2f
+        val g = HudGaugeGeometry
+        val wf = w.toFloat()
+        val stroke = g.stroke(wf)
+        val r = g.radius(wf)
+        val cx = wf / 2f
+        val cy = g.centerY(wf)
         val oval = RectF(cx - r, cy - r, cx + r, cy + r)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -52,32 +57,36 @@ internal object WidgetHudBitmaps {
         }
         paint.strokeWidth = stroke
         paint.color = track
-        canvas.drawArc(oval, 180f, 180f, false, paint)
+        canvas.drawArc(oval, g.START_DEG, g.SWEEP_DEG, false, paint)
         val f = fraction.coerceIn(0f, 1f)
         if (f > 0f) {
-            paint.strokeWidth = glowStroke
-            paint.color = (fill and 0x00FFFFFF) or (GLOW_ALPHA shl 24)
-            canvas.drawArc(oval, 180f, 180f * f, false, paint)
+            val sweep = g.SWEEP_DEG * f
+            paint.strokeWidth = stroke * 1.6f
+            paint.color = (fill and 0x00FFFFFF) or (GLOW_OUTER_ALPHA shl 24)
+            canvas.drawArc(oval, g.START_DEG, sweep, false, paint)
+            paint.strokeWidth = stroke * 1.25f
+            paint.color = (fill and 0x00FFFFFF) or (GLOW_INNER_ALPHA shl 24)
+            canvas.drawArc(oval, g.START_DEG, sweep, false, paint)
             paint.strokeWidth = stroke
             paint.color = fill
-            canvas.drawArc(oval, 180f, 180f * f, false, paint)
+            canvas.drawArc(oval, g.START_DEG, sweep, false, paint)
         }
-        // Inner tick marks, like a dashboard dial.
         paint.strokeCap = Paint.Cap.BUTT
-        paint.strokeWidth = (stroke * 0.16f).coerceAtLeast(1f)
-        paint.color = tick
-        val inner = r - stroke * 0.95f
-        val outer = r - stroke * 0.62f
+        val bandIn = r - stroke / 2f
+        val bandOut = r + stroke / 2f
+        val markIn = bandIn - wf * 0.018f
         for (i in 1 until TICKS) {
-            val a = Math.toRadians(180.0 + 180.0 * i / TICKS)
-            val len = if (i % 5 == 0) inner - stroke * 0.35f else inner
-            canvas.drawLine(
-                cx + (len * cos(a)).toFloat(),
-                cy + (len * sin(a)).toFloat(),
-                cx + (outer * cos(a)).toFloat(),
-                cy + (outer * sin(a)).toFloat(),
-                paint,
-            )
+            val a = Math.toRadians((g.START_DEG + g.SWEEP_DEG * i / TICKS).toDouble())
+            val ca = cos(a).toFloat()
+            val sa = sin(a).toFloat()
+            val major = i % MAJOR_EVERY == 0
+            paint.strokeWidth = (stroke * if (major) 0.14f else 0.09f).coerceAtLeast(1f)
+            paint.color = notch
+            canvas.drawLine(cx + bandIn * ca, cy + bandIn * sa, cx + bandOut * ca, cy + bandOut * sa, paint)
+            if (major) {
+                paint.color = tick
+                canvas.drawLine(cx + markIn * ca, cy + markIn * sa, cx + (bandIn - 1f) * ca, cy + (bandIn - 1f) * sa, paint)
+            }
         }
         return bitmap
     }
