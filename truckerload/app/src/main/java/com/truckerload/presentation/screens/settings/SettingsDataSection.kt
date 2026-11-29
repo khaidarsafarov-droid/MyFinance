@@ -52,6 +52,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 @Composable
+@Suppress("LongMethod")
 fun SettingsDataSection(settingsViewModel: SettingsViewModel) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
