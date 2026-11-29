@@ -43,19 +43,25 @@ internal fun TrialTouchSheet(shown: ShownTouch, onDismiss: () -> Unit) {
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = brand.card,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            when (shown.touch) {
-                TrialTouch.WEEK_RECAP -> WeekRecap(shown, onDismiss)
-                TrialTouch.VALUE_REPORT -> ValueReport(shown, onDismiss)
-                TrialTouch.TRIAL_ENDED -> TrialEnded(shown.numbers, onDismiss)
-            }
+        TrialTouchContent(shown, onDismiss)
+    }
+}
+
+/** The sheet body, separate so a Robolectric render can draw it without the popup window. */
+@Composable
+internal fun TrialTouchContent(shown: ShownTouch, onDismiss: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        when (shown.touch) {
+            TrialTouch.WEEK_RECAP -> WeekRecap(shown, onDismiss)
+            TrialTouch.VALUE_REPORT -> ValueReport(shown, onDismiss)
+            TrialTouch.TRIAL_ENDED -> TrialEnded(shown.numbers, onDismiss)
         }
     }
 }
