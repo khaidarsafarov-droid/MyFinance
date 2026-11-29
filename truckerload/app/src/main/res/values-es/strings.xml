@@ -65,6 +65,10 @@
     <string name="analytics_top_routes_hint">Rutas que más te pagaron en este período.</string>
     <string name="analytics_daily_distribution_hint">Qué días de la semana suelen traer más dinero: útil para planear días libres.</string>
     <string name="analytics_rpm_legend_hint">Color de la carga = cuánto te pagan por milla.</string>
+    <string name="analytics_rpm_legend_hint_km">El color de la carga = cuánto te pagan por kilómetro.</string>
+    <string name="map_empty_title">Aún no hay viajes en el mapa</string>
+    <string name="map_empty_body">Los viajes con recogida o entrega en un estado de EE. UU. aparecerán aquí.</string>
+
     <string name="analytics_total_loads">Cargas</string>
     <string name="analytics_total_gross">Ganado en cargas</string>
     <string name="analytics_total_miles">Millas recorridas</string>
