@@ -800,8 +800,10 @@
     <string name="load_detail_deadhead_miles_label">Millas en vacío</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
-    <string name="premium_body">El primer mes es gratis. Después, Google Play cobra el precio del botón: 2,99 $ al mes en Estados Unidos.</string>
-    <string name="premium_price_pill">Primer mes gratis · luego 2,99 $/mes</string>
+    <string name="premium_body">El primer mes es gratis. Después, Google Play cobra el precio que aparece en el botón.</string>
+    <string name="premium_price_pill">Primer mes gratis · luego %1$s/mes</string>
+    <string name="premium_price_pill_paid">%1$s/mes · cancela cuando quieras</string>
+    <string name="premium_price_pill_no_price">Pago con Google Play · cancela cuando quieras</string>
     <string name="premium_included_title">Qué incluye Premium</string>
     <string name="premium_feature_telegram_title">Importación de Telegram</string>
     <string name="premium_feature_telegram_benefit">Los mensajes del broker entran al diario como cargas.</string>
@@ -835,6 +837,7 @@
     <string name="premium_offer_title">Primer mes gratis</string>
     <string name="premium_offer_body">El mes gratis empieza solo al suscribirte en Google Play. Si lo omites, el diario sigue gratis.</string>
     <string name="premium_offer_price_line">Luego %1$s/mes · cancela cuando quieras</string>
+    <string name="premium_offer_price_line_no_price">Luego el precio mensual de Google Play · cancela cuando quieras</string>
     <string name="premium_offer_feature_telegram">Importación de Telegram</string>
     <string name="premium_offer_feature_insights">Analítica y meta semanal</string>
     <string name="premium_offer_feature_tools">Escáner, mapa y exportación</string>
@@ -846,6 +849,7 @@
     <string name="day7_survey_channel_name">Versión gratuita</string>
     <string name="trial_reminder_title">El mes gratis termina</string>
     <string name="trial_reminder_body">El mes gratis termina el %1$s. Después se cobrará %2$s/mes.</string>
+    <string name="trial_reminder_body_no_price">El mes gratis termina el %1$s. Después Google Play cobrará el precio de la suscripción.</string>
     <string name="trial_reminder_channel_name">Suscripción</string>
     <string name="trial_reminder_channel_desc">Aviso 3 días antes de que termine el mes gratis</string>
     <string name="premium_active">Premium activo</string>

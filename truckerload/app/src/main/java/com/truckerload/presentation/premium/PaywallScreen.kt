@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +32,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.data.premium.PremiumAccess
 import com.truckerload.domain.premium.PremiumFeature
-import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.findActivity
@@ -66,6 +64,7 @@ fun PaywallScreen(
 ) {
     val tc = LocalTruckColors.current
     val access = rememberPremiumAccess()
+    val offer = rememberPremiumOffer()
     val page = if (com.truckerload.presentation.theme.LocalOledDarkEnabled.current) {
         com.truckerload.presentation.theme.SoftUiColors.BackgroundOled
     } else {
@@ -86,7 +85,7 @@ fun PaywallScreen(
                     horizontalAlignment = Alignment.Start,
                 ) {
                     com.truckerload.presentation.components.DashboardPremiumTag(locked = true)
-                    PaywallPricePill()
+                    PaywallPricePill(offer)
                 }
             }
         },
@@ -115,7 +114,7 @@ fun PaywallScreen(
             color = tc.TextSecondary,
         )
         PaywallIncludedSection()
-        PremiumPurchaseButton(modifier = Modifier.fillMaxWidth())
+        PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer)
         TextButton(
             onClick = { access.refresh() },
             modifier = Modifier.fillMaxWidth(),
@@ -211,19 +210,14 @@ fun PremiumPaywallDialog(onDismiss: () -> Unit) {
 internal fun PremiumPurchaseButton(
     modifier: Modifier = Modifier,
     filled: Boolean = true,
+    offer: PremiumOfferUiState = rememberPremiumOffer(),
     onFinished: (String?) -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val access = rememberPremiumAccess()
     var buying by remember { mutableStateOf(false) }
-    var loaded by remember { mutableStateOf(false) }
-    var quote by remember { mutableStateOf<PremiumOfferQuote?>(null) }
-    LaunchedEffect(access) {
-        quote = access.loadOffer()
-        loaded = true
-    }
-    val label = subscribeLabel(loaded, quote)
+    val label = subscribeLabel(offer)
     fun startPurchase() {
         val activity = context.findActivity() ?: return
         buying = true
@@ -262,11 +256,12 @@ private fun ManageSubscriptionButton() {
 }
 
 @Composable
-private fun subscribeLabel(loaded: Boolean, quote: PremiumOfferQuote?): String {
-    if (!loaded) return stringResource(R.string.premium_price_loading)
-    val price = quote?.formattedPrice
+private fun subscribeLabel(offer: PremiumOfferUiState): String {
+    if (!offer.loaded) return stringResource(R.string.premium_price_loading)
+    val price = offer.price
+    val freeMonth = offer.quote?.includesFreeMonth == true
     return when {
-        price != null && quote.includesFreeMonth -> stringResource(R.string.premium_subscribe_price, price)
+        price != null && freeMonth -> stringResource(R.string.premium_subscribe_price, price)
         price != null -> stringResource(R.string.premium_subscribe_paid, price)
         else -> stringResource(R.string.premium_subscribe)
     }

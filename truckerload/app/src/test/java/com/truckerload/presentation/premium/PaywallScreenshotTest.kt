@@ -55,10 +55,11 @@ class PaywallScreenshotTest {
     }
 
     private fun assertPage(bitmap: Bitmap, dark: Boolean) {
-        val pixel = bitmap.getPixel(bitmap.width / 2, (bitmap.height * 0.42f).toInt())
+        // Below the content on this tall canvas, so copy length changes do not move text under it.
+        val pixel = bitmap.getPixel(bitmap.width / 2, (bitmap.height * 0.85f).toInt())
         val red = Color.red(pixel)
         assertTrue(
-            "page at 42% height should match the ${if (dark) "dark" else "light"} canvas, was ${Integer.toHexString(pixel)}",
+            "page at 85% height should match the ${if (dark) "dark" else "light"} canvas, was ${Integer.toHexString(pixel)}",
             if (dark) red < 80 else red > 180,
         )
     }

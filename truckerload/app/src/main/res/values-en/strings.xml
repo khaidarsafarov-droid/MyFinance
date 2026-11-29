@@ -797,8 +797,10 @@
     <string name="load_detail_deadhead_miles_label">Empty miles</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
-    <string name="premium_body">The first month is free. After that, Google Play charges the monthly price on the button — $2.99 in the United States.</string>
-    <string name="premium_price_pill">First month free · then $2.99/mo</string>
+    <string name="premium_body">The first month is free. After that, Google Play charges the price shown on the button.</string>
+    <string name="premium_price_pill">First month free · then %1$s/mo</string>
+    <string name="premium_price_pill_paid">%1$s/mo · cancel anytime</string>
+    <string name="premium_price_pill_no_price">Billed through Google Play · cancel anytime</string>
     <string name="premium_included_title">What\'s included in Premium</string>
     <string name="premium_feature_telegram_title">Telegram import</string>
     <string name="premium_feature_telegram_benefit">Broker messages land in the journal as loads.</string>
@@ -832,6 +834,7 @@
     <string name="premium_offer_title">First month free</string>
     <string name="premium_offer_body">The free month starts only after you subscribe in Google Play. If you skip, the journal stays free.</string>
     <string name="premium_offer_price_line">Then %1$s/month · cancel anytime</string>
+    <string name="premium_offer_price_line_no_price">Then the monthly price in Google Play · cancel anytime</string>
     <string name="premium_offer_feature_telegram">Telegram import</string>
     <string name="premium_offer_feature_insights">Analytics and weekly goal</string>
     <string name="premium_offer_feature_tools">Scanner, map, and export</string>
@@ -843,6 +846,7 @@
     <string name="day7_survey_channel_name">Free version</string>
     <string name="trial_reminder_title">Free month ending</string>
     <string name="trial_reminder_body">Your free month ends on %1$s. Then %2$s/month will be charged.</string>
+    <string name="trial_reminder_body_no_price">Your free month ends on %1$s. Then Google Play charges the subscription price.</string>
     <string name="trial_reminder_channel_name">Subscription</string>
     <string name="trial_reminder_channel_desc">Reminder before the free month ends</string>
     <string name="premium_active">Premium is active</string>

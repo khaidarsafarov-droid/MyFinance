@@ -206,7 +206,7 @@ class TruckerLoadApp : Application(), Configuration.Provider {
                 }
                 // Re-arms the safety net after a logout and login in the same process.
                 syncTelegramWatchdog()
-                // Billing is asked on open, and only when the last Play answer is old.
+                // Every open or resume re-reads Play purchases (deduped): refunds and expiries apply fast.
                 PremiumAccess.get(this@TruckerLoadApp).refreshIfStale()
                 WidgetUpdateWorker.syncScheduling(this@TruckerLoadApp)
                 WidgetDataUpdater.updateWidgetData(this@TruckerLoadApp)

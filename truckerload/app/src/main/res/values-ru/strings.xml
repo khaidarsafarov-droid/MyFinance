@@ -803,8 +803,10 @@
     <string name="load_detail_deadhead_miles_label">Порожние мили</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
-    <string name="premium_body">Первый месяц бесплатно. Дальше Google Play списывает цену на кнопке — в США это 2,99 $ в месяц.</string>
-    <string name="premium_price_pill">Первый месяц бесплатно · далее 2,99 $/мес</string>
+    <string name="premium_body">Первый месяц бесплатно. Дальше Google Play списывает цену, указанную на кнопке.</string>
+    <string name="premium_price_pill">Первый месяц бесплатно · далее %1$s/мес</string>
+    <string name="premium_price_pill_paid">%1$s/мес · отмена в любой момент</string>
+    <string name="premium_price_pill_no_price">Оплата через Google Play · отмена в любой момент</string>
     <string name="premium_included_title">Что входит в Premium</string>
     <string name="premium_feature_telegram_title">Импорт из Telegram</string>
     <string name="premium_feature_telegram_benefit">Сообщения брокера попадают в журнал как грузы.</string>
@@ -838,6 +840,7 @@
     <string name="premium_offer_title">Первый месяц бесплатно</string>
     <string name="premium_offer_body">Бесплатный месяц начинается только после подписки в Google Play. Если пропустить, журнал останется бесплатным.</string>
     <string name="premium_offer_price_line">Затем %1$s/мес · отмена в любой момент</string>
+    <string name="premium_offer_price_line_no_price">Затем месячная цена в Google Play · отмена в любой момент</string>
     <string name="premium_offer_feature_telegram">Импорт из Telegram</string>
     <string name="premium_offer_feature_insights">Аналитика и цель на неделю</string>
     <string name="premium_offer_feature_tools">Сканер, карта и экспорт</string>
@@ -849,6 +852,7 @@
     <string name="day7_survey_channel_name">Бесплатная версия</string>
     <string name="trial_reminder_title">Бесплатный месяц заканчивается</string>
     <string name="trial_reminder_body">Бесплатный месяц заканчивается %1$s. Затем спишется %2$s/мес.</string>
+    <string name="trial_reminder_body_no_price">Бесплатный месяц заканчивается %1$s. Затем Google Play спишет цену подписки.</string>
     <string name="trial_reminder_channel_name">Подписка</string>
     <string name="trial_reminder_channel_desc">Напоминание за 3 дня до конца бесплатного месяца</string>
     <string name="premium_active">Подписка активна</string>

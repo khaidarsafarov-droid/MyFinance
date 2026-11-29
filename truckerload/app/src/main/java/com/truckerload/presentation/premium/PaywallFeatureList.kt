@@ -33,12 +33,12 @@ import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.OneUiTokens
 
-/** Gold price chip on the indigo hero. Copy states the trial and the US catalog price. */
+/** Gold price chip on the indigo hero. The number is always Play's formatted price. */
 @Composable
-internal fun PaywallPricePill(modifier: Modifier = Modifier) {
+internal fun PaywallPricePill(offer: PremiumOfferUiState, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
     Text(
-        text = stringResource(R.string.premium_price_pill),
+        text = pricePillText(offer),
         color = brand.goldOnGold,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,

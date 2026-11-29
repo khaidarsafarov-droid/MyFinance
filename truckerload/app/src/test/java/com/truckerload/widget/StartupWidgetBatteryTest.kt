@@ -89,8 +89,12 @@ class StartupWidgetBatteryTest {
         val hour = 60L * 60L * 1000L
         val now = 100L * hour
         val fg = PremiumPolicy.FOREGROUND_REFRESH_AGE_MS
+        val minute = 60L * 1000L
         assertTrue(PremiumPolicy.shouldRefresh(now, lastCheckAtMs = 0L, lastAttemptAtMs = 0L, minAgeMs = fg))
-        assertFalse(PremiumPolicy.shouldRefresh(now, now - hour, 0L, fg))
+        // Resume right after a Play answer: no second query.
+        assertFalse(PremiumPolicy.shouldRefresh(now, now - minute, 0L, fg))
+        // Resume a bit later: Play is asked again so refunds and expiries are seen quickly.
+        assertTrue(PremiumPolicy.shouldRefresh(now, now - 10 * minute, 0L, fg))
         assertTrue(PremiumPolicy.shouldRefresh(now, now - 7 * hour, 0L, fg))
         // Process start and onStart in the same minute: one request.
         assertFalse(PremiumPolicy.shouldRefresh(now, now - 7 * hour, now - 1_000L, fg))

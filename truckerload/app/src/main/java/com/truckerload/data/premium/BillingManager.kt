@@ -331,16 +331,19 @@ class BillingManager(context: Context) {
         /** Просроченный или незашифрованный кэш не открывает Premium. */
         fun readFresh(now: Long = System.currentTimeMillis()): Boolean {
             if (!encrypted) return false
-            val checkedAt = prefs.getLong(KEY_CHECKED_AT, 0L)
-            if (checkedAt <= 0L || now - checkedAt > PremiumPolicy.SUBSCRIPTION_CACHE_TTL_MS) return false
-            return prefs.getBoolean(KEY_SUBSCRIBED, false)
+            return PremiumPolicy.cachedEntitlement(
+                nowMs = now,
+                checkedAtMs = prefs.getLong(KEY_CHECKED_AT, 0L),
+                cachedSubscribed = prefs.getBoolean(KEY_SUBSCRIBED, false),
+            )
         }
 
         fun checkedAtMs(): Long = if (encrypted) prefs.getLong(KEY_CHECKED_AT, 0L) else 0L
 
         fun isFresh(now: Long = System.currentTimeMillis()): Boolean {
             val checkedAt = checkedAtMs()
-            return checkedAt > 0L && now - checkedAt in 0..PremiumPolicy.SUBSCRIPTION_CACHE_TTL_MS
+            return checkedAt > 0L &&
+                now - checkedAt in -PremiumPolicy.CACHE_CLOCK_SKEW_MS..PremiumPolicy.SUBSCRIPTION_CACHE_TTL_MS
         }
 
         fun save(subscribed: Boolean) {
