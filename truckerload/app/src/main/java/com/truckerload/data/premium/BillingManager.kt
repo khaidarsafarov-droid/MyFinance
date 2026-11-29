@@ -17,6 +17,8 @@ import com.truckerload.domain.premium.PlayOfferSelector
 import com.truckerload.domain.premium.PlayPricingPhase
 import com.truckerload.domain.premium.PlaySubscriptionOffer
 import com.truckerload.domain.premium.PremiumOfferQuote
+import com.truckerload.domain.premium.PremiumPlan
+import com.truckerload.domain.premium.PremiumPlanQuote
 import com.truckerload.domain.premium.PremiumPolicy
 import com.truckerload.domain.premium.TrialPurchaseObservation
 import com.truckerload.utils.logFailure
@@ -121,19 +123,34 @@ class BillingManager(context: Context) {
      */
     suspend fun loadOffer(): PremiumOfferQuote? {
         if (!connect()) return null
-        val selected = playOffer(queryProduct() ?: return null) ?: return null
+        val offers = (queryProduct() ?: return null).toPlayOffers()
+        val selected = PlayOfferSelector.select(offers, PremiumPlan.MONTHLY) ?: return null
         trialReminders.noteOffer(selected, launched = false)
+        val plans = PremiumPlan.entries.mapNotNull { plan ->
+            PlayOfferSelector.select(offers, plan)?.let { offer ->
+                PremiumPlanQuote(
+                    plan = plan,
+                    formattedPrice = offer.recurringFormattedPrice,
+                    priceAmountMicros = offer.recurringPriceMicros,
+                    freeTrialPeriod = offer.freeTrialPeriod,
+                )
+            }
+        }
         return PremiumOfferQuote(
             formattedPrice = selected.recurringFormattedPrice,
             includesFreeMonth = selected.includesFreeMonth,
+            plans = plans,
         )
     }
 
-    /** Открывает платёжный лист Google Play. Вызывать с Activity. */
-    suspend fun launchBillingFlow(activity: Activity): String? {
+    /**
+     * Открывает платёжный лист Google Play для [plan]. Вызывать с Activity.
+     * Годовой план покупается, только если Play вернул base plan "yearly".
+     */
+    suspend fun launchBillingFlow(activity: Activity, plan: PremiumPlan = PremiumPlan.MONTHLY): String? {
         if (!connect()) return "billing_unavailable"
         val details = queryProduct() ?: return "product_missing"
-        val selected = playOffer(details) ?: return "offer_missing"
+        val selected = PlayOfferSelector.select(details.toPlayOffers(), plan) ?: return "offer_missing"
         trialReminders.noteOffer(selected, launched = true)
         val offerToken = selected.offerToken
         val params = BillingFlowParams.newBuilder()
@@ -258,10 +275,6 @@ class BillingManager(context: Context) {
             )
         }
     }
-
-    /** Бесплатный месяц, если Play его ещё отдаёт; иначе платный monthly. */
-    private fun playOffer(details: ProductDetails): PlaySubscriptionOffer? =
-        PlayOfferSelector.select(details.toPlayOffers())
 
     private fun ProductDetails.toPlayOffers(): List<PlaySubscriptionOffer> =
         subscriptionOfferDetails.orEmpty().map { offer ->

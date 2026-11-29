@@ -29,6 +29,7 @@ object PremiumPolicy {
      *
      * Product id: [PLAY_PRODUCT_ID]
      * Base plan id: [PLAY_BASE_PLAN_ID] — auto-renewing, every month
+     * Base plan id: [PLAY_YEARLY_BASE_PLAN_ID] — auto-renewing, every year (optional)
      * United States price on that base plan: [US_MONTHLY_PRICE_MICROS] ($2.99)
      * Offer id: [FREE_MONTH_OFFER_ID] — free trial, one month, tag [FREE_MONTH_OFFER_TAG]
      *
@@ -37,6 +38,15 @@ object PremiumPolicy {
     const val PLAY_PRODUCT_ID = "premium_monthly_subscription"
 
     const val PLAY_BASE_PLAN_ID = "monthly"
+
+    /**
+     * Optional yearly base plan in the same product. The app shows the yearly choice only
+     * when Play returns this base plan; until it is created in Play Console nothing changes.
+     */
+    const val PLAY_YEARLY_BASE_PLAN_ID = "yearly"
+
+    /** $24.99 in micros: the US yearly price to enter in Play Console. Never printed. */
+    const val US_YEARLY_PRICE_MICROS = 24_990_000L
 
     /** Tag this offer in Play Console. A zero price alone is not enough. */
     const val FREE_MONTH_OFFER_TAG = "free-month"

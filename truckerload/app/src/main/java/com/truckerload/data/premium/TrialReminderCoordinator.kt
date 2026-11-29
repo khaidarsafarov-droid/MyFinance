@@ -23,7 +23,10 @@ class TrialReminderCoordinator(context: Context) {
     ) {
         if (!isFreeMonthOffer(offer)) return
         val period = offer.phases.firstOrNull { it.priceAmountMicros == 0L }?.billingPeriod
-        store.markOfferEligible(nowMillis, period, offer.recurringFormattedPrice)
+        // The reminder copy says "/month"; a yearly trial keeps the neutral no-price wording.
+        val yearly = offer.basePlanId == PremiumPolicy.PLAY_YEARLY_BASE_PLAN_ID
+        store.markOfferEligible(nowMillis, period, offer.recurringFormattedPrice.takeUnless { yearly })
+        if (yearly && launched) store.clearOfferPrice()
         if (launched) store.markLaunchedWithFreeMonth(nowMillis)
     }
 
@@ -94,7 +97,7 @@ class TrialReminderCoordinator(context: Context) {
     }
 
     private fun isFreeMonthOffer(offer: PlaySubscriptionOffer): Boolean =
-        offer.includesFreeMonth ||
+        offer.includesFreeTrial ||
             offer.offerId == PremiumPolicy.FREE_MONTH_OFFER_ID ||
             PremiumPolicy.FREE_MONTH_OFFER_TAG in offer.offerTags
 }

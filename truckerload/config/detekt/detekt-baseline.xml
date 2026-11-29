@@ -1562,7 +1562,7 @@
     <ID>ReturnCount:BackupService.kt$BackupService$internal suspend fun restoreDecoded( context: Context, backup: BackupData, allowUnboundAccount: Boolean, ): Result&lt;BackupData&gt;</ID>
     <ID>ReturnCount:BatteryOptimizationHelper.kt$BatteryOptimizationHelper$fun requestIgnoreBatteryOptimizations(context: Context): Boolean</ID>
     <ID>ReturnCount:BillingManager.kt$BillingManager$private suspend fun connect(): Boolean</ID>
-    <ID>ReturnCount:BillingManager.kt$BillingManager$suspend fun launchBillingFlow(activity: Activity): String?</ID>
+    <ID>ReturnCount:BillingManager.kt$BillingManager$suspend fun launchBillingFlow(activity: Activity, plan: PremiumPlan = PremiumPlan.MONTHLY): String?</ID>
     <ID>ReturnCount:BillingManager.kt$BillingManager$suspend fun loadOffer(): PremiumOfferQuote?</ID>
     <ID>ReturnCount:BillingManager.kt$BillingManager$suspend fun refreshKnown(): Boolean?</ID>
     <ID>ReturnCount:BillingManager.kt$BillingManager.SubscriptionCache$fun readFresh(now: Long = System.currentTimeMillis()): Boolean</ID>

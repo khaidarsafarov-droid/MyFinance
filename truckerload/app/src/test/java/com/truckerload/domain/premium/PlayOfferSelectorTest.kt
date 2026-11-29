@@ -51,6 +51,72 @@ class PlayOfferSelectorTest {
         )
     }
 
+    @Test
+    fun yearly_isHiddenUntilPlayReturnsTheBasePlan() {
+        assertNull(PlayOfferSelector.select(listOf(paidMonthly(), freeMonth(tag = true)), PremiumPlan.YEARLY))
+        val selected = PlayOfferSelector.select(listOf(paidMonthly(), yearly()), PremiumPlan.YEARLY)
+        assertEquals("token-year", selected?.offerToken)
+        assertEquals(PremiumPolicy.PLAY_YEARLY_BASE_PLAN_ID, selected?.basePlanId)
+    }
+
+    @Test
+    fun yearly_prefersAnyTrialPlayReturns() {
+        val trial = yearly().copy(
+            offerToken = "token-year-trial",
+            offerId = "yearly-free-month",
+            phases = listOf(PlayPricingPhase(0L, "P1M", 1, "Free"), yearly().phases.single()),
+        )
+        val selected = PlayOfferSelector.select(listOf(yearly(), trial, paidMonthly()), PremiumPlan.YEARLY)
+        assertEquals("token-year-trial", selected?.offerToken)
+        assertEquals("P1M", selected?.freeTrialPeriod)
+    }
+
+    @Test
+    fun monthly_neverPicksTheYearlyPlan() {
+        assertNull(PlayOfferSelector.select(listOf(yearly()), PremiumPlan.MONTHLY))
+    }
+
+    @Test
+    fun monthly_fourteenDayTrial_isStillATrial() {
+        val twoWeeks = freeMonth(tag = false).copy(
+            offerId = "trial-14",
+            phases = listOf(PlayPricingPhase(0L, "P14D", 1, "Free"), paidPhase()),
+        )
+        val selected = PlayOfferSelector.select(listOf(paidMonthly(), twoWeeks))
+        assertEquals("token-free", selected?.offerToken)
+        assertTrue(selected!!.includesFreeTrial)
+        assertFalse(selected.includesFreeMonth)
+        assertEquals("P14D", selected.freeTrialPeriod)
+    }
+
+    @Test
+    fun yearlySavings_comeFromPlayMicros() {
+        val quote = PremiumOfferQuote(
+            formattedPrice = "$2.99",
+            includesFreeMonth = true,
+            plans = listOf(
+                PremiumPlanQuote(PremiumPlan.MONTHLY, "$2.99", PremiumPolicy.US_MONTHLY_PRICE_MICROS),
+                PremiumPlanQuote(PremiumPlan.YEARLY, "$24.99", PremiumPolicy.US_YEARLY_PRICE_MICROS),
+            ),
+        )
+        // 12 x 2.99 = 35.88; 24.99 saves 30%.
+        assertEquals(30, quote.yearlySavingsPercent)
+        assertNull(quote.copy(plans = quote.plans.take(1)).yearlySavingsPercent)
+        val pricier = quote.plans.map { if (it.plan == PremiumPlan.YEARLY) it.copy(priceAmountMicros = 40_000_000L) else it }
+        assertNull(quote.copy(plans = pricier).yearlySavingsPercent)
+    }
+
+    @Test
+    fun trialPeriod_parsesPlayIsoPeriods() {
+        assertEquals(TrialPeriod(14, TrialPeriodUnit.DAYS), TrialPeriod.parse("P14D"))
+        assertEquals(TrialPeriod(1, TrialPeriodUnit.MONTHS), TrialPeriod.parse("P1M"))
+        assertEquals(TrialPeriod(1, TrialPeriodUnit.WEEKS), TrialPeriod.parse("p1w"))
+        assertEquals(TrialPeriod(1, TrialPeriodUnit.YEARS), TrialPeriod.parse("P1Y"))
+        assertNull(TrialPeriod.parse(null))
+        assertNull(TrialPeriod.parse("P0D"))
+        assertNull(TrialPeriod.parse("P1M2D"))
+    }
+
     private fun paidMonthly() = PlaySubscriptionOffer(
         offerToken = "token-paid",
         offerId = null,
@@ -62,9 +128,15 @@ class PlayOfferSelectorTest {
     private fun yearly() = PlaySubscriptionOffer(
         offerToken = "token-year",
         offerId = null,
-        basePlanId = "yearly",
+        basePlanId = PremiumPolicy.PLAY_YEARLY_BASE_PLAN_ID,
         offerTags = emptySet(),
-        phases = listOf(paidPhase().copy(formattedPrice = "$29.99", billingPeriod = "P1Y")),
+        phases = listOf(
+            paidPhase().copy(
+                formattedPrice = "$24.99",
+                billingPeriod = "P1Y",
+                priceAmountMicros = PremiumPolicy.US_YEARLY_PRICE_MICROS,
+            ),
+        ),
     )
 
     private fun freeMonth(tag: Boolean) = PlaySubscriptionOffer(

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.truckerload.domain.premium.PremiumOfferQuote
+import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.PremiumPolicy
 import com.truckerload.domain.premium.PremiumStatus
 import kotlinx.coroutines.CoroutineScope
@@ -77,9 +78,9 @@ class PremiumAccess private constructor(context: Context) {
         runCatching { activity.startActivity(intent) }
     }
 
-    fun purchase(activity: Activity, onResult: (String?) -> Unit) {
+    fun purchase(activity: Activity, plan: PremiumPlan = PremiumPlan.MONTHLY, onResult: (String?) -> Unit) {
         scope.launch(Dispatchers.IO) {
-            val error = runCatching { billing.launchBillingFlow(activity) }.getOrElse { it.message }
+            val error = runCatching { billing.launchBillingFlow(activity, plan) }.getOrElse { it.message }
             withContext(Dispatchers.Main) {
                 onResult(error?.takeUnless { it == "already_owned" })
             }
