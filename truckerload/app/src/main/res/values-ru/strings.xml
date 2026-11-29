@@ -687,7 +687,7 @@
     <string name="add_load_review_flag_rpm_high">Ставка за милю слишком высокая. Проверьте ставку и мили.</string>
     <string name="add_load_review_flag_revised">Это исправленный рейт-кон. Сравните с предыдущим.</string>
     <string name="add_load_review_flag_pickup_after_delivery">Погрузка позже выгрузки. Проверьте даты.</string>
-    <string name="add_load_review_flag_stop_order">Стопы не по порядку времени. Проверьте список.</string>
+    <string name="add_load_review_flag_stop_order">Остановки не по порядку времени. Проверьте список.</string>
     <string name="add_load_review_broker">Брокер: %1$s</string>
     <string name="add_load_review_pickup_window">Окно погрузки: %1$s</string>
     <string name="add_load_review_delivery_window">Окно выгрузки: %1$s</string>
@@ -737,6 +737,12 @@
     <string name="load_error_loading">Ошибка загрузки груза</string>
     <string name="load_error_generic">Ошибка</string>
     <string name="load_raw_message">Исходное сообщение</string>
+    <string name="common_not_specified">Не указано</string>
+    <string name="load_detail_show_all">Показать полностью</string>
+    <string name="load_detail_show_less">Свернуть</string>
+    <string name="dispute_clear_confirm_title">Снять диспут?</string>
+    <string name="dispute_clear_confirm_body">Уже введённые дата и сумма будут очищены.</string>
+    <string name="dispute_clear_confirm">Снять</string>
     <string name="load_detail_cd_delete">Удалить</string>
     <string name="load_detail_stat_miles">Мили</string>
     <string name="load_detail_deadhead_title">Deadhead</string>
@@ -870,7 +876,7 @@
     <string name="load_card_attach_scan">Сканировать для груза</string>
     <string name="load_detail_route">%1$s → %2$s</string>
     <string name="load_detail_stat_gross">Гросс</string>
-    <string name="load_detail_stat_stops">Стопы</string>
+    <string name="load_detail_stat_stops">Остановки</string>
     <string name="load_detail_stops_section">Остановки</string>
     <string name="load_detail_stops_empty">На этом рейсе нет остановок</string>
     <string name="load_detail_photos_scans">Фото и сканы</string>
@@ -1614,7 +1620,7 @@
     <string name="db_startup_failed_body">TruckoRig не смог открыть журнал на этом телефоне. Грузы остались на устройстве. Повторите попытку или запустите восстановление журнала.</string>
     <string name="db_startup_retry">Повторить</string>
     <string name="db_startup_recover">Восстановить журнал</string>
-    <string name="load_cancel_action">Груз отменён</string>
+    <string name="load_cancel_action">Отменить груз</string>
     <string name="load_cancel_badge_tonu">Отменён · TONU %1$s</string>
     <string name="load_cancel_badge">Отменён</string>
     <string name="load_cancel_title">Груз отменён?</string>
