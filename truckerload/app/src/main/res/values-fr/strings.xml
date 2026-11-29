@@ -349,8 +349,10 @@
     <string name="gallery_empty_filter_title">Rien ne correspond à ce filtre</string>
     <string name="gallery_empty_filter_body">Essayez une autre période ou une autre recherche.</string>
     <string name="gallery_delete_selected_title">Supprimer la sélection ?</string>
-    <string name="gallery_delete_selected_message">%d éléments seront supprimés de ce téléphone. Cette action est irréversible.</string>
-    <string name="gallery_delete_selected_one">Cet élément sera supprimé de ce téléphone. Cette action est irréversible.</string>
+    <plurals name="gallery_delete_selected_message">
+        <item quantity="one">Cet élément sera supprimé de ce téléphone. Cette action est irréversible.</item>
+        <item quantity="other">%d éléments seront supprimés de ce téléphone. Cette action est irréversible.</item>
+    </plurals>
     <string name="gallery_share_failed">Impossible de partager ces fichiers. Réessayez.</string>
 
     <string name="gallery_select">Sélectionner</string>
