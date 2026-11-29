@@ -22,7 +22,7 @@ import com.truckerload.R
 import com.truckerload.presentation.theme.LocalBrandPalette
 
 private val LogoRingWidth = 1.5.dp
-private const val LogoGlyphPaddingFraction = 0.04f
+private const val LOGO_GLYPH_PADDING_FRACTION = 0.04f
 
 /**
  * Brand mark (shield: loads + diesel + money).
@@ -54,7 +54,7 @@ fun AppBrandLogo(modifier: Modifier = Modifier, size: Dp = 96.dp, cornerRadius: 
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .size(size)
-                .padding(size * LogoGlyphPaddingFraction),
+                .padding(size * LOGO_GLYPH_PADDING_FRACTION),
         )
     }
 }
