@@ -58,9 +58,11 @@ fun PremiumGate(
     val loads by rememberJournalLoadCount(initial = -1)
     when {
         status.allows(feature) -> content()
+
         // After the in-app trial: the driver's own numbers stay on screen, blurred and inert.
         // As on iOS, an empty journal has nothing to blur and gets the plain paywall.
         blurTeaser && loads != 0 -> PremiumBlurTeaser(feature = feature, onBack = onBack, content = content)
+
         else -> PaywallScreen(feature = feature, onBack = onBack)
     }
 }
