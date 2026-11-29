@@ -535,6 +535,7 @@
     <string name="tax_next_quarter">Prochain trimestre : %1$s</string>
     <string name="tax_in_days">Dans %1$d jours</string>
     <string name="tax_income">Revenu</string>
+    <string name="tax_income_from_net">L\'estimation fiscale utilise le net (à recevoir) lorsqu\'il n\'y a pas de montant brut sur le chèque.</string>
     <string name="tax_deductions">Déductions</string>
     <string name="tax_diesel_deduction">Diesel : -$%1$.2f</string>
     <string name="tax_per_diem">Per diem (%1$d jours × $80 × 80 %%) : -$%2$.2f</string>
@@ -683,7 +684,6 @@
     <string name="misc_expense_receipt_remove">Retirer</string>
     <string name="misc_expense_total">Total : %1$s</string>
     <string name="misc_expense_empty">Aucune dépense pour l\'instant. Appuyez sur + pour en ajouter une.</string>
-    <string name="misc_expense_error_amount">Entrez un montant supérieur à zéro</string>
     <string name="misc_expense_error_description">Ajoutez une description</string>
     <string name="misc_expense_error_date">Choisissez une date</string>
     <string name="misc_expense_delete_title">Supprimer la dépense ?</string>
@@ -691,6 +691,8 @@
     <string name="misc_expense_send_title">Envoyer les données</string>
     <string name="misc_expense_send_empty">Rien à envoyer pour l\'instant</string>
     <string name="misc_expense_send_error">Impossible de préparer le fichier</string>
+    <string name="misc_expense_save_failed">Impossible d\'enregistrer cette dépense. Réessayez.</string>
+    <string name="misc_expense_delete_failed">Impossible de supprimer cette dépense. Réessayez.</string>
     <string name="add_load_title">Ajouter un chargement</string>
     <string name="add_or_edit_week_format">Semaine %1$d • %2$s</string>
     <string name="add_select_week">📅 Choisir la semaine</string>
@@ -1473,16 +1475,17 @@
     <string name="tax_send_subtitle">Année %1$d — choisissez quoi inclure</string>
     <string name="tax_send_what_label">Inclure dans le fichier</string>
     <string name="tax_send_section_all">Tout (un fichier, feuilles séparées)</string>
-    <string name="tax_send_section_loads">Chargements seulement</string>
-    <string name="tax_send_section_diesel">Diesel seulement</string>
-    <string name="tax_send_section_per_diem">Per diem seulement</string>
-    <string name="tax_send_section_maintenance">Entretien seulement</string>
+    <string name="tax_send_section_loads">Chargements</string>
+    <string name="tax_send_section_diesel">Diesel</string>
+    <string name="tax_send_section_per_diem">Per diem</string>
+    <string name="tax_send_section_maintenance">Entretien</string>
     <string name="tax_send_apps_hint">Après Envoyer, choisissez une application : Telegram, WhatsApp, courriel, etc.</string>
     <string name="tax_send_preparing">Préparation du fichier…</string>
     <string name="tax_send_action">Envoyer</string>
     <string name="tax_send_share_body">Rapport TruckoRig : %1$s</string>
     <string name="tax_send_chooser_title">Envoyer via…</string>
     <string name="tax_send_empty">Rien à envoyer pour cette année</string>
+    <string name="tax_send_nothing_selected">Sélectionnez au moins une section à envoyer.</string>
     <string name="map_rating_bad">Médiocre</string>
     <string name="map_rating_neutral">Neutre</string>
     <string name="map_rating_no_data">Aucune donnée</string>
@@ -1652,6 +1655,9 @@
     <string name="workbook_per_diem_days">Jours en route (indemnités)</string>
     <string name="workbook_per_diem_rate">Taux d\'indemnité, USD/jour</string>
     <string name="workbook_per_diem_total">Indemnités total, USD</string>
+    <string name="workbook_col_deductible">Déductible (80 %), USD</string>
+    <string name="workbook_per_diem_deductible">Indemnités déductibles (80 %), USD</string>
+    <string name="workbook_per_diem_full">Indemnités 100 %, USD</string>
     <string name="workbook_maint_count">Enregistrements d\'entretien</string>
     <string name="workbook_maint_total">Entretien total, USD</string>
     <string name="workbook_misc_count">Autres dépenses</string>

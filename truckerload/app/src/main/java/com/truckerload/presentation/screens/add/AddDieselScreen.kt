@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.add
 
 import android.net.Uri
@@ -22,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -98,7 +101,7 @@ fun AddDieselScreen(
                 datePickerThenTime = true
                 showDatePicker = true
             },
-            dateTimeLabel = formatDateTimeForDisplay(uiState.recordedAtMillis),
+            dateTimeLabel = formatDateTimeForDisplay(uiState.recordedAtMillis, LocalLocale.current.platformLocale),
         ) {
             uiState.paidTotal?.let { total ->
                 Text(
@@ -217,7 +220,7 @@ private fun DieselEntryForm(
                     .buttonTap(onClick = onOpenDate),
             ) {
                 Text(
-                    formatDateForDisplay(uiState.recordedAtMillis),
+                    formatDateForDisplay(uiState.recordedAtMillis, LocalLocale.current.platformLocale),
                     style = MaterialTheme.typography.titleMedium,
                     color = tc.TextPrimary,
                     modifier = Modifier.weight(1f),

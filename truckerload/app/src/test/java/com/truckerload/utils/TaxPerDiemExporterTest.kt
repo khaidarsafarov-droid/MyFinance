@@ -18,8 +18,9 @@ class TaxPerDiemExporterTest {
         )
         assertTrue(csv.contains("# per_diem_days,2"))
         assertTrue(csv.contains("# per_diem_total_usd,160.0") || csv.contains("# per_diem_total_usd,160"))
+        assertTrue(csv.contains("# per_diem_deductible_usd,128.0") || csv.contains("# per_diem_deductible_usd,128"))
         assertTrue(csv.contains(TaxPerDiemExporter.CSV_HEADER))
         val lines = csv.lines().filter { it.startsWith("2026-") }
-        assertEquals(listOf("2026-06-01,80.00,80.00", "2026-06-03,80.00,80.00"), lines)
+        assertEquals(listOf("2026-06-01,80.00,64.00", "2026-06-03,80.00,64.00"), lines)
     }
 }

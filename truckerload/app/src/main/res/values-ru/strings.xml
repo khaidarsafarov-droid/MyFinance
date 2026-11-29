@@ -540,6 +540,7 @@
     <string name="tax_next_quarter">Следующий квартал: %1$s</string>
     <string name="tax_in_days">Через %1$d дн.</string>
     <string name="tax_income">Доход</string>
+    <string name="tax_income_from_net">Оценка налогов считается от суммы «на руки», если в зарплате нет гросса.</string>
     <string name="tax_deductions">Вычеты</string>
     <string name="tax_diesel_deduction">Дизель: -$%1$.2f</string>
     <string name="tax_per_diem">Per Diem (%1$d дн. × $80 × 80%%): -$%2$.2f</string>
@@ -688,7 +689,6 @@
     <string name="misc_expense_receipt_remove">Убрать</string>
     <string name="misc_expense_total">Всего: %1$s</string>
     <string name="misc_expense_empty">Пока нет расходов. Нажмите +, чтобы добавить.</string>
-    <string name="misc_expense_error_amount">Укажите сумму больше нуля</string>
     <string name="misc_expense_error_description">Добавьте описание</string>
     <string name="misc_expense_error_date">Выберите дату</string>
     <string name="misc_expense_delete_title">Удалить расход?</string>
@@ -696,6 +696,8 @@
     <string name="misc_expense_send_title">Отправить данные</string>
     <string name="misc_expense_send_empty">Пока нечего отправлять</string>
     <string name="misc_expense_send_error">Не удалось подготовить файл</string>
+    <string name="misc_expense_save_failed">Не удалось сохранить расход. Попробуйте ещё раз.</string>
+    <string name="misc_expense_delete_failed">Не удалось удалить расход. Попробуйте ещё раз.</string>
     <string name="add_load_title">Добавить груз</string>
     <string name="add_or_edit_week_format">Неделя %1$d • %2$s</string>
     <string name="add_select_week">📅 Выберите неделю</string>
@@ -1480,16 +1482,17 @@
     <string name="tax_send_subtitle">Год %1$d — выберите, что отправить</string>
     <string name="tax_send_what_label">Что включить в файл</string>
     <string name="tax_send_section_all">Всё вместе (один файл, разные листы)</string>
-    <string name="tax_send_section_loads">Только грузы</string>
-    <string name="tax_send_section_diesel">Только дизель</string>
-    <string name="tax_send_section_per_diem">Только суточные</string>
-    <string name="tax_send_section_maintenance">Только ТО / расходы</string>
+    <string name="tax_send_section_loads">Грузы</string>
+    <string name="tax_send_section_diesel">Дизель</string>
+    <string name="tax_send_section_per_diem">Суточные</string>
+    <string name="tax_send_section_maintenance">ТО / расходы</string>
     <string name="tax_send_apps_hint">После «Отправить» выберите приложение: Telegram, WhatsApp, почту и т.д.</string>
     <string name="tax_send_preparing">Подготовка файла…</string>
     <string name="tax_send_action">Отправить</string>
     <string name="tax_send_share_body">Отчёт TruckoRig: %1$s</string>
     <string name="tax_send_chooser_title">Отправить через…</string>
     <string name="tax_send_empty">Нечего отправлять за этот год</string>
+    <string name="tax_send_nothing_selected">Выберите хотя бы один раздел, чтобы отправить.</string>
     <string name="map_rating_bad">Плохо</string>
     <string name="map_rating_neutral">Нейтрально</string>
     <string name="map_rating_no_data">Нет данных</string>
@@ -1659,6 +1662,9 @@
     <string name="workbook_per_diem_days">Дней на рейсах (суточные)</string>
     <string name="workbook_per_diem_rate">Ставка суточных, USD/день</string>
     <string name="workbook_per_diem_total">Суточные всего, USD</string>
+    <string name="workbook_col_deductible">К вычету (80%), USD</string>
+    <string name="workbook_per_diem_deductible">Суточные к вычету (80%), USD</string>
+    <string name="workbook_per_diem_full">Суточные 100%, USD</string>
     <string name="workbook_maint_count">Записей ТО</string>
     <string name="workbook_maint_total">ТО всего, USD</string>
     <string name="workbook_misc_count">Прочих расходов</string>

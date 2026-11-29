@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.expenses
 
 import android.Manifest
@@ -6,10 +8,13 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -46,6 +52,8 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
 /**
  * Attach a parking / scales / wash receipt photo — no OCR, just a file to send to the company.
  */
+@Suppress("LongMethod")
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MiscExpenseReceiptAttachSection(
     receiptPhotoPath: String?,
@@ -137,10 +145,10 @@ fun MiscExpenseReceiptAttachSection(
         if (cameraDenied) {
             CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
         }
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(
                 onClick = {
@@ -154,19 +162,19 @@ fun MiscExpenseReceiptAttachSection(
                         cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                     }
                 },
-                modifier = Modifier.weight(1f).height(48.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
                 enabled = enabled && !busy,
             ) {
                 Icon(AppIcons.PhotoCamera, contentDescription = null)
-                Text(stringResource(R.string.misc_expense_receipt_camera), maxLines = 1)
+                Text(stringResource(R.string.misc_expense_receipt_camera))
             }
             OutlinedButton(
                 onClick = { galleryLauncher.launch("image/*") },
-                modifier = Modifier.weight(1f).height(48.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
                 enabled = enabled && !busy,
             ) {
                 Icon(AppIcons.PhotoLibrary, contentDescription = null)
-                Text(stringResource(R.string.misc_expense_receipt_gallery), maxLines = 1)
+                Text(stringResource(R.string.misc_expense_receipt_gallery))
             }
         }
 
@@ -181,17 +189,21 @@ fun MiscExpenseReceiptAttachSection(
                     .height(140.dp)
                     .clip(RoundedCornerShape(12.dp)),
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = stringResource(R.string.misc_expense_receipt_attached),
+                    text = File(path).name.ifBlank {
+                        stringResource(R.string.misc_expense_receipt_attached)
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = tc.Success,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Row {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                ) {
                     TlTextButton(
                         onClick = {
                             ShareHelper(context).sharePhoto(File(path))

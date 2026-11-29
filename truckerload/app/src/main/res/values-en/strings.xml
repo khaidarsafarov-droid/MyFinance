@@ -534,6 +534,7 @@
     <string name="tax_next_quarter">Next quarter: %1$s</string>
     <string name="tax_in_days">In %1$d days</string>
     <string name="tax_income">Income</string>
+    <string name="tax_income_from_net">Tax estimate uses take-home (net) pay when a gross amount is not on the paycheck.</string>
     <string name="tax_deductions">Deductions</string>
     <string name="tax_diesel_deduction">Diesel: -$%1$.2f</string>
     <string name="tax_per_diem">Per Diem (%1$d days × $80 × 80%%): -$%2$.2f</string>
@@ -682,7 +683,6 @@
     <string name="misc_expense_receipt_remove">Remove</string>
     <string name="misc_expense_total">Total: %1$s</string>
     <string name="misc_expense_empty">No expenses yet. Tap + to add one.</string>
-    <string name="misc_expense_error_amount">Enter an amount greater than zero</string>
     <string name="misc_expense_error_description">Add a description</string>
     <string name="misc_expense_error_date">Pick a date</string>
     <string name="misc_expense_delete_title">Delete expense?</string>
@@ -690,6 +690,8 @@
     <string name="misc_expense_send_title">Send data</string>
     <string name="misc_expense_send_empty">Nothing to send yet</string>
     <string name="misc_expense_send_error">Could not prepare the file</string>
+    <string name="misc_expense_save_failed">Couldn\'t save this expense. Try again.</string>
+    <string name="misc_expense_delete_failed">Couldn\'t delete this expense. Try again.</string>
     <string name="add_load_title">Add load</string>
     <string name="add_or_edit_week_format">Week %1$d • %2$s</string>
     <string name="add_select_week">📅 Select week</string>
@@ -1470,16 +1472,17 @@
     <string name="tax_send_subtitle">Year %1$d — choose what to include</string>
     <string name="tax_send_what_label">Include in the file</string>
     <string name="tax_send_section_all">Everything (one file, separate sheets)</string>
-    <string name="tax_send_section_loads">Loads only</string>
-    <string name="tax_send_section_diesel">Diesel only</string>
-    <string name="tax_send_section_per_diem">Per diem only</string>
-    <string name="tax_send_section_maintenance">Maintenance only</string>
+    <string name="tax_send_section_loads">Loads</string>
+    <string name="tax_send_section_diesel">Diesel</string>
+    <string name="tax_send_section_per_diem">Per diem</string>
+    <string name="tax_send_section_maintenance">Maintenance</string>
     <string name="tax_send_apps_hint">After Send, pick an app: Telegram, WhatsApp, email, etc.</string>
     <string name="tax_send_preparing">Preparing file…</string>
     <string name="tax_send_action">Send</string>
     <string name="tax_send_share_body">TruckoRig report: %1$s</string>
     <string name="tax_send_chooser_title">Send via…</string>
     <string name="tax_send_empty">Nothing to send for this year</string>
+    <string name="tax_send_nothing_selected">Select at least one section to send.</string>
     <string name="map_rating_bad">Poor</string>
     <string name="map_rating_neutral">Neutral</string>
     <string name="map_rating_no_data">No data</string>
@@ -1649,6 +1652,9 @@
     <string name="workbook_per_diem_days">Days on the road (per diem)</string>
     <string name="workbook_per_diem_rate">Per diem rate, USD/day</string>
     <string name="workbook_per_diem_total">Per diem total, USD</string>
+    <string name="workbook_col_deductible">Deductible (80%), USD</string>
+    <string name="workbook_per_diem_deductible">Per diem deductible (80%), USD</string>
+    <string name="workbook_per_diem_full">Per diem 100%, USD</string>
     <string name="workbook_maint_count">Maintenance records</string>
     <string name="workbook_maint_total">Maintenance total, USD</string>
     <string name="workbook_misc_count">Other expenses</string>
