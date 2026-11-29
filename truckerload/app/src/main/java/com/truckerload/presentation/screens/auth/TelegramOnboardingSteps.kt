@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -19,10 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.data.preferences.SettingsDataStore
-import com.truckerload.data.remote.TelegramTokenActivator
 import com.truckerload.presentation.screens.settings.TelegramPairingBlock
 import com.truckerload.presentation.theme.LocalTruckColors
-import kotlinx.coroutines.launch
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
@@ -31,10 +28,7 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
 internal fun TelegramOnboardingTokenStep(onSaved: () -> Unit, onLater: () -> Unit) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var tokenInput by remember { mutableStateOf("") }
-    var saving by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    val state = rememberTelegramTokenSaveState()
 
     Text(
         text = stringResource(R.string.telegram_onboarding_steps_title),
@@ -52,56 +46,25 @@ internal fun TelegramOnboardingTokenStep(onSaved: () -> Unit, onLater: () -> Uni
     OutlinedButton(
         onClick = { BotFatherLinks.open(context) },
         modifier = Modifier.fillMaxWidth().height(48.dp),
-        enabled = !saving,
+        enabled = !state.saving,
     ) {
         Text(stringResource(R.string.telegram_onboarding_open_botfather))
     }
-    TelegramTokenField(
-        value = tokenInput,
-        onValueChange = {
-            tokenInput = it
-            error = null
-        },
-        enabled = !saving,
-    )
-    error?.let {
+    TelegramTokenField(value = state.input, onValueChange = state::edit, enabled = !state.saving)
+    state.error?.let {
         Text(it, color = tc.AccentExpense, style = MaterialTheme.typography.bodySmall)
     }
     Button(
-        onClick = {
-            if (saving) return@Button
-            val token = tokenInput.trim()
-            if (token.isBlank()) {
-                error = context.getString(R.string.settings_telegram_token_missing)
-                return@Button
-            }
-            scope.launch {
-                saving = true
-                error = null
-                val result = TelegramTokenActivator.saveAndStart(context, token)
-                saving = false
-                result.fold(
-                    onSuccess = {
-                        tokenInput = ""
-                        onSaved()
-                    },
-                    onFailure = { err -> error = telegramTokenErrorText(context, err) },
-                )
-            }
-        },
+        onClick = { state.save(onSaved) },
         modifier = Modifier.fillMaxWidth().height(52.dp),
-        enabled = tokenInput.isNotBlank() && !saving,
+        enabled = state.input.isNotBlank() && !state.saving,
     ) {
-        Text(
-            stringResource(
-                if (saving) R.string.settings_telegram_checking else R.string.telegram_onboarding_save,
-            ),
-        )
+        Text(stringResource(if (state.saving) R.string.settings_telegram_checking else R.string.telegram_onboarding_save))
     }
     TextButton(
-        onClick = { if (!saving) onLater() },
+        onClick = { if (!state.saving) onLater() },
         modifier = Modifier.fillMaxWidth(),
-        enabled = !saving,
+        enabled = !state.saving,
     ) {
         Text(stringResource(R.string.telegram_onboarding_later), color = tc.TextSecondary)
     }

@@ -175,6 +175,8 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Robolectric screenshot tests (NATIVE graphics) outgrow Gradle's 512 MB default test heap.
+        unitTests.all { maxHeapSize = "2g" }
     }
 
     compileOptions {

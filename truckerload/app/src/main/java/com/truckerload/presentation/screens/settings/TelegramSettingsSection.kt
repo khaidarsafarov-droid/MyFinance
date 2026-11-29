@@ -27,13 +27,12 @@ import com.truckerload.R
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.remote.TelegramBotHealth
-import com.truckerload.data.remote.TelegramTokenActivator
 import com.truckerload.presentation.components.BotStatusBadge
 import com.truckerload.presentation.components.dialogAboveIme
 import com.truckerload.presentation.components.dialogBodyScroll
 import com.truckerload.presentation.screens.auth.BotFatherLinks
 import com.truckerload.presentation.screens.auth.TelegramTokenField
-import com.truckerload.presentation.screens.auth.telegramTokenErrorText
+import com.truckerload.presentation.screens.auth.rememberTelegramTokenSaveState
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.presentation.theme.BentoGlassSection
@@ -137,7 +136,8 @@ fun TelegramSettingsSection() {
                     }
                 }
                 val testLabel: @Composable RowScope.() -> Unit = {
-                    Text(stringResource(if (testing) R.string.settings_telegram_checking else R.string.settings_telegram_test))
+                    val label = if (testing) R.string.settings_telegram_checking else R.string.settings_telegram_test
+                    Text(stringResource(label))
                 }
                 val half = Modifier.weight(1f).height(44.dp)
                 // Until the chat is linked, «Открыть бота и привязать» below is the one gold action.
@@ -178,15 +178,11 @@ fun TelegramSettingsSection() {
 
 @Composable
 private fun TelegramTokenDialog(onDismiss: () -> Unit, onSaved: () -> Unit) {
-    val context = LocalContext.current
     val tc = LocalTruckColors.current
-    val scope = rememberCoroutineScope()
-    var tokenInput by remember { mutableStateOf("") }
-    var saving by remember { mutableStateOf(false) }
-    var dialogError by remember { mutableStateOf<String?>(null) }
+    val state = rememberTelegramTokenSaveState()
 
     AlertDialog(
-        onDismissRequest = { if (!saving) onDismiss() },
+        onDismissRequest = { if (!state.saving) onDismiss() },
         modifier = Modifier.dialogAboveIme(),
         containerColor = tc.CardBackground,
         titleContentColor = tc.TextPrimary,
@@ -202,50 +198,25 @@ private fun TelegramTokenDialog(onDismiss: () -> Unit, onSaved: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = tc.TextSecondary,
                 )
-                TelegramTokenField(
-                    value = tokenInput,
-                    onValueChange = {
-                        tokenInput = it
-                        dialogError = null
-                    },
-                    enabled = !saving,
-                )
-                dialogError?.let { error ->
+                TelegramTokenField(value = state.input, onValueChange = state::edit, enabled = !state.saving)
+                state.error?.let { error ->
                     Text(text = error, style = MaterialTheme.typography.bodySmall, color = tc.AccentExpense)
                 }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = {
-                    if (saving) return@TextButton
-                    val token = tokenInput.trim()
-                    if (token.isBlank()) {
-                        dialogError = context.getString(R.string.settings_telegram_token_missing)
-                        return@TextButton
-                    }
-                    scope.launch {
-                        saving = true
-                        dialogError = null
-                        // Same shape check + Keystore-safe persist as onboarding (no junk getMe).
-                        val result = TelegramTokenActivator.saveAndStart(context, token)
-                        saving = false
-                        result.fold(
-                            onSuccess = { onSaved() },
-                            onFailure = { err -> dialogError = telegramTokenErrorText(context, err) },
-                        )
-                    }
-                },
-                enabled = tokenInput.isNotBlank() && !saving,
+                onClick = { state.save(onSaved) },
+                enabled = state.input.isNotBlank() && !state.saving,
             ) {
                 Text(
-                    text = stringResource(if (saving) R.string.settings_telegram_checking else R.string.common_save),
+                    text = stringResource(if (state.saving) R.string.settings_telegram_checking else R.string.common_save),
                     color = tc.AccentPrimary,
                 )
             }
         },
         dismissButton = {
-            TextButton(onClick = { if (!saving) onDismiss() }, enabled = !saving) {
+            TextButton(onClick = { if (!state.saving) onDismiss() }, enabled = !state.saving) {
                 Text(stringResource(R.string.common_cancel), color = tc.TextSecondary)
             }
         },

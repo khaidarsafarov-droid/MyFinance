@@ -35,9 +35,6 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
 import com.truckerload.presentation.theme.LocalTruckColors
 import kotlinx.coroutines.launch
 
-/** Whether the bot's @username (needed for the Start deep link) is known yet. */
-internal enum class BotLookup { LOADING, READY, FAILED }
-
 /**
  * Paired state with an Unlink action, or the one-time Start (`/start <code>`) needed to link.
  * While the bot's @username loads, or if Telegram cannot be reached, a status and Retry are
@@ -93,6 +90,26 @@ fun TelegramPairingBlock(
         return
     }
 
+    TelegramPairingPrompt(
+        code = code,
+        botUsername = botUsername,
+        lookup = lookup,
+        openLabelRes = openLabelRes,
+        onRetry = { attempt++ },
+    )
+}
+
+/** Unpaired state: the code hint, then the Start deep link, a retry, or a loading line. */
+@Composable
+internal fun TelegramPairingPrompt(
+    code: String?,
+    botUsername: String?,
+    lookup: BotLookup,
+    @StringRes openLabelRes: Int,
+    onRetry: () -> Unit,
+) {
+    val context = LocalContext.current
+    val tc = LocalTruckColors.current
     code?.let { pairingCode ->
         Text(
             text = stringResource(R.string.settings_telegram_pair_hint, pairingCode),
@@ -100,11 +117,10 @@ fun TelegramPairingBlock(
             color = tc.TextSecondary,
         )
     }
-    val username = botUsername
     when {
-        lookup == BotLookup.READY && username != null && code != null -> Button(
+        lookup == BotLookup.READY && botUsername != null && code != null -> Button(
             onClick = {
-                val link = Uri.parse("https://t.me/$username?start=$code")
+                val link = Uri.parse("https://t.me/$botUsername?start=$code")
                 runCatching {
                     context.startActivity(
                         Intent(Intent.ACTION_VIEW, link).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -123,27 +139,33 @@ fun TelegramPairingBlock(
                 color = tc.AccentExpense,
             )
             OutlinedButton(
-                onClick = { attempt++ },
+                onClick = onRetry,
                 modifier = Modifier.fillMaxWidth().height(44.dp),
             ) {
                 Text(stringResource(R.string.empty_retry))
             }
         }
 
-        else -> Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
-                strokeWidth = 2.dp,
-                color = tc.AccentPrimary,
-            )
-            Text(
-                text = stringResource(R.string.settings_telegram_bot_loading),
-                style = MaterialTheme.typography.bodySmall,
-                color = tc.TextSecondary,
-            )
-        }
+        else -> BotLoadingRow()
+    }
+}
+
+@Composable
+private fun BotLoadingRow() {
+    val tc = LocalTruckColors.current
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(16.dp),
+            strokeWidth = 2.dp,
+            color = tc.AccentPrimary,
+        )
+        Text(
+            text = stringResource(R.string.settings_telegram_bot_loading),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.TextSecondary,
+        )
     }
 }

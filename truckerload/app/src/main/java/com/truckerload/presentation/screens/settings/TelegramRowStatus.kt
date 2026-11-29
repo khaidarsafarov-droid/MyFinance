@@ -13,3 +13,6 @@ internal object TelegramRowStatus {
         else -> R.string.settings_row_telegram_connected
     }
 }
+
+/** Whether the bot's @username (needed for the Start deep link) is known yet. */
+internal enum class BotLookup { LOADING, READY, FAILED }
