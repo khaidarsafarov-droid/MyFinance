@@ -94,6 +94,7 @@ internal fun HomeRecentHeader(
     onFilterSelected: (LoadFilter) -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenMonthPicker: () -> Unit,
+    onSelectAllLoads: () -> Unit = { onFilterSelected(LoadFilter.ALL) },
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -117,6 +118,7 @@ internal fun HomeRecentHeader(
                 onFilterSelected = onFilterSelected,
                 onOpenCalendar = onOpenCalendar,
                 onOpenMonthPicker = onOpenMonthPicker,
+                onSelectAllLoads = onSelectAllLoads,
             )
         }
     }

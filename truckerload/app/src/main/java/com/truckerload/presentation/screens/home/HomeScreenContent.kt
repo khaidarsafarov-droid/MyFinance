@@ -132,6 +132,7 @@ internal fun HomeScreenContent(
         HomeMonthWeekPickerDialog(
             initialYear = initialYear,
             initialMonth = initialMonth,
+            availableYears = viewModel.availableYears(),
             selectedWeekStart = uiState.selectedWeekStart.takeIf {
                 uiState.filter == LoadFilter.CALENDAR_WEEK && uiState.selectedMonth != null
             },
@@ -285,6 +286,7 @@ internal fun HomeScreenContent(
                             onFilterSelected = viewModel::setFilter,
                             onOpenCalendar = onOpenCalendar,
                             onOpenMonthPicker = { showMonthPicker = true },
+                            onSelectAllLoads = viewModel::selectAllLoads,
                             modifier = Modifier.padding(bottom = 4.dp),
                         )
                     }
@@ -298,6 +300,7 @@ internal fun HomeScreenContent(
                             onFilterSelected = viewModel::setFilter,
                             onOpenCalendar = onOpenCalendar,
                             onOpenMonthPicker = { showMonthPicker = true },
+                            onSelectAllLoads = viewModel::selectAllLoads,
                         )
                     }
                 }
