@@ -809,22 +809,18 @@
     <string name="premium_plan_trial">Essai gratuit : %1$s</string>
     <plurals name="premium_trial_days">
         <item quantity="one">%d jour</item>
-        <item quantity="many">%d de jours</item>
         <item quantity="other">%d jours</item>
     </plurals>
     <plurals name="premium_trial_weeks">
         <item quantity="one">%d semaine</item>
-        <item quantity="many">%d de semaines</item>
         <item quantity="other">%d semaines</item>
     </plurals>
     <plurals name="premium_trial_months">
         <item quantity="one">%d mois</item>
-        <item quantity="many">%d de mois</item>
         <item quantity="other">%d mois</item>
     </plurals>
     <plurals name="premium_trial_years">
         <item quantity="one">%d an</item>
-        <item quantity="many">%d d\'ans</item>
         <item quantity="other">%d ans</item>
     </plurals>
     <string name="premium_play_trial">Vous êtes sur la version gratuite. Le mois gratuit n\'a pas commencé — il commence seulement après l\'abonnement dans Google Play.</string>
