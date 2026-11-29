@@ -1630,7 +1630,7 @@
     <ID>ReturnCount:GalleryCatalog.kt$GalleryCatalog$fun groupKey(item: GalleryMediaRef, knownLoadIds: Set&lt;String&gt;): String</ID>
     <ID>ReturnCount:GalleryCatalog.kt$GalleryCatalog$private fun cardMatches( card: GalleryLoadCard, items: List&lt;GalleryMediaRef&gt;, needle: String, unlinkedLabel: String, locale: Locale, ): Boolean</ID>
     <ID>ReturnCount:GalleryMediaViewModel.kt$GalleryMediaViewModel$private fun arg(handle: SavedStateHandle, key: String): String?</ID>
-    <ID>ReturnCount:GalleryThumbnail.kt$internal fun decodeGalleryThumbnail(path: String, maxEdgePx: Int): Bitmap?</ID>
+    <ID>ReturnCount:GalleryThumbnail.kt$internal fun decodeGalleryThumbnail(path: String, maxEdgePx: Int, pageIndex: Int = 0): Bitmap?</ID>
     <ID>ReturnCount:HeroPeriodFigures.kt$internal fun fitSingleLineFontSize( preferred: TextUnit, minFontSize: TextUnit, maxWidthPx: Int, widthAt: (Float) -&gt; Int, ): TextUnit</ID>
     <ID>ReturnCount:HeroPeriodFigures.kt$internal fun largestFittingSize( min: Float, max: Float, fits: (Float) -&gt; Boolean, ): Float</ID>
     <ID>ReturnCount:HomeListBuilder.kt$fun flattenedListItems( filter: LoadFilter, selectedYear: Int?, filteredLoads: List&lt;Load&gt;, ): List&lt;HomeListItem&gt;</ID>

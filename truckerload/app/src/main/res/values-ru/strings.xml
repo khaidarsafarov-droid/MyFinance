@@ -1590,6 +1590,12 @@
     <string name="share_import_rejected_body">Похоже, это не груз. Ничего не добавлено.</string>
     <string name="share_import_duplicate_title">Уже есть</string>
     <string name="share_import_duplicate_body">Такой груз уже в TruckoRig. Новый не добавлен.</string>
+    <string name="share_import_too_large_title">Файл слишком большой</string>
+    <string name="share_import_unreadable_title">Не удалось прочитать файл</string>
+    <string name="share_import_sign_in_title">Нужен вход</string>
+    <string name="gallery_pdf_previous">Предыдущая страница</string>
+    <string name="gallery_pdf_next">Следующая страница</string>
+    <string name="gallery_open_pdf">Открыть PDF</string>
     <string name="share_import_too_large">Файл слишком большой. Ничего не добавлено.</string>
     <string name="share_import_unreadable">Не удалось прочитать. Ничего не добавлено.</string>
     <string name="share_import_sign_in">Откройте TruckoRig и войдите, затем отправьте груз ещё раз.</string>

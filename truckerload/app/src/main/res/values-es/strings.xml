@@ -1582,6 +1582,12 @@
     <string name="share_import_rejected_body">Esto no parece una carga. No se añadió nada.</string>
     <string name="share_import_duplicate_title">Ya está guardada</string>
     <string name="share_import_duplicate_body">Esta carga ya está en TruckoRig. No se añadió nada nuevo.</string>
+    <string name="share_import_too_large_title">Archivo demasiado grande</string>
+    <string name="share_import_unreadable_title">No se pudo leer el archivo</string>
+    <string name="share_import_sign_in_title">Inicia sesión para importar</string>
+    <string name="gallery_pdf_previous">Página anterior</string>
+    <string name="gallery_pdf_next">Página siguiente</string>
+    <string name="gallery_open_pdf">Abrir PDF</string>
     <string name="share_import_too_large">El archivo es demasiado grande. No se añadió nada.</string>
     <string name="share_import_unreadable">No se pudo leer. No se añadió nada.</string>
     <string name="share_import_sign_in">Abre TruckoRig e inicia sesión, luego comparte la carga otra vez.</string>
