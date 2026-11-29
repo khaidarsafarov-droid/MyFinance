@@ -525,6 +525,9 @@
     <string name="add_paycheck_file_hint">Выберите PDF, фото или документ — приложение подставит сумму. Сохранение только после вашего подтверждения.</string>
     <string name="add_paycheck_parsing">Чтение файла…</string>
     <string name="add_paycheck_file_name">Файл: %1$s</string>
+    <string name="add_paycheck_replace_title">Заменить зарплату за эту неделю?</string>
+    <string name="add_paycheck_replace_message">За %1$s уже есть зарплата: %2$s. Заменить на %3$s?</string>
+    <string name="add_paycheck_replace_confirm">Заменить</string>
     <string name="add_paycheck_file_parsed">Зарплата распознана. Проверьте сумму и неделю, затем нажмите «Сохранить».</string>
     <string name="add_paycheck_file_totals_mismatch">Итоги на стейтменте не сходятся между собой. Проверьте сумму и неделю перед сохранением.</string>
     <string name="add_paycheck_file_read_failed">Не удалось прочитать файл. Попробуйте другой документ или введите сумму вручную.</string>
