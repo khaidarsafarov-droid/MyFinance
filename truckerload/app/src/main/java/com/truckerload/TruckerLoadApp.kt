@@ -9,6 +9,7 @@ import com.truckerload.sync.AppJournalWriteEffects
 import com.truckerload.sync.MaintenanceReminderCoordinator
 import com.truckerload.utils.DirectBoot
 import java.util.concurrent.atomic.AtomicBoolean
+import androidx.core.content.edit
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -388,7 +389,7 @@ class TruckerLoadApp : Application(), Configuration.Provider {
         ).forEach { name ->
             wm.cancelUniqueWork(name)
         }
-        prefs.edit().putBoolean(KEY_RETIRED_CLOUD_WORK_CANCELLED, true).apply()
+        prefs.edit { putBoolean(KEY_RETIRED_CLOUD_WORK_CANCELLED, true) }
     }
 
     /**

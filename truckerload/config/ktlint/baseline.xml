@@ -16,13 +16,13 @@
     </file>
     <file name="src/main/java/com/truckerload/TruckerLoadApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="73" column="24" source="standard:class-signature" />
-        <error line="73" column="39" source="standard:class-signature" />
-        <error line="277" column="9" source="standard:class-signature" />
+        <error line="74" column="24" source="standard:class-signature" />
+        <error line="74" column="39" source="standard:class-signature" />
         <error line="278" column="9" source="standard:class-signature" />
         <error line="279" column="9" source="standard:class-signature" />
-        <error line="279" column="49" source="standard:class-signature" />
-        <error line="365" column="20" source="standard:trailing-comma-on-call-site" />
+        <error line="280" column="9" source="standard:class-signature" />
+        <error line="280" column="49" source="standard:class-signature" />
+        <error line="366" column="20" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/truckerload/data/auth/PasswordPolicy.kt">
         <error line="29" column="1" source="standard:blank-line-between-when-conditions" />
