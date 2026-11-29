@@ -99,12 +99,15 @@ internal fun HomeScreenContent(
     weeklyGoal: Double = 0.0,
     profileComplete: Boolean = true,
     totalLoadCount: Int = 0,
+    hasDiesel: Boolean = false,
+    isOffline: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val tc = LocalTruckColors.current
     val paging = if (useRoomPaging) pagedLoads else null
     var showMonthPicker by remember { mutableStateOf(false) }
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val swipeSettleGeneration by viewModel.swipeSettleGeneration.collectAsStateWithLifecycle()
     val deleteError by viewModel.deleteError.collectAsStateWithLifecycle()
     val tabletChrome = com.truckerload.presentation.utils.useNavigationRail()
@@ -264,6 +267,8 @@ internal fun HomeScreenContent(
                         totalLoadCount = totalLoadCount,
                         profileComplete = profileComplete,
                         weeklyGoal = weeklyGoal,
+                        hasDiesel = hasDiesel,
+                        isOffline = isOffline,
                     )
                 }
 
@@ -304,32 +309,20 @@ internal fun HomeScreenContent(
                 val pagingRefreshLoading = paging != null &&
                     paging.loadState.refresh is LoadState.Loading
                 if (HomeRefreshPolicy.shouldShowEmptyJournal(visibleItemCount, pagingRefreshLoading)) {
-                    item(key = "empty_${uiState.filter}", contentType = "empty") {
-                        HomeEmptyJournal(
-                            title = when (uiState.filter) {
-                                LoadFilter.ALL -> stringResource(R.string.home_empty_all_title)
-                                LoadFilter.CALENDAR_WEEK -> stringResource(R.string.home_empty_calendar_week)
-                                LoadFilter.CALENDAR_DATE -> stringResource(R.string.home_empty_calendar_date)
-                                LoadFilter.YESTERDAY -> stringResource(R.string.home_empty_yesterday)
-                                LoadFilter.THIS_WEEK -> stringResource(R.string.home_empty_this_week)
-                                LoadFilter.LAST_WEEK -> stringResource(R.string.home_empty_last_week)
-                                LoadFilter.THIS_MONTH -> stringResource(R.string.home_empty_this_month)
-                                LoadFilter.DISPUTE -> stringResource(R.string.home_empty_dispute)
+                    item(key = "empty_${uiState.filter}_${searchQuery.isNotBlank()}", contentType = "empty") {
+                        HomeJournalEmptyContent(
+                            filter = uiState.filter,
+                            searchQuery = searchQuery,
+                            onAddLoad = onAddLoad,
+                            onClearSearch = {
+                                viewModel.setSearchQuery("")
+                                viewModel.setSearchExpanded(false)
                             },
-                            body = if (uiState.filter == LoadFilter.THIS_WEEK || uiState.filter == LoadFilter.ALL) {
-                                stringResource(R.string.ux_home_empty_reciprocity)
-                            } else {
-                                stringResource(R.string.home_empty_filtered_body)
+                            onResetFilter = {
+                                viewModel.setSearchQuery("")
+                                viewModel.setSearchExpanded(false)
+                                viewModel.setFilter(LoadFilter.THIS_WEEK)
                             },
-                            ctaLabel = stringResource(
-                                if (uiState.filter == LoadFilter.ALL || uiState.filter == LoadFilter.THIS_WEEK) {
-                                    R.string.empty_add_first_load
-                                } else {
-                                    R.string.home_empty_cta
-                                },
-                            ),
-                            onCta = onAddLoad,
-                            modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     }
                 } else if (paging != null) {

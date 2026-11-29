@@ -426,6 +426,16 @@
     <string name="home_calendar_title">Load calendar</string>
     <string name="home_year_format">%1$d</string>
     <string name="home_search_hint">Trip ID, city, or date (10/25/2023)…</string>
+    <string name="home_journal_nothing_found">Nothing found</string>
+    <string name="home_search_clear">Clear search</string>
+    <string name="home_reset_filter">Reset filter</string>
+    <string name="home_goal_ring_caption">of goal</string>
+    <string name="home_week_hero_goal_cd">%1$s earned, %2$s of a %3$s goal</string>
+    <string name="period_report_preparing">Preparing report…</string>
+    <string name="unit_km">km</string>
+    <string name="unit_mi">mi</string>
+    <string name="unit_liter_short">L</string>
+    <string name="unit_gallon_short">gal</string>
     <string name="home_filter_calendar">Calendar</string>
     <string name="home_filter_yesterday">Yesterday</string>
     <string name="home_filter_this_week">This week</string>
@@ -1509,7 +1519,6 @@
     <string name="nav_stats">Stats</string>
     <string name="home_week_chip">Week %1$d · %2$s</string>
     <string name="home_week_of_goal">of %1$s goal</string>
-    <string name="home_goal_of_percent">%1$d%% of goal</string>
     <string name="home_stat_rate_per_mile">Rate per mile</string>
     <string name="home_stat_miles">Miles</string>
     <string name="home_stat_loads">Loads</string>

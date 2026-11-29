@@ -1,12 +1,15 @@
 package com.truckerload.presentation.screens.home
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
+import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.utils.PeriodReportFormat
 import com.truckerload.utils.PeriodReportShare
@@ -45,10 +49,12 @@ internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): ()
     val failedMessage = stringResource(R.string.period_report_failed)
     val ready by viewModel.shareReady.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
+    val preparing by viewModel.preparing.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
 
     LaunchedEffect(ready) {
         val share = ready ?: return@LaunchedEffect
+        open = false
         runCatching { PeriodReportShare.share(context, share) }
             .onFailure {
                 Toast.makeText(context, failedMessage, Toast.LENGTH_LONG).show()
@@ -62,11 +68,9 @@ internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): ()
     }
     if (open) {
         PeriodReportFormatDialog(
-            onDismiss = { open = false },
-            onPick = { format ->
-                open = false
-                viewModel.share(state, driverName, format)
-            },
+            preparing = preparing,
+            onDismiss = { if (!preparing) open = false },
+            onPick = { format -> viewModel.share(state, driverName, format) },
         )
     }
     return { open = true }
@@ -121,23 +125,47 @@ internal fun HomeRecentHeader(
 }
 
 @Composable
-private fun PeriodReportFormatDialog(onDismiss: () -> Unit, onPick: (PeriodReportFormat) -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface) {
-            Column(modifier = Modifier.padding(vertical = 12.dp)) {
+private fun PeriodReportFormatDialog(preparing: Boolean, onDismiss: () -> Unit, onPick: (PeriodReportFormat) -> Unit) {
+    val tc = LocalTruckColors.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = tc.CardBackground,
+        titleContentColor = tc.TextPrimary,
+        textContentColor = tc.TextPrimary,
+        title = { Text(stringResource(R.string.period_report_title)) },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (preparing) {
+                    CircularProgressIndicator(color = tc.AccentPrimary)
+                    Text(
+                        text = stringResource(R.string.period_report_preparing),
+                        color = tc.TextSecondary,
+                    )
+                }
                 TextButton(
                     onClick = { onPick(PeriodReportFormat.PDF) },
+                    enabled = !preparing,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(stringResource(R.string.period_report_as_pdf))
+                    Text(stringResource(R.string.period_report_as_pdf), color = tc.AccentPrimary)
                 }
                 TextButton(
                     onClick = { onPick(PeriodReportFormat.TEXT) },
+                    enabled = !preparing,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(stringResource(R.string.period_report_as_text))
+                    Text(stringResource(R.string.period_report_as_text), color = tc.AccentPrimary)
                 }
             }
-        }
-    }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !preparing) {
+                Text(stringResource(R.string.common_cancel), color = tc.AccentPrimary)
+            }
+        },
+    )
 }

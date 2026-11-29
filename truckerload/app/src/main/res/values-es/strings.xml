@@ -426,6 +426,16 @@
     <string name="home_calendar_title">Calendario de cargas</string>
     <string name="home_year_format">%1$d</string>
     <string name="home_search_hint">Trip ID, ciudad o fecha (10/25/2023)…</string>
+    <string name="home_journal_nothing_found">No se encontró nada</string>
+    <string name="home_search_clear">Borrar búsqueda</string>
+    <string name="home_reset_filter">Restablecer filtro</string>
+    <string name="home_goal_ring_caption">del objetivo</string>
+    <string name="home_week_hero_goal_cd">%1$s ganados, %2$s de un objetivo de %3$s</string>
+    <string name="period_report_preparing">Preparando el informe…</string>
+    <string name="unit_km">km</string>
+    <string name="unit_mi">mi</string>
+    <string name="unit_liter_short">L</string>
+    <string name="unit_gallon_short">gal</string>
     <string name="home_filter_calendar">Calendario</string>
     <string name="home_filter_yesterday">Ayer</string>
     <string name="home_filter_this_week">Esta semana</string>
@@ -1509,7 +1519,6 @@
     <string name="nav_stats">Estadísticas</string>
     <string name="home_week_chip">Semana %1$d · %2$s</string>
     <string name="home_week_of_goal">de la meta %1$s</string>
-    <string name="home_goal_of_percent">%1$d%% de la meta</string>
     <string name="home_stat_rate_per_mile">Tarifa por milla</string>
     <string name="home_stat_miles">Millas</string>
     <string name="home_stat_loads">Cargas</string>
