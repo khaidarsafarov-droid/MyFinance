@@ -282,4 +282,3 @@ fun DieselJournalScreen(
         }
     }
 }
-
