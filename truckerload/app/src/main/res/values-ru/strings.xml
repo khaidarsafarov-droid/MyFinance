@@ -5,7 +5,7 @@
     <string name="discard_changes_title">Отменить изменения?</string>
     <string name="discard_changes_message">Правки на этом экране пропадут.</string>
     <string name="discard_changes_keep">Продолжить правку</string>
-    <string name="discard_changes_confirm">Отменить</string>
+    <string name="discard_changes_confirm">Не сохранять</string>
     <string name="a11y_previous_week">Предыдущая неделя</string>
     <string name="a11y_next_week">Следующая неделя</string>
     <string name="a11y_previous_year">Предыдущий год</string>
@@ -1428,6 +1428,7 @@
     <string name="home_delete_failed">Не удалось удалить груз</string>
     <string name="ocr_image_disabled">OCR отключён: отправьте текст груза или чека</string>
     <string name="settings_cd_export_csv">Экспорт CSV</string>
+    <string name="settings_cd_export_csv_locked">Экспорт CSV, нужен Premium</string>
     <string name="tax_per_diem_hint">Дни суточных считаются по рейсам. В календаре ниже день можно добавить или убрать нажатием.</string>
     <string name="tax_per_diem_calendar_title">Календарь суточных</string>
     <string name="tax_per_diem_calendar_subtitle">Дней на рейсах: %1$d × $%2$d</string>

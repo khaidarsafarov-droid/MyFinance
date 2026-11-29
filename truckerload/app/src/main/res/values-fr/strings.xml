@@ -1422,6 +1422,7 @@
     <string name="home_delete_failed">Impossible de supprimer le chargement</string>
     <string name="ocr_image_disabled">OCR désactivé — envoyez le texte du chargement ou du reçu</string>
     <string name="settings_cd_export_csv">Exporter CSV</string>
+    <string name="settings_cd_export_csv_locked">Exporter CSV, nécessite Premium</string>
     <string name="tax_per_diem_hint">Les jours de per diem suivent vos chargements. Appuyez sur un jour du calendrier pour l\'ajouter ou le retirer.</string>
     <string name="tax_per_diem_calendar_title">Calendrier de per diem</string>
     <string name="tax_per_diem_calendar_subtitle">Jours en service : %1$d × $%2$d</string>

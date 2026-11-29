@@ -41,6 +41,7 @@ import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.premium.PremiumLockedCard
+import com.truckerload.presentation.premium.PremiumPaywallDialog
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.BentoGlassSection
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -66,6 +67,7 @@ fun SettingsDataSection(
     var backupBusy by remember { mutableStateOf(false) }
     var restoreBusy by remember { mutableStateOf(false) }
     var pendingUnboundUri by remember { mutableStateOf<Uri?>(null) }
+    var showExportPaywall by remember { mutableStateOf(false) }
 
     val restoreLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -146,25 +148,44 @@ fun SettingsDataSection(
         if (!premium.allows(PremiumFeature.EXPORT)) {
             PremiumLockedCard(PremiumFeature.EXPORT)
         }
+        val exportAllowed = premium.allows(PremiumFeature.EXPORT)
         Button(
             onClick = {
-                if (premium.allows(PremiumFeature.EXPORT)) settingsViewModel.exportCsv()
+                if (exportAllowed) {
+                    settingsViewModel.exportCsv()
+                } else {
+                    showExportPaywall = true
+                }
             },
             enabled = exportState !is SettingsViewModel.ExportState.Loading &&
                 !backupBusy && !restoreBusy,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
-                .semantics { contentDescription = resources.getString(R.string.settings_cd_export_csv) },
+                .semantics {
+                    contentDescription = resources.getString(
+                        if (exportAllowed) {
+                            R.string.settings_cd_export_csv
+                        } else {
+                            R.string.settings_cd_export_csv_locked
+                        },
+                    )
+                },
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                Icon(AppIcons.TableChart, contentDescription = null)
+                Icon(
+                    imageVector = if (exportAllowed) AppIcons.TableChart else AppIcons.Lock,
+                    contentDescription = null,
+                )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.export_csv))
             }
+        }
+        if (showExportPaywall) {
+            PremiumPaywallDialog(onDismiss = { showExportPaywall = false })
         }
         Button(
             onClick = {
