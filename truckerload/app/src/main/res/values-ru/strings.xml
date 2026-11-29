@@ -371,11 +371,8 @@
     <string name="camera_shutter_cd">Затвор</string>
     <string name="camera_leave_session_title">Выйти без фото?</string>
     <string name="camera_leave_session_body">Снимки этой сессии сохранятся, пока вы не закончите или не удалите их. Выйти из камеры?</string>
-    <string name="scan_leave_result_title">Оставить этот скан?</string>
-    <string name="scan_leave_result_body">Распознанный скан ещё здесь. Сохраните его или нажмите «Отмена», чтобы удалить.</string>
     <string name="camera_photo_added">Фото добавлено (%1$d)</string>
     <string name="camera_finish_batch">Готово (%1$d)</string>
-    <string name="camera_batch_count">Фото: %1$d</string>
     <string name="camera_batch_title">Сессия (%1$d)</string>
     <string name="camera_photo_preview">Просмотр фото</string>
     <string name="camera_add_another">Добавить ещё</string>

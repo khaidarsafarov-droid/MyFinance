@@ -367,11 +367,8 @@
     <string name="camera_shutter_cd">Déclencheur</string>
     <string name="camera_leave_session_title">Quitter sans les photos ?</string>
     <string name="camera_leave_session_body">Les photos déjà prises dans cette session sont conservées jusqu\'à ce que vous terminiez ou les supprimiez. Quitter l\'appareil photo ?</string>
-    <string name="scan_leave_result_title">Garder ce scan ?</string>
-    <string name="scan_leave_result_body">Le scan reconnu est toujours là. Enregistrez-le, ou annulez pour le supprimer.</string>
     <string name="camera_photo_added">Photo ajoutée (%1$d)</string>
     <string name="camera_finish_batch">Terminé (%1$d)</string>
-    <string name="camera_batch_count">Photos : %1$d</string>
     <string name="camera_batch_title">Séance (%1$d)</string>
     <string name="camera_photo_preview">Aperçu de la photo</string>
     <string name="camera_add_another">Ajouter</string>
