@@ -8,31 +8,31 @@ import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.LoadRepository
+import com.truckerload.domain.goal.ClosedWeekGross
 import com.truckerload.domain.goal.DayPlanRow
+import com.truckerload.domain.goal.WeeklyDayAllocation
 import com.truckerload.domain.goal.WeeklyDayPlan
 import com.truckerload.domain.goal.WeeklyGoalCalculator
-import com.truckerload.domain.money.Money
-import com.truckerload.domain.goal.ClosedWeekGross
 import com.truckerload.domain.goal.WeeklyGoalProgress
+import com.truckerload.domain.money.Money
 import com.truckerload.domain.ux.UxMotivation
+import com.truckerload.domain.week.WeekStartRuntime
+import com.truckerload.utils.AppTime
 import com.truckerload.utils.getPreviousWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
 import com.truckerload.widget.WidgetDataUpdater
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 data class WeeklyGoalUiState(
     val progress: WeeklyGoalProgress? = null,
@@ -42,13 +42,13 @@ data class WeeklyGoalUiState(
     val goalError: String? = null,
     val isLoading: Boolean = true,
     val suggestedGoals: List<Double> = UxMotivation.suggestedWeeklyGoals(),
-    /** Null until the enter transition has settled and the day query returns. */
+    /** Null until the enter transition has settled. */
     val dayPlan: List<DayPlanRow>? = null,
 )
 
 /**
- * Local-First goal tower: Actual Daily Yield (PU→DEL), без прогнозов.
- * Room → WeeklyGoalCalculator → UI + виджет (WorkManager + мгновенный refresh при insert).
+ * Local-First goal tower: day plan splits gross over PU→finish; header keeps
+ * the reporting week. Room → WeeklyGoalCalculator → UI + widget.
  */
 @HiltViewModel
 class GoalViewModel @Inject constructor(
@@ -61,23 +61,34 @@ class GoalViewModel @Inject constructor(
     val weeklyGoal: StateFlow<Double> = goalStore.goalAmount
 
     /**
-     * One journal subscription. Current-week progress and closed-week gross are
-     * both derived from that list. Sharing stops five seconds after the last
-     * collector leaves; the day-plan query stays behind [onMotionSettled].
+     * One journal subscription. Progress and the day plan are derived from
+     * that list so date / stop / week-start edits recompute without a SQL
+     * weekday query. Sharing stops five seconds after the last collector leaves.
      */
     private val goalFeed: StateFlow<GoalFeed> = combine(
         loadRepository.watchLoads(),
         goalStore.goalAmount,
         loadRepository.watchCurrentWeekYieldSnapshot(),
-    ) { loads, goal, sqlYield ->
+        WeekStartRuntime.revision,
+    ) { loads, goal, sqlYield, _ ->
+        val today = AppTime.localDate()
+        val target = Money.fromDollars(goal)
+        val progress = WeeklyGoalCalculator.calculateCurrentWeek(target, loads, sqlYield)
+        val (start, end, _) = getWeekRange(progress.weekNumber, progress.year)
+        val weekStart = LocalDate.parse(start)
+        val weekEnd = LocalDate.parse(end)
+        val dayPlan = WeeklyDayPlan.rows(
+            weekStart = weekStart,
+            today = today,
+            grossCentsByDate = WeeklyDayAllocation.centsByDateInRange(loads, weekStart, weekEnd),
+            dailyPlanNorm = WeeklyDayPlan.dailyNorm(target),
+            targetAmount = target,
+        )
         val (closedWeek, closedYear) = getPreviousWeekNumberAndYear()
         GoalFeed(
-            progress = WeeklyGoalCalculator.calculateCurrentWeek(
-                Money.fromDollars(goal),
-                loads,
-                sqlYield,
-            ),
+            progress = progress,
             closedWeekGross = ClosedWeekGross.dollars(loads, closedWeek, closedYear),
+            dayPlan = dayPlan,
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GoalFeed())
@@ -113,7 +124,7 @@ class GoalViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(WeeklyGoalUiState())
     val uiState: StateFlow<WeeklyGoalUiState> = _uiState.asStateFlow()
 
-    /** Stays false during the tab transition so the day query does not start on the first frame. */
+    /** Stays false during the tab transition so the day list does not paint on the first frame. */
     private val motionReady = MutableStateFlow(false)
 
     fun onMotionSettled() {
@@ -122,47 +133,21 @@ class GoalViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            goalFeed.collect { feed ->
+            combine(motionReady, goalFeed) { ready, feed -> ready to feed }.collect { (ready, feed) ->
                 val progress = feed.progress
                 _uiState.update {
                     it.copy(
                         progress = progress,
-                        goalInput = if (it.isEditingGoal) it.goalInput
-                        else progress?.let { p -> formatGoalInput(p.targetAmount.cents / 100.0) }.orEmpty(),
+                        goalInput = if (it.isEditingGoal) {
+                            it.goalInput
+                        } else {
+                            progress?.let { p -> formatGoalInput(p.targetAmount.cents / 100.0) }.orEmpty()
+                        },
                         isLoading = progress == null,
                         suggestedGoals = UxMotivation.suggestedWeeklyGoals(feed.closedWeekGross),
+                        dayPlan = if (ready) feed.dayPlan else it.dayPlan,
                     )
                 }
-            }
-        }
-        viewModelScope.launch {
-            combine(motionReady, goalFeed) { ready, feed ->
-                val progress = feed.progress
-                if (!ready || progress == null) {
-                    null
-                } else {
-                    DayPlanRequest(
-                        weekNumber = progress.weekNumber,
-                        year = progress.year,
-                        grossCents = progress.currentGross.cents,
-                        dailyNeeded = progress.dailyTargetNeeded,
-                    )
-                }
-            }.distinctUntilChanged().collectLatest { request ->
-                if (request == null) return@collectLatest
-                val plan = withContext(Dispatchers.IO) {
-                    val (start, end, _) = getWeekRange(request.weekNumber, request.year)
-                    val grossByDay = runCatching {
-                        loadRepository.dailyGrossCentsByWeekday(start, end)
-                    }.getOrDefault(emptyMap())
-                    WeeklyDayPlan.rows(
-                        weekStart = LocalDate.parse(start),
-                        today = LocalDate.now(),
-                        grossCentsBySqliteDow = grossByDay,
-                        dailyNeeded = request.dailyNeeded,
-                    )
-                }
-                _uiState.update { it.copy(dayPlan = plan) }
             }
         }
     }
@@ -216,7 +201,7 @@ class GoalViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(isSavingGoal = false, goalError = e.message)
                     }
-                }
+                },
             )
         }
     }
@@ -224,20 +209,12 @@ class GoalViewModel @Inject constructor(
     private data class GoalFeed(
         val progress: WeeklyGoalProgress? = null,
         val closedWeekGross: Double = 0.0,
+        val dayPlan: List<DayPlanRow> = emptyList(),
     )
 
-    private data class DayPlanRequest(
-        val weekNumber: Int,
-        val year: Int,
-        val grossCents: Long,
-        val dailyNeeded: Money,
-    )
-
-    private fun formatGoalInput(amount: Double): String =
-        when {
-            amount <= 0 -> ""
-            amount % 1.0 == 0.0 -> amount.toLong().toString()
-            else -> amount.toString()
-        }
-
+    private fun formatGoalInput(amount: Double): String = when {
+        amount <= 0 -> ""
+        amount % 1.0 == 0.0 -> amount.toLong().toString()
+        else -> amount.toString()
+    }
 }

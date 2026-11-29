@@ -10,26 +10,36 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.compose.LazyPagingItems
 import com.truckerload.R
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.filter.LoadFilterUseCase
 import com.truckerload.domain.model.Load
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
 import com.truckerload.presentation.components.PeriodFilterStyle
+import com.truckerload.presentation.components.rememberLoadCards
+import com.truckerload.presentation.screens.settings.RpmThresholdsViewModel
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.presentation.utils.useWideTabletSidebar
+
+internal const val TABLET_HOME_PREVIEW_LOADS = 6
 
 /**
  * Soft-UI tablet journal dashboard (hero + stats + recent loads + weekly goal).
@@ -42,6 +52,7 @@ internal fun TabletHomeDashboard(
     periodSummary: HomeListItem.FilteredSectionHeader?,
     totals: LoadFilterUseCase.Totals,
     recentLoads: List<Load>,
+    pagedLoads: LazyPagingItems<Load>? = null,
     viewModel: HomeViewModel,
     onLoadClick: (String) -> Unit,
     onAddLoad: () -> Unit,
@@ -63,11 +74,24 @@ internal fun TabletHomeDashboard(
     }
     val wide = useWideTabletSidebar()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val thisWeekGross by viewModel.thisWeekGross.collectAsStateWithLifecycle()
+    val thisWeekDollars = thisWeekGross.cents / 100.0
     val goalProgress = if (weeklyGoal > 0) {
-        (totals.totalRate.cents / 100.0 / weeklyGoal).toFloat().coerceIn(0f, 1f)
+        (thisWeekDollars / weeklyGoal).toFloat().coerceIn(0f, 1f)
     } else {
         0f
     }
+    val showThisWeekChip = uiState.filter != LoadFilter.THIS_WEEK
+    val totalLoadCount = pagedLoads?.itemCount ?: recentLoads.size
+    val previewCount = TABLET_HOME_PREVIEW_LOADS
+    val previewLoads = if (pagedLoads != null) {
+        (0 until minOf(totalLoadCount, previewCount)).mapNotNull { index -> pagedLoads[index] }
+    } else {
+        recentLoads.take(previewCount)
+    }
+    var showAllLoads by rememberSaveable { mutableStateOf(false) }
+    val expanded = showAllLoads && totalLoadCount > previewCount
+    val thresholds by hiltViewModel<RpmThresholdsViewModel>().thresholds.collectAsStateWithLifecycle()
 
     val pagePad = adaptiveHorizontalPadding()
     LazyColumn(
@@ -168,15 +192,19 @@ internal fun TabletHomeDashboard(
                 ) {
                     SoftRecentCard(
                         modifier = Modifier.weight(1.35f),
-                        loads = recentLoads.take(6),
+                        loads = previewLoads,
                         onLoadClick = onLoadClick,
+                        totalCount = totalLoadCount,
+                        expanded = expanded,
+                        onToggleExpanded = { showAllLoads = !showAllLoads },
                     )
                     SoftGoalCard(
                         modifier = Modifier.weight(1f),
                         weeklyGoal = weeklyGoal,
-                        currentGross = totals.totalRate.cents / 100.0,
+                        currentGross = thisWeekDollars,
                         progress = goalProgress,
                         onOpenWeeklyGoal = onOpenWeeklyGoal,
+                        showThisWeekChip = showThisWeekChip,
                     )
                 }
             } else {
@@ -186,21 +214,46 @@ internal fun TabletHomeDashboard(
                 ) {
                     SoftRecentCard(
                         modifier = Modifier.fillMaxWidth(),
-                        loads = recentLoads.take(6),
+                        loads = previewLoads,
                         onLoadClick = onLoadClick,
+                        totalCount = totalLoadCount,
+                        expanded = expanded,
+                        onToggleExpanded = { showAllLoads = !showAllLoads },
                     )
                     SoftGoalCard(
                         modifier = Modifier.fillMaxWidth(),
                         weeklyGoal = weeklyGoal,
-                        currentGross = totals.totalRate.cents / 100.0,
+                        currentGross = thisWeekDollars,
                         progress = goalProgress,
                         onOpenWeeklyGoal = onOpenWeeklyGoal,
+                        showThisWeekChip = showThisWeekChip,
                     )
                 }
             }
         }
 
-        if (recentLoads.isEmpty()) {
+        if (expanded) {
+            val extraCount = (totalLoadCount - previewCount).coerceAtLeast(0)
+            items(
+                count = extraCount,
+                key = { offset ->
+                    val index = previewCount + offset
+                    pagedLoads?.peek(index)?.id
+                        ?: recentLoads.getOrNull(index)?.id
+                        ?: "tablet-load-$index"
+                },
+                contentType = { "load" },
+            ) { offset ->
+                val index = previewCount + offset
+                val load = pagedLoads?.get(index) ?: recentLoads.getOrNull(index) ?: return@items
+                val cards = rememberLoadCards(listOf(load), thresholds)
+                cards.firstOrNull()?.let { card ->
+                    SoftLoadRow(card = card, onClick = { onLoadClick(card.id) })
+                }
+            }
+        }
+
+        if (totalLoadCount == 0) {
             item(key = "tablet_empty_hint", contentType = "empty") {
                 HomeJournalEmptyContent(
                     filter = uiState.filter,

@@ -100,7 +100,10 @@ internal fun HomeWeekHero(
     }
     val rpmText = if (miles > 0) MoneyFormat.formatRpm(avgRpm) else "—"
     val locale = LocalLocale.current.platformLocale
-    val percentText = formatGoalPercent(percent, locale)
+    val percentText = formatGoalPercent(
+        WeeklyGoalCalculator.displayPercentLabel(percent).toFloat(),
+        locale,
+    )
     val goalText = MoneyFormat.formatCurrency(goalMoney, decimals = 0)
     val goalCd = if (showGoal) {
         stringResource(R.string.home_week_hero_goal_cd, grossText, percentText, goalText)
@@ -311,7 +314,10 @@ private fun HomeGoalRingLabels(percent: Float, caption: String, onHero: Color) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = formatGoalPercent(percent, LocalLocale.current.platformLocale),
+            text = formatGoalPercent(
+                WeeklyGoalCalculator.displayPercentLabel(percent).toFloat(),
+                LocalLocale.current.platformLocale,
+            ),
             maxLines = 1,
             softWrap = false,
             textAlign = TextAlign.Center,
