@@ -175,8 +175,6 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        // Robolectric screenshot tests (NATIVE graphics) outgrow Gradle's 512 MB default test heap.
-        unitTests.all { maxHeapSize = "2g" }
     }
 
     compileOptions {
@@ -635,6 +633,11 @@ detekt {
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
     baseline = rootProject.file("config/detekt/detekt-baseline.xml")
     source.setFrom("src/main/java")
+}
+
+// Robolectric screenshot tests (NATIVE graphics) outgrow Gradle's 512 MB default test heap.
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "2g"
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
