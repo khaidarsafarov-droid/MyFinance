@@ -81,7 +81,7 @@ object SettingsPremiumState {
         SettingsPremiumGroup.EXPORT -> R.string.settings_premium_feature_export
     }
 
-    fun hourLabel(hour: Int): String = String.format(Locale.US, "%02d:00", hour.coerceIn(0, 23))
+    fun hourLabel(hour: Int): String = com.truckerload.domain.notifications.QuietHours.label(hour)
 
     fun rpmAmount(value: Double): String {
         val cents = (value * 100.0).roundToLong()
