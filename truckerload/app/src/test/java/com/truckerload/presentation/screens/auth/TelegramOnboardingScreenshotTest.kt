@@ -25,8 +25,6 @@ import com.truckerload.presentation.screens.settings.TelegramPairingPrompt
 import com.truckerload.presentation.screens.settings.TelegramSettingsSection
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.TruckerLoadTheme
-import java.io.File
-import java.io.FileOutputStream
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +33,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
 
 /**
  * Renders the first-run name screen, each bot wizard step and the empty bot settings sheet in

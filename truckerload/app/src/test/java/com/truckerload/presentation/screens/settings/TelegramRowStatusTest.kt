@@ -14,7 +14,10 @@ class TelegramRowStatusTest {
 
     @Test
     fun unlockedRowFollowsSetupProgress() {
-        assertEquals(R.string.settings_telegram_status_not_connected, TelegramRowStatus.subtitleRes(true, hasToken = false, chatLinked = false))
+        assertEquals(
+            R.string.settings_telegram_status_not_connected,
+            TelegramRowStatus.subtitleRes(true, hasToken = false, chatLinked = false),
+        )
         assertEquals(R.string.settings_row_telegram_waiting, TelegramRowStatus.subtitleRes(true, hasToken = true, chatLinked = false))
         assertEquals(R.string.settings_row_telegram_connected, TelegramRowStatus.subtitleRes(true, hasToken = true, chatLinked = true))
     }
