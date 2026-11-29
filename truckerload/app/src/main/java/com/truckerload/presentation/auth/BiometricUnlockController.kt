@@ -49,8 +49,10 @@ fun unlockAuthenticators(sdkInt: Int = Build.VERSION.SDK_INT): Int = if (sdkInt 
 }
 
 /** True when the app lock can actually be opened on this phone (biometrics or a PIN exist). */
-fun canOpenAppLock(context: Context): Boolean = BiometricManager.from(context).canAuthenticate(unlockAuthenticators()) ==
-    BiometricManager.BIOMETRIC_SUCCESS
+fun canOpenAppLock(context: Context): Boolean {
+    val status = BiometricManager.from(context).canAuthenticate(unlockAuthenticators())
+    return status == BiometricManager.BIOMETRIC_SUCCESS
+}
 
 /**
  * Decides what each prompt outcome means. It unlocks only on an explicit success;

@@ -73,9 +73,9 @@ class AppLockFallbackTest {
             TruckerLoadTheme(darkTheme = true, dynamicColor = false, reduceMotion = true) {
                 BiometricLockedScreen(
                     error = "Screen lock is off",
-                    showPasswordSignIn = true,
+                    showSignIn = true,
                     onRetry = {},
-                    onSignInWithPassword = { signIns++ },
+                    onSignIn = { signIns++ },
                 )
             }
         }

@@ -95,14 +95,14 @@ fun BiometricUnlockGate(enabled: Boolean, onSignInWithPassword: () -> Unit = {},
 
     BiometricLockedScreen(
         error = error,
-        showPasswordSignIn = noScreenLock,
+        showSignIn = noScreenLock,
         onRetry = { launchPrompt() },
-        onSignInWithPassword = onSignInWithPassword,
+        onSignIn = onSignInWithPassword,
     )
 }
 
 @Composable
-internal fun BiometricLockedScreen(error: String?, showPasswordSignIn: Boolean, onRetry: () -> Unit, onSignInWithPassword: () -> Unit) {
+internal fun BiometricLockedScreen(error: String?, showSignIn: Boolean, onRetry: () -> Unit, onSignIn: () -> Unit) {
     val tc = LocalTruckColors.current
     Box(
         modifier = Modifier
@@ -131,10 +131,10 @@ internal fun BiometricLockedScreen(error: String?, showPasswordSignIn: Boolean, 
             Button(onClick = onRetry) {
                 Text(stringResource(R.string.biometric_unlock_retry))
             }
-            if (showPasswordSignIn) {
+            if (showSignIn) {
                 // Escape when the phone has neither biometrics nor a PIN: sign in again with the
                 // email password (the account's real secret) instead of a permanent lockout.
-                TextButton(onClick = onSignInWithPassword) {
+                TextButton(onClick = onSignIn) {
                     Text(stringResource(R.string.biometric_unlock_sign_in_password))
                 }
             }
