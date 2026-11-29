@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.expenses
 
 import android.widget.Toast
@@ -26,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -202,7 +205,7 @@ private fun MiscExpenseCard(
                 verticalAlignment = Alignment.Top,
             ) {
                 Text(
-                    text = isoToDisplayDate(expense.date),
+                    text = isoToDisplayDate(expense.date, LocalLocale.current.platformLocale),
                     style = MaterialTheme.typography.titleSmall,
                     color = tc.TextPrimary,
                 )

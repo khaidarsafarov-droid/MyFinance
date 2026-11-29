@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.model.analytics.AnalyticsSummary
+import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.presentation.components.charts.DailyDistributionChart
 import com.truckerload.presentation.components.charts.TopRoutesBarChart
 import com.truckerload.presentation.components.charts.WeeklyRevenueLineChart
@@ -43,6 +44,7 @@ import com.truckerload.presentation.components.BentoItem
 import com.truckerload.presentation.components.LoadCard
 import com.truckerload.presentation.components.RpmColorLegend
 import com.truckerload.presentation.components.AnalyticsSkeleton
+import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.theme.focusAfterNavigate
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.BentoGlassScreenBackground
@@ -83,10 +85,10 @@ fun AnalyticsScreen(
         viewModel.clearShareReady()
     }
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let { message ->
-            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
-        }
+    LaunchedEffect(uiState.error, uiState.summary) {
+        val message = uiState.error ?: return@LaunchedEffect
+        if (uiState.summary == null) return@LaunchedEffect
+        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
     }
 
     val tabletChrome = useNavigationRail()
@@ -158,6 +160,11 @@ private fun AnalyticsScreenBody(
                         .fillMaxSize()
                         .align(Alignment.Center),
                 )
+            } else if (uiState.error != null && uiState.summary == null) {
+                ScreenLoadError(
+                    onRetry = viewModel::refresh,
+                    modifier = Modifier.fillMaxSize(),
+                )
             } else {
                 Column(
                     modifier = Modifier
@@ -178,8 +185,14 @@ private fun AnalyticsScreenBody(
 
                     uiState.summary?.let { summary ->
                         SummaryMetricsGrid(summary = summary)
-                                                Text(
-                            stringResource(R.string.analytics_rpm_legend_hint),
+                        Text(
+                            stringResource(
+                                if (DisplayUnits.isMetric) {
+                                    R.string.analytics_rpm_legend_hint_km
+                                } else {
+                                    R.string.analytics_rpm_legend_hint
+                                },
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = tc.TextSecondary,
                             modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
@@ -361,4 +374,3 @@ private fun SummaryMetricsGrid(summary: AnalyticsSummary) {
         ),
     )
 }
-
