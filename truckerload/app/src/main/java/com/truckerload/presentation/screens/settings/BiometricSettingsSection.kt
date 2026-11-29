@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -23,6 +24,7 @@ import com.truckerload.presentation.icons.AppIcons
 @Composable
 fun BiometricSettingsSection(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val account: AccountSessionViewModel = hiltViewModel()
     val emailAccount = account.authProvider() == AuthProvider.EMAIL
     val hardwareOk = remember { canUseBiometricUnlock(context) }
@@ -44,16 +46,20 @@ fun BiometricSettingsSection(modifier: Modifier = Modifier) {
             }
             val activity = context as? FragmentActivity
             if (activity == null) {
-                Toast.makeText(context, context.getString(R.string.biometric_unlock_failed), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    resources.getString(R.string.biometric_unlock_failed),
+                    Toast.LENGTH_SHORT,
+                ).show()
                 return@SettingsSwitchRow
             }
             confirmAppLock(
                 activity = activity,
-                title = context.getString(R.string.biometric_unlock_title),
-                subtitle = context.getString(R.string.biometric_unlock_subtitle),
-                failed = context.getString(R.string.biometric_unlock_failed),
-                cancelled = context.getString(R.string.biometric_unlock_cancelled),
-                noScreenLock = context.getString(R.string.biometric_unlock_no_screen_lock),
+                title = resources.getString(R.string.biometric_unlock_title),
+                subtitle = resources.getString(R.string.biometric_unlock_subtitle),
+                failed = resources.getString(R.string.biometric_unlock_failed),
+                cancelled = resources.getString(R.string.biometric_unlock_cancelled),
+                noScreenLock = resources.getString(R.string.biometric_unlock_no_screen_lock),
                 onConfirmed = {
                     BiometricSession.unlockedThisProcess = true
                     biometricStore.setEnabled(true)
@@ -63,7 +69,7 @@ fun BiometricSettingsSection(modifier: Modifier = Modifier) {
                     enabled = false
                     Toast.makeText(
                         context,
-                        message ?: context.getString(R.string.biometric_unlock_failed),
+                        message ?: resources.getString(R.string.biometric_unlock_failed),
                         Toast.LENGTH_SHORT,
                     ).show()
                 },

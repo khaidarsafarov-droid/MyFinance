@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.truckerload.R
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
 fun DeleteAccountSection() {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val viewModel: DeleteAccountViewModel = hiltViewModel()
     val scope = rememberCoroutineScope()
     var confirm by remember { mutableStateOf(false) }
@@ -64,7 +66,7 @@ fun DeleteAccountSection() {
                             if (result.isSuccess) confirm = false
                             android.widget.Toast.makeText(
                                 context,
-                                context.getString(
+                                resources.getString(
                                     if (result.isSuccess) {
                                         R.string.settings_delete_account_success
                                     } else {

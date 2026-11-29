@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.settings
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -78,30 +79,7 @@ internal fun QuietHoursEditor(quietHoursEnabled: Boolean, quietHoursStart: Int, 
 
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
         if (!notificationsAllowed) {
-            val openFailed = stringResource(R.string.settings_notifications_open_failed)
-            Text(
-                text = stringResource(R.string.settings_quiet_hours_notifications_off),
-                color = LocalTruckColors.current.TextSecondary,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                            }
-                        } else {
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                data = android.net.Uri.parse("package:${context.packageName}")
-                            }
-                        }
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        runCatching { context.startActivity(intent) }.onFailure {
-                            Toast.makeText(context, openFailed, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-            )
+            QuietHoursNotificationsOffWarning(context)
         }
         SettingsSwitchRow(
             icon = com.truckerload.presentation.icons.AppIcons.Schedule,
@@ -123,6 +101,34 @@ internal fun QuietHoursEditor(quietHoursEnabled: Boolean, quietHoursStart: Int, 
             )
         }
     }
+}
+
+@Composable
+private fun QuietHoursNotificationsOffWarning(context: Context) {
+    val openFailed = stringResource(R.string.settings_notifications_open_failed)
+    Text(
+        text = stringResource(R.string.settings_quiet_hours_notifications_off),
+        color = LocalTruckColors.current.TextSecondary,
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    }
+                } else {
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = android.net.Uri.parse("package:${context.packageName}")
+                    }
+                }
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(intent) }.onFailure {
+                    Toast.makeText(context, openFailed, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

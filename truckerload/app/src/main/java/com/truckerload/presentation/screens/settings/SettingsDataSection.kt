@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +56,7 @@ fun SettingsDataSection(
 ) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val exportState by settingsViewModel.exportState.collectAsStateWithLifecycle()
     val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -101,15 +103,15 @@ fun SettingsDataSection(
                 showExportActions = true
                 Toast.makeText(
                     context,
-                    context.getString(R.string.export_loads_success, state.file.name),
+                    resources.getString(R.string.export_loads_success, state.file.name),
                     Toast.LENGTH_LONG,
                 ).show()
                 settingsViewModel.resetExportState()
             }
             is SettingsViewModel.ExportState.Error -> {
                 val message = when (state.message) {
-                    SettingsViewModel.ERROR_NO_LOADS -> context.getString(R.string.no_loads_to_export)
-                    else -> context.getString(R.string.export_loads_error, state.message)
+                    SettingsViewModel.ERROR_NO_LOADS -> resources.getString(R.string.no_loads_to_export)
+                    else -> resources.getString(R.string.export_loads_error, state.message)
                 }
                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 settingsViewModel.resetExportState()
@@ -153,7 +155,7 @@ fun SettingsDataSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
-                .semantics { contentDescription = context.getString(R.string.settings_cd_export_csv) },
+                .semantics { contentDescription = resources.getString(R.string.settings_cd_export_csv) },
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -176,7 +178,7 @@ fun SettingsDataSection(
                     result?.let {
                         Toast.makeText(
                             context,
-                            context.getString(
+                            resources.getString(
                                 R.string.settings_backup_saved,
                                 it.loadCount,
                                 it.save.displayPath,
@@ -186,7 +188,7 @@ fun SettingsDataSection(
                         BackupService.shareBackupFile(context, it.save.uri, it.mimeType)
                     } ?: Toast.makeText(
                         context,
-                        context.getString(R.string.settings_backup_error),
+                        resources.getString(R.string.settings_backup_error),
                         Toast.LENGTH_LONG,
                     ).show()
                 }
