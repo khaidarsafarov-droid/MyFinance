@@ -511,6 +511,9 @@
     <string name="add_paycheck_file_hint">Choisissez un PDF, une photo ou un document — l\'application remplit le total. Rien n\'est enregistré avant votre confirmation.</string>
     <string name="add_paycheck_parsing">Lecture du fichier…</string>
     <string name="add_paycheck_file_name">Fichier : %1$s</string>
+    <string name="add_paycheck_replace_title">Remplacer la paie de cette semaine ?</string>
+    <string name="add_paycheck_replace_message">Il y a déjà une paie pour %1$s : %2$s. La remplacer par %3$s ?</string>
+    <string name="add_paycheck_replace_confirm">Remplacer</string>
     <string name="add_paycheck_file_parsed">Chèque de paie reconnu. Vérifiez le montant et la semaine, puis appuyez sur Enregistrer.</string>
     <string name="add_paycheck_file_totals_mismatch">Les totaux de ce relevé ne concordent pas. Vérifiez le montant et la semaine avant d\'enregistrer.</string>
     <string name="add_paycheck_file_read_failed">Impossible de lire le fichier. Essayez un autre document ou entrez le montant à la main.</string>

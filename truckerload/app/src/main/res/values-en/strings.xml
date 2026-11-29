@@ -513,6 +513,9 @@
     <string name="add_paycheck_file_hint">Pick a PDF, photo, or document — the app fills in the total. Nothing is saved until you confirm.</string>
     <string name="add_paycheck_parsing">Reading file…</string>
     <string name="add_paycheck_file_name">File: %1$s</string>
+    <string name="add_paycheck_replace_title">Replace this week’s paycheck?</string>
+    <string name="add_paycheck_replace_message">There is already a paycheck for %1$s: %2$s. Replace it with %3$s?</string>
+    <string name="add_paycheck_replace_confirm">Replace</string>
     <string name="add_paycheck_file_parsed">Paycheck recognized. Check the amount and week, then tap Save.</string>
     <string name="add_paycheck_file_totals_mismatch">The totals on this statement do not match each other. Check the amount and week before saving.</string>
     <string name="add_paycheck_file_read_failed">Could not read the file. Try another document or enter the amount manually.</string>

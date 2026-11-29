@@ -513,6 +513,9 @@
     <string name="add_paycheck_file_hint">Elige un PDF, foto o documento: la app completa el total. No se guarda nada hasta que confirmes.</string>
     <string name="add_paycheck_parsing">Leyendo archivo…</string>
     <string name="add_paycheck_file_name">Archivo: %1$s</string>
+    <string name="add_paycheck_replace_title">¿Reemplazar el cheque de esta semana?</string>
+    <string name="add_paycheck_replace_message">Ya hay un cheque para %1$s: %2$s. ¿Reemplazarlo por %3$s?</string>
+    <string name="add_paycheck_replace_confirm">Reemplazar</string>
     <string name="add_paycheck_file_parsed">Pago reconocido. Revisa el monto y la semana, luego toca Guardar.</string>
     <string name="add_paycheck_file_totals_mismatch">Los totales de esta liquidación no coinciden. Revisa el monto y la semana antes de guardar.</string>
     <string name="add_paycheck_file_read_failed">No se pudo leer el archivo. Prueba otro documento o ingresa el monto a mano.</string>
