@@ -38,7 +38,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -97,6 +99,15 @@ internal fun HomeWeekHero(
         0f
     }
     val rpmText = if (miles > 0) MoneyFormat.formatRpm(avgRpm) else "—"
+    val locale = LocalLocale.current.platformLocale
+    val percentText = formatGoalPercent(percent, locale)
+    val goalText = MoneyFormat.formatCurrency(goalMoney, decimals = 0)
+    val goalCd = if (showGoal) {
+        stringResource(R.string.home_week_hero_goal_cd, grossText, percentText, goalText)
+    } else {
+        ""
+    }
+    val heroCd = if (goalCd.isBlank()) summaryContentDescription else "$summaryContentDescription. $goalCd"
 
     if (showGoal) {
         GoalReachedHaptic(percent = percent, week = week, year = year, goal = weeklyGoal)
@@ -116,8 +127,9 @@ internal fun HomeWeekHero(
                     ),
                 ),
             )
+            .clickable(role = Role.Button, onClick = onOpenWeeklyGoal)
             .semantics(mergeDescendants = true) {
-                contentDescription = summaryContentDescription
+                contentDescription = heroCd
             }
             .padding(20.dp),
     ) {
@@ -171,8 +183,7 @@ internal fun HomeWeekHero(
                         color = onHero,
                         modifier = Modifier
                             .padding(top = 4.dp)
-                            .clip(SoftUiShapes.Chip)
-                            .clickable(onClick = onOpenWeeklyGoal),
+                            .clip(SoftUiShapes.Chip),
                     )
                 }
             }
@@ -180,9 +191,7 @@ internal fun HomeWeekHero(
                 HomeGoalRing(
                     percent = percent,
                     onHero = onHero,
-                    modifier = Modifier
-                        .padding(start = 8.dp)
-                        .clickable(onClick = onOpenWeeklyGoal),
+                    modifier = Modifier.padding(start = 8.dp),
                 )
             }
         }
@@ -256,9 +265,7 @@ private fun HomeGoalRing(percent: Float, onHero: Color, modifier: Modifier = Mod
         animationSpec = motion,
         label = "homeGoalPercent",
     )
-    val caption = stringResource(R.string.home_goal_of_percent, 0)
-        .replace("0%", "")
-        .trim()
+    val caption = stringResource(R.string.home_goal_ring_caption)
     Box(modifier = modifier.size(92.dp), contentAlignment = Alignment.Center) {
         HomeGoalRingArc(animated = animated, onHero = onHero)
         HomeGoalRingLabels(percent = label, caption = caption, onHero = onHero)
@@ -304,7 +311,7 @@ private fun HomeGoalRingLabels(percent: Float, caption: String, onHero: Color) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "${percent.toInt()}%",
+            text = formatGoalPercent(percent, LocalLocale.current.platformLocale),
             maxLines = 1,
             softWrap = false,
             textAlign = TextAlign.Center,

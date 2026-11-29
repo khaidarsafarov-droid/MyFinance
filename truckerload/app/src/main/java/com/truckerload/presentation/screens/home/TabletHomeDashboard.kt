@@ -62,6 +62,7 @@ internal fun TabletHomeDashboard(
         "—"
     }
     val wide = useWideTabletSidebar()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val goalProgress = if (weeklyGoal > 0) {
         (totals.totalRate.cents / 100.0 / weeklyGoal).toFloat().coerceIn(0f, 1f)
     } else {
@@ -201,15 +202,19 @@ internal fun TabletHomeDashboard(
 
         if (recentLoads.isEmpty()) {
             item(key = "tablet_empty_hint", contentType = "empty") {
-                HomeEmptyJournal(
-                    title = if (uiState.filter == LoadFilter.THIS_WEEK) {
-                        stringResource(R.string.home_empty_this_week)
-                    } else {
-                        stringResource(R.string.home_empty_filtered_body)
+                HomeJournalEmptyContent(
+                    filter = uiState.filter,
+                    searchQuery = searchQuery,
+                    onAddLoad = onAddLoad,
+                    onClearSearch = {
+                        viewModel.setSearchQuery("")
+                        viewModel.setSearchExpanded(false)
                     },
-                    body = stringResource(R.string.ux_home_empty_reciprocity),
-                    ctaLabel = stringResource(R.string.home_empty_cta),
-                    onCta = onAddLoad,
+                    onResetFilter = {
+                        viewModel.setSearchQuery("")
+                        viewModel.setSearchExpanded(false)
+                        viewModel.setFilter(LoadFilter.THIS_WEEK)
+                    },
                 )
             }
         }

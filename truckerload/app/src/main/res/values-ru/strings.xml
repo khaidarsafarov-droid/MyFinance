@@ -424,6 +424,16 @@
     <string name="home_calendar_title">Календарь грузов</string>
     <string name="home_year_format">%1$d год</string>
     <string name="home_search_hint">Trip ID, город или дата (25.10.2023)…</string>
+    <string name="home_journal_nothing_found">Ничего не найдено</string>
+    <string name="home_search_clear">Очистить поиск</string>
+    <string name="home_reset_filter">Сбросить фильтр</string>
+    <string name="home_goal_ring_caption">от цели</string>
+    <string name="home_week_hero_goal_cd">Заработано %1$s, %2$s из цели %3$s</string>
+    <string name="period_report_preparing">Готовим отчёт…</string>
+    <string name="unit_km">км</string>
+    <string name="unit_mi">ми</string>
+    <string name="unit_liter_short">л</string>
+    <string name="unit_gallon_short">гал</string>
     <string name="home_filter_calendar">Календарь</string>
     <string name="home_filter_yesterday">Вчера</string>
     <string name="home_filter_this_week">Эта неделя</string>

@@ -420,6 +420,16 @@
     <string name="home_calendar_title">Calendrier des chargements</string>
     <string name="home_year_format">%1$d</string>
     <string name="home_search_hint">Trip ID, ville ou date (10/25/2023)…</string>
+    <string name="home_journal_nothing_found">Aucun résultat</string>
+    <string name="home_search_clear">Effacer la recherche</string>
+    <string name="home_reset_filter">Réinitialiser le filtre</string>
+    <string name="home_goal_ring_caption">de l\'objectif</string>
+    <string name="home_week_hero_goal_cd">%1$s gagnés, %2$s d\'un objectif de %3$s</string>
+    <string name="period_report_preparing">Préparation du rapport…</string>
+    <string name="unit_km">km</string>
+    <string name="unit_mi">mi</string>
+    <string name="unit_liter_short">L</string>
+    <string name="unit_gallon_short">gal</string>
     <string name="home_filter_calendar">Calendrier</string>
     <string name="home_filter_yesterday">Hier</string>
     <string name="home_filter_this_week">Cette semaine</string>
