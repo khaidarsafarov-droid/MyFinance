@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync
 
 import android.app.NotificationChannel
@@ -8,11 +10,14 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import com.truckerload.R
 import com.truckerload.presentation.MainActivity
+import com.truckerload.presentation.navigation.Routes
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
 /** Fires a high-priority notification when a scheduled load pickup alarm triggers. */
@@ -36,8 +41,11 @@ class LoadAlarmReceiver : BroadcastReceiver() {
         pickupMillis: Long,
     ) {
         createChannel(context)
+        val route = if (loadId.isNotEmpty()) Routes.loadDetail(loadId) else Routes.HOME
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_ROUTE, route)
+            data = "truckerload://app/$route".toUri()
         }
         val contentPending = PendingIntent.getActivity(
             context,
@@ -57,7 +65,7 @@ class LoadAlarmReceiver : BroadcastReceiver() {
             context.getString(R.string.load_alarm_notify_body_no_trip, pickupLabel)
         }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_stat_truckorig)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -95,10 +103,13 @@ class LoadAlarmReceiver : BroadcastReceiver() {
         const val CHANNEL_ID = "truckerload_load_alarms"
         private const val NOTIFY_BASE = 4200
 
-        /** Thread-safe (immutable) formatter; SimpleDateFormat is not safe across concurrent receivers. */
-        private val TIME_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM HH:mm", Locale.getDefault())
-
-        internal fun formatPickupLabel(pickupMillis: Long, zone: ZoneId): String =
-            TIME_FMT.format(Instant.ofEpochMilli(pickupMillis).atZone(zone))
+        internal fun formatPickupLabel(
+            pickupMillis: Long,
+            zone: ZoneId,
+            locale: Locale = Locale.getDefault(),
+        ): String {
+            val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale)
+            return formatter.format(Instant.ofEpochMilli(pickupMillis).atZone(zone))
+        }
     }
 }

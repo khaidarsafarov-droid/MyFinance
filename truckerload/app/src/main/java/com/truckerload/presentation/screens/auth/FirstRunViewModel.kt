@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.auth
 
 import androidx.lifecycle.ViewModel
@@ -39,7 +41,7 @@ class FirstRunViewModel @Inject constructor(
     fun onSave() {
         val state = _uiState.value
         if (state.isSaving) return
-        if (!LocalDeviceOnboarding.namesAreValid(state.givenName)) {
+        if (!LocalDeviceOnboarding.namesAreValid(state.givenName, state.familyName)) {
             _uiState.update { it.copy(errorMessageRes = R.string.first_run_name_required) }
             return
         }

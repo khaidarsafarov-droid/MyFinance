@@ -178,4 +178,24 @@ class DieselSpreadsheetParserTest {
         assertEquals("Date", table[0][0])
         assertEquals("99.00", table[1][1])
     }
+
+    @Test
+    fun parse_convertsLiterVolumeAndPriceToGallons() {
+        val bytes = MinimalXlsxBuilder.build(
+            headers = listOf("Date", "Location", "Liters", "Price / L", "Amount"),
+            rows = listOf(
+                listOf("2026-08-18", "Station, Lyon", "100.00", "1.50", "150.00"),
+            ),
+        )
+        val result = DieselSpreadsheetParser.parse(
+            bytes = bytes,
+            fileName = "driver_2026-08-17-2026-08-23.xlsx",
+        )
+        assertEquals(1, result.fills.size)
+        val storedGallons = com.truckerload.domain.units.MeasurementUnits.storedVolume(100.00, metric = true)
+        val storedPrice = com.truckerload.domain.units.MeasurementUnits.storedPricePerVolume(1.50, metric = true)
+        assertEquals(storedGallons, result.fills[0].gallons!!, 0.0001)
+        assertEquals(storedPrice, result.fills[0].pricePerGallon!!, 0.0001)
+        assertEquals(150.00, result.fills[0].totalAmount, 0.01)
+    }
 }

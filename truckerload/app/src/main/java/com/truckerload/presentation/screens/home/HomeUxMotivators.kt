@@ -22,18 +22,22 @@ fun HomeUxMotivators(
     totalLoadCount: Int,
     profileComplete: Boolean,
     weeklyGoal: Double,
+    hasDiesel: Boolean = false,
+    isOffline: Boolean = false,
 ) {
-    // After the first load, hide the checklist — it nags drivers who already haul.
-    if (totalLoadCount > 0) return
+    // Offline banner on Home takes priority so the two messages are not stacked.
+    if (isOffline) return
 
-    val checklist = remember(profileComplete, weeklyGoal) {
+    val hasLoad = totalLoadCount > 0
+    val checklist = remember(profileComplete, weeklyGoal, hasLoad, hasDiesel) {
         ActivationChecklistFactory.build(
             profileComplete = profileComplete,
-            hasLoad = false,
+            hasLoad = hasLoad,
             hasWeeklyGoal = weeklyGoal > 0,
-            hasDiesel = false,
+            hasDiesel = hasDiesel,
         )
     }
+    if (checklist.allDone) return
 
     Column(modifier = Modifier.fillMaxWidth()) {
         ActivationChecklistCard(

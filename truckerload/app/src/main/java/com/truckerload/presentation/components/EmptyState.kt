@@ -163,7 +163,7 @@ fun EmptyStateButton(label: String, onClick: () -> Unit, modifier: Modifier = Mo
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .heightIn(min = 48.dp),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))
@@ -178,7 +178,7 @@ fun EmptyStateSecondaryButton(label: String, onClick: () -> Unit, modifier: Modi
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .heightIn(min = 48.dp),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))

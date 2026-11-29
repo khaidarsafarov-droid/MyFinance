@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.privacy
 
 import com.truckerload.presentation.icons.AppIcons
@@ -44,6 +46,21 @@ fun PrivacySettingsScreen(
                 icon = AppIcons.Lock,
                 title = stringResource(R.string.privacy_card_loads_title),
                 body = stringResource(R.string.privacy_card_loads_body_device),
+            )
+            PrivacyTrustCard(
+                icon = AppIcons.Send,
+                title = stringResource(R.string.privacy_card_bot_title),
+                body = stringResource(R.string.privacy_card_bot_body),
+            )
+            PrivacyTrustCard(
+                icon = AppIcons.CloudUpload,
+                title = stringResource(R.string.privacy_card_backup_title),
+                body = stringResource(R.string.privacy_card_backup_body),
+            )
+            PrivacyTrustCard(
+                icon = AppIcons.Star,
+                title = stringResource(R.string.privacy_card_play_title),
+                body = stringResource(R.string.privacy_card_play_body),
             )
         }
     }

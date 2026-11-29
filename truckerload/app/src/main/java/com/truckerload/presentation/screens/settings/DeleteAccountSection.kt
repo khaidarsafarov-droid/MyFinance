@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.settings
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -8,20 +9,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.truckerload.R
-import com.truckerload.presentation.icons.AppIcons
-import com.truckerload.presentation.theme.LocalTruckColors
-import kotlinx.coroutines.launch
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
+import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.theme.LocalSemanticColors
+import com.truckerload.presentation.theme.LocalTruckColors
+import kotlinx.coroutines.launch
 
 @Composable
+@Suppress("LongMethod")
 fun DeleteAccountSection() {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val viewModel: DeleteAccountViewModel = hiltViewModel()
     val scope = rememberCoroutineScope()
     var confirm by remember { mutableStateOf(false) }
@@ -47,6 +53,10 @@ fun DeleteAccountSection() {
             },
             confirmButton = {
                 Button(
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = LocalSemanticColors.current.danger,
+                        contentColor = Color.White,
+                    ),
                     onClick = {
                         if (busy) return@Button
                         busy = true
@@ -56,7 +66,7 @@ fun DeleteAccountSection() {
                             if (result.isSuccess) confirm = false
                             android.widget.Toast.makeText(
                                 context,
-                                context.getString(
+                                resources.getString(
                                     if (result.isSuccess) {
                                         R.string.settings_delete_account_success
                                     } else {

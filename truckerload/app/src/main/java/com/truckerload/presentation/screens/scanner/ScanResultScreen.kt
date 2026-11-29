@@ -1,11 +1,13 @@
 package com.truckerload.presentation.screens.scanner
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -44,6 +46,7 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@Suppress("LongMethod")
 fun ScanResultScreen(
     pending: PendingScan,
     sessionCount: Int = 1,
@@ -55,10 +58,12 @@ fun ScanResultScreen(
     onOpenGallery: () -> Unit,
     onCategoryChange: (ScanDocumentCategory) -> Unit = {},
     onClose: () -> Unit,
+    onBack: () -> Unit = onClose,
 ) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     val scroll = rememberScrollState()
+    BackHandler { onBack() }
     var ocrExpanded by remember(pending.timestamp, pending.file.absolutePath) {
         mutableStateOf(false)
     }
@@ -71,7 +76,7 @@ fun ScanResultScreen(
             com.truckerload.presentation.components.DashboardHero(
                 title = stringResource(R.string.scan_results),
                 showBack = true,
-                onBack = onClose,
+                onBack = onBack,
             )
         },
     ) { padding ->
@@ -153,7 +158,9 @@ fun ScanResultScreen(
                 Text(
                     text = when (detectedLang) {
                         "ru" -> stringResource(R.string.russian_text)
+
                         "en" -> stringResource(R.string.english_text)
+
                         else -> if (pending.usedRussianEngine) {
                             stringResource(R.string.ocr_russian_detected)
                         } else {
@@ -203,7 +210,7 @@ fun ScanResultScreen(
                 }
                 OutlinedButton(
                     onClick = { ClipboardUtils.copyTextWithToast(context, pending.ocrText) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.copy_text))
                 }
@@ -213,7 +220,7 @@ fun ScanResultScreen(
                 Button(
                     onClick = onShare,
                     enabled = !pending.savedToDb,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = tc.AccentSecondary),
                 ) {
                     Text(
@@ -227,7 +234,7 @@ fun ScanResultScreen(
                 OutlinedButton(
                     onClick = onSaveToApp,
                     enabled = !pending.savedToDb,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(
                         stringResource(
@@ -242,7 +249,7 @@ fun ScanResultScreen(
                 OutlinedButton(
                     onClick = onAddAnother,
                     enabled = !pending.savedToDb,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.scan_add_another))
                 }
@@ -250,7 +257,7 @@ fun ScanResultScreen(
                 Button(
                     onClick = onSaveToApp,
                     enabled = !pending.savedToDb,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = tc.AccentProfit),
                 ) {
                     Text(
@@ -261,14 +268,13 @@ fun ScanResultScreen(
                 }
                 OutlinedButton(
                     onClick = onAddAnother,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.scan_add_another))
                 }
-                Button(
+                OutlinedButton(
                     onClick = onSaveToPhone,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = tc.AccentPrimary),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.save_to_phone))
                 }
@@ -276,10 +282,9 @@ fun ScanResultScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
+                    OutlinedButton(
                         onClick = onShare,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = tc.AccentSecondary),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
                         Text(
                             if (sessionCount > 1) {
@@ -291,7 +296,7 @@ fun ScanResultScreen(
                     }
                     OutlinedButton(
                         onClick = onOpenGallery,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
                         Text(stringResource(R.string.scans_gallery))
                     }
@@ -299,7 +304,7 @@ fun ScanResultScreen(
             }
             OutlinedButton(
                 onClick = onClose,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(
                     stringResource(

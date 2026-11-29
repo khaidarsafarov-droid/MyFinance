@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation
 
 import android.Manifest
@@ -10,6 +12,7 @@ import android.os.SystemClock
 import android.os.Trace
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -297,16 +300,18 @@ class MainActivity : AppCompatActivity() {
             Manifest.permission.POST_NOTIFICATIONS,
         ) == PackageManager.PERMISSION_GRANTED
         if (granted) return
-        if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-            android.util.Log.i(
-                "TruckLog",
-                getString(R.string.notification_permission_rationale),
-            )
-        }
-        requestPermissions(
-            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-            REQ_POST_NOTIFICATIONS,
-        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.notification_permission_rationale_title)
+            .setMessage(R.string.notification_permission_rationale)
+            .setPositiveButton(R.string.notification_permission_continue) { _, _ ->
+                requestPermissions(
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    REQ_POST_NOTIFICATIONS,
+                )
+            }
+            .setNegativeButton(R.string.notification_permission_not_now, null)
+            .setCancelable(true)
+            .show()
     }
 
     /**

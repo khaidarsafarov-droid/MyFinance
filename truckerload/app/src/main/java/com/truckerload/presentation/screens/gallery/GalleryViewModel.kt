@@ -94,15 +94,10 @@ class GalleryViewModel @Inject constructor(
     }
 
     fun setFilter(filter: GalleryFilter) {
-        controls.update { current ->
-            current.copy(
-                filter = filter,
-                query = if (filter == GalleryFilter.BY_LOAD) current.query else "",
-            )
-        }
+        controls.update { it.copy(filter = filter) }
     }
 
     fun setQuery(query: String) {
-        controls.update { it.copy(query = query, filter = GalleryFilter.BY_LOAD) }
+        controls.update { it.copy(query = query) }
     }
 }

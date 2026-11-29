@@ -1,19 +1,13 @@
 package com.truckerload.presentation.screens.camera
-import android.database.sqlite.SQLiteException
-import java.io.IOException
-
-
 import android.app.Application
+import android.database.sqlite.SQLiteException
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.net.Uri
 import android.util.Log
-import com.truckerload.utils.logFailure
 import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PhotoRepository
@@ -23,6 +17,8 @@ import com.truckerload.data.premium.PremiumAccess
 import com.truckerload.utils.LocationData
 import com.truckerload.utils.LocationHelper
 import com.truckerload.utils.PhotoManager
+import com.truckerload.utils.logFailure
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +30,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
+import javax.inject.Inject
 
 data class CapturedPhoto(
     val file: File,
@@ -57,17 +55,9 @@ data class CameraUiState(
 )
 
 /** Resolves which load a camera session should attach to (pure for unit tests). */
-data class CameraAttachContext(
-    val loadId: String?,
-    val tripId: String?,
-    val loadDate: String?,
-) {
+data class CameraAttachContext(val loadId: String?, val tripId: String?, val loadDate: String?) {
     companion object {
-        fun fromExplicit(
-            attachLoadId: String?,
-            attachTripId: String?,
-            attachLoadDate: String?,
-        ): CameraAttachContext? {
+        fun fromExplicit(attachLoadId: String?, attachTripId: String?, attachLoadDate: String?): CameraAttachContext? {
             if (attachLoadId.isNullOrBlank() && attachTripId.isNullOrBlank()) return null
             return CameraAttachContext(
                 loadId = attachLoadId?.takeIf { it.isNotBlank() },
@@ -76,11 +66,8 @@ data class CameraAttachContext(
             )
         }
 
-        fun fromLatestLoad(
-            loadId: String?,
-            tripId: String?,
-            loadDate: String?,
-        ): CameraAttachContext = CameraAttachContext(
+        @Suppress("MaxLineLength")
+        fun fromLatestLoad(loadId: String?, tripId: String?, loadDate: String?): CameraAttachContext = CameraAttachContext(
             loadId = loadId?.takeIf { it.isNotBlank() },
             tripId = tripId?.takeIf { it.isNotBlank() },
             loadDate = loadDate?.takeIf { it.isNotBlank() },
@@ -92,6 +79,7 @@ data class CameraAttachContext(
 class CameraViewModel @Inject constructor(
     private val app: Application,
     private val photoRepository: PhotoRepository,
+    @Suppress("UnusedPrivateProperty")
     private val loadRepository: LoadRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -109,6 +97,7 @@ class CameraViewModel @Inject constructor(
     private val locationHelper = LocationHelper(app)
     private val photoManager = PhotoManager(app)
     private val attachContext = CompletableDeferred<CameraAttachContext>()
+
     @Volatile
     private var resolvedAttach: CameraAttachContext? = null
 
@@ -129,14 +118,12 @@ class CameraViewModel @Inject constructor(
 
     private suspend fun resolveAttachContext(): CameraAttachContext {
         CameraAttachContext.fromExplicit(attachLoadId, attachTripId, attachLoadDate)?.let { return it }
-        // Free camera (drawer / Routes.CAMERA): watermark with latest Trip ID only —
-        // do not auto-attach. Widget camera goes through attach_pick → CAMERA_FOR_LOAD.
-        val latest = runCatching { loadRepository.getAllLoadsOnce().firstOrNull() }.getOrNull()
+        // Free camera (drawer / Routes.CAMERA): do not stamp another load's Trip ID
+        // and do not auto-attach. Widget camera goes through attach_pick → CAMERA_FOR_LOAD.
         return CameraAttachContext.fromLatestLoad(
             loadId = null,
-            tripId = latest?.tripId,
-            loadDate = latest?.effectiveFinishDate()
-                ?: latest?.date?.takeIf { it.length >= 10 },
+            tripId = null,
+            loadDate = null,
         )
     }
 
@@ -150,8 +137,11 @@ class CameraViewModel @Inject constructor(
 
     fun processCapturedImage(imageFile: File) {
         val previous = _uiState.getAndUpdate { state ->
-            if (state.isProcessing) state
-            else state.copy(isProcessing = true, errorMessage = null)
+            if (state.isProcessing) {
+                state
+            } else {
+                state.copy(isProcessing = true, errorMessage = null)
+            }
         }
         if (previous.isProcessing) {
             imageFile.delete()
@@ -222,28 +212,24 @@ class CameraViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(isProcessing = false, errorMessage = "save_failed")
                 }
-            
             } catch (e: IOException) {
                 logFailure(TAG, "Failed to save captured photo", e)
                 bitmap?.recycle()
                 _uiState.update {
                     it.copy(isProcessing = false, errorMessage = "save_failed")
                 }
-            
             } catch (e: IllegalArgumentException) {
                 logFailure(TAG, "Failed to save captured photo", e)
                 bitmap?.recycle()
                 _uiState.update {
                     it.copy(isProcessing = false, errorMessage = "save_failed")
                 }
-            
             } catch (e: IllegalStateException) {
                 logFailure(TAG, "Failed to save captured photo", e)
                 bitmap?.recycle()
                 _uiState.update {
                     it.copy(isProcessing = false, errorMessage = "save_failed")
                 }
-            
             } finally {
                 imageFile.delete()
             }
@@ -368,8 +354,11 @@ class CameraViewModel @Inject constructor(
     private suspend fun persistUnsavedPhotos(): Boolean {
         val ctx = attachContext.await()
         val previous = _uiState.getAndUpdate { state ->
-            if (state.isProcessing || state.sessionPhotos.all { it.savedToDb }) state
-            else state.copy(isProcessing = true, errorMessage = null)
+            if (state.isProcessing || state.sessionPhotos.all { it.savedToDb }) {
+                state
+            } else {
+                state.copy(isProcessing = true, errorMessage = null)
+            }
         }
         if (previous.isProcessing) return false
         val photos = previous.sessionPhotos
@@ -405,25 +394,21 @@ class CameraViewModel @Inject constructor(
             _uiState.update {
                 it.copy(isProcessing = false, errorMessage = "save_failed")
             }
-        
         } catch (e: IOException) {
             logFailure(TAG, "Failed to persist session photos", e)
             _uiState.update {
                 it.copy(isProcessing = false, errorMessage = "save_failed")
             }
-        
         } catch (e: IllegalArgumentException) {
             logFailure(TAG, "Failed to persist session photos", e)
             _uiState.update {
                 it.copy(isProcessing = false, errorMessage = "save_failed")
             }
-        
         } catch (e: IllegalStateException) {
             logFailure(TAG, "Failed to persist session photos", e)
             _uiState.update {
                 it.copy(isProcessing = false, errorMessage = "save_failed")
             }
-        
         }
         return true
     }
@@ -450,21 +435,17 @@ class CameraViewModel @Inject constructor(
         } catch (e: SQLiteException) {
             logFailure(TAG, "EXIF orientation failed; using original", e)
             original
-        
         } catch (e: IOException) {
             logFailure(TAG, "EXIF orientation failed; using original", e)
             original
-        
         } catch (e: IllegalArgumentException) {
             logFailure(TAG, "EXIF orientation failed; using original", e)
             original
-        
         } catch (e: CancellationException) {
             throw e
         } catch (e: IllegalStateException) {
             logFailure(TAG, "EXIF orientation failed; using original", e)
             original
-        
         }
     }
 

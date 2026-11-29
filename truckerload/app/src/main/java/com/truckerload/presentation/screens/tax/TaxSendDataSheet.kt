@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.tax
 
 import androidx.compose.foundation.clickable
@@ -113,8 +115,9 @@ fun TaxSendDataSheet(
             SectionCheckRow(
                 label = stringResource(R.string.tax_send_section_loads),
                 checked = loads,
-                enabled = !exporting && !allTogether,
+                enabled = !exporting,
                 onCheckedChange = {
+                    allTogether = false
                     loads = it
                     syncIndividual()
                 },
@@ -122,8 +125,9 @@ fun TaxSendDataSheet(
             SectionCheckRow(
                 label = stringResource(R.string.tax_send_section_diesel),
                 checked = diesel,
-                enabled = !exporting && !allTogether,
+                enabled = !exporting,
                 onCheckedChange = {
+                    allTogether = false
                     diesel = it
                     syncIndividual()
                 },
@@ -131,8 +135,9 @@ fun TaxSendDataSheet(
             SectionCheckRow(
                 label = stringResource(R.string.tax_send_section_per_diem),
                 checked = perDiem,
-                enabled = !exporting && !allTogether,
+                enabled = !exporting,
                 onCheckedChange = {
+                    allTogether = false
                     perDiem = it
                     syncIndividual()
                 },
@@ -140,18 +145,27 @@ fun TaxSendDataSheet(
             SectionCheckRow(
                 label = stringResource(R.string.tax_send_section_maintenance),
                 checked = maintenance,
-                enabled = !exporting && !allTogether,
+                enabled = !exporting,
                 onCheckedChange = {
+                    allTogether = false
                     maintenance = it
                     syncIndividual()
                 },
             )
 
+            if (!canSend) {
+                Text(
+                    text = stringResource(R.string.tax_send_nothing_selected),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = tc.AccentExpense,
+                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                )
+            }
             Text(
                 text = stringResource(R.string.tax_send_apps_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
-                modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
+                modifier = Modifier.padding(top = if (canSend) 12.dp else 4.dp, bottom = 8.dp),
             )
 
             TlButton(

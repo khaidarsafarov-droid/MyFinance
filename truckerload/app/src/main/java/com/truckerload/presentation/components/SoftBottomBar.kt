@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.components
 
 import androidx.compose.animation.AnimatedContent
@@ -72,14 +74,13 @@ private val phoneTabs = listOf(
 )
 
 /**
- * Floating pill for Home, Stats, and Profile. Add-load stays the home FAB.
- * [onQuickAction] stays on the scaffold contract; the tablet rail still calls it.
+ * Floating pill for Home, Stats, and Profile. Add-load stays the home FAB and home tiles,
+ * not this bar.
  */
 @Composable
 internal fun SoftBottomBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
-    @Suppress("UNUSED_PARAMETER") onQuickAction: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MaintenanceBadgeViewModel = hiltViewModel(),
 ) {

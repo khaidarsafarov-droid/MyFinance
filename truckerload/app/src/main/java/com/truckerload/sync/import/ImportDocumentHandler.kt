@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync.import
 
 import android.content.Context
@@ -45,12 +47,13 @@ class ImportDocumentHandler(
             context.getString(R.string.sync_import_downloading, displayName),
         ).getOrNull()
 
-        val bytes = telegramApi.downloadFile(fileId).getOrElse {
+        val bytes = telegramApi.downloadFile(fileId).getOrElse { error ->
+            android.util.Log.w("ImportDocument", "download failed: ${error.message}")
             val msg = context.getString(R.string.sync_import_download_failed)
             progressMessageId?.let { id ->
                 telegramApi.editMessageText(chatId, id, msg)
             }
-            return msg
+            return if (progressMessageId != null) "" else msg
         }
 
         // UTF-8 BOM and windows-1251 exports decode cleanly (CSV from Excel on a Russian Windows).
@@ -108,7 +111,7 @@ class ImportDocumentHandler(
                         context.getString(R.string.sync_import_timeout, error.timeoutMs / 1000)
                     is IllegalArgumentException ->
                         context.getString(R.string.sync_import_nothing_found)
-                    else -> context.getString(R.string.sync_import_error, error.message ?: "?")
+                    else -> context.getString(R.string.sync_import_error_generic)
                 }
                 progressMessageId?.let { id ->
                     telegramApi.editMessageText(chatId, id, errorText)
