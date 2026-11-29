@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.presentation.premium.PaywallBenefit
 import com.truckerload.presentation.premium.PaywallScreen
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import org.junit.Assert.assertEquals
@@ -33,9 +34,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Paywall on a short phone. The subscribe action has to scroll into view and
- * stay fully above the navigation bar and the IME. Qualifiers are 320×568dp
- * at font scale 1.3.
+ * Paywall on a short phone. The subscribe action is pinned: it is visible without
+ * scrolling and stays fully above the navigation bar and the IME. Qualifiers are
+ * 320×568dp at font scale 1.3.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -46,13 +47,13 @@ class PaywallScreenUiTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun smallScreen_subscribeCtaScrollsAboveNavigationBar() {
+    fun smallScreen_subscribeCtaIsPinnedAboveNavigationBar() {
         val navBar = 48.dp
         composePaywall(navigationBar = navBar, ime = 0.dp)
 
         val screenHeightPx = screenHeightPx()
         val navBarPx = with(composeRule.density) { navBar.toPx() }
-        val cta = scrollSubscribeCtaIntoView()
+        val cta = pinnedSubscribeCta()
         assertFullyInside(
             node = cta,
             visibleBottom = screenHeightPx - navBarPx,
@@ -73,11 +74,20 @@ class PaywallScreenUiTest {
         // Play is not reachable under Robolectric, so the pill shows the neutral no-price copy.
         composeRule.waitForIdle()
         composeRule.onNodeWithText(app.getString(R.string.premium_price_pill_no_price)).assertIsDisplayed()
+        // Contextual headline, the entry feature first, then the four grouped benefits.
+        composeRule.onNodeWithText(app.getString(R.string.paywall_headline_telegram)).assertIsDisplayed()
+        scrollIntoView(app.getString(R.string.premium_feature_telegram_title))
         scrollIntoView(app.getString(R.string.premium_included_title))
-        featureRows().forEach { (title, benefit) ->
-            scrollIntoView(app.getString(title))
-            scrollIntoView(app.getString(benefit))
+        PaywallBenefit.entries.forEach { benefit ->
+            scrollIntoView(app.getString(benefit.title))
+            scrollIntoView(app.getString(benefit.body))
         }
+        // Every Premium feature belongs to exactly one benefit group.
+        assertEquals(
+            PremiumFeature.entries.toSet(),
+            PaywallBenefit.entries.flatMap { it.covers }.toSet(),
+        )
+        assertEquals(PremiumFeature.entries.size, PaywallBenefit.entries.sumOf { it.covers.size })
         scrollIntoView(app.getString(R.string.premium_free_title))
         listOf(
             R.string.premium_free_loads,
@@ -92,14 +102,14 @@ class PaywallScreenUiTest {
     }
 
     @Test
-    fun smallScreen_subscribeCtaScrollsAboveIme() {
+    fun smallScreen_subscribeCtaIsPinnedAboveIme() {
         val navBar = 48.dp
         val ime = 240.dp
         composePaywall(navigationBar = navBar, ime = ime)
 
         val screenHeightPx = screenHeightPx()
         val coveredPx = with(composeRule.density) { maxOf(navBar, ime).toPx() }
-        val cta = scrollSubscribeCtaIntoView()
+        val cta = pinnedSubscribeCta()
         assertFullyInside(
             node = cta,
             visibleBottom = screenHeightPx - coveredPx,
@@ -133,22 +143,11 @@ class PaywallScreenUiTest {
         composeRule.waitForIdle()
     }
 
-    private fun featureRows(): List<Pair<Int, Int>> = listOf(
-        R.string.premium_feature_telegram_title to R.string.premium_feature_telegram_benefit,
-        R.string.premium_feature_analytics_title to R.string.premium_feature_analytics_benefit,
-        R.string.premium_feature_goal_title to R.string.premium_feature_goal_benefit,
-        R.string.premium_feature_map_title to R.string.premium_feature_map_benefit,
-        R.string.premium_feature_tax_title to R.string.premium_feature_tax_benefit,
-        R.string.premium_feature_scanner_title to R.string.premium_feature_scanner_benefit,
-        R.string.premium_feature_camera_title to R.string.premium_feature_camera_benefit,
-        R.string.premium_feature_export_title to R.string.premium_feature_export_benefit,
-    )
-
     private fun scrollIntoView(text: String) {
         composeRule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
     }
 
-    private fun scrollSubscribeCtaIntoView(): SemanticsNode {
+    private fun pinnedSubscribeCta(): SemanticsNode {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val loading = app.getString(R.string.premium_price_loading)
         val trial = app.getString(R.string.premium_subscribe)
@@ -159,25 +158,12 @@ class PaywallScreenUiTest {
             )
 
         composeRule.onNodeWithText(app.getString(R.string.premium_title)).assertIsDisplayed()
-        val before = composeRule.onNode(hasScrollAction()).fetchSemanticsNode()
+        val offset = composeRule.onNode(hasScrollAction()).fetchSemanticsNode()
             .config[SemanticsProperties.VerticalScrollAxisRange]
             .value()
-        assertEquals(0f, before, 0.5f)
-
-        val cta = composeRule.onNode(ctaMatcher)
-            .performScrollTo()
-            .assertIsDisplayed()
-            .fetchSemanticsNode()
-
-        val axis = composeRule.onNode(hasScrollAction()).fetchSemanticsNode()
-            .config[SemanticsProperties.VerticalScrollAxisRange]
-        val after = axis.value()
-        val max = axis.maxValue()
-        assertTrue(
-            "Subscribe action should scroll into view on a 320×568dp screen (offset=$after max=$max)",
-            after > before,
-        )
-        return cta
+        assertEquals("list must not be scrolled", 0f, offset, 0.5f)
+        // Visible without any scroll: the footer is outside the scrolling list.
+        return composeRule.onNode(ctaMatcher).assertIsDisplayed().fetchSemanticsNode()
     }
 
     private fun screenHeightPx(): Float {

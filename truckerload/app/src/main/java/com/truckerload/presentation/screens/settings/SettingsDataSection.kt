@@ -43,7 +43,7 @@ import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.premium.PremiumLockedCard
-import com.truckerload.presentation.premium.PremiumPaywallDialog
+import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.BentoGlassSection
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -191,7 +191,7 @@ fun SettingsDataSection(settingsViewModel: SettingsViewModel) {
             }
         }
         if (showExportPaywall) {
-            PremiumPaywallDialog(onDismiss = { showExportPaywall = false })
+            PremiumPaywallOverlay(feature = PremiumFeature.EXPORT, onDismiss = { showExportPaywall = false })
         }
         Button(
             onClick = {
