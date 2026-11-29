@@ -55,6 +55,18 @@ class TelegramApi(private val token: String) {
         JSONObject(setMyNamePayload(name)),
     )
 
+    /** Text under the bot name in its profile and in share previews (max 120 chars). */
+    suspend fun setMyShortDescription(text: String, languageCode: String = ""): Result<Unit> = postJson(
+        "setMyShortDescription",
+        JSONObject(descriptionPayload("short_description", text, languageCode)),
+    )
+
+    /** «What can this bot do?» card shown before the first Start (max 512 chars). */
+    suspend fun setMyDescription(text: String, languageCode: String = ""): Result<Unit> = postJson(
+        "setMyDescription",
+        JSONObject(descriptionPayload("description", text, languageCode)),
+    )
+
     /**
      * Uploads a new static JPG as the bot profile photo ([setMyProfilePhoto]).
      * Telegram rejects reused file_ids; the bytes must be sent as multipart.
@@ -438,6 +450,12 @@ class TelegramApi(private val token: String) {
 
         internal fun setMyNamePayload(name: String): String =
             JSONObject().put("name", name).toString()
+
+        /** An empty [languageCode] is the default text, shown to anyone without a localized one. */
+        internal fun descriptionPayload(field: String, text: String, languageCode: String): String =
+            JSONObject().put(field, text).apply {
+                if (languageCode.isNotBlank()) put("language_code", languageCode)
+            }.toString()
 
         internal fun requireTelegramOk(method: String, httpCode: Int, body: String) {
             if (httpCode !in 200..299) {
