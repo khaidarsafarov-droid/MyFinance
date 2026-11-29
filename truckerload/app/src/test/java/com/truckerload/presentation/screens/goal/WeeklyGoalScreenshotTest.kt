@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import com.truckerload.domain.goal.PaceStatus
 import com.truckerload.domain.goal.WeeklyDayPlan
+import com.truckerload.domain.goal.WeeklyGoalCalculator
 import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.domain.money.Money
 import com.truckerload.presentation.theme.TruckerLoadTheme
@@ -41,6 +42,27 @@ class WeeklyGoalScreenshotTest {
     }
 
     @Test
+    fun ownerCaseLightAndDark() {
+        val progress = ownerProgress()
+        val dayPlan = ownerDayPlan()
+        capture(
+            dark = false,
+            name = "weekly-goal-light.png",
+            progress = progress,
+            dayPlan = dayPlan,
+            reviewName = "after-light.png",
+        )
+        val dark = capture(
+            dark = true,
+            name = "weekly-goal-dark.png",
+            progress = progress,
+            dayPlan = dayPlan,
+            reviewName = "after-dark.png",
+        )
+        assertIndigoHero(dark)
+    }
+
+    @Test
     fun darkHeroIsIndigo() {
         val bitmap = capture(dark = true, name = "weekly-goal-dark.png")
         assertIndigoHero(bitmap)
@@ -58,18 +80,25 @@ class WeeklyGoalScreenshotTest {
         )
     }
 
-    private fun capture(dark: Boolean, name: String): Bitmap {
+    private fun capture(
+        dark: Boolean,
+        name: String,
+        progress: WeeklyGoalProgress = previewProgress(),
+        dayPlan: List<com.truckerload.domain.goal.DayPlanRow> = WeeklyDayPlan.rows(
+            weekStart = LocalDate.of(2026, 10, 18),
+            today = LocalDate.of(2026, 10, 18),
+            grossCentsByDate = mapOf(LocalDate.of(2026, 10, 18) to 99_090L),
+            dailyPlanNorm = WeeklyDayPlan.dailyNorm(Money.fromDollars(13_000.0)),
+            targetAmount = Money.fromDollars(13_000.0),
+        ),
+        reviewName: String? = null,
+    ): Bitmap {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent {
             TruckerLoadTheme(darkTheme = dark, dynamicColor = false, reduceMotion = true) {
                 WeeklyGoalContent(
-                    progress = previewProgress(),
-                    dayPlan = WeeklyDayPlan.rows(
-                        weekStart = LocalDate.of(2026, 10, 18),
-                        today = LocalDate.of(2026, 10, 18),
-                        grossCentsBySqliteDow = mapOf(0 to 99_090L),
-                        dailyNeeded = Money.fromCents(171_559L),
-                    ),
+                    progress = progress,
+                    dayPlan = dayPlan,
                     motionSettled = true,
                     isEditingGoal = false,
                     goalInput = "",
@@ -97,11 +126,15 @@ class WeeklyGoalScreenshotTest {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         decor.draw(android.graphics.Canvas(bitmap))
         save(bitmap, name)
+        if (reviewName != null) {
+            save(bitmap, reviewName, File("/workspace/daily-plan-review/renders"))
+        }
         return bitmap
     }
 
-    private fun save(bitmap: Bitmap, name: String) {
-        listOf(File("/tmp"), File("/opt/cursor/artifacts")).forEach { dir ->
+    private fun save(bitmap: Bitmap, name: String, vararg dirs: File) {
+        val targets = dirs.toList().ifEmpty { listOf(File("/tmp"), File("/opt/cursor/artifacts")) }
+        targets.forEach { dir ->
             runCatching {
                 dir.mkdirs()
                 FileOutputStream(File(dir, name)).use { out ->
@@ -110,6 +143,33 @@ class WeeklyGoalScreenshotTest {
             }
         }
     }
+
+    private fun ownerProgress(): WeeklyGoalProgress = WeeklyGoalProgress(
+        targetAmount = Money.fromDollars(15_000.0),
+        currentGross = Money.fromCents(808_292L),
+        progressPercent = WeeklyGoalCalculator.displayPercent(808_292L, 1_500_000L),
+        remainingAmount = Money.fromCents(691_708L),
+        daysActiveCalendar = 1,
+        daysRemainingInWeek = 7,
+        totalActiveDays = 1.0,
+        actualDailyYield = Money.fromCents(202_073L),
+        dailyTargetNeeded = Money.fromCents(98_815L),
+        expectedGrossByNow = Money.fromCents(214_286L),
+        paceStatus = PaceStatus.AHEAD,
+        weekLabel = "ноя 29 – дек 5, 2026",
+        weekNumber = 49,
+        year = 2026,
+    )
+
+    private fun ownerDayPlan() = WeeklyDayPlan.rows(
+        weekStart = LocalDate.of(2026, 11, 29),
+        today = LocalDate.of(2026, 11, 29),
+        grossCentsByDate = (0L..3L).associate { offset ->
+            LocalDate.of(2026, 11, 29).plusDays(offset) to 202_073L
+        },
+        dailyPlanNorm = WeeklyDayPlan.dailyNorm(Money.fromCents(1_500_000L)),
+        targetAmount = Money.fromCents(1_500_000L),
+    )
 
     private fun previewProgress(): WeeklyGoalProgress = WeeklyGoalProgress(
         targetAmount = Money.fromDollars(13_000.0),

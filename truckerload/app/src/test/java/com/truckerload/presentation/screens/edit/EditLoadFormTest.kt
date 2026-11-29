@@ -5,11 +5,13 @@ import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.Penalty
 import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.StopType
+import com.truckerload.domain.model.withRouteMetrics
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.MoneyInput
 import com.truckerload.presentation.components.formatDisputeAmountInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EditLoadFormTest {
@@ -90,6 +92,42 @@ class EditLoadFormTest {
         val saved = EditLoadForm.apply(original, form, nowMillis = 50L)!!
 
         assertEquals(original.copy(isDispute = true, updatedAt = 50L), saved)
+    }
+
+    @Test
+    fun editedPoints_updateRouteEvenWhenStopsExist() {
+        val original = storedLoad()
+        val form = EditLoadForm.fromLoad(original).copy(
+            pointA = "Houston, TX",
+            pointB = "Dallas, TX",
+        )
+        val saved = EditLoadForm.apply(original, form, nowMillis = 88L)!!
+
+        assertEquals("Houston, TX", saved.pointA)
+        assertEquals("Dallas, TX", saved.pointB)
+        assertEquals("Houston, TX → Dallas, TX", saved.route)
+        assertEquals("Houston, TX", saved.firstPuCityState)
+        assertEquals("Dallas, TX", saved.lastDelCityState)
+        assertEquals("Houston", saved.stops.first { it.type == StopType.PU }.city)
+        assertEquals("TX", saved.stops.first { it.type == StopType.PU }.state)
+        assertEquals("Dallas", saved.stops.last { it.type == StopType.DEL }.city)
+        val displayed = saved.withRouteMetrics()
+        assertEquals("Houston, TX", displayed.pointA)
+        assertEquals("Dallas, TX", displayed.pointB)
+        assertEquals("Houston, TX → Dallas, TX", displayed.route)
+        assertEquals(88L, saved.updatedAt)
+    }
+
+    @Test
+    fun editedPoints_withoutStops_updateRouteFields() {
+        val original = storedLoad().copy(stops = emptyList(), stopCount = 0, puCount = 0, delCount = 0)
+        val form = EditLoadForm.fromLoad(original).copy(pointA = "A", pointB = "B")
+        val saved = EditLoadForm.apply(original, form, nowMillis = 3L)!!
+
+        assertEquals("A → B", saved.route)
+        assertEquals("A", saved.firstPuCityState)
+        assertEquals("B", saved.lastDelCityState)
+        assertTrue(saved.stops.isEmpty())
     }
 
     @Test

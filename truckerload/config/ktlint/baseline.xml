@@ -608,10 +608,9 @@
         <error line="157" column="72" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/remote/TelegramBotFeatures.kt">
-        <error line="43" column="73" source="standard:function-signature" />
-        <error line="54" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="91" column="22" source="standard:trailing-comma-on-call-site" />
-        <error line="96" column="58" source="standard:function-signature" />
+        <error line="45" column="73" source="standard:function-signature" />
+        <error line="56" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="98" column="58" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/remote/TelegramBotHealth.kt">
         <error line="16" column="40" source="standard:trailing-comma-on-declaration-site" />
@@ -2035,22 +2034,6 @@
         <error line="43" column="5" source="standard:function-signature" />
         <error line="43" column="24" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/components/DisputeSection.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="53" column="5" source="standard:function-signature" />
-        <error line="54" column="5" source="standard:function-signature" />
-        <error line="55" column="5" source="standard:function-signature" />
-        <error line="55" column="35" source="standard:function-signature" />
-        <error line="278" column="5" source="standard:function-signature" />
-        <error line="279" column="5" source="standard:function-signature" />
-        <error line="279" column="40" source="standard:function-signature" />
-        <error line="301" column="5" source="standard:function-signature" />
-        <error line="302" column="5" source="standard:function-signature" />
-        <error line="303" column="5" source="standard:function-signature" />
-        <error line="303" column="35" source="standard:function-signature" />
-        <error line="324" column="54" source="standard:function-signature" />
-        <error line="336" column="55" source="standard:function-signature" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/components/DrawerIcons.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="44" column="1" source="standard:blank-line-between-when-conditions" />
@@ -2192,10 +2175,6 @@
         <error line="76" column="1" source="standard:indent" />
         <error line="77" column="1" source="standard:indent" />
         <error line="78" column="1" source="standard:indent" />
-    </file>
-    <file name="src/main/java/com/truckerload/presentation/components/LegacyAbsorbDialog.kt">
-        <error line="32" column="5" source="standard:function-signature" />
-        <error line="32" column="47" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/components/ListDetailLayout.kt">
         <error line="62" column="5" source="standard:function-signature" />
@@ -3104,11 +3083,6 @@
     <file name="src/main/java/com/truckerload/presentation/screens/detail/LoadDetailMediaSection.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/detail/LoadDetailScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="152" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="157" column="1" source="standard:blank-line-between-when-conditions" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/screens/detail/LoadDetailStopsSection.kt">
         <error line="19" column="5" source="standard:function-signature" />
         <error line="20" column="5" source="standard:function-signature" />
@@ -3140,21 +3114,12 @@
         <error line="35" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="37" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/diesel/DieselImportReviewSheet.kt">
-        <error line="208" column="5" source="standard:function-signature" />
-        <error line="209" column="5" source="standard:function-signature" />
-        <error line="210" column="5" source="standard:function-signature" />
-        <error line="210" column="25" source="standard:function-signature" />
-        <error line="261" column="58" source="standard:function-signature" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/screens/diesel/DieselImportViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="48" column="5" source="standard:class-signature" />
         <error line="49" column="5" source="standard:class-signature" />
-        <error line="49" column="52" source="standard:class-signature" />
         <error line="50" column="5" source="standard:class-signature" />
-        <error line="92" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="122" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="50" column="52" source="standard:class-signature" />
+        <error line="51" column="5" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/diesel/DieselJournalScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -3177,17 +3142,17 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/edit/EditLoadForm.kt">
-        <error line="67" column="9" source="standard:function-signature" />
-        <error line="68" column="9" source="standard:function-signature" />
         <error line="69" column="9" source="standard:function-signature" />
         <error line="70" column="9" source="standard:function-signature" />
-        <error line="70" column="30" source="standard:function-signature" />
-        <error line="71" column="28" source="standard:function-signature" />
-        <error line="88" column="9" source="standard:function-signature" />
-        <error line="89" column="9" source="standard:function-signature" />
+        <error line="71" column="9" source="standard:function-signature" />
+        <error line="72" column="9" source="standard:function-signature" />
+        <error line="72" column="30" source="standard:function-signature" />
+        <error line="73" column="28" source="standard:function-signature" />
         <error line="90" column="9" source="standard:function-signature" />
         <error line="91" column="9" source="standard:function-signature" />
-        <error line="91" column="25" source="standard:function-signature" />
+        <error line="92" column="9" source="standard:function-signature" />
+        <error line="93" column="9" source="standard:function-signature" />
+        <error line="93" column="25" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/edit/EditLoadScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -3292,19 +3257,19 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/gallery/GalleryViewerScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="52" column="5" source="standard:function-signature" />
-        <error line="53" column="5" source="standard:function-signature" />
-        <error line="53" column="56" source="standard:function-signature" />
-        <error line="75" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="84" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="98" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="221" column="5" source="standard:function-signature" />
-        <error line="222" column="5" source="standard:function-signature" />
-        <error line="223" column="5" source="standard:function-signature" />
-        <error line="224" column="5" source="standard:function-signature" />
-        <error line="224" column="53" source="standard:function-signature" />
-        <error line="272" column="5" source="standard:function-signature" />
-        <error line="272" column="71" source="standard:function-signature" />
+        <error line="57" column="5" source="standard:function-signature" />
+        <error line="58" column="5" source="standard:function-signature" />
+        <error line="58" column="56" source="standard:function-signature" />
+        <error line="80" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="89" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="103" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="236" column="5" source="standard:function-signature" />
+        <error line="237" column="5" source="standard:function-signature" />
+        <error line="238" column="5" source="standard:function-signature" />
+        <error line="239" column="5" source="standard:function-signature" />
+        <error line="239" column="53" source="standard:function-signature" />
+        <error line="335" column="5" source="standard:function-signature" />
+        <error line="335" column="71" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/gallery/PhotoGalleryTimeBounds.kt">
         <error line="45" column="89" source="standard:function-signature" />
@@ -3529,321 +3494,8 @@
         <error line="44" column="39" source="standard:multiline-if-else" />
         <error line="45" column="18" source="standard:multiline-if-else" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/home/HomeScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="121" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="122" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="126" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="237" column="1" source="standard:indent" />
-        <error line="238" column="1" source="standard:indent" />
-        <error line="239" column="1" source="standard:indent" />
-        <error line="240" column="1" source="standard:indent" />
-        <error line="241" column="1" source="standard:indent" />
-        <error line="242" column="1" source="standard:indent" />
-        <error line="243" column="1" source="standard:indent" />
-        <error line="244" column="1" source="standard:indent" />
-        <error line="245" column="1" source="standard:indent" />
-        <error line="246" column="1" source="standard:indent" />
-        <error line="247" column="1" source="standard:indent" />
-        <error line="248" column="1" source="standard:indent" />
-        <error line="249" column="1" source="standard:indent" />
-        <error line="250" column="1" source="standard:indent" />
-        <error line="251" column="1" source="standard:indent" />
-        <error line="252" column="1" source="standard:indent" />
-        <error line="253" column="1" source="standard:indent" />
-        <error line="254" column="1" source="standard:indent" />
-        <error line="255" column="1" source="standard:indent" />
-        <error line="256" column="1" source="standard:indent" />
-        <error line="257" column="1" source="standard:indent" />
-        <error line="258" column="1" source="standard:indent" />
-        <error line="259" column="1" source="standard:indent" />
-        <error line="260" column="1" source="standard:indent" />
-        <error line="261" column="1" source="standard:indent" />
-        <error line="262" column="1" source="standard:indent" />
-        <error line="263" column="1" source="standard:indent" />
-        <error line="264" column="1" source="standard:indent" />
-        <error line="265" column="1" source="standard:indent" />
-        <error line="266" column="1" source="standard:indent" />
-        <error line="267" column="1" source="standard:indent" />
-        <error line="268" column="1" source="standard:indent" />
-        <error line="269" column="1" source="standard:indent" />
-        <error line="270" column="1" source="standard:indent" />
-        <error line="271" column="1" source="standard:indent" />
-        <error line="272" column="1" source="standard:indent" />
-        <error line="273" column="1" source="standard:indent" />
-        <error line="274" column="1" source="standard:indent" />
-        <error line="275" column="1" source="standard:indent" />
-        <error line="276" column="1" source="standard:indent" />
-        <error line="277" column="1" source="standard:indent" />
-        <error line="278" column="1" source="standard:indent" />
-        <error line="279" column="1" source="standard:indent" />
-        <error line="280" column="1" source="standard:indent" />
-        <error line="281" column="1" source="standard:indent" />
-        <error line="282" column="1" source="standard:indent" />
-        <error line="283" column="1" source="standard:indent" />
-        <error line="284" column="1" source="standard:indent" />
-        <error line="285" column="1" source="standard:indent" />
-        <error line="286" column="1" source="standard:indent" />
-        <error line="287" column="1" source="standard:indent" />
-        <error line="288" column="1" source="standard:indent" />
-        <error line="289" column="1" source="standard:indent" />
-        <error line="290" column="1" source="standard:indent" />
-        <error line="291" column="1" source="standard:indent" />
-        <error line="292" column="1" source="standard:indent" />
-        <error line="293" column="1" source="standard:indent" />
-        <error line="294" column="1" source="standard:indent" />
-        <error line="295" column="1" source="standard:indent" />
-        <error line="296" column="1" source="standard:indent" />
-        <error line="297" column="1" source="standard:indent" />
-        <error line="298" column="1" source="standard:indent" />
-        <error line="299" column="1" source="standard:indent" />
-        <error line="300" column="1" source="standard:indent" />
-        <error line="301" column="1" source="standard:indent" />
-        <error line="302" column="1" source="standard:indent" />
-        <error line="303" column="1" source="standard:indent" />
-        <error line="304" column="1" source="standard:indent" />
-        <error line="305" column="1" source="standard:indent" />
-        <error line="306" column="1" source="standard:indent" />
-        <error line="307" column="1" source="standard:indent" />
-        <error line="308" column="1" source="standard:indent" />
-        <error line="309" column="1" source="standard:indent" />
-        <error line="310" column="1" source="standard:indent" />
-        <error line="311" column="1" source="standard:indent" />
-        <error line="312" column="1" source="standard:indent" />
-        <error line="313" column="1" source="standard:indent" />
-        <error line="314" column="1" source="standard:indent" />
-        <error line="315" column="1" source="standard:indent" />
-        <error line="316" column="1" source="standard:indent" />
-        <error line="317" column="1" source="standard:indent" />
-        <error line="318" column="1" source="standard:indent" />
-        <error line="319" column="1" source="standard:indent" />
-        <error line="320" column="1" source="standard:indent" />
-        <error line="321" column="1" source="standard:indent" />
-        <error line="322" column="1" source="standard:indent" />
-        <error line="323" column="1" source="standard:indent" />
-        <error line="324" column="1" source="standard:indent" />
-        <error line="325" column="1" source="standard:indent" />
-        <error line="326" column="1" source="standard:indent" />
-        <error line="327" column="1" source="standard:indent" />
-        <error line="328" column="1" source="standard:indent" />
-        <error line="329" column="1" source="standard:indent" />
-        <error line="330" column="1" source="standard:indent" />
-        <error line="331" column="1" source="standard:indent" />
-        <error line="332" column="1" source="standard:indent" />
-        <error line="333" column="1" source="standard:indent" />
-        <error line="333" column="10" source="standard:trailing-comma-on-call-site" />
-        <error line="334" column="1" source="standard:indent" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/screens/home/HomeScreenContent.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="141" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="208" column="1" source="standard:indent" />
-        <error line="209" column="1" source="standard:indent" />
-        <error line="210" column="1" source="standard:indent" />
-        <error line="211" column="1" source="standard:indent" />
-        <error line="212" column="1" source="standard:indent" />
-        <error line="213" column="1" source="standard:indent" />
-        <error line="214" column="1" source="standard:indent" />
-        <error line="215" column="1" source="standard:indent" />
-        <error line="216" column="1" source="standard:indent" />
-        <error line="217" column="1" source="standard:indent" />
-        <error line="218" column="1" source="standard:indent" />
-        <error line="219" column="1" source="standard:indent" />
-        <error line="220" column="1" source="standard:indent" />
-        <error line="221" column="1" source="standard:indent" />
-        <error line="222" column="1" source="standard:indent" />
-        <error line="223" column="1" source="standard:indent" />
-        <error line="224" column="1" source="standard:indent" />
-        <error line="225" column="1" source="standard:indent" />
-        <error line="226" column="1" source="standard:indent" />
-        <error line="227" column="1" source="standard:indent" />
-        <error line="228" column="1" source="standard:indent" />
-        <error line="229" column="1" source="standard:indent" />
-        <error line="230" column="1" source="standard:indent" />
-        <error line="231" column="1" source="standard:indent" />
-        <error line="233" column="1" source="standard:indent" />
-        <error line="234" column="1" source="standard:indent" />
-        <error line="235" column="1" source="standard:indent" />
-        <error line="236" column="1" source="standard:indent" />
-        <error line="237" column="1" source="standard:indent" />
-        <error line="238" column="1" source="standard:indent" />
-        <error line="239" column="1" source="standard:indent" />
-        <error line="240" column="1" source="standard:indent" />
-        <error line="241" column="1" source="standard:indent" />
-        <error line="242" column="1" source="standard:indent" />
-        <error line="244" column="1" source="standard:indent" />
-        <error line="245" column="1" source="standard:indent" />
-        <error line="246" column="1" source="standard:indent" />
-        <error line="247" column="1" source="standard:indent" />
-        <error line="248" column="1" source="standard:indent" />
-        <error line="249" column="1" source="standard:indent" />
-        <error line="250" column="1" source="standard:indent" />
-        <error line="251" column="1" source="standard:indent" />
-        <error line="253" column="1" source="standard:indent" />
-        <error line="254" column="1" source="standard:indent" />
-        <error line="255" column="1" source="standard:indent" />
-        <error line="256" column="1" source="standard:indent" />
-        <error line="257" column="1" source="standard:indent" />
-        <error line="258" column="1" source="standard:indent" />
-        <error line="259" column="1" source="standard:indent" />
-        <error line="260" column="1" source="standard:indent" />
-        <error line="262" column="1" source="standard:indent" />
-        <error line="263" column="1" source="standard:indent" />
-        <error line="264" column="1" source="standard:indent" />
-        <error line="265" column="1" source="standard:indent" />
-        <error line="266" column="1" source="standard:indent" />
-        <error line="267" column="1" source="standard:indent" />
-        <error line="268" column="1" source="standard:indent" />
-        <error line="269" column="1" source="standard:indent" />
-        <error line="270" column="1" source="standard:indent" />
-        <error line="271" column="1" source="standard:indent" />
-        <error line="272" column="1" source="standard:indent" />
-        <error line="273" column="1" source="standard:indent" />
-        <error line="274" column="1" source="standard:indent" />
-        <error line="275" column="1" source="standard:indent" />
-        <error line="276" column="1" source="standard:indent" />
-        <error line="277" column="1" source="standard:indent" />
-        <error line="278" column="1" source="standard:indent" />
-        <error line="279" column="1" source="standard:indent" />
-        <error line="281" column="1" source="standard:indent" />
-        <error line="282" column="1" source="standard:indent" />
-        <error line="283" column="1" source="standard:indent" />
-        <error line="284" column="1" source="standard:indent" />
-        <error line="285" column="1" source="standard:indent" />
-        <error line="286" column="1" source="standard:indent" />
-        <error line="287" column="1" source="standard:indent" />
-        <error line="288" column="1" source="standard:indent" />
-        <error line="289" column="1" source="standard:indent" />
-        <error line="290" column="1" source="standard:indent" />
-        <error line="291" column="1" source="standard:indent" />
-        <error line="293" column="1" source="standard:indent" />
-        <error line="294" column="1" source="standard:indent" />
-        <error line="295" column="1" source="standard:indent" />
-        <error line="296" column="1" source="standard:indent" />
-        <error line="297" column="1" source="standard:indent" />
-        <error line="298" column="1" source="standard:indent" />
-        <error line="299" column="1" source="standard:indent" />
-        <error line="300" column="1" source="standard:indent" />
-        <error line="301" column="1" source="standard:indent" />
-        <error line="302" column="1" source="standard:indent" />
-        <error line="303" column="1" source="standard:indent" />
-        <error line="304" column="1" source="standard:indent" />
-        <error line="305" column="1" source="standard:indent" />
-        <error line="306" column="1" source="standard:indent" />
-        <error line="307" column="1" source="standard:indent" />
-        <error line="308" column="1" source="standard:indent" />
-        <error line="309" column="1" source="standard:indent" />
-        <error line="310" column="1" source="standard:indent" />
-        <error line="311" column="1" source="standard:indent" />
-        <error line="312" column="1" source="standard:indent" />
-        <error line="313" column="1" source="standard:indent" />
-        <error line="314" column="1" source="standard:indent" />
-        <error line="315" column="1" source="standard:indent" />
-        <error line="316" column="1" source="standard:indent" />
-        <error line="317" column="1" source="standard:indent" />
-        <error line="318" column="1" source="standard:indent" />
-        <error line="319" column="1" source="standard:indent" />
-        <error line="320" column="1" source="standard:indent" />
-        <error line="321" column="1" source="standard:indent" />
-        <error line="322" column="1" source="standard:indent" />
-        <error line="323" column="1" source="standard:indent" />
-        <error line="324" column="1" source="standard:indent" />
-        <error line="325" column="1" source="standard:indent" />
-        <error line="326" column="1" source="standard:indent" />
-        <error line="327" column="1" source="standard:indent" />
-        <error line="328" column="1" source="standard:indent" />
-        <error line="329" column="1" source="standard:indent" />
-        <error line="330" column="1" source="standard:indent" />
-        <error line="331" column="1" source="standard:indent" />
-        <error line="332" column="1" source="standard:indent" />
-        <error line="333" column="1" source="standard:indent" />
-        <error line="334" column="1" source="standard:indent" />
-        <error line="335" column="1" source="standard:indent" />
-        <error line="336" column="1" source="standard:indent" />
-        <error line="337" column="1" source="standard:indent" />
-        <error line="338" column="1" source="standard:indent" />
-        <error line="339" column="1" source="standard:indent" />
-        <error line="340" column="1" source="standard:indent" />
-        <error line="341" column="1" source="standard:indent" />
-        <error line="342" column="1" source="standard:indent" />
-        <error line="343" column="1" source="standard:indent" />
-        <error line="344" column="1" source="standard:indent" />
-        <error line="345" column="1" source="standard:indent" />
-        <error line="346" column="1" source="standard:indent" />
-        <error line="347" column="1" source="standard:indent" />
-        <error line="348" column="1" source="standard:indent" />
-        <error line="349" column="1" source="standard:indent" />
-        <error line="350" column="1" source="standard:indent" />
-        <error line="351" column="1" source="standard:indent" />
-        <error line="352" column="1" source="standard:indent" />
-        <error line="353" column="1" source="standard:indent" />
-        <error line="354" column="1" source="standard:indent" />
-        <error line="355" column="1" source="standard:indent" />
-        <error line="356" column="1" source="standard:indent" />
-        <error line="357" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="357" column="1" source="standard:indent" />
-        <error line="358" column="1" source="standard:indent" />
-        <error line="359" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="359" column="1" source="standard:indent" />
-        <error line="360" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="360" column="1" source="standard:indent" />
-        <error line="361" column="1" source="standard:indent" />
-        <error line="362" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="362" column="1" source="standard:indent" />
-        <error line="363" column="1" source="standard:indent" />
-        <error line="364" column="1" source="standard:indent" />
-        <error line="365" column="1" source="standard:indent" />
-        <error line="366" column="1" source="standard:indent" />
-        <error line="367" column="1" source="standard:indent" />
-        <error line="368" column="1" source="standard:indent" />
-        <error line="369" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="369" column="1" source="standard:indent" />
-        <error line="370" column="1" source="standard:indent" />
-        <error line="371" column="1" source="standard:indent" />
-        <error line="372" column="1" source="standard:indent" />
-        <error line="373" column="1" source="standard:indent" />
-        <error line="374" column="1" source="standard:indent" />
-        <error line="375" column="1" source="standard:indent" />
-        <error line="376" column="1" source="standard:indent" />
-        <error line="377" column="1" source="standard:indent" />
-        <error line="378" column="1" source="standard:indent" />
-        <error line="379" column="1" source="standard:indent" />
-        <error line="380" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="380" column="1" source="standard:indent" />
-        <error line="381" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="381" column="1" source="standard:indent" />
-        <error line="382" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="382" column="1" source="standard:indent" />
-        <error line="383" column="1" source="standard:indent" />
-        <error line="384" column="1" source="standard:indent" />
-        <error line="385" column="1" source="standard:indent" />
-        <error line="386" column="1" source="standard:indent" />
-        <error line="387" column="1" source="standard:indent" />
-        <error line="388" column="1" source="standard:indent" />
-        <error line="389" column="1" source="standard:indent" />
-        <error line="390" column="1" source="standard:indent" />
-        <error line="391" column="1" source="standard:indent" />
-        <error line="392" column="1" source="standard:indent" />
-        <error line="393" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="393" column="1" source="standard:indent" />
-        <error line="394" column="1" source="standard:indent" />
-        <error line="395" column="1" source="standard:indent" />
-        <error line="396" column="1" source="standard:indent" />
-        <error line="397" column="1" source="standard:indent" />
-        <error line="398" column="1" source="standard:indent" />
-        <error line="399" column="1" source="standard:indent" />
-        <error line="400" column="1" source="standard:indent" />
-        <error line="401" column="1" source="standard:indent" />
-        <error line="402" column="1" source="standard:indent" />
-        <error line="403" column="1" source="standard:indent" />
-        <error line="404" column="1" source="standard:indent" />
-        <error line="405" column="1" source="standard:indent" />
-        <error line="406" column="1" source="standard:indent" />
-        <error line="407" column="1" source="standard:indent" />
-        <error line="408" column="1" source="standard:indent" />
-        <error line="409" column="1" source="standard:indent" />
-        <error line="410" column="1" source="standard:indent" />
-        <error line="411" column="1" source="standard:indent" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/home/HomeUiModels.kt">
         <error line="28" column="5" source="standard:class-signature" />
@@ -3871,63 +3523,6 @@
         <error line="27" column="5" source="standard:function-signature" />
         <error line="27" column="31" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/home/HomeViewModel.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="60" column="5" source="standard:class-signature" />
-        <error line="61" column="5" source="standard:class-signature" />
-        <error line="61" column="34" source="standard:class-signature" />
-        <error line="135" column="17" source="standard:backing-property-naming" />
-        <error line="181" column="17" source="standard:backing-property-naming" />
-        <error line="184" column="17" source="standard:backing-property-naming" />
-        <error line="225" column="1" source="standard:indent" />
-        <error line="226" column="1" source="standard:indent" />
-        <error line="227" column="1" source="standard:indent" />
-        <error line="228" column="1" source="standard:indent" />
-        <error line="229" column="1" source="standard:indent" />
-        <error line="230" column="1" source="standard:indent" />
-        <error line="232" column="17" source="standard:backing-property-naming" />
-        <error line="304" column="1" source="standard:indent" />
-        <error line="305" column="1" source="standard:indent" />
-        <error line="306" column="1" source="standard:indent" />
-        <error line="307" column="1" source="standard:indent" />
-        <error line="308" column="1" source="standard:indent" />
-        <error line="309" column="1" source="standard:indent" />
-        <error line="310" column="1" source="standard:indent" />
-        <error line="311" column="1" source="standard:indent" />
-        <error line="312" column="1" source="standard:indent" />
-        <error line="313" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="313" column="1" source="standard:indent" />
-        <error line="314" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="314" column="1" source="standard:indent" />
-        <error line="315" column="1" source="standard:indent" />
-        <error line="316" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="316" column="1" source="standard:indent" />
-        <error line="317" column="1" source="standard:indent" />
-        <error line="318" column="1" source="standard:indent" />
-        <error line="319" column="1" source="standard:indent" />
-        <error line="320" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="320" column="1" source="standard:indent" />
-        <error line="321" column="1" source="standard:indent" />
-        <error line="322" column="1" source="standard:indent" />
-        <error line="323" column="1" source="standard:indent" />
-        <error line="324" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="324" column="1" source="standard:indent" />
-        <error line="325" column="1" source="standard:indent" />
-        <error line="326" column="1" source="standard:indent" />
-        <error line="327" column="1" source="standard:indent" />
-        <error line="328" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="328" column="1" source="standard:indent" />
-        <error line="329" column="1" source="standard:indent" />
-        <error line="330" column="1" source="standard:indent" />
-        <error line="331" column="1" source="standard:indent" />
-        <error line="333" column="74" source="standard:function-signature" />
-        <error line="471" column="48" source="standard:statement-wrapping" />
-        <error line="471" column="105" source="standard:statement-wrapping" />
-        <error line="563" column="9" source="standard:function-signature" />
-        <error line="564" column="9" source="standard:function-signature" />
-        <error line="564" column="41" source="standard:function-signature" />
-        <error line="564" column="41" source="standard:trailing-comma-on-declaration-site" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/screens/home/HomeWeekHero.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="216" column="5" source="standard:function-signature" />
@@ -3946,36 +3541,19 @@
         <error line="153" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/home/TabletHomeSoftCards.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="52" column="5" source="standard:function-signature" />
         <error line="53" column="5" source="standard:function-signature" />
         <error line="54" column="5" source="standard:function-signature" />
         <error line="55" column="5" source="standard:function-signature" />
         <error line="56" column="5" source="standard:function-signature" />
-        <error line="56" column="43" source="standard:function-signature" />
-        <error line="127" column="5" source="standard:function-signature" />
+        <error line="57" column="5" source="standard:function-signature" />
+        <error line="57" column="43" source="standard:function-signature" />
         <error line="128" column="5" source="standard:function-signature" />
         <error line="129" column="5" source="standard:function-signature" />
         <error line="130" column="5" source="standard:function-signature" />
         <error line="131" column="5" source="standard:function-signature" />
         <error line="132" column="5" source="standard:function-signature" />
-        <error line="132" column="27" source="standard:function-signature" />
-        <error line="173" column="5" source="standard:function-signature" />
-        <error line="174" column="5" source="standard:function-signature" />
-        <error line="175" column="5" source="standard:function-signature" />
-        <error line="175" column="35" source="standard:function-signature" />
-        <error line="298" column="5" source="standard:function-signature" />
-        <error line="299" column="5" source="standard:function-signature" />
-        <error line="300" column="5" source="standard:function-signature" />
-        <error line="301" column="5" source="standard:function-signature" />
-        <error line="302" column="5" source="standard:function-signature" />
-        <error line="302" column="34" source="standard:function-signature" />
-        <error line="381" column="5" source="standard:function-signature" />
-        <error line="382" column="5" source="standard:function-signature" />
-        <error line="383" column="5" source="standard:function-signature" />
-        <error line="384" column="5" source="standard:function-signature" />
-        <error line="385" column="5" source="standard:function-signature" />
-        <error line="385" column="22" source="standard:function-signature" />
+        <error line="133" column="5" source="standard:function-signature" />
+        <error line="133" column="27" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/maintenance/MaintenanceAddArchiveDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -4184,21 +3762,21 @@
     <file name="src/main/java/com/truckerload/presentation/screens/scanner/ScannerScreen.kt">
         <error line="66" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="127" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="132" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="136" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="140" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="149" column="57" source="standard:multiline-if-else" />
-        <error line="150" column="30" source="standard:multiline-if-else" />
-        <error line="164" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="173" column="13" source="standard:wrapping" />
-        <error line="173" column="13" source="standard:argument-list-wrapping" />
-        <error line="175" column="29" source="standard:wrapping" />
-        <error line="175" column="30" source="standard:argument-list-wrapping" />
-        <error line="180" column="62" source="standard:multiline-if-else" />
-        <error line="181" column="34" source="standard:multiline-if-else" />
-        <error line="185" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="227" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="266" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="131" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="135" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="139" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="148" column="57" source="standard:multiline-if-else" />
+        <error line="149" column="30" source="standard:multiline-if-else" />
+        <error line="163" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="172" column="13" source="standard:wrapping" />
+        <error line="172" column="13" source="standard:argument-list-wrapping" />
+        <error line="174" column="29" source="standard:wrapping" />
+        <error line="174" column="30" source="standard:argument-list-wrapping" />
+        <error line="179" column="62" source="standard:multiline-if-else" />
+        <error line="180" column="34" source="standard:multiline-if-else" />
+        <error line="184" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="226" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="265" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/scanner/ScannerViewModel.kt">
         <error line="2" column="1" source="standard:import-ordering" />
@@ -4380,12 +3958,12 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/settings/SettingsDataSection.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="54" column="5" source="standard:function-signature" />
-        <error line="54" column="42" source="standard:function-signature" />
-        <error line="109" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="117" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="137" column="38" source="standard:multiline-if-else" />
-        <error line="138" column="26" source="standard:multiline-if-else" />
+        <error line="55" column="5" source="standard:function-signature" />
+        <error line="55" column="42" source="standard:function-signature" />
+        <error line="111" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="119" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="139" column="38" source="standard:multiline-if-else" />
+        <error line="140" column="26" source="standard:multiline-if-else" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/settings/SettingsDetailSheet.kt">
         <error line="54" column="1" source="standard:blank-line-between-when-conditions" />
@@ -4621,11 +4199,6 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/tax/TaxTrackerViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="150" column="9" source="standard:function-signature" />
-        <error line="150" column="48" source="standard:function-signature" />
-        <error line="194" column="9" source="standard:function-signature" />
-        <error line="195" column="9" source="standard:function-signature" />
-        <error line="195" column="48" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/startup/DatabaseStartupScreen.kt">
         <error line="52" column="5" source="standard:function-signature" />
@@ -5083,10 +4656,10 @@
         <error line="126" column="9" source="standard:function-signature" />
         <error line="126" column="20" source="standard:function-signature" />
         <error line="149" column="83" source="standard:function-signature" />
-        <error line="162" column="64" source="standard:function-signature" />
-        <error line="167" column="26" source="standard:mixed-condition-operators" />
-        <error line="174" column="26" source="standard:mixed-condition-operators" />
-        <error line="185" column="63" source="standard:function-signature" />
+        <error line="172" column="64" source="standard:function-signature" />
+        <error line="177" column="26" source="standard:mixed-condition-operators" />
+        <error line="184" column="26" source="standard:mixed-condition-operators" />
+        <error line="195" column="63" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/import/ImportMessageHandler.kt">
         <error line="17" column="9" source="standard:function-signature" />
@@ -5372,14 +4945,6 @@
     </file>
     <file name="src/main/java/com/truckerload/utils/AccountantWorkbookBuilder.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="77" column="1" source="standard:indent" />
-        <error line="89" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="267" column="63" source="standard:function-signature" />
-        <error line="305" column="43" source="standard:function-signature" />
-        <error line="313" column="9" source="standard:class-signature" />
-        <error line="314" column="9" source="standard:class-signature" />
-        <error line="315" column="9" source="standard:class-signature" />
-        <error line="315" column="37" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/utils/AnalyticsExportLabelsFactory.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -6960,13 +6525,13 @@
         <error line="15" column="48" source="standard:function-signature" />
     </file>
     <file name="src/test/java/com/truckerload/presentation/screens/edit/EditLoadFormTest.kt">
-        <error line="153" column="9" source="standard:function-signature" />
-        <error line="154" column="9" source="standard:function-signature" />
-        <error line="155" column="9" source="standard:function-signature" />
-        <error line="156" column="9" source="standard:function-signature" />
-        <error line="157" column="9" source="standard:function-signature" />
-        <error line="158" column="9" source="standard:function-signature" />
-        <error line="158" column="23" source="standard:function-signature" />
+        <error line="191" column="9" source="standard:function-signature" />
+        <error line="192" column="9" source="standard:function-signature" />
+        <error line="193" column="9" source="standard:function-signature" />
+        <error line="194" column="9" source="standard:function-signature" />
+        <error line="195" column="9" source="standard:function-signature" />
+        <error line="196" column="9" source="standard:function-signature" />
+        <error line="196" column="23" source="standard:function-signature" />
     </file>
     <file name="src/test/java/com/truckerload/presentation/screens/gallery/GalleryCatalogTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -7146,14 +6711,6 @@
     </file>
     <file name="src/test/java/com/truckerload/sync/telegram/TelegramSyncSplitArchitectureTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/test/java/com/truckerload/utils/AccountantWorkbookBuilderTest.kt">
-        <error line="396" column="55" source="standard:function-signature" />
-        <error line="399" column="36" source="standard:function-signature" />
-        <error line="454" column="9" source="standard:class-signature" />
-        <error line="455" column="9" source="standard:class-signature" />
-        <error line="456" column="9" source="standard:class-signature" />
-        <error line="456" column="27" source="standard:class-signature" />
     </file>
     <file name="src/test/java/com/truckerload/utils/AmountInputValidatorExtraTest.kt">
         <error line="9" column="1" source="standard:spacing-between-declarations-with-annotations" />

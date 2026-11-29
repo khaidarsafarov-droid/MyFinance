@@ -571,8 +571,12 @@ private fun PlayWeeklyGoal(lang: String) {
         dayPlan = WeeklyDayPlan.rows(
             weekStart = LocalDate.of(2026, 10, 18),
             today = LocalDate.of(2026, 10, 20),
-            grossCentsBySqliteDow = mapOf(0 to 250_000L, 1 to 434_000L),
-            dailyNeeded = Money.fromDollars(1_232.0),
+            grossCentsByDate = mapOf(
+                LocalDate.of(2026, 10, 18) to 250_000L,
+                LocalDate.of(2026, 10, 19) to 434_000L,
+            ),
+            dailyPlanNorm = WeeklyDayPlan.dailyNorm(Money.fromDollars(13_000.0)),
+            targetAmount = Money.fromDollars(13_000.0),
         ),
         motionSettled = true,
         isEditingGoal = false,

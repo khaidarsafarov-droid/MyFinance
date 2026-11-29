@@ -144,7 +144,7 @@ internal fun HomeScreenContent(
         val totals = periodTotals ?: periodSummary?.totals
             ?: com.truckerload.domain.filter.LoadFilterUseCase.Totals(0, com.truckerload.domain.money.Money.ZERO, 0.0)
         val tabletRecentLoads = if (paging != null) {
-            (0 until minOf(paging.itemCount, 6)).mapNotNull { index -> paging[index] }
+            emptyList()
         } else {
             filteredLoads
         }
@@ -165,6 +165,7 @@ internal fun HomeScreenContent(
                     periodSummary = periodSummary,
                     totals = totals,
                     recentLoads = tabletRecentLoads,
+                    pagedLoads = paging,
                     viewModel = viewModel,
                     onLoadClick = onLoadClick,
                     onAddLoad = onAddLoad,

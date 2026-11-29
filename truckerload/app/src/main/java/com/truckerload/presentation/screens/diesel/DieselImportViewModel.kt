@@ -6,6 +6,7 @@ import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.truckerload.R
+import com.truckerload.utils.BoundedByteRead
 import com.truckerload.domain.importing.DieselImportAction
 import com.truckerload.domain.importing.DieselImportReview
 import com.truckerload.domain.importing.DieselImportUseCase
@@ -89,6 +90,7 @@ class DieselImportViewModel @Inject constructor(
                 val msg = when (action) {
                     DieselImportAction.ADD_FROM_FILE ->
                         application.getString(R.string.diesel_import_added, accepted.review.importedPreview.size)
+
                     DieselImportAction.REPLACE_WEEK ->
                         application.getString(R.string.diesel_import_replaced, accepted.review.importedPreview.size)
                 }
@@ -119,6 +121,10 @@ class DieselImportViewModel @Inject constructor(
     private fun mapError(error: Throwable): String = when (error.message) {
         "empty_workbook", "header_not_found", "no_fuel_rows", "empty_file", "week_unknown" ->
             application.getString(R.string.diesel_import_unreadable)
+
+        BoundedByteRead.ERROR_TOO_LARGE ->
+            application.getString(R.string.diesel_import_file_too_large)
+
         else -> application.getString(
             R.string.diesel_import_error,
             error.message ?: error.javaClass.simpleName,
@@ -136,8 +142,16 @@ class DieselImportViewModel @Inject constructor(
     }
 
     private fun readBytes(uri: Uri): ByteArray {
+        val knownSize = runCatching {
+            application.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getLong(0) else -1L
+                }
+        }.getOrNull() ?: -1L
         val stream = application.contentResolver.openInputStream(uri) ?: return ByteArray(0)
-        return stream.use { it.readBytes().take(MAX_BYTES).toByteArray() }
+        return stream.use {
+            BoundedByteRead.read(it, MAX_BYTES, knownSize.takeIf { size -> size >= 0 })
+        }
     }
 
     companion object {
