@@ -944,12 +944,12 @@
     <string name="telegram_export_caption">📦 Exportación de cargas de TruckoRig del %s</string>
     <string name="file_received">📥 Archivo recibido. Se restauraron %d cargas.</string>
     <string name="export_actions_title">Exportación lista</string>
-    <string name="settings_backup_desc">CSV es una hoja de cargas. El archivo JSON en Downloads/TruckoRig es una copia completa de cargas, pagos y diésel.</string>
+    <string name="settings_backup_desc">CSV es una hoja de cargas. Una copia completa es un archivo .json, o un .zip si incluye fotos y escaneos. Se guarda en Downloads/TruckoRig cuando Android lo permite; si no, en la carpeta privada de la app, y se muestra la ruta real al guardar.</string>
     <string name="settings_backup_saved">Respaldo: %1$d cargas → %2$s</string>
     <string name="settings_backup_error">No se pudo crear el archivo de respaldo</string>
     <string name="settings_backup_create">Crear archivo de respaldo</string>
     <string name="settings_backup_restore">Restaurar desde archivo</string>
-    <string name="settings_backup_restore_hint">Archivo .json / .tlb de Downloads/TruckoRig (el Loads_….txt antiguo sigue funcionando si contiene JSON)</string>
+    <string name="settings_backup_restore_hint">Archivo de copia .json o .zip (el .tlb sigue funcionando). Si no está en Downloads/TruckoRig, ábrelo desde la ruta que se mostró al guardarlo.</string>
     <string name="settings_backup_share_title">Compartir respaldo</string>
     <string name="backup_restore_confirm_title">¿Restaurar desde archivo?</string>
     <string name="backup_restore_confirm_body">Tu diario actual (cargas, pagos, diésel) se reemplazará por el archivo. Se eliminarán fotos y escaneos vinculados a cargas quitadas; el resto de multimedia en este dispositivo se conservará.</string>
@@ -1684,4 +1684,10 @@
     <string name="load_cancel_restored">Carga restaurada</string>
     <string name="load_cancel_edit_tonu">Editar TONU</string>
     <string name="period_report_status_tonu">Cancelada · TONU</string>
+    <string name="improve_mail_topic">Tema:</string>
+    <string name="profile_setup_save_failed">No se pudo guardar el perfil.</string>
+    <string name="settings_week_start_recalc_title">¿Cambiar el inicio de la semana?</string>
+    <string name="settings_week_start_recalc_body">Se recalcularán los números de semana del diario, del diésel y de los pagos.</string>
+    <string name="settings_week_start_recalc_confirm">Cambiar</string>
+    <string name="settings_backup_saved_empty">Copia vacía del diario guardada en %1$s.</string>
 </resources>

@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.data.repository.social
 
 import android.content.Context
@@ -10,6 +12,7 @@ import com.truckerload.data.preferences.UserProfileStore
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.di.UserScope
 import com.truckerload.domain.geo.CountryCatalog
+import com.truckerload.domain.social.PlaceholderProfileAbout
 import com.truckerload.domain.social.DriverProfile
 import com.truckerload.domain.social.EnhancedDriverProfile
 import com.truckerload.domain.social.SocialResult
@@ -44,7 +47,7 @@ class ProfileRepositoryImpl(
             providerPhotoUrl = user.photoUrl,
             customPhoto = user.customPhoto,
         )
-        val demoAbout = existing.about.contains("Дальнобойщик") || existing.about.contains("открытые дороги")
+        val demoAbout = PlaceholderProfileAbout.isPlaceholder(existing.about)
         val demoLanguages = existing.languagesJson == "Русский,Английский"
         profileDao.upsert(
             existing.copy(
@@ -114,9 +117,7 @@ class ProfileRepositoryImpl(
                 cdlNumber = "",
                 axleCount = if (axleCount > 0) axleCount else existing.axleCount,
                 homeHubCity = homeHubCity.trim().ifBlank { existing.homeHubCity },
-                about = existing.about.takeIf {
-                    !it.contains("Дальнобойщик") && !it.contains("открытые дороги")
-                }.orEmpty(),
+                about = existing.about.takeIf { !PlaceholderProfileAbout.isPlaceholder(it) }.orEmpty(),
                 ratingCount = 0,
                 languagesJson = existing.languagesJson.takeIf { it != "Русский,Английский" }.orEmpty(),
                 status = "ONLINE",

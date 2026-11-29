@@ -952,12 +952,12 @@
     <string name="telegram_export_caption">📦 Экспорт грузов TruckoRig от %s</string>
     <string name="file_received">📥 Файл получен. Восстановлено %d грузов.</string>
     <string name="export_actions_title">Экспорт готов</string>
-    <string name="settings_backup_desc">CSV — таблица грузов. JSON в Загрузки/TruckoRig — полная копия грузов, зарплат и дизеля.</string>
+    <string name="settings_backup_desc">CSV — таблица грузов. Полная копия — файл .json или .zip, если в ней есть фото и сканы. Файл сохраняется в Загрузки/TruckoRig, если Android это позволяет; иначе — в папке приложения, и после сохранения показывается настоящий путь.</string>
     <string name="settings_backup_saved">Бэкап: %1$d грузов → %2$s</string>
     <string name="settings_backup_error">Не удалось создать файл бэкапа</string>
     <string name="settings_backup_create">Создать файл бэкапа</string>
     <string name="settings_backup_restore">Восстановить из файла</string>
-    <string name="settings_backup_restore_hint">Файл .json / .tlb из Загрузки/TruckoRig (старые Loads_….txt тоже читаются, если внутри есть JSON)</string>
+    <string name="settings_backup_restore_hint">Файл резервной копии .json или .zip (.tlb тоже подходит). Если его нет в Загрузки/TruckoRig, откройте его по пути, который был показан при сохранении.</string>
     <string name="settings_backup_share_title">Поделиться бэкапом</string>
     <string name="backup_restore_confirm_title">Восстановить из файла?</string>
     <string name="backup_restore_confirm_body">Текущий журнал (грузы, зарплаты, дизель) будет заменён данными из файла. Фото и сканы, привязанные к удалённым грузам, будут удалены; остальные медиафайлы на устройстве сохранятся.</string>
@@ -1694,4 +1694,10 @@
     <string name="load_cancel_restored">Груз возвращён</string>
     <string name="load_cancel_edit_tonu">Изменить TONU</string>
     <string name="period_report_status_tonu">Отменён · TONU</string>
+    <string name="improve_mail_topic">Тема:</string>
+    <string name="profile_setup_save_failed">Не удалось сохранить профиль.</string>
+    <string name="settings_week_start_recalc_title">Сменить начало недели?</string>
+    <string name="settings_week_start_recalc_body">Номера недель в журнале, учёте дизеля и зарплатах будут пересчитаны.</string>
+    <string name="settings_week_start_recalc_confirm">Сменить</string>
+    <string name="settings_backup_saved_empty">Пустая копия журнала сохранена в %1$s.</string>
 </resources>

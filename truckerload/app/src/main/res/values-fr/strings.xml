@@ -358,10 +358,12 @@
     <plurals name="gallery_photo_count">
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>
+        <item quantity="many">%d photos</item>
     </plurals>
     <plurals name="gallery_scan_count">
         <item quantity="one">%d numérisation</item>
         <item quantity="other">%d numérisations</item>
+        <item quantity="many">%d numérisations</item>
     </plurals>
     <string name="retake">🔄 Reprendre</string>
     <string name="share">Partager</string>
@@ -871,10 +873,12 @@
     <plurals name="load_card_duration_days">
         <item quantity="one">%d jour</item>
         <item quantity="other">%d jours</item>
+        <item quantity="many">%d jours</item>
     </plurals>
     <plurals name="load_card_stops">
         <item quantity="one">%d arrêt</item>
         <item quantity="other">%d arrêts</item>
+        <item quantity="many">%d arrêts</item>
     </plurals>
     <string name="load_card_attach_photo">Prendre une photo pour le chargement</string>
     <string name="load_card_attach_scan">Numériser un document pour le chargement</string>
@@ -942,12 +946,12 @@
     <string name="telegram_export_caption">📦 Exportation des chargements TruckoRig du %s</string>
     <string name="file_received">📥 Fichier reçu. %d chargements restaurés.</string>
     <string name="export_actions_title">Exportation prête</string>
-    <string name="settings_backup_desc">Le CSV est une feuille des chargements. Le fichier JSON dans Downloads/TruckoRig est une copie complète des chargements, des chèques de paie et du diesel.</string>
+    <string name="settings_backup_desc">Le CSV est une feuille des chargements. Une copie complète est un fichier .json, ou un .zip s\'il contient des photos et des scans. Le fichier est enregistré dans Downloads/TruckoRig lorsque Android le permet ; sinon dans le dossier privé de l\'application, et le vrai chemin s\'affiche après l\'enregistrement.</string>
     <string name="settings_backup_saved">Sauvegarde : %1$d chargements → %2$s</string>
     <string name="settings_backup_error">Impossible de créer le fichier de sauvegarde</string>
     <string name="settings_backup_create">Créer un fichier de sauvegarde</string>
     <string name="settings_backup_restore">Restaurer depuis un fichier</string>
-    <string name="settings_backup_restore_hint">Fichier .json / .tlb du dossier Downloads/TruckoRig (l\'ancien Loads_….txt fonctionne encore s\'il contient du JSON)</string>
+    <string name="settings_backup_restore_hint">Fichier de sauvegarde .json ou .zip (le .tlb fonctionne encore). S\'il n\'est pas dans Downloads/TruckoRig, ouvrez-le depuis le chemin affiché lors de l\'enregistrement.</string>
     <string name="settings_backup_share_title">Partager la sauvegarde</string>
     <string name="backup_restore_confirm_title">Restaurer depuis un fichier ?</string>
     <string name="backup_restore_confirm_body">Votre journal actuel (chargements, chèques de paie, diesel) sera remplacé par le fichier. Les photos et numérisations liées aux chargements retirés seront supprimées; les autres médias de cet appareil seront conservés.</string>
@@ -1649,6 +1653,7 @@
     <plurals name="share_loads_added">
         <item quantity="one">%d chargement ajouté</item>
         <item quantity="other">%d chargements ajoutés</item>
+        <item quantity="many">%d chargements ajoutés</item>
     </plurals>
     <string name="share_field_rate">tarif</string>
     <string name="share_field_pickup">enlèvement</string>
@@ -1682,4 +1687,10 @@
     <string name="load_cancel_restored">Chargement restauré</string>
     <string name="load_cancel_edit_tonu">Modifier le TONU</string>
     <string name="period_report_status_tonu">Annulé · TONU</string>
+    <string name="improve_mail_topic">Objet :</string>
+    <string name="profile_setup_save_failed">Impossible d\'enregistrer le profil.</string>
+    <string name="settings_week_start_recalc_title">Changer le début de la semaine ?</string>
+    <string name="settings_week_start_recalc_body">Les numéros de semaine du journal, du diesel et des chèques de paie seront recalculés.</string>
+    <string name="settings_week_start_recalc_confirm">Changer</string>
+    <string name="settings_backup_saved_empty">Copie vide du journal enregistrée dans %1$s.</string>
 </resources>

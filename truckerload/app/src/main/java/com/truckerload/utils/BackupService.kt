@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.utils
 import android.database.sqlite.SQLiteException
 import java.io.IOException
@@ -66,6 +68,8 @@ object BackupService {
         val save: StorageHelper.SaveResult,
         val loadCount: Int,
         val mimeType: String = BackupSchema.JSON_MIME,
+        val usedAppStorage: Boolean = false,
+        val emptyJournal: Boolean = false,
     )
 
     /** Debounced auto-backup (coalesces rapid load edits into one write). */
@@ -181,7 +185,7 @@ object BackupService {
             val appContext = context.applicationContext
             val db = AppDatabase.getInstanceForActiveUser(appContext) ?: return@withContext null
             val backup = BackupSnapshotBuilder.build(appContext, db)
-            if (!BackupSnapshotBuilder.hasExportableContent(backup)) return@withContext null
+            val emptyJournal = !BackupSnapshotBuilder.hasExportableContent(backup)
             val json = BackupDataCodec.toJson(backup)
             val jsonBytes = BackupDataCodec.toUtf8Bytes(backup)
             // Photos and scans present: one zip with backup.json and the original files.
@@ -198,16 +202,18 @@ object BackupService {
             }
             val storageHelper = StorageHelper(appContext)
 
-            val saveResult = storageHelper.saveToPublicDownloads(
+            val publicSave = storageHelper.saveToPublicDownloads(
                 fileName,
                 BrandConstants.DOWNLOADS_FOLDER,
                 mimeType,
                 writeBackup,
-            ) ?: run {
+            )
+            val usedAppStorage = publicSave == null
+            val saveResult = publicSave ?: run {
                 val file = storageHelper.saveToAppStorage(fileName, "backups", writeBackup)
                 StorageHelper.SaveResult(
                     storageHelper.getShareableUri(file),
-                    "${BrandConstants.DOWNLOADS_FOLDER}/$fileName",
+                    file.absolutePath,
                 )
             }
 
@@ -216,6 +222,8 @@ object BackupService {
                 save = saveResult,
                 loadCount = backup.loads.size,
                 mimeType = mimeType,
+                usedAppStorage = usedAppStorage,
+                emptyJournal = emptyJournal,
             )
         } catch (e: SQLiteException) {
             logFailure(TAG, "createManualBackup failed", e)

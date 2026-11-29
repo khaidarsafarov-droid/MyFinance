@@ -944,12 +944,12 @@
     <string name="telegram_export_caption">📦 TruckoRig load export from %s</string>
     <string name="file_received">📥 File received. Restored %d loads.</string>
     <string name="export_actions_title">Export ready</string>
-    <string name="settings_backup_desc">CSV is a spreadsheet of loads. The JSON file in Downloads/TruckoRig is a full copy of loads, paychecks, and diesel.</string>
+    <string name="settings_backup_desc">CSV is a spreadsheet of loads. A full copy is a .json file, or a .zip if it includes photos and scans. It is saved to Downloads/TruckoRig when Android allows it; otherwise it is saved in the app private folder, and the real path is shown after you save.</string>
     <string name="settings_backup_saved">Backup: %1$d loads → %2$s</string>
     <string name="settings_backup_error">Could not create backup file</string>
     <string name="settings_backup_create">Create backup file</string>
     <string name="settings_backup_restore">Restore from file</string>
-    <string name="settings_backup_restore_hint">.json / .tlb file from Downloads/TruckoRig (legacy Loads_….txt still works if it contains JSON)</string>
+    <string name="settings_backup_restore_hint">.json or .zip backup file (.tlb still works). If it is not in Downloads/TruckoRig, open it from the path shown when it was saved.</string>
     <string name="settings_backup_share_title">Share backup</string>
     <string name="backup_restore_confirm_title">Restore from file?</string>
     <string name="backup_restore_confirm_body">Your current journal (loads, paychecks, diesel) will be replaced by the file. Photos and scans linked to removed loads will be deleted; other media on this device will be kept.</string>
@@ -1684,4 +1684,10 @@
     <string name="load_cancel_restored">Load restored</string>
     <string name="load_cancel_edit_tonu">Edit TONU</string>
     <string name="period_report_status_tonu">Cancelled · TONU</string>
+    <string name="improve_mail_topic">Topic:</string>
+    <string name="profile_setup_save_failed">Couldn\'t save your profile.</string>
+    <string name="settings_week_start_recalc_title">Change week start?</string>
+    <string name="settings_week_start_recalc_body">Week numbers in the journal, diesel log, and paychecks will be recalculated.</string>
+    <string name="settings_week_start_recalc_confirm">Change</string>
+    <string name="settings_backup_saved_empty">Empty journal copy saved to %1$s.</string>
 </resources>
