@@ -5145,44 +5145,10 @@
     </file>
     <file name="src/main/java/com/truckerload/sync/SmartNotificationWorker.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="86" column="1" source="standard:indent" />
-        <error line="87" column="1" source="standard:indent" />
-        <error line="88" column="1" source="standard:indent" />
-        <error line="89" column="1" source="standard:indent" />
-        <error line="90" column="1" source="standard:indent" />
-        <error line="91" column="1" source="standard:indent" />
-        <error line="92" column="1" source="standard:indent" />
-        <error line="93" column="1" source="standard:indent" />
-        <error line="94" column="1" source="standard:indent" />
-        <error line="95" column="1" source="standard:indent" />
-        <error line="96" column="1" source="standard:indent" />
-        <error line="97" column="1" source="standard:indent" />
-        <error line="98" column="1" source="standard:indent" />
-        <error line="99" column="1" source="standard:indent" />
-        <error line="100" column="1" source="standard:indent" />
-        <error line="101" column="1" source="standard:indent" />
-        <error line="102" column="1" source="standard:indent" />
-        <error line="102" column="94" source="standard:trailing-comma-on-call-site" />
-        <error line="103" column="1" source="standard:indent" />
-        <error line="104" column="1" source="standard:indent" />
-        <error line="105" column="1" source="standard:indent" />
-        <error line="106" column="1" source="standard:indent" />
-        <error line="107" column="1" source="standard:indent" />
-        <error line="108" column="1" source="standard:indent" />
-        <error line="109" column="1" source="standard:indent" />
-        <error line="110" column="1" source="standard:indent" />
-        <error line="111" column="1" source="standard:indent" />
-        <error line="111" column="100" source="standard:trailing-comma-on-call-site" />
-        <error line="112" column="1" source="standard:indent" />
-        <error line="113" column="1" source="standard:indent" />
-        <error line="114" column="1" source="standard:indent" />
-        <error line="115" column="1" source="standard:indent" />
-        <error line="116" column="1" source="standard:indent" />
-        <error line="117" column="1" source="standard:indent" />
-        <error line="141" column="59" source="standard:trailing-comma-on-call-site" />
-        <error line="142" column="47" source="standard:trailing-comma-on-call-site" />
-        <error line="148" column="59" source="standard:trailing-comma-on-call-site" />
-        <error line="149" column="47" source="standard:trailing-comma-on-call-site" />
+        <error line="161" column="59" source="standard:trailing-comma-on-call-site" />
+        <error line="162" column="47" source="standard:trailing-comma-on-call-site" />
+        <error line="168" column="59" source="standard:trailing-comma-on-call-site" />
+        <error line="169" column="47" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/truckerload/sync/TelegramAuthErrors.kt">
         <error line="6" column="60" source="standard:function-signature" />
