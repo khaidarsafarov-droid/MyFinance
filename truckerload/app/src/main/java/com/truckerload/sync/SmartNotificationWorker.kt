@@ -1,11 +1,19 @@
 package com.truckerload.sync
 
+import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.hilt.work.HiltWorker
@@ -14,6 +22,8 @@ import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.di.UserComponentManager
+import com.truckerload.presentation.MainActivity
+import com.truckerload.presentation.navigation.Routes
 import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.domain.notifications.QuietHours
 import com.truckerload.utils.getCurrentWeekNumberAndYear
@@ -43,8 +53,8 @@ class SmartNotificationWorker @AssistedInject constructor(
         const val CHANNEL_ALERTS = "truckerload_alerts"
         private const val PREFS = "smart_notifications"
         private const val KEY_MISSING_WEEK = "missing_notified_week"
-        private const val ID_PAYCHECK = 1
-        private const val ID_DIESEL = 2
+        internal const val ID_PAYCHECK = 1
+        internal const val ID_DIESEL = 2
         private const val LEGACY_MAINTENANCE_ID_START = 100
         private const val LEGACY_MAINTENANCE_ID_END = 130
     }
@@ -83,44 +93,54 @@ class SmartNotificationWorker @AssistedInject constructor(
 
         return runReportedSuspending(
             block = {
-            val paycheck = paycheckRepo.getPaycheckForWeek(lastWeek, lastYear)
-            val diesel = dieselRepo.getDieselForWeek(lastDieselWeek, lastDieselYear).first()
-            // Maintenance rings on its own exact-alarm channel. This worker used to
-            // bundle it into a default-importance alert that Doze could delay and mute.
-            val plan = SmartNotificationPlanner.plan(
-                hasPaycheckForLastWeek = paycheck != null,
-                dieselEntriesLastWeek = diesel.size,
-                maintenanceDueTitles = emptyList(),
-                alreadyNotifiedMissingWeek = alreadyNotifiedMissing || !allowMissingWeek,
-            )
-            if (allowMissingWeek && plan.notifyMissingPaycheck) {
-                notify(
-                    applicationContext,
-                    ID_PAYCHECK,
-                    CHANNEL_MISSING,
-                    applicationContext.getString(R.string.notify_add_paycheck_title),
-                    applicationContext.getString(R.string.notify_missing_week_body, lastWeek)
+                val paycheck = paycheckRepo.getPaycheckForWeek(lastWeek, lastYear)
+                val diesel = dieselRepo.getDieselForWeek(lastDieselWeek, lastDieselYear).first()
+                // Maintenance rings on its own exact-alarm channel. This worker used to
+                // bundle it into a default-importance alert that Doze could delay and mute.
+                val plan = SmartNotificationPlanner.plan(
+                    hasPaycheckForLastWeek = paycheck != null,
+                    dieselEntriesLastWeek = diesel.size,
+                    maintenanceDueTitles = emptyList(),
+                    alreadyNotifiedMissingWeek = alreadyNotifiedMissing || !allowMissingWeek,
                 )
-            }
-            if (allowMissingWeek && plan.notifyMissingDiesel) {
-                notify(
-                    applicationContext,
-                    ID_DIESEL,
-                    CHANNEL_MISSING,
-                    applicationContext.getString(R.string.notify_add_diesel_title),
-                    applicationContext.getString(R.string.notify_missing_week_body, lastDieselWeek)
-                )
-            }
-            if (allowMissingWeek && (plan.notifyMissingPaycheck || plan.notifyMissingDiesel)) {
-                prefs.edit { putString(KEY_MISSING_WEEK, weekKey) }
-            }
-            Result.success()
+                if (allowMissingWeek && postMissingWeek(plan, lastWeek, lastDieselWeek)) {
+                    prefs.edit { putString(KEY_MISSING_WEEK, weekKey) }
+                }
+                Result.success()
             },
             onFailure = { e ->
                 logFailure("SmartNotification", "check failed", e)
                 Result.retry()
             },
         )
+    }
+
+    /**
+     * Posts the missing paycheck / diesel reminders. Returns false when nothing was posted —
+     * also when notifications are not allowed, so the week is not marked and can still ring later.
+     */
+    private fun postMissingWeek(plan: SmartNotificationPlanner.Plan, lastWeek: Int, lastDieselWeek: Int): Boolean {
+        val wanted = plan.notifyMissingPaycheck || plan.notifyMissingDiesel
+        if (!wanted || !MissingWeekNotifications.canPost(applicationContext)) return false
+        if (plan.notifyMissingPaycheck) {
+            MissingWeekNotifications.post(
+                applicationContext,
+                ID_PAYCHECK,
+                applicationContext.getString(R.string.notify_add_paycheck_title),
+                applicationContext.getString(R.string.notify_missing_week_body, lastWeek),
+                Routes.ADD_PAYCHECK,
+            )
+        }
+        if (plan.notifyMissingDiesel) {
+            MissingWeekNotifications.post(
+                applicationContext,
+                ID_DIESEL,
+                applicationContext.getString(R.string.notify_add_diesel_title),
+                applicationContext.getString(R.string.notify_missing_week_body, lastDieselWeek),
+                Routes.ADD_DIESEL,
+            )
+        }
+        return true
     }
 
     private fun cancelLegacyPerTaskMaintenanceAlerts() {
@@ -150,18 +170,52 @@ class SmartNotificationWorker @AssistedInject constructor(
             )
         }
     }
+}
 
-    private fun notify(context: Context, id: Int, channel: String, title: String, text: String) {
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notification = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+/**
+ * "Add last week's paycheck / diesel" reminders (audit G5-08): a tap opens the right add screen,
+ * each kind has its own PendingIntent (requestCode + data URI) so one never overwrites the other,
+ * and the small icon is a monochrome vector tinted Midnight & Gold.
+ */
+internal object MissingWeekNotifications {
+    private const val GOLD = 0xFFD6BC85.toInt()
+
+    fun canPost(context: Context): Boolean {
+        val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        return granted && NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
+    fun build(context: Context, id: Int, title: String, text: String, route: String): Notification {
+        val open = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(MainActivity.EXTRA_ROUTE, route)
+            data = "truckerload://app/$route".toUri()
+        }
+        val pending = PendingIntent.getActivity(
+            context,
+            id,
+            open,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Builder(context, SmartNotificationWorker.CHANNEL_MISSING)
+            .setSmallIcon(R.drawable.ic_stat_truckorig)
+            .setColor(GOLD)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pending)
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .build()
-        nm.notify(id, notification)
+    }
+
+    fun post(context: Context, id: Int, title: String, text: String, route: String) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(id, build(context, id, title, text, route))
     }
 }

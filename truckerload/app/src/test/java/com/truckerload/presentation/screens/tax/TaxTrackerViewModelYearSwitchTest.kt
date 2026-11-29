@@ -55,6 +55,7 @@ class TaxTrackerViewModelYearSwitchTest {
         maintenanceRepository = org.mockito.kotlin.mock()
         perDiemOverrideRepository = org.mockito.kotlin.mock()
         miscExpenseRepository = org.mockito.kotlin.mock()
+        whenever(miscExpenseRepository.getAllOnce()).thenReturn(emptyList())
 
         whenever(paycheckRepository.getPaychecksForYear(2025)).thenReturn(
             listOf(paycheck(net = 10_000.0, year = 2025)),

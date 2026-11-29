@@ -59,7 +59,9 @@ import com.truckerload.widget.WidgetDeepLink
 import com.truckerload.widget.WidgetRefresh
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @AndroidEntryPoint
@@ -217,7 +219,21 @@ class MainActivity : AppCompatActivity() {
                                     val gateEnabled = authStore.authProvider() ==
                                         AuthProvider.EMAIL &&
                                         biometricStore.isEnabled()
-                                    com.truckerload.presentation.auth.BiometricUnlockGate(enabled = gateEnabled) {
+                                    com.truckerload.presentation.auth.BiometricUnlockGate(
+                                        enabled = gateEnabled,
+                                        onSignInWithPassword = {
+                                            // No biometrics and no phone PIN: the lock can't open.
+                                            // Turn it off and sign out; the password login unlocks.
+                                            biometricStore.setEnabled(false)
+                                            lifecycleScope.launch {
+                                                com.truckerload.sync.SessionTeardown.signOut(
+                                                    context = applicationContext,
+                                                    authStore = authStore,
+                                                    endSession = { userComponentManager.endSession() },
+                                                )
+                                            }
+                                        },
+                                    ) {
                                         // Reset Nav/ViewModel stores when the account changes.
                                         key(deps.userId) {
                                             NavGraph(

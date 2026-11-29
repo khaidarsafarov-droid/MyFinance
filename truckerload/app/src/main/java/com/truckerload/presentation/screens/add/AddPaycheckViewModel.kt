@@ -14,6 +14,7 @@ import com.truckerload.R
 import com.truckerload.data.preferences.LastUsedDefaultsStore
 import com.truckerload.data.repository.PaycheckRepository
 import com.truckerload.domain.model.Paycheck
+import com.truckerload.domain.money.Money
 import com.truckerload.domain.parser.PaycheckTextParser
 import com.truckerload.utils.AmountInputValidator
 import com.truckerload.utils.LoadDocumentTextExtractor
@@ -57,6 +58,8 @@ data class AddPaycheckUiState(
     val showFieldErrors: Boolean = false,
     val fieldErrorNonce: Int = 0,
     val draftBaseline: String? = null,
+    /** Week already has a paycheck: waiting for "Replace / Cancel" (audit G3-13). */
+    val pendingReplace: PaycheckReplacePrompt? = null,
 ) {
     fun draftSignature(): String = FormDraft.paycheck(
         amount = amountText,
@@ -69,6 +72,9 @@ data class AddPaycheckUiState(
 
     val isDirty: Boolean get() = FormDraft.isDirty(draftBaseline, draftSignature())
 }
+
+/** What the "Replace / Cancel" dialog shows: the week and both net amounts. */
+data class PaycheckReplacePrompt(val weekLabel: String, val existingNet: Money, val newNet: Double)
 
 @HiltViewModel
 class AddPaycheckViewModel @Inject constructor(
@@ -255,7 +261,21 @@ class AddPaycheckViewModel @Inject constructor(
         setRecordedAtMillis(current.timeInMillis)
     }
 
-    fun save() {
+    fun save() = save(confirmedReplace = false)
+
+    /** "Replace" in the dialog: overwrite the week's paycheck with the new one. */
+    fun confirmReplace() {
+        if (_uiState.value.pendingReplace == null) return
+        _uiState.update { it.copy(pendingReplace = null) }
+        save(confirmedReplace = true)
+    }
+
+    /** "Cancel" in the dialog: nothing is written; the form keeps what was typed. */
+    fun cancelReplace() {
+        _uiState.update { it.copy(pendingReplace = null) }
+    }
+
+    private fun save(confirmedReplace: Boolean) {
         val state = _uiState.value
         val amount = AmountInputValidator.parsePositiveAmount(state.amountText)
         if (amount == null || state.isSaving) {
@@ -266,118 +286,133 @@ class AddPaycheckViewModel @Inject constructor(
             }
             return
         }
+        _uiState.update { it.copy(isSaving = true, error = null) }
+        viewModelScope.launch {
+            try {
+                persistPaycheck(state, amount, confirmedReplace)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SQLiteException) {
+                failSave(e)
+            } catch (e: IOException) {
+                failSave(e)
+            } catch (e: IllegalArgumentException) {
+                failSave(e)
+            } catch (e: IllegalStateException) {
+                failSave(e)
+            }
+        }
+    }
 
+    private fun failSave(e: Exception) {
+        _uiState.update {
+            it.copy(
+                isSaving = false,
+                error = e.message ?: getApplication<Application>().getString(R.string.common_save_failed),
+            )
+        }
+    }
+
+    private suspend fun persistPaycheck(state: AddPaycheckUiState, amount: Double, confirmedReplace: Boolean) {
         val weekNumber = state.weekNumber
         val year = state.year
         val (weekStart, weekEnd, weekLabel) = getWeekRange(weekNumber, year)
         val pendingUri = pendingSourceUri
-        _uiState.update { it.copy(isSaving = true, error = null) }
-        viewModelScope.launch {
-            try {
-                val copiedPath = withContext(Dispatchers.IO) {
-                    state.sourceFilePath?.takeIf { path ->
-                        PaycheckSourceFiles.exists(getApplication(), path)
-                    } ?: pendingUri?.let { uri ->
-                        PaycheckSourceFiles.copyFromUri(
-                            getApplication(),
-                            uri,
-                            state.sourceFileName,
-                        )
-                    }
-                }
-                if (state.sourceFileName != null && copiedPath == null && pendingUri != null) {
-                    _uiState.update {
-                        it.copy(
-                            isSaving = false,
-                            error = getApplication<Application>().getString(R.string.paycheck_attach_failed),
-                        )
-                    }
-                    return@launch
-                }
-                val existing = withContext(Dispatchers.IO) {
-                    paycheckRepository.getPaycheckForWeek(weekNumber, year)
-                }
-                val paycheck = Paycheck(
-                    id = existing?.id ?: 0,
-                    weekNumber = weekNumber,
-                    year = year,
-                    weekLabel = weekLabel,
-                    weekStartDate = weekStart,
-                    weekEndDate = weekEnd,
-                    driverName = state.driverName,
-                    grossAmount = state.grossAmount?.let(com.truckerload.domain.money.Money::fromDollars),
-                    netAmount = com.truckerload.domain.money.Money.fromDollars(amount),
-                    rawExtractedText = state.rawExtractedText,
-                    sourceFileName = state.sourceFileName,
-                    addedAt = state.recordedAtMillis,
-                    sourceFilePath = copiedPath ?: existing?.sourceFilePath,
+        // Check the week BEFORE copying any file, so "Cancel" leaves no orphan copies (audit G3-13).
+        val existing = withContext(Dispatchers.IO) {
+            paycheckRepository.getPaycheckForWeek(weekNumber, year)
+        }
+        if (existing != null && !confirmedReplace) {
+            savedStateHandle[KEY_SHOW_SAVE_DIALOG] = false
+            _uiState.update {
+                it.copy(
+                    isSaving = false,
+                    showSaveDialog = false,
+                    pendingReplace = PaycheckReplacePrompt(weekLabel, existing.netAmount, amount),
                 )
-                withContext(Dispatchers.IO) {
-                    // FIX: UI save had no one-paycheck-per-week guard (Telegram ingest did)
-                    if (existing != null) {
-                        paycheckRepository.updatePaycheck(paycheck)
-                    } else {
-                        paycheckRepository.insertPaycheck(paycheck)
-                    }
-                }
-                pendingSourceUri = null
-                lastUsedDefaultsStore.savePaycheckAmount(amount)
-                savedStateHandle[KEY_AMOUNT_TEXT] = ""
-                savedStateHandle[KEY_WEEK_NUMBER] = weekNumber
-                savedStateHandle[KEY_YEAR] = year
-                savedStateHandle[KEY_SHOW_SAVE_DIALOG] = false
-                _uiState.update {
-                    it.copy(
-                        amountText = "",
-                        weekNumber = weekNumber,
-                        year = year,
-                        isSaving = false,
-                        saved = true,
-                        showSaveDialog = false,
-                        lastAmount = amount,
-                        sourceFileName = null,
-                        sourceFilePath = null,
-                        rawExtractedText = "",
-                        driverName = null,
-                        grossAmount = null,
-                        parseNotice = null,
-                    )
-                }
-            } catch (e: SQLiteException) {
-                _uiState.update {
-                    it.copy(
-                        isSaving = false,
-                        error = e.message ?: getApplication<Application>().getString(R.string.common_save_failed),
-                    )
-                }
-            
-            } catch (e: IOException) {
-                _uiState.update {
-                    it.copy(
-                        isSaving = false,
-                        error = e.message ?: getApplication<Application>().getString(R.string.common_save_failed),
-                    )
-                }
-            
-            } catch (e: IllegalArgumentException) {
-                _uiState.update {
-                    it.copy(
-                        isSaving = false,
-                        error = e.message ?: getApplication<Application>().getString(R.string.common_save_failed),
-                    )
-                }
-            
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IllegalStateException) {
-                _uiState.update {
-                    it.copy(
-                        isSaving = false,
-                        error = e.message ?: getApplication<Application>().getString(R.string.common_save_failed),
-                    )
-                }
-            
             }
+            return
+        }
+        val copiedPath = withContext(Dispatchers.IO) {
+            state.sourceFilePath?.takeIf { path ->
+                PaycheckSourceFiles.exists(getApplication(), path)
+            } ?: pendingUri?.let { uri ->
+                PaycheckSourceFiles.copyFromUri(getApplication(), uri, state.sourceFileName)
+            }
+        }
+        if (state.sourceFileName != null && copiedPath == null && pendingUri != null) {
+            _uiState.update {
+                it.copy(
+                    isSaving = false,
+                    error = getApplication<Application>().getString(R.string.paycheck_attach_failed),
+                )
+            }
+            return
+        }
+        val paycheck = buildPaycheck(state, amount, existing, copiedPath, Triple(weekStart, weekEnd, weekLabel))
+        withContext(Dispatchers.IO) {
+            // FIX: UI save had no one-paycheck-per-week guard (Telegram ingest did)
+            if (existing != null) {
+                paycheckRepository.updatePaycheck(paycheck)
+            } else {
+                paycheckRepository.insertPaycheck(paycheck)
+            }
+        }
+        onSaved(amount, weekNumber, year)
+    }
+
+    /**
+     * A new file brings its own name/path/text/gross; without one, a replaced week keeps its old
+     * attachment as a whole (never an old path with an empty file name).
+     */
+    private fun buildPaycheck(
+        state: AddPaycheckUiState,
+        amount: Double,
+        existing: Paycheck?,
+        copiedPath: String?,
+        week: Triple<String, String, String>,
+    ): Paycheck {
+        val keepOld = copiedPath == null && existing != null
+        return Paycheck(
+            id = existing?.id ?: 0,
+            weekNumber = state.weekNumber,
+            year = state.year,
+            weekLabel = week.third,
+            weekStartDate = week.first,
+            weekEndDate = week.second,
+            driverName = if (keepOld) existing?.driverName else state.driverName,
+            grossAmount = if (keepOld) existing?.grossAmount else state.grossAmount?.let(Money::fromDollars),
+            netAmount = Money.fromDollars(amount),
+            rawExtractedText = if (keepOld) existing?.rawExtractedText.orEmpty() else state.rawExtractedText,
+            sourceFileName = if (keepOld) existing?.sourceFileName else state.sourceFileName,
+            addedAt = state.recordedAtMillis,
+            sourceFilePath = if (keepOld) existing?.sourceFilePath else copiedPath,
+        )
+    }
+
+    private fun onSaved(amount: Double, weekNumber: Int, year: Int) {
+        pendingSourceUri = null
+        lastUsedDefaultsStore.savePaycheckAmount(amount)
+        savedStateHandle[KEY_AMOUNT_TEXT] = ""
+        savedStateHandle[KEY_WEEK_NUMBER] = weekNumber
+        savedStateHandle[KEY_YEAR] = year
+        savedStateHandle[KEY_SHOW_SAVE_DIALOG] = false
+        _uiState.update {
+            it.copy(
+                amountText = "",
+                weekNumber = weekNumber,
+                year = year,
+                isSaving = false,
+                saved = true,
+                showSaveDialog = false,
+                lastAmount = amount,
+                sourceFileName = null,
+                sourceFilePath = null,
+                rawExtractedText = "",
+                driverName = null,
+                grossAmount = null,
+                parseNotice = null,
+            )
         }
     }
 

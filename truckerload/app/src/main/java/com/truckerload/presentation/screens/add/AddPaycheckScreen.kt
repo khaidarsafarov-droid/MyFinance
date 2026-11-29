@@ -114,6 +114,13 @@ fun AddPaycheckScreen(
             onConfirm = viewModel::setRecordedTime,
         )
     }
+    uiState.pendingReplace?.let { prompt ->
+        PaycheckReplaceDialog(
+            prompt = prompt,
+            onReplace = viewModel::confirmReplace,
+            onCancel = viewModel::cancelReplace,
+        )
+    }
     if (uiState.showSaveDialog) {
         JournalSaveConfirmDialog(
             onDismiss = viewModel::dismissSaveDialog,
