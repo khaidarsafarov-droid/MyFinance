@@ -2474,10 +2474,6 @@
         <error line="545" column="5" source="standard:function-signature" />
         <error line="545" column="51" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/components/UsStatePaths.kt">
-        <error line="15" column="28" source="standard:trailing-comma-on-declaration-site" />
-        <error line="24" column="27" source="standard:trailing-comma-on-call-site" />
-    </file>
     <file name="src/main/java/com/truckerload/presentation/components/WeekCalendarPicker.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="51" column="34" source="standard:trailing-comma-on-declaration-site" />
@@ -3757,25 +3753,17 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/maintenance/MaintenanceDialogs.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="43" column="5" source="standard:function-signature" />
-        <error line="44" column="5" source="standard:function-signature" />
-        <error line="45" column="5" source="standard:function-signature" />
-        <error line="45" column="27" source="standard:function-signature" />
-        <error line="84" column="5" source="standard:function-signature" />
-        <error line="85" column="5" source="standard:function-signature" />
-        <error line="85" column="27" source="standard:function-signature" />
+        <error line="46" column="5" source="standard:function-signature" />
+        <error line="47" column="5" source="standard:function-signature" />
+        <error line="48" column="5" source="standard:function-signature" />
+        <error line="48" column="27" source="standard:function-signature" />
+        <error line="87" column="5" source="standard:function-signature" />
+        <error line="88" column="5" source="standard:function-signature" />
+        <error line="88" column="27" source="standard:function-signature" />
+        <error line="122" column="5" source="standard:function-signature" />
+        <error line="123" column="5" source="standard:function-signature" />
         <error line="124" column="5" source="standard:function-signature" />
-        <error line="125" column="5" source="standard:function-signature" />
-        <error line="126" column="5" source="standard:function-signature" />
-        <error line="126" column="33" source="standard:function-signature" />
-        <error line="160" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="167" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="174" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="175" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="176" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="177" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="178" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="179" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="124" column="33" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/maintenance/MaintenanceDrafts.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -3832,12 +3820,11 @@
         <error line="148" column="93" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/map/FullscreenHeatmapDialog.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="28" column="5" source="standard:function-signature" />
-        <error line="29" column="5" source="standard:function-signature" />
-        <error line="30" column="5" source="standard:function-signature" />
-        <error line="31" column="5" source="standard:function-signature" />
-        <error line="31" column="27" source="standard:function-signature" />
+        <error line="21" column="5" source="standard:function-signature" />
+        <error line="22" column="5" source="standard:function-signature" />
+        <error line="23" column="5" source="standard:function-signature" />
+        <error line="24" column="5" source="standard:function-signature" />
+        <error line="24" column="27" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/map/MapScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -1,8 +1,10 @@
 package com.truckerload.presentation.screens.maintenance
 
+import com.truckerload.presentation.components.OverlayCloseButton
 import com.truckerload.presentation.icons.AppIcons
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -84,14 +87,17 @@ internal fun ReceiptPhotoViewerDialog(
     path: String,
     onDismiss: () -> Unit,
 ) {
-    val tc = LocalTruckColors.current
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color.Black)
                 .padding(8.dp),
         ) {
             AsyncImage(
@@ -102,18 +108,10 @@ internal fun ReceiptPhotoViewerDialog(
                     .align(Alignment.Center),
                 contentScale = ContentScale.Fit,
             )
-            IconButton(
+            OverlayCloseButton(
                 onClick = onDismiss,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp),
-            ) {
-                Icon(
-                    AppIcons.Close,
-                    contentDescription = stringResource(R.string.common_cancel),
-                    tint = tc.TextPrimary,
-                )
-            }
+                modifier = Modifier.align(Alignment.TopEnd),
+            )
         }
     }
 }
