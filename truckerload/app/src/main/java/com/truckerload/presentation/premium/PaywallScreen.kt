@@ -207,7 +207,6 @@ fun PremiumPaywallDialog(onDismiss: () -> Unit) {
     )
 }
 
-/** Play-priced subscribe button. The label names the free month only when Play's offer has one. */
 @Composable
 internal fun PremiumPurchaseButton(
     modifier: Modifier = Modifier,

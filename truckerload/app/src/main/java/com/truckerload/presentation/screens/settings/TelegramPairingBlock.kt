@@ -30,10 +30,10 @@ import com.truckerload.R
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.remote.TelegramBotHealth
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.presentation.theme.LocalTruckColors
 import kotlinx.coroutines.launch
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 /**
  * Paired state with an Unlink action, or the one-time Start (`/start <code>`) needed to link.
@@ -41,10 +41,7 @@ import kotlinx.coroutines.launch
  * shown instead of the button silently disappearing.
  */
 @Composable
-fun TelegramPairingBlock(
-    onStatus: (String) -> Unit,
-    @StringRes openLabelRes: Int = R.string.settings_telegram_open_bot,
-) {
+fun TelegramPairingBlock(onStatus: (String) -> Unit, @StringRes openLabelRes: Int = R.string.settings_telegram_open_bot) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val tc = LocalTruckColors.current

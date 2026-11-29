@@ -37,12 +37,7 @@ import kotlinx.coroutines.launch
  * «Вставить» and the eye toggle sit inside the field, so there is no separate button below it.
  */
 @Composable
-internal fun TelegramTokenField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-) {
+internal fun TelegramTokenField(value: String, onValueChange: (String) -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     var visible by remember { mutableStateOf(false) }
@@ -81,21 +76,23 @@ internal fun TelegramTokenField(
 }
 
 /** First clipboard item as trimmed text, or null when there is nothing to paste. */
-internal fun clipboardText(context: Context): String? =
-    runCatching { context.getSystemService(ClipboardManager::class.java)?.primaryClip }
-        .getOrNull()
-        ?.takeIf { it.itemCount > 0 }
-        ?.getItemAt(0)
-        ?.coerceToText(context)
-        ?.toString()
-        ?.trim()
-        ?.takeIf { it.isNotEmpty() }
+internal fun clipboardText(context: Context): String? = runCatching { context.getSystemService(ClipboardManager::class.java)?.primaryClip }
+    .getOrNull()
+    ?.takeIf { it.itemCount > 0 }
+    ?.getItemAt(0)
+    ?.coerceToText(context)
+    ?.toString()
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
 
 /** Maps a [com.truckerload.data.remote.TelegramTokenActivator] failure to user text. */
 internal fun telegramTokenErrorText(context: Context, error: Throwable): String = when (error.message) {
     "token_missing" -> context.getString(R.string.settings_telegram_token_missing)
+
     "token_invalid" -> context.getString(R.string.settings_telegram_invalid)
+
     "token_secure_storage" -> context.getString(R.string.settings_telegram_secure_storage_error)
+
     // Network / Telegram outage: the key may be fine, so do not call it invalid.
     else -> context.getString(R.string.settings_telegram_bot_unreachable)
 }

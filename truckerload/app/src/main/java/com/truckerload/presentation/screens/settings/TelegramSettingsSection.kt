@@ -33,14 +33,14 @@ import com.truckerload.presentation.components.dialogBodyScroll
 import com.truckerload.presentation.screens.auth.BotFatherLinks
 import com.truckerload.presentation.screens.auth.TelegramTokenField
 import com.truckerload.presentation.screens.auth.rememberTelegramTokenSaveState
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.presentation.theme.BentoGlassSection
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.sync.TelegramBotPoller
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 /**
  * Telegram bot status and key setup in Settings.
@@ -129,7 +129,9 @@ fun TelegramSettingsSection() {
                                     botActive = TelegramBotPoller.isRunning()
                                     context.getString(R.string.settings_telegram_ok, health.username.orEmpty())
                                 }
+
                                 health.isUnauthorized -> context.getString(R.string.settings_telegram_invalid)
+
                                 else -> context.getString(R.string.settings_telegram_bot_unreachable)
                             }
                         }
