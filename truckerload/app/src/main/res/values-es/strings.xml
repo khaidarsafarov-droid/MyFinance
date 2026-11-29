@@ -577,7 +577,7 @@
     <string name="diesel_import_replaced">Semana reemplazada con %1$d cargas de combustible del archivo</string>
     <string name="diesel_import_file_too_large">Este archivo es demasiado grande para importar (límite de 16 MB).</string>
     <string name="diesel_import_replace_confirm_title">¿Reemplazar los llenados de esta semana?</string>
-    <string name="diesel_import_replace_confirm_body">Se eliminarán %1$d registros existentes y se añadirán %2$d del archivo. Esto no se puede deshacer.</string>
+    <string name="diesel_import_replace_confirm_body">Se eliminarán %1$d registros de la app y se añadirán %2$d del archivo. Esto no se puede deshacer.</string>
     <string name="diesel_import_replace_confirm">Reemplazar</string>
     <string name="diesel_import_tap_to_edit">Toca para editar</string>
     <string name="edit_diesel_title">Editar diésel</string>

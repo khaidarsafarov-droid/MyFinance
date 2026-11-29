@@ -575,7 +575,7 @@
     <string name="diesel_import_replaced">Semaine remplacée par %1$d pleins du fichier</string>
     <string name="diesel_import_file_too_large">Ce fichier est trop volumineux pour être importé (limite de 16 Mo).</string>
     <string name="diesel_import_replace_confirm_title">Remplacer les pleins de cette semaine ?</string>
-    <string name="diesel_import_replace_confirm_body">Cela supprimera %1$d plein(s) existant(s) et ajoutera %2$d depuis le fichier. Cette action est irréversible.</string>
+    <string name="diesel_import_replace_confirm_body">Cela supprimera %1$d pleins déjà enregistrés et ajoutera %2$d depuis le fichier. Cette action est irréversible.</string>
     <string name="diesel_import_replace_confirm">Remplacer</string>
     <string name="diesel_import_tap_to_edit">Appuyez pour modifier</string>
     <string name="edit_diesel_title">Modifier le plein</string>

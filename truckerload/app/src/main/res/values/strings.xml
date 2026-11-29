@@ -577,7 +577,7 @@
     <string name="diesel_import_replaced">Week replaced with %1$d fills from file</string>
     <string name="diesel_import_file_too_large">This file is too large to import (16 MB limit).</string>
     <string name="diesel_import_replace_confirm_title">Replace this week\'s fills?</string>
-    <string name="diesel_import_replace_confirm_body">This will delete %1$d existing fill(s) and add %2$d from the file. This cannot be undone.</string>
+    <string name="diesel_import_replace_confirm_body">This will delete %1$d fills already in the app and add %2$d from the file. This cannot be undone.</string>
     <string name="diesel_import_replace_confirm">Replace</string>
     <string name="diesel_import_tap_to_edit">Tap to edit</string>
     <string name="edit_diesel_title">Edit fill</string>
