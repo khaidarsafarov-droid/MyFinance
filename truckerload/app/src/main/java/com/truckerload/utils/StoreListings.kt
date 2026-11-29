@@ -15,6 +15,7 @@ object StoreListings {
     /** Numeric App Store Connect app ID of the iOS TruckoRig app. */
     const val APP_STORE_ID = "6839527734"
 
+    @Suppress("MaxLineLength")
     fun playStoreHttpsUrl(packageName: String = ANDROID_PACKAGE): String = "https://play.google.com/store/apps/details?id=$packageName"
 
     fun appStoreHttpsUrl(appleId: String = APP_STORE_ID): String? {
@@ -23,6 +24,7 @@ object StoreListings {
         return "https://apps.apple.com/app/id$digits"
     }
 
+    @Suppress("MaxLineLength")
     fun shareText(intro: String, androidLabel: String, iosLabel: String, playUrl: String, appStoreUrl: String?): String = buildString {
         if (intro.isNotBlank()) {
             append(intro.trim())
