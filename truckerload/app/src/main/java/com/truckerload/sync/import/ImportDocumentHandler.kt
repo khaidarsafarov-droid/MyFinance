@@ -151,6 +151,16 @@ class ImportDocumentHandler(
                 isSupportedJson(fileName, mimeType) ||
                 isSupportedCsv(fileName, mimeType)
 
+        /** HTML/JSON chat exports, or CSV only during an active /import session. */
+        fun isBulkImport(fileName: String?, mimeType: String?, sessionActive: Boolean): Boolean {
+            val isCsv = isSupportedCsv(fileName, mimeType)
+            if (isCsv && sessionActive) return true
+            val isHtml = isSupportedHtml(fileName, mimeType)
+            val isJson = isSupportedJson(fileName, mimeType)
+            val isChatExport = isTelegramExportFileName(fileName) || isResultJsonFileName(fileName)
+            return (isHtml || isJson) && (isChatExport || sessionActive)
+        }
+
         fun isSupportedCsv(fileName: String?, mimeType: String?): Boolean {
             val mime = mimeType?.lowercase().orEmpty()
             val mimeOk = mime == "text/csv" || mime == "application/csv" ||

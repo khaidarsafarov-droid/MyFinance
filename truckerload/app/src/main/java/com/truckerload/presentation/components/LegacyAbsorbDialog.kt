@@ -1,7 +1,11 @@
 package com.truckerload.presentation.components
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,14 +14,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.truckerload.R
 import com.truckerload.data.local.LegacyDatabaseAbsorb
 import com.truckerload.di.UserComponent
 import com.truckerload.di.userComponentManager
 import com.truckerload.presentation.di.AccountSessionViewModel
+import com.truckerload.presentation.theme.LocalTruckColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,39 +49,49 @@ fun LegacyAbsorbDialog(onSessionRebuilt: (UserComponent) -> Unit) {
         visible = userId != null && LegacyDatabaseAbsorb.hasPendingPrompt(context, userId)
     }
 
-    if (!visible || busy || userId == null) return
+    if (!visible || userId == null) return
+    val tc = LocalTruckColors.current
 
     AlertDialog(
         onDismissRequest = { /* require explicit Accept / Decline */ },
+        properties = DialogProperties(
+            dismissOnBackPress = !busy,
+            dismissOnClickOutside = !busy,
+        ),
         title = { Text(stringResource(R.string.legacy_absorb_title)) },
-        text = { Text(stringResource(R.string.legacy_absorb_message)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.legacy_absorb_message))
+                if (busy) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    CircularProgressIndicator(color = tc.AccentPrimary)
+                }
+            }
+        },
         confirmButton = {
             TlTextButton(
+                enabled = !busy,
                 onClick = {
                     busy = true
                     scope.launch {
-                        val (rebuilt, copied) = withContext(Dispatchers.IO) {
-                            val manager = context.userComponentManager()
-                            manager.endSession()
-                            val ok = LegacyDatabaseAbsorb.acceptAndCopy(context, userId)
-                            manager.startSession(userId) to ok
+                        try {
+                            val (rebuilt, copied) = withContext(Dispatchers.IO) {
+                                val manager = context.userComponentManager()
+                                manager.endSession()
+                                val ok = LegacyDatabaseAbsorb.acceptAndCopy(context, userId)
+                                manager.startSession(userId) to ok
+                            }
+                            onSessionRebuilt(rebuilt)
+                            val message = if (copied) {
+                                R.string.legacy_absorb_success
+                            } else {
+                                R.string.legacy_absorb_failed
+                            }
+                            Toast.makeText(context, context.getString(message), Toast.LENGTH_LONG).show()
+                            visible = false
+                        } finally {
+                            busy = false
                         }
-                        onSessionRebuilt(rebuilt)
-                        if (copied) {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.legacy_absorb_success),
-                                Toast.LENGTH_LONG,
-                            ).show()
-                        } else {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.legacy_absorb_failed),
-                                Toast.LENGTH_LONG,
-                            ).show()
-                        }
-                        visible = false
-                        busy = false
                     }
                 },
             ) {
@@ -82,6 +100,7 @@ fun LegacyAbsorbDialog(onSessionRebuilt: (UserComponent) -> Unit) {
         },
         dismissButton = {
             TlTextButton(
+                enabled = !busy,
                 onClick = {
                     LegacyDatabaseAbsorb.decline(context, userId)
                     visible = false

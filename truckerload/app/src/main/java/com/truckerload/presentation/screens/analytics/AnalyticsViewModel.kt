@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.truckerload.R
+import com.truckerload.data.preferences.AnalyticsShareNameStore
 import com.truckerload.data.preferences.UserProfileStore
 import com.truckerload.data.repository.AnalyticsDashboard
 import com.truckerload.data.repository.AnalyticsRepository
@@ -32,11 +33,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 
-data class AnalyticsShareReady(
-    val file: File,
-    val format: AnalyticsShareFormat,
-    val caption: String,
-)
+data class AnalyticsShareReady(val file: File, val format: AnalyticsShareFormat, val caption: String)
 
 data class AnalyticsUiState(
     val isLoading: Boolean = true,
@@ -59,6 +56,7 @@ class AnalyticsViewModel @Inject constructor(
     private val repository: AnalyticsRepository,
     private val profileRepository: ProfileRepository,
     private val userProfileStore: UserProfileStore,
+    private val shareNameStore: AnalyticsShareNameStore,
     private val app: Application,
 ) : ViewModel() {
 
@@ -84,7 +82,11 @@ class AnalyticsViewModel @Inject constructor(
                     email = user?.email,
                     socialDisplayName = social.displayName,
                 )
-            }.collect { (given, family) ->
+            }.collect { (profileGiven, profileFamily) ->
+                val storedGiven = shareNameStore.given()
+                val storedFamily = shareNameStore.family()
+                val given = storedGiven.ifBlank { profileGiven }
+                val family = storedFamily.ifBlank { profileFamily }
                 _uiState.update { it.copy(ownerGivenName = given, ownerFamilyName = family) }
             }
         }
@@ -174,7 +176,8 @@ class AnalyticsViewModel @Inject constructor(
             }
             val given = givenName.trim()
             val family = familyName.trim()
-            runCatching { profileRepository.updateOwnName(given, family) }
+            runCatching { shareNameStore.save(given, family) }
+            _uiState.update { it.copy(ownerGivenName = given, ownerFamilyName = family) }
             val owner = AnalyticsOwnerName.display(given, family)
             val labels = analyticsExportLabels(app, filter, owner)
             runCatching {
@@ -222,5 +225,4 @@ class AnalyticsViewModel @Inject constructor(
     fun clearShareReady() {
         _uiState.update { it.copy(shareReady = null) }
     }
-
 }
