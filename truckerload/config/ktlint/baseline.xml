@@ -1720,11 +1720,11 @@
         <error line="40" column="36" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/premium/PremiumPolicy.kt">
-        <error line="18" column="5" source="standard:class-signature" />
-        <error line="19" column="5" source="standard:class-signature" />
-        <error line="19" column="27" source="standard:class-signature" />
-        <error line="74" column="53" source="standard:function-signature" />
-        <error line="81" column="98" source="standard:function-signature" />
+        <error line="16" column="5" source="standard:class-signature" />
+        <error line="17" column="5" source="standard:class-signature" />
+        <error line="17" column="27" source="standard:class-signature" />
+        <error line="95" column="53" source="standard:function-signature" />
+        <error line="102" column="98" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/premium/TrialReminderPolicy.kt">
         <error line="22" column="5" source="standard:class-signature" />
@@ -2787,13 +2787,14 @@
         <error line="205" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/premium/PaywallScreen.kt">
+        <error line="41" column="5" source="standard:function-signature" />
+        <error line="42" column="5" source="standard:function-signature" />
         <error line="43" column="5" source="standard:function-signature" />
-        <error line="44" column="5" source="standard:function-signature" />
-        <error line="45" column="5" source="standard:function-signature" />
-        <error line="45" column="37" source="standard:function-signature" />
-        <error line="64" column="5" source="standard:function-signature" />
-        <error line="65" column="5" source="standard:function-signature" />
-        <error line="65" column="37" source="standard:function-signature" />
+        <error line="43" column="37" source="standard:function-signature" />
+        <error line="62" column="5" source="standard:function-signature" />
+        <error line="63" column="5" source="standard:function-signature" />
+        <error line="63" column="37" source="standard:function-signature" />
+        <error line="93" column="1" source="standard:indent" />
         <error line="94" column="1" source="standard:indent" />
         <error line="95" column="1" source="standard:indent" />
         <error line="96" column="1" source="standard:indent" />
@@ -2833,11 +2834,6 @@
         <error line="130" column="1" source="standard:indent" />
         <error line="131" column="1" source="standard:indent" />
         <error line="132" column="1" source="standard:indent" />
-        <error line="133" column="1" source="standard:indent" />
-        <error line="212" column="5" source="standard:function-signature" />
-        <error line="213" column="5" source="standard:function-signature" />
-        <error line="214" column="5" source="standard:function-signature" />
-        <error line="214" column="40" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/privacy/PermissionRationaleDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />

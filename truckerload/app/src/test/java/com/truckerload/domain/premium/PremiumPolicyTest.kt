@@ -27,4 +27,25 @@ class PremiumPolicyTest {
         assertFalse(status.unlocked)
         assertFalse(status.allows(PremiumFeature.EXPORT))
     }
+
+    @Test
+    fun offlineCache_keepsPaidDriversForAWeek() {
+        val day = 24L * 60L * 60L * 1000L
+        val now = 1_000L * day
+        assertTrue(PremiumPolicy.cachedEntitlement(now, now - 6 * day, cachedSubscribed = true))
+        assertTrue(PremiumPolicy.cachedEntitlement(now, now - 7 * day, cachedSubscribed = true))
+        assertFalse(PremiumPolicy.cachedEntitlement(now, now - 7 * day - 1L, cachedSubscribed = true))
+        assertTrue(PremiumPolicy.SUBSCRIPTION_CACHE_TTL_MS >= 7 * day)
+    }
+
+    @Test
+    fun offlineCache_neverUnlocksWithoutAPositivePlayAnswer() {
+        val now = 10_000_000_000L
+        // Play said "no subscription" (expired or refunded): off at once, even if just checked.
+        assertFalse(PremiumPolicy.cachedEntitlement(now, now - 1_000L, cachedSubscribed = false))
+        assertFalse(PremiumPolicy.cachedEntitlement(now, 0L, cachedSubscribed = true))
+        // A stamp far in the future (clock moved forward, then back) is not trusted.
+        assertFalse(PremiumPolicy.cachedEntitlement(now, now + 60L * 60L * 1000L, cachedSubscribed = true))
+        assertTrue(PremiumPolicy.cachedEntitlement(now, now + 60L * 1000L, cachedSubscribed = true))
+    }
 }

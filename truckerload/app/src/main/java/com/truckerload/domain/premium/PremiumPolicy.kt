@@ -1,7 +1,5 @@
 package com.truckerload.domain.premium
 
-import java.util.Locale
-
 /** What stays behind the paid plan after the first month. The journal itself stays free. */
 enum class PremiumFeature {
     TELEGRAM,
@@ -45,20 +43,43 @@ object PremiumPolicy {
 
     const val FREE_MONTH_OFFER_ID = "free-month"
 
-    /** $2.99 in micros. This is the US catalog price to enter in Play Console. */
+    /**
+     * $2.99 in micros: the US catalog price to enter in Play Console. Documentation and
+     * tests only; screens never print it. The price text always comes from Play.
+     */
     const val US_MONTHLY_PRICE_MICROS = 2_990_000L
 
-    /** Offline cache of a successful Play check. After this, Premium stays off until Play answers. */
-    const val SUBSCRIPTION_CACHE_TTL_MS = 72L * 60L * 60L * 1000L
+    /**
+     * Offline grace for a positive Play answer. A driver without signal for days keeps
+     * Premium this long. Any real Play answer (expired, refunded, canceled) replaces the
+     * cached flag at once, so a short cache would only hurt paying drivers offline.
+     */
+    const val SUBSCRIPTION_CACHE_TTL_MS = 7L * 24L * 60L * 60L * 1000L
 
-    /** Opening the app asks Play again only when the last answer is older than this. */
-    const val FOREGROUND_REFRESH_AGE_MS = 6L * 60L * 60L * 1000L
+    /** A cache stamped this far in the future (clock moved) does not unlock Premium. */
+    const val CACHE_CLOCK_SKEW_MS = 5L * 60L * 1000L
+
+    /**
+     * Opening or resuming the app asks Play again when the last answer is older than this.
+     * queryPurchases reads Play's local cache, so this is cheap; it catches refunds and
+     * expiries within minutes of the next resume.
+     */
+    const val FOREGROUND_REFRESH_AGE_MS = 5L * 60L * 1000L
 
     /** A background process start asks Play only when the last answer is older than this. */
     const val BACKGROUND_REFRESH_AGE_MS = 24L * 60L * 60L * 1000L
 
     /** Two refresh requests this close together (process start, then onStart) count as one. */
-    const val REFRESH_ATTEMPT_DEDUPE_MS = 10L * 60L * 1000L
+    const val REFRESH_ATTEMPT_DEDUPE_MS = 60L * 1000L
+
+    /**
+     * Cached Premium while Play cannot be reached. Off when there was no answer, when the
+     * last answer is older than [SUBSCRIPTION_CACHE_TTL_MS], or when its stamp is in the future.
+     */
+    fun cachedEntitlement(nowMs: Long, checkedAtMs: Long, cachedSubscribed: Boolean): Boolean {
+        val stampTrusted = checkedAtMs > 0L && checkedAtMs - nowMs <= CACHE_CLOCK_SKEW_MS
+        return cachedSubscribed && stampTrusted && nowMs - checkedAtMs <= SUBSCRIPTION_CACHE_TTL_MS
+    }
 
     /** A clock set back (check time in the future) counts as stale, so Play is asked again. */
     fun shouldRefresh(nowMs: Long, lastCheckAtMs: Long, lastAttemptAtMs: Long, minAgeMs: Long): Boolean {
@@ -80,19 +101,9 @@ object PremiumPolicy {
      */
     fun shouldPromptForSubscription(subscribed: Boolean, offerAlreadyHandled: Boolean): Boolean =
         !subscribed && !offerAlreadyHandled
-
-    /** US catalog price ($2.99) when Play has not returned a formatted price. */
-    fun usMonthlyPriceLabel(): String {
-        val dollars = US_MONTHLY_PRICE_MICROS / 1_000_000
-        val cents = (US_MONTHLY_PRICE_MICROS % 1_000_000) / 10_000
-        return String.format(Locale.US, "$%d.%02d", dollars, cents)
-    }
 }
 
-/** Play's formatted price when it is present, otherwise the US catalog price. */
+/** Play's formatted price, or null. Screens show neutral copy without a number when null. */
 object PremiumOfferPrice {
-    fun display(playFormattedPrice: String?): String {
-        val fromPlay = playFormattedPrice?.trim().orEmpty()
-        return fromPlay.ifEmpty { PremiumPolicy.usMonthlyPriceLabel() }
-    }
+    fun fromPlay(playFormattedPrice: String?): String? = playFormattedPrice?.trim()?.takeIf { it.isNotEmpty() }
 }

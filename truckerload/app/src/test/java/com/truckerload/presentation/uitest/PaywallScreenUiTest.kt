@@ -67,8 +67,12 @@ class PaywallScreenUiTest {
         val body = app.getString(R.string.premium_body)
         assertTrue(body.contains("Google Play"))
         assertFalse(body.contains("scanner, camera"))
+        // No hardcoded catalog price: the number only ever comes from Play.
+        assertFalse(body.contains("$"))
 
-        composeRule.onNodeWithText(app.getString(R.string.premium_price_pill)).assertIsDisplayed()
+        // Play is not reachable under Robolectric, so the pill shows the neutral no-price copy.
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(app.getString(R.string.premium_price_pill_no_price)).assertIsDisplayed()
         scrollIntoView(app.getString(R.string.premium_included_title))
         featureRows().forEach { (title, benefit) ->
             scrollIntoView(app.getString(title))

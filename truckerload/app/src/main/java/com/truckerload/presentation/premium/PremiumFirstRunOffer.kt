@@ -70,7 +70,7 @@ fun PremiumFirstRunOffer() {
     if (!visible) return
 
     val brand = LocalBrandPalette.current
-    val price = PremiumOfferPrice.display(playPrice)
+    val price = PremiumOfferPrice.fromPlay(playPrice)
     AlertDialog(
         onDismissRequest = {
             store.markHandled()
@@ -88,7 +88,11 @@ fun PremiumFirstRunOffer() {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = stringResource(R.string.premium_offer_price_line, price),
+                    text = if (price != null) {
+                        stringResource(R.string.premium_offer_price_line, price)
+                    } else {
+                        stringResource(R.string.premium_offer_price_line_no_price)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = brand.textPrimary,
