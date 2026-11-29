@@ -255,10 +255,10 @@
     <ID>LongMethod:ShareReceiverScreen.kt$@Composable internal fun ShareReceiverScreen( checking: Boolean, message: ShareReceiverMessage?, onDone: () -&gt; Unit, onViewLoad: (() -&gt; Unit)?, )</ID>
     <ID>LongMethod:SmartNotificationWorker.kt$SmartNotificationWorker$override suspend fun doWork(): Result</ID>
     <ID>LongMethod:SwipeableLoadCard.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SwipeableLoadCard( card: LoadCardModel, onClick: () -&gt; Unit, onDelete: () -&gt; Unit, modifier: Modifier = Modifier, onCameraClick: (() -&gt; Unit)? = null, onScanClick: (() -&gt; Unit)? = null, /** Bump to snap the card back to settled (e.g. after undoing a delete). */ settleKey: Any = Unit, /** Disable swipe-to-delete in multi-column tablet grids (gesture conflicts). */ enableSwipe: Boolean = true, )</ID>
-    <ID>LongMethod:TabletHomeDashboard.kt$@Composable internal fun TabletHomeDashboard( paddingValues: PaddingValues, uiState: HomeUiState, periodSummary: HomeListItem.FilteredSectionHeader?, totals: LoadFilterUseCase.Totals, recentLoads: List&lt;Load&gt;, viewModel: HomeViewModel, onLoadClick: (String) -&gt; Unit, onAddLoad: () -&gt; Unit, onOpenWeeklyGoal: () -&gt; Unit, onOpenCalendar: () -&gt; Unit, onOpenMonthPicker: () -&gt; Unit, onSharePeriod: () -&gt; Unit = {}, weeklyGoal: Double = 0.0, )</ID>
-    <ID>LongMethod:TabletHomeSoftCards.kt$@Composable internal fun SoftGoalCard( modifier: Modifier, weeklyGoal: Double, currentGross: Double, progress: Float, onOpenWeeklyGoal: () -&gt; Unit, )</ID>
+    <ID>LongMethod:TabletHomeDashboard.kt$@Composable internal fun TabletHomeDashboard( paddingValues: PaddingValues, uiState: HomeUiState, periodSummary: HomeListItem.FilteredSectionHeader?, totals: LoadFilterUseCase.Totals, recentLoads: List&lt;Load&gt;, pagedLoads: LazyPagingItems&lt;Load&gt;? = null, viewModel: HomeViewModel, onLoadClick: (String) -&gt; Unit, onAddLoad: () -&gt; Unit, onOpenWeeklyGoal: () -&gt; Unit, onOpenCalendar: () -&gt; Unit, onOpenMonthPicker: () -&gt; Unit, onSharePeriod: () -&gt; Unit = {}, weeklyGoal: Double = 0.0, )</ID>
+    <ID>LongMethod:TabletHomeSoftCards.kt$@Composable internal fun SoftGoalCard( modifier: Modifier, weeklyGoal: Double, currentGross: Double, progress: Float, onOpenWeeklyGoal: () -&gt; Unit, showThisWeekChip: Boolean = false, )</ID>
     <ID>LongMethod:TabletHomeSoftCards.kt$@Composable internal fun SoftLoadRow(card: LoadCardModel, onClick: () -&gt; Unit)</ID>
-    <ID>LongMethod:TabletHomeSoftCards.kt$@Composable internal fun TabletStatsGrid( loadCount: String, miles: String, rpm: String, gross: String, compact: Boolean, )</ID>
+    <ID>LongMethod:TabletHomeSoftCards.kt$@Composable internal fun TabletStatsGrid(loadCount: String, miles: String, rpm: String, gross: String, compact: Boolean)</ID>
     <ID>LongMethod:TaxSendDataSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TaxSendDataSheet( year: Int, exporting: Boolean, onDismiss: () -&gt; Unit, onSend: (Set&lt;AccountantExportSection&gt;) -&gt; Unit, )</ID>
     <ID>LongMethod:TaxTrackerScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TaxTrackerScreen(onBack: () -&gt; Unit)</ID>
     <ID>LongMethod:TaxTrackerViewModel.kt$TaxTrackerViewModel$private fun loadTaxData(year: Int)</ID>
@@ -1630,7 +1630,7 @@
     <ID>ReturnCount:GalleryCatalog.kt$GalleryCatalog$fun groupKey(item: GalleryMediaRef, knownLoadIds: Set&lt;String&gt;): String</ID>
     <ID>ReturnCount:GalleryCatalog.kt$GalleryCatalog$private fun cardMatches( card: GalleryLoadCard, items: List&lt;GalleryMediaRef&gt;, needle: String, unlinkedLabel: String, locale: Locale, ): Boolean</ID>
     <ID>ReturnCount:GalleryMediaViewModel.kt$GalleryMediaViewModel$private fun arg(handle: SavedStateHandle, key: String): String?</ID>
-    <ID>ReturnCount:GalleryThumbnail.kt$internal fun decodeGalleryThumbnail(path: String, maxEdgePx: Int): Bitmap?</ID>
+    <ID>ReturnCount:GalleryThumbnail.kt$internal fun decodeGalleryThumbnail(path: String, maxEdgePx: Int, pageIndex: Int = 0): Bitmap?</ID>
     <ID>ReturnCount:HeroPeriodFigures.kt$internal fun fitSingleLineFontSize( preferred: TextUnit, minFontSize: TextUnit, maxWidthPx: Int, widthAt: (Float) -&gt; Int, ): TextUnit</ID>
     <ID>ReturnCount:HeroPeriodFigures.kt$internal fun largestFittingSize( min: Float, max: Float, fits: (Float) -&gt; Boolean, ): Float</ID>
     <ID>ReturnCount:HomeListBuilder.kt$fun flattenedListItems( filter: LoadFilter, selectedYear: Int?, filteredLoads: List&lt;Load&gt;, ): List&lt;HomeListItem&gt;</ID>

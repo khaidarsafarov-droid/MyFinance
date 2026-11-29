@@ -35,8 +35,9 @@ private fun WeeklyGoalLightPreview() {
             dayPlan = WeeklyDayPlan.rows(
                 weekStart = LocalDate.of(2026, 10, 18),
                 today = LocalDate.of(2026, 10, 18),
-                grossCentsBySqliteDow = mapOf(0 to 99_090L),
-                dailyNeeded = Money.fromCents(171_559L),
+                grossCentsByDate = mapOf(LocalDate.of(2026, 10, 18) to 99_090L),
+                dailyPlanNorm = WeeklyDayPlan.dailyNorm(Money.fromDollars(13_000.0)),
+                targetAmount = Money.fromDollars(13_000.0),
             ),
             motionSettled = true,
             isEditingGoal = false,
@@ -62,8 +63,9 @@ private fun WeeklyGoalDarkPreview() {
             dayPlan = WeeklyDayPlan.rows(
                 weekStart = LocalDate.of(2026, 10, 18),
                 today = LocalDate.of(2026, 10, 18),
-                grossCentsBySqliteDow = mapOf(0 to 99_090L),
-                dailyNeeded = Money.fromCents(171_559L),
+                grossCentsByDate = mapOf(LocalDate.of(2026, 10, 18) to 99_090L),
+                dailyPlanNorm = WeeklyDayPlan.dailyNorm(Money.fromDollars(13_000.0)),
+                targetAmount = Money.fromDollars(13_000.0),
             ),
             motionSettled = true,
             isEditingGoal = false,

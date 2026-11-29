@@ -9,8 +9,6 @@ import com.truckerload.utils.FeedbackManager
 import com.truckerload.utils.runReportedSuspending
 import com.truckerload.widget.WidgetDataUpdater
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,11 +48,16 @@ internal class HomeDeleteCoordinator(
     private val _swipeSettleGeneration = MutableStateFlow(0)
     val swipeSettleGeneration: StateFlow<Int> = _swipeSettleGeneration.asStateFlow()
 
-    private var undoDeleteJob: Job? = null
-
-    /** Room confirmed these ids exist, so their delete markers are no longer needed. */
+    /**
+     * Keep hide-markers while the load is still in the current Room snapshot, and always
+     * keep the Undo target (the snapshot may be a filtered journal that omits it).
+     * Drop a marker only after the row has left Room and it is no longer the Undo target.
+     */
     fun onRoomLoads(ids: Set<String>) {
-        _pendingDeleteIds.update { pending -> pending.filter { it !in ids }.toSet() }
+        val undoId = _undoDeleteLoadId.value
+        _pendingDeleteIds.update { pending ->
+            pending.filter { it in ids || it == undoId }.toSet()
+        }
     }
 
     /**
@@ -68,22 +71,17 @@ internal class HomeDeleteCoordinator(
         if (previous != null && previous != loadId) {
             commit(previous)
         }
-        undoDeleteJob?.cancel()
         val tripId = tripIdOf(loadId)
         optimisticOverlay.update { it - loadId }
         _pendingDeleteIds.update { it + loadId }
         _undoDeleteLoadId.value = loadId
         DeletedLoadLedger.markPending(app, loadId, tripId)
-        undoDeleteJob = scope.launch {
-            delay(UNDO_DELETE_WINDOW_MS)
-            commit(loadId)
-        }
+        // Commit is driven by the Undo snackbar (Dismissed / timeout) or [commitAllNow]
+        // when leaving Home — not by a parallel 5-second timer that races TalkBack.
     }
 
     fun undo() {
         val loadId = _undoDeleteLoadId.value ?: return
-        undoDeleteJob?.cancel()
-        undoDeleteJob = null
         _undoDeleteLoadId.value = null
         _pendingDeleteIds.update { it - loadId }
         DeletedLoadLedger.cancelPending(app, loadId)
@@ -101,14 +99,22 @@ internal class HomeDeleteCoordinator(
 
     fun confirm() {
         val loadId = _pendingDeleteConfirmId.value ?: _undoDeleteLoadId.value ?: return
-        _pendingDeleteConfirmId.value = null
+        confirm(loadId)
+    }
+
+    /** Commit this load only, so a late snackbar dismiss cannot hard-delete a newer Undo target. */
+    fun confirm(loadId: String) {
+        if (loadId.isBlank()) return
+        if (_pendingDeleteConfirmId.value == loadId) {
+            _pendingDeleteConfirmId.value = null
+        }
+        val isTarget = _undoDeleteLoadId.value == loadId || loadId in _pendingDeleteIds.value
+        if (!isTarget) return
         commit(loadId)
     }
 
     private fun commit(loadId: String) {
         if (loadId.isBlank()) return
-        undoDeleteJob?.cancel()
-        undoDeleteJob = null
         if (_undoDeleteLoadId.value == loadId) {
             _undoDeleteLoadId.value = null
         }
@@ -136,8 +142,6 @@ internal class HomeDeleteCoordinator(
             .filter { it.isNotBlank() }
             .toSet()
         if (pending.isEmpty()) return
-        undoDeleteJob?.cancel()
-        undoDeleteJob = null
         _undoDeleteLoadId.value = null
         commitScope.launch {
             val failed = mutableListOf<String>()
@@ -156,8 +160,4 @@ internal class HomeDeleteCoordinator(
 
     private fun failureMessage(error: Throwable): String =
         error.message?.takeIf { it.isNotBlank() } ?: app.getString(R.string.home_delete_failed)
-
-    private companion object {
-        const val UNDO_DELETE_WINDOW_MS = 5_000L
-    }
 }

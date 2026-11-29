@@ -1,7 +1,8 @@
 package com.truckerload.presentation.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
@@ -53,6 +59,14 @@ import com.truckerload.presentation.components.TlTextButton as TextButton
 fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modifier = Modifier) {
     val tc = LocalTruckColors.current
     var showDatePicker by remember { mutableStateOf(false) }
+    val datePickerClicks = remember { MutableInteractionSource() }
+    LaunchedEffect(datePickerClicks) {
+        datePickerClicks.interactions.collect { interaction ->
+            if (interaction is PressInteraction.Release) {
+                showDatePicker = true
+            }
+        }
+    }
     var amountText by remember(load.id) {
         mutableStateOf(formatDisputeAmountInput(load.disputeAmount))
     }
@@ -210,9 +224,16 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                         Icon(AppIcons.Edit, contentDescription = stringResource(R.string.common_edit))
                     }
                 },
+                interactionSource = datePickerClicks,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { showDatePicker = true },
+                    .semantics {
+                        role = Role.Button
+                        onClick {
+                            showDatePicker = true
+                            true
+                        }
+                    },
                 colors = AppTextFieldDefaults.outlined(),
             )
             Row(

@@ -3,10 +3,8 @@ package com.truckerload.domain.goal
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.ActualFinishDate
 import com.truckerload.domain.model.Load
-import com.truckerload.domain.model.effectiveFinishDate
 import com.truckerload.utils.getFirstPickUpMillis
 import com.truckerload.utils.getLastDeliveryMillis
-import com.truckerload.utils.getPickUpDate
 import java.time.LocalDate
 import kotlin.math.ceil
 
@@ -65,8 +63,7 @@ object LoadYieldCalculator {
         return totalGross.dividedBy(kotlin.math.ceil(totalActiveDays).toInt().coerceAtLeast(1))
     }
 
-    fun totalActiveDays(weekLoads: List<Load>): Double =
-        weekLoads.sumOf { loadActiveDurationDays(it) }
+    fun totalActiveDays(weekLoads: List<Load>): Double = weekLoads.sumOf { loadActiveDurationDays(it) }
 
     /**
      * Days the driver was actually on the road inside this reporting week.
@@ -74,12 +71,7 @@ object LoadYieldCalculator {
      * Same windows as [coveredDates]: own pickup through own finish, cut to the
      * next pickup when that comes first, and never past [today].
      */
-    fun onRoadDays(
-        loads: List<Load>,
-        weekStart: LocalDate,
-        weekEnd: LocalDate,
-        today: LocalDate,
-    ): Int {
+    fun onRoadDays(loads: List<Load>, weekStart: LocalDate, weekEnd: LocalDate, today: LocalDate): Int {
         if (loads.isEmpty() || today.isBefore(weekStart)) return 0
         val last = if (today.isBefore(weekEnd)) today else weekEnd
         return coveredDates(loads, last).count { !it.isBefore(weekStart) && !it.isAfter(weekEnd) }
@@ -94,14 +86,16 @@ object LoadYieldCalculator {
      */
     fun coveredDates(loads: List<Load>, through: LocalDate): Set<LocalDate> {
         val ordered = loads.mapNotNull { load ->
-            val start = isoDate(getPickUpDate(load)) ?: return@mapNotNull null
+            val start = WeeklyDayAllocation.loadActiveDates(load).firstOrNull()
+                ?: return@mapNotNull null
             load to start
         }.sortedBy { it.second }
         val covered = HashSet<LocalDate>()
         for (index in ordered.indices) {
             val (load, start) = ordered[index]
             if (start.isAfter(through)) continue
-            val ownFinish = isoDate(load.effectiveFinishDate()) ?: start
+            // TONU and finish-before-start are already normalized in loadActiveDates.
+            val ownFinish = WeeklyDayAllocation.loadActiveDates(load).lastOrNull() ?: start
             val nextPickup = ordered.getOrNull(index + 1)?.second
             val finish = if (
                 nextPickup != null &&
@@ -121,10 +115,5 @@ object LoadYieldCalculator {
             }
         }
         return covered
-    }
-
-    private fun isoDate(raw: String?): LocalDate? {
-        val text = raw?.take(10)?.takeIf { it.length == 10 } ?: return null
-        return runCatching { LocalDate.parse(text) }.getOrNull()
     }
 }
