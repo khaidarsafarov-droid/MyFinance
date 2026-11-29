@@ -44,6 +44,17 @@
     <string name="goal_need_offer_left">Après lui, il restera %1$s</string>
     <string name="goal_history_title">Semaines passées</string>
     <string name="goal_history_vs_last">%1$s par rapport à la semaine dernière</string>
+    <string name="goal_nudge_channel_name">Objectif de la semaine</string>
+    <string name="goal_nudge_toggle">Rappels d\'objectif jeudi et samedi</string>
+    <string name="goal_nudge_toggle_hint">Deux par semaine, jamais la nuit</string>
+    <string name="goal_nudge_push_title">Encore %1$s avant l\'objectif</string>
+    <string name="goal_nudge_push_body">Jours travaillés restants : %1$d — un chargement de ~%2$s à %3$s boucle la semaine.</string>
+    <string name="goal_nudge_met_title">Semaine bouclée : %1$s (+%2$s)</string>
+    <string name="goal_nudge_met_body">Relever la barre pour la semaine prochaine ?</string>
+    <string name="goal_nudge_short_title">%1$s sur %2$s cette semaine</string>
+    <string name="goal_nudge_short_body">Il manque %1$s. Fixez l\'objectif de la semaine prochaine.</string>
+    <string name="widget_goal_remaining_ahead">%1$s restants · en avance</string>
+    <string name="widget_goal_remaining_behind">%1$s restants · %2$s/jour</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d chargement</item>
         <item quantity="many">%d chargements</item>

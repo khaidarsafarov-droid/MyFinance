@@ -44,6 +44,17 @@
     <string name="goal_need_offer_left">После него останется %1$s</string>
     <string name="goal_history_title">Прошлые недели</string>
     <string name="goal_history_vs_last">%1$s к прошлой неделе</string>
+    <string name="goal_nudge_channel_name">Цель недели</string>
+    <string name="goal_nudge_toggle">Напоминания о цели в чт и сб</string>
+    <string name="goal_nudge_toggle_hint">Два раза в неделю, не ночью</string>
+    <string name="goal_nudge_push_title">До цели %1$s</string>
+    <string name="goal_nudge_push_body">Раб. дней осталось: %1$d — хватит рейса ~%2$s по %3$s.</string>
+    <string name="goal_nudge_met_title">Неделя закрыта: %1$s (+%2$s)</string>
+    <string name="goal_nudge_met_body">Поднять планку на следующую неделю?</string>
+    <string name="goal_nudge_short_title">%1$s из %2$s за неделю</string>
+    <string name="goal_nudge_short_body">Не хватило %1$s. Задайте цель на следующую неделю.</string>
+    <string name="widget_goal_remaining_ahead">Осталось %1$s · с опережением</string>
+    <string name="widget_goal_remaining_behind">Осталось %1$s · %2$s/день</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d груз</item>
         <item quantity="few">%d груза</item>
