@@ -1,5 +1,8 @@
 package com.truckerload.utils
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Calendar
 
 /**
@@ -13,6 +16,9 @@ object AppTime {
     var millis: () -> Long = { System.currentTimeMillis() }
 
     fun now(): Long = millis()
+
+    /** Local calendar date for [now], so goal math and the day plan share one clock. */
+    fun localDate(): LocalDate = Instant.ofEpochMilli(now()).atZone(ZoneId.systemDefault()).toLocalDate()
 
     fun calendar(): Calendar = Calendar.getInstance().apply { timeInMillis = now() }
 
