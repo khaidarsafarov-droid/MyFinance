@@ -74,7 +74,11 @@ class TelegramOnboardingScreenshotTest {
     }
 
     @Test
-    fun settingsWithoutKey() = capture("onboarding_05_settings_empty.png") { TelegramSettingsSection() }
+    fun settingsWithoutKey() = capture("onboarding_05_settings_empty.png") {
+        Column(Modifier.fillMaxSize().background(LocalTruckColors.current.Background).padding(16.dp)) {
+            TelegramSettingsSection()
+        }
+    }
 
     @Composable
     private fun WizardStep(step: TelegramOnboardingStep) {
