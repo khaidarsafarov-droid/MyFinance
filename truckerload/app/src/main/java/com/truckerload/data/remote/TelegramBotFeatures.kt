@@ -36,8 +36,8 @@ object TelegramBotFeatures {
 
     fun commandsArray(languageCode: String = ""): JSONArray = JSONArray().apply {
         val lang = languageCode.lowercase().substringBefore('-')
-        MENU_COMMANDS.forEach { (name, en, ru, es, fr) ->
-            put(command(name, desc(lang, en, ru, es, fr)))
+        MENU_COMMANDS.forEach { cmd ->
+            put(command(cmd.name, desc(lang, cmd.en, cmd.ru, cmd.es, cmd.fr)))
         }
     }
 

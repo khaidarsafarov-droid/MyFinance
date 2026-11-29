@@ -1252,7 +1252,6 @@
     <string name="sync_teach_saved">Saved. Next time a document with \"%1$s\" and \"%2$s\" uses those labels. Amazon Relay and known brokers still come first.</string>
     <string name="sync_teach_miss">I could not find that in the text. Send it again, the way it is printed.</string>
     <string name="sync_receipt_empty_ocr">Could not read text from the file. Send a clear screenshot or the load as text, or enter it manually in the app.</string>
-    <string name="sync_receipt_extract_failed">Could not download the file: %1$s</string>
     <string name="sync_parse_failed">❓ Could not recognize as load, paycheck, or diesel. Send text with Trip ID / Grand Total / fuel Total. /help — tips.</string>
     <string name="sync_restore_manual_prompt">🔄 Send me old load messages (one or several).\n\nTo exit: /cancel</string>
     <string name="sync_restore_manual_added">✅ Load #%1$s added: %2$.0f miles for $%3$s</string>

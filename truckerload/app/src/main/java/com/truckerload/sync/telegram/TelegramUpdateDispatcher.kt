@@ -428,10 +428,12 @@ class TelegramUpdateDispatcher(
 
     private fun shouldShowTyping(update: TelegramUpdate): Boolean {
         val text = update.text.trim()
-        if (text.isBlank() || text.startsWith("/")) return false
-        if (TelegramBotFeatures.isMenuButtonText(text)) return false
-        if (TelegramBotFeatures.isRestoreRequest(text)) return false
-        return true
+        return when {
+            text.isBlank() || text.startsWith("/") -> false
+            TelegramBotFeatures.isMenuButtonText(text) -> false
+            TelegramBotFeatures.isRestoreRequest(text) -> false
+            else -> true
+        }
     }
 
     private fun shouldAckImmediately(update: TelegramUpdate): Boolean {

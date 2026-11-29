@@ -1252,7 +1252,6 @@
     <string name="sync_teach_saved">Guardado. La próxima vez, un documento con \"%1$s\" y \"%2$s\" usa esas etiquetas. Amazon Relay y los brokers conocidos siguen primero.</string>
     <string name="sync_teach_miss">No encontré eso en el texto. Envíalo otra vez, como está impreso.</string>
     <string name="sync_receipt_empty_ocr">No se pudo leer texto del archivo. Envía una captura nítida o el texto de la carga, o introdúcela a mano en la app.</string>
-    <string name="sync_receipt_extract_failed">No se pudo descargar el archivo: %1$s</string>
     <string name="sync_parse_failed">❓ No se reconoció como carga, pago o diésel. Envía texto con Trip ID / Grand Total / fuel Total. /help — consejos.</string>
     <string name="sync_restore_manual_prompt">🔄 Envíame mensajes viejos de cargas (uno o varios).\n\nPara salir: /cancel</string>
     <string name="sync_restore_manual_added">✅ Carga #%1$s agregada: %2$.0f millas por $%3$s</string>

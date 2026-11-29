@@ -1254,7 +1254,6 @@
     <string name="sync_teach_saved">Enregistré. La prochaine fois, un document avec « %1$s » et « %2$s » utilisera ces libellés. Amazon Relay et les courtiers connus passent encore en premier.</string>
     <string name="sync_teach_miss">Je n\'ai pas trouvé cela dans le texte. Renvoyez-le tel qu\'il est imprimé.</string>
     <string name="sync_receipt_empty_ocr">Impossible de lire le texte du fichier. Envoyez une capture nette ou le texte du chargement, ou saisissez-le manuellement dans l\'application.</string>
-    <string name="sync_receipt_extract_failed">Impossible de télécharger le fichier : %1$s</string>
     <string name="sync_parse_failed">❓ Impossible de reconnaître un chargement, un chèque de paie ou du diesel. Envoyez un texte avec Trip ID / Grand Total / Total de carburant. /help — conseils.</string>
     <string name="sync_restore_manual_prompt">🔄 Envoyez-moi d\'anciens messages de chargement (un ou plusieurs).\n\nPour quitter : /cancel</string>
     <string name="sync_restore_manual_added">✅ Chargement n° %1$s ajouté : %2$.0f miles pour $%3$s</string>

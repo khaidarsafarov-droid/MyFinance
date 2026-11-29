@@ -22,7 +22,7 @@ object MaintenanceReceiptHint {
     )
 
     fun matches(text: String, fileName: String?): Boolean {
-        val haystack = "${'$'}{fileName.orEmpty()} ${'$'}text".lowercase()
+        val haystack = "${fileName.orEmpty()} $text".lowercase()
         if (haystack.isBlank()) return false
         return TOKENS.any { it in haystack }
     }

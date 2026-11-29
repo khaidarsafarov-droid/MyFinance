@@ -1260,7 +1260,6 @@
     <string name="sync_teach_saved">Сохранил. В следующий раз документ с «%1$s» и «%2$s» читается по этим подписям. Amazon Relay и известные брокеры по-прежнему первые.</string>
     <string name="sync_teach_miss">Не нашёл это в тексте. Пришлите ещё раз, как напечатано.</string>
     <string name="sync_receipt_empty_ocr">Не удалось прочитать текст из файла. Пришлите чёткий скриншот или текст груза либо введите вручную в приложении.</string>
-    <string name="sync_receipt_extract_failed">Не скачал файл: %1$s</string>
     <string name="sync_parse_failed">❓ Не удалось распознать как груз, зарплату или дизель. Отправьте текст с Trip ID / Grand Total / fuel Total. /help — подсказка.</string>
     <string name="sync_restore_manual_prompt">🔄 Отправьте старые сообщения с грузами (по одному или несколько).\n\nДля выхода: /cancel</string>
     <string name="sync_restore_manual_added">✅ Груз #%1$s добавлен: %2$.0f миль за $%3$s</string>
