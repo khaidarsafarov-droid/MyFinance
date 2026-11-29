@@ -53,7 +53,7 @@ class PremiumTrialStore(context: Context) {
     fun msUntilChange(nowMs: Long): Long? =
         PremiumTrialPolicy.msUntilChange(startedAt(), nowMs, maxOf(prefs.getLong(KEY_HIGH_WATER, 0L), nowMs))
 
-    fun state(nowMs: Long, subscribed: Boolean, markSeen: Boolean = true): TrialState {
+    fun state(nowMs: Long, subscribed: Boolean, markSeen: Boolean = false): TrialState {
         val left = daysLeft(nowMs, markSeen)
         val highWater = prefs.getLong(KEY_HIGH_WATER, nowMs)
         return TrialState(
