@@ -292,14 +292,18 @@
     <string name="goal_tile_remaining">Restant</string>
     <string name="goal_tile_per_day">Requis par jour</string>
     <string name="goal_day_plan_title">Plan du jour</string>
+    <string name="goal_day_plan_norm">Norme quotidienne (objectif ÷ 7)</string>
     <string name="goal_days_left_chip">%1$d jours restants</string>
     <string name="goal_day_today">Aujourd\'hui · %1$s</string>
     <string name="goal_day_fact">réel · %1$d%% du plan</string>
     <string name="goal_day_needed">requis</string>
+    <string name="goal_day_by_load">selon le chargement · %1$d%% du plan</string>
     <string name="goal_day_today_cd">Aujourd\'hui</string>
     <string name="goal_day_met_cd">Jour conforme au plan</string>
     <string name="goal_day_missed_cd">Jour sous le plan</string>
     <string name="goal_day_future_cd">Jour à venir</string>
+    <string name="goal_day_booked_cd">Jour avec un chargement prévu</string>
+    <string name="goal_day_plan_reconcile">Jours %1$s · total de la semaine %2$s — une partie tombe sur une autre semaine</string>
     <string name="nav_settings">Paramètres</string>
 
     <!-- Caméra et numériseur -->
