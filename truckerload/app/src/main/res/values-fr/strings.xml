@@ -39,6 +39,14 @@
     <string name="common_save_failed">Échec de l\'enregistrement</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Supprimer</string>
+    <string name="maintenance_delete_task_title">Supprimer le rappel ?</string>
+    <string name="maintenance_delete_task_message">Le rappel sera supprimé. Cette action est irréversible.</string>
+    <string name="maintenance_delete_task_message_named">« %1$s » sera supprimé. Cette action est irréversible.</string>
+    <string name="maintenance_delete_visit_title">Supprimer la visite ?</string>
+    <string name="maintenance_delete_visit_message">La visite d\'entretien et les photos du reçu seront supprimées. Cette action est irréversible.</string>
+    <string name="maintenance_delete_visit_message_no_photo">La visite d\'entretien sera supprimée. Cette action est irréversible.</string>
+    <string name="camera_delete_photo_title">Supprimer la photo ?</string>
+    <string name="camera_delete_photo_message">La photo sera retirée de ce lot et supprimée du téléphone.</string>
     <string name="common_undo">Défaire</string>
     <string name="common_done">Terminé</string>
     <string name="common_loading">Chargement…</string>
@@ -484,7 +492,7 @@
     <string name="calendar_next_month_cd">Mois suivant</string>
 
     <string name="tax_title">Impôts</string>
-    <string name="tax_disclaimer">Estimation seulement. Ne remplace pas un avis fiscal professionnel.</string>
+    <string name="tax_disclaimer">Estimation seulement : impôt fédéral, déclarant célibataire (sans déduction QBI, crédits ni impôt d\'État). Ne remplace pas un avis fiscal professionnel.</string>
     <string name="tax_next_quarter">Prochain trimestre : %1$s</string>
     <string name="tax_in_days">Dans %1$d jours</string>
     <string name="tax_income">Revenu</string>
@@ -493,9 +501,16 @@
     <string name="tax_per_diem">Per diem (%1$d jours × $80 × 80 %%) : -$%2$.2f</string>
     <string name="tax_total_deductions">Déductions totales : -$%1$.2f</string>
     <string name="taxable_income">Revenu imposable</string>
-    <string name="tax_total_owed">Total dû : $%1$.2f</string>
-    <string name="tax_se_tax">Impôt de travailleur autonome (~15,3%%) : $%1$.2f</string>
-    <string name="tax_federal_tax">Impôt fédéral : $%1$.2f</string>
+    <string name="tax_total_owed">Impôt estimé : $%1$.2f</string>
+    <string name="tax_se_tax">Impôt de travailleur autonome (15,3 %% de 92,35 %%) : $%1$.2f</string>
+    <string name="tax_federal_tax">Impôt fédéral sur le revenu : $%1$.2f</string>
+    <string name="tax_maintenance_deduction">Entretien : -$%1$.2f</string>
+    <string name="tax_misc_deduction">Autres dépenses : -$%1$.2f</string>
+    <string name="tax_net_profit">Bénéfice net : $%1$.2f</string>
+    <string name="tax_half_se_deduction">Moitié de l\'impôt de travailleur autonome : -$%1$.2f</string>
+    <string name="tax_standard_deduction">Déduction standard (célibataire, %1$d) : -$%2$.2f</string>
+    <string name="tax_table_year_note">Les chiffres de l\'IRS pour %1$d ne sont pas encore publiés, %2$d est utilisé.</string>
+    <string name="tax_due_today">Échéance aujourd\'hui</string>
 
     <string name="forecast_above">En avance ! Le revenu brut dépasse le prévu de $%1$.0f</string>
     <string name="forecast_on_track">Dans les temps</string>
@@ -511,6 +526,9 @@
     <string name="add_paycheck_file_hint">Choisissez un PDF, une photo ou un document — l\'application remplit le total. Rien n\'est enregistré avant votre confirmation.</string>
     <string name="add_paycheck_parsing">Lecture du fichier…</string>
     <string name="add_paycheck_file_name">Fichier : %1$s</string>
+    <string name="add_paycheck_replace_title">Remplacer la paie de cette semaine ?</string>
+    <string name="add_paycheck_replace_message">Il y a déjà une paie pour %1$s : %2$s. La remplacer par %3$s ?</string>
+    <string name="add_paycheck_replace_confirm">Remplacer</string>
     <string name="add_paycheck_file_parsed">Chèque de paie reconnu. Vérifiez le montant et la semaine, puis appuyez sur Enregistrer.</string>
     <string name="add_paycheck_file_totals_mismatch">Les totaux de ce relevé ne concordent pas. Vérifiez le montant et la semaine avant d\'enregistrer.</string>
     <string name="add_paycheck_file_read_failed">Impossible de lire le fichier. Essayez un autre document ou entrez le montant à la main.</string>
@@ -1221,7 +1239,7 @@
     <string name="sync_receipt_extract_failed">Impossible de télécharger le fichier : %1$s</string>
     <string name="sync_parse_failed">❓ Impossible de reconnaître un chargement, un chèque de paie ou du diesel. Envoyez un texte avec Trip ID / Grand Total / Total de carburant. /help — conseils.</string>
     <string name="sync_restore_manual_prompt">🔄 Envoyez-moi d\'anciens messages de chargement (un ou plusieurs).\n\nPour quitter : /cancel</string>
-    <string name="sync_restore_manual_added">✅ Chargement n° %1$s ajouté : %2$d miles pour $%3$s</string>
+    <string name="sync_restore_manual_added">✅ Chargement n° %1$s ajouté : %2$.0f miles pour $%3$s</string>
     <string name="sync_restore_manual_not_load">❌ Cela ne ressemble pas à un chargement. Ignoré.</string>
     <string name="sync_restore_manual_cancelled">Mode restauration annulé.</string>
     <string name="sync_restore_not_active">Le mode restauration n\'est pas actif.</string>
@@ -1291,6 +1309,8 @@
     <string name="auto_restore_success">✅ Données restaurées. Chargements : %1$d</string>
     <string name="auto_restore_failed">Impossible de restaurer : %1$s</string>
     <string name="auto_restore_no_file">Sauvegarde automatique introuvable</string>
+    <string name="auto_restore_in_progress">Restauration…</string>
+    <string name="auto_restore_backup_date">Dernière sauvegarde intacte : %1$s</string>
     <string name="load_detail_not_found">Chargement introuvable</string>
 
     <!-- Communauté -->
@@ -1319,10 +1339,12 @@
     <string name="settings_delete_account_success">Toutes les données ont été supprimées</string>
     <string name="settings_delete_account_error">Impossible de supprimer le compte</string>
     <string name="biometric_unlock_title">Déverrouiller</string>
-    <string name="biometric_unlock_subtitle">Confirmez par empreinte ou Face ID</string>
+    <string name="biometric_unlock_subtitle">Confirmez par empreinte, visage ou code du téléphone</string>
     <string name="biometric_unlock_retry">Réessayer</string>
     <string name="biometric_unlock_cancelled">Déverrouillage annulé</string>
     <string name="biometric_unlock_failed">Non reconnu. Réessayez</string>
+    <string name="biometric_unlock_no_screen_lock">Le verrouillage d’écran est désactivé. Activez un code ou l’empreinte dans les réglages du téléphone, ou connectez-vous avec votre mot de passe.</string>
+    <string name="biometric_unlock_sign_in_password">Se connecter avec le mot de passe</string>
     <string name="biometric_opt_in_title">Déverrouillage rapide</string>
     <string name="biometric_opt_in_message">Utiliser l\'empreinte ou Face ID pour déverrouiller l\'application après la connexion ?</string>
     <string name="biometric_opt_in_enable">Activer</string>
