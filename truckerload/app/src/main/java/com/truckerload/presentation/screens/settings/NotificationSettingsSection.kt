@@ -78,6 +78,7 @@ internal fun QuietHoursEditor(quietHoursEnabled: Boolean, quietHoursStart: Int, 
 
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
         if (!notificationsAllowed) {
+            val openFailed = stringResource(R.string.settings_notifications_open_failed)
             Text(
                 text = stringResource(R.string.settings_quiet_hours_notifications_off),
                 color = LocalTruckColors.current.TextSecondary,
@@ -85,15 +86,18 @@ internal fun QuietHoursEditor(quietHoursEnabled: Boolean, quietHoursStart: Int, 
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            }
+                        } else {
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = android.net.Uri.parse("package:${context.packageName}")
+                            }
                         }
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         runCatching { context.startActivity(intent) }.onFailure {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.settings_notifications_open_failed),
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast.makeText(context, openFailed, Toast.LENGTH_SHORT).show()
                         }
                     }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
