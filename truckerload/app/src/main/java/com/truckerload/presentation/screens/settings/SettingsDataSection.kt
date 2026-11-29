@@ -52,9 +52,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 @Composable
-fun SettingsDataSection(
-    settingsViewModel: SettingsViewModel,
-) {
+fun SettingsDataSection(settingsViewModel: SettingsViewModel) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -110,6 +108,7 @@ fun SettingsDataSection(
                 ).show()
                 settingsViewModel.resetExportState()
             }
+
             is SettingsViewModel.ExportState.Error -> {
                 val message = when (state.message) {
                     SettingsViewModel.ERROR_NO_LOADS -> resources.getString(R.string.no_loads_to_export)
@@ -118,6 +117,7 @@ fun SettingsDataSection(
                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 settingsViewModel.resetExportState()
             }
+
             else -> Unit
         }
     }
@@ -138,8 +138,11 @@ fun SettingsDataSection(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Text(
                 text = stringResource(
-                    if (restoreBusy) R.string.settings_backup_restoring
-                    else R.string.settings_backup_working,
+                    if (restoreBusy) {
+                        R.string.settings_backup_restoring
+                    } else {
+                        R.string.settings_backup_working
+                    },
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
