@@ -63,7 +63,7 @@ class PremiumOfferCopyTest {
             assertEquals(headline, resources.getString(R.string.paywall_headline_default))
             assertTrue(resources.getString(R.string.premium_terms).contains("Google Play"))
         }
-        assertEquals("Try 1 month free", localized("").getString(R.string.premium_subscribe))
+        assertEquals("Start free trial", localized("").getString(R.string.premium_subscribe))
     }
 
     @Test
