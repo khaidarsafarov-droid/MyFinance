@@ -4,6 +4,8 @@ import com.truckerload.domain.model.ActualFinishDate
 import com.truckerload.domain.model.DisputePayout
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.model.Stop
+import com.truckerload.domain.model.StopType
 import com.truckerload.domain.model.lastDelDateTimeFromStops
 import com.truckerload.domain.model.normalizeTripId
 import com.truckerload.domain.model.withRouteMetrics
@@ -124,7 +126,8 @@ object EditLoadForm {
         } else if (scheduleChanged || rateChanged) {
             val duration = if (scheduleChanged) next.withRouteMetrics().durationDays else next.durationDays
             next = next.copy(durationDays = duration, pace = paceFor(next.totalRate, duration))
-        } else if (pointsChanged && next.stops.isEmpty()) {
+        }
+        if (pointsChanged) {
             val route = if (next.pointA.isNotBlank() && next.pointB.isNotBlank()) {
                 "${next.pointA} → ${next.pointB}"
             } else {
@@ -134,6 +137,7 @@ object EditLoadForm {
                 route = route,
                 firstPuCityState = next.pointA,
                 lastDelCityState = next.pointB,
+                stops = stopsWithUpdatedEndpoints(next.stops, next.pointA, next.pointB),
             )
         }
         if (next.date != original.date || next.actualFinishDate != original.actualFinishDate) {
@@ -184,5 +188,35 @@ object EditLoadForm {
         val raw = miles.toString()
         if (raw.contains('E', ignoreCase = true)) return MeasurementUnits.formatInput(miles)
         return if (raw.endsWith(".0")) raw.dropLast(2) else raw
+    }
+
+    /** Keep first PU / last DEL in sync so [withRouteMetrics] cannot revert edited points. */
+    private fun stopsWithUpdatedEndpoints(stops: List<Stop>, pointA: String, pointB: String): List<Stop> {
+        if (stops.isEmpty()) return stops
+        val firstPu = stops.indexOfFirst { it.type == StopType.PU }
+        val lastDel = stops.indexOfLast { it.type == StopType.DEL }
+        return stops.mapIndexed { index, stop ->
+            when (index) {
+                firstPu -> stopAtPoint(stop, pointA)
+                lastDel -> stopAtPoint(stop, pointB)
+                else -> stop
+            }
+        }
+    }
+
+    private fun stopAtPoint(stop: Stop, point: String): Stop {
+        val (city, state) = splitCityState(point)
+        return stop.copy(
+            city = city,
+            state = state,
+            fullAddress = point.ifBlank { stop.fullAddress },
+        )
+    }
+
+    private fun splitCityState(point: String): Pair<String, String> {
+        val trimmed = point.trim()
+        val comma = trimmed.lastIndexOf(',')
+        if (comma <= 0) return trimmed to ""
+        return trimmed.substring(0, comma).trim() to trimmed.substring(comma + 1).trim()
     }
 }
