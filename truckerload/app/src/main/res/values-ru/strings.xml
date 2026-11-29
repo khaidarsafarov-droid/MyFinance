@@ -490,7 +490,7 @@
     <string name="calendar_next_month_cd">Следующий месяц</string>
 
     <string name="tax_title">Налоги</string>
-    <string name="tax_disclaimer">Оценка. Не заменяет консультацию бухгалтера.</string>
+    <string name="tax_disclaimer">Это оценка: федеральный налог для одиночного плательщика (без вычета QBI, кредитов и налога штата). Не заменяет консультацию бухгалтера.</string>
     <string name="tax_next_quarter">Следующий квартал: %1$s</string>
     <string name="tax_in_days">Через %1$d дн.</string>
     <string name="tax_income">Доход</string>
@@ -499,9 +499,16 @@
     <string name="tax_per_diem">Per Diem (%1$d дн. × $80 × 80%%): -$%2$.2f</string>
     <string name="tax_total_deductions">Итого вычетов: -$%1$.2f</string>
     <string name="taxable_income">Налогооблагаемый доход</string>
-    <string name="tax_total_owed">Итого к уплате: $%1$.2f</string>
-    <string name="tax_se_tax">SE Tax (~15.3%%): $%1$.2f</string>
-    <string name="tax_federal_tax">Federal Tax: $%1$.2f</string>
+    <string name="tax_total_owed">Ориентировочный налог: $%1$.2f</string>
+    <string name="tax_se_tax">Налог самозанятого (15,3%% от 92,35%%): $%1$.2f</string>
+    <string name="tax_federal_tax">Федеральный подоходный налог: $%1$.2f</string>
+    <string name="tax_maintenance_deduction">ТО: -$%1$.2f</string>
+    <string name="tax_misc_deduction">Прочие расходы: -$%1$.2f</string>
+    <string name="tax_net_profit">Чистая прибыль: $%1$.2f</string>
+    <string name="tax_half_se_deduction">Половина налога самозанятого: -$%1$.2f</string>
+    <string name="tax_standard_deduction">Стандартный вычет (одиночный, %1$d): -$%2$.2f</string>
+    <string name="tax_table_year_note">Цифр IRS за %1$d ещё нет, считаю по %2$d.</string>
+    <string name="tax_due_today">Срок сегодня</string>
 
     <string name="forecast_above">Впереди графика! Валовой доход на $%1$.0f выше ожидаемого</string>
     <string name="forecast_on_track">В норме</string>
