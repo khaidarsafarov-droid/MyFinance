@@ -8,9 +8,7 @@ import javax.inject.Singleton
 
 /** Report-only name. It is not written to the driver profile. */
 @Singleton
-class AnalyticsShareNameStore @Inject constructor(
-    @ApplicationContext context: Context,
-) {
+class AnalyticsShareNameStore @Inject constructor(@ApplicationContext context: Context) {
 
     private val prefs = context.applicationContext.getSharedPreferences(
         PREFS,
