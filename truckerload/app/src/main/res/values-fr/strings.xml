@@ -362,6 +362,13 @@
     <string name="share_photo">Partager la photo</string>
     <string name="share_photos_batch">Partager les photos</string>
     <string name="camera_permission_denied">Autorisation de la caméra refusée</string>
+    <string name="camera_open_settings">Ouvrir les réglages</string>
+    <string name="camera_continue_without_photo">Continuer sans photo</string>
+    <string name="camera_shutter_cd">Déclencheur</string>
+    <string name="camera_leave_session_title">Quitter sans les photos ?</string>
+    <string name="camera_leave_session_body">Les photos déjà prises dans cette session sont conservées jusqu\'à ce que vous terminiez ou les supprimiez. Quitter l\'appareil photo ?</string>
+    <string name="scan_leave_result_title">Garder ce scan ?</string>
+    <string name="scan_leave_result_body">Le scan reconnu est toujours là. Enregistrez-le, ou annulez pour le supprimer.</string>
     <string name="camera_photo_added">Photo ajoutée (%1$d)</string>
     <string name="camera_finish_batch">Terminé (%1$d)</string>
     <string name="camera_batch_count">Photos : %1$d</string>

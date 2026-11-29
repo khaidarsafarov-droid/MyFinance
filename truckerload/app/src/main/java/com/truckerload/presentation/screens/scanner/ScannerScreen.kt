@@ -63,6 +63,7 @@ fun ScannerFlowScreen(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> shareDidPause = true
+
                 Lifecycle.Event.ON_RESUME -> {
                     if (shareDidPause) {
                         shareAwaitingReturn = false
@@ -124,19 +125,23 @@ fun ScannerFlowScreen(
                 delay(1200)
                 onFinished()
             }
+
             "scan_error" -> {
                 snackbarHostState.showSnackbar(context.getString(R.string.scan_error))
                 delay(1200)
                 onFinished()
             }
+
             "scan_error_keep" -> {
                 snackbarHostState.showSnackbar(context.getString(R.string.scan_error))
                 viewModel.clearError()
             }
+
             "share_failed" -> {
                 snackbarHostState.showSnackbar(context.getString(R.string.scan_share_failed))
                 viewModel.clearError()
             }
+
             else -> Unit
         }
     }
@@ -146,8 +151,11 @@ fun ScannerFlowScreen(
             uiState.statusMessage == "scan_success" -> {
                 snackbarHostState.showSnackbar(
                     context.getString(
-                        if (viewModel.isAttachedToLoad) R.string.scan_attached_to_load
-                        else R.string.scan_success,
+                        if (viewModel.isAttachedToLoad) {
+                            R.string.scan_attached_to_load
+                        } else {
+                            R.string.scan_success
+                        },
                     ),
                 )
                 // clearPendingScan() already clears statusMessage — do not clearStatus()
@@ -161,6 +169,7 @@ fun ScannerFlowScreen(
                     viewModel.clearStatus()
                 }
             }
+
             uiState.statusMessage?.startsWith("scan_saved_phone:") == true -> {
                 val path = uiState.statusMessage.orEmpty().removePrefix("scan_saved_phone:")
                 snackbarHostState.showSnackbar(context.getString(R.string.scan_saved_to_phone, path))
@@ -170,18 +179,24 @@ fun ScannerFlowScreen(
     }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
             when {
                 uiState.isProcessing || (uiState.autoAttachedAndDone && uiState.pendingScan != null) -> {
                     ScannerLoadingScreen(
                         message = stringResource(
-                            if (uiState.autoAttachedAndDone) R.string.scan_attaching
-                            else R.string.scanning,
+                            if (uiState.autoAttachedAndDone) {
+                                R.string.scan_attaching
+                            } else {
+                                R.string.scanning
+                            },
                         ),
                     )
                 }
+
                 uiState.pendingScan != null -> {
                     val pending = uiState.pendingScan
                     if (pending != null) {
@@ -217,6 +232,9 @@ fun ScannerFlowScreen(
                                 viewModel.saveThenOpenGallery(onOpenGallery)
                             },
                             onCategoryChange = viewModel::setScanCategory,
+                            onBack = {
+                                // Keep the recognized result in ViewModel state.
+                            },
                             onClose = {
                                 viewModel.clearPendingScan()
                                 onFinished()
@@ -224,6 +242,7 @@ fun ScannerFlowScreen(
                         )
                     }
                 }
+
                 activity == null || !DocumentScannerService.isAvailable(context) -> {
                     val gmsUnavailable = activity != null && !DocumentScannerService.isAvailable(context)
                     Column(
@@ -263,6 +282,7 @@ fun ScannerFlowScreen(
                         }
                     }
                 }
+
                 else -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
