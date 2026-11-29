@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.gallery
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,9 +16,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,62 +49,112 @@ import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.utils.adaptiveGalleryMinCellSize
+import kotlinx.coroutines.launch
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
+@Suppress("LongMethod", "MaxLineLength")
 @Composable
-fun GalleryLoadScreen(
-    onBack: () -> Unit,
-    onOpenItem: (String) -> Unit,
-    viewModel: GalleryMediaViewModel = hiltViewModel(),
-) {
+fun GalleryLoadScreen(onBack: () -> Unit, onOpenItem: (String) -> Unit, viewModel: GalleryMediaViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var selecting by remember { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<String>() }
+    var confirmDelete by remember { mutableStateOf(false) }
     LaunchedEffect(state.items) {
         val ids = state.items.mapTo(HashSet()) { it.id }
         val dropped = selected.removeAll { it !in ids }
         if (dropped && selected.isEmpty()) selecting = false
     }
+    fun clearSelection() {
+        selecting = false
+        selected.clear()
+    }
+    BackHandler(enabled = selecting) { clearSelection() }
     val unlinked = stringResource(R.string.filter_unlinked)
     val title = when {
         selecting -> stringResource(R.string.gallery_selected, selected.size)
         state.unlinked || state.title.isBlank() -> unlinked
         else -> state.title
     }
-    GalleryLoadGridContent(
-        title = title,
-        route = if (selecting) "" else state.route,
-        kind = state.kind,
-        items = state.items,
-        phase = state.phase,
-        selecting = selecting,
-        selectedIds = selected.toSet(),
-        onBack = {
-            if (selecting) {
-                selecting = false
-                selected.clear()
-            } else {
-                onBack()
-            }
-        },
-        onRetry = viewModel::retry,
-        onStartSelect = {
-            selecting = true
-        },
-        onToggle = { id ->
-            if (!selecting) {
+    val shareFailed = stringResource(R.string.gallery_share_failed)
+    Box(modifier = Modifier.fillMaxSize()) {
+        GalleryLoadGridContent(
+            title = title,
+            route = if (selecting) "" else state.route,
+            kind = state.kind,
+            items = state.items,
+            phase = state.phase,
+            selecting = selecting,
+            selectedIds = selected.toSet(),
+            onBack = {
+                if (selecting) {
+                    clearSelection()
+                } else {
+                    onBack()
+                }
+            },
+            onRetry = viewModel::retry,
+            onStartSelect = {
                 selecting = true
-            }
-            if (id in selected) selected.remove(id) else selected.add(id)
-        },
-        onOpen = onOpenItem,
-        onShare = {
-            val paths = state.items.filter { it.id in selected }.map { it.filePath }
-            shareGalleryFiles(context, state.kind, paths)
-        },
-    )
+            },
+            onToggle = { id ->
+                if (!selecting) {
+                    selecting = true
+                }
+                if (id in selected) selected.remove(id) else selected.add(id)
+            },
+            onOpen = onOpenItem,
+            onShare = {
+                val paths = state.items.filter { it.id in selected }.map { it.filePath }
+                val ok = shareGalleryFiles(context, state.kind, paths)
+                if (!ok) {
+                    scope.launch { snackbarHostState.showSnackbar(shareFailed) }
+                }
+            },
+            onDelete = { confirmDelete = true },
+        )
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
+    if (confirmDelete) {
+        val count = selected.size
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.gallery_delete_selected_title)) },
+            text = {
+                Text(
+                    if (count == 1) {
+                        stringResource(R.string.gallery_delete_selected_one)
+                    } else {
+                        stringResource(R.string.gallery_delete_selected_message, count)
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        viewModel.delete(selected.toList(), state.kind)
+                        clearSelection()
+                    },
+                ) {
+                    Text(stringResource(R.string.common_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
+    }
 }
 
+@Suppress("LongMethod")
 @Composable
 internal fun GalleryLoadGridContent(
     title: String,
@@ -115,6 +170,7 @@ internal fun GalleryLoadGridContent(
     onToggle: (String) -> Unit,
     onOpen: (String) -> Unit,
     onShare: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val brand = LocalBrandPalette.current
     SoftAppPageScaffold(
@@ -133,6 +189,13 @@ internal fun GalleryLoadGridContent(
                         tint = brand.heroText,
                     )
                 }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        AppIcons.Delete,
+                        contentDescription = stringResource(R.string.common_delete),
+                        tint = brand.heroText,
+                    )
+                }
             } else if (!selecting && items.isNotEmpty()) {
                 IconButton(onClick = onStartSelect) {
                     Icon(
@@ -146,7 +209,9 @@ internal fun GalleryLoadGridContent(
     ) { padding ->
         when (phase) {
             ScreenPhase.Loading -> ScreenLoading(modifier = Modifier.padding(padding))
+
             ScreenPhase.Error -> ScreenLoadError(onRetry = onRetry, modifier = Modifier.padding(padding))
+
             ScreenPhase.Empty -> EmptyState(
                 icon = if (kind == GalleryKind.PHOTOS) AppIcons.PhotoLibrary else AppIcons.DocumentScanner,
                 title = stringResource(
@@ -155,6 +220,7 @@ internal fun GalleryLoadGridContent(
                 message = stringResource(R.string.gallery_empty_filter),
                 modifier = Modifier.padding(padding),
             )
+
             ScreenPhase.Content -> LazyVerticalGrid(
                 columns = GridCells.Adaptive(adaptiveGalleryMinCellSize()),
                 modifier = Modifier

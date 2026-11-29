@@ -346,6 +346,13 @@
     <string name="gallery_empty_scans">No saved scans</string>
     <string name="gallery_empty_scans_body">Scans you save for a load show up here.</string>
     <string name="gallery_empty_filter">Nothing for this filter</string>
+    <string name="gallery_empty_filter_title">Nothing matches this filter</string>
+    <string name="gallery_empty_filter_body">Try another period or a different search.</string>
+    <string name="gallery_delete_selected_title">Delete selected?</string>
+    <string name="gallery_delete_selected_message">%d items will be deleted from this phone. This cannot be undone.</string>
+    <string name="gallery_delete_selected_one">This item will be deleted from this phone. This cannot be undone.</string>
+    <string name="gallery_share_failed">Couldn\'t share these files. Try again.</string>
+
     <string name="gallery_select">Select</string>
     <string name="gallery_selected">%1$d selected</string>
     <string name="gallery_page">%1$d / %2$d</string>
@@ -555,7 +562,7 @@
     <string name="add_diesel_discount_above_price">Discount price cannot be higher than list price</string>
     <string name="add_diesel_photograph">Photo</string>
     <string name="add_diesel_gallery">Gallery</string>
-    <string name="add_diesel_scan_hint">Photograph the receipt or pump. Gallons and price fill in automatically. Leave the rest blank and type them yourself.</string>
+    <string name="add_diesel_scan_hint">Photograph the receipt or pump. Volume and price fill in automatically. Fill any missing fields yourself.</string>
     <string name="add_diesel_scanning">Reading receipt…</string>
     <string name="add_diesel_scan_found">Read: %1$s. Check and save.</string>
     <string name="add_diesel_scan_none">Could not read gallons and price. Fill the fields yourself.</string>

@@ -346,6 +346,13 @@
     <string name="gallery_empty_scans">Aucune numérisation enregistrée</string>
     <string name="gallery_empty_scans_body">Les numérisations d\'un chargement apparaissent ici.</string>
     <string name="gallery_empty_filter">Rien pour ce filtre</string>
+    <string name="gallery_empty_filter_title">Rien ne correspond à ce filtre</string>
+    <string name="gallery_empty_filter_body">Essayez une autre période ou une autre recherche.</string>
+    <string name="gallery_delete_selected_title">Supprimer la sélection ?</string>
+    <string name="gallery_delete_selected_message">%d éléments seront supprimés de ce téléphone. Cette action est irréversible.</string>
+    <string name="gallery_delete_selected_one">Cet élément sera supprimé de ce téléphone. Cette action est irréversible.</string>
+    <string name="gallery_share_failed">Impossible de partager ces fichiers. Réessayez.</string>
+
     <string name="gallery_select">Sélectionner</string>
     <string name="gallery_selected">%1$d sélectionnés</string>
     <string name="gallery_page">%1$d / %2$d</string>
@@ -553,7 +560,7 @@
     <string name="add_diesel_discount_above_price">Le prix avec rabais ne peut pas dépasser le prix affiché</string>
     <string name="add_diesel_photograph">Photo</string>
     <string name="add_diesel_gallery">Galerie</string>
-    <string name="add_diesel_scan_hint">Photographiez le reçu ou la pompe. Les gallons et le prix se remplissent automatiquement. Laissez le reste vide et saisissez-le vous-même.</string>
+    <string name="add_diesel_scan_hint">Photographiez le reçu ou la pompe. Le volume et le prix se remplissent automatiquement. Complétez vous-même les champs manquants.</string>
     <string name="add_diesel_scanning">Lecture du reçu…</string>
     <string name="add_diesel_scan_found">Lu : %1$s. Vérifiez et enregistrez.</string>
     <string name="add_diesel_scan_none">Impossible de lire les gallons et le prix. Remplissez les champs vous-même.</string>
