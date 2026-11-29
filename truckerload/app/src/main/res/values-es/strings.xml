@@ -780,6 +780,7 @@
     <string name="premium_offer_feature_insights">Analítica y meta semanal</string>
     <string name="premium_offer_feature_tools">Escáner, mapa y exportación</string>
     <string name="premium_offer_continue_free">Seguir con la versión gratis</string>
+    <string name="day7_survey_title">Una pregunta rápida</string>
     <string name="day7_survey_question">¿Te basta la versión gratuita?</string>
     <string name="day7_survey_enough">Me basta</string>
     <string name="day7_survey_more">Quiero más</string>
@@ -958,8 +959,10 @@
     <string name="settings_privacy_status_denied">No otorgado</string>
     <string name="settings_notify_missing_week">Recordatorios de la semana pasada</string>
     <string name="settings_notify_maintenance">Recordatorios de mantenimiento</string>
+    <string name="settings_open_system_notifications">Abrir ajustes de notificaciones del sistema</string>
+    <string name="settings_open_system_notifications_failed">No se pudieron abrir los ajustes del sistema. Ábrelos tú en Notificaciones de esta app.</string>
     <string name="settings_quiet_hours_title">Horario silencioso</string>
-    <string name="settings_quiet_hours_desc">Los recordatorios inteligentes se quedan en silencio en esta ventana</string>
+    <string name="settings_quiet_hours_desc">No se enviarán recordatorios durante este horario</string>
     <string name="settings_quiet_hours_start">Empieza</string>
     <string name="settings_quiet_hours_end">Termina</string>
     <string name="quick_actions_title">Acciones rápidas</string>
@@ -1129,7 +1132,7 @@
     <string name="maintenance_reminder_channel_name">Alarmas de mantenimiento</string>
     <string name="maintenance_reminder_channel_desc">Recordatorios fuertes para el cambio de aceite y otros servicios</string>
     <string name="maintenance_notif_permission_title">Permitir notificaciones</string>
-    <string name="maintenance_notif_permission_denied">Las notificaciones están desactivadas, así que los recordatorios de mantenimiento no suenan. Actívalas en los ajustes del sistema.</string>
+    <string name="maintenance_notif_permission_denied">Las notificaciones están desactivadas, así que los recordatorios de mantenimiento no aparecerán. Actívalas en los ajustes del sistema.</string>
     <string name="maintenance_notif_open_settings">Ajustes de notificaciones</string>
     <string name="maintenance_exact_alarm_title">Permitir alarmas exactas</string>
     <string name="maintenance_exact_alarm_body">Android está bloqueando las alarmas exactas, así que un recordatorio puede llegar tarde. Permítelas para TruckoRig. Hasta entonces sigue habiendo una comprobación de respaldo.</string>

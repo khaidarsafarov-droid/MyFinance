@@ -780,6 +780,7 @@
     <string name="premium_offer_feature_insights">Analytics and weekly goal</string>
     <string name="premium_offer_feature_tools">Scanner, map, and export</string>
     <string name="premium_offer_continue_free">Continue with the free version</string>
+    <string name="day7_survey_title">A quick question</string>
     <string name="day7_survey_question">Is the free version enough for you?</string>
     <string name="day7_survey_enough">It\'s enough</string>
     <string name="day7_survey_more">I want more</string>
@@ -958,8 +959,10 @@
     <string name="settings_privacy_status_denied">Not granted</string>
     <string name="settings_notify_missing_week">Last-week reminders</string>
     <string name="settings_notify_maintenance">Maintenance reminders</string>
+    <string name="settings_open_system_notifications">Open system notification settings</string>
+    <string name="settings_open_system_notifications_failed">Couldn\'t open system settings. Open Notifications for this app yourself.</string>
     <string name="settings_quiet_hours_title">Quiet hours</string>
-    <string name="settings_quiet_hours_desc">Smart reminders stay silent during this window</string>
+    <string name="settings_quiet_hours_desc">Reminders will not be sent during this window</string>
     <string name="settings_quiet_hours_start">Starts</string>
     <string name="settings_quiet_hours_end">Ends</string>
     <string name="quick_actions_title">Quick actions</string>
@@ -1129,7 +1132,7 @@
     <string name="maintenance_reminder_channel_name">Maintenance alarms</string>
     <string name="maintenance_reminder_channel_desc">Loud reminders for oil changes and other service</string>
     <string name="maintenance_notif_permission_title">Allow notifications</string>
-    <string name="maintenance_notif_permission_denied">Notifications are off, so maintenance reminders stay silent. Turn them on in system settings.</string>
+    <string name="maintenance_notif_permission_denied">Notifications are off, so maintenance reminders will not appear. Turn them on in system settings.</string>
     <string name="maintenance_notif_open_settings">Notification settings</string>
     <string name="maintenance_exact_alarm_title">Allow exact alarms</string>
     <string name="maintenance_exact_alarm_body">Android is blocking exact alarms, so a reminder can arrive late. Allow exact alarms for TruckoRig. A backup check still runs until you do.</string>

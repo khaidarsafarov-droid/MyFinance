@@ -778,6 +778,7 @@
     <string name="premium_offer_feature_insights">Analyses et objectif hebdomadaire</string>
     <string name="premium_offer_feature_tools">Numériseur, carte et exportation</string>
     <string name="premium_offer_continue_free">Continuer avec la version gratuite</string>
+    <string name="day7_survey_title">Une question rapide</string>
     <string name="day7_survey_question">La version gratuite vous suffit-elle ?</string>
     <string name="day7_survey_enough">Elle me suffit</string>
     <string name="day7_survey_more">J\'en veux plus</string>
@@ -956,8 +957,10 @@
     <string name="settings_privacy_status_denied">Non accordé</string>
     <string name="settings_notify_missing_week">Rappels de la semaine précédente</string>
     <string name="settings_notify_maintenance">Rappels d\'entretien</string>
+    <string name="settings_open_system_notifications">Ouvrir les réglages de notification du système</string>
+    <string name="settings_open_system_notifications_failed">Impossible d\'ouvrir les réglages système. Ouvrez-les vous-même dans Notifications pour cette app.</string>
     <string name="settings_quiet_hours_title">Heures silencieuses</string>
-    <string name="settings_quiet_hours_desc">Les rappels intelligents restent silencieux durant cette plage</string>
+    <string name="settings_quiet_hours_desc">Aucun rappel ne sera envoyé pendant cette plage</string>
     <string name="settings_quiet_hours_start">Début</string>
     <string name="settings_quiet_hours_end">Fin</string>
     <string name="quick_actions_title">Actions rapides</string>
@@ -1127,7 +1130,7 @@
     <string name="maintenance_reminder_channel_name">Alarmes d\'entretien</string>
     <string name="maintenance_reminder_channel_desc">Rappels forts pour la vidange et les autres entretiens</string>
     <string name="maintenance_notif_permission_title">Autoriser les notifications</string>
-    <string name="maintenance_notif_permission_denied">Les notifications sont coupées, donc les rappels d\'entretien restent silencieux. Activez-les dans les réglages du système.</string>
+    <string name="maintenance_notif_permission_denied">Les notifications sont coupées, donc les rappels d\'entretien n\'apparaîtront pas. Activez-les dans les réglages du système.</string>
     <string name="maintenance_notif_open_settings">Réglages des notifications</string>
     <string name="maintenance_exact_alarm_title">Autoriser les alarmes exactes</string>
     <string name="maintenance_exact_alarm_body">Android bloque les alarmes exactes, donc un rappel peut arriver en retard. Autorisez-les pour TruckoRig. Une vérification de secours continue en attendant.</string>
