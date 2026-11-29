@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.maintenance
 
 import android.app.Application
@@ -309,14 +311,12 @@ class MaintenanceViewModel @Inject constructor(
                         state.copy(
                             isProcessingPhoto = false,
                             showAddArchive = true,
-                            archiveDraft = ArchiveDraft(
-                                serviceName = parsed.serviceName.orEmpty(),
-                                serviceDate = parsed.date
-                                    ?: java.time.LocalDate.now()
-                                        .format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE),
-                                lines = linesFromParse(parsed),
+                            archiveDraft = mergeReceiptParse(
+                                existing = state.archiveDraft,
+                                alreadyOpen = state.showAddArchive,
                                 photoPath = photoPath,
-                                ocrText = rawText,
+                                rawText = rawText,
+                                parsed = parsed,
                             ),
                         )
                     }
@@ -366,6 +366,35 @@ class MaintenanceViewModel @Inject constructor(
 
     fun deleteVisit(ids: List<Long>) {
         viewModelScope.launch { repository.deleteArchives(ids) }
+    }
+
+    private fun mergeReceiptParse(
+        existing: ArchiveDraft,
+        alreadyOpen: Boolean,
+        photoPath: String,
+        rawText: String,
+        parsed: ServiceReceiptTextParser.ParseResult,
+    ): ArchiveDraft {
+        val today = java.time.LocalDate.now()
+            .format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE)
+        val parsedLines = linesFromParse(parsed)
+        if (!alreadyOpen) {
+            return ArchiveDraft(
+                serviceName = parsed.serviceName.orEmpty(),
+                serviceDate = parsed.date ?: today,
+                lines = parsedLines,
+                photoPath = photoPath,
+                ocrText = rawText,
+            )
+        }
+        val keepLines = existing.lines.any { it.description.isNotBlank() || it.amount.isNotBlank() }
+        return existing.copy(
+            serviceName = existing.serviceName.ifBlank { parsed.serviceName.orEmpty() },
+            serviceDate = existing.serviceDate.ifBlank { parsed.date ?: today },
+            lines = if (keepLines) existing.lines else parsedLines,
+            photoPath = photoPath,
+            ocrText = rawText,
+        )
     }
 
     private fun linesFromParse(

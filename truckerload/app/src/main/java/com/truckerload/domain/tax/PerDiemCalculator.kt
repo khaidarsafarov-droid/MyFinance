@@ -12,7 +12,7 @@ import java.time.LocalDate
  * [DAILY_RATE] is the IRS special transportation-industry M&IE rate for travel in the
  * continental US ($80 since Oct 1 2024; Notices 2024-68, 2025-54, 2026-60). Drivers under
  * DOT hours-of-service rules deduct [DEDUCTIBLE_SHARE] of it, so the tax estimate uses
- * [deductibleAmount]; the accountant export lists the full [amount].
+ * [deductibleAmount]. The accountant export lists the full [amount] and the same [deductibleAmount] used on screen.
  */
 object PerDiemCalculator {
     const val DAILY_RATE: Double = 80.0

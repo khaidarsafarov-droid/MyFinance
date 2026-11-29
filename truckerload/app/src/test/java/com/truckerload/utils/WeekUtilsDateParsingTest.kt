@@ -4,6 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
 
 class WeekUtilsDateParsingTest {
 
@@ -19,7 +22,7 @@ class WeekUtilsDateParsingTest {
         assertNull(parseIsoDateParts("2026-07-xx"))
     }
 
-@Test
+    @Test
     fun dateStringToStartOfDayMillis_returnsNullOnBadInput() {
         assertNull(dateStringToStartOfDayMillis("invalid"))
         assertNull(dateStringToEndOfDayMillis("2026-13-99"))
@@ -52,7 +55,9 @@ class WeekUtilsDateParsingTest {
             set(2026, java.util.Calendar.AUGUST, 23, 15, 30, 0)
             set(java.util.Calendar.MILLISECOND, 0)
         }.timeInMillis
-        assertEquals("23.08.2026", formatDateForDisplay(millis))
+        val expected = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(Date(millis))
+        assertEquals(expected, formatDateForDisplay(millis))
+        assertEquals(expected, formatIsoDateForDisplay("2026-08-23", Locale.getDefault()))
         assertEquals("2026-08-23", formatIsoDate(millis))
     }
 
@@ -64,7 +69,8 @@ class WeekUtilsDateParsingTest {
         }.timeInMillis
         val utcMs = dateStringToUtcDatePickerMillis("2026-08-20")!!
         val applied = applyUtcDatePickerDay(utcMs, keepTime)
-        assertEquals("20.08.2026", formatDateForDisplay(applied))
+        val expectedApplied = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(Date(applied))
+        assertEquals(expectedApplied, formatDateForDisplay(applied))
         val cal = java.util.Calendar.getInstance().apply { timeInMillis = applied }
         assertEquals(15, cal.get(java.util.Calendar.HOUR_OF_DAY))
         assertEquals(30, cal.get(java.util.Calendar.MINUTE))

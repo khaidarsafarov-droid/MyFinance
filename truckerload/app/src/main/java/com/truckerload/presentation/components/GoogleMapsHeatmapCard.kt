@@ -11,6 +11,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -89,7 +94,7 @@ private val STATE_NAME_TO_ABBR = mapOf(
 private val COLOR_GOOD = 0xFF4ADE80.toInt()
 private val COLOR_BAD = 0xFFF87171.toInt()
 private val COLOR_NEUTRAL = 0xFFFDE047.toInt()
-private val COLOR_NO_DATA = 0xFFE2E8F0.toInt()
+private val COLOR_NO_DATA = 0xFF64748B.toInt()
 private val COLOR_BORDER = 0xFF000000.toInt()
 private val COLOR_SELECTED_SHADOW = 0xFF78838F.toInt()
 private val STROKE_WIDTH_NORMAL = 2f
@@ -102,6 +107,24 @@ private val MAP_STYLE = """[
   {"featureType":"landscape","elementType":"geometry.fill","stylers":[{"color":"#f5f5f5"}]}
 ]"""
 
+private const val MAP_STYLE_DARK = """[
+  {"elementType":"geometry","stylers":[{"color":"#1f2a37"}]},
+  {"elementType":"labels.text.fill","stylers":[{"color":"#d6d3d1"}]},
+  {"elementType":"labels.text.stroke","stylers":[{"color":"#1f2a37"}]},
+  {"featureType":"poi","elementType":"labels","stylers":[{"visibility":"off"}]},
+  {"featureType":"transit","stylers":[{"visibility":"off"}]},
+  {"featureType":"road","elementType":"geometry","stylers":[{"color":"#38414e"}]},
+  {"featureType":"administrative","elementType":"geometry.stroke","stylers":[{"color":"#64748b"}]},
+  {"featureType":"water","elementType":"geometry.fill","stylers":[{"color":"#0f172a"}]},
+  {"featureType":"landscape","elementType":"geometry.fill","stylers":[{"color":"#1f2a37"}]}
+]"""
+
+private const val DARK_MAP_LUMINANCE = 0.5f
+
+private fun mapStyleOptions(dark: Boolean): MapStyleOptions = MapStyleOptions(if (dark) MAP_STYLE_DARK else MAP_STYLE)
+
+@Suppress("LongMethod")
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GoogleMapsHeatmapCard(
     metrics: List<USStateMetric>,
@@ -127,6 +150,8 @@ fun GoogleMapsHeatmapCard(
     }
     val selected = if (selectedCode.isNotBlank()) byCode[selectedCode] else null
     val reduceMotion = LocalReduceMotion.current
+    val darkMap = MaterialTheme.colorScheme.background.luminance() < DARK_MAP_LUMINANCE
+    var googleMapRef by remember { mutableStateOf<GoogleMap?>(null) }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -212,6 +237,10 @@ fun GoogleMapsHeatmapCard(
                     }
                 }
 
+                LaunchedEffect(darkMap, googleMapRef) {
+                    googleMapRef?.setMapStyle(mapStyleOptions(darkMap))
+                }
+
                 AndroidView(
                     factory = { ctx ->
                         MapView(ctx).apply {
@@ -249,7 +278,8 @@ fun GoogleMapsHeatmapCard(
                                 googleMap.moveCamera(
                                     CameraUpdateFactory.newLatLngZoom(LatLng(39.5, -98.35), initialZoom),
                                 )
-                                googleMap.setMapStyle(MapStyleOptions(MAP_STYLE))
+                                googleMapRef = googleMap
+                                googleMap.setMapStyle(mapStyleOptions(darkMap))
                                 geoJson?.let { json ->
                                     googleMap.attachGeoJsonLayer(
                                         json = json,
@@ -285,14 +315,14 @@ fun GoogleMapsHeatmapCard(
                 }
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
                 ) {
                     Box(
                         modifier = Modifier
@@ -339,14 +369,15 @@ fun GoogleMapsHeatmapCard(
                         Text(
                             stringResource(R.string.map_rating_no_data),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = Color.White,
                         )
                     }
                 }
             }
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 AppFilterChip(
                     selected = selectedCode.isBlank(),

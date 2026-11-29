@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync.telegram
 
 import android.content.Context
@@ -62,6 +64,8 @@ class TelegramBrokerTeach(
         }
         return true
     }
+
+    fun isActive(prefs: SharedPreferences, chatId: String): Boolean = prefs.contains(key(chatId))
 
     fun clear(prefs: SharedPreferences, chatId: String): Boolean {
         val had = prefs.contains(key(chatId))

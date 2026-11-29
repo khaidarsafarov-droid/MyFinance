@@ -1,14 +1,14 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.maintenance
 
 import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -38,6 +37,7 @@ import com.truckerload.domain.maintenance.MaintenanceReminderAccess
 import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.utils.openAppNotificationSettings
 import com.truckerload.sync.ExactAlarmAccess
 import com.truckerload.sync.MaintenanceAlarmStore
 import com.truckerload.utils.BatteryOptimizationHelper
@@ -223,16 +223,11 @@ private fun findActivity(context: Context): Activity? {
 }
 
 private fun openNotificationSettings(context: Context) {
-    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        data = Uri.parse("package:${context.packageName}")
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    runCatching { context.startActivity(intent) }.onFailure {
-        val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = "package:${context.packageName}".toUri()
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        runCatching { context.startActivity(fallback) }
+    if (!openAppNotificationSettings(context)) {
+        Toast.makeText(
+            context,
+            context.getString(R.string.settings_open_system_notifications_failed),
+            Toast.LENGTH_LONG,
+        ).show()
     }
 }

@@ -1,6 +1,7 @@
 package com.truckerload.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
@@ -8,10 +9,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -32,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
@@ -140,7 +144,10 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
             )
             load.disputeResponseDate?.let { date ->
                 Text(
-                    text = stringResource(R.string.dispute_response_date_label, date),
+                    text = stringResource(
+                        R.string.dispute_response_date_label,
+                        formatDisputeDate(date, LocalLocale.current.platformLocale),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = tc.TextSecondary,
                 )
@@ -176,36 +183,70 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
             return@Column
         }
 
+        var pendingClear by remember { mutableStateOf(false) }
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(
-                checked = load.isDispute,
-                onCheckedChange = { checked ->
-                    if (checked) {
-                        showDatePicker = true
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(enabled = !load.disputeCompleted) {
+                    if (load.isDispute) {
+                        if (amountText.isNotBlank() || !load.disputeResponseDate.isNullOrBlank()) {
+                            pendingClear = true
+                        } else {
+                            amountText = ""
+                            onDisputeChanged(clearedDispute(load))
+                        }
                     } else {
-                        amountText = ""
-                        onDisputeChanged(
-                            load.copy(
-                                isDispute = false,
-                                disputeResponseDate = null,
-                                disputeCompleted = false,
-                                disputeAmount = null,
-                                disputeApplyToLoad = false,
-                                disputeAmountApplied = false,
-                            ),
-                        )
+                        showDatePicker = true
                     }
                 },
-                enabled = !load.disputeCompleted,
-            )
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier.size(48.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Checkbox(
+                    checked = load.isDispute,
+                    onCheckedChange = { checked ->
+                        if (checked) {
+                            showDatePicker = true
+                        } else if (amountText.isNotBlank() || !load.disputeResponseDate.isNullOrBlank()) {
+                            pendingClear = true
+                        } else {
+                            amountText = ""
+                            onDisputeChanged(clearedDispute(load))
+                        }
+                    },
+                    enabled = !load.disputeCompleted,
+                )
+            }
             Text(
                 text = stringResource(R.string.dispute_checkbox_label),
                 style = MaterialTheme.typography.bodyLarge,
                 color = tc.TextPrimary,
                 modifier = Modifier.padding(start = 4.dp),
+            )
+        }
+        if (pendingClear) {
+            AlertDialog(
+                onDismissRequest = { pendingClear = false },
+                title = { Text(stringResource(R.string.dispute_clear_confirm_title)) },
+                text = { Text(stringResource(R.string.dispute_clear_confirm_body)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            pendingClear = false
+                            amountText = ""
+                            onDisputeChanged(clearedDispute(load))
+                        },
+                    ) { Text(stringResource(R.string.dispute_clear_confirm)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingClear = false }) {
+                        Text(stringResource(R.string.common_cancel))
+                    }
+                },
             )
         }
 
@@ -215,7 +256,7 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                 color = tc.Danger,
             )
             OutlinedTextField(
-                value = load.disputeResponseDate.orEmpty(),
+                value = formatDisputeDate(load.disputeResponseDate.orEmpty(), LocalLocale.current.platformLocale),
                 onValueChange = {},
                 readOnly = true,
                 label = { Text(stringResource(R.string.dispute_response_date_title)) },
@@ -244,11 +285,7 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { raw ->
-                        val cleaned = raw.filter { it.isDigit() || it == '.' || it == ',' }
-                        amountText = cleaned
-                        onDisputeChanged(
-                            load.copy(disputeAmount = parseDisputeMoney(cleaned)),
-                        )
+                        amountText = raw.filter { it.isDigit() || it == '.' || it == ',' }
                     },
                     label = { Text(stringResource(R.string.dispute_amount_label)) },
                     prefix = { Text(MoneyFormat.currencySymbol) },
@@ -258,24 +295,36 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                     colors = AppTextFieldDefaults.outlined(),
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Checkbox(
-                        checked = load.disputeApplyToLoad,
-                        onCheckedChange = { checked ->
-                            onDisputeChanged(
-                                load.copy(
-                                    disputeAmount = parseDisputeMoney(amountText)
-                                        ?: load.disputeAmount,
-                                    disputeApplyToLoad = checked,
-                                ),
-                            )
-                        },
-                    )
+                    Box(
+                        modifier = Modifier.size(48.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Checkbox(
+                            checked = load.disputeApplyToLoad,
+                            onCheckedChange = { checked ->
+                                onDisputeChanged(
+                                    load.copy(
+                                        disputeAmount = parseDisputeMoney(amountText)
+                                            ?: load.disputeAmount,
+                                        disputeApplyToLoad = checked,
+                                    ),
+                                )
+                            },
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.dispute_apply_to_load),
                         style = MaterialTheme.typography.labelSmall,
                         color = tc.TextSecondary,
                     )
                 }
+            }
+            if (amountText != formatDisputeAmountInput(load.disputeAmount)) {
+                TextButton(
+                    onClick = {
+                        onDisputeChanged(load.copy(disputeAmount = parseDisputeMoney(amountText)))
+                    },
+                ) { Text(stringResource(R.string.common_save)) }
             }
             CompletedDisputeCheckbox(
                 checked = load.disputeCompleted,
@@ -298,13 +347,21 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
 private fun CompletedDisputeCheckbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val tc = LocalTruckColors.current
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable { onCheckedChange(!checked) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
+        Box(
+            modifier = Modifier.size(48.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+            )
+        }
         Text(
             text = stringResource(R.string.dispute_completed_checkbox),
             style = MaterialTheme.typography.bodyLarge,
@@ -351,3 +408,12 @@ internal fun formatDisputeUsd(amount: Money): String = if (amount.cents % 100L =
 } else {
     "$${amount.formatPlain()}"
 }
+
+internal fun clearedDispute(load: Load): Load = load.copy(
+    isDispute = false,
+    disputeResponseDate = null,
+    disputeCompleted = false,
+    disputeAmount = null,
+    disputeApplyToLoad = false,
+    disputeAmountApplied = false,
+)

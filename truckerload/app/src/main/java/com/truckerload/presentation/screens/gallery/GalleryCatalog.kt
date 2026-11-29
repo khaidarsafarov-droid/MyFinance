@@ -39,6 +39,8 @@ data class GalleryMediaRef(
     val timestamp: Long,
     val filePath: String,
     val fileName: String,
+    val ocrText: String = "",
+    val category: String = "",
 )
 
 /** Load fields the gallery card needs. Stops and money stay out of this list. */
@@ -76,6 +78,7 @@ object GalleryCatalog {
     const val UNLINKED = "unlinked"
     const val THUMBNAIL_CAP = 4
 
+    @Suppress("LongParameterList")
     fun buildCards(
         items: List<GalleryMediaRef>,
         loads: List<GalleryLoadInfo>,
@@ -84,6 +87,7 @@ object GalleryCatalog {
         now: Calendar,
         unlinkedLabel: String,
         locale: Locale = Locale.getDefault(),
+        categoryLabels: Map<String, String> = emptyMap(),
     ): List<GalleryLoadCard> {
         val knownIds = loads.mapTo(HashSet()) { it.id }
         val timed = items.filter { matchesTime(it.timestamp, filter, now) }
@@ -108,19 +112,14 @@ object GalleryCatalog {
                 newestTimestamp = newest,
             )
         }.sortedByDescending { it.newestTimestamp }
-        if (filter != GalleryFilter.BY_LOAD) return cards
         val needle = query.trim().lowercase(locale)
         if (needle.isEmpty()) return cards
         return cards.filter { card ->
-            cardMatches(card, grouped[card.loadKey].orEmpty(), needle, unlinkedLabel, locale)
+            cardMatches(card, grouped[card.loadKey].orEmpty(), needle, unlinkedLabel, locale, categoryLabels)
         }
     }
 
-    fun itemsForLoad(
-        items: List<GalleryMediaRef>,
-        loadKey: String,
-        knownLoadIds: Set<String>,
-    ): List<GalleryMediaRef> =
+    fun itemsForLoad(items: List<GalleryMediaRef>, loadKey: String, knownLoadIds: Set<String>): List<GalleryMediaRef> =
         items.filter { groupKey(it, knownLoadIds) == loadKey }
             .sortedByDescending { it.timestamp }
 
@@ -138,12 +137,11 @@ object GalleryCatalog {
         return from.ifEmpty { to }
     }
 
-    private fun matchesTime(timestamp: Long, filter: GalleryFilter, now: Calendar): Boolean =
-        when (filter) {
-            GalleryFilter.ALL, GalleryFilter.BY_LOAD -> true
-            GalleryFilter.TODAY -> PhotoGalleryTimeBounds.isInToday(timestamp, now)
-            GalleryFilter.THIS_WEEK -> PhotoGalleryTimeBounds.isInThisWeek(timestamp, now)
-        }
+    private fun matchesTime(timestamp: Long, filter: GalleryFilter, now: Calendar): Boolean = when (filter) {
+        GalleryFilter.ALL, GalleryFilter.BY_LOAD -> true
+        GalleryFilter.TODAY -> PhotoGalleryTimeBounds.isInToday(timestamp, now)
+        GalleryFilter.THIS_WEEK -> PhotoGalleryTimeBounds.isInThisWeek(timestamp, now)
+    }
 
     private fun cardDate(info: GalleryLoadInfo?, newestMillis: Long, locale: Locale): String {
         val iso = info?.dateIso?.trim().orEmpty()
@@ -151,17 +149,24 @@ object GalleryCatalog {
         return formatMillis(newestMillis, locale)
     }
 
+    @Suppress("LongParameterList", "ReturnCount")
     private fun cardMatches(
         card: GalleryLoadCard,
         items: List<GalleryMediaRef>,
         needle: String,
         unlinkedLabel: String,
         locale: Locale,
+        categoryLabels: Map<String, String>,
     ): Boolean {
         if (card.tripId.lowercase(locale).contains(needle)) return true
         if (card.route.lowercase(locale).contains(needle)) return true
         if (card.loadKey == UNLINKED && unlinkedLabel.lowercase(locale).contains(needle)) return true
-        return items.any { it.fileName.lowercase(locale).contains(needle) }
+        return items.any { item ->
+            item.fileName.lowercase(locale).contains(needle) ||
+                item.ocrText.lowercase(locale).contains(needle) ||
+                item.category.lowercase(locale).contains(needle) ||
+                categoryLabels[item.category]?.lowercase(locale)?.contains(needle) == true
+        }
     }
 
     fun formatIsoDate(iso: String, locale: Locale): String {
@@ -170,8 +175,8 @@ object GalleryCatalog {
         return parsed.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
     }
 
-    fun formatMillis(millis: Long, locale: Locale): String =
-        DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(millis))
+    @Suppress("MaxLineLength")
+    fun formatMillis(millis: Long, locale: Locale): String = DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(millis))
 }
 
 internal fun Load.toGalleryLoadInfo(): GalleryLoadInfo = GalleryLoadInfo(
@@ -197,4 +202,6 @@ internal fun ScanEntity.asGalleryMedia(): GalleryMediaRef = GalleryMediaRef(
     timestamp = timestamp,
     filePath = filePath,
     fileName = fileName,
+    ocrText = ocrText,
+    category = category,
 )

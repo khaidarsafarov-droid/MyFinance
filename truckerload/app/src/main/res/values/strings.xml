@@ -65,6 +65,10 @@
     <string name="analytics_top_routes_hint">Routes that paid you the most in this period.</string>
     <string name="analytics_daily_distribution_hint">Which weekdays usually bring more money — handy for planning days off.</string>
     <string name="analytics_rpm_legend_hint">Load color = how much you get paid per mile.</string>
+    <string name="analytics_rpm_legend_hint_km">Load color = how much you get paid per kilometer.</string>
+    <string name="map_empty_title">No trips on the map yet</string>
+    <string name="map_empty_body">Loads with a pickup or delivery in a US state will show up here.</string>
+
     <string name="analytics_total_loads">Loads</string>
     <string name="analytics_total_gross">Earned from loads</string>
     <string name="analytics_total_miles">Miles driven</string>
@@ -351,6 +355,15 @@
     <string name="gallery_empty_scans">No saved scans</string>
     <string name="gallery_empty_scans_body">Scans you save for a load show up here.</string>
     <string name="gallery_empty_filter">Nothing for this filter</string>
+    <string name="gallery_empty_filter_title">Nothing matches this filter</string>
+    <string name="gallery_empty_filter_body">Try another period or a different search.</string>
+    <string name="gallery_delete_selected_title">Delete selected?</string>
+    <plurals name="gallery_delete_selected_message">
+        <item quantity="one">%d item will be deleted from this phone. This cannot be undone.</item>
+        <item quantity="other">%d items will be deleted from this phone. This cannot be undone.</item>
+    </plurals>
+    <string name="gallery_share_failed">Couldn\'t share these files. Try again.</string>
+
     <string name="gallery_select">Select</string>
     <string name="gallery_selected">%1$d selected</string>
     <string name="gallery_page">%1$d / %2$d</string>
@@ -367,9 +380,13 @@
     <string name="share_photo">Share photo</string>
     <string name="share_photos_batch">Share photos</string>
     <string name="camera_permission_denied">Camera permission denied</string>
+    <string name="camera_open_settings">Open settings</string>
+    <string name="camera_continue_without_photo">Continue without a photo</string>
+    <string name="camera_shutter_cd">Shutter</string>
+    <string name="camera_leave_session_title">Leave without the photos?</string>
+    <string name="camera_leave_session_body">Photos already taken in this session will be kept until you finish or discard them. Leave the camera?</string>
     <string name="camera_photo_added">Photo added (%1$d)</string>
     <string name="camera_finish_batch">Done (%1$d)</string>
-    <string name="camera_batch_count">Photos: %1$d</string>
     <string name="camera_batch_title">Session (%1$d)</string>
     <string name="camera_photo_preview">Photo preview</string>
     <string name="camera_add_another">Add more</string>
@@ -425,11 +442,24 @@
     <string name="home_calendar_title">Load calendar</string>
     <string name="home_year_format">%1$d</string>
     <string name="home_search_hint">Trip ID, city, or date (10/25/2023)…</string>
+    <string name="home_journal_nothing_found">Nothing found</string>
+    <string name="home_search_clear">Clear search</string>
+    <string name="home_reset_filter">Reset filter</string>
+    <string name="home_goal_ring_caption">of goal</string>
+    <string name="home_week_hero_goal_cd">%1$s earned, %2$s of a %3$s goal</string>
+    <string name="period_report_preparing">Preparing report…</string>
+    <string name="unit_km">km</string>
+    <string name="unit_mi">mi</string>
+    <string name="unit_liter_short">L</string>
+    <string name="unit_gallon_short">gal</string>
     <string name="home_filter_calendar">Calendar</string>
     <string name="home_filter_yesterday">Yesterday</string>
     <string name="home_filter_this_week">This week</string>
     <string name="home_filter_last_week">Last week</string>
     <string name="home_filter_month">Month</string>
+    <string name="home_filter_all_loads">All loads</string>
+    <string name="home_calendar_week_spills">Also includes days from %1$s</string>
+    <string name="home_month_picker_current_week">This week · %1$s</string>
     <string name="home_month_picker_title">Choose month</string>
     <string name="home_month_picker_months">Month</string>
     <string name="home_month_picker_weeks">Week in month</string>
@@ -503,6 +533,7 @@
     <string name="tax_next_quarter">Next quarter: %1$s</string>
     <string name="tax_in_days">In %1$d days</string>
     <string name="tax_income">Income</string>
+    <string name="tax_income_from_net">Tax estimate uses take-home (net) pay when a gross amount is not on the paycheck.</string>
     <string name="tax_deductions">Deductions</string>
     <string name="tax_diesel_deduction">Diesel: -$%1$.2f</string>
     <string name="tax_per_diem">Per Diem (%1$d days × $80 × 80%%): -$%2$.2f</string>
@@ -560,7 +591,7 @@
     <string name="add_diesel_discount_above_price">Discount price cannot be higher than list price</string>
     <string name="add_diesel_photograph">Photo</string>
     <string name="add_diesel_gallery">Gallery</string>
-    <string name="add_diesel_scan_hint">Photograph the receipt or pump. Gallons and price fill in automatically. Leave the rest blank and type them yourself.</string>
+    <string name="add_diesel_scan_hint">Photograph the receipt or pump. Volume and price fill in automatically. Fill any missing fields yourself.</string>
     <string name="add_diesel_scanning">Reading receipt…</string>
     <string name="add_diesel_scan_found">Read: %1$s. Check and save.</string>
     <string name="add_diesel_scan_none">Could not read gallons and price. Fill the fields yourself.</string>
@@ -572,6 +603,9 @@
     <string name="add_diesel_confirm">Save</string>
     <string name="diesel_location_unknown">Location not set</string>
     <string name="diesel_empty_week">No fills this week</string>
+    <string name="diesel_empty_day">No fills on this day</string>
+    <string name="diesel_empty_day_detail">Try another day, or log a fill for this date.</string>
+
     <string name="diesel_filter_all_days">All days</string>
     <string name="diesel_filter_pick_date">Pick a date</string>
     <string name="diesel_week_total">This week: %1$s</string>
@@ -611,10 +645,16 @@
     <string name="paycheck_empty_week">No paycheck this week</string>
     <string name="paycheck_empty_all">No paychecks yet</string>
     <string name="paycheck_empty_search">Nothing matched</string>
-    <string name="paycheck_filter_all_weeks">All weeks</string>
+    <string name="paycheck_filter_show_all_weeks">Show all weeks</string>
+    <string name="paycheck_filter_this_week">This week only</string>
+    <string name="paycheck_search_total">Total for these results: %1$s</string>
+
     <string name="paycheck_search_hint">Find: week, amount, or file</string>
     <string name="paycheck_week_total">This week: %1$s</string>
     <string name="paycheck_all_total">Total: %1$s</string>
+    <string name="paycheck_save_failed">Couldn\'t save this paycheck. Try again.</string>
+    <string name="paycheck_delete_failed">Couldn\'t delete this paycheck. Try again.</string>
+
     <string name="paycheck_week_fallback">Week %1$d · %2$d</string>
     <string name="paycheck_gross_line">Gross: %1$s</string>
     <string name="paycheck_edit_title">Edit paycheck</string>
@@ -642,7 +682,6 @@
     <string name="misc_expense_receipt_remove">Remove</string>
     <string name="misc_expense_total">Total: %1$s</string>
     <string name="misc_expense_empty">No expenses yet. Tap + to add one.</string>
-    <string name="misc_expense_error_amount">Enter an amount greater than zero</string>
     <string name="misc_expense_error_description">Add a description</string>
     <string name="misc_expense_error_date">Pick a date</string>
     <string name="misc_expense_delete_title">Delete expense?</string>
@@ -650,12 +689,14 @@
     <string name="misc_expense_send_title">Send data</string>
     <string name="misc_expense_send_empty">Nothing to send yet</string>
     <string name="misc_expense_send_error">Could not prepare the file</string>
+    <string name="misc_expense_save_failed">Couldn\'t save this expense. Try again.</string>
+    <string name="misc_expense_delete_failed">Couldn\'t delete this expense. Try again.</string>
     <string name="add_load_title">Add load</string>
     <string name="add_or_edit_week_format">Week %1$d • %2$s</string>
     <string name="add_select_week">📅 Select week</string>
     <string name="add_load_input_label">Paste a rate confirmation</string>
     <string name="add_load_input_placeholder">Paste copied text from any app…</string>
-    <string name="add_load_parse_failed">Need a Total Rate line and a Pu-address or Del-address line.</string>
+    <string name="add_load_parse_failed">Need a rate and a pickup or delivery address.</string>
     <string name="add_load_saving">Saving…</string>
     <string name="add_load_saved_ack">Saved</string>
     <string name="add_load_mode_title">How to add a load</string>
@@ -733,20 +774,27 @@
     <string name="edit_load_finish_help">Default is the last DEL. Set date and time to recalculate duration, pace, and the map route.</string>
     <string name="edit_load_finish_help_with_del">Last DEL: %1$s. Change the date and time to recalculate duration, pace, and the map route.</string>
     <string name="edit_load_finish_pick_datetime">Pick date and time</string>
-    <string name="edit_load_total_rate">Total Rate</string>
+    <string name="edit_load_total_rate">Rate</string>
     <string name="edit_load_total_miles">Total miles</string>
-    <string name="edit_load_point_a">Point A</string>
-    <string name="edit_load_point_b">Point B</string>
+    <string name="edit_load_point_a">Pickup</string>
+    <string name="edit_load_point_b">Delivery</string>
     <string name="load_detail_title">Load</string>
     <string name="load_invalid">Invalid load</string>
     <string name="load_error_loading">Error loading load</string>
     <string name="load_raw_message">Original message</string>
+    <string name="common_not_specified">Not specified</string>
+    <string name="load_detail_show_all">Show all</string>
+    <string name="load_detail_show_less">Show less</string>
+    <string name="dispute_clear_confirm_title">Remove this dispute?</string>
+    <string name="dispute_clear_confirm_body">The date and amount already entered will be cleared.</string>
+    <string name="dispute_clear_confirm">Remove</string>
     <string name="load_detail_cd_delete">Delete</string>
     <string name="load_detail_stat_miles">Miles</string>
-    <string name="load_detail_deadhead_title">Deadhead</string>
-    <string name="load_detail_deadhead_add">Add deadhead</string>
+    <string name="load_detail_deadhead_title">Empty miles</string>
+    <string name="load_detail_deadhead_add">Add empty miles</string>
     <string name="load_detail_deadhead_hint">Miles you drove empty to pick up this load. Example: the load is 1,000 mi and you drove 100 mi to it — enter 100. Those miles are added to this load.</string>
-    <string name="load_detail_deadhead_miles_label">Deadhead miles</string>
+    <string name="load_detail_deadhead_hint_km">Kilometers you drove empty to pick up this load. Example: the load is 1,000 km and you drove 100 km to it — enter 100. Those kilometers are added to this load.</string>
+    <string name="load_detail_deadhead_miles_label">Empty miles</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
     <string name="premium_body">The first month is free. After that, Google Play charges the monthly price on the button — $2.99 in the United States.</string>
@@ -772,7 +820,7 @@
     <string name="premium_free_loads">Loads</string>
     <string name="premium_free_diesel">Diesel</string>
     <string name="premium_free_pay">Paychecks</string>
-    <string name="premium_free_deadhead">Deadhead</string>
+    <string name="premium_free_deadhead">Empty miles</string>
     <string name="premium_subscribe">Try 1 month free</string>
     <string name="premium_subscribe_price">Try 1 month free (then %1$s/month)</string>
     <string name="premium_subscribe_paid">Subscribe — %1$s/month</string>
@@ -788,6 +836,7 @@
     <string name="premium_offer_feature_insights">Analytics and weekly goal</string>
     <string name="premium_offer_feature_tools">Scanner, map, and export</string>
     <string name="premium_offer_continue_free">Continue with the free version</string>
+    <string name="day7_survey_title">A quick question</string>
     <string name="day7_survey_question">Is the free version enough for you?</string>
     <string name="day7_survey_enough">It\'s enough</string>
     <string name="day7_survey_more">I want more</string>
@@ -886,7 +935,7 @@
     <string name="load_detail_stops_empty">No stops on this load</string>
     <string name="load_detail_photos_scans">Photos &amp; scans</string>
     <string name="load_detail_chip_add_miles">Add miles</string>
-    <string name="load_detail_chip_deadhead_value">Deadhead %1$s</string>
+    <string name="load_detail_chip_deadhead_value">Empty %1$s</string>
     <string name="load_detail_chip_complete">Complete load</string>
     <string name="load_detail_chip_delivered">Delivered</string>
     <string name="load_detail_chip_add_dispute">Add dispute</string>
@@ -966,8 +1015,10 @@
     <string name="settings_privacy_status_denied">Not granted</string>
     <string name="settings_notify_missing_week">Last-week reminders</string>
     <string name="settings_notify_maintenance">Maintenance reminders</string>
+    <string name="settings_open_system_notifications">Open system notification settings</string>
+    <string name="settings_open_system_notifications_failed">Couldn\'t open system settings. Open Notifications for this app yourself.</string>
     <string name="settings_quiet_hours_title">Quiet hours</string>
-    <string name="settings_quiet_hours_desc">Smart reminders stay silent during this window</string>
+    <string name="settings_quiet_hours_desc">Reminders will not be sent during this window</string>
     <string name="settings_quiet_hours_start">Starts</string>
     <string name="settings_quiet_hours_end">Ends</string>
     <string name="quick_actions_title">Quick actions</string>
@@ -1108,7 +1159,7 @@
     <string name="maintenance_empty_tasks">No reminders yet. Tap + to add one (e.g. oil change).</string>
     <string name="maintenance_empty_archive">No services yet. Tap + to add completed work.</string>
     <string name="maintenance_add_task_title">Reminder</string>
-    <string name="maintenance_add_archive_title">Completed service</string>
+    <string name="maintenance_add_archive_title">Visit record</string>
     <string name="maintenance_edit_receipt_hint">Add jobs and prices. You can photograph a receipt — each line is recognized separately.</string>
     <string name="maintenance_has_receipt">Receipt on file</string>
     <string name="maintenance_field_title">What to do</string>
@@ -1122,6 +1173,8 @@
     <string name="maintenance_service_date">Service date: %1$s</string>
     <string name="maintenance_urgent_badge">Urgent</string>
     <string name="maintenance_urgent_message">Service required now!</string>
+    <string name="maintenance_ok_status">On track</string>
+    <string name="maintenance_task_content_description">%1$s, %2$s, %3$s</string>
     <string name="maintenance_miles_progress">Driven since service: %1$s mi (%3$d loads) · %2$s mi left</string>
     <string name="maintenance_odometer_estimate">Odometer ≈ %1$s / target %2$s mi</string>
     <string name="maintenance_due_badge">Due</string>
@@ -1137,7 +1190,7 @@
     <string name="maintenance_reminder_channel_name">Maintenance alarms</string>
     <string name="maintenance_reminder_channel_desc">Loud reminders for oil changes and other service</string>
     <string name="maintenance_notif_permission_title">Allow notifications</string>
-    <string name="maintenance_notif_permission_denied">Notifications are off, so maintenance reminders stay silent. Turn them on in system settings.</string>
+    <string name="maintenance_notif_permission_denied">Notifications are off, so maintenance reminders will not appear. Turn them on in system settings.</string>
     <string name="maintenance_notif_open_settings">Notification settings</string>
     <string name="maintenance_exact_alarm_title">Allow exact alarms</string>
     <string name="maintenance_exact_alarm_body">Android is blocking exact alarms, so a reminder can arrive late. Allow exact alarms for TruckoRig. A backup check still runs until you do.</string>
@@ -1150,7 +1203,7 @@
     <string name="maintenance_ocr_processing">Reading receipt…</string>
     <string name="maintenance_retake_photo">Choose another photo</string>
     <string name="maintenance_scan_source_title">Scan receipt</string>
-    <string name="maintenance_scan_source_hint">Use the camera or a gallery photo. Text is recognized with ML Kit.</string>
+    <string name="maintenance_scan_source_hint">Use the camera or a gallery photo. The app will read the text on the receipt.</string>
     <string name="maintenance_receipt_photo">Receipt photo</string>
     <string name="maintenance_archive_service">Shop / company</string>
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>
@@ -1176,6 +1229,10 @@
     <string name="notify_channel_alerts_name">Reminders</string>
 
     <string name="sync_processing">Got your message. Reading it now.</string>
+    <string name="sync_maintenance_receipt_in_app">Add maintenance receipts in the app, on the Maintenance screen.</string>
+    <string name="sync_teach_file_unsupported">For /teach, paste the confirmation as text. Files are not supported in this step.</string>
+    <string name="sync_receipt_download_failed">Could not download the file. Send it again.</string>
+    <string name="sync_import_error_generic">Import failed. Try again, or send a different file.</string>
     <string name="sync_update_skipped_error">Message skipped due to an internal error. Please resend it.</string>
     <string name="sync_chat_not_authorized">This bot is already linked to another chat. Unlink it in TruckoRig → Settings → Telegram bot.</string>
     <string name="sync_chat_pair_required">To link this chat, press Start in Telegram or send /start.</string>
@@ -1197,12 +1254,12 @@
     <string name="sync_doc_not_supported">📎 To import loads, send Telegram export HTML files (messages.html) or /import.\nPDF/DOCX not supported yet — copy the text or photograph the page.</string>
     <string name="sync_no_new_data">🔄 Connection established, but no new data found to sync.</string>
     <string name="sync_paycheck_not_found">🔄 Sync successful. No new paycheck data found (amount empty).</string>
-    <string name="sync_paycheck_exists">✅ All data already saved. Paycheck for week %1$d is already in the database. Send new data to add more.</string>
-    <string name="sync_last_paycheck">📥 Sync complete!\nLatest added: paycheck $%1$s (week %2$d)</string>
+    <string name="sync_paycheck_exists">Paycheck for week %1$d is already in the journal. Send a new one to add another.</string>
+    <string name="sync_last_paycheck">Saved paycheck $%1$s (week %2$d).</string>
     <string name="sync_diesel_not_found">🔄 Sync successful. No new diesel data found (amount empty).</string>
-    <string name="sync_duplicate_diesel">✅ All data already saved. Send new data to add more.</string>
-    <string name="sync_last_diesel">📥 Sync complete!\nLatest added: diesel $%1$s (week %2$d)</string>
-    <string name="sync_last_def">📥 Sync complete!\nLatest added: DEF $%1$s (week %2$d)</string>
+    <string name="sync_duplicate_diesel">This diesel fill is already in the journal. Send a new one to add another.</string>
+    <string name="sync_last_diesel">Saved diesel $%1$s (week %2$d).</string>
+    <string name="sync_last_def">Saved DEF $%1$s (week %2$d).</string>
     <string name="sync_receipt_guess_paycheck">Recognized: paycheck</string>
     <string name="sync_receipt_guess_diesel">Recognized: diesel</string>
     <string name="sync_receipt_guess_def">Recognized: DEF</string>
@@ -1247,7 +1304,6 @@
     <string name="sync_teach_saved">Saved. Next time a document with \"%1$s\" and \"%2$s\" uses those labels. Amazon Relay and known brokers still come first.</string>
     <string name="sync_teach_miss">I could not find that in the text. Send it again, the way it is printed.</string>
     <string name="sync_receipt_empty_ocr">Could not read text from the file. Send a clear screenshot or the load as text, or enter it manually in the app.</string>
-    <string name="sync_receipt_extract_failed">Could not download the file: %1$s</string>
     <string name="sync_parse_failed">❓ Could not recognize as load, paycheck, or diesel. Send text with Trip ID / Grand Total / fuel Total. /help — tips.</string>
     <string name="sync_restore_manual_prompt">🔄 Send me old load messages (one or several).\n\nTo exit: /cancel</string>
     <string name="sync_restore_manual_added">✅ Load #%1$s added: %2$.0f miles for $%3$s</string>
@@ -1265,7 +1321,6 @@
     <string name="sync_import_too_many">❌ Too many loads: %1$d (maximum %2$d)</string>
     <string name="sync_import_timeout">⏱️ Import interrupted: exceeded %1$d sec limit</string>
     <string name="sync_import_nothing_found">❌ No loads found. Check format (Trip ID, Total Rate, PU/DEL).</string>
-    <string name="sync_import_error">❌ Import error: %1$s</string>
     <string name="sync_import_done_title">✅ Import complete!</string>
     <string name="sync_import_result_header">📊 Result:</string>
     <string name="sync_import_found">• Found: %1$d</string>
@@ -1346,9 +1401,9 @@
     <string name="settings_delete_subtitle">Journal, photos, and settings on this device</string>
     <string name="settings_delete_account_button">Delete all data</string>
     <string name="settings_delete_account_confirm_title">Delete all data permanently?</string>
-    <string name="settings_delete_account_confirm_message">All journal records, files and settings on this phone will be deleted and the app will close. Backup files you saved outside the app stay.</string>
+    <string name="settings_delete_account_confirm_message">All journal records, files and settings on this phone will be deleted and the app will close. This cannot be undone. Backup files you already saved outside the app stay.</string>
     <string name="settings_delete_account_success">All data deleted</string>
-    <string name="settings_delete_account_error">Could not delete account</string>
+    <string name="settings_delete_account_error">Could not delete all data.</string>
     <string name="biometric_unlock_title">Unlock</string>
     <string name="biometric_unlock_subtitle">Confirm with fingerprint, face or phone PIN</string>
     <string name="biometric_unlock_retry">Try again</string>
@@ -1357,15 +1412,23 @@
     <string name="biometric_unlock_no_screen_lock">Screen lock is off on this phone. Turn on a PIN or fingerprint in phone settings, or sign in with your password.</string>
     <string name="biometric_unlock_sign_in_password">Sign in with password</string>
     <string name="biometric_opt_in_title">Quick unlock</string>
-    <string name="biometric_opt_in_message">Use fingerprint or Face ID to unlock the app after sign-in?</string>
+    <string name="biometric_opt_in_message">Use fingerprint or Face unlock to unlock the app after sign-in?</string>
     <string name="biometric_opt_in_enable">Enable</string>
     <string name="biometric_opt_in_skip">Not now</string>
     <string name="settings_privacy_data_title">Your data</string>
     <string name="settings_privacy_data_loads">Loads, paychecks, and diesel are stored locally on your device.</string>
     <string name="privacy_screen_title">Privacy</string>
-    <string name="privacy_settings_row_subtitle">Where your loads are stored</string>
+    <string name="privacy_settings_row_subtitle">What stays on this phone, and what you choose to send</string>
     <string name="privacy_card_loads_title">Your loads and rates</string>
-    <string name="privacy_card_loads_body_device">Stored only on this device.</string>
+    <string name="privacy_card_loads_body_device">Your journal — loads, paychecks, diesel, and maintenance — is stored on this phone.</string>
+    <string name="settings_notifications_open_failed">Could not open system notification settings.</string>
+    <string name="settings_quiet_hours_notifications_off">Notifications are turned off for this app in system settings, so quiet hours will not hide alerts. Tap here to open system notification settings.</string>
+    <string name="privacy_card_play_body">If you subscribe, Google Play handles the purchase. Your journal is not sent to Play.</string>
+    <string name="privacy_card_play_title">Google Play</string>
+    <string name="privacy_card_backup_body">A backup is a file you choose to save or share. The app does not upload your journal on its own.</string>
+    <string name="privacy_card_backup_title">Backups</string>
+    <string name="privacy_card_bot_body">If you connect the bot, messages and files you send to it are processed to add records to the journal on this phone. Telegram also sees those messages as part of the chat.</string>
+    <string name="privacy_card_bot_title">Telegram bot</string>
 <string name="privacy_badge_device_only">Only on this device</string>
     <string name="home_country">Country</string>
     <string name="phone_country_code">Country code</string>
@@ -1411,6 +1474,7 @@
     <string name="home_delete_failed">Could not delete load</string>
     <string name="ocr_image_disabled">OCR is disabled — send load or receipt text</string>
     <string name="settings_cd_export_csv">Export CSV</string>
+    <string name="settings_cd_export_csv_locked">Export CSV, requires Premium</string>
     <string name="tax_per_diem_hint">Per-diem days follow your loads. Tap a day on the calendar to add or remove it.</string>
     <string name="tax_per_diem_calendar_title">Per-diem calendar</string>
     <string name="tax_per_diem_calendar_subtitle">On-duty days: %1$d × $%2$d</string>
@@ -1422,16 +1486,17 @@
     <string name="tax_send_subtitle">Year %1$d — choose what to include</string>
     <string name="tax_send_what_label">Include in the file</string>
     <string name="tax_send_section_all">Everything (one file, separate sheets)</string>
-    <string name="tax_send_section_loads">Loads only</string>
-    <string name="tax_send_section_diesel">Diesel only</string>
-    <string name="tax_send_section_per_diem">Per diem only</string>
-    <string name="tax_send_section_maintenance">Maintenance only</string>
+    <string name="tax_send_section_loads">Loads</string>
+    <string name="tax_send_section_diesel">Diesel</string>
+    <string name="tax_send_section_per_diem">Per diem</string>
+    <string name="tax_send_section_maintenance">Maintenance</string>
     <string name="tax_send_apps_hint">After Send, pick an app: Telegram, WhatsApp, email, etc.</string>
     <string name="tax_send_preparing">Preparing file…</string>
     <string name="tax_send_action">Send</string>
     <string name="tax_send_share_body">TruckoRig report: %1$s</string>
     <string name="tax_send_chooser_title">Send via…</string>
     <string name="tax_send_empty">Nothing to send for this year</string>
+    <string name="tax_send_nothing_selected">Select at least one section to send.</string>
     <string name="map_rating_bad">Poor</string>
     <string name="map_rating_neutral">Neutral</string>
     <string name="map_rating_no_data">No data</string>
@@ -1450,7 +1515,10 @@
     <string name="map_rpm_per_mile">$%1$s / mile</string>
     <string name="map_gross_label">Gross: $%1$s</string>
     <string name="map_rating_format">Rating: %1$s</string>
-    <string name="notification_permission_rationale">Notifications are required for background Telegram sync on Android 13+</string>
+    <string name="notification_permission_rationale">TruckerLoad can notify you about paychecks, diesel, and maintenance. Allow notifications in the next step.</string>
+    <string name="notification_permission_not_now">Not now</string>
+    <string name="notification_permission_continue">Continue</string>
+    <string name="notification_permission_rationale_title">Stay up to date</string>
     <string name="home_calendar_select_week">Select week</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
     <string name="ux_activation_title">First steps</string>
@@ -1498,7 +1566,6 @@
     <string name="nav_stats">Stats</string>
     <string name="home_week_chip">Week %1$d · %2$s</string>
     <string name="home_week_of_goal">of %1$s goal</string>
-    <string name="home_goal_of_percent">%1$d%% of goal</string>
     <string name="home_stat_rate_per_mile">Rate per mile</string>
     <string name="home_stat_miles">Miles</string>
     <string name="home_stat_loads">Loads</string>
@@ -1516,6 +1583,8 @@
     <string name="add_load_date_pick">Pick date</string>
     <string name="add_load_paste_banner">Copied a rate confirmation? Paste it — fields fill in for you.</string>
     <string name="add_load_paste_action">Paste</string>
+    <string name="add_load_paste_parsing">Reading the message…</string>
+    <string name="add_load_rate_empty">Enter rate and miles</string>
     <string name="add_load_paste_empty">Clipboard is empty.</string>
     <string name="add_load_rpm_live">%1$s · %2$s</string>
     <string name="add_load_save_load">Save load</string>
@@ -1546,7 +1615,7 @@
     <string name="add_load_field_miles_km">kilometers</string>
     <string name="edit_load_total_miles_km">Total kilometers</string>
     <string name="load_detail_stat_miles_km">Kilometers</string>
-    <string name="load_detail_deadhead_miles_label_km">Deadhead kilometers</string>
+    <string name="load_detail_deadhead_miles_label_km">Empty kilometers</string>
     <string name="home_stat_miles_km">Kilometers</string>
     <string name="home_stat_rate_per_mile_km">Rate per kilometer</string>
     <string name="add_load_rate_per_mile_km">Rate per kilometer</string>
@@ -1600,6 +1669,9 @@
     <string name="workbook_per_diem_days">Days on the road (per diem)</string>
     <string name="workbook_per_diem_rate">Per diem rate, USD/day</string>
     <string name="workbook_per_diem_total">Per diem total, USD</string>
+    <string name="workbook_col_deductible">Deductible (80%), USD</string>
+    <string name="workbook_per_diem_deductible">Per diem deductible (80%), USD</string>
+    <string name="workbook_per_diem_full">Per diem 100%, USD</string>
     <string name="workbook_maint_count">Maintenance records</string>
     <string name="workbook_maint_total">Maintenance total, USD</string>
     <string name="workbook_misc_count">Other expenses</string>
@@ -1660,10 +1732,10 @@
     <string name="share_direct_label">Add to Loads</string>
     <string name="db_startup_loading">Opening your journal</string>
     <string name="db_startup_failed_title">Couldn\'t open your journal</string>
-    <string name="db_startup_failed_body">TruckoRig couldn\'t unlock the journal on this phone. Your loads are still on this device. Try again, or recover the journal.</string>
+    <string name="db_startup_failed_body">TruckoRig couldn\'t unlock the journal on this phone. Your loads are still here. Retry opens the same journal again. Recover looks for another journal already stored on this phone — it does not download from the cloud. If a copy is found, it can replace the one that failed to open.</string>
     <string name="db_startup_retry">Try again</string>
     <string name="db_startup_recover">Recover journal</string>
-    <string name="load_cancel_action">Load cancelled</string>
+    <string name="load_cancel_action">Cancel load</string>
     <string name="load_cancel_badge_tonu">Cancelled · TONU %1$s</string>
     <string name="load_cancel_badge">Cancelled</string>
     <string name="load_cancel_title">Load cancelled?</string>
