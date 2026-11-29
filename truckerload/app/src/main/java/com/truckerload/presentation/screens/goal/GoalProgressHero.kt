@@ -48,6 +48,7 @@ import com.truckerload.R
 import com.truckerload.domain.goal.GoalBreakeven
 import com.truckerload.domain.goal.GoalHeadline
 import com.truckerload.domain.goal.GoalNetMath
+import com.truckerload.domain.goal.GoalVerdict
 import com.truckerload.domain.goal.GoalVerdictKind
 import com.truckerload.domain.goal.GoalViewMode
 import com.truckerload.domain.goal.WeeklyGoalCalculator
@@ -71,13 +72,18 @@ internal fun GoalProgressHero(
     basis: GoalHeroBasis = GoalHeroBasis(),
 ) {
     val brand = LocalBrandPalette.current
-    val mode = basis.basis.mode
-    val breakeven = GoalNetMath.breakeven(
-        earned = progress.currentGross,
-        fixedCosts = basis.basis.fixedCosts,
-        weekDiesel = basis.basis.weekDiesel,
-        mode = mode,
-    )
+    val premium = basis.premium
+    val mode = if (premium) basis.basis.mode else GoalViewMode.GROSS
+    val breakeven = if (!premium) {
+        null
+    } else {
+        GoalNetMath.breakeven(
+            earned = progress.currentGross,
+            fixedCosts = basis.basis.fixedCosts,
+            weekDiesel = basis.basis.weekDiesel,
+            mode = mode,
+        )
+    }
     val onHero = brand.heroText
     val onHeroSecondary = onHero.copy(alpha = HERO_SECONDARY_ALPHA)
     val met = GoalHeadline.isGoalMet(progress)
@@ -90,7 +96,7 @@ internal fun GoalProgressHero(
     )
     val expectedFraction = (progress.expectedGrossByNow.cents.toFloat() / progress.targetAmount.cents)
         .coerceIn(0f, 1f)
-    val verdict = GoalHeadline.verdict(progress)
+    val verdict = if (premium) GoalHeadline.verdict(progress) else GoalVerdict(GoalVerdictKind.NONE)
     val verdictText = when (verdict.kind) {
         // The gold badge above already says "Goal met"; the caption stays quiet.
         GoalVerdictKind.MET -> ""
@@ -113,12 +119,15 @@ internal fun GoalProgressHero(
         if (met) stringResource(R.string.goal_met_badge) else verdictText,
     ).filter { it.isNotEmpty() }.joinToString(", ")
     val editLabel = stringResource(R.string.goal_edit_target)
+    val premiumValue = stringResource(R.string.goal_premium_value)
 
-    GoalBasisToggle(
-        mode = mode,
-        onModeChange = basis.onModeChange,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
-    )
+    if (premium) {
+        GoalBasisToggle(
+            mode = mode,
+            onModeChange = basis.onModeChange,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
+        )
+    }
     Text(
         text = if (mode == GoalViewMode.AFTER_DIESEL) {
             stringResource(R.string.goal_earned_after_diesel_label)
@@ -179,7 +188,7 @@ internal fun GoalProgressHero(
             (it.threshold.cents.toFloat() / progress.targetAmount.cents).coerceIn(0f, 1f)
         } ?: 0f,
         progressFraction = (progress.progressPercent / 100f).coerceIn(0f, 1f),
-        expectedFraction = if (met) 0f else expectedFraction,
+        expectedFraction = if (met || !premium) 0f else expectedFraction,
         motionSettled = motionSettled,
         contentDescription = barDescription,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp),
@@ -190,7 +199,7 @@ internal fun GoalProgressHero(
         color = onHero,
         expectedColor = verdictColor,
     )
-    GoalBreakevenLine(breakeven = breakeven, onSetup = onStartEdit)
+    if (premium) GoalBreakevenLine(breakeven = breakeven, onSetup = onStartEdit)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -206,7 +215,8 @@ internal fun GoalProgressHero(
             )
             HeroTile(
                 label = stringResource(R.string.goal_tile_avg_pace),
-                value = GoalHeadline.averagePerDay(progress).wholeDollars(),
+                value = if (premium) GoalHeadline.averagePerDay(progress).wholeDollars() else premiumValue,
+                valueColor = if (premium) brand.heroText else brand.goldOnHero,
                 modifier = Modifier.weight(1f),
             )
         } else {
@@ -217,7 +227,8 @@ internal fun GoalProgressHero(
             )
             HeroTile(
                 label = stringResource(R.string.goal_tile_per_day),
-                value = progress.dailyTargetNeeded.wholeDollars(),
+                value = if (premium) progress.dailyTargetNeeded.wholeDollars() else premiumValue,
+                valueColor = if (premium) brand.heroText else brand.goldOnHero,
                 modifier = Modifier.weight(1f),
             )
         }

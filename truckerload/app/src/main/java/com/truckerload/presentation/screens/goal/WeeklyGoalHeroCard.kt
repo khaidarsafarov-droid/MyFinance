@@ -214,6 +214,8 @@ internal data class GoalHeroBasis(
     val fixedCostsInput: String = "",
     val onFixedCostsChange: (String) -> Unit = {},
     val onNudgesChange: (Boolean) -> Unit = {},
+    /** False for free users: pace, per-day need, after-diesel and breakeven are Premium. */
+    val premium: Boolean = true,
 )
 
 internal fun Money.wholeDollars(): String = MoneyFormat.formatCurrency(this, decimals = 0)

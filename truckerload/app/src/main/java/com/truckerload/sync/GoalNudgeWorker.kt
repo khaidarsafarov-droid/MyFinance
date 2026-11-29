@@ -20,10 +20,12 @@ import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.data.preferences.GoalPlanPrefs
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
+import com.truckerload.data.premium.PremiumAccess
 import com.truckerload.domain.goal.GoalPlanTools
 import com.truckerload.domain.goal.GoalWorkDays
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.notifications.QuietHours
+import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.MainActivity
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.utils.getCurrentWeekNumberAndYear
@@ -51,7 +53,8 @@ class GoalNudgeWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val now = LocalDateTime.now()
-        val slot = GoalNudgePlanner.slot(now)
+        // The Thursday push is the load helper, a Premium tool (the 14-day trial counts as unlocked).
+        val slot = GoalNudgePlanner.slot(now)?.takeIf { it != GoalNudgeSlot.THURSDAY || paceUnlocked() }
         val planPrefs = GoalPlanPrefs(applicationContext)
         if (slot != null && mayPost(planPrefs, now.hour)) {
             runReportedSuspending(
@@ -60,6 +63,11 @@ class GoalNudgeWorker @AssistedInject constructor(
             )
         }
         return Result.success()
+    }
+
+    private fun paceUnlocked(): Boolean {
+        val status = PremiumAccess.get(applicationContext).status.value
+        return status.allows(PremiumFeature.WEEKLY_GOAL)
     }
 
     private suspend fun mayPost(planPrefs: GoalPlanPrefs, hour: Int): Boolean {

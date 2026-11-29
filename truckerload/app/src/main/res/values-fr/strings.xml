@@ -971,8 +971,6 @@
     <string name="premium_locked_scanner">Le numériseur fait partie de Premium.</string>
     <string name="premium_locked_camera">Le tampon GPS et l\'heure sur les photos font partie de Premium. Les photos simples sont gratuites.</string>
     <string name="premium_locked_export">Les rapports CSV et PDF font partie de Premium. Le résumé texte reste gratuit.</string>
-    <string name="goal_premium_teaser_title">Plan par jour et rythme</string>
-    <string name="goal_premium_teaser_body">Combien rouler chaque jour pour boucler la semaine. Inclus dans Premium.</string>
     <string name="premium_teaser_open">Ouvrir Premium</string>
     <string name="premium_locked_free_note">Chargements, diesel, paies, photos et sauvegarde restent gratuits pour toujours.</string>
     <plurals name="trial_loads_count">

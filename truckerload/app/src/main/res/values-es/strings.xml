@@ -978,8 +978,6 @@
     <string name="premium_locked_scanner">El escáner es Premium.</string>
     <string name="premium_locked_camera">El sello de GPS y hora en las fotos es parte de Premium. Las fotos normales son gratis.</string>
     <string name="premium_locked_export">Los informes CSV y PDF son parte de Premium. El resumen en texto sigue gratis.</string>
-    <string name="goal_premium_teaser_title">Plan diario y ritmo</string>
-    <string name="goal_premium_teaser_body">Cuánto facturar cada día para cerrar la semana. Parte de Premium.</string>
     <string name="premium_teaser_open">Abrir Premium</string>
     <string name="premium_locked_free_note">Cargas, diésel, pagos, fotos y copia de seguridad siguen gratis para siempre.</string>
     <plurals name="trial_loads_count">

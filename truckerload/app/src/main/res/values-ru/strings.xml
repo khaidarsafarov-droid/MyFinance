@@ -986,8 +986,6 @@
     <string name="premium_locked_scanner">Сканер входит в Premium.</string>
     <string name="premium_locked_camera">GPS-штамп и время на фото входят в Premium. Обычные фото бесплатны.</string>
     <string name="premium_locked_export">Отчёты CSV и PDF входят в Premium. Текстовая сводка остаётся бесплатной.</string>
-    <string name="goal_premium_teaser_title">План по дням и темп</string>
-    <string name="goal_premium_teaser_body">Сколько везти каждый день, чтобы закрыть неделю. Входит в Premium.</string>
     <string name="premium_teaser_open">Открыть Premium</string>
     <string name="premium_locked_free_note">Грузы, дизель, зарплаты, фото и бэкап остаются бесплатными навсегда.</string>
     <plurals name="trial_loads_count">

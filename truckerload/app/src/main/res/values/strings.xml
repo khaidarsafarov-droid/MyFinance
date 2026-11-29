@@ -970,8 +970,6 @@
     <string name="premium_locked_scanner">The scanner is part of Premium.</string>
     <string name="premium_locked_camera">The GPS and time stamp on photos is part of Premium. Plain photos are free.</string>
     <string name="premium_locked_export">CSV and PDF reports are part of Premium. The text summary stays free.</string>
-    <string name="goal_premium_teaser_title">Day plan and pace</string>
-    <string name="goal_premium_teaser_body">See how much to haul each day to close the week. Part of Premium.</string>
     <string name="premium_teaser_open">Open Premium</string>
     <string name="premium_locked_free_note">Loads, diesel, paychecks, photos and backup stay free forever.</string>
     <plurals name="trial_loads_count">
