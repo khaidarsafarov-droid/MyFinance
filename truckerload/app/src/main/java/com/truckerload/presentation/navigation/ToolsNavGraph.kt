@@ -66,7 +66,7 @@ fun NavGraphBuilder.toolsNavGraph(
             sharedTransitionScope = sharedTransitionScope,
             animatedVisibilityScope = this,
         ) {
-            PremiumGate(PremiumFeature.ANALYTICS, onBack = { navController.popBackStack() }) {
+            PremiumGate(PremiumFeature.ANALYTICS, onBack = { navController.popBackStack() }, blurTeaser = true) {
                 AnalyticsScreen(
                     onBack = { navController.popBackStack() },
                     onLoadClick = { loadId -> navController.navigate(Routes.loadDetail(loadId)) },
@@ -110,7 +110,7 @@ fun NavGraphBuilder.toolsNavGraph(
         popEnterTransition = { tabEnterTransition(reduceMotion) },
         popExitTransition = { tabExitTransition(reduceMotion) },
     ) {
-        PremiumGate(PremiumFeature.MAP, onBack = { navController.popBackStack() }) {
+        PremiumGate(PremiumFeature.MAP, onBack = { navController.popBackStack() }, blurTeaser = true) {
             MapScreen(onBack = { navController.popBackStack() })
         }
     }
@@ -130,7 +130,7 @@ fun NavGraphBuilder.toolsNavGraph(
         popEnterTransition = { navPopEnter(reduceMotion) },
         popExitTransition = { navPopExit(reduceMotion) },
     ) {
-        PremiumGate(PremiumFeature.TAX, onBack = { navController.popBackStack() }) {
+        PremiumGate(PremiumFeature.TAX, onBack = { navController.popBackStack() }, blurTeaser = true) {
             TaxTrackerScreen(onBack = { navController.popBackStack() })
         }
     }

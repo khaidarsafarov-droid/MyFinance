@@ -4,16 +4,22 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.truckerload.data.local.AppDatabase
 import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.PremiumPolicy
 import com.truckerload.domain.premium.PremiumStatus
+import com.truckerload.domain.premium.PremiumTrialPolicy
+import com.truckerload.domain.premium.TrialState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -28,9 +34,18 @@ class PremiumAccess private constructor(context: Context) {
 
     val isSubscribed: StateFlow<Boolean> = billing.isSubscribed
 
-    val status: StateFlow<PremiumStatus> = billing.isSubscribed
-        .map { PremiumPolicy.status(it) }
-        .stateIn(scope, SharingStarted.Eagerly, PremiumPolicy.status(billing.isSubscribed.value))
+    private val appContext = context.applicationContext
+    private val trial = PremiumTrialStore(context)
+
+    @Volatile
+    private var trialOriginChecked = false
+    private val trialDaysLeft = MutableStateFlow(trial.daysLeft(System.currentTimeMillis(), markSeen = false))
+    private val unlockedByLoads = MutableStateFlow(false)
+    private var trialTimer: Job? = null
+
+    val status: StateFlow<PremiumStatus> = combine(billing.isSubscribed, trialDaysLeft, unlockedByLoads) { s, d, l ->
+        PremiumPolicy.status(s, d, l)
+    }.stateIn(scope, SharingStarted.Eagerly, currentStatus())
 
     @Volatile
     private var lastAttemptAtMs = 0L
@@ -39,6 +54,46 @@ class PremiumAccess private constructor(context: Context) {
         // Any process start (also a background worker) asks Play only when the cached answer
         // is old, so a paid user whose app stays closed keeps Premium before the cache expires.
         refreshIfStale(PremiumPolicy.BACKGROUND_REFRESH_AGE_MS)
+        checkTrialOrigin()
+    }
+
+    /**
+     * Recount the in-app trial (and the optional load rule). Runs on every resume, after a
+     * backup restore and when the day count changes, so gates close on time.
+     */
+    fun reevaluateTrial() {
+        trialDaysLeft.value = trial.daysLeft(System.currentTimeMillis(), markSeen = trialOriginChecked)
+        if (trialDaysLeft.value > 0 || PremiumTrialPolicy.loadRuleOn()) checkJournal()
+        trialTimer?.cancel()
+        val wait = trial.msUntilChange(System.currentTimeMillis()) ?: return
+        trialTimer = scope.launch {
+            delay(wait + TRIAL_TICK_SLACK_MS)
+            reevaluateTrial()
+        }
+    }
+
+    /** Block Store keeps the start across reinstalls: take the earliest, then store it back. */
+    private fun checkTrialOrigin() {
+        scope.launch(Dispatchers.IO) {
+            val blockStore = TrialBlockStore(appContext)
+            trial.mergeEarliest(blockStore.read())
+            trial.startedAtOrNull()?.let { blockStore.write(it) }
+            trialOriginChecked = true
+            withContext(Dispatchers.Main) { reevaluateTrial() }
+        }
+    }
+
+    /** A journal older than the stored start (restored backup) pulls the start back. */
+    private fun checkJournal() {
+        scope.launch(Dispatchers.IO) {
+            val loads = AppDatabase.getInstanceForActiveUser(appContext)?.loadDao()
+            trial.mergeEarliest(runCatching { loads?.oldestParsedAt() }.getOrNull())
+            trialDaysLeft.value = trial.daysLeft(System.currentTimeMillis(), markSeen = trialOriginChecked)
+            if (PremiumTrialPolicy.loadRuleOn()) {
+                val count = runCatching { loads?.countLoads() }.getOrNull() ?: 0
+                unlockedByLoads.value = PremiumTrialPolicy.unlockedByLoads(count)
+            }
+        }
     }
 
     fun refresh() {
@@ -52,6 +107,7 @@ class PremiumAccess private constructor(context: Context) {
      */
     fun refreshIfStale(minAgeMs: Long = PremiumPolicy.FOREGROUND_REFRESH_AGE_MS) {
         val now = System.currentTimeMillis()
+        if (minAgeMs == PremiumPolicy.FOREGROUND_REFRESH_AGE_MS) reevaluateTrial()
         if (!PremiumPolicy.shouldRefresh(now, billing.lastOnlineCheckAtMs(), lastAttemptAtMs, minAgeMs)) return
         refresh()
     }
@@ -65,7 +121,14 @@ class PremiumAccess private constructor(context: Context) {
      */
     suspend fun refreshKnown(): Boolean? = withContext(Dispatchers.IO) { billing.refreshKnown() }
 
-    fun isUnlocked(): Boolean = isSubscribed.value
+    /** Subscribed, or inside the in-app trial. Workers (Telegram) use this too. */
+    fun isUnlocked(): Boolean = currentStatus().unlocked
+
+    /** Trial state for the in-app touches. */
+    fun trialState(): TrialState = trial.state(System.currentTimeMillis(), isSubscribed.value, trialOriginChecked)
+
+    private fun currentStatus(): PremiumStatus =
+        PremiumPolicy.status(billing.isSubscribed.value, trialDaysLeft.value, unlockedByLoads.value)
 
     suspend fun loadOffer(): PremiumOfferQuote? = billing.loadOffer()
 
@@ -88,6 +151,8 @@ class PremiumAccess private constructor(context: Context) {
     }
 
     companion object {
+        private const val TRIAL_TICK_SLACK_MS = 1_000L
+
         @Volatile
         private var instance: PremiumAccess? = null
 

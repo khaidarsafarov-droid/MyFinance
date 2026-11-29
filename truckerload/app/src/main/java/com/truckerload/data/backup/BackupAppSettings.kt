@@ -30,4 +30,9 @@ data class BackupAppSettings(
     val dieselWeekStartDay: Int? = null,
     /** "mi" or "km" when the driver chose. Null means no explicit choice. */
     val distanceUnit: String? = null,
+    /**
+     * Start of the in-app Premium trial. Restore keeps the earlier of this and the phone's
+     * own start, so backup → reinstall → restore does not reopen the trial.
+     */
+    val trialStartedAt: Long? = null,
 )

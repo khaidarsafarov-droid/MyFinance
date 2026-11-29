@@ -39,7 +39,8 @@ import com.truckerload.presentation.theme.LocalBrandPalette
 
 /** Selected plan survives rotation. Monthly until the driver picks yearly. */
 @Composable
-fun rememberPremiumPlan(): MutableState<PremiumPlan> = rememberSaveable { mutableStateOf(PremiumPlan.MONTHLY) }
+fun rememberPremiumPlan(initial: PremiumPlan = PremiumPlan.MONTHLY): MutableState<PremiumPlan> =
+    rememberSaveable { mutableStateOf(initial) }
 
 /**
  * Monthly / yearly choice. Drawn only when Play returned the yearly base plan; otherwise

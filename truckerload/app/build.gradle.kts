@@ -309,6 +309,8 @@ dependencies {
     implementation(libs.android.maps.utils)
     implementation(libs.play.services.location)
     implementation(libs.play.services.base)
+    // Block Store only (trial-start flag across reinstalls); not Google Sign-In.
+    implementation(libs.google.blockstore)
     implementation(libs.kotlinx.coroutines.play.services)
 
     // CameraX (1.4.2+ is the 16 KB alignment floor; catalog tracks the current stable).

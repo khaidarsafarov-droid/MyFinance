@@ -399,7 +399,7 @@ class PlayListingCaptureTest {
     private fun waitForPaywall(activity: Activity): String {
         // Play Billing posts the product-details timeout (~28.5s) on the main looper.
         // There is no Play Store in this test, so that timeout is what lets the real
-        // paywall leave "Loading the Play price…" and show "Try 1 month free".
+        // paywall leave "Loading the Play price…" and show "Start free trial".
         val looper = shadowOf(Looper.getMainLooper())
         val scheduler = Robolectric.getForegroundThreadScheduler()
         var copy = ""
@@ -417,7 +417,7 @@ class PlayListingCaptureTest {
 
     private fun paywallSettled(copy: String): Boolean {
         val loading = copy.contains("Loading the Play price", ignoreCase = true)
-        val offer = copy.contains("Try 1 month free", ignoreCase = true) ||
+        val offer = copy.contains("Start free trial", ignoreCase = true) ||
             copy.contains("Subscribe", ignoreCase = true)
         return !loading && offer && copy.contains("Premium") && copy.contains("2.99")
     }
