@@ -54,7 +54,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.outlined.BarChart as BarChartOutlinedIcon
@@ -131,7 +131,7 @@ object AppIcons {
     val OpenInNew = Icons.AutoMirrored.Filled.OpenInNew
     val Palette = Icons.Filled.Palette
     val PhoneVibrate = Icons.Filled.Vibration
-    val Payments = Icons.Filled.ShoppingCart
+    val Payments = Icons.Filled.Payments
     val Person = Icons.Filled.Person
     val PersonOutlined = Icons.Outlined.PersonOutlinedIcon
     val Photo = Icons.Filled.Photo

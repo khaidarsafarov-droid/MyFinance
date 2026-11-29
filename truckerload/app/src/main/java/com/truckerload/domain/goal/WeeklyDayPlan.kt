@@ -8,52 +8,72 @@ enum class DayPlanStatus {
     PAST_MISSED,
     TODAY,
     FUTURE,
+    FUTURE_BOOKED,
 }
 
 data class DayPlanRow(
     val date: LocalDate,
-    /** `strftime('%w')`: Sunday is 0. */
-    val sqliteDow: Int,
     val gross: Money,
     val status: DayPlanStatus,
-    /** Rounded actual ÷ daily need, in percent. Zero when no daily need is set. */
+    /** Rounded actual ÷ daily plan norm, in percent. Zero when no norm is set. */
     val planPercent: Int,
-    /** 0..1 for the today ring. */
+    /** 0..1 for the today ring (and the muted booked-day ring). */
     val planFraction: Float,
+    /** Fill-in amount for an empty future day, so the card can sum to the goal. */
+    val needed: Money = Money.ZERO,
 )
 
 /**
  * Seven rows for the reporting week, in week-start order.
- * Gross is keyed by SQLite weekday so it matches [com.truckerload.data.local.dao.LoadDao.getDailyDistribution].
+ * Gross is keyed by calendar date (even split of each load over PU..finish).
  */
 object WeeklyDayPlan {
-    private const val DAYS_IN_WEEK = 7L
-
-    /** Stable daily amount (goal ÷ 7). Past-day status must use this, not the remainder pace. */
-    fun dailyNorm(targetAmount: Money): Money = Money.fromCents(targetAmount.cents / DAYS_IN_WEEK)
+    /**
+     * Stable daily amount (goal ÷ 7, half-up). Percent, the ring, and
+     * PAST_MET / PAST_MISSED use this, not the remainder pace.
+     * Same name as pack B #16; rounding follows GoalMoneyMath / Money.dividedBy.
+     */
+    fun dailyNorm(targetAmount: Money): Money = targetAmount.dividedBy(7)
 
     fun rows(
         weekStart: LocalDate,
         today: LocalDate,
-        grossCentsBySqliteDow: Map<Int, Long>,
-        dailyNeeded: Money,
-    ): List<DayPlanRow> = (0..6).map { offset ->
-        val date = weekStart.plusDays(offset.toLong())
-        val dow = date.dayOfWeek.value % 7
-        val gross = Money.fromCents(grossCentsBySqliteDow[dow] ?: 0L)
-        val status = when {
-            date.isBefore(today) -> if (met(gross, dailyNeeded)) DayPlanStatus.PAST_MET else DayPlanStatus.PAST_MISSED
-            date.isAfter(today) -> DayPlanStatus.FUTURE
-            else -> DayPlanStatus.TODAY
+        grossCentsByDate: Map<LocalDate, Long>,
+        dailyPlanNorm: Money,
+        targetAmount: Money,
+    ): List<DayPlanRow> {
+        val dates = (0..6).map { offset -> weekStart.plusDays(offset.toLong()) }
+        val grosses = dates.map { date -> Money.fromCents(grossCentsByDate[date] ?: 0L) }
+        val weekGross = grosses.fold(Money.ZERO, Money::plus)
+        val fill = (targetAmount - weekGross).coerceAtLeast(Money.ZERO)
+        val uncovered = dates.mapIndexedNotNull { index, date ->
+            index.takeIf { date.isAfter(today) && grosses[index].cents == 0L }
         }
-        DayPlanRow(
-            date = date,
-            sqliteDow = dow,
-            gross = gross,
-            status = status,
-            planPercent = percentOf(gross, dailyNeeded),
-            planFraction = fractionOf(gross, dailyNeeded),
-        )
+        val uncoveredDates = uncovered.map { dates[it] }
+        val neededByDate = WeeklyDayAllocation.splitCents(fill.cents, uncoveredDates)
+
+        return dates.mapIndexed { index, date ->
+            val gross = grosses[index]
+            val status = when {
+                date.isBefore(today) -> {
+                    if (met(gross, dailyPlanNorm)) DayPlanStatus.PAST_MET else DayPlanStatus.PAST_MISSED
+                }
+
+                date.isAfter(today) -> {
+                    if (gross.cents > 0L) DayPlanStatus.FUTURE_BOOKED else DayPlanStatus.FUTURE
+                }
+
+                else -> DayPlanStatus.TODAY
+            }
+            DayPlanRow(
+                date = date,
+                gross = gross,
+                status = status,
+                planPercent = percentOf(gross, dailyPlanNorm),
+                planFraction = fractionOf(gross, dailyPlanNorm),
+                needed = Money.fromCents(neededByDate[date] ?: 0L),
+            )
+        }
     }
 
     fun percentOf(gross: Money, needed: Money): Int {
@@ -62,8 +82,10 @@ object WeeklyDayPlan {
         return rounded.toInt().coerceAtLeast(0)
     }
 
-    private fun met(gross: Money, needed: Money): Boolean =
-        if (needed.cents <= 0L) gross.cents > 0L else gross.cents >= needed.cents
+    private fun met(gross: Money, needed: Money): Boolean {
+        if (needed.cents <= 0L) return gross.cents > 0L
+        return gross.cents >= needed.cents
+    }
 
     private fun fractionOf(gross: Money, needed: Money): Float = when {
         needed.cents <= 0L -> if (gross.cents > 0L) 1f else 0f

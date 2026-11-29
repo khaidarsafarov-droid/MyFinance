@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.goal.DayPlanRow
 import com.truckerload.domain.goal.DayPlanStatus
-import com.truckerload.domain.goal.WeeklyDayPlan
 import com.truckerload.domain.goal.WeeklyGoalProgress
+import com.truckerload.domain.money.Money
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalReduceMotion
@@ -117,9 +117,23 @@ internal fun WeeklyGoalDayPlanCard(
                 dayPlan.forEachIndexed { index, row ->
                     DayPlanLine(
                         row = row,
-                        needed = MoneyFormat.formatCurrency(WeeklyDayPlan.dailyNorm(progress.targetAmount)),
                         motionSettled = motionSettled,
                         index = index,
+                    )
+                }
+                val planGross = dayPlan.fold(Money.ZERO) { acc, row ->
+                    acc + row.gross
+                }
+                if (planGross.cents != progress.currentGross.cents) {
+                    Text(
+                        text = stringResource(
+                            R.string.goal_day_plan_reconcile,
+                            MoneyFormat.formatCurrency(planGross),
+                            MoneyFormat.formatCurrency(progress.currentGross),
+                        ),
+                        color = brand.textTertiary,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                 }
             }
@@ -128,12 +142,7 @@ internal fun WeeklyGoalDayPlanCard(
 }
 
 @Composable
-private fun DayPlanLine(
-    row: DayPlanRow,
-    needed: String,
-    motionSettled: Boolean,
-    index: Int,
-) {
+private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int) {
     val reduce = LocalReduceMotion.current
     var shown by remember(row.date) { mutableStateOf(false) }
     LaunchedEffect(motionSettled) {
@@ -159,33 +168,19 @@ private fun DayPlanLine(
             row = row,
             dayName = dayName,
             dayDate = dayDate,
-            needed = needed,
         )
     }
 }
 
 @Composable
-private fun DayPlanRowContent(
-    row: DayPlanRow,
-    dayName: String,
-    dayDate: String,
-    needed: String,
-) {
-    val brand = LocalBrandPalette.current
-    val today = row.status == DayPlanStatus.TODAY
-    val future = row.status == DayPlanStatus.FUTURE
-    val amount = if (future) needed else MoneyFormat.formatCurrency(row.gross)
-    val caption = if (future) {
-        stringResource(R.string.goal_day_needed)
-    } else {
-        stringResource(R.string.goal_day_fact, row.planPercent)
-    }
+private fun DayPlanRowContent(row: DayPlanRow, dayName: String, dayDate: String) {
     val statusCd = stringResource(
         when (row.status) {
             DayPlanStatus.TODAY -> R.string.goal_day_today_cd
             DayPlanStatus.PAST_MET -> R.string.goal_day_met_cd
             DayPlanStatus.PAST_MISSED -> R.string.goal_day_missed_cd
             DayPlanStatus.FUTURE -> R.string.goal_day_future_cd
+            DayPlanStatus.FUTURE_BOOKED -> R.string.goal_day_booked_cd
         },
     )
     Row(
@@ -197,39 +192,64 @@ private fun DayPlanRowContent(
     ) {
         DayStatusMark(row = row, contentDescription = statusCd)
         Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = dayName,
-                color = brand.textPrimary,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
-            Text(
-                text = if (today) stringResource(R.string.goal_day_today, dayDate) else dayDate,
-                color = if (today) brand.primary else brand.textTertiary,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (today) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-            )
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = amount,
-                color = brand.textPrimary,
-                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.End,
-                maxLines = 1,
-            )
-            Text(
-                text = caption,
-                color = brand.textTertiary,
-                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                textAlign = TextAlign.End,
-                maxLines = 1,
-            )
-        }
+        DayPlanDayLabels(row = row, dayName = dayName, dayDate = dayDate, modifier = Modifier.weight(1f))
+        DayPlanAmountColumn(row = row)
+    }
+}
+
+@Composable
+private fun DayPlanDayLabels(row: DayPlanRow, dayName: String, dayDate: String, modifier: Modifier = Modifier) {
+    val brand = LocalBrandPalette.current
+    val today = row.status == DayPlanStatus.TODAY
+    Column(modifier = modifier) {
+        Text(
+            text = dayName,
+            color = brand.textPrimary,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+        Text(
+            text = if (today) stringResource(R.string.goal_day_today, dayDate) else dayDate,
+            color = if (today) brand.primary else brand.textTertiary,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (today) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun DayPlanAmountColumn(row: DayPlanRow) {
+    val brand = LocalBrandPalette.current
+    val futureEmpty = row.status == DayPlanStatus.FUTURE
+    val booked = row.status == DayPlanStatus.FUTURE_BOOKED
+    val amount = if (futureEmpty) {
+        MoneyFormat.formatCurrency(row.needed)
+    } else {
+        MoneyFormat.formatCurrency(row.gross)
+    }
+    val caption = when {
+        futureEmpty -> stringResource(R.string.goal_day_needed)
+        booked -> stringResource(R.string.goal_day_by_load, row.planPercent)
+        else -> stringResource(R.string.goal_day_fact, row.planPercent)
+    }
+    Column(horizontalAlignment = Alignment.End) {
+        Text(
+            text = amount,
+            color = if (booked) brand.textSecondary else brand.textPrimary,
+            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+        )
+        Text(
+            text = caption,
+            color = brand.textTertiary,
+            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+            textAlign = TextAlign.End,
+            maxLines = 1,
+        )
     }
 }
 
@@ -252,6 +272,7 @@ private fun DayStatusMark(row: DayPlanRow, contentDescription: String) {
                 modifier = Modifier.size(16.dp),
             )
         }
+
         DayPlanStatus.TODAY -> {
             val track = brand.container
             val fill = brand.primary
@@ -281,6 +302,7 @@ private fun DayStatusMark(row: DayPlanRow, contentDescription: String) {
                 }
             }
         }
+
         DayPlanStatus.PAST_MISSED -> Box(
             modifier = mark.size(28.dp),
             contentAlignment = Alignment.Center,
@@ -297,10 +319,41 @@ private fun DayStatusMark(row: DayPlanRow, contentDescription: String) {
                     .background(brand.textSecondary),
             )
         }
+
         DayPlanStatus.FUTURE -> Box(
             modifier = mark
                 .size(28.dp)
                 .border(2.dp, brand.textTertiary, CircleShape),
         )
+
+        DayPlanStatus.FUTURE_BOOKED -> {
+            val track = brand.container
+            val fill = brand.primary.copy(alpha = 0.55f)
+            Canvas(modifier = mark.size(28.dp)) {
+                val stroke = 3.dp.toPx()
+                val arc = Size(size.width - stroke, size.height - stroke)
+                val topLeft = Offset(stroke / 2f, stroke / 2f)
+                drawArc(
+                    color = track,
+                    startAngle = -90f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arc,
+                    style = Stroke(width = stroke, cap = StrokeCap.Round),
+                )
+                if (row.planFraction > 0f) {
+                    drawArc(
+                        color = fill,
+                        startAngle = -90f,
+                        sweepAngle = 360f * row.planFraction,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arc,
+                        style = Stroke(width = stroke, cap = StrokeCap.Round),
+                    )
+                }
+            }
+        }
     }
 }

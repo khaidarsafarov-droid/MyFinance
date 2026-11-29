@@ -7,7 +7,15 @@ import java.time.LocalDate
 
 class WeeklyDayPlanTest {
 
-    private val needed = Money.fromCents(171_559L)
+    private val goal = Money.fromCents(700_000L)
+    private val norm = WeeklyDayPlan.dailyNorm(goal)
+
+    @Test
+    fun dailyNorm_isTargetDividedBySevenHalfUp() {
+        assertEquals(Money.fromCents(100_000L), WeeklyDayPlan.dailyNorm(Money.fromCents(700_000L)))
+        // 1,500,000 / 7 half-up is 214,286¢, not truncating 214,285¢.
+        assertEquals(Money.fromCents(214_286L), WeeklyDayPlan.dailyNorm(Money.fromCents(1_500_000L)))
+    }
 
     @Test
     fun sundayWeek_todayIsFirst_restAreFutureNeeded() {
@@ -15,15 +23,15 @@ class WeeklyDayPlanTest {
         val rows = WeeklyDayPlan.rows(
             weekStart = sunday,
             today = sunday,
-            grossCentsBySqliteDow = mapOf(0 to 99_090L),
-            dailyNeeded = needed,
+            grossCentsByDate = mapOf(sunday to 99_090L),
+            dailyPlanNorm = Money.fromCents(171_559L),
+            targetAmount = Money.fromCents(1_300_000L),
         )
 
         assertEquals(7, rows.size)
         assertEquals(sunday, rows.first().date)
         assertEquals(LocalDate.of(2026, 10, 24), rows.last().date)
         assertEquals(DayPlanStatus.TODAY, rows.first().status)
-        assertEquals(58, rows.first().planPercent)
         assertEquals(Money.fromCents(99_090L), rows.first().gross)
         rows.drop(1).forEach { row ->
             assertEquals(DayPlanStatus.FUTURE, row.status)
@@ -32,60 +40,61 @@ class WeeklyDayPlanTest {
     }
 
     @Test
-    fun mondayWeek_marksPastMetMissedTodayAndFuture() {
+    fun mondayWeek_marksPastMetMissedTodayBookedAndFuture() {
         val monday = LocalDate.of(2026, 10, 19)
         val wednesday = LocalDate.of(2026, 10, 21)
+        val friday = LocalDate.of(2026, 10, 23)
         val rows = WeeklyDayPlan.rows(
             weekStart = monday,
             today = wednesday,
-            grossCentsBySqliteDow = mapOf(
-                1 to 200_000L,
-                2 to 10_000L,
-                3 to 50_000L,
+            grossCentsByDate = mapOf(
+                monday to 200_000L,
+                monday.plusDays(1) to 10_000L,
+                wednesday to 50_000L,
+                friday to 80_000L,
             ),
-            dailyNeeded = needed,
+            dailyPlanNorm = Money.fromCents(171_559L),
+            targetAmount = Money.fromCents(1_300_000L),
         )
 
-        assertEquals(listOf(monday.plusDays(0), monday.plusDays(6)), listOf(rows.first().date, rows.last().date))
         assertEquals(DayPlanStatus.PAST_MET, rows[0].status)
         assertEquals(DayPlanStatus.PAST_MISSED, rows[1].status)
         assertEquals(DayPlanStatus.TODAY, rows[2].status)
         assertEquals(50_000L, rows[2].gross.cents)
-        rows.drop(3).forEach { assertEquals(DayPlanStatus.FUTURE, it.status) }
+        assertEquals(DayPlanStatus.FUTURE, rows[3].status)
+        assertEquals(DayPlanStatus.FUTURE_BOOKED, rows[4].status)
+        assertEquals(80_000L, rows[4].gross.cents)
+        assertEquals(DayPlanStatus.FUTURE, rows[5].status)
+        assertEquals(DayPlanStatus.FUTURE, rows[6].status)
+    }
+
+    @Test
+    fun pastDayStatus_usesStableNormNotRemainderPace() {
+        val monday = LocalDate.of(2026, 10, 19)
+        val wednesday = LocalDate.of(2026, 10, 21)
+        val earned = 100_000L
+        val rows = WeeklyDayPlan.rows(
+            weekStart = monday,
+            today = wednesday,
+            grossCentsByDate = mapOf(monday to earned),
+            dailyPlanNorm = norm,
+            targetAmount = goal,
+        )
+        assertEquals(DayPlanStatus.PAST_MET, rows[0].status)
+        val leftoverNormWouldMiss = WeeklyDayPlan.rows(
+            weekStart = monday,
+            today = wednesday,
+            grossCentsByDate = mapOf(monday to earned),
+            dailyPlanNorm = Money.fromCents(500_000L),
+            targetAmount = goal,
+        )
+        assertEquals(DayPlanStatus.PAST_MISSED, leftoverNormWouldMiss[0].status)
     }
 
     @Test
     fun percentRoundsHalfUpAndZeroNeedStaysZero() {
-        assertEquals(58, WeeklyDayPlan.percentOf(Money.fromCents(99_090L), needed))
+        assertEquals(58, WeeklyDayPlan.percentOf(Money.fromCents(99_090L), Money.fromCents(171_559L)))
         assertEquals(0, WeeklyDayPlan.percentOf(Money.ZERO, Money.ZERO))
         assertEquals(100, WeeklyDayPlan.percentOf(Money.fromCents(1L), Money.ZERO))
-    }
-
-    @Test
-    fun dailyNorm_isTargetDividedBySeven() {
-        assertEquals(Money.fromCents(100_000L), WeeklyDayPlan.dailyNorm(Money.fromCents(700_000L)))
-    }
-
-    @Test
-    fun pastDayStatus_usesPassedNormNotRemainderPace() {
-        val monday = LocalDate.of(2026, 10, 19)
-        val wednesday = LocalDate.of(2026, 10, 21)
-        val earned = Money.fromCents(100_000L)
-        val remainderPace = Money.fromCents(500_000L)
-        val stableNorm = WeeklyDayPlan.dailyNorm(Money.fromCents(700_000L))
-        val missedIfRemainder = WeeklyDayPlan.rows(
-            weekStart = monday,
-            today = wednesday,
-            grossCentsBySqliteDow = mapOf(1 to earned.cents),
-            dailyNeeded = remainderPace,
-        )
-        val metWithNorm = WeeklyDayPlan.rows(
-            weekStart = monday,
-            today = wednesday,
-            grossCentsBySqliteDow = mapOf(1 to earned.cents),
-            dailyNeeded = stableNorm,
-        )
-        assertEquals(DayPlanStatus.PAST_MISSED, missedIfRemainder[0].status)
-        assertEquals(DayPlanStatus.PAST_MET, metWithNorm[0].status)
     }
 }
