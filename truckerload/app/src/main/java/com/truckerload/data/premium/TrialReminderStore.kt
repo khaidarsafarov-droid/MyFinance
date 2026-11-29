@@ -1,6 +1,7 @@
 package com.truckerload.data.premium
 
 import android.content.Context
+import androidx.core.content.edit
 import com.truckerload.domain.premium.TrialOfferSignals
 import com.truckerload.domain.premium.TrialReminderState
 
@@ -44,6 +45,11 @@ class TrialReminderStore(context: Context) {
         if (!billingPeriod.isNullOrBlank()) editor.putString(KEY_PERIOD, billingPeriod)
         if (!formattedPrice.isNullOrBlank()) editor.putString(KEY_PRICE, formattedPrice)
         editor.apply()
+    }
+
+    /** A yearly trial: the "/month" reminder must not reuse a monthly price. */
+    fun clearOfferPrice() {
+        prefs.edit { remove(KEY_PRICE) }
     }
 
     fun markLaunchedWithFreeMonth(atMillis: Long) {
