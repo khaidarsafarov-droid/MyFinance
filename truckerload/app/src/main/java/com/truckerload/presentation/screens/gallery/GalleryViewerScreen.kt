@@ -6,6 +6,11 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import com.truckerload.presentation.theme.SoftUiShapes
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -175,6 +180,16 @@ internal fun GalleryViewerContent(
         onBack = onBack,
         showPhoneMenu = false,
         actions = {
+            if (isPdfPath(current.filePath)) {
+                val context = LocalContext.current
+                IconButton(onClick = { openGalleryPdf(context, current.filePath) }) {
+                    Icon(
+                        AppIcons.OpenInNew,
+                        contentDescription = stringResource(R.string.gallery_open_pdf),
+                        tint = brand.heroText,
+                    )
+                }
+            }
             IconButton(onClick = { onShare(current) }) {
                 Icon(AppIcons.Share, contentDescription = stringResource(R.string.share), tint = brand.heroText)
             }
@@ -223,7 +238,9 @@ private fun ZoomableGalleryPage(
     offset: Offset,
     onTransform: (zoom: Float, pan: Offset) -> Unit,
 ) {
-    val bitmap = rememberGalleryThumbnail(item.filePath, 1440)
+    val pdfPageCount = rememberPdfPageCount(item.filePath)
+    var pdfPage by remember(item.id) { mutableStateOf(0) }
+    val bitmap = rememberGalleryThumbnail(item.filePath, 1440, pageIndex = pdfPage)
     val transform = rememberUpdatedState(onTransform)
     val zoomed = rememberUpdatedState(scale > 1.02f)
     Box(
@@ -261,7 +278,53 @@ private fun ZoomableGalleryPage(
                 modifier = Modifier.padding(24.dp),
             )
         }
+        PdfPageChrome(page = pdfPage, pageCount = pdfPageCount, onPage = { pdfPage = it })
     }
+}
+
+@Composable
+private fun BoxScope.PdfPageChrome(page: Int, pageCount: Int, onPage: (Int) -> Unit) {
+    if (pageCount <= 1) return
+    IconButton(
+        onClick = { onPage((page - 1).coerceAtLeast(0)) },
+        enabled = page > 0,
+        modifier = Modifier
+            .align(Alignment.CenterStart)
+            .padding(8.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)),
+    ) {
+        Icon(
+            AppIcons.ChevronLeft,
+            contentDescription = stringResource(R.string.gallery_pdf_previous),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    }
+    IconButton(
+        onClick = { onPage((page + 1).coerceAtMost(pageCount - 1)) },
+        enabled = page < pageCount - 1,
+        modifier = Modifier
+            .align(Alignment.CenterEnd)
+            .padding(8.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)),
+    ) {
+        Icon(
+            AppIcons.ChevronRight,
+            contentDescription = stringResource(R.string.gallery_pdf_next),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    }
+    Text(
+        text = stringResource(R.string.gallery_page, page + 1, pageCount),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(16.dp)
+            .clip(SoftUiShapes.Chip)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    )
 }
 
 /**

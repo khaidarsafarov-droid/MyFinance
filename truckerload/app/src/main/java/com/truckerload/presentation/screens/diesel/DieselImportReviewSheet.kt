@@ -15,8 +15,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,6 +34,7 @@ import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.domain.importing.DieselImportAction
 import com.truckerload.domain.importing.DieselImportReview
 import com.truckerload.domain.model.Diesel
+import com.truckerload.presentation.components.AdaptiveAlertDialog
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.components.TlOutlinedButton
 import com.truckerload.presentation.theme.BentoGlassCard
@@ -49,6 +55,7 @@ fun DieselImportReviewSheet(
 ) {
     val tc = LocalTruckColors.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var showReplaceConfirm by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = { if (!isApplying) onDismiss() },
@@ -116,19 +123,22 @@ fun DieselImportReviewSheet(
             }
 
             if (review.hasConflict) {
-                TlOutlinedButton(
+                TlButton(
                     onClick = { onApply(DieselImportAction.ADD_FROM_FILE) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isApplying,
                 ) {
                     Text(stringResource(R.string.diesel_import_add_from_file))
                 }
-                TlButton(
-                    onClick = { onApply(DieselImportAction.REPLACE_WEEK) },
+                TlOutlinedButton(
+                    onClick = { showReplaceConfirm = true },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isApplying,
                 ) {
-                    Text(stringResource(R.string.diesel_import_replace_week))
+                    Text(
+                        text = stringResource(R.string.diesel_import_replace_week),
+                        color = tc.Danger,
+                    )
                 }
             } else {
                 TlButton(
@@ -148,6 +158,43 @@ fun DieselImportReviewSheet(
                 Text(stringResource(R.string.common_cancel))
             }
         }
+    }
+    if (showReplaceConfirm) {
+        AdaptiveAlertDialog(
+            onDismissRequest = { showReplaceConfirm = false },
+            title = { Text(stringResource(R.string.diesel_import_replace_confirm_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.diesel_import_replace_confirm_body,
+                        review.existing.size,
+                        review.importedPreview.size,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showReplaceConfirm = false
+                        onApply(DieselImportAction.REPLACE_WEEK)
+                    },
+                    enabled = !isApplying,
+                ) {
+                    Text(
+                        text = stringResource(R.string.diesel_import_replace_confirm),
+                        color = tc.Danger,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showReplaceConfirm = false },
+                    enabled = !isApplying,
+                ) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
     }
 }
 
@@ -213,11 +260,7 @@ private fun CompareLine(label: String, count: Int, total: Double, gallons: Doubl
 }
 
 @Composable
-private fun ImportFillRow(
-    diesel: Diesel,
-    editable: Boolean,
-    onClick: () -> Unit,
-) {
+private fun ImportFillRow(diesel: Diesel, editable: Boolean, onClick: () -> Unit) {
     val tc = LocalTruckColors.current
     BentoGlassCard(
         modifier = Modifier
@@ -267,5 +310,4 @@ private fun ImportFillRow(
     }
 }
 
-private fun DieselImportReview.weekRangeLabel(): String =
-    "${import.weekStartDate} – ${import.weekEndDate}"
+private fun DieselImportReview.weekRangeLabel(): String = "${import.weekStartDate} – ${import.weekEndDate}"

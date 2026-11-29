@@ -8,6 +8,7 @@ import com.truckerload.domain.money.UnitPrice
 import com.truckerload.domain.money.sum
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.MaintenanceArchiveEntry
+import com.truckerload.domain.model.MiscExpense
 import com.truckerload.domain.model.formatLoadRoute
 import com.truckerload.domain.model.withRouteMetrics
 import com.truckerload.domain.tax.AccountantExportSection
@@ -26,6 +27,56 @@ import java.util.Locale
  */
 object AccountantWorkbookBuilder {
 
+    /**
+     * All user-visible workbook text. Defaults match the historical Russian export
+     * so unit tests stay stable; the share path overwrites this from string resources.
+     */
+    @Suppress("LongParameterList")
+    data class Labels(
+        val summarySheet: String = "Сводка",
+        val loadsSheet: String = "Грузы",
+        val dieselSheet: String = "Дизель",
+        val perDiemSheet: String = "Суточные",
+        val maintenanceSheet: String = "ТО",
+        val miscSheet: String = "Прочие расходы",
+        val title: String = "%1\$s — отчёт для бухгалтера",
+        val year: String = "Год",
+        val gross: String = "Валовой доход (зарплата), USD",
+        val loadsCount: String = "Грузов",
+        val loadsTotal: String = "Сумма ставок грузов, USD",
+        val dieselCount: String = "Заправок дизеля",
+        val dieselTotal: String = "Дизель всего, USD",
+        val perDiemDays: String = "Дней на рейсах (суточные)",
+        val perDiemRate: String = "Ставка суточных, USD/день",
+        val perDiemTotal: String = "Суточные всего, USD",
+        val maintCount: String = "Записей ТО",
+        val maintTotal: String = "ТО всего, USD",
+        val miscCount: String = "Прочих расходов",
+        val miscTotal: String = "Прочие расходы всего, USD",
+        val hintLabel: String = "Подсказка",
+        val hint: String = "Каждый лист — отдельная таблица. " +
+            "Откройте в Excel / Google Таблицах. Отправьте через Telegram, WhatsApp или почту.",
+        val colDate: String = "Дата",
+        val colTripId: String = "Trip ID",
+        val colRoute: String = "Маршрут",
+        val colRate: String = "Ставка, USD",
+        val colRpm: String = "RPM",
+        val colDaysOnTrip: String = "Дней на рейсе",
+        val colWeek: String = "Неделя",
+        val colYear: String = "Год",
+        val colWeekStart: String = "Начало недели",
+        val colWeekEnd: String = "Конец недели",
+        val colAmount: String = "Сумма, USD",
+        val colSavings: String = "Экономия, USD",
+        val colLocation: String = "Место",
+        val colOnDutyDate: String = "Дата на рейсе",
+        val colService: String = "Услуга",
+        val colDescription: String = "Описание",
+        val colMaintDate: String = "Дата ТО",
+        val total: String = "ИТОГО",
+        val totalDays: String = "ИТОГО (%1\$d дн.)",
+    )
+
     data class Input(
         val year: Int,
         val loads: List<Load>,
@@ -41,6 +92,8 @@ object AccountantWorkbookBuilder {
         val volumeHeader: String = "Галлоны",
         val priceHeader: String = "Цена / гал",
         val discountHeader: String = "Цена со скидкой / гал",
+        val labels: Labels = Labels(),
+        val miscExpenses: List<MiscExpense> = emptyList(),
     )
 
     fun resolveSections(requested: Set<AccountantExportSection>): Set<AccountantExportSection> {
@@ -71,12 +124,15 @@ object AccountantWorkbookBuilder {
         if (AccountantExportSection.MAINTENANCE in sections) {
             sheets += maintenanceSheet(input)
         }
+        if (input.miscExpenses.isNotEmpty()) {
+            sheets += miscExpensesSheet(input)
+        }
         return buildString {
             appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
             appendLine("""<?mso-application progid="Excel.Sheet"?>""")
             appendLine(
                 """<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"""" +
-                        """ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">""",
+                    """ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">""",
             )
             appendLine(WORKBOOK_STYLES)
             sheets.forEach { append(it) }
@@ -88,6 +144,7 @@ object AccountantWorkbookBuilder {
         val resolved = resolveSections(sections)
         return when {
             resolved.size >= 4 -> "All"
+
             resolved.size == 1 -> when (resolved.first()) {
                 AccountantExportSection.LOADS -> "Loads"
                 AccountantExportSection.DIESEL -> "Diesel"
@@ -101,57 +158,62 @@ object AccountantWorkbookBuilder {
     }
 
     private fun summarySheet(input: Input, sections: Set<AccountantExportSection>): String {
+        val l = input.labels
         val loadsTotal = input.loads.map { it.totalRate }.sum()
         val dieselTotal = input.diesel.map { it.totalAmount }.sum()
         val perDiemDays = input.perDiemDates.size
         val perDiemTotal = PerDiemCalculator.amount(perDiemDays)
         val maintenanceTotal = input.maintenance.map { it.amount }.sum()
+        val miscTotal = input.miscExpenses.map { it.amount }.sum()
         val rows = mutableListOf(
-            listOf(text("${BrandConstants.DISPLAY_NAME} — отчёт для бухгалтера"), blank()),
-            listOf(text("Год"), integerCell(input.year)),
-            listOf(text("Валовой доход (зарплата), USD"), moneyCell(input.grossIncome)),
+            listOf(text(l.title.replace("%1\$s", BrandConstants.DISPLAY_NAME)), blank()),
+            listOf(text(l.year), integerCell(input.year)),
+            listOf(text(l.gross), moneyCell(input.grossIncome)),
             listOf(blank(), blank()),
         )
         if (AccountantExportSection.LOADS in sections) {
-            rows += listOf(text("Грузов"), integerCell(input.loads.size))
-            rows += listOf(text("Сумма ставок грузов, USD"), moneyCell(loadsTotal))
+            rows += listOf(text(l.loadsCount), integerCell(input.loads.size))
+            rows += listOf(text(l.loadsTotal), moneyCell(loadsTotal))
         }
         if (AccountantExportSection.DIESEL in sections) {
-            rows += listOf(text("Заправок дизеля"), integerCell(input.diesel.size))
-            rows += listOf(text("Дизель всего, USD"), moneyCell(dieselTotal))
+            rows += listOf(text(l.dieselCount), integerCell(input.diesel.size))
+            rows += listOf(text(l.dieselTotal), moneyCell(dieselTotal))
         }
         if (AccountantExportSection.PER_DIEM in sections) {
-            rows += listOf(text("Дней на рейсах (суточные)"), integerCell(perDiemDays))
-            rows += listOf(text("Ставка суточных, USD/день"), moneyCell(PerDiemCalculator.DAILY_RATE))
-            rows += listOf(text("Суточные 100%, USD"), moneyCell(perDiemTotal))
+            rows += listOf(text(l.perDiemDays), integerCell(perDiemDays))
+            rows += listOf(text(l.perDiemRate), moneyCell(PerDiemCalculator.DAILY_RATE))
+            rows += listOf(text(l.perDiemFull), moneyCell(perDiemTotal))
             rows += listOf(
-                text("Суточные к вычету (80%), USD"),
+                text(l.perDiemDeductible),
                 moneyCell(PerDiemCalculator.deductibleAmount(perDiemDays)),
             )
         }
         if (AccountantExportSection.MAINTENANCE in sections) {
-            rows += listOf(text("Записей ТО"), integerCell(input.maintenance.size))
-            rows += listOf(text("ТО всего, USD"), moneyCell(maintenanceTotal))
+            rows += listOf(text(l.maintCount), integerCell(input.maintenance.size))
+            rows += listOf(text(l.maintTotal), moneyCell(maintenanceTotal))
+        }
+        if (input.miscExpenses.isNotEmpty()) {
+            rows += listOf(text(l.miscCount), integerCell(input.miscExpenses.size))
+            rows += listOf(text(l.miscTotal), moneyCell(miscTotal))
         }
         rows += listOf(blank(), blank())
         rows += listOf(
-            text("Подсказка"),
-            text(
-                "Каждый лист — отдельная таблица. Откройте в Excel / Google Таблицах. Отправьте через Telegram, WhatsApp или почту.",
-            ),
+            text(l.hintLabel),
+            text(l.hint),
         )
-        return worksheet("Сводка", rows, headerRow = false)
+        return worksheet(l.summarySheet, rows, headerRow = false)
     }
 
     private fun loadsSheet(input: Input): String {
+        val l = input.labels
         val header = listOf(
-            text("Дата"),
-            text("Trip ID"),
-            text("Маршрут"),
-            text("Ставка, USD"),
-            text(if (input.metric) input.distanceHeader else "Мили"),
-            text("RPM"),
-            text("Дней на рейсе"),
+            text(l.colDate),
+            text(l.colTripId),
+            text(l.colRoute),
+            text(l.colRate),
+            text(input.distanceHeader),
+            text(l.colRpm),
+            text(l.colDaysOnTrip),
         )
         val body = input.loads
             .sortedBy { it.date }
@@ -173,21 +235,22 @@ object AccountantWorkbookBuilder {
                     integerCell(days),
                 )
             }
-        return worksheet("Грузы", listOf(header) + body, headerRow = true)
+        return worksheet(l.loadsSheet, listOf(header) + body, headerRow = true)
     }
 
     private fun dieselSheet(input: Input): String {
+        val l = input.labels
         val header = listOf(
-            text("Неделя"),
-            text("Год"),
-            text("Начало недели"),
-            text("Конец недели"),
-            text("Сумма, USD"),
-            text(if (input.metric) input.volumeHeader else "Галлоны"),
-            text(if (input.metric) input.priceHeader else "Цена / гал"),
-            text(if (input.metric) input.discountHeader else "Цена со скидкой / гал"),
-            text("Экономия, USD"),
-            text("Место"),
+            text(l.colWeek),
+            text(l.colYear),
+            text(l.colWeekStart),
+            text(l.colWeekEnd),
+            text(l.colAmount),
+            text(input.volumeHeader),
+            text(input.priceHeader),
+            text(input.discountHeader),
+            text(l.colSavings),
+            text(l.colLocation),
         )
         val body = input.diesel
             .sortedWith(compareBy({ it.year }, { it.weekNumber }))
@@ -209,26 +272,28 @@ object AccountantWorkbookBuilder {
                     text(entry.location.orEmpty()),
                 )
             }
-        return worksheet("Дизель", listOf(header) + body, headerRow = true)
+        return worksheet(l.dieselSheet, listOf(header) + body, headerRow = true)
     }
 
     private fun perDiemSheet(input: Input): String {
-        val header = listOf(text("Дата на рейсе"), text("Ставка, USD"), text("К вычету (80%), USD"))
+        val l = input.labels
+        val header = listOf(text(l.colOnDutyDate), text(l.colRate), text(l.colDeductible))
         val rate = PerDiemCalculator.DAILY_RATE
         val deductible = PerDiemCalculator.deductibleAmount(1)
         val body = input.perDiemDates.sorted().map { date ->
             listOf(dateCell(date), moneyCell(rate), moneyCell(deductible))
         }
         val totalRow = listOf(
-            text("ИТОГО (${input.perDiemDates.size} дн.)"),
+            text(l.totalDays.replace("%1\$d", input.perDiemDates.size.toString())),
             moneyCell(rate),
             moneyCell(PerDiemCalculator.deductibleAmount(input.perDiemDates.size)),
         )
-        return worksheet("Суточные", listOf(header) + body + listOf(totalRow), headerRow = true)
+        return worksheet(l.perDiemSheet, listOf(header) + body + listOf(totalRow), headerRow = true)
     }
 
     private fun maintenanceSheet(input: Input): String {
-        val header = listOf(text("Дата ТО"), text("Услуга"), text("Описание"), text("Сумма, USD"))
+        val l = input.labels
+        val header = listOf(text(l.colMaintDate), text(l.colService), text(l.colDescription), text(l.colAmount))
         val body = input.maintenance.map { entry ->
             listOf(
                 dateCell(entry.serviceDate),
@@ -238,12 +303,32 @@ object AccountantWorkbookBuilder {
             )
         }
         val total = listOf(
-            text("ИТОГО"),
+            text(l.total),
             blank(),
             blank(),
             moneyCell(input.maintenance.map { it.amount }.sum()),
         )
-        return worksheet("ТО", listOf(header) + body + listOf(total), headerRow = true)
+        return worksheet(l.maintenanceSheet, listOf(header) + body + listOf(total), headerRow = true)
+    }
+
+    private fun miscExpensesSheet(input: Input): String {
+        val l = input.labels
+        val header = listOf(text(l.colDate), text(l.colDescription), text(l.colAmount))
+        val body = input.miscExpenses
+            .sortedBy { it.date }
+            .map { entry ->
+                listOf(
+                    dateCell(entry.date),
+                    text(entry.description),
+                    moneyCell(entry.amount),
+                )
+            }
+        val total = listOf(
+            text(l.total),
+            blank(),
+            moneyCell(input.miscExpenses.map { it.amount }.sum()),
+        )
+        return worksheet(l.miscSheet, listOf(header) + body + listOf(total), headerRow = true)
     }
 
     private fun worksheet(name: String, rows: List<List<Cell>>, headerRow: Boolean): String {
@@ -271,8 +356,8 @@ object AccountantWorkbookBuilder {
 
     private fun blank(): Cell = text("")
 
-    private fun number(value: String, styleId: String): Cell =
-        Cell(value = value, type = TYPE_NUMBER, styleId = styleId)
+    @Suppress("MaxLineLength")
+    private fun number(value: String, styleId: String): Cell = Cell(value = value, type = TYPE_NUMBER, styleId = styleId)
 
     private fun moneyCell(value: Money): Cell = number(value.formatPlain(), STYLE_MONEY)
 
@@ -309,18 +394,13 @@ object AccountantWorkbookBuilder {
 
     private fun formatDecimal2(value: Double): String = String.format(Locale.ROOT, "%.2f", value)
 
-    fun xmlEscape(value: String): String =
-        value
-            .replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace("\"", "&quot;")
+    fun xmlEscape(value: String): String = value
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
 
-    private data class Cell(
-        val value: String,
-        val type: String = TYPE_STRING,
-        val styleId: String? = null,
-    )
+    private data class Cell(val value: String, val type: String = TYPE_STRING, val styleId: String? = null)
 
     private const val TYPE_STRING = "String"
     private const val TYPE_NUMBER = "Number"

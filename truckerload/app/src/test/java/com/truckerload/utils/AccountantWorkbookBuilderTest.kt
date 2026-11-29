@@ -5,6 +5,7 @@ package com.truckerload.utils
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.MaintenanceArchiveEntry
+import com.truckerload.domain.model.MiscExpense
 import com.truckerload.domain.model.formatLoadRoute
 import com.truckerload.domain.model.withRouteMetrics
 import com.truckerload.domain.money.Money
@@ -400,11 +401,64 @@ class AccountantWorkbookBuilderTest {
 
     private fun blank() = text("")
 
-    private fun number(value: String, style: String) =
-        XmlCell(type = "Number", style = style, value = value)
+    private fun number(value: String, style: String) = XmlCell(type = "Number", style = style, value = value)
 
-    private fun date(iso: String) =
-        XmlCell(type = "DateTime", style = "Date", value = "${iso}T00:00:00.000")
+    private fun date(iso: String) = XmlCell(type = "DateTime", style = "Date", value = "${iso}T00:00:00.000")
+
+    @Test
+    fun buildXml_imperialHeaders_usePassedLabelsNotRussianFallback() {
+        val xml = AccountantWorkbookBuilder.buildXml(
+            input = sampleInput().copy(
+                metric = false,
+                distanceHeader = "Miles",
+                volumeHeader = "Gallons",
+                priceHeader = "Price / gal",
+                discountHeader = "Discount price / gal",
+                labels = AccountantWorkbookBuilder.Labels(
+                    loadsSheet = "Loads",
+                    dieselSheet = "Diesel",
+                ),
+            ),
+            requested = setOf(AccountantExportSection.LOADS, AccountantExportSection.DIESEL),
+        )
+        val loadHeader = sheetRows(xml, "Loads")[0].map { it.value }
+        assertTrue(loadHeader.contains("Miles"))
+        assertFalse(loadHeader.contains("Мили"))
+        val dieselHeader = sheetRows(xml, "Diesel")[0].map { it.value }
+        assertEquals(
+            listOf(
+                "Неделя", "Год", "Начало недели", "Конец недели", "Сумма, USD",
+                "Gallons", "Price / gal", "Discount price / gal", "Экономия, USD", "Место",
+            ),
+            dieselHeader,
+        )
+    }
+
+    @Test
+    fun buildXml_miscExpenses_addsSheetAndSummaryTotals() {
+        val expense = MiscExpense(
+            id = 1,
+            amount = Money.fromDollars(42.5),
+            description = "Scale ticket",
+            date = "2026-04-02",
+            createdAt = 1L,
+            updatedAt = 1L,
+        )
+        val xml = AccountantWorkbookBuilder.buildXml(
+            input = sampleInput().copy(miscExpenses = listOf(expense)),
+            requested = setOf(AccountantExportSection.ALL),
+        )
+        assertTrue(xml.contains("""ss:Name="Прочие расходы""""))
+        val summary = sheetRows(xml, "Сводка").associate { it[0].value to it.getOrNull(1) }
+        assertEquals(number("1", "Integer"), summary.getValue("Прочих расходов"))
+        assertEquals(number("42.50", "Money"), summary.getValue("Прочие расходы всего, USD"))
+        val rows = sheetRows(xml, "Прочие расходы")
+        assertEquals(listOf("Дата", "Описание", "Сумма, USD"), rows[0].map { it.value })
+        assertEquals("Scale ticket", rows[1][1].value)
+        assertEquals(number("42.50", "Money"), rows[1][2])
+        assertEquals("ИТОГО", rows[2][0].value)
+        assertEquals(number("42.50", "Money"), rows[2][2])
+    }
 
     private fun sampleInput() = AccountantWorkbookBuilder.Input(
         year = 2026,
@@ -457,11 +511,7 @@ class AccountantWorkbookBuilderTest {
         addedAt = 1L,
     )
 
-    private data class XmlCell(
-        val type: String,
-        val style: String?,
-        val value: String,
-    )
+    private data class XmlCell(val type: String, val style: String?, val value: String)
 
     private companion object {
         val rowPattern = Regex(

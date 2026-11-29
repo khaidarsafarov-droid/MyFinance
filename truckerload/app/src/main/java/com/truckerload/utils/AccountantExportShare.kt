@@ -26,7 +26,8 @@ object AccountantExportShare {
         input: AccountantWorkbookBuilder.Input,
         sections: Set<AccountantExportSection>,
     ): File = withContext(Dispatchers.IO) {
-        val xml = AccountantWorkbookBuilder.buildXml(input, sections)
+        val localized = AccountantWorkbookLabels.apply(context, input)
+        val xml = AccountantWorkbookBuilder.buildXml(localized, sections)
         val label = AccountantWorkbookBuilder.fileLabel(sections)
         val dir = File(context.getExternalFilesDir(null), EXPORTS_SUBDIR).apply { mkdirs() }
         val name = "${BrandConstants.FILE_PREFIX}_Tax_${input.year}_${label}_${

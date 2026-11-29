@@ -205,17 +205,18 @@ fun HomeScreen(
     val undoLabel = stringResource(R.string.common_undo)
     val deletedLabel = stringResource(R.string.home_load_deleted_snackbar)
     LaunchedEffect(undoDeleteId) {
-        if (undoDeleteId == null) return@LaunchedEffect
+        val targetId = undoDeleteId ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
             message = deletedLabel,
             actionLabel = undoLabel,
-            duration = SnackbarDuration.Short,
+            duration = SnackbarDuration.Long,
             withDismissAction = true,
         )
         if (result == SnackbarResult.ActionPerformed) {
             viewModel.undoDeleteLoad()
+        } else {
+            viewModel.confirmDeleteLoad(targetId)
         }
-        // Dismiss / timeout: HomeViewModel commits after UNDO_DELETE_WINDOW_MS.
     }
 
     LaunchedEffect(shareNotice?.token) {
