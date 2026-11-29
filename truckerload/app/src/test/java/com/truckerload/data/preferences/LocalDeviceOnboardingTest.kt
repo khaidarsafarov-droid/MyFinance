@@ -28,10 +28,10 @@ class LocalDeviceOnboardingTest {
     }
 
     @Test
-    fun namesAreValid_requiresBothFirstAndLast() {
-        assertFalse(LocalDeviceOnboarding.namesAreValid("", "Ivanov"))
-        assertFalse(LocalDeviceOnboarding.namesAreValid("Ivan", "  "))
-        assertTrue(LocalDeviceOnboarding.namesAreValid(" Ivan ", "Ivanov"))
+    fun namesAreValid_needsOnlyFirstName() {
+        assertFalse(LocalDeviceOnboarding.namesAreValid(""))
+        assertFalse(LocalDeviceOnboarding.namesAreValid("   "))
+        assertTrue(LocalDeviceOnboarding.namesAreValid(" Ivan "))
     }
 
     @Test

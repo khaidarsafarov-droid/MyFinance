@@ -8,8 +8,8 @@ package com.truckerload.data.preferences
 object LocalDeviceOnboarding {
     const val LOCAL_EMAIL = "local@truckerload.local"
 
-    fun namesAreValid(givenName: String, familyName: String): Boolean =
-        givenName.trim().isNotBlank() && familyName.trim().isNotBlank()
+    /** A first name is enough; the last name is optional. */
+    fun namesAreValid(givenName: String): Boolean = givenName.trim().isNotBlank()
 
     fun complete(
         authStore: AuthStore,

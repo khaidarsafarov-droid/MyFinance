@@ -17,6 +17,7 @@ import com.truckerload.presentation.icons.AppIcons
 internal fun SettingsBody(
     csvMark: SettingsPremiumMark,
     telegramMark: SettingsPremiumMark,
+    telegramSubtitle: String,
     languageValue: String,
     unitsValue: String,
     weekValue: String,
@@ -105,7 +106,7 @@ internal fun SettingsBody(
             SettingsNavRow(
                 icon = AppIcons.Send,
                 title = stringResource(R.string.settings_row_telegram),
-                subtitle = stringResource(R.string.settings_row_telegram_subtitle),
+                subtitle = telegramSubtitle,
                 mark = telegramMark,
                 onClick = onTelegram,
             )

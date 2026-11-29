@@ -42,9 +42,7 @@ fun FirstRunNameScreen(
     val tc = LocalTruckColors.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
-    val canSave = uiState.givenName.isNotBlank() &&
-        uiState.familyName.isNotBlank() &&
-        !uiState.isSaving
+    val canSave = uiState.givenName.isNotBlank() && !uiState.isSaving
 
     Box(
         modifier = Modifier
@@ -68,7 +66,14 @@ fun FirstRunNameScreen(
                     color = LocalBrandPalette.current.textPrimary,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.first_run_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LocalBrandPalette.current.textSecondary,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(24.dp))
                 OutlinedTextField(
                     value = uiState.givenName,
                     onValueChange = viewModel::onGivenNameChanged,

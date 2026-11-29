@@ -16,11 +16,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.data.preferences.SettingsDataStore
+import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.DistanceUnitPolicy
@@ -69,6 +72,18 @@ fun SettingsScreen(
 
     var detail by remember { mutableStateOf<SettingsDetail?>(null) }
     var paywallOpen by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val telegramChatId by remember { SettingsDataStore(context).observeTelegramChatId() }
+        .collectAsStateWithLifecycle(initialValue = null)
+    // Re-read when the Telegram sheet closes, so a key added there shows up in the row.
+    val telegramHasToken = remember(detail) { TelegramTokenStore(context).hasToken() }
+    val telegramSubtitle = stringResource(
+        TelegramRowStatus.subtitleRes(
+            premiumUnlocked = premium.allows(PremiumFeature.TELEGRAM),
+            hasToken = telegramHasToken,
+            chatLinked = telegramChatId != null,
+        ),
+    )
     var cardsShown by remember { mutableStateOf(motionSettled) }
     LaunchedEffect(motionSettled) {
         if (motionSettled) cardsShown = true
@@ -148,6 +163,7 @@ fun SettingsScreen(
                     SettingsBody(
                         csvMark = SettingsPremiumState.mark(true, premium.allows(PremiumFeature.EXPORT)),
                         telegramMark = SettingsPremiumState.mark(true, premium.allows(PremiumFeature.TELEGRAM)),
+                        telegramSubtitle = telegramSubtitle,
                         languageValue = languageValue,
                         unitsValue = unitsValue,
                         weekValue = weekValue,
