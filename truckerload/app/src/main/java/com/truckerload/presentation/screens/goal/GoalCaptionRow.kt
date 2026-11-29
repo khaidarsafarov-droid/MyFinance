@@ -1,14 +1,10 @@
 package com.truckerload.presentation.screens.goal
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +22,13 @@ import androidx.compose.ui.unit.sp
  * a long value such as "245% de l'objectif" would meet the pace caption.
  */
 @Composable
-internal fun GoalCaptionRow(percentText: String, expectedText: String, color: Color, modifier: Modifier = Modifier) {
+internal fun GoalCaptionRow(
+    percentText: String,
+    expectedText: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    expectedColor: Color = color,
+) {
     val base = MaterialTheme.typography.bodyMedium
     BoxWithConstraints(
         modifier
@@ -47,7 +49,7 @@ internal fun GoalCaptionRow(percentText: String, expectedText: String, color: Co
         }
         while (
             sizeSp > MIN_SP &&
-            width(percentText, sizeSp, true) + width(expectedText, sizeSp, false) + gapPx > maxPx
+            width(percentText, sizeSp, true) + width(expectedText, sizeSp, true) + gapPx > maxPx
         ) {
             sizeSp -= SIZE_STEP_SP
         }
@@ -67,20 +69,16 @@ internal fun GoalCaptionRow(percentText: String, expectedText: String, color: Co
                 ),
             )
             Spacer(Modifier.weight(1f))
-            Box(
-                Modifier
-                    .width(1.dp)
-                    .height(14.dp)
-                    .background(color.copy(alpha = 0.7f)),
-            )
+            // Plain-language verdict ("Behind pace by $371") instead of a bare "| on pace $8,571".
             Text(
                 text = expectedText,
-                color = color,
+                color = expectedColor,
                 maxLines = 1,
                 softWrap = false,
                 modifier = Modifier.padding(start = 8.dp),
                 style = base.copy(
                     fontSize = sizeSp.sp,
+                    fontWeight = FontWeight.SemiBold,
                     fontFeatureSettings = "tnum",
                 ),
             )

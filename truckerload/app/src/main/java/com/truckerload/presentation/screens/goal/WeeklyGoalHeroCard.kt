@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,16 +34,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.truckerload.R
+import com.truckerload.domain.goal.GoalHeadline
+import com.truckerload.domain.goal.GoalVerdictKind
 import com.truckerload.domain.goal.WeeklyGoalCalculator
 import com.truckerload.domain.goal.WeeklyGoalProgress
+import com.truckerload.domain.money.Money
 import com.truckerload.presentation.components.LocalOpenDrawer
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -52,6 +58,7 @@ import com.truckerload.presentation.theme.motionDurationMs
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.presentation.utils.useNavigationRail
 
+@Suppress("LongMethod") // Linear hero layout; sections live in GoalProgressHero / GoalEmptyHero.
 @Composable
 internal fun GoalHeroCard(
     progress: WeeklyGoalProgress,
@@ -67,28 +74,14 @@ internal fun GoalHeroCard(
     onSuggestedGoal: (Double) -> Unit,
     motionSettled: Boolean,
     modifier: Modifier = Modifier,
+    lastWeekGross: Double = 0.0,
+    onQuickGoal: (Double) -> Unit = onSuggestedGoal,
 ) {
     val brand = LocalBrandPalette.current
     val openDrawer = LocalOpenDrawer.current
     val showMenu = !useNavigationRail()
     val onHero = brand.heroText
     val onHeroMuted = brand.heroTextMuted
-    val amount = MoneyFormat.formatCurrency(progress.currentGross)
-    val target = MoneyFormat.formatCurrency(progress.targetAmount)
-    val remaining = MoneyFormat.formatCurrency(progress.remainingAmount)
-    val perDay = MoneyFormat.formatCurrency(progress.dailyTargetNeeded)
-    val expected = MoneyFormat.formatCurrency(progress.expectedGrossByNow, decimals = 0)
-    val percent = WeeklyGoalCalculator.displayPercentLabel(
-        progress.currentGross.cents,
-        progress.targetAmount.cents,
-    )
-    val expectedFraction = if (progress.targetAmount.isPositive()) {
-        (progress.expectedGrossByNow.cents.toFloat() / progress.targetAmount.cents).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-    val barDescription = stringResource(R.string.goal_percent_caption, percent) +
-        ", " + stringResource(R.string.goal_expected_caption, expected)
 
     Column(
         modifier = modifier
@@ -155,8 +148,11 @@ internal fun GoalHeroCard(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp),
             )
         }
-        if (isEditingGoal) {
-            Column(
+        if (!isEditingGoal && GoalHeadline.isGoalMet(progress)) {
+            GoalMetBadge(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp))
+        }
+        when {
+            isEditingGoal -> Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, top = 16.dp)
@@ -175,72 +171,31 @@ internal fun GoalHeroCard(
                     onSuggestedGoal = onSuggestedGoal,
                 )
             }
-        } else {
-            Text(
-                text = stringResource(R.string.goal_earned_label),
-                color = onHeroMuted,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
+
+            !progress.targetAmount.isPositive() -> GoalEmptyHero(
+                progress = progress,
+                suggestedGoals = suggestedGoals,
+                lastWeekGross = lastWeekGross,
+                onQuickGoal = onQuickGoal,
+                onCustom = onStartEdit,
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 4.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                Text(
-                    text = amount,
-                    color = onHero,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 40.sp,
-                    lineHeight = 44.sp,
-                    style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Text(
-                    text = stringResource(R.string.goal_of_amount, target),
-                    color = onHeroMuted,
-                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                    modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
-                    maxLines = 1,
-                )
-            }
-            GoalHeroBar(
-                progressFraction = (progress.progressPercent / 100f).coerceIn(0f, 1f),
-                expectedFraction = expectedFraction,
+
+            else -> GoalProgressHero(
+                progress = progress,
                 motionSettled = motionSettled,
-                contentDescription = barDescription,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp),
+                onStartEdit = onStartEdit,
             )
-            GoalCaptionRow(
-                percentText = stringResource(R.string.goal_percent_caption, percent),
-                expectedText = stringResource(R.string.goal_expected_caption, expected),
-                color = onHero,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                HeroTile(
-                    label = stringResource(R.string.goal_tile_remaining),
-                    value = remaining,
-                    modifier = Modifier.weight(1f),
-                )
-                HeroTile(
-                    label = stringResource(R.string.goal_tile_per_day),
-                    value = perDay,
-                    modifier = Modifier.weight(1f),
-                )
-            }
         }
     }
 }
 
+internal fun Money.wholeDollars(): String = MoneyFormat.formatCurrency(this, decimals = 0)
+
+/** Secondary hero labels: brighter than heroTextMuted so they hold up in cab glare. */
+internal const val HERO_SECONDARY_ALPHA = 0.88f
+
 @Composable
-private fun GoalHeroBar(
+internal fun GoalHeroBar(
     progressFraction: Float,
     expectedFraction: Float,
     motionSettled: Boolean,
@@ -248,6 +203,7 @@ private fun GoalHeroBar(
     modifier: Modifier = Modifier,
 ) {
     val reduce = LocalReduceMotion.current
+    val brand = LocalBrandPalette.current
     var play by remember { mutableStateOf(false) }
     LaunchedEffect(motionSettled) {
         if (motionSettled) play = true
@@ -277,7 +233,7 @@ private fun GoalHeroBar(
                 .fillMaxWidth(fill.coerceIn(0f, 1f))
                 .height(6.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Color.White),
+                .background(Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd))),
         )
         if (play && expectedFraction > 0f) {
             Box(
@@ -299,7 +255,12 @@ private fun GoalHeroBar(
 }
 
 @Composable
-private fun HeroTile(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun HeroTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    valueColor: Color = LocalBrandPalette.current.heroText,
+) {
     Column(
         modifier = modifier
             .heightIn(min = 72.dp)
@@ -309,12 +270,12 @@ private fun HeroTile(label: String, value: String, modifier: Modifier = Modifier
     ) {
         Text(
             text = label,
-            color = LocalBrandPalette.current.heroTextMuted,
+            color = LocalBrandPalette.current.heroText.copy(alpha = HERO_SECONDARY_ALPHA),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
             text = value,
-            color = LocalBrandPalette.current.heroText,
+            color = valueColor,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
             modifier = Modifier.padding(top = 4.dp),

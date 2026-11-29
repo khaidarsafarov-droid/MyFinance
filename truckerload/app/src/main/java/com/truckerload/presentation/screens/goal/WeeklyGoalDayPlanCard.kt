@@ -45,13 +45,13 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.goal.DayPlanRow
 import com.truckerload.domain.goal.DayPlanStatus
+import com.truckerload.domain.goal.GoalHeadline
 import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.domain.money.Money
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalSemantics
-import com.truckerload.presentation.utils.MoneyFormat
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -62,7 +62,6 @@ internal fun WeeklyGoalDayPlanCard(
     modifier: Modifier = Modifier,
 ) {
     val brand = LocalBrandPalette.current
-    val semantic = LocalSemantics.current
     val shape = RoundedCornerShape(24.dp)
     Column(
         modifier = modifier
@@ -90,35 +89,24 @@ internal fun WeeklyGoalDayPlanCard(
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(semantic.warningContainer)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    AppIcons.CalendarMonth,
-                    contentDescription = null,
-                    tint = semantic.warning,
-                    modifier = Modifier.size(16.dp),
-                )
-                Text(
-                    text = stringResource(R.string.goal_days_left_chip, progress.daysRemainingInWeek),
-                    color = semantic.warning,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(start = 6.dp),
-                )
+            // Once the goal is met the hero badge says so; a "1 day left" chip would read as unfinished work.
+            if (!GoalHeadline.isGoalMet(progress)) {
+                DaysLeftChip(daysLeft = progress.daysRemainingInWeek)
             }
         }
         if (dayPlan != null) {
             Column(modifier = Modifier.padding(top = 8.dp)) {
+                val mode = when {
+                    !progress.targetAmount.isPositive() -> DayPlanMode.NO_GOAL
+                    GoalHeadline.isGoalMet(progress) -> DayPlanMode.GOAL_MET
+                    else -> DayPlanMode.PLAN
+                }
                 dayPlan.forEachIndexed { index, row ->
                     DayPlanLine(
                         row = row,
                         motionSettled = motionSettled,
                         index = index,
+                        mode = mode,
                     )
                 }
                 val planGross = dayPlan.fold(Money.ZERO) { acc, row ->
@@ -128,10 +116,10 @@ internal fun WeeklyGoalDayPlanCard(
                     Text(
                         text = stringResource(
                             R.string.goal_day_plan_reconcile,
-                            MoneyFormat.formatCurrency(planGross),
-                            MoneyFormat.formatCurrency(progress.currentGross),
+                            planGross.wholeDollars(),
+                            progress.currentGross.wholeDollars(),
                         ),
-                        color = brand.textTertiary,
+                        color = brand.textSecondary,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 8.dp),
                     )
@@ -142,7 +130,33 @@ internal fun WeeklyGoalDayPlanCard(
 }
 
 @Composable
-private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int) {
+private fun DaysLeftChip(daysLeft: Int) {
+    val semantic = LocalSemantics.current
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(semantic.warningContainer)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            AppIcons.CalendarMonth,
+            contentDescription = null,
+            tint = semantic.warning,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = stringResource(R.string.goal_days_left_chip, daysLeft),
+            color = semantic.warning,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int, mode: DayPlanMode) {
     val reduce = LocalReduceMotion.current
     var shown by remember(row.date) { mutableStateOf(false) }
     LaunchedEffect(motionSettled) {
@@ -168,19 +182,18 @@ private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int) {
             row = row,
             dayName = dayName,
             dayDate = dayDate,
+            mode = mode,
         )
     }
 }
 
 @Composable
-private fun DayPlanRowContent(row: DayPlanRow, dayName: String, dayDate: String) {
+private fun DayPlanRowContent(row: DayPlanRow, dayName: String, dayDate: String, mode: DayPlanMode) {
+    val neutral = isNeutralMark(row, mode)
     val statusCd = stringResource(
-        when (row.status) {
-            DayPlanStatus.TODAY -> R.string.goal_day_today_cd
-            DayPlanStatus.PAST_MET -> R.string.goal_day_met_cd
-            DayPlanStatus.PAST_MISSED -> R.string.goal_day_missed_cd
-            DayPlanStatus.FUTURE -> R.string.goal_day_future_cd
-            DayPlanStatus.FUTURE_BOOKED -> R.string.goal_day_booked_cd
+        when {
+            neutral -> R.string.goal_day_neutral_cd
+            else -> row.status.contentDescriptionRes()
         },
     )
     Row(
@@ -190,10 +203,53 @@ private fun DayPlanRowContent(row: DayPlanRow, dayName: String, dayDate: String)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DayStatusMark(row = row, contentDescription = statusCd)
+        if (neutral) {
+            NeutralDayMark(contentDescription = statusCd)
+        } else {
+            DayStatusMark(row = row, contentDescription = statusCd)
+        }
         Spacer(Modifier.width(12.dp))
         DayPlanDayLabels(row = row, dayName = dayName, dayDate = dayDate, modifier = Modifier.weight(1f))
-        DayPlanAmountColumn(row = row)
+        DayPlanAmountColumn(row = row, mode = mode)
+    }
+}
+
+/** Day plan copy depends on whether a goal exists and whether it is already met. */
+internal enum class DayPlanMode { PLAN, NO_GOAL, GOAL_MET }
+
+/**
+ * No goal: no fake check marks or "100% of plan". Goal met: a short day is not
+ * shamed with a minus. Today keeps its ring in both cases.
+ */
+private fun isNeutralMark(row: DayPlanRow, mode: DayPlanMode): Boolean = when (mode) {
+    DayPlanMode.PLAN -> false
+    DayPlanMode.NO_GOAL -> row.status != DayPlanStatus.TODAY
+    DayPlanMode.GOAL_MET -> row.status == DayPlanStatus.PAST_MISSED || row.status == DayPlanStatus.FUTURE
+}
+
+private fun DayPlanStatus.contentDescriptionRes(): Int = when (this) {
+    DayPlanStatus.TODAY -> R.string.goal_day_today_cd
+    DayPlanStatus.PAST_MET -> R.string.goal_day_met_cd
+    DayPlanStatus.PAST_MISSED -> R.string.goal_day_missed_cd
+    DayPlanStatus.FUTURE -> R.string.goal_day_future_cd
+    DayPlanStatus.FUTURE_BOOKED -> R.string.goal_day_booked_cd
+}
+
+@Composable
+private fun NeutralDayMark(contentDescription: String) {
+    val brand = LocalBrandPalette.current
+    Box(
+        modifier = Modifier
+            .size(28.dp)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(brand.textSecondary),
+        )
     }
 }
 
@@ -211,7 +267,7 @@ private fun DayPlanDayLabels(row: DayPlanRow, dayName: String, dayDate: String, 
         )
         Text(
             text = if (today) stringResource(R.string.goal_day_today, dayDate) else dayDate,
-            color = if (today) brand.primary else brand.textTertiary,
+            color = if (today) brand.primary else brand.textSecondary,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (today) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
@@ -220,17 +276,20 @@ private fun DayPlanDayLabels(row: DayPlanRow, dayName: String, dayDate: String, 
 }
 
 @Composable
-private fun DayPlanAmountColumn(row: DayPlanRow) {
+private fun DayPlanAmountColumn(row: DayPlanRow, mode: DayPlanMode) {
     val brand = LocalBrandPalette.current
     val futureEmpty = row.status == DayPlanStatus.FUTURE
     val booked = row.status == DayPlanStatus.FUTURE_BOOKED
-    val amount = if (futureEmpty) {
-        MoneyFormat.formatCurrency(row.needed)
-    } else {
-        MoneyFormat.formatCurrency(row.gross)
+    val amount = when {
+        futureEmpty && mode != DayPlanMode.PLAN -> "—"
+        futureEmpty -> row.needed.wholeDollars()
+        else -> row.gross.wholeDollars()
     }
     val caption = when {
+        futureEmpty && mode == DayPlanMode.GOAL_MET -> stringResource(R.string.goal_day_goal_closed)
+        futureEmpty && mode == DayPlanMode.NO_GOAL -> ""
         futureEmpty -> stringResource(R.string.goal_day_needed)
+        mode == DayPlanMode.NO_GOAL -> stringResource(R.string.goal_day_fact_plain)
         booked -> stringResource(R.string.goal_day_by_load, row.planPercent)
         else -> stringResource(R.string.goal_day_fact, row.planPercent)
     }
@@ -243,13 +302,15 @@ private fun DayPlanAmountColumn(row: DayPlanRow) {
             textAlign = TextAlign.End,
             maxLines = 1,
         )
-        Text(
-            text = caption,
-            color = brand.textTertiary,
-            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-            textAlign = TextAlign.End,
-            maxLines = 1,
-        )
+        if (caption.isNotEmpty()) {
+            Text(
+                text = caption,
+                color = brand.textSecondary,
+                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                textAlign = TextAlign.End,
+                maxLines = 1,
+            )
+        }
     }
 }
 
@@ -323,7 +384,7 @@ private fun DayStatusMark(row: DayPlanRow, contentDescription: String) {
         DayPlanStatus.FUTURE -> Box(
             modifier = mark
                 .size(28.dp)
-                .border(2.dp, brand.textTertiary, CircleShape),
+                .border(2.dp, brand.textSecondary, CircleShape),
         )
 
         DayPlanStatus.FUTURE_BOOKED -> {

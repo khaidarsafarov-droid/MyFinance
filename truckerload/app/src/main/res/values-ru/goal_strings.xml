@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weekly Goal screen v2 strings (Gemini Goal review). Kept apart from strings.xml to avoid merge noise. -->
+<resources>
+    <string name="goal_verdict_ahead">Впереди графика на +%1$s</string>
+    <string name="goal_verdict_behind">Отстаёте от графика на %1$s</string>
+    <string name="goal_verdict_on_pace">Точно по графику</string>
+    <string name="goal_met_badge">Цель выполнена</string>
+    <string name="goal_tile_over_goal">Сверх цели</string>
+    <string name="goal_tile_avg_pace">Средний темп/день</string>
+    <string name="goal_empty_earned">За неделю уже</string>
+    <string name="goal_empty_cta">Задайте цель в 1 тап</string>
+    <string name="goal_empty_source_last_week">На основе прошлой недели: %1$s</string>
+    <string name="goal_empty_source_default">Частые цели по гроссу</string>
+    <string name="goal_custom_amount">Своя сумма</string>
+    <string name="goal_quick_set_cd">Поставить цель %1$s</string>
+    <string name="goal_day_fact_plain">факт</string>
+    <string name="goal_day_goal_closed">цель закрыта</string>
+    <string name="goal_day_neutral_cd">День без плана</string>
+    <plurals name="goal_loads_count">
+        <item quantity="one">%d груз</item>
+        <item quantity="few">%d груза</item>
+        <item quantity="many">%d грузов</item>
+        <item quantity="other">%d груза</item>
+    </plurals>
+</resources>
