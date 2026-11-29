@@ -16,27 +16,36 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.truckerload.R
+import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.remote.TelegramBotHealth
-import com.truckerload.presentation.components.BotStatusBadge
+import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.components.dialogAboveIme
 import com.truckerload.presentation.components.dialogBodyScroll
+import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.screens.auth.BotFatherLinks
 import com.truckerload.presentation.screens.auth.TelegramTokenField
 import com.truckerload.presentation.screens.auth.rememberTelegramTokenSaveState
 import com.truckerload.presentation.theme.BentoGlassSection
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.sync.TelegramBotPoller
+import com.truckerload.sync.telegram.TelegramPollStatus
+import com.truckerload.sync.telegram.TelegramSyncScheduler
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.truckerload.presentation.components.TlButton as Button
@@ -48,7 +57,7 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
  * One status line, one gold action per state: Add bot → link the chat → Test.
  */
 @Composable
-fun TelegramSettingsSection() {
+fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     val scope = rememberCoroutineScope()
@@ -60,19 +69,35 @@ fun TelegramSettingsSection() {
     var testing by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var showTokenDialog by remember { mutableStateOf(false) }
-    var botActive: Boolean by remember { mutableStateOf(TelegramBotPoller.isRunning()) }
+    var delayExpanded by rememberSaveable { mutableStateOf(initiallyDelayExpanded) }
+    val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
+    var online by remember { mutableStateOf(true) }
+    var lastCheckMs by remember { mutableStateOf(0L) }
 
-    LaunchedEffect(Unit) {
-        hasToken = tokenStore.hasToken()
-        botActive = TelegramBotPoller.isRunning()
+    // Facts, re-read on every resume and every 10 s while the screen is in front.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                hasToken = tokenStore.hasToken()
+                online = TelegramBotPoller.hasNetwork(context)
+                lastCheckMs = withContext(Dispatchers.IO) { lastPollSuccessMs(context) }
+                delay(STATUS_REFRESH_MS)
+            }
+        }
     }
+    val botState = TelegramBotStatus.resolve(
+        premium = premium.allows(PremiumFeature.TELEGRAM),
+        hasToken = hasToken,
+        chatLinked = pairedChatId != null,
+        online = online,
+    )
 
     if (showTokenDialog) {
         TelegramTokenDialog(
             onDismiss = { showTokenDialog = false },
             onSaved = {
                 hasToken = true
-                botActive = TelegramBotPoller.isRunning()
                 showTokenDialog = false
                 statusMessage = context.getString(R.string.settings_telegram_saved)
             },
@@ -84,24 +109,13 @@ fun TelegramSettingsSection() {
         // How-to only while there is nothing set up; once a key exists it no longer applies.
         subtitle = if (hasToken) null else stringResource(R.string.settings_telegram_desc),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BotStatusBadge(active = hasToken && botActive)
-            Text(
-                text = stringResource(
-                    when {
-                        !hasToken -> R.string.settings_telegram_status_not_connected
-                        botActive -> R.string.settings_telegram_status_active
-                        else -> R.string.settings_telegram_status_inactive
-                    },
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (hasToken && botActive) tc.AccentProfit else tc.TextSecondary,
-            )
-        }
+        TelegramBotStatusBlock(
+            state = botState,
+            lastCheckMs = lastCheckMs,
+            showDelayHint = hasToken,
+            delayExpanded = delayExpanded,
+            onToggleDelay = { delayExpanded = !delayExpanded },
+        )
 
         if (hasToken) {
             Row(
@@ -126,7 +140,6 @@ fun TelegramSettingsSection() {
                                 health.ok -> {
                                     TelegramBotPoller.stop(context)
                                     TelegramBotPoller.start(context)
-                                    botActive = TelegramBotPoller.isRunning()
                                     context.getString(R.string.settings_telegram_ok, health.username.orEmpty())
                                 }
 
@@ -224,4 +237,12 @@ private fun TelegramTokenDialog(onDismiss: () -> Unit, onSaved: () -> Unit) {
             }
         },
     )
+}
+
+private const val STATUS_REFRESH_MS = 10_000L
+
+/** Time of the last successful poll for the signed-in account, 0 when there is none yet. */
+private fun lastPollSuccessMs(context: android.content.Context): Long {
+    val userId = AuthStore(context).currentUserIdOrNull() ?: return 0L
+    return TelegramPollStatus.lastSuccessMs(TelegramSyncScheduler.telegramSyncPrefs(context, userId))
 }
