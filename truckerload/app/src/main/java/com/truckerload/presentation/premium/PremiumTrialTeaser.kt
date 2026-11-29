@@ -118,27 +118,28 @@ private fun TeaserCard(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // Same card as iOS PremiumBlurredTeaser: lock, the count, one button, what stays free.
         com.truckerload.presentation.components.DashboardPremiumTag(locked = true)
         Text(
-            text = stringResource(paywallHeadline(feature)),
+            text = if (loads > 0) {
+                pluralStringResource(R.plurals.premium_teaser_counted, loads, loads)
+            } else {
+                stringResource(paywallHeadline(feature))
+            },
             color = brand.textPrimary,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-        Text(
-            text = if (loads > 0) {
-                pluralStringResource(R.plurals.premium_teaser_counted, loads, loads)
-            } else {
-                stringResource(R.string.paywall_subheadline)
-            },
-            color = brand.textSecondary,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-        )
         TlButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.premium_teaser_open))
         }
+        Text(
+            text = stringResource(R.string.premium_locked_free_note),
+            color = brand.textSecondary,
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+        )
         TextButton(onClick = onBack) { Text(stringResource(R.string.common_back)) }
     }
 }

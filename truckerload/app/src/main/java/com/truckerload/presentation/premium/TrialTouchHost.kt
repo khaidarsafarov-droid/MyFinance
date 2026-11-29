@@ -79,7 +79,7 @@ fun TrialTouchHost(currentRoute: String?) {
 fun rememberJournalLoadCount(initial: Int = 0): State<Int> {
     val context = LocalContext.current
     return produceState(initial) {
-        awaitJournal(context).loadDao().watchLoadCount().collect { value = it }
+        awaitJournal(context).loadDao().watchActiveLoadCount().collect { value = it }
     }
 }
 

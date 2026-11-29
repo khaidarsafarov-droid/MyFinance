@@ -63,7 +63,7 @@ interface LoadDao {
     /** Count, gross (cents) and miles of the whole journal, for the trial recap and teasers. */
     @Query(
         "SELECT COUNT(*) AS loads, COALESCE(SUM(totalRate), 0) AS grossCents, " +
-            "COALESCE(SUM(totalMiles), 0) AS miles FROM loads",
+            "COALESCE(SUM(totalMiles), 0) AS miles FROM loads WHERE isCancelled = 0",
     )
     suspend fun journalTotals(): LoadTotals
 
@@ -536,6 +536,10 @@ interface LoadDao {
     /** Emits on every change to the loads table. A cheap trigger for derived SQL sums. */
     @Query("SELECT COUNT(*) FROM loads")
     fun watchLoadCount(): Flow<Int>
+
+    /** Live count of loads that were not cancelled; the trial teasers count only these. */
+    @Query("SELECT COUNT(*) FROM loads WHERE isCancelled = 0")
+    fun watchActiveLoadCount(): Flow<Int>
 }
 
 /** Row for [LoadDao.journalTotals]. */

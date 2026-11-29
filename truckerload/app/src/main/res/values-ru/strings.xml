@@ -929,6 +929,7 @@
     <string name="goal_premium_teaser_title">План по дням и темп</string>
     <string name="goal_premium_teaser_body">Сколько везти каждый день, чтобы закрыть неделю. Входит в Premium.</string>
     <string name="premium_teaser_open">Открыть Premium</string>
+    <string name="premium_locked_free_note">Грузы, дизель, зарплаты, фото и бэкап остаются бесплатными навсегда.</string>
     <plurals name="trial_loads_count">
         <item quantity="one">%d груз</item>
         <item quantity="few">%d груза</item>

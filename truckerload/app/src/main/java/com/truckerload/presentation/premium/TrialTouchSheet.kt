@@ -89,7 +89,8 @@ private fun WeekRecap(shown: ShownTouch, onDismiss: () -> Unit) {
 private fun ValueReport(shown: ShownTouch, onDismiss: () -> Unit) {
     val n = shown.numbers
     val offer = rememberPremiumOffer()
-    var plan by rememberPremiumPlan()
+    // Like iOS: the yearly plan is preselected; the buy button falls back to monthly without it.
+    var plan by rememberPremiumPlan(PremiumPlan.YEARLY)
     val days = shown.daysLeft.coerceAtLeast(1)
     val inDays = pluralStringResource(R.plurals.premium_trial_days, days, days)
     SheetTitle(stringResource(R.string.trial_touch2_title, inDays))

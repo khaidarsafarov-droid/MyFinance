@@ -920,6 +920,7 @@
     <string name="goal_premium_teaser_title">Plan diario y ritmo</string>
     <string name="goal_premium_teaser_body">Cuánto facturar cada día para cerrar la semana. Parte de Premium.</string>
     <string name="premium_teaser_open">Abrir Premium</string>
+    <string name="premium_locked_free_note">Cargas, diésel, pagos, fotos y copia de seguridad siguen gratis para siempre.</string>
     <plurals name="trial_loads_count">
         <item quantity="one">%d carga</item>
         <item quantity="many">%d cargas</item>
