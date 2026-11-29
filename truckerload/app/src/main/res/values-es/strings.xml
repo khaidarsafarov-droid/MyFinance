@@ -1500,7 +1500,6 @@
     <string name="nav_stats">Estadísticas</string>
     <string name="home_week_chip">Semana %1$d · %2$s</string>
     <string name="home_week_of_goal">de la meta %1$s</string>
-    <string name="home_goal_of_percent">%1$d%% de la meta</string>
     <string name="home_stat_rate_per_mile">Tarifa por milla</string>
     <string name="home_stat_miles">Millas</string>
     <string name="home_stat_loads">Cargas</string>

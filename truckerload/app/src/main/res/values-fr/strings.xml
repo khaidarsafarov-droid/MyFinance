@@ -1498,7 +1498,6 @@
     <string name="nav_stats">Chiffres</string>
     <string name="home_week_chip">Semaine %1$d · %2$s</string>
     <string name="home_week_of_goal">sur l\'objectif de %1$s</string>
-    <string name="home_goal_of_percent">%1$d%% de l\'objectif</string>
     <string name="home_stat_rate_per_mile">Tarif par mile</string>
     <string name="home_stat_miles">Miles</string>
     <string name="home_stat_loads">Chargements</string>

@@ -1500,7 +1500,6 @@
     <string name="nav_stats">Stats</string>
     <string name="home_week_chip">Week %1$d · %2$s</string>
     <string name="home_week_of_goal">of %1$s goal</string>
-    <string name="home_goal_of_percent">%1$d%% of goal</string>
     <string name="home_stat_rate_per_mile">Rate per mile</string>
     <string name="home_stat_miles">Miles</string>
     <string name="home_stat_loads">Loads</string>

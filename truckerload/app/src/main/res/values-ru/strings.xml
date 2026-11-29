@@ -1508,7 +1508,6 @@
     <string name="nav_stats">Статистика</string>
     <string name="home_week_chip">Неделя %1$d · %2$s</string>
     <string name="home_week_of_goal">из цели %1$s</string>
-    <string name="home_goal_of_percent">%1$d%% цели</string>
     <string name="home_stat_rate_per_mile">Ставка за милю</string>
     <string name="home_stat_miles">Мили</string>
     <string name="home_stat_loads">Грузы</string>
