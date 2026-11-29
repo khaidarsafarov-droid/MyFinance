@@ -577,7 +577,7 @@
     <string name="diesel_import_replaced">Week replaced with %1$d fills from file</string>
     <string name="diesel_import_file_too_large">This file is too large to import (16 MB limit).</string>
     <string name="diesel_import_replace_confirm_title">Replace this week\'s fills?</string>
-    <string name="diesel_import_replace_confirm_body">This will delete %1$d fills already in the app and add %2$d from the file. This cannot be undone.</string>
+    <string name="diesel_import_replace_confirm_body">Fills to delete: %1$d. Fills to add from the file: %2$d. This cannot be undone.</string>
     <string name="diesel_import_replace_confirm">Replace</string>
     <string name="diesel_import_tap_to_edit">Tap to edit</string>
     <string name="edit_diesel_title">Edit fill</string>
@@ -1602,7 +1602,7 @@
     <string name="workbook_col_description">Description</string>
     <string name="workbook_col_maint_date">Service date</string>
     <string name="workbook_total">TOTAL</string>
-    <string name="workbook_total_days">TOTAL (%1$d days)</string>
+    <string name="workbook_total_days">TOTAL: %1$d</string>
     <string name="share_import_checking">Checking this share…</string>
     <string name="share_import_rejected_title">Not a load</string>
     <string name="share_import_rejected_body">This doesn\'t look like a load. Nothing was added.</string>

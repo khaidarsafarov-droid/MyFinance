@@ -581,7 +581,7 @@
     <string name="diesel_import_replaced">Неделя заменена: %1$d заправок из файла</string>
     <string name="diesel_import_file_too_large">Файл слишком большой для импорта (лимит 16 МБ).</string>
     <string name="diesel_import_replace_confirm_title">Заменить заправки за неделю?</string>
-    <string name="diesel_import_replace_confirm_body">Будет удалено %1$d записей и добавлено %2$d из файла. Это нельзя отменить.</string>
+    <string name="diesel_import_replace_confirm_body">Удалить: %1$d. Добавить из файла: %2$d. Это нельзя отменить.</string>
     <string name="diesel_import_replace_confirm">Заменить</string>
     <string name="diesel_import_tap_to_edit">Нажмите, чтобы изменить</string>
     <string name="edit_diesel_title">Изменить заправку</string>
@@ -1610,7 +1610,7 @@
     <string name="workbook_col_description">Описание</string>
     <string name="workbook_col_maint_date">Дата ТО</string>
     <string name="workbook_total">ИТОГО</string>
-    <string name="workbook_total_days">ИТОГО (%1$d дн.)</string>
+    <string name="workbook_total_days">ИТОГО: %1$d</string>
     <string name="share_import_checking">Проверка…</string>
     <string name="share_import_rejected_title">Это не груз</string>
     <string name="share_import_rejected_body">Похоже, это не груз. Ничего не добавлено.</string>

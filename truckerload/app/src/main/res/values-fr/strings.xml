@@ -575,7 +575,7 @@
     <string name="diesel_import_replaced">Semaine remplacée par %1$d pleins du fichier</string>
     <string name="diesel_import_file_too_large">Ce fichier est trop volumineux pour être importé (limite de 16 Mo).</string>
     <string name="diesel_import_replace_confirm_title">Remplacer les pleins de cette semaine ?</string>
-    <string name="diesel_import_replace_confirm_body">Cela supprimera %1$d pleins déjà enregistrés et ajoutera %2$d depuis le fichier. Cette action est irréversible.</string>
+    <string name="diesel_import_replace_confirm_body">À supprimer : %1$d. À ajouter depuis le fichier : %2$d. Cette action est irréversible.</string>
     <string name="diesel_import_replace_confirm">Remplacer</string>
     <string name="diesel_import_tap_to_edit">Appuyez pour modifier</string>
     <string name="edit_diesel_title">Modifier le plein</string>
@@ -1600,7 +1600,7 @@
     <string name="workbook_col_description">Description</string>
     <string name="workbook_col_maint_date">Date d\'entretien</string>
     <string name="workbook_total">TOTAL</string>
-    <string name="workbook_total_days">TOTAL (%1$d j)</string>
+    <string name="workbook_total_days">TOTAL : %1$d</string>
     <string name="share_import_checking">Vérification…</string>
     <string name="share_import_rejected_title">Ce n\'est pas un chargement</string>
     <string name="share_import_rejected_body">Ça ne ressemble pas à un chargement. Rien n\'a été ajouté.</string>
