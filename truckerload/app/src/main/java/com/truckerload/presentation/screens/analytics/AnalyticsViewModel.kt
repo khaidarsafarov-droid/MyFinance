@@ -56,10 +56,9 @@ class AnalyticsViewModel @Inject constructor(
     private val repository: AnalyticsRepository,
     private val profileRepository: ProfileRepository,
     private val userProfileStore: UserProfileStore,
+    private val shareNameStore: AnalyticsShareNameStore,
     private val app: Application,
 ) : ViewModel() {
-
-    private val shareNameStore = AnalyticsShareNameStore(app)
 
     private val _uiState = MutableStateFlow(AnalyticsUiState())
     val uiState: StateFlow<AnalyticsUiState> = _uiState.asStateFlow()

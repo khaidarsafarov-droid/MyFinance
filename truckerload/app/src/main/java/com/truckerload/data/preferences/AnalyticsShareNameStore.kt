@@ -2,9 +2,15 @@ package com.truckerload.data.preferences
 
 import android.content.Context
 import androidx.core.content.edit
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /** Report-only name. It is not written to the driver profile. */
-class AnalyticsShareNameStore(context: Context) {
+@Singleton
+class AnalyticsShareNameStore @Inject constructor(
+    @ApplicationContext context: Context,
+) {
 
     private val prefs = context.applicationContext.getSharedPreferences(
         PREFS,
