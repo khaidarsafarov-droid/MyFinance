@@ -16,12 +16,18 @@ internal class HomeBotStatus(private val app: Application) {
     enum class State { NOT_CONFIGURED, ACTIVE, INACTIVE }
 
     suspend fun check(): State {
-        if (!premiumUnlocked()) return State.INACTIVE
         val store = TelegramTokenStore(app)
-        if (!store.hasToken()) return State.NOT_CONFIGURED
-        val token = store.getToken()
-        val health = withContext(Dispatchers.IO) { TelegramBotHealth.check(token) }
-        return if (health.ok) State.ACTIVE else State.INACTIVE
+        return when {
+            !premiumUnlocked() -> State.INACTIVE
+
+            !store.hasToken() -> State.NOT_CONFIGURED
+
+            else -> {
+                val token = store.getToken()
+                val health = withContext(Dispatchers.IO) { TelegramBotHealth.check(token) }
+                if (health.ok) State.ACTIVE else State.INACTIVE
+            }
+        }
     }
 
     /** Replaced in tests; the real answer is the Play subscription state. */

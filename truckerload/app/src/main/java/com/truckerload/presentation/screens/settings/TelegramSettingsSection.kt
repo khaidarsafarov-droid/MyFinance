@@ -87,7 +87,7 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
         }
     }
     val botState = TelegramBotStatus.resolve(
-        premiumUnlocked = premium.allows(PremiumFeature.TELEGRAM),
+        premium = premium.allows(PremiumFeature.TELEGRAM),
         hasToken = hasToken,
         chatLinked = pairedChatId != null,
         online = online,

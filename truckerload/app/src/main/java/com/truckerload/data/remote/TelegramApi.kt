@@ -452,10 +452,11 @@ class TelegramApi(private val token: String) {
             JSONObject().put("name", name).toString()
 
         /** An empty [languageCode] is the default text, shown to anyone without a localized one. */
-        internal fun descriptionPayload(field: String, text: String, languageCode: String): String =
-            JSONObject().put(field, text).apply {
-                if (languageCode.isNotBlank()) put("language_code", languageCode)
-            }.toString()
+        internal fun descriptionPayload(field: String, text: String, languageCode: String): String {
+            val json = JSONObject().put(field, text)
+            if (languageCode.isNotBlank()) json.put("language_code", languageCode)
+            return json.toString()
+        }
 
         internal fun requireTelegramOk(method: String, httpCode: Int, body: String) {
             if (httpCode !in 200..299) {

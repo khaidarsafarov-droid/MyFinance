@@ -68,6 +68,9 @@ object TelegramBotBranding {
     fun isDescriptionApplied(prefs: SharedPreferences, token: String): Boolean =
         stored(prefs, KEY_DESCRIPTIONS) == descriptionsStamp(TelegramBotTokenFingerprint.of(token))
 
+    fun isPhotoAndDescriptionApplied(prefs: SharedPreferences, token: String): Boolean =
+        isPhotoApplied(prefs, token) && isDescriptionApplied(prefs, token)
+
     /** False within [DESCRIPTIONS_RETRY_COOLDOWN_MS] after a failed push of the profile texts. */
     fun isDescriptionRetryAllowed(prefs: SharedPreferences, nowMillis: Long): Boolean {
         val lastFailure = prefs.getLong(KEY_DESCRIPTIONS_LAST_FAILURE_MS, 0L)
@@ -107,18 +110,12 @@ object TelegramBotBranding {
                 .onSuccess { prefs.edit { putString(KEY_NAME, nameStamp(fp)) } }
                 .onFailure { e -> Log.w(TAG, "setMyName: ${LogRedactor.redact(e.message)}") }
         }
-        if (needDescriptions) applyDescriptions(app, api, prefs, fp, now)
+        if (needDescriptions) applyDescriptions(app, api, prefs, fp)
         if (needPhoto) uploadPhoto(app, api, prefs, fp, now)
     }
 
     /** Profile texts that state the real answer delay, in every language the app has. */
-    private suspend fun applyDescriptions(
-        app: Context,
-        api: TelegramApi,
-        prefs: SharedPreferences,
-        fp: String,
-        now: Long,
-    ) {
+    private suspend fun applyDescriptions(app: Context, api: TelegramApi, prefs: SharedPreferences, fp: String) {
         var allOk = true
         for (code in DESCRIPTION_LANGUAGES) {
             val short = localized(app, code, R.string.telegram_bot_short_description)
@@ -137,7 +134,7 @@ object TelegramBotBranding {
                 putString(KEY_DESCRIPTIONS, descriptionsStamp(fp))
                 remove(KEY_DESCRIPTIONS_LAST_FAILURE_MS)
             } else {
-                putLong(KEY_DESCRIPTIONS_LAST_FAILURE_MS, now)
+                putLong(KEY_DESCRIPTIONS_LAST_FAILURE_MS, System.currentTimeMillis())
             }
         }
     }

@@ -23,8 +23,8 @@ internal enum class TelegramBotState(@StringRes val labelRes: Int, val answers: 
 /** Honest bot status: facts the app can check, never a promised polling interval. */
 internal object TelegramBotStatus {
     /** Priority: Premium, key, linked chat, internet. */
-    fun resolve(premiumUnlocked: Boolean, hasToken: Boolean, chatLinked: Boolean, online: Boolean): TelegramBotState = when {
-        !premiumUnlocked -> TelegramBotState.PREMIUM_REQUIRED
+    fun resolve(premium: Boolean, hasToken: Boolean, chatLinked: Boolean, online: Boolean): TelegramBotState = when {
+        !premium -> TelegramBotState.PREMIUM_REQUIRED
         !hasToken -> TelegramBotState.NOT_CONNECTED
         !chatLinked -> TelegramBotState.CHAT_NOT_LINKED
         !online -> TelegramBotState.OFFLINE
