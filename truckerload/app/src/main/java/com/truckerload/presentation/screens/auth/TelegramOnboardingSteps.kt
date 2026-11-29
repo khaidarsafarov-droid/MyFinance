@@ -59,7 +59,8 @@ internal fun TelegramOnboardingTokenStep(onSaved: () -> Unit, onLater: () -> Uni
         modifier = Modifier.fillMaxWidth().height(52.dp),
         enabled = state.input.isNotBlank() && !state.saving,
     ) {
-        Text(stringResource(if (state.saving) R.string.settings_telegram_checking else R.string.telegram_onboarding_save))
+        val label = if (state.saving) R.string.settings_telegram_checking else R.string.telegram_onboarding_save
+        Text(stringResource(label))
     }
     TextButton(
         onClick = { if (!state.saving) onLater() },

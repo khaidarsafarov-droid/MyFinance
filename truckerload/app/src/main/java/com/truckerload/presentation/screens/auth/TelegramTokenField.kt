@@ -65,7 +65,8 @@ internal fun TelegramTokenField(
                     Text(stringResource(R.string.settings_telegram_paste), color = tc.AccentPrimary)
                 }
                 val icon = if (visible) R.drawable.ic_eye_off else R.drawable.ic_eye
-                val iconLabel = if (visible) R.string.settings_telegram_hide_token else R.string.settings_telegram_show_token
+                val iconLabel =
+                    if (visible) R.string.settings_telegram_hide_token else R.string.settings_telegram_show_token
                 IconButton(onClick = { visible = !visible }, enabled = enabled) {
                     Icon(
                         painter = painterResource(icon),

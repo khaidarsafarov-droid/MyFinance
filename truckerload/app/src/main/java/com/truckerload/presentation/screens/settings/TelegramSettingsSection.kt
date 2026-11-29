@@ -209,8 +209,9 @@ private fun TelegramTokenDialog(onDismiss: () -> Unit, onSaved: () -> Unit) {
                 onClick = { state.save(onSaved) },
                 enabled = state.input.isNotBlank() && !state.saving,
             ) {
+                val label = if (state.saving) R.string.settings_telegram_checking else R.string.common_save
                 Text(
-                    text = stringResource(if (state.saving) R.string.settings_telegram_checking else R.string.common_save),
+                    text = stringResource(label),
                     color = tc.AccentPrimary,
                 )
             }
