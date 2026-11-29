@@ -570,40 +570,40 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="44" column="74" source="standard:trailing-comma-on-call-site" />
         <error line="49" column="78" source="standard:trailing-comma-on-call-site" />
-        <error line="90" column="9" source="standard:function-signature" />
-        <error line="91" column="9" source="standard:function-signature" />
-        <error line="92" column="9" source="standard:function-signature" />
-        <error line="93" column="9" source="standard:function-signature" />
-        <error line="93" column="35" source="standard:function-signature" />
-        <error line="94" column="23" source="standard:function-signature" />
-        <error line="126" column="9" source="standard:function-signature" />
-        <error line="127" column="9" source="standard:function-signature" />
-        <error line="128" column="9" source="standard:function-signature" />
-        <error line="128" column="22" source="standard:function-signature" />
-        <error line="151" column="9" source="standard:function-signature" />
-        <error line="152" column="9" source="standard:function-signature" />
-        <error line="153" column="9" source="standard:function-signature" />
-        <error line="153" column="32" source="standard:function-signature" />
-        <error line="153" column="32" source="standard:trailing-comma-on-declaration-site" />
-        <error line="163" column="63" source="standard:trailing-comma-on-call-site" />
-        <error line="192" column="38" source="standard:trailing-comma-on-call-site" />
-        <error line="196" column="9" source="standard:function-signature" />
-        <error line="197" column="9" source="standard:function-signature" />
-        <error line="198" column="9" source="standard:function-signature" />
-        <error line="198" column="25" source="standard:function-signature" />
-        <error line="198" column="25" source="standard:trailing-comma-on-declaration-site" />
-        <error line="225" column="36" source="standard:multiline-if-else" />
-        <error line="310" column="39" source="standard:trailing-comma-on-call-site" />
-        <error line="383" column="9" source="standard:function-signature" />
-        <error line="384" column="9" source="standard:function-signature" />
-        <error line="384" column="45" source="standard:function-signature" />
-        <error line="433" column="62" source="standard:function-signature" />
-        <error line="439" column="62" source="standard:function-signature" />
-        <error line="459" column="70" source="standard:function-signature" />
-        <error line="476" column="41" source="standard:trailing-comma-on-declaration-site" />
+        <error line="102" column="9" source="standard:function-signature" />
+        <error line="103" column="9" source="standard:function-signature" />
+        <error line="104" column="9" source="standard:function-signature" />
+        <error line="105" column="9" source="standard:function-signature" />
+        <error line="105" column="35" source="standard:function-signature" />
+        <error line="106" column="23" source="standard:function-signature" />
+        <error line="138" column="9" source="standard:function-signature" />
+        <error line="139" column="9" source="standard:function-signature" />
+        <error line="140" column="9" source="standard:function-signature" />
+        <error line="140" column="22" source="standard:function-signature" />
+        <error line="163" column="9" source="standard:function-signature" />
+        <error line="164" column="9" source="standard:function-signature" />
+        <error line="165" column="9" source="standard:function-signature" />
+        <error line="165" column="32" source="standard:function-signature" />
+        <error line="165" column="32" source="standard:trailing-comma-on-declaration-site" />
+        <error line="175" column="63" source="standard:trailing-comma-on-call-site" />
+        <error line="204" column="38" source="standard:trailing-comma-on-call-site" />
+        <error line="208" column="9" source="standard:function-signature" />
+        <error line="209" column="9" source="standard:function-signature" />
+        <error line="210" column="9" source="standard:function-signature" />
+        <error line="210" column="25" source="standard:function-signature" />
+        <error line="210" column="25" source="standard:trailing-comma-on-declaration-site" />
+        <error line="237" column="36" source="standard:multiline-if-else" />
+        <error line="322" column="39" source="standard:trailing-comma-on-call-site" />
+        <error line="395" column="9" source="standard:function-signature" />
+        <error line="396" column="9" source="standard:function-signature" />
+        <error line="396" column="45" source="standard:function-signature" />
+        <error line="445" column="62" source="standard:function-signature" />
+        <error line="451" column="62" source="standard:function-signature" />
+        <error line="478" column="70" source="standard:function-signature" />
+        <error line="495" column="41" source="standard:trailing-comma-on-declaration-site" />
     </file>
     <file name="src/main/java/com/truckerload/data/remote/TelegramBotBranding.kt">
-        <error line="88" column="72" source="standard:function-signature" />
+        <error line="157" column="72" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/remote/TelegramBotFeatures.kt">
         <error line="43" column="73" source="standard:function-signature" />
@@ -4611,22 +4611,22 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/settings/TelegramSettingsSection.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="121" column="48" source="standard:multiline-if-else" />
-        <error line="122" column="38" source="standard:multiline-if-else" />
-        <error line="122" column="75" source="standard:trailing-comma-on-call-site" />
-        <error line="123" column="30" source="standard:trailing-comma-on-call-site" />
-        <error line="166" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="169" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="172" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="172" column="47" source="standard:wrapping" />
-        <error line="221" column="36" source="standard:multiline-if-else" />
-        <error line="222" column="26" source="standard:multiline-if-else" />
-        <error line="222" column="68" source="standard:trailing-comma-on-call-site" />
-        <error line="231" column="31" source="standard:multiline-if-else" />
-        <error line="232" column="22" source="standard:multiline-if-else" />
-        <error line="232" column="62" source="standard:trailing-comma-on-call-site" />
-        <error line="266" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="267" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="135" column="48" source="standard:multiline-if-else" />
+        <error line="136" column="38" source="standard:multiline-if-else" />
+        <error line="136" column="75" source="standard:trailing-comma-on-call-site" />
+        <error line="137" column="30" source="standard:trailing-comma-on-call-site" />
+        <error line="179" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="182" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="185" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="185" column="47" source="standard:wrapping" />
+        <error line="234" column="36" source="standard:multiline-if-else" />
+        <error line="235" column="26" source="standard:multiline-if-else" />
+        <error line="235" column="68" source="standard:trailing-comma-on-call-site" />
+        <error line="252" column="31" source="standard:multiline-if-else" />
+        <error line="253" column="22" source="standard:multiline-if-else" />
+        <error line="253" column="62" source="standard:trailing-comma-on-call-site" />
+        <error line="287" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="288" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/settings/ThemeSettingsSection.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -5196,14 +5196,14 @@
     </file>
     <file name="src/main/java/com/truckerload/sync/TelegramBotSyncEngine.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="52" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="235" column="66" source="standard:function-signature" />
-        <error line="239" column="13" source="standard:function-signature" />
-        <error line="240" column="13" source="standard:function-signature" />
+        <error line="53" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="237" column="66" source="standard:function-signature" />
         <error line="241" column="13" source="standard:function-signature" />
         <error line="242" column="13" source="standard:function-signature" />
-        <error line="242" column="24" source="standard:function-signature" />
-        <error line="243" column="27" source="standard:function-signature" />
+        <error line="243" column="13" source="standard:function-signature" />
+        <error line="244" column="13" source="standard:function-signature" />
+        <error line="244" column="24" source="standard:function-signature" />
+        <error line="245" column="27" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/TelegramChatRestore.kt">
         <error line="3" column="1" source="standard:import-ordering" />
