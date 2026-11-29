@@ -16,6 +16,15 @@
     <string name="goal_day_fact_plain">real</string>
     <string name="goal_day_goal_closed">meta cerrada</string>
     <string name="goal_day_neutral_cd">Día sin plan</string>
+    <string name="goal_basis_gross">Bruto</string>
+    <string name="goal_basis_after_diesel">Tras diésel</string>
+    <string name="goal_earned_after_diesel_label">Ganado esta semana · tras diésel</string>
+    <string name="goal_gross_minus_diesel">Bruto %1$s − diésel %2$s</string>
+    <string name="goal_breakeven_reached">Equilibrio %1$s — cubierto</string>
+    <string name="goal_breakeven_left">Faltan %1$s para el equilibrio (%2$s)</string>
+    <string name="goal_breakeven_setup">Añade costos fijos semanales para ver el equilibrio</string>
+    <string name="goal_fixed_costs_label">Costos fijos semanales (opcional)</string>
+    <string name="goal_fixed_costs_hint">Camión, remolque, seguro — para el punto de equilibrio</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d carga</item>
         <item quantity="many">%d cargas</item>

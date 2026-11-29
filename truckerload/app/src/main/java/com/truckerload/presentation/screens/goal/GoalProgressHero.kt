@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -44,8 +45,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.truckerload.R
+import com.truckerload.domain.goal.GoalBreakeven
 import com.truckerload.domain.goal.GoalHeadline
+import com.truckerload.domain.goal.GoalNetMath
 import com.truckerload.domain.goal.GoalVerdictKind
+import com.truckerload.domain.goal.GoalViewMode
 import com.truckerload.domain.goal.WeeklyGoalCalculator
 import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.domain.money.Money
@@ -64,8 +68,16 @@ internal fun GoalProgressHero(
     progress: WeeklyGoalProgress,
     motionSettled: Boolean,
     onStartEdit: () -> Unit,
+    basis: GoalHeroBasis = GoalHeroBasis(),
 ) {
     val brand = LocalBrandPalette.current
+    val mode = basis.basis.mode
+    val breakeven = GoalNetMath.breakeven(
+        earned = progress.currentGross,
+        fixedCosts = basis.basis.fixedCosts,
+        weekDiesel = basis.basis.weekDiesel,
+        mode = mode,
+    )
     val onHero = brand.heroText
     val onHeroSecondary = onHero.copy(alpha = HERO_SECONDARY_ALPHA)
     val met = GoalHeadline.isGoalMet(progress)
@@ -102,11 +114,20 @@ internal fun GoalProgressHero(
     ).filter { it.isNotEmpty() }.joinToString(", ")
     val editLabel = stringResource(R.string.goal_edit_target)
 
+    GoalBasisToggle(
+        mode = mode,
+        onModeChange = basis.onModeChange,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
+    )
     Text(
-        text = stringResource(R.string.goal_earned_label),
+        text = if (mode == GoalViewMode.AFTER_DIESEL) {
+            stringResource(R.string.goal_earned_after_diesel_label)
+        } else {
+            stringResource(R.string.goal_earned_label)
+        },
         color = onHeroSecondary,
         style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp),
     )
     Row(
         modifier = Modifier
@@ -140,7 +161,23 @@ internal fun GoalProgressHero(
             maxLines = 1,
         )
     }
+    val gross = basis.grossProgress
+    if (mode == GoalViewMode.AFTER_DIESEL && gross != null) {
+        Text(
+            text = stringResource(
+                R.string.goal_gross_minus_diesel,
+                gross.currentGross.wholeDollars(),
+                basis.basis.weekDiesel.wholeDollars(),
+            ),
+            color = onHeroSecondary,
+            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp),
+        )
+    }
     GoalHeroBar(
+        breakevenFraction = breakeven?.let {
+            (it.threshold.cents.toFloat() / progress.targetAmount.cents).coerceIn(0f, 1f)
+        } ?: 0f,
         progressFraction = (progress.progressPercent / 100f).coerceIn(0f, 1f),
         expectedFraction = if (met) 0f else expectedFraction,
         motionSettled = motionSettled,
@@ -153,6 +190,7 @@ internal fun GoalProgressHero(
         color = onHero,
         expectedColor = verdictColor,
     )
+    GoalBreakevenLine(breakeven = breakeven, onSetup = onStartEdit)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -184,5 +222,69 @@ internal fun GoalProgressHero(
             )
         }
     }
-    GoalLoadsContextLine(progress = progress)
+    // RPM is always on gross, whatever the header basis.
+    GoalLoadsContextLine(progress = basis.grossProgress ?: progress)
+}
+
+/** "Gross | After diesel" pills on the hero. */
+@Composable
+private fun GoalBasisToggle(mode: GoalViewMode, onModeChange: (GoalViewMode) -> Unit, modifier: Modifier = Modifier) {
+    val brand = LocalBrandPalette.current
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(percent = 50))
+            .background(Color.White.copy(alpha = 0.12f))
+            .padding(3.dp),
+    ) {
+        listOf(
+            GoalViewMode.GROSS to R.string.goal_basis_gross,
+            GoalViewMode.AFTER_DIESEL to R.string.goal_basis_after_diesel,
+        ).forEach { (option, label) ->
+            val selected = option == mode
+            Box(
+                modifier = Modifier
+                    .heightIn(min = 36.dp)
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(if (selected) brand.goldStart else Color.Transparent)
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onModeChange(option) })
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(label),
+                    color = if (selected) brand.goldOnGold else brand.heroText,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/** Breakeven status, or a one-tap prompt to enter weekly fixed costs. */
+@Composable
+private fun GoalBreakevenLine(breakeven: GoalBreakeven?, onSetup: () -> Unit) {
+    val brand = LocalBrandPalette.current
+    val text = when {
+        breakeven == null -> stringResource(R.string.goal_breakeven_setup)
+
+        breakeven.reached -> stringResource(R.string.goal_breakeven_reached, breakeven.threshold.wholeDollars())
+
+        else -> stringResource(
+            R.string.goal_breakeven_left,
+            breakeven.left.wholeDollars(),
+            breakeven.threshold.wholeDollars(),
+        )
+    }
+    val base = Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp)
+    Text(
+        text = text,
+        color = if (breakeven?.reached == true) brand.goldOnHero else brand.heroText.copy(alpha = HERO_SECONDARY_ALPHA),
+        style = MaterialTheme.typography.bodyMedium.copy(
+            fontFeatureSettings = "tnum",
+            textDecoration = if (breakeven == null) TextDecoration.Underline else null,
+        ),
+        modifier = if (breakeven == null) base.clickable(role = Role.Button, onClick = onSetup) else base,
+    )
 }
