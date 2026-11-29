@@ -8,59 +8,84 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.data.preferences.TelegramOnboardingStore
-import com.truckerload.data.remote.TelegramTokenActivator
+import com.truckerload.data.premium.PremiumOfferStore
+import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.presentation.components.DashboardHero
-import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.presentation.di.AccountSessionViewModel
-import com.truckerload.presentation.theme.AppTextFieldDefaults
+import com.truckerload.presentation.premium.PremiumPurchaseButton
+import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.BentoGlassTheme
+import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
-import kotlinx.coroutines.launch
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * First-run Telegram bot wizard: honest Premium note → BotFather key → link the chat.
+ * The screen stays open after the key is saved; loads only arrive once the chat is linked.
+ */
 @Composable
 fun TelegramOnboardingScreen(onCompleted: () -> Unit, onSkip: () -> Unit, account: AccountSessionViewModel = hiltViewModel()) {
-    val tc = LocalTruckColors.current
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val userId = account.currentUserIdOrNull()
     val onboardingStore = remember(userId) { TelegramOnboardingStore(context, userId) }
-    var tokenInput by remember { mutableStateOf("") }
-    var showToken by remember { mutableStateOf(false) }
-    var saving by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
+    var tokenSaved by rememberSaveable { mutableStateOf(false) }
+    val step = TelegramOnboardingFlow.step(premium.allows(PremiumFeature.TELEGRAM), tokenSaved)
 
     fun finish(skipped: Boolean) {
         onboardingStore.markCompleted()
         if (skipped) onSkip() else onCompleted()
     }
 
+    TelegramOnboardingContent(
+        step = step,
+        onPremiumLater = {
+            // The bot step already showed the Premium offer; do not stack the first-run dialog on top.
+            PremiumOfferStore(context).markHandled()
+            finish(skipped = true)
+        },
+        onTokenSaved = {
+            // The key is stored; a restart must not reopen the wizard.
+            onboardingStore.markCompleted()
+            tokenSaved = true
+        },
+        onLater = { finish(skipped = true) },
+        onDone = { finish(skipped = false) },
+    )
+}
+
+/** Stateless wizard body. Split out so screenshot tests can render each step without Hilt. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TelegramOnboardingContent(
+    step: TelegramOnboardingStep,
+    onPremiumLater: () -> Unit,
+    onTokenSaved: () -> Unit,
+    onLater: () -> Unit,
+    onDone: () -> Unit,
+) {
+    val tc = LocalTruckColors.current
     Scaffold(
         containerColor = BentoGlassTheme.ScreenBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -76,141 +101,56 @@ fun TelegramOnboardingScreen(onCompleted: () -> Unit, onSkip: () -> Unit, accoun
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.telegram_onboarding_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = tc.TextSecondary,
-            )
-            Text(
-                text = stringResource(R.string.telegram_onboarding_steps_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = tc.TextPrimary,
-            )
-            Text(
-                text = stringResource(R.string.telegram_onboarding_step_1),
-                style = MaterialTheme.typography.bodyMedium,
-                color = tc.TextPrimary,
-            )
-            Text(
-                text = stringResource(R.string.telegram_onboarding_step_2),
-                style = MaterialTheme.typography.bodyMedium,
-                color = tc.TextPrimary,
-            )
-            Text(
-                text = stringResource(R.string.telegram_onboarding_step_3),
-                style = MaterialTheme.typography.bodyMedium,
-                color = tc.TextPrimary,
-            )
-            Text(
-                text = stringResource(R.string.telegram_onboarding_step_4),
-                style = MaterialTheme.typography.bodyMedium,
-                color = tc.TextPrimary,
-            )
-            OutlinedButton(
-                onClick = { BotFatherLinks.open(context) },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                enabled = !saving,
-            ) {
-                Text(stringResource(R.string.telegram_onboarding_open_botfather))
-            }
-            OutlinedTextField(
-                value = tokenInput,
-                onValueChange = {
-                    tokenInput = it
-                    error = null
-                },
-                label = { Text(stringResource(R.string.settings_telegram_token_label)) },
-                placeholder = { Text(stringResource(R.string.settings_telegram_token_placeholder)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !saving,
-                visualTransformation = if (showToken) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                colors = AppTextFieldDefaults.outlined(),
-            )
-            TextButton(
-                onClick = { showToken = !showToken },
-                enabled = !saving,
-            ) {
+            if (step != TelegramOnboardingStep.PAIR) {
                 Text(
-                    stringResource(
-                        if (showToken) {
-                            R.string.settings_telegram_hide_token
-                        } else {
-                            R.string.settings_telegram_show_token
-                        },
-                    ),
-                    color = tc.AccentPrimary,
+                    text = stringResource(R.string.telegram_onboarding_subtitle),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = tc.TextSecondary,
                 )
             }
-            error?.let {
-                Text(it, color = tc.AccentExpense, style = MaterialTheme.typography.bodySmall)
+            when (step) {
+                TelegramOnboardingStep.PREMIUM -> TelegramOnboardingPremiumStep(onLater = onPremiumLater)
+                TelegramOnboardingStep.TOKEN -> TelegramOnboardingTokenStep(onSaved = onTokenSaved, onLater = onLater)
+                TelegramOnboardingStep.PAIR -> TelegramOnboardingPairStep(onDone = onDone)
             }
-            if (saving) {
-                ScreenLoading(rows = 2)
-            } else {
-                Button(
-                    onClick = {
-                        if (saving) return@Button
-                        val token = tokenInput.trim()
-                        if (token.isBlank()) {
-                            error = context.getString(R.string.settings_telegram_token_missing)
-                            return@Button
-                        }
-                        scope.launch {
-                            saving = true
-                            error = null
-                            val result = TelegramTokenActivator.saveAndStart(context, token)
-                            saving = false
-                            result.fold(
-                                onSuccess = { finish(skipped = false) },
-                                onFailure = { err ->
-                                    error = when (err.message) {
-                                        "token_missing" -> context.getString(R.string.settings_telegram_token_missing)
-
-                                        "token_invalid" -> context.getString(R.string.settings_telegram_invalid)
-
-                                        "token_secure_storage" -> context.getString(
-                                            R.string.auth_secure_storage_fallback_banner,
-                                        )
-
-                                        else ->
-                                            err.message
-                                                ?: context.getString(R.string.settings_telegram_invalid)
-                                    }
-                                },
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    enabled = tokenInput.isNotBlank() && !saving,
-                ) {
-                    Text(
-                        if (saving) {
-                            stringResource(R.string.settings_telegram_checking)
-                        } else {
-                            stringResource(R.string.telegram_onboarding_save)
-                        },
-                    )
-                }
-            }
-            TextButton(
-                onClick = { if (!saving) finish(skipped = true) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !saving,
-            ) {
-                Text(stringResource(R.string.telegram_onboarding_skip), color = tc.TextSecondary)
-            }
-            Text(
-                text = stringResource(R.string.telegram_onboarding_skip_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = tc.TextSecondary,
-            )
             Spacer(modifier = Modifier.height(8.dp))
         }
     }
+}
+
+@Composable
+private fun TelegramOnboardingPremiumStep(onLater: () -> Unit) {
+    val tc = LocalTruckColors.current
+    val brand = LocalBrandPalette.current
+    val access = rememberPremiumAccess()
+    var quote by remember { mutableStateOf<PremiumOfferQuote?>(null) }
+    LaunchedEffect(access) { quote = access.loadOffer() }
+
+    Text(
+        text = stringResource(R.string.telegram_onboarding_premium_title),
+        style = MaterialTheme.typography.titleMedium,
+        color = brand.goldTagText,
+    )
+    Text(
+        text = stringResource(R.string.telegram_onboarding_premium_body),
+        style = MaterialTheme.typography.bodyMedium,
+        color = tc.TextPrimary,
+    )
+    val current = quote
+    TelegramOnboardingFlow.premiumNoteRes(current)?.let { res ->
+        Text(
+            text = stringResource(res, current?.formattedPrice.orEmpty()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = tc.TextSecondary,
+        )
+    }
+    PremiumPurchaseButton(modifier = Modifier.fillMaxWidth().height(52.dp))
+    TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.telegram_onboarding_later), color = tc.TextSecondary)
+    }
+    Text(
+        text = stringResource(R.string.telegram_onboarding_skip_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = tc.TextSecondary,
+    )
 }

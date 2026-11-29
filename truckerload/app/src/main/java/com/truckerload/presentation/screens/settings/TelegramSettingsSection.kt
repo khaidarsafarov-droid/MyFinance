@@ -3,12 +3,11 @@ package com.truckerload.presentation.screens.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,32 +21,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.remote.TelegramBotHealth
-import com.truckerload.data.remote.TelegramTokenActivator
 import com.truckerload.presentation.components.BotStatusBadge
 import com.truckerload.presentation.components.dialogAboveIme
 import com.truckerload.presentation.components.dialogBodyScroll
 import com.truckerload.presentation.screens.auth.BotFatherLinks
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
-import com.truckerload.presentation.theme.AppTextFieldDefaults
+import com.truckerload.presentation.screens.auth.TelegramTokenField
+import com.truckerload.presentation.screens.auth.rememberTelegramTokenSaveState
 import com.truckerload.presentation.theme.BentoGlassSection
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.sync.TelegramBotPoller
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 /**
- * Telegram bot status and token setup in Settings.
- * The token is stored in encrypted [TelegramTokenStore]; the main screen never shows it —
- * use the add/change dialog to enter or update the bot token.
+ * Telegram bot status and key setup in Settings.
+ * The key is stored in encrypted [TelegramTokenStore]; the sheet never shows it.
+ * One status line, one gold action per state: Add bot → link the chat → Test.
  */
 @Composable
 fun TelegramSettingsSection() {
@@ -55,17 +53,14 @@ fun TelegramSettingsSection() {
     val tc = LocalTruckColors.current
     val scope = rememberCoroutineScope()
     val tokenStore = remember { TelegramTokenStore(context) }
+    val settings = remember { SettingsDataStore(context) }
+    val pairedChatId by remember { settings.observeTelegramChatId() }
+        .collectAsStateWithLifecycle(initialValue = null)
     var hasToken by remember { mutableStateOf(tokenStore.hasToken()) }
     var testing by remember { mutableStateOf(false) }
-    var saving by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var showTokenDialog by remember { mutableStateOf(false) }
-    var tokenInput by remember { mutableStateOf("") }
-    var showToken by remember { mutableStateOf(false) }
-    var dialogError by remember { mutableStateOf<String?>(null) }
-    var botActive: Boolean by remember {
-        mutableStateOf(TelegramBotPoller.isRunning())
-    }
+    var botActive: Boolean by remember { mutableStateOf(TelegramBotPoller.isRunning()) }
 
     LaunchedEffect(Unit) {
         hasToken = tokenStore.hasToken()
@@ -73,176 +68,48 @@ fun TelegramSettingsSection() {
     }
 
     if (showTokenDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                if (!saving) showTokenDialog = false
-            },
-            modifier = Modifier.dialogAboveIme(),
-            containerColor = tc.CardBackground,
-            titleContentColor = tc.TextPrimary,
-            textContentColor = tc.TextPrimary,
-            title = { Text(stringResource(R.string.settings_telegram_dialog_title)) },
-            text = {
-                Column(
-                    modifier = Modifier.dialogBodyScroll(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_telegram_dialog_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = tc.TextSecondary,
-                    )
-                    OutlinedTextField(
-                        value = tokenInput,
-                        onValueChange = {
-                            tokenInput = it
-                            dialogError = null
-                        },
-                        label = { Text(stringResource(R.string.settings_telegram_token_label)) },
-                        placeholder = { Text(stringResource(R.string.settings_telegram_token_placeholder)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        visualTransformation = if (showToken) {
-                            VisualTransformation.None
-                        } else {
-                            PasswordVisualTransformation()
-                        },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        colors = AppTextFieldDefaults.outlined(),
-                        enabled = !saving,
-                    )
-                    OutlinedButton(
-                        onClick = { showToken = !showToken },
-                        modifier = Modifier.fillMaxWidth().height(44.dp),
-                        enabled = !saving,
-                    ) {
-                        Text(
-                            stringResource(
-                                if (showToken) R.string.settings_telegram_hide_token
-                                else R.string.settings_telegram_show_token
-                            )
-                        )
-                    }
-                    dialogError?.let { error ->
-                        Text(
-                            text = error,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = tc.AccentExpense,
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (saving) return@TextButton
-                        val token = tokenInput.trim()
-                        if (token.isBlank()) {
-                            dialogError = context.getString(R.string.settings_telegram_token_missing)
-                            return@TextButton
-                        }
-                        scope.launch {
-                            saving = true
-                            dialogError = null
-                            // FIX: same shape + Keystore-safe persist as onboarding (no junk getMe)
-                            val result = TelegramTokenActivator.saveAndStart(context, token)
-                            saving = false
-                            result.fold(
-                                onSuccess = {
-                                    hasToken = true
-                                    botActive = TelegramBotPoller.isRunning()
-                                    showTokenDialog = false
-                                    tokenInput = ""
-                                    showToken = false
-                                    statusMessage = context.getString(
-                                        R.string.settings_telegram_saved,
-                                    )
-                                },
-                                onFailure = { err ->
-                                    dialogError = when (err.message) {
-                                        "token_missing" -> context.getString(
-                                            R.string.settings_telegram_token_missing,
-                                        )
-                                        "token_invalid" -> context.getString(
-                                            R.string.settings_telegram_invalid,
-                                        )
-                                        "token_secure_storage" -> context.getString(
-                                            R.string.auth_secure_storage_fallback_banner,
-                                        )
-                                        else -> err.message
-                                            ?: context.getString(R.string.settings_telegram_invalid)
-                                    }
-                                },
-                            )
-                        }
-                    },
-                    enabled = tokenInput.isNotBlank() && !saving,
-                ) {
-                    Text(
-                        text = if (saving) {
-                            stringResource(R.string.settings_telegram_checking)
-                        } else {
-                            stringResource(R.string.common_save)
-                        },
-                        color = tc.AccentPrimary,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        if (!saving) {
-                            showTokenDialog = false
-                            tokenInput = ""
-                            showToken = false
-                            dialogError = null
-                        }
-                    },
-                    enabled = !saving,
-                ) {
-                    Text(stringResource(R.string.common_cancel), color = tc.TextSecondary)
-                }
+        TelegramTokenDialog(
+            onDismiss = { showTokenDialog = false },
+            onSaved = {
+                hasToken = true
+                botActive = TelegramBotPoller.isRunning()
+                showTokenDialog = false
+                statusMessage = context.getString(R.string.settings_telegram_saved)
             },
         )
     }
 
     BentoGlassSection(
         title = stringResource(R.string.settings_telegram_title),
-        subtitle = stringResource(R.string.settings_telegram_desc),
+        // How-to only while there is nothing set up; once a key exists it no longer applies.
+        subtitle = if (hasToken) null else stringResource(R.string.settings_telegram_desc),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BotStatusBadge(active = botActive)
+            BotStatusBadge(active = hasToken && botActive)
             Text(
                 text = stringResource(
-                    if (botActive) R.string.settings_telegram_status_active
-                    else R.string.settings_telegram_status_inactive
+                    when {
+                        !hasToken -> R.string.settings_telegram_status_not_connected
+                        botActive -> R.string.settings_telegram_status_active
+                        else -> R.string.settings_telegram_status_inactive
+                    },
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (botActive) tc.AccentProfit else tc.TextSecondary,
+                color = if (hasToken && botActive) tc.AccentProfit else tc.TextSecondary,
             )
         }
-
-        Text(
-            text = stringResource(
-                if (hasToken) R.string.settings_telegram_token_configured
-                else R.string.settings_telegram_token_missing
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (hasToken) tc.AccentProfit else tc.TextSecondary,
-        )
 
         if (hasToken) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
-                    onClick = {
-                        if (testing) return@Button
+                val onTest: () -> Unit = {
+                    if (!testing) {
                         scope.launch {
                             testing = true
                             statusMessage = context.getString(R.string.settings_telegram_checking)
@@ -250,12 +117,11 @@ fun TelegramSettingsSection() {
                             if (token.isBlank()) {
                                 testing = false
                                 hasToken = false
-                                statusMessage = context.getString(R.string.settings_telegram_token_missing)
+                                statusMessage = context.getString(R.string.settings_telegram_status_not_connected)
                                 return@launch
                             }
                             val health = withContext(Dispatchers.IO) { TelegramBotHealth.check(token) }
                             testing = false
-                            hasToken = true
                             statusMessage = when {
                                 health.ok -> {
                                     TelegramBotPoller.stop(context)
@@ -263,37 +129,33 @@ fun TelegramSettingsSection() {
                                     botActive = TelegramBotPoller.isRunning()
                                     context.getString(R.string.settings_telegram_ok, health.username.orEmpty())
                                 }
+
                                 health.isUnauthorized -> context.getString(R.string.settings_telegram_invalid)
-                                else -> health.error ?: context.getString(R.string.settings_telegram_invalid)
+
+                                else -> context.getString(R.string.settings_telegram_bot_unreachable)
                             }
                         }
-                    },
-                    enabled = !testing,
-                    modifier = Modifier.weight(1f).height(44.dp),
-                ) {
-                    Text(stringResource(R.string.settings_telegram_test))
+                    }
                 }
-                OutlinedButton(
-                    onClick = {
-                        tokenInput = ""
-                        showToken = false
-                        dialogError = null
-                        showTokenDialog = true
-                    },
-                    modifier = Modifier.weight(1f).height(44.dp),
-                ) {
+                val testLabel: @Composable RowScope.() -> Unit = {
+                    val label = if (testing) R.string.settings_telegram_checking else R.string.settings_telegram_test
+                    Text(stringResource(label))
+                }
+                val half = Modifier.weight(1f).height(44.dp)
+                // Until the chat is linked, «Открыть бота и привязать» below is the one gold action.
+                if (pairedChatId != null) {
+                    Button(onClick = onTest, enabled = !testing, modifier = half, content = testLabel)
+                } else {
+                    OutlinedButton(onClick = onTest, enabled = !testing, modifier = half, content = testLabel)
+                }
+                OutlinedButton(onClick = { showTokenDialog = true }, modifier = half) {
                     Text(stringResource(R.string.settings_telegram_change_token))
                 }
             }
             TelegramPairingBlock(onStatus = { statusMessage = it })
         } else {
             Button(
-                onClick = {
-                    tokenInput = ""
-                    showToken = false
-                    dialogError = null
-                    showTokenDialog = true
-                },
+                onClick = { showTokenDialog = true },
                 modifier = Modifier.fillMaxWidth().height(44.dp),
             ) {
                 Text(stringResource(R.string.settings_telegram_add_bot))
@@ -314,4 +176,52 @@ fun TelegramSettingsSection() {
             )
         }
     }
+}
+
+@Composable
+private fun TelegramTokenDialog(onDismiss: () -> Unit, onSaved: () -> Unit) {
+    val tc = LocalTruckColors.current
+    val state = rememberTelegramTokenSaveState()
+
+    AlertDialog(
+        onDismissRequest = { if (!state.saving) onDismiss() },
+        modifier = Modifier.dialogAboveIme(),
+        containerColor = tc.CardBackground,
+        titleContentColor = tc.TextPrimary,
+        textContentColor = tc.TextPrimary,
+        title = { Text(stringResource(R.string.settings_telegram_dialog_title)) },
+        text = {
+            Column(
+                modifier = Modifier.dialogBodyScroll(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_telegram_dialog_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tc.TextSecondary,
+                )
+                TelegramTokenField(value = state.input, onValueChange = state::edit, enabled = !state.saving)
+                state.error?.let { error ->
+                    Text(text = error, style = MaterialTheme.typography.bodySmall, color = tc.AccentExpense)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { state.save(onSaved) },
+                enabled = state.input.isNotBlank() && !state.saving,
+            ) {
+                val label = if (state.saving) R.string.settings_telegram_checking else R.string.common_save
+                Text(
+                    text = stringResource(label),
+                    color = tc.AccentPrimary,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { if (!state.saving) onDismiss() }, enabled = !state.saving) {
+                Text(stringResource(R.string.common_cancel), color = tc.TextSecondary)
+            }
+        },
+    )
 }

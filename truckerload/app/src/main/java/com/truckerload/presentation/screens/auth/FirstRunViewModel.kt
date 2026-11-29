@@ -39,7 +39,7 @@ class FirstRunViewModel @Inject constructor(
     fun onSave() {
         val state = _uiState.value
         if (state.isSaving) return
-        if (!LocalDeviceOnboarding.namesAreValid(state.givenName, state.familyName)) {
+        if (!LocalDeviceOnboarding.namesAreValid(state.givenName)) {
             _uiState.update { it.copy(errorMessageRes = R.string.first_run_name_required) }
             return
         }
@@ -65,7 +65,8 @@ class FirstRunViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     isSaving = false,
-                    errorMessageRes = R.string.first_run_name_required,
+                    // A storage failure is not a missing name.
+                    errorMessageRes = R.string.common_save_failed,
                 )
             }
         }

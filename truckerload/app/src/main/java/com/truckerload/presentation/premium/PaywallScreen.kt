@@ -208,7 +208,7 @@ fun PremiumPaywallDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun PremiumPurchaseButton(
+internal fun PremiumPurchaseButton(
     modifier: Modifier = Modifier,
     filled: Boolean = true,
     onFinished: (String?) -> Unit = {},
