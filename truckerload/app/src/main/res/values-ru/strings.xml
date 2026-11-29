@@ -609,6 +609,9 @@
     <string name="add_diesel_confirm">Сохранить</string>
     <string name="diesel_location_unknown">Локация не указана</string>
     <string name="diesel_empty_week">Нет заправок на этой неделе</string>
+    <string name="diesel_empty_day">Нет заправок в этот день</string>
+    <string name="diesel_empty_day_detail">Выберите другой день или добавьте заправку на эту дату.</string>
+
     <string name="diesel_filter_all_days">Все дни</string>
     <string name="diesel_filter_pick_date">Выбрать число</string>
     <string name="diesel_week_total">За неделю: %1$s</string>
@@ -648,10 +651,16 @@
     <string name="paycheck_empty_week">Нет зарплаты на этой неделе</string>
     <string name="paycheck_empty_all">Пока нет зарплат</string>
     <string name="paycheck_empty_search">Ничего не нашлось</string>
-    <string name="paycheck_filter_all_weeks">Все недели</string>
+    <string name="paycheck_filter_show_all_weeks">Показать все недели</string>
+    <string name="paycheck_filter_this_week">Только эта неделя</string>
+    <string name="paycheck_search_total">Итого по этим результатам: %1$s</string>
+
     <string name="paycheck_search_hint">Найти: неделя, сумма или файл</string>
     <string name="paycheck_week_total">За неделю: %1$s</string>
     <string name="paycheck_all_total">Всего: %1$s</string>
+    <string name="paycheck_save_failed">Не удалось сохранить эту зарплату. Попробуйте ещё раз.</string>
+    <string name="paycheck_delete_failed">Не удалось удалить эту зарплату. Попробуйте ещё раз.</string>
+
     <string name="paycheck_week_fallback">Неделя %1$d · %2$d</string>
     <string name="paycheck_gross_line">Гросс: %1$s</string>
     <string name="paycheck_edit_title">Изменить зарплату</string>

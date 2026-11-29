@@ -604,6 +604,9 @@
     <string name="add_diesel_confirm">Enregistrer</string>
     <string name="diesel_location_unknown">Lieu non indiqué</string>
     <string name="diesel_empty_week">Aucun plein cette semaine</string>
+    <string name="diesel_empty_day">Aucun plein ce jour-là</string>
+    <string name="diesel_empty_day_detail">Essayez un autre jour ou enregistrez un plein pour cette date.</string>
+
     <string name="diesel_filter_all_days">Tous les jours</string>
     <string name="diesel_filter_pick_date">Choisir une date</string>
     <string name="diesel_week_total">Cette semaine : %1$s</string>
@@ -643,10 +646,16 @@
     <string name="paycheck_empty_week">Aucune paie cette semaine</string>
     <string name="paycheck_empty_all">Aucun chèque de paie pour l\'instant</string>
     <string name="paycheck_empty_search">Aucun résultat</string>
-    <string name="paycheck_filter_all_weeks">Toutes les semaines</string>
+    <string name="paycheck_filter_show_all_weeks">Afficher toutes les semaines</string>
+    <string name="paycheck_filter_this_week">Cette semaine uniquement</string>
+    <string name="paycheck_search_total">Total pour ces résultats : %1$s</string>
+
     <string name="paycheck_search_hint">Trouver : semaine, montant ou fichier</string>
     <string name="paycheck_week_total">Cette semaine : %1$s</string>
     <string name="paycheck_all_total">Total : %1$s</string>
+    <string name="paycheck_save_failed">Impossible d\'enregistrer cette paie. Réessayez.</string>
+    <string name="paycheck_delete_failed">Impossible de supprimer cette paie. Réessayez.</string>
+
     <string name="paycheck_week_fallback">Semaine %1$d · %2$d</string>
     <string name="paycheck_gross_line">Brut : %1$s</string>
     <string name="paycheck_edit_title">Modifier le chèque de paie</string>
