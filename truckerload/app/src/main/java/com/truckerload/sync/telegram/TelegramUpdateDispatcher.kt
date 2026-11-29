@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync.telegram
 
 import android.content.Context
@@ -148,6 +150,8 @@ class TelegramUpdateDispatcher(
         val update = call.update
         if (shouldAckImmediately(update)) {
             acknowledgeNow(update.chatId)
+        } else if (!update.isCallbackQuery && shouldShowTyping(update)) {
+            apiClient.sendChatAction(update.chatId)
         }
         if (!update.isCallbackQuery && update.text.isNotBlank()) {
             call.chatRestore.persistIncoming(update)
@@ -287,7 +291,9 @@ class TelegramUpdateDispatcher(
         val importCancelled = ImportSessionManager(call.prefs).cancelSession(chatId)
         val restoreCancelled = call.stateMachine.isManualRestoreActive(chatId)
         if (restoreCancelled) call.stateMachine.clearManualRestore(chatId)
-        TelegramReceiptConfirmStore(call.prefs, context).clear(chatId, discardFile = true)
+        val receiptStore = TelegramReceiptConfirmStore(call.prefs, context)
+        val receiptCancelled = receiptStore.load(chatId) != null
+        receiptStore.clear(chatId, discardFile = true)
         val incompleteCancelled = TelegramIncompleteLoadStore(call.prefs).clear(chatId)
         val teachCancelled = TelegramBrokerTeach(context, apiClient).clear(call.prefs, chatId)
         val message = when {
@@ -298,7 +304,8 @@ class TelegramUpdateDispatcher(
 
             restoreCancelled -> context.getString(R.string.sync_restore_manual_cancelled)
 
-            incompleteCancelled || teachCancelled -> context.getString(R.string.sync_receipt_cancelled)
+            receiptCancelled || incompleteCancelled || teachCancelled ->
+                context.getString(R.string.sync_receipt_cancelled)
 
             else -> context.getString(R.string.sync_restore_not_active)
         }
@@ -321,7 +328,11 @@ class TelegramUpdateDispatcher(
         val update = call.update
         return when {
             update.photoFileId != null || update.documentFileId != null -> {
-                documents().handle(update, call.loadRepository, call.prefs)
+                if (TelegramBrokerTeach(context, apiClient).isActive(call.prefs, update.chatId)) {
+                    apiClient.sendWithMenu(update.chatId, context.getString(R.string.sync_teach_file_unsupported))
+                } else {
+                    documents().handle(update, call.loadRepository, call.prefs)
+                }
                 true
             }
 
@@ -415,14 +426,17 @@ class TelegramUpdateDispatcher(
         }
     }
 
-    private fun shouldAckImmediately(update: TelegramUpdate): Boolean {
-        if (update.isCallbackQuery) return false
-        if (update.photoFileId != null || update.documentFileId != null) return true
+    private fun shouldShowTyping(update: TelegramUpdate): Boolean {
         val text = update.text.trim()
         if (text.isBlank() || text.startsWith("/")) return false
         if (TelegramBotFeatures.isMenuButtonText(text)) return false
         if (TelegramBotFeatures.isRestoreRequest(text)) return false
         return true
+    }
+
+    private fun shouldAckImmediately(update: TelegramUpdate): Boolean {
+        if (update.isCallbackQuery) return false
+        return update.photoFileId != null || update.documentFileId != null
     }
 
     private suspend fun acknowledgeNow(chatId: String) {

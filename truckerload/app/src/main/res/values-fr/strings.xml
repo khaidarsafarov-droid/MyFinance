@@ -357,10 +357,12 @@
     <string name="gallery_page">%1$d / %2$d</string>
     <plurals name="gallery_photo_count">
         <item quantity="one">%d photo</item>
+        <item quantity="many">%d photos</item>
         <item quantity="other">%d photos</item>
     </plurals>
     <plurals name="gallery_scan_count">
         <item quantity="one">%d numérisation</item>
+        <item quantity="many">%d numérisations</item>
         <item quantity="other">%d numérisations</item>
     </plurals>
     <string name="retake">🔄 Reprendre</string>
@@ -870,10 +872,12 @@
     <string name="load_source_broker">COURTIER</string>
     <plurals name="load_card_duration_days">
         <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
         <item quantity="other">%d jours</item>
     </plurals>
     <plurals name="load_card_stops">
         <item quantity="one">%d arrêt</item>
+        <item quantity="many">%d arrêts</item>
         <item quantity="other">%d arrêts</item>
     </plurals>
     <string name="load_card_attach_photo">Prendre une photo pour le chargement</string>
@@ -1175,6 +1179,10 @@
     <string name="notify_channel_alerts_name">Rappels</string>
 
     <string name="sync_processing">Message reçu. Lecture en cours.</string>
+    <string name="sync_maintenance_receipt_in_app">Ajoutez les reçus d\'entretien dans l\'appli, sur l\'écran Entretien.</string>
+    <string name="sync_teach_file_unsupported">Pour /teach, collez la confirmation en texte. Les fichiers ne sont pas acceptés à cette étape.</string>
+    <string name="sync_receipt_download_failed">Impossible de télécharger le fichier. Renvoyez-le.</string>
+    <string name="sync_import_error_generic">L\'importation a échoué. Réessayez ou envoyez un autre fichier.</string>
     <string name="sync_update_skipped_error">Message ignoré à cause d\'une erreur interne. Veuillez le renvoyer.</string>
     <string name="sync_chat_not_authorized">Ce bot est déjà associé à une autre discussion. Dissociez-le dans TruckoRig → Paramètres → Bot Telegram.</string>
     <string name="sync_chat_pair_required">Pour associer cette discussion, appuyez sur Démarrer dans Telegram ou envoyez /start.</string>
@@ -1196,12 +1204,12 @@
     <string name="sync_doc_not_supported">📎 Pour importer des chargements, envoyez les fichiers HTML d\'exportation Telegram (messages.html) ou /import.\nPDF/DOCX pas encore pris en charge — copiez le texte ou photographiez la page.</string>
     <string name="sync_no_new_data">🔄 Connexion établie, mais aucune nouvelle donnée à synchroniser.</string>
     <string name="sync_paycheck_not_found">🔄 Synchronisation réussie. Aucune nouvelle donnée de paie (montant vide).</string>
-    <string name="sync_paycheck_exists">✅ Toutes les données sont déjà enregistrées. Le chèque de paie de la semaine %1$d est déjà dans la base. Envoyez de nouvelles données pour en ajouter.</string>
-    <string name="sync_last_paycheck">📥 Synchronisation terminée !\nDernier ajout : chèque de paie $%1$s (semaine %2$d)</string>
+    <string name="sync_paycheck_exists">Le chèque de paie de la semaine %1$d est déjà dans le journal. Envoyez-en un nouveau pour en ajouter un autre.</string>
+    <string name="sync_last_paycheck">Chèque de paie enregistré : $%1$s (semaine %2$d).</string>
     <string name="sync_diesel_not_found">🔄 Synchronisation réussie. Aucune nouvelle donnée de diesel (montant vide).</string>
-    <string name="sync_duplicate_diesel">✅ Toutes les données sont déjà enregistrées. Envoyez de nouvelles données pour en ajouter.</string>
-    <string name="sync_last_diesel">📥 Synchronisation terminée !\nDernier ajout : diesel $%1$s (semaine %2$d)</string>
-    <string name="sync_last_def">📥 Synchronisation terminée !\nDernier ajout : DEF $%1$s (semaine %2$d)</string>
+    <string name="sync_duplicate_diesel">Ce plein de diesel est déjà dans le journal. Envoyez-en un nouveau pour en ajouter un autre.</string>
+    <string name="sync_last_diesel">Diesel enregistré : $%1$s (semaine %2$d).</string>
+    <string name="sync_last_def">DEF enregistré : $%1$s (semaine %2$d).</string>
     <string name="sync_receipt_guess_paycheck">Reconnu : chèque de paie</string>
     <string name="sync_receipt_guess_diesel">Reconnu : diesel</string>
     <string name="sync_receipt_guess_def">Reconnu : DEF</string>
@@ -1648,6 +1656,7 @@
     <string name="share_load_added_missing">Chargement ajouté. Complétez : %1$s.</string>
     <plurals name="share_loads_added">
         <item quantity="one">%d chargement ajouté</item>
+        <item quantity="many">%d chargements ajoutés</item>
         <item quantity="other">%d chargements ajoutés</item>
     </plurals>
     <string name="share_field_rate">tarif</string>

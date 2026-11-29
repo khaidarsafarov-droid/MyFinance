@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.data.remote
 
 import org.json.JSONArray
@@ -32,12 +34,47 @@ object TelegramBotFeatures {
 
     fun defaultCommandsJson(): String = commandsArray().toString()
 
-    fun commandsArray(): JSONArray = JSONArray().apply {
-        put(command("start", "Start"))
-        put(command("help", "How to use the bot"))
-        put(command("status", "Data count in the app"))
-        put(command("import", "Bulk import loads"))
-        put(command("cancel", "Cancel import or a pending question"))
+    fun commandsArray(languageCode: String = ""): JSONArray = JSONArray().apply {
+        val lang = languageCode.lowercase().substringBefore('-')
+        MENU_COMMANDS.forEach { (name, en, ru, es, fr) ->
+            put(command(name, desc(lang, en, ru, es, fr)))
+        }
+    }
+
+    private val MENU_COMMANDS = listOf(
+        Cmd("start", "Start", "Начать", "Empezar", "Démarrer"),
+        Cmd("help", "How to use the bot", "Как пользоваться ботом", "Cómo usar el bot", "Comment utiliser le bot"),
+        Cmd(
+            "status",
+            "Data count in the app",
+            "Сколько данных в приложении",
+            "Datos en la app",
+            "Données dans l'appli",
+        ),
+        Cmd("stats", "Week totals", "Итоги за неделю", "Totales de la semana", "Totaux de la semaine"),
+        Cmd("import", "Bulk import loads", "Массовый импорт грузов", "Importar cargas", "Importer des charges"),
+        Cmd(
+            "cancel",
+            "Cancel import or a pending question",
+            "Отменить импорт или вопрос",
+            "Cancelar importación o pregunta",
+            "Annuler l'import ou une question",
+        ),
+    )
+
+    private data class Cmd(
+        val name: String,
+        val en: String,
+        val ru: String,
+        val es: String,
+        val fr: String,
+    )
+
+    private fun desc(lang: String, en: String, ru: String, es: String, fr: String): String = when (lang) {
+        "ru" -> ru
+        "es" -> es
+        "fr" -> fr
+        else -> en
     }
 
     private fun command(name: String, description: String): JSONObject =

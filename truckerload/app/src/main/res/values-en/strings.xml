@@ -1177,6 +1177,10 @@
     <string name="notify_channel_alerts_name">Reminders</string>
 
     <string name="sync_processing">Got your message. Reading it now.</string>
+    <string name="sync_maintenance_receipt_in_app">Add maintenance receipts in the app, on the Maintenance screen.</string>
+    <string name="sync_teach_file_unsupported">For /teach, paste the confirmation as text. Files are not supported in this step.</string>
+    <string name="sync_receipt_download_failed">Could not download the file. Send it again.</string>
+    <string name="sync_import_error_generic">Import failed. Try again, or send a different file.</string>
     <string name="sync_update_skipped_error">Message skipped due to an internal error. Please resend it.</string>
     <string name="sync_chat_not_authorized">This bot is already linked to another chat. Unlink it in TruckoRig → Settings → Telegram bot.</string>
     <string name="sync_chat_pair_required">To link this chat, press Start in Telegram or send /start.</string>
@@ -1198,12 +1202,12 @@
     <string name="sync_doc_not_supported">📎 To import loads, send Telegram export HTML files (messages.html) or /import.\nPDF/DOCX not supported yet — copy the text or photograph the page.</string>
     <string name="sync_no_new_data">🔄 Connection established, but no new data found to sync.</string>
     <string name="sync_paycheck_not_found">🔄 Sync successful. No new paycheck data found (amount empty).</string>
-    <string name="sync_paycheck_exists">✅ All data already saved. Paycheck for week %1$d is already in the database. Send new data to add more.</string>
-    <string name="sync_last_paycheck">📥 Sync complete!\nLatest added: paycheck $%1$s (week %2$d)</string>
+    <string name="sync_paycheck_exists">Paycheck for week %1$d is already in the journal. Send a new one to add another.</string>
+    <string name="sync_last_paycheck">Saved paycheck $%1$s (week %2$d).</string>
     <string name="sync_diesel_not_found">🔄 Sync successful. No new diesel data found (amount empty).</string>
-    <string name="sync_duplicate_diesel">✅ All data already saved. Send new data to add more.</string>
-    <string name="sync_last_diesel">📥 Sync complete!\nLatest added: diesel $%1$s (week %2$d)</string>
-    <string name="sync_last_def">📥 Sync complete!\nLatest added: DEF $%1$s (week %2$d)</string>
+    <string name="sync_duplicate_diesel">This diesel fill is already in the journal. Send a new one to add another.</string>
+    <string name="sync_last_diesel">Saved diesel $%1$s (week %2$d).</string>
+    <string name="sync_last_def">Saved DEF $%1$s (week %2$d).</string>
     <string name="sync_receipt_guess_paycheck">Recognized: paycheck</string>
     <string name="sync_receipt_guess_diesel">Recognized: diesel</string>
     <string name="sync_receipt_guess_def">Recognized: DEF</string>
