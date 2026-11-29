@@ -646,7 +646,7 @@
     <string name="add_select_week">📅 Elegir semana</string>
     <string name="add_load_input_label">Pega un rate confirmation</string>
     <string name="add_load_input_placeholder">Pega el texto copiado de cualquier app…</string>
-    <string name="add_load_parse_failed">Se necesita una línea Total Rate y una línea Pu-address o Del-address.</string>
+    <string name="add_load_parse_failed">Hace falta la tarifa y una dirección de carga o de descarga.</string>
     <string name="add_load_saving">Guardando…</string>
     <string name="add_load_saved_ack">Guardado</string>
     <string name="add_load_mode_title">Cómo agregar una carga</string>
@@ -724,10 +724,10 @@
     <string name="edit_load_finish_help">El valor predeterminado es el último DEL. Define fecha y hora para recalcular duración, ritmo y la ruta del mapa.</string>
     <string name="edit_load_finish_help_with_del">Último DEL: %1$s. Cambia la fecha y hora para recalcular duración, ritmo y la ruta del mapa.</string>
     <string name="edit_load_finish_pick_datetime">Elegir fecha y hora</string>
-    <string name="edit_load_total_rate">Total Rate</string>
+    <string name="edit_load_total_rate">Tarifa</string>
     <string name="edit_load_total_miles">Millas totales</string>
-    <string name="edit_load_point_a">Punto A</string>
-    <string name="edit_load_point_b">Punto B</string>
+    <string name="edit_load_point_a">Carga</string>
+    <string name="edit_load_point_b">Descarga</string>
     <string name="load_detail_title">Carga</string>
     <string name="load_invalid">Carga no válida</string>
     <string name="load_error_loading">Error al abrir la carga</string>
@@ -735,10 +735,11 @@
     <string name="load_raw_message">Mensaje original</string>
     <string name="load_detail_cd_delete">Eliminar</string>
     <string name="load_detail_stat_miles">Millas</string>
-    <string name="load_detail_deadhead_title">Deadhead</string>
-    <string name="load_detail_deadhead_add">Añadir deadhead</string>
+    <string name="load_detail_deadhead_title">Millas en vacío</string>
+    <string name="load_detail_deadhead_add">Añadir millas en vacío</string>
     <string name="load_detail_deadhead_hint">Millas que condujiste vacío hasta recoger esta carga. Ejemplo: la carga es de 1,000 mi y condujiste 100 mi hasta ella — escribe 100. Esas millas se suman a esta carga.</string>
-    <string name="load_detail_deadhead_miles_label">Millas deadhead</string>
+    <string name="load_detail_deadhead_hint_km">Kilómetros que condujiste vacío hasta recoger esta carga. Ejemplo: la carga es de 1.000 km y condujiste 100 km hasta ella — escribe 100. Esos kilómetros se suman a esta carga.</string>
+    <string name="load_detail_deadhead_miles_label">Millas en vacío</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
     <string name="premium_body">El primer mes es gratis. Después, Google Play cobra el precio del botón: 2,99 $ al mes en Estados Unidos.</string>
@@ -764,7 +765,7 @@
     <string name="premium_free_loads">Cargas</string>
     <string name="premium_free_diesel">Diésel</string>
     <string name="premium_free_pay">Pagos</string>
-    <string name="premium_free_deadhead">Deadhead</string>
+    <string name="premium_free_deadhead">Millas en vacío</string>
     <string name="premium_subscribe">Probar 1 mes gratis</string>
     <string name="premium_subscribe_price">Probar 1 mes gratis (luego %1$s/mes)</string>
     <string name="premium_subscribe_paid">Suscribirse — %1$s/mes</string>
@@ -878,7 +879,7 @@
     <string name="load_detail_stops_empty">No hay paradas en esta carga</string>
     <string name="load_detail_photos_scans">Fotos y escaneos</string>
     <string name="load_detail_chip_add_miles">Añadir millas</string>
-    <string name="load_detail_chip_deadhead_value">Deadhead %1$s</string>
+    <string name="load_detail_chip_deadhead_value">Vacío %1$s</string>
     <string name="load_detail_chip_complete">Completar carga</string>
     <string name="load_detail_chip_delivered">Entregado</string>
     <string name="load_detail_chip_add_dispute">Agregar reclamo</string>
@@ -1508,6 +1509,8 @@
     <string name="add_load_date_pick">Elegir fecha</string>
     <string name="add_load_paste_banner">¿Copiaste una confirmación de tarifa? Pégala: los campos se llenan solos.</string>
     <string name="add_load_paste_action">Pegar</string>
+    <string name="add_load_paste_parsing">Leyendo el mensaje…</string>
+    <string name="add_load_rate_empty">Introduce tarifa y millas</string>
     <string name="add_load_paste_empty">El portapapeles está vacío.</string>
     <string name="add_load_rpm_live">%1$s · %2$s</string>
     <string name="add_load_save_load">Guardar carga</string>

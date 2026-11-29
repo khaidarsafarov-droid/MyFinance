@@ -644,7 +644,7 @@
     <string name="add_select_week">📅 Choisir la semaine</string>
     <string name="add_load_input_label">Collez une confirmation de tarif</string>
     <string name="add_load_input_placeholder">Collez le texte copié depuis n\'importe quelle application…</string>
-    <string name="add_load_parse_failed">Il faut une ligne Total Rate et une ligne Pu-address ou Del-address.</string>
+    <string name="add_load_parse_failed">Il faut un tarif et une adresse de chargement ou de livraison.</string>
     <string name="add_load_saving">Enregistrement…</string>
     <string name="add_load_saved_ack">Enregistré</string>
     <string name="add_load_mode_title">Comment ajouter un chargement</string>
@@ -722,10 +722,10 @@
     <string name="edit_load_finish_help">La valeur par défaut est le dernier DEL. Indiquez la date et l\'heure pour recalculer la durée, le rythme et le trajet sur la carte.</string>
     <string name="edit_load_finish_help_with_del">Dernier DEL : %1$s. Changez la date et l\'heure pour recalculer la durée, le rythme et le trajet sur la carte.</string>
     <string name="edit_load_finish_pick_datetime">Choisir la date et l\'heure</string>
-    <string name="edit_load_total_rate">Tarif total</string>
+    <string name="edit_load_total_rate">Tarif</string>
     <string name="edit_load_total_miles">Total des miles</string>
-    <string name="edit_load_point_a">Point A</string>
-    <string name="edit_load_point_b">Point B</string>
+    <string name="edit_load_point_a">Chargement</string>
+    <string name="edit_load_point_b">Livraison</string>
     <string name="load_detail_title">Chargement</string>
     <string name="load_invalid">Chargement invalide</string>
     <string name="load_error_loading">Impossible de charger ce chargement</string>
@@ -733,10 +733,11 @@
     <string name="load_raw_message">Message original</string>
     <string name="load_detail_cd_delete">Supprimer</string>
     <string name="load_detail_stat_miles">Miles</string>
-    <string name="load_detail_deadhead_title">Deadhead</string>
-    <string name="load_detail_deadhead_add">Ajouter le deadhead</string>
-    <string name="load_detail_deadhead_hint">Miles parcourus à vide pour cueillir ce chargement. Exemple : le chargement fait 1 000 mi et vous avez roulé 100 mi pour l\'atteindre — entrez 100. Ces miles s\'ajoutent à ce chargement.</string>
-    <string name="load_detail_deadhead_miles_label">Miles deadhead</string>
+    <string name="load_detail_deadhead_title">Trajet à vide</string>
+    <string name="load_detail_deadhead_add">Ajouter le trajet à vide</string>
+    <string name="load_detail_deadhead_hint">Miles parcourus à vide pour aller chercher ce chargement. Exemple : le chargement fait 1 000 mi et vous avez roulé 100 mi pour l\'atteindre — entrez 100. Ces miles s\'ajoutent à ce chargement.</string>
+    <string name="load_detail_deadhead_hint_km">Kilomètres parcourus à vide pour aller chercher ce chargement. Exemple : le chargement fait 1 000 km et vous avez roulé 100 km pour l\'atteindre — entrez 100. Ces kilomètres s\'ajoutent à ce chargement.</string>
+    <string name="load_detail_deadhead_miles_label">Miles à vide</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
     <string name="premium_body">Le premier mois est gratuit. Ensuite, Google Play facture le prix mensuel indiqué sur le bouton — 2,99 $ aux États-Unis.</string>
@@ -762,7 +763,7 @@
     <string name="premium_free_loads">Chargements</string>
     <string name="premium_free_diesel">Diesel</string>
     <string name="premium_free_pay">Chèques de paie</string>
-    <string name="premium_free_deadhead">Deadhead</string>
+    <string name="premium_free_deadhead">Trajet à vide</string>
     <string name="premium_subscribe">Essayer 1 mois gratuit</string>
     <string name="premium_subscribe_price">Essayer 1 mois gratuit (puis %1$s/mois)</string>
     <string name="premium_subscribe_paid">S\'abonner — %1$s/mois</string>
@@ -876,7 +877,7 @@
     <string name="load_detail_stops_empty">Aucun arrêt sur ce chargement</string>
     <string name="load_detail_photos_scans">Photos et numérisations</string>
     <string name="load_detail_chip_add_miles">Ajouter des miles</string>
-    <string name="load_detail_chip_deadhead_value">Deadhead %1$s</string>
+    <string name="load_detail_chip_deadhead_value">À vide %1$s</string>
     <string name="load_detail_chip_complete">Terminer le chargement</string>
     <string name="load_detail_chip_delivered">Livré</string>
     <string name="load_detail_chip_add_dispute">Ajouter un litige</string>
@@ -1506,6 +1507,8 @@
     <string name="add_load_date_pick">Choisir la date</string>
     <string name="add_load_paste_banner">Vous avez copié une confirmation de tarif ? Collez-la — les champs se remplissent.</string>
     <string name="add_load_paste_action">Coller</string>
+    <string name="add_load_paste_parsing">Lecture du message…</string>
+    <string name="add_load_rate_empty">Saisir le tarif et les miles</string>
     <string name="add_load_paste_empty">Le presse-papiers est vide.</string>
     <string name="add_load_rpm_live">%1$s · %2$s</string>
     <string name="add_load_save_load">Enregistrer le chargement</string>
@@ -1536,7 +1539,7 @@
     <string name="add_load_field_miles_km">kilomètres</string>
     <string name="edit_load_total_miles_km">Total des kilomètres</string>
     <string name="load_detail_stat_miles_km">Kilomètres</string>
-    <string name="load_detail_deadhead_miles_label_km">Kilomètres deadhead</string>
+    <string name="load_detail_deadhead_miles_label_km">Kilomètres à vide</string>
     <string name="home_stat_miles_km">Kilomètres</string>
     <string name="home_stat_rate_per_mile_km">Tarif par kilomètre</string>
     <string name="add_load_rate_per_mile_km">Tarif par kilomètre</string>
