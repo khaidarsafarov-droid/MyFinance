@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -130,7 +131,7 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                 Text(
                     text = stringResource(
                         R.string.dispute_response_date_label,
-                        formatDisputeDate(date, Locale.getDefault()),
+                        formatDisputeDate(date, LocalLocale.current.platformLocale),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = tc.TextSecondary,
@@ -240,7 +241,7 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                 color = tc.Danger,
             )
             OutlinedTextField(
-                value = formatDisputeDate(load.disputeResponseDate.orEmpty(), Locale.getDefault()),
+                value = formatDisputeDate(load.disputeResponseDate.orEmpty(), LocalLocale.current.platformLocale),
                 onValueChange = {},
                 readOnly = true,
                 label = { Text(stringResource(R.string.dispute_response_date_title)) },
