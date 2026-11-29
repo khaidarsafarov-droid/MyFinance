@@ -1108,7 +1108,7 @@
     <string name="maintenance_empty_tasks">Пока нет напоминаний. Нажмите +, чтобы добавить (например, замена масла).</string>
     <string name="maintenance_empty_archive">Пока нет сервисов. Нажмите +, чтобы добавить выполненные работы.</string>
     <string name="maintenance_add_task_title">Напоминание</string>
-    <string name="maintenance_add_archive_title">Выполненный сервис</string>
+    <string name="maintenance_add_archive_title">Запись о визите</string>
     <string name="maintenance_edit_receipt_hint">Добавьте работы и цены. Можно сфотографировать чек — каждая позиция распознается отдельно.</string>
     <string name="maintenance_has_receipt">Есть чек</string>
     <string name="maintenance_field_title">Что сделать</string>
@@ -1122,6 +1122,8 @@
     <string name="maintenance_service_date">Дата ТО: %1$s</string>
     <string name="maintenance_urgent_badge">Срочно</string>
     <string name="maintenance_urgent_message">Срочно требуется замена!</string>
+    <string name="maintenance_ok_status">В срок</string>
+    <string name="maintenance_task_content_description">%1$s, %2$s, %3$s</string>
     <string name="maintenance_miles_progress">Пройдено после ТО: %1$s миль (%3$d груз.) · осталось %2$s миль</string>
     <string name="maintenance_odometer_estimate">Одометр ≈ %1$s / цель %2$s миль</string>
     <string name="maintenance_due_badge">Пора</string>
@@ -1150,7 +1152,7 @@
     <string name="maintenance_ocr_processing">Распознавание чека…</string>
     <string name="maintenance_retake_photo">Другое фото</string>
     <string name="maintenance_scan_source_title">Скан чека</string>
-    <string name="maintenance_scan_source_hint">Камера или фото из галереи. Текст распознаётся через ML Kit.</string>
+    <string name="maintenance_scan_source_hint">Камера или фото из галереи. Приложение прочитает текст с чека.</string>
     <string name="maintenance_receipt_photo">Фото чека</string>
     <string name="maintenance_archive_service">Сервис / компания</string>
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>

@@ -1100,7 +1100,7 @@
     <string name="maintenance_empty_tasks">No reminders yet. Tap + to add one (e.g. oil change).</string>
     <string name="maintenance_empty_archive">No services yet. Tap + to add completed work.</string>
     <string name="maintenance_add_task_title">Reminder</string>
-    <string name="maintenance_add_archive_title">Completed service</string>
+    <string name="maintenance_add_archive_title">Visit record</string>
     <string name="maintenance_edit_receipt_hint">Add jobs and prices. You can photograph a receipt — each line is recognized separately.</string>
     <string name="maintenance_has_receipt">Receipt on file</string>
     <string name="maintenance_field_title">What to do</string>
@@ -1114,6 +1114,8 @@
     <string name="maintenance_service_date">Service date: %1$s</string>
     <string name="maintenance_urgent_badge">Urgent</string>
     <string name="maintenance_urgent_message">Service required now!</string>
+    <string name="maintenance_ok_status">On track</string>
+    <string name="maintenance_task_content_description">%1$s, %2$s, %3$s</string>
     <string name="maintenance_miles_progress">Driven since service: %1$s mi (%3$d loads) · %2$s mi left</string>
     <string name="maintenance_odometer_estimate">Odometer ≈ %1$s / target %2$s mi</string>
     <string name="maintenance_due_badge">Due</string>
@@ -1142,7 +1144,7 @@
     <string name="maintenance_ocr_processing">Reading receipt…</string>
     <string name="maintenance_retake_photo">Choose another photo</string>
     <string name="maintenance_scan_source_title">Scan receipt</string>
-    <string name="maintenance_scan_source_hint">Use the camera or a gallery photo. Text is recognized with ML Kit.</string>
+    <string name="maintenance_scan_source_hint">Use the camera or a gallery photo. The app will read the text on the receipt.</string>
     <string name="maintenance_receipt_photo">Receipt photo</string>
     <string name="maintenance_archive_service">Shop / company</string>
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>

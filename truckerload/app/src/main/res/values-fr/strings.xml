@@ -1098,7 +1098,7 @@
     <string name="maintenance_empty_tasks">Aucun rappel pour l\'instant. Appuyez sur + pour en ajouter un (p. ex. vidange).</string>
     <string name="maintenance_empty_archive">Aucun service pour l\'instant. Appuyez sur + pour ajouter un travail terminé.</string>
     <string name="maintenance_add_task_title">Rappel</string>
-    <string name="maintenance_add_archive_title">Service terminé</string>
+    <string name="maintenance_add_archive_title">Compte rendu de visite</string>
     <string name="maintenance_edit_receipt_hint">Ajoutez les travaux et les prix. Vous pouvez photographier un reçu — chaque ligne est reconnue séparément.</string>
     <string name="maintenance_has_receipt">Reçu au dossier</string>
     <string name="maintenance_field_title">Quoi faire</string>
@@ -1112,6 +1112,8 @@
     <string name="maintenance_service_date">Date du service : %1$s</string>
     <string name="maintenance_urgent_badge">Urgent</string>
     <string name="maintenance_urgent_message">Entretien requis maintenant !</string>
+    <string name="maintenance_ok_status">À jour</string>
+    <string name="maintenance_task_content_description">%1$s, %2$s, %3$s</string>
     <string name="maintenance_miles_progress">Parcouru depuis l\'entretien : %1$s mi (%3$d chargements) · %2$s mi restants</string>
     <string name="maintenance_odometer_estimate">Odomètre ≈ %1$s / cible %2$s mi</string>
     <string name="maintenance_due_badge">Dû</string>
@@ -1140,7 +1142,7 @@
     <string name="maintenance_ocr_processing">Lecture du reçu…</string>
     <string name="maintenance_retake_photo">Choisir une autre photo</string>
     <string name="maintenance_scan_source_title">Numériser le reçu</string>
-    <string name="maintenance_scan_source_hint">Utilisez la caméra ou une photo de la galerie. Le texte est reconnu avec ML Kit.</string>
+    <string name="maintenance_scan_source_hint">Utilisez la caméra ou une photo de la galerie. L\'application lit le texte du reçu.</string>
     <string name="maintenance_receipt_photo">Photo du reçu</string>
     <string name="maintenance_archive_service">Atelier / entreprise</string>
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>
