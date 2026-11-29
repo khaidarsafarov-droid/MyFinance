@@ -2,6 +2,7 @@ package com.truckerload.presentation.screens.add
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,6 +67,7 @@ import java.util.Calendar
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 @Composable
+@Suppress("LongMethod")
 fun AddLoadManualForm(
     fields: ManualLoadFields,
     onTripId: (String) -> Unit,
@@ -82,6 +86,8 @@ fun AddLoadManualForm(
     onEquipment: (EquipmentType?) -> Unit = {},
     showPasteBanner: Boolean = false,
     onPaste: () -> Unit = {},
+    isPasting: Boolean = false,
+    pasteError: String? = null,
     onOpenDocuments: (() -> Unit)? = null,
     rpmThresholds: RpmThresholds? = null,
     rpmViewModel: RpmThresholdsViewModel? = null,
@@ -143,7 +149,7 @@ fun AddLoadManualForm(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (showPasteBanner) {
-            PasteBanner(onPaste = onPaste)
+            PasteBanner(onPaste = onPaste, isPasting = isPasting, error = pasteError)
         }
         if (hintRes != R.string.add_load_manual_hint) {
             Text(
@@ -202,10 +208,12 @@ fun AddLoadManualForm(
                 onClick = onAddPoint,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) {
-                Icon(AppIcons.Add, contentDescription = null)
+                Icon(AppIcons.Add, contentDescription = null, tint = cs.primary)
                 Text(
                     stringResource(R.string.add_load_add_point, nextLetter),
                     modifier = Modifier.padding(start = 8.dp),
+                    color = cs.primary,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }
@@ -286,12 +294,18 @@ fun AddLoadManualForm(
                     )
                 },
             )
+            val customDate = fields.date.take(10).takeIf {
+                it.isNotBlank() && it != today && it != yesterday
+            }
             AppFilterChip(
-                selected = fields.date.isNotBlank() &&
-                    fields.date.take(10) != today &&
-                    fields.date.take(10) != yesterday,
+                selected = customDate != null,
                 onClick = { showDatePicker = true },
-                label = { AppChipLabel(stringResource(R.string.add_load_date_pick)) },
+                label = {
+                    AppChipLabel(
+                        customDate?.let { formatAddLoadDate(it, LocalLocale.current.platformLocale) }
+                            ?: stringResource(R.string.add_load_date_pick),
+                    )
+                },
                 leadingIcon = {
                     Icon(
                         AppIcons.DateRange,
@@ -320,7 +334,8 @@ fun AddLoadManualForm(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(48.dp)
+                        .clickable { moreOpen = !moreOpen },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -335,12 +350,11 @@ fun AddLoadManualForm(
                         color = cs.onSurfaceVariant,
                         modifier = Modifier.padding(end = 4.dp),
                     )
-                    IconButton(onClick = { moreOpen = !moreOpen }) {
-                        Icon(
-                            if (moreOpen) AppIcons.ExpandLess else AppIcons.ExpandMore,
-                            contentDescription = stringResource(R.string.add_load_more_details),
-                        )
-                    }
+                    Icon(
+                        if (moreOpen) AppIcons.ExpandLess else AppIcons.ExpandMore,
+                        contentDescription = stringResource(R.string.add_load_more_details),
+                        tint = cs.onSurface,
+                    )
                 }
                 if (moreOpen) {
                     OutlinedTextField(
@@ -374,12 +388,12 @@ fun AddLoadManualForm(
 }
 
 @Composable
-private fun PasteBanner(onPaste: () -> Unit) {
+private fun PasteBanner(onPaste: () -> Unit, isPasting: Boolean, error: String?) {
     val cs = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = cs.primaryContainer.copy(alpha = 0.45f),
+        color = cs.primaryContainer,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -388,9 +402,17 @@ private fun PasteBanner(onPaste: () -> Unit) {
         ) {
             Icon(AppIcons.Send, contentDescription = null, tint = cs.primary)
             Text(
-                text = stringResource(R.string.add_load_paste_banner),
+                text = when {
+                    isPasting -> stringResource(R.string.add_load_paste_parsing)
+                    !error.isNullOrBlank() -> error
+                    else -> stringResource(R.string.add_load_paste_banner)
+                },
                 style = MaterialTheme.typography.bodyMedium,
-                color = cs.onSurface,
+                color = if (!error.isNullOrBlank() && !isPasting) {
+                    cs.error
+                } else {
+                    cs.onPrimaryContainer
+                },
                 modifier = Modifier.weight(1f),
             )
             Surface(
@@ -399,12 +421,24 @@ private fun PasteBanner(onPaste: () -> Unit) {
                 color = cs.primary,
                 contentColor = cs.onPrimary,
             ) {
-                Text(
-                    text = stringResource(R.string.add_load_paste_action),
+                Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (isPasting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = cs.onPrimary,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.add_load_paste_action),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }
@@ -419,11 +453,11 @@ private fun LiveRpmRow(rate: Double?, miles: Double, thresholds: RpmThresholds) 
     val rpmText = if (rpm != null) {
         formatRpm(rate ?: 0.0, miles, stringResource(R.string.rpm_per_mile_format))
     } else {
-        "—"
+        stringResource(R.string.add_load_rate_empty)
     }
     val word = tier?.let { rpmTierWord(it) }
     val (bg, fg) = when (tier) {
-        null -> semantic.successContainer.copy(alpha = 0.35f) to cs.onSurface
+        null -> cs.surfaceVariant to cs.onSurface
         RpmTier.Low -> semantic.dangerContainer to semantic.danger
         RpmTier.Ok -> semantic.warningContainer to semantic.warning
         RpmTier.Good -> semantic.successContainer to semantic.success

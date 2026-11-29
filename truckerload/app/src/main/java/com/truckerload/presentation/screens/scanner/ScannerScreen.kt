@@ -128,8 +128,7 @@ fun ScannerFlowScreen(
 
             "scan_error" -> {
                 snackbarHostState.showSnackbar(context.getString(R.string.scan_error))
-                delay(1200)
-                onFinished()
+                viewModel.clearError()
             }
 
             "scan_error_keep" -> {

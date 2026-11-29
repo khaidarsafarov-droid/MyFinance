@@ -172,6 +172,44 @@ class LoadYieldCalculatorTest {
     }
 
     @Test
+    fun `cancelled load covers only the pickup day`() {
+        val weekStart = LocalDate.of(2026, 11, 29)
+        val weekEnd = LocalDate.of(2026, 12, 5)
+        val tuesday = LocalDate.of(2026, 12, 1)
+        val cancelled = sampleLoad(
+            stops = listOf(
+                stop(StopType.PU, "2026-11-29 08:00", "Atlanta", "GA"),
+                stop(StopType.DEL, "2026-12-02 18:00", "Aurora", "CO"),
+            ),
+        ).copy(isCancelled = true)
+        assertEquals(
+            1,
+            LoadYieldCalculator.onRoadDays(listOf(cancelled), weekStart, weekEnd, tuesday),
+        )
+        assertEquals(
+            setOf(LocalDate.of(2026, 11, 29)),
+            LoadYieldCalculator.coveredDates(listOf(cancelled), tuesday),
+        )
+    }
+
+    @Test
+    fun `finish before pickup still counts the pickup day`() {
+        val weekStart = LocalDate.of(2026, 11, 29)
+        val weekEnd = LocalDate.of(2026, 12, 5)
+        val tuesday = LocalDate.of(2026, 12, 1)
+        val inverted = sampleLoad(
+            stops = listOf(
+                stop(StopType.PU, "2026-11-29 08:00", "Atlanta", "GA"),
+                stop(StopType.DEL, "2026-11-27 18:00", "Aurora", "CO"),
+            ),
+        ).copy(actualFinishDate = "2026-11-27")
+        assertEquals(
+            1,
+            LoadYieldCalculator.onRoadDays(listOf(inverted), weekStart, weekEnd, tuesday),
+        )
+    }
+
+    @Test
     fun `finish override earlier than last DEL shortens active days`() {
         val stops = listOf(
             stop(StopType.PU, "2026-07-17 05:58", "Atlanta", "GA"),
@@ -184,12 +222,7 @@ class LoadYieldCalculatorTest {
         assertTrue(edited.pace > base.pace)
     }
 
-    private fun stop(
-        type: StopType,
-        scheduledTime: String,
-        city: String,
-        state: String,
-    ) = Stop(
+    private fun stop(type: StopType, scheduledTime: String, city: String, state: String) = Stop(
         id = type.name.hashCode() + scheduledTime.hashCode(),
         loadId = "id-1",
         stopNumber = 1,
@@ -205,11 +238,7 @@ class LoadYieldCalculatorTest {
         zip = "",
     )
 
-    private fun sampleLoad(
-        durationDays: Double = 0.0,
-        totalRate: Double = 500.0,
-        stops: List<Stop> = emptyList(),
-    ): Load = Load(
+    private fun sampleLoad(durationDays: Double = 0.0, totalRate: Double = 500.0, stops: List<Stop> = emptyList()): Load = Load(
         id = "id-1",
         tripId = "T-1",
         date = "2026-07-17",
