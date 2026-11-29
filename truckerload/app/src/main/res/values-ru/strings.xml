@@ -717,7 +717,6 @@
     <string name="load_detail_title">Груз</string>
     <string name="load_invalid">Некорректный груз</string>
     <string name="load_error_loading">Ошибка загрузки груза</string>
-    <string name="load_error_generic">Ошибка</string>
     <string name="load_raw_message">Исходное сообщение</string>
     <string name="load_detail_cd_delete">Удалить</string>
     <string name="load_detail_stat_miles">Мили</string>

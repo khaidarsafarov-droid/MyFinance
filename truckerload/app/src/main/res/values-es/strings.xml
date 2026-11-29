@@ -713,7 +713,6 @@
     <string name="load_detail_title">Carga</string>
     <string name="load_invalid">Carga no válida</string>
     <string name="load_error_loading">Error al abrir la carga</string>
-    <string name="load_error_generic">Error</string>
     <string name="load_raw_message">Mensaje original</string>
     <string name="load_detail_cd_delete">Eliminar</string>
     <string name="load_detail_stat_miles">Millas</string>

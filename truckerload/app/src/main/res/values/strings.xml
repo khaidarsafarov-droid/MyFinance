@@ -713,7 +713,6 @@
     <string name="load_detail_title">Load</string>
     <string name="load_invalid">Invalid load</string>
     <string name="load_error_loading">Error loading load</string>
-    <string name="load_error_generic">Error</string>
     <string name="load_raw_message">Original message</string>
     <string name="load_detail_cd_delete">Delete</string>
     <string name="load_detail_stat_miles">Miles</string>

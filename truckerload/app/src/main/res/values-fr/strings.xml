@@ -711,7 +711,6 @@
     <string name="load_detail_title">Chargement</string>
     <string name="load_invalid">Chargement invalide</string>
     <string name="load_error_loading">Impossible de charger ce chargement</string>
-    <string name="load_error_generic">Erreur</string>
     <string name="load_raw_message">Message original</string>
     <string name="load_detail_cd_delete">Supprimer</string>
     <string name="load_detail_stat_miles">Miles</string>
