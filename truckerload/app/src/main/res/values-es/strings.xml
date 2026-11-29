@@ -1162,7 +1162,7 @@
     <string name="maintenance_empty_tasks">Aún no hay recordatorios. Toca + para agregar uno (p. ej. cambio de aceite).</string>
     <string name="maintenance_empty_archive">Aún no hay servicios. Toca + para agregar trabajo completado.</string>
     <string name="maintenance_add_task_title">Recordatorio</string>
-    <string name="maintenance_add_archive_title">Servicio completado</string>
+    <string name="maintenance_add_archive_title">Registro de visita</string>
     <string name="maintenance_edit_receipt_hint">Agrega trabajos y precios. Puedes fotografiar un recibo: cada línea se reconoce por separado.</string>
     <string name="maintenance_has_receipt">Recibo en archivo</string>
     <string name="maintenance_field_title">Qué hacer</string>
@@ -1176,6 +1176,8 @@
     <string name="maintenance_service_date">Fecha del servicio: %1$s</string>
     <string name="maintenance_urgent_badge">Urgente</string>
     <string name="maintenance_urgent_message">¡Se necesita servicio ahora!</string>
+    <string name="maintenance_ok_status">Al día</string>
+    <string name="maintenance_task_content_description">%1$s, %2$s, %3$s</string>
     <string name="maintenance_miles_progress">Recorrido desde el servicio: %1$s mi (%3$d cargas) · quedan %2$s mi</string>
     <string name="maintenance_odometer_estimate">Odómetro ≈ %1$s / meta %2$s mi</string>
     <string name="maintenance_due_badge">Vence</string>
@@ -1204,7 +1206,7 @@
     <string name="maintenance_ocr_processing">Leyendo recibo…</string>
     <string name="maintenance_retake_photo">Elegir otra foto</string>
     <string name="maintenance_scan_source_title">Escanear recibo</string>
-    <string name="maintenance_scan_source_hint">Usa la cámara o una foto de la galería. El texto se reconoce con ML Kit.</string>
+    <string name="maintenance_scan_source_hint">Usa la cámara o una foto de la galería. La app leerá el texto del recibo.</string>
     <string name="maintenance_receipt_photo">Foto del recibo</string>
     <string name="maintenance_archive_service">Taller / compañía</string>
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>
