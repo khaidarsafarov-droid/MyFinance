@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.utils
 
 import com.truckerload.domain.model.Diesel
@@ -250,7 +252,11 @@ class AccountantWorkbookBuilderTest {
         assertEquals(number("80.00", "Money"), byLabel.getValue("Ставка суточных, USD/день"))
         assertEquals(
             number(String.format(Locale.ROOT, "%.2f", PerDiemCalculator.amount(2)), "Money"),
-            byLabel.getValue("Суточные всего, USD"),
+            byLabel.getValue("Суточные 100%, USD"),
+        )
+        assertEquals(
+            number(String.format(Locale.ROOT, "%.2f", PerDiemCalculator.deductibleAmount(2)), "Money"),
+            byLabel.getValue("Суточные к вычету (80%), USD"),
         )
         assertEquals(number("1", "Integer"), byLabel.getValue("Записей ТО"))
         assertEquals(
@@ -325,19 +331,20 @@ class AccountantWorkbookBuilderTest {
 
     private fun assertPerDiem(xml: String, input: AccountantWorkbookBuilder.Input) {
         val rows = sheetRows(xml, "Суточные")
-        assertEquals(listOf("Дата на рейсе", "Ставка, USD", "Сумма, USD"), rows[0].map { it.value })
+        assertEquals(listOf("Дата на рейсе", "Ставка, USD", "К вычету (80%), USD"), rows[0].map { it.value })
+        val dayDeductible = String.format(Locale.ROOT, "%.2f", PerDiemCalculator.deductibleAmount(1))
         assertEquals(
-            listOf(date("2026-06-01"), number("80.00", "Money"), number("80.00", "Money")),
+            listOf(date("2026-06-01"), number("80.00", "Money"), number(dayDeductible, "Money")),
             rows[1],
         )
         assertEquals(
-            listOf(date("2026-06-02"), number("80.00", "Money"), number("80.00", "Money")),
+            listOf(date("2026-06-02"), number("80.00", "Money"), number(dayDeductible, "Money")),
             rows[2],
         )
         val total = String.format(
             Locale.ROOT,
             "%.2f",
-            PerDiemCalculator.amount(input.perDiemDates.size),
+            PerDiemCalculator.deductibleAmount(input.perDiemDates.size),
         )
         assertEquals(
             listOf(

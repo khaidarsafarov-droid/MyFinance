@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.utils
 
 import com.truckerload.domain.model.Diesel
@@ -121,7 +123,11 @@ object AccountantWorkbookBuilder {
         if (AccountantExportSection.PER_DIEM in sections) {
             rows += listOf(text("Дней на рейсах (суточные)"), integerCell(perDiemDays))
             rows += listOf(text("Ставка суточных, USD/день"), moneyCell(PerDiemCalculator.DAILY_RATE))
-            rows += listOf(text("Суточные всего, USD"), moneyCell(perDiemTotal))
+            rows += listOf(text("Суточные 100%, USD"), moneyCell(perDiemTotal))
+            rows += listOf(
+                text("Суточные к вычету (80%), USD"),
+                moneyCell(PerDiemCalculator.deductibleAmount(perDiemDays)),
+            )
         }
         if (AccountantExportSection.MAINTENANCE in sections) {
             rows += listOf(text("Записей ТО"), integerCell(input.maintenance.size))
@@ -207,15 +213,16 @@ object AccountantWorkbookBuilder {
     }
 
     private fun perDiemSheet(input: Input): String {
-        val header = listOf(text("Дата на рейсе"), text("Ставка, USD"), text("Сумма, USD"))
+        val header = listOf(text("Дата на рейсе"), text("Ставка, USD"), text("К вычету (80%), USD"))
         val rate = PerDiemCalculator.DAILY_RATE
+        val deductible = PerDiemCalculator.deductibleAmount(1)
         val body = input.perDiemDates.sorted().map { date ->
-            listOf(dateCell(date), moneyCell(rate), moneyCell(rate))
+            listOf(dateCell(date), moneyCell(rate), moneyCell(deductible))
         }
         val totalRow = listOf(
             text("ИТОГО (${input.perDiemDates.size} дн.)"),
             moneyCell(rate),
-            moneyCell(PerDiemCalculator.amount(input.perDiemDates.size)),
+            moneyCell(PerDiemCalculator.deductibleAmount(input.perDiemDates.size)),
         )
         return worksheet("Суточные", listOf(header) + body + listOf(totalRow), headerRow = true)
     }
