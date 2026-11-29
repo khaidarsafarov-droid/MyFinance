@@ -492,7 +492,7 @@
     <string name="calendar_next_month_cd">Mois suivant</string>
 
     <string name="tax_title">Impôts</string>
-    <string name="tax_disclaimer">Estimation seulement. Ne remplace pas un avis fiscal professionnel.</string>
+    <string name="tax_disclaimer">Estimation seulement : impôt fédéral, déclarant célibataire (sans déduction QBI, crédits ni impôt d\'État). Ne remplace pas un avis fiscal professionnel.</string>
     <string name="tax_next_quarter">Prochain trimestre : %1$s</string>
     <string name="tax_in_days">Dans %1$d jours</string>
     <string name="tax_income">Revenu</string>
@@ -501,9 +501,16 @@
     <string name="tax_per_diem">Per diem (%1$d jours × $80 × 80 %%) : -$%2$.2f</string>
     <string name="tax_total_deductions">Déductions totales : -$%1$.2f</string>
     <string name="taxable_income">Revenu imposable</string>
-    <string name="tax_total_owed">Total dû : $%1$.2f</string>
-    <string name="tax_se_tax">Impôt de travailleur autonome (~15,3%%) : $%1$.2f</string>
-    <string name="tax_federal_tax">Impôt fédéral : $%1$.2f</string>
+    <string name="tax_total_owed">Impôt estimé : $%1$.2f</string>
+    <string name="tax_se_tax">Impôt de travailleur autonome (15,3 %% de 92,35 %%) : $%1$.2f</string>
+    <string name="tax_federal_tax">Impôt fédéral sur le revenu : $%1$.2f</string>
+    <string name="tax_maintenance_deduction">Entretien : -$%1$.2f</string>
+    <string name="tax_misc_deduction">Autres dépenses : -$%1$.2f</string>
+    <string name="tax_net_profit">Bénéfice net : $%1$.2f</string>
+    <string name="tax_half_se_deduction">Moitié de l\'impôt de travailleur autonome : -$%1$.2f</string>
+    <string name="tax_standard_deduction">Déduction standard (célibataire, %1$d) : -$%2$.2f</string>
+    <string name="tax_table_year_note">Les chiffres de l\'IRS pour %1$d ne sont pas encore publiés, %2$d est utilisé.</string>
+    <string name="tax_due_today">Échéance aujourd\'hui</string>
 
     <string name="forecast_above">En avance ! Le revenu brut dépasse le prévu de $%1$.0f</string>
     <string name="forecast_on_track">Dans les temps</string>

@@ -3,9 +3,11 @@ package com.truckerload.presentation.screens.tax
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -151,7 +153,11 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
                                 color = tc.TextPrimary,
                             )
                             Text(
-                                stringResource(R.string.tax_in_days, uiState.daysUntilNextQuarterly),
+                                if (uiState.daysUntilNextQuarterly == 0) {
+                                    stringResource(R.string.tax_due_today)
+                                } else {
+                                    stringResource(R.string.tax_in_days, uiState.daysUntilNextQuarterly)
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = tc.TextSecondary,
                             )
@@ -189,6 +195,10 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             color = tc.AccentExpense,
                         )
+                        TaxDeductionLine(
+                            stringResource(R.string.tax_maintenance_deduction, uiState.maintenanceDeductions),
+                        )
+                        TaxDeductionLine(stringResource(R.string.tax_misc_deduction, uiState.miscDeductions))
                         Text(
                             stringResource(
                                 R.string.tax_per_diem,
@@ -251,6 +261,7 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
 
                 BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
+                        TaxableIncomeSteps(uiState)
                         Text(
                             stringResource(R.string.taxable_income),
                             style = MaterialTheme.typography.titleSmall,
@@ -354,4 +365,30 @@ private fun TaxYearSelector(
             Text("${year + 1} ›", color = if (year < current) tc.TextPrimary else tc.TextLabel)
         }
     }
+}
+
+@Composable
+private fun TaxDeductionLine(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = LocalTruckColors.current.AccentExpense)
+}
+
+/** Net profit → minus half SE tax and the standard deduction → taxable income (audit G3-17). */
+@Composable
+private fun TaxableIncomeSteps(uiState: TaxTrackerUiState) {
+    val tc = LocalTruckColors.current
+    Text(
+        stringResource(R.string.tax_net_profit, uiState.netProfit),
+        style = MaterialTheme.typography.bodyMedium,
+        color = tc.TextSecondary,
+    )
+    TaxDeductionLine(stringResource(R.string.tax_half_se_deduction, uiState.halfSeDeduction))
+    TaxDeductionLine(stringResource(R.string.tax_standard_deduction, uiState.taxTableYear, uiState.standardDeduction))
+    if (uiState.taxTableYear != 0 && uiState.taxTableYear != uiState.year) {
+        Text(
+            stringResource(R.string.tax_table_year_note, uiState.year, uiState.taxTableYear),
+            style = MaterialTheme.typography.labelSmall,
+            color = tc.TextLabel,
+        )
+    }
+    Spacer(Modifier.height(8.dp))
 }
