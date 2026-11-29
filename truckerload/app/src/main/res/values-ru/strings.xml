@@ -1232,7 +1232,7 @@
     <string name="sync_receipt_extract_failed">Не скачал файл: %1$s</string>
     <string name="sync_parse_failed">❓ Не удалось распознать как груз, зарплату или дизель. Отправьте текст с Trip ID / Grand Total / fuel Total. /help — подсказка.</string>
     <string name="sync_restore_manual_prompt">🔄 Отправьте старые сообщения с грузами (по одному или несколько).\n\nДля выхода: /cancel</string>
-    <string name="sync_restore_manual_added">✅ Груз #%1$s добавлен: %2$d миль за $%3$s</string>
+    <string name="sync_restore_manual_added">✅ Груз #%1$s добавлен: %2$.0f миль за $%3$s</string>
     <string name="sync_restore_manual_not_load">❌ Не похоже на груз. Пропущено.</string>
     <string name="sync_restore_manual_cancelled">Режим восстановления отменён.</string>
     <string name="sync_restore_not_active">Режим восстановления не активен.</string>
