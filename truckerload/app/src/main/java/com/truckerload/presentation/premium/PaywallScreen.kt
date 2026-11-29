@@ -32,6 +32,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.data.premium.PremiumAccess
 import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.domain.premium.PremiumOfferPrice
+import com.truckerload.domain.premium.PremiumPlan
+import com.truckerload.domain.premium.PremiumPlanQuote
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.findActivity
@@ -65,6 +68,7 @@ fun PaywallScreen(
     val tc = LocalTruckColors.current
     val access = rememberPremiumAccess()
     val offer = rememberPremiumOffer()
+    var plan by rememberPremiumPlan()
     val page = if (com.truckerload.presentation.theme.LocalOledDarkEnabled.current) {
         com.truckerload.presentation.theme.SoftUiColors.BackgroundOled
     } else {
@@ -114,7 +118,8 @@ fun PaywallScreen(
             color = tc.TextSecondary,
         )
         PaywallIncludedSection()
-        PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer)
+        PremiumPlanPicker(quote = offer.quote, selected = plan, onSelect = { plan = it })
+        PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer, plan = plan)
         TextButton(
             onClick = { access.refresh() },
             modifier = Modifier.fillMaxWidth(),
@@ -122,7 +127,7 @@ fun PaywallScreen(
             Text(stringResource(R.string.premium_restore))
         }
         Text(
-            stringResource(R.string.premium_terms),
+            premiumTermsText(plan),
             style = MaterialTheme.typography.bodySmall,
             color = tc.TextSecondary,
         )
@@ -211,17 +216,20 @@ internal fun PremiumPurchaseButton(
     modifier: Modifier = Modifier,
     filled: Boolean = true,
     offer: PremiumOfferUiState = rememberPremiumOffer(),
+    plan: PremiumPlan = PremiumPlan.MONTHLY,
     onFinished: (String?) -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val access = rememberPremiumAccess()
     var buying by remember { mutableStateOf(false) }
-    val label = subscribeLabel(offer)
+    // A yearly choice only counts when Play actually returned the yearly base plan.
+    val buyPlan = if (offer.quote?.plan(plan) != null) plan else PremiumPlan.MONTHLY
+    val label = subscribeLabel(offer, buyPlan)
     fun startPurchase() {
         val activity = context.findActivity() ?: return
         buying = true
-        access.purchase(activity) { error ->
+        access.purchase(activity, buyPlan) { error ->
             buying = false
             if (error != null) {
                 Toast.makeText(
@@ -256,16 +264,36 @@ private fun ManageSubscriptionButton() {
 }
 
 @Composable
-private fun subscribeLabel(offer: PremiumOfferUiState): String {
+private fun subscribeLabel(offer: PremiumOfferUiState, plan: PremiumPlan): String {
     if (!offer.loaded) return stringResource(R.string.premium_price_loading)
+    val planQuote = offer.quote?.plan(plan)
+    if (plan == PremiumPlan.YEARLY && planQuote != null) return yearlyLabel(planQuote)
     val price = offer.price
     val freeMonth = offer.quote?.includesFreeMonth == true
+    val otherTrial = if (freeMonth) null else trialLabel(planQuote?.freeTrialPeriod)
     return when {
         price != null && freeMonth -> stringResource(R.string.premium_subscribe_price, price)
+        price != null && otherTrial != null -> stringResource(R.string.premium_subscribe_trial_month, otherTrial, price)
         price != null -> stringResource(R.string.premium_subscribe_paid, price)
         else -> stringResource(R.string.premium_subscribe)
     }
 }
+
+@Composable
+private fun yearlyLabel(quote: PremiumPlanQuote): String {
+    val price = PremiumOfferPrice.fromPlay(quote.formattedPrice) ?: return stringResource(R.string.premium_subscribe)
+    val trial = trialLabel(quote.freeTrialPeriod)
+    return if (trial != null) {
+        stringResource(R.string.premium_subscribe_trial_year, trial, price)
+    } else {
+        stringResource(R.string.premium_subscribe_paid_year, price)
+    }
+}
+
+/** Renewal terms for the plan on the button. */
+@Composable
+internal fun premiumTermsText(plan: PremiumPlan): String =
+    stringResource(if (plan == PremiumPlan.YEARLY) R.string.premium_terms_yearly else R.string.premium_terms)
 
 private fun PremiumFeature.lockedMessage(): Int = when (this) {
     PremiumFeature.TELEGRAM -> R.string.premium_locked_telegram

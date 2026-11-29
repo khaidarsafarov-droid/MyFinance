@@ -832,10 +832,37 @@
     <string name="premium_subscribe">Try 1 month free</string>
     <string name="premium_subscribe_price">Try 1 month free (then %1$s/month)</string>
     <string name="premium_subscribe_paid">Subscribe — %1$s/month</string>
+    <string name="premium_subscribe_trial_month">Try %1$s free (then %2$s/month)</string>
+    <string name="premium_subscribe_trial_year">Try %1$s free (then %2$s/year)</string>
+    <string name="premium_subscribe_paid_year">Subscribe — %1$s/year</string>
     <string name="premium_price_loading">Loading the Play price…</string>
     <string name="premium_restore">Restore purchases</string>
     <string name="premium_manage">Manage subscription in Google Play</string>
     <string name="premium_terms">Renews every month through Google Play until you cancel. Cancel anytime in Google Play → Payments and subscriptions.</string>
+    <string name="premium_terms_yearly">Renews every year through Google Play until you cancel. Cancel anytime in Google Play → Payments and subscriptions.</string>
+    <string name="premium_plan_picker_title">Choose a plan</string>
+    <string name="premium_plan_monthly">Monthly</string>
+    <string name="premium_plan_yearly">Yearly</string>
+    <string name="premium_plan_price_month">%1$s/month</string>
+    <string name="premium_plan_price_year">%1$s/year</string>
+    <string name="premium_plan_save">Save %1$d%%</string>
+    <string name="premium_plan_trial">%1$s free</string>
+    <plurals name="premium_trial_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="premium_trial_weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="premium_trial_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="premium_trial_years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
     <string name="premium_play_trial">You\'re on the free version. The free month has not started — it starts only after you subscribe in Google Play.</string>
     <string name="premium_offer_title">First month free</string>
     <string name="premium_offer_body">The free month starts only after you subscribe in Google Play. If you skip, the journal stays free.</string>

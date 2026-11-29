@@ -838,10 +838,45 @@
     <string name="premium_subscribe">Попробовать 1 месяц бесплатно</string>
     <string name="premium_subscribe_price">Попробовать 1 месяц бесплатно (далее %1$s/мес)</string>
     <string name="premium_subscribe_paid">Подписаться — %1$s/мес</string>
+    <string name="premium_subscribe_trial_month">Попробовать %1$s бесплатно (далее %2$s/мес)</string>
+    <string name="premium_subscribe_trial_year">Попробовать %1$s бесплатно (далее %2$s/год)</string>
+    <string name="premium_subscribe_paid_year">Подписаться — %1$s/год</string>
     <string name="premium_price_loading">Загрузка цены из Google Play…</string>
     <string name="premium_restore">Восстановить покупки</string>
     <string name="premium_manage">Управлять подпиской в Google Play</string>
     <string name="premium_terms">Подписка продлевается каждый месяц через Google Play, пока вы её не отмените. Отмена — в Google Play → Платежи и подписки.</string>
+    <string name="premium_terms_yearly">Подписка продлевается каждый год через Google Play, пока вы её не отмените. Отмена — в Google Play → Платежи и подписки.</string>
+    <string name="premium_plan_picker_title">Выберите план</string>
+    <string name="premium_plan_monthly">Помесячно</string>
+    <string name="premium_plan_yearly">На год</string>
+    <string name="premium_plan_price_month">%1$s/мес</string>
+    <string name="premium_plan_price_year">%1$s/год</string>
+    <string name="premium_plan_save">Выгода %1$d%%</string>
+    <string name="premium_plan_trial">%1$s бесплатно</string>
+    <plurals name="premium_trial_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
+    <plurals name="premium_trial_weeks">
+        <item quantity="one">%d неделю</item>
+        <item quantity="few">%d недели</item>
+        <item quantity="many">%d недель</item>
+        <item quantity="other">%d недели</item>
+    </plurals>
+    <plurals name="premium_trial_months">
+        <item quantity="one">%d месяц</item>
+        <item quantity="few">%d месяца</item>
+        <item quantity="many">%d месяцев</item>
+        <item quantity="other">%d месяца</item>
+    </plurals>
+    <plurals name="premium_trial_years">
+        <item quantity="one">%d год</item>
+        <item quantity="few">%d года</item>
+        <item quantity="many">%d лет</item>
+        <item quantity="other">%d года</item>
+    </plurals>
     <string name="premium_play_trial">Вы на бесплатной версии. Бесплатный месяц ещё не начался — он стартует только после подписки в Google Play.</string>
     <string name="premium_offer_title">Первый месяц бесплатно</string>
     <string name="premium_offer_body">Бесплатный месяц начинается только после подписки в Google Play. Если пропустить, журнал останется бесплатным.</string>
