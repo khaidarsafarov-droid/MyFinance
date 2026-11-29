@@ -15,6 +15,8 @@ enum class PremiumFeature {
 data class PremiumStatus(
     val subscribed: Boolean,
     val unlocked: Boolean,
+    /** Days left in the in-app trial ([PremiumTrialPolicy.TRIAL_DAYS]); 0 when over or subscribed. */
+    val trialDaysLeft: Int = 0,
 ) {
     fun allows(@Suppress("UNUSED_PARAMETER") feature: PremiumFeature): Boolean = unlocked
 
@@ -101,16 +103,16 @@ object PremiumPolicy {
     fun subscriptionManagementUrl(packageName: String): String =
         "https://play.google.com/store/account/subscriptions?sku=$PLAY_PRODUCT_ID&package=$packageName"
 
-    /** An active Play purchase covers both the free-trial offer and the paid month. */
-    fun status(subscribed: Boolean): PremiumStatus =
-        PremiumStatus(subscribed = subscribed, unlocked = subscribed)
-
     /**
-     * Ask once, before any Play purchase. Opening the app does not start the free month.
-     * Skipping leaves the free journal. Subscribing is what starts Google's trial.
+     * An active Play purchase covers both the store trial offer and the paid plan. The
+     * in-app trial and the optional load rule ([PremiumTrialPolicy]) unlock too.
      */
-    fun shouldPromptForSubscription(subscribed: Boolean, offerAlreadyHandled: Boolean): Boolean =
-        !subscribed && !offerAlreadyHandled
+    fun status(subscribed: Boolean, trialDaysLeft: Int = 0, unlockedByLoads: Boolean = false): PremiumStatus =
+        PremiumStatus(
+            subscribed = subscribed,
+            unlocked = subscribed || trialDaysLeft > 0 || unlockedByLoads,
+            trialDaysLeft = if (subscribed) 0 else trialDaysLeft,
+        )
 }
 
 /** Play's formatted price, or null. Screens show neutral copy without a number when null. */

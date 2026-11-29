@@ -49,14 +49,16 @@ import com.truckerload.utils.findActivity
 fun PremiumGate(
     feature: PremiumFeature,
     onBack: () -> Unit,
+    blurTeaser: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val access = rememberPremiumAccess()
     val status by access.status.collectAsStateWithLifecycle()
-    if (status.allows(feature)) {
-        content()
-    } else {
-        PaywallScreen(feature = feature, onBack = onBack)
+    when {
+        status.allows(feature) -> content()
+        // After the in-app trial: the driver's own numbers stay on screen, blurred and inert.
+        blurTeaser -> PremiumBlurTeaser(feature = feature, onBack = onBack, content = content)
+        else -> PaywallScreen(feature = feature, onBack = onBack)
     }
 }
 
@@ -82,6 +84,7 @@ fun PaywallScreen(
     val brand = LocalBrandPalette.current
     val offer = rememberPremiumOffer()
     var plan by rememberPremiumPlan()
+    val trialDaysLeft = rememberPremiumAccess().status.collectAsStateWithLifecycle().value.trialDaysLeft
     val page = if (com.truckerload.presentation.theme.LocalOledDarkEnabled.current) {
         com.truckerload.presentation.theme.SoftUiColors.BackgroundOled
     } else {
@@ -105,7 +108,7 @@ fun PaywallScreen(
             showBack = true,
             onBack = onBack,
         ) {
-            PaywallHeroCopy(headline ?: paywallHeadline(feature), offer)
+            PaywallHeroCopy(headline ?: paywallHeadline(feature), offer, trialDaysLeft)
         }
         Column(
             modifier = Modifier.padding(16.dp),
@@ -125,7 +128,7 @@ fun PaywallScreen(
 }
 
 @Composable
-private fun PaywallHeroCopy(@StringRes headline: Int, offer: PremiumOfferUiState) {
+private fun PaywallHeroCopy(@StringRes headline: Int, offer: PremiumOfferUiState, trialDaysLeft: Int) {
     val brand = LocalBrandPalette.current
     Column(
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp),
@@ -144,6 +147,7 @@ private fun PaywallHeroCopy(@StringRes headline: Int, offer: PremiumOfferUiState
             color = brand.heroTextMuted,
         )
         PaywallPricePill(offer)
+        PremiumTrialBadge(trialDaysLeft)
     }
 }
 
@@ -201,6 +205,7 @@ fun PremiumSettingsBanner() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.premium_title), style = MaterialTheme.typography.titleMedium, color = tc.TextPrimary)
         Text(label, style = MaterialTheme.typography.bodyMedium, color = tc.TextSecondary)
+        PremiumTrialBadge(status.trialDaysLeft)
         Text(stringResource(R.string.premium_body), style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
         if (status.subscribed) {
             ManageSubscriptionButton()
@@ -243,6 +248,7 @@ internal fun PremiumPurchaseButton(
     filled: Boolean = true,
     offer: PremiumOfferUiState = rememberPremiumOffer(),
     plan: PremiumPlan = PremiumPlan.MONTHLY,
+    label: String? = null,
     onFinished: (String?) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -251,7 +257,7 @@ internal fun PremiumPurchaseButton(
     var buying by remember { mutableStateOf(false) }
     // A yearly choice only counts when Play actually returned the yearly base plan.
     val buyPlan = if (offer.quote?.plan(plan) != null) plan else PremiumPlan.MONTHLY
-    val label = subscribeLabel(offer, buyPlan)
+    val text = label ?: subscribeLabel(offer, buyPlan)
     fun startPurchase() {
         val activity = context.findActivity() ?: return
         buying = true
@@ -268,9 +274,9 @@ internal fun PremiumPurchaseButton(
         }
     }
     if (filled) {
-        TlButton(onClick = ::startPurchase, enabled = !buying, modifier = modifier) { Text(label) }
+        TlButton(onClick = ::startPurchase, enabled = !buying, modifier = modifier) { Text(text) }
     } else {
-        TextButton(onClick = ::startPurchase, enabled = !buying, modifier = modifier) { Text(label) }
+        TextButton(onClick = ::startPurchase, enabled = !buying, modifier = modifier) { Text(text) }
     }
 }
 

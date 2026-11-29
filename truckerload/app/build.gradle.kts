@@ -309,6 +309,7 @@ dependencies {
     implementation(libs.android.maps.utils)
     implementation(libs.play.services.location)
     implementation(libs.play.services.base)
+    implementation(libs.play.services.auth.blockstore)
     implementation(libs.kotlinx.coroutines.play.services)
 
     // CameraX (1.4.2+ is the 16 KB alignment floor; catalog tracks the current stable).

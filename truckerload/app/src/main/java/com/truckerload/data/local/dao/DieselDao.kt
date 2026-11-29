@@ -16,6 +16,10 @@ interface DieselDao {
     @Query("SELECT * FROM diesel WHERE weekNumber = :weekNumber AND year = :year")
     fun getDieselForWeek(weekNumber: Int, year: Int): Flow<List<DieselEntity>>
 
+    /** All diesel spend in cents, for the trial recap. */
+    @Query("SELECT COALESCE(SUM(totalAmount), 0) FROM diesel")
+    suspend fun totalCents(): Long
+
     @Query("SELECT * FROM diesel WHERE id = :id LIMIT 1")
     suspend fun getById(id: Int): DieselEntity?
 

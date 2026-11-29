@@ -748,6 +748,30 @@
     <string name="premium_price_pill_paid">%1$s/mo · cancel anytime</string>
     <string name="premium_price_pill_no_price">Billed through Google Play · cancel anytime</string>
     <string name="premium_included_title">What\'s included in Premium</string>
+    <plurals name="premium_trial_badge">
+        <item quantity="one">Premium: %d day left</item>
+        <item quantity="other">Premium: %d days left</item>
+    </plurals>
+    <string name="trial_touch1_title">A week in TruckoRig: first numbers</string>
+    <string name="trial_touch1_body">In 7 days you have logged %1$s worth %2$s and %3$s on diesel.</string>
+    <string name="trial_touch1_rpm">Your average RPM is %1$s; after diesel you netted %2$s.</string>
+    <string name="trial_touch1_net">After diesel you netted %1$s.</string>
+    <string name="trial_touch1_access">Full access to analytics, the RPM map, the scanner and export stays open for %1$s more — no card, no subscription. Try it on real loads.</string>
+    <string name="trial_touch1_ok">Got it, back to work</string>
+    <string name="trial_touch2_title">Premium tools close in %1$s</string>
+    <string name="trial_touch2_body">In two weeks TruckoRig counted %1$s and %2$s gross for you, split out your diesel and built your RPM stats.</string>
+    <string name="trial_touch2_warning">In %1$s the loads journal, diesel and backup stay free forever, while after-diesel analytics, the RPM map, the PDF scanner, taxes and export move to Premium.</string>
+    <string name="trial_touch2_price_both">It costs %1$s/month (less than a truck-stop coffee) or %2$s/year.</string>
+    <string name="trial_touch2_price_month">It costs %1$s/month (less than a truck-stop coffee).</string>
+    <string name="trial_touch2_honest">No hidden charges: manage or cancel the subscription in 2 taps in Google Play.</string>
+    <string name="trial_touch2_keep">Keep Premium</string>
+    <string name="trial_touch2_later">Remind me later</string>
+    <string name="trial_touch3_title">Free trial over — your data is safe</string>
+    <string name="trial_touch3_body">All your %1$s, diesel receipts, paychecks and backups are saved and stay available free forever.</string>
+    <string name="trial_touch3_more">If you would rather see real after-diesel earnings, check the RPM map, scan documents to PDF and export tax reports, bring full access back any time.</string>
+    <string name="trial_touch3_back_price">Bring back Premium (%1$s/month)</string>
+    <string name="trial_touch3_back">Bring back Premium</string>
+    <string name="trial_touch3_stay">Stay on the free version</string>
     <string name="paywall_headline_default">Pays for itself on one broker call</string>
     <string name="paywall_subheadline">Less than a gallon of diesel a month. Your data stays on your phone.</string>
     <string name="paywall_headline_telegram">Stop typing loads at truck stops — forward the rate con to your bot</string>
@@ -826,14 +850,6 @@
         <item quantity="other">%d years</item>
     </plurals>
     <string name="premium_play_trial">You\'re on the free version. The free month has not started — it starts only after you subscribe in Google Play.</string>
-    <string name="premium_offer_title">First month free</string>
-    <string name="premium_offer_body">The free month starts only after you subscribe in Google Play. If you skip, the journal stays free.</string>
-    <string name="premium_offer_price_line">Then %1$s/month · cancel anytime</string>
-    <string name="premium_offer_price_line_no_price">Then the monthly price in Google Play · cancel anytime</string>
-    <string name="premium_offer_feature_telegram">Telegram import</string>
-    <string name="premium_offer_feature_insights">Analytics and goal pace</string>
-    <string name="premium_offer_feature_tools">Scanner, map, and export</string>
-    <string name="premium_offer_continue_free">Continue with the free version</string>
     <string name="day7_survey_question">Is the free version enough for you?</string>
     <string name="day7_survey_enough">It\'s enough</string>
     <string name="day7_survey_more">I want more</string>
@@ -898,7 +914,15 @@
     <string name="premium_locked_export">CSV and PDF reports are part of Premium. The text summary stays free.</string>
     <string name="goal_premium_teaser_title">Day plan and pace</string>
     <string name="goal_premium_teaser_body">See how much to haul each day to close the week. Part of Premium.</string>
-    <string name="premium_teaser_open">See Premium</string>
+    <string name="premium_teaser_open">Open Premium</string>
+    <plurals name="trial_loads_count">
+        <item quantity="one">%d load</item>
+        <item quantity="other">%d loads</item>
+    </plurals>
+    <plurals name="premium_teaser_counted">
+        <item quantity="one">Calculated from your %d load — open in Premium</item>
+        <item quantity="other">Calculated from your %d loads — open in Premium</item>
+    </plurals>
     <string name="load_detail_stat_rpm">RPM</string>
     <string name="load_detail_stat_duration">Duration</string>
     <string name="load_detail_stat_pace">Pace</string>
