@@ -51,20 +51,27 @@ class PeriodReportViewModel @Inject constructor(
     val shareReady: StateFlow<PeriodReportReady?> = _shareReady.asStateFlow()
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
+    private val _preparing = MutableStateFlow(false)
+    val preparing: StateFlow<Boolean> = _preparing.asStateFlow()
 
     fun share(state: HomeUiState, driverName: String, format: PeriodReportFormat) {
         if (!sharing.compareAndSet(false, true)) return
         viewModelScope.launch {
             _error.value = null
-            runCatching {
-                withContext(Dispatchers.IO) { prepare(state, driverName, format) }
-            }.onSuccess { ready ->
-                _shareReady.value = ready
-            }.onFailure { error ->
-                logFailure("PeriodReport", "share failed", error)
-                _error.value = app.getString(R.string.period_report_failed)
+            _preparing.value = true
+            try {
+                runCatching {
+                    withContext(Dispatchers.IO) { prepare(state, driverName, format) }
+                }.onSuccess { ready ->
+                    _shareReady.value = ready
+                }.onFailure { error ->
+                    logFailure("PeriodReport", "share failed", error)
+                    _error.value = app.getString(R.string.period_report_failed)
+                }
+            } finally {
+                sharing.set(false)
+                _preparing.value = false
             }
-            sharing.set(false)
         }
     }
 
@@ -76,13 +83,9 @@ class PeriodReportViewModel @Inject constructor(
         _error.value = null
     }
 
-    private suspend fun prepare(
-        state: HomeUiState,
-        driverName: String,
-        format: PeriodReportFormat,
-    ): PeriodReportReady {
+    private suspend fun prepare(state: HomeUiState, driverName: String, format: PeriodReportFormat): PeriodReportReady {
         val locale = Locale.getDefault()
-        val numbers = periodReportNumbers(locale)
+        val numbers = periodReportNumbers(locale, app)
         val labels = periodReportLabels(app)
         val window = PeriodReportWindowResolver.resolve(state.toPeriodSelection())
         val periodLabel = PeriodReportWindowResolver.label(
@@ -118,6 +121,7 @@ class PeriodReportViewModel @Inject constructor(
                 subject = subject,
                 body = report.plainText,
             )
+
             PeriodReportFormat.PDF -> {
                 val file = PeriodReportShare.writePdf(app, report, fileKey(window))
                 val caption = app.getString(
@@ -143,13 +147,16 @@ class PeriodReportViewModel @Inject constructor(
     private suspend fun loadsFor(window: PeriodReportWindow): List<Load> = when (window.kind) {
         PeriodReportKind.WEEK ->
             loadRepository.getLoadsByWeek(requireNotNull(window.weekNumber), requireNotNull(window.weekYear)).first()
+
         PeriodReportKind.MONTH, PeriodReportKind.DAY ->
             loadRepository.getLoadsOverlappingRange(
                 requireNotNull(window.start).toString(),
                 requireNotNull(window.end).toString(),
             ).first()
+
         PeriodReportKind.DISPUTES ->
             loadRepository.getAllLoadsOnce().filter { it.isDispute }
+
         PeriodReportKind.ALL -> {
             val start = window.start
             val end = window.end

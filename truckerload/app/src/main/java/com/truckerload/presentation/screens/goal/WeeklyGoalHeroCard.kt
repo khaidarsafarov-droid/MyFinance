@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.truckerload.R
+import com.truckerload.domain.goal.WeeklyGoalCalculator
 import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.presentation.components.LocalOpenDrawer
 import com.truckerload.presentation.icons.AppIcons
@@ -77,7 +78,10 @@ internal fun GoalHeroCard(
     val remaining = MoneyFormat.formatCurrency(progress.remainingAmount)
     val perDay = MoneyFormat.formatCurrency(progress.dailyTargetNeeded)
     val expected = MoneyFormat.formatCurrency(progress.expectedGrossByNow, decimals = 0)
-    val percent = progress.progressPercent.toInt()
+    val percent = WeeklyGoalCalculator.displayPercentLabel(
+        progress.currentGross.cents,
+        progress.targetAmount.cents,
+    )
     val expectedFraction = if (progress.targetAmount.isPositive()) {
         (progress.expectedGrossByNow.cents.toFloat() / progress.targetAmount.cents).coerceIn(0f, 1f)
     } else {

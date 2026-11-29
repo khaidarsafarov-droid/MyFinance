@@ -165,4 +165,67 @@ class WeeklyGoalCalculatorTest {
         assertEquals(Money.fromDollars(2500.0), progress.actualDailyYield)
         assertEquals(1.0, progress.totalActiveDays, 0.01)
     }
+
+    @Test
+    fun displayPercentLabel_roundsHalfUpAndCapsBelowGoal() {
+        assertEquals(54, WeeklyGoalCalculator.displayPercentLabel(808_292L, 1_500_000L))
+        assertEquals(99, WeeklyGoalCalculator.displayPercentLabel(1_499_900L, 1_500_000L))
+        assertEquals(100, WeeklyGoalCalculator.displayPercentLabel(1_500_000L, 1_500_000L))
+        assertEquals(130, WeeklyGoalCalculator.displayPercentLabel(1_950_000L, 1_500_000L))
+        assertEquals(0, WeeklyGoalCalculator.displayPercentLabel(100L, 0L))
+    }
+
+    @Test
+    fun `actual yield on sunday uses one day share of a four day load`() {
+        val previous = com.truckerload.utils.AppTime.millis
+        com.truckerload.utils.AppTime.millis = {
+            java.time.ZonedDateTime.of(
+                2026,
+                11,
+                29,
+                12,
+                0,
+                0,
+                0,
+                java.time.ZoneId.of("America/New_York"),
+            ).toInstant().toEpochMilli()
+        }
+        try {
+            val load = Load(
+                id = "1",
+                tripId = "T1",
+                date = "2026-11-29",
+                totalRate = Money.fromCents(808_292L),
+                totalMiles = 800.0,
+                pointA = "A",
+                pointB = "B",
+                puCount = 1,
+                delCount = 1,
+                weekNumber = 49,
+                year = 2026,
+                rawMessage = "",
+                parsedAt = 1L,
+                updatedAt = 1L,
+                actualFinishDate = "2026-12-02",
+            )
+            val (weekNumber, year) = com.truckerload.utils.getCurrentWeekNumberAndYear()
+            val progress = WeeklyGoalCalculator.calculate(
+                targetAmount = Money.fromCents(1_500_000L),
+                weekLoads = listOf(load),
+                weekNumber = weekNumber,
+                year = year,
+            )
+            assertEquals(Money.fromCents(808_292L), progress.currentGross)
+            assertEquals(Money.fromCents(202_073L), progress.actualDailyYield)
+            assertEquals(
+                54,
+                WeeklyGoalCalculator.displayPercentLabel(
+                    progress.currentGross.cents,
+                    progress.targetAmount.cents,
+                ),
+            )
+        } finally {
+            com.truckerload.utils.AppTime.millis = previous
+        }
+    }
 }

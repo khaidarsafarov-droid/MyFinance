@@ -52,14 +52,7 @@ internal fun ShareReceiverScreen(checking: Boolean, message: ShareReceiverMessag
             )
             return@Column
         }
-        val title = when (message) {
-            ShareReceiverMessage.REJECTED -> R.string.share_import_rejected_title
-            ShareReceiverMessage.DUPLICATE -> R.string.share_import_duplicate_title
-            ShareReceiverMessage.TOO_LARGE -> R.string.share_import_rejected_title
-            ShareReceiverMessage.UNREADABLE -> R.string.share_import_rejected_title
-            ShareReceiverMessage.SIGN_IN -> R.string.share_import_rejected_title
-            null -> R.string.share_import_rejected_title
-        }
+        val title = shareReceiverTitleRes(message)
         val body = when (message) {
             ShareReceiverMessage.REJECTED -> R.string.share_import_rejected_body
             ShareReceiverMessage.DUPLICATE -> R.string.share_import_duplicate_body
@@ -103,4 +96,13 @@ internal fun ShareReceiverScreen(checking: Boolean, message: ShareReceiverMessag
             Text(stringResource(R.string.share_import_done))
         }
     }
+}
+
+internal fun shareReceiverTitleRes(message: ShareReceiverMessage?): Int = when (message) {
+    ShareReceiverMessage.REJECTED -> R.string.share_import_rejected_title
+    ShareReceiverMessage.DUPLICATE -> R.string.share_import_duplicate_title
+    ShareReceiverMessage.TOO_LARGE -> R.string.share_import_too_large_title
+    ShareReceiverMessage.UNREADABLE -> R.string.share_import_unreadable_title
+    ShareReceiverMessage.SIGN_IN -> R.string.share_import_sign_in_title
+    null -> R.string.share_import_unreadable_title
 }
