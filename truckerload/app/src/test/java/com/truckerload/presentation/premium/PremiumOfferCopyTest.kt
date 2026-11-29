@@ -33,6 +33,7 @@ class PremiumOfferCopyTest {
                 R.string.premium_body,
                 R.string.premium_price_pill_no_price,
                 R.string.premium_offer_price_line_no_price,
+                R.string.paywall_subheadline,
             ).forEach { res ->
                 val text = resources.getString(res)
                 assertFalse("$qualifier: $text", text.contains("2.99") || text.contains("2,99"))
@@ -51,45 +52,18 @@ class PremiumOfferCopyTest {
     }
 
     @Test
-    fun englishHeadline_leadsWithTheFreeMonth() {
-        val resources = RuntimeEnvironment.getApplication().resources
-        assertEquals("First month free", resources.getString(R.string.premium_offer_title))
-        assertEquals(
-            "Then $2.99/month · cancel anytime",
-            resources.getString(R.string.premium_offer_price_line, "$2.99"),
+    fun paywallHeadline_isLocalizedInEveryLanguage() {
+        val expected = mapOf(
+            "" to "Pays for itself on one broker call",
+            "ru" to "Окупается за один звонок брокеру",
+            "es" to "Se paga solo con una llamada al bróker",
+            "fr" to "Rentabilisé dès un appel au courtier",
         )
-        val body = resources.getString(R.string.premium_offer_body)
-        assertTrue(body.length < 160)
-        assertFalse(body.contains("Telegram, analytics"))
-        assertTrue(resources.getString(R.string.premium_terms).contains("Google Play"))
-        assertEquals("Try 1 month free", resources.getString(R.string.premium_subscribe))
-        assertEquals(
-            "Continue with the free version",
-            resources.getString(R.string.premium_offer_continue_free),
-        )
-    }
-
-    @Test
-    @Config(qualifiers = "ru")
-    fun russianHeadline_isTheFreeMonth() {
-        val resources = RuntimeEnvironment.getApplication().resources
-        assertEquals("Первый месяц бесплатно", resources.getString(R.string.premium_offer_title))
-        assertEquals(
-            "Затем 2,99 $/мес · отмена в любой момент",
-            resources.getString(R.string.premium_offer_price_line, "2,99 $"),
-        )
-        assertTrue(resources.getString(R.string.premium_terms).contains("Google Play"))
-    }
-
-    @Test
-    @Config(qualifiers = "es")
-    fun spanishHeadline_isTheFreeMonth() {
-        val resources = RuntimeEnvironment.getApplication().resources
-        assertEquals("Primer mes gratis", resources.getString(R.string.premium_offer_title))
-        assertEquals(
-            "Luego 2,99 $/mes · cancela cuando quieras",
-            resources.getString(R.string.premium_offer_price_line, "2,99 $"),
-        )
-        assertTrue(resources.getString(R.string.premium_terms).contains("Google Play"))
+        expected.forEach { (qualifier, headline) ->
+            val resources = localized(qualifier)
+            assertEquals(headline, resources.getString(R.string.paywall_headline_default))
+            assertTrue(resources.getString(R.string.premium_terms).contains("Google Play"))
+        }
+        assertEquals("Try 1 month free", localized("").getString(R.string.premium_subscribe))
     }
 }

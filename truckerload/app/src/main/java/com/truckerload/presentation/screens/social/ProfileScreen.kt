@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.presentation.premium.PremiumPaywallDialog
+import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.screens.settings.RpmThresholdsViewModel
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -175,6 +175,6 @@ fun ProfileScreen(
         }
     }
     if (paywallOpen) {
-        PremiumPaywallDialog(onDismiss = { paywallOpen = false })
+        PremiumPaywallOverlay(feature = null, onDismiss = { paywallOpen = false })
     }
 }

@@ -1,6 +1,7 @@
 package com.truckerload.presentation.premium
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,16 +51,22 @@ internal fun PaywallPricePill(offer: PremiumOfferUiState, modifier: Modifier = M
 }
 
 /**
- * Paid rows follow [PremiumFeature] declaration order — the same gates the app enforces.
- * Free journal tools sit under the list as a compact chip row.
+ * The feature the driver came from sits first in a gold-bordered card, then the four
+ * grouped benefits, then the free-forever chips. Nothing here gates anything.
  */
 @Composable
-internal fun PaywallIncludedSection(modifier: Modifier = Modifier) {
+internal fun PaywallBenefitsSection(feature: PremiumFeature?, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(OneUiTokens.CardGap),
     ) {
+        if (feature != null) {
+            val row = feature.row()
+            DashboardCard(modifier = Modifier.border(2.dp, brand.goldEnd, RoundedCornerShape(24.dp))) {
+                PaywallRow(row.icon, stringResource(row.title), stringResource(row.benefit))
+            }
+        }
         Text(
             text = stringResource(R.string.premium_included_title),
             color = brand.textPrimary,
@@ -68,11 +75,11 @@ internal fun PaywallIncludedSection(modifier: Modifier = Modifier) {
         )
         DashboardCard {
             Column(modifier = Modifier.fillMaxWidth()) {
-                PremiumFeature.entries.forEachIndexed { index, feature ->
+                PaywallBenefit.entries.forEachIndexed { index, benefit ->
                     if (index > 0) {
                         HorizontalDivider(color = brand.cardBorder)
                     }
-                    PaywallFeatureRow(feature)
+                    PaywallRow(benefit.icon, stringResource(benefit.title), stringResource(benefit.body))
                 }
             }
         }
@@ -80,10 +87,37 @@ internal fun PaywallIncludedSection(modifier: Modifier = Modifier) {
     }
 }
 
+/** Four outcomes instead of eight feature rows. Every Premium feature belongs to one group. */
+enum class PaywallBenefit(val icon: ImageVector, val title: Int, val body: Int, val covers: Set<PremiumFeature>) {
+    BOT(
+        AppIcons.Send,
+        R.string.paywall_benefit_bot_title,
+        R.string.paywall_benefit_bot_body,
+        setOf(PremiumFeature.TELEGRAM, PremiumFeature.SCANNER),
+    ),
+    RPM(
+        AppIcons.Map,
+        R.string.paywall_benefit_rpm_title,
+        R.string.paywall_benefit_rpm_body,
+        setOf(PremiumFeature.MAP, PremiumFeature.ANALYTICS),
+    ),
+    TAX(
+        AppIcons.Receipt,
+        R.string.paywall_benefit_tax_title,
+        R.string.paywall_benefit_tax_body,
+        setOf(PremiumFeature.TAX),
+    ),
+    REPORTS(
+        AppIcons.FileDownload,
+        R.string.paywall_benefit_reports_title,
+        R.string.paywall_benefit_reports_body,
+        setOf(PremiumFeature.EXPORT, PremiumFeature.CAMERA, PremiumFeature.WEEKLY_GOAL),
+    ),
+}
+
 @Composable
-private fun PaywallFeatureRow(feature: PremiumFeature) {
+private fun PaywallRow(icon: ImageVector, title: String, body: String) {
     val brand = LocalBrandPalette.current
-    val row = feature.row()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -99,7 +133,7 @@ private fun PaywallFeatureRow(feature: PremiumFeature) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = row.icon,
+                imageVector = icon,
                 contentDescription = null,
                 tint = brand.goldTagText,
                 modifier = Modifier.size(22.dp),
@@ -110,13 +144,13 @@ private fun PaywallFeatureRow(feature: PremiumFeature) {
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                text = stringResource(row.title),
+                text = title,
                 color = brand.textPrimary,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = stringResource(row.benefit),
+                text = body,
                 color = brand.textSecondary,
                 style = MaterialTheme.typography.bodySmall,
             )

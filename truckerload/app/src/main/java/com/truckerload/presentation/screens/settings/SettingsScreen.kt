@@ -29,7 +29,7 @@ import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.DistanceUnitPolicy
 import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.presentation.components.verticalContentScroll
-import com.truckerload.presentation.premium.PremiumPaywallDialog
+import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalOledDarkEnabled
 import com.truckerload.presentation.theme.LocalReduceMotion
@@ -71,7 +71,7 @@ fun SettingsScreen(
     val page = if (LocalOledDarkEnabled.current) SoftUiColors.BackgroundOled else brandPage
 
     var detail by remember { mutableStateOf<SettingsDetail?>(null) }
-    var paywallOpen by remember { mutableStateOf(false) }
+    var paywallFor by remember { mutableStateOf<PremiumFeature?>(null) }
     val context = LocalContext.current
     val telegramChatId by remember { SettingsDataStore(context).observeTelegramChatId() }
         .collectAsStateWithLifecycle(initialValue = null)
@@ -138,7 +138,7 @@ fun SettingsScreen(
     )
 
     fun openPremium(feature: PremiumFeature, detailWhenUnlocked: SettingsDetail) {
-        if (premium.allows(feature)) detail = detailWhenUnlocked else paywallOpen = true
+        if (premium.allows(feature)) detail = detailWhenUnlocked else paywallFor = feature
     }
 
     Scaffold(
@@ -205,7 +205,7 @@ fun SettingsScreen(
             onDismiss = { detail = null },
         )
     }
-    if (paywallOpen) {
-        PremiumPaywallDialog(onDismiss = { paywallOpen = false })
+    paywallFor?.let { feature ->
+        PremiumPaywallOverlay(feature = feature, onDismiss = { paywallFor = null })
     }
 }

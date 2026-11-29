@@ -1,6 +1,8 @@
 package com.truckerload.presentation.premium
 
 import android.widget.Toast
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,9 +25,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
@@ -36,6 +41,7 @@ import com.truckerload.domain.premium.PremiumOfferPrice
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.PremiumPlanQuote
 import com.truckerload.presentation.components.TlButton
+import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.findActivity
 
@@ -60,82 +66,126 @@ fun rememberPremiumAccess(): PremiumAccess {
     return remember { PremiumAccess.get(context) }
 }
 
+/**
+ * Contextual paywall: the headline and the first card follow [feature], the CTA stays pinned
+ * above the navigation bar. [headline] and [lead] override the copy for a special moment
+ * (the end of the free trial). Closing it always returns to the free app.
+ */
 @Composable
 fun PaywallScreen(
     onBack: () -> Unit,
     feature: PremiumFeature? = null,
+    @StringRes headline: Int? = null,
+    @StringRes lead: Int? = null,
 ) {
     val tc = LocalTruckColors.current
-    val access = rememberPremiumAccess()
+    val brand = LocalBrandPalette.current
     val offer = rememberPremiumOffer()
     var plan by rememberPremiumPlan()
     val page = if (com.truckerload.presentation.theme.LocalOledDarkEnabled.current) {
         com.truckerload.presentation.theme.SoftUiColors.BackgroundOled
     } else {
-        com.truckerload.presentation.theme.LocalBrandPalette.current.page
+        brand.page
     }
+    // The Midnight hero scrolls with the list so a short phone keeps room for the
+    // benefits; only the purchase footer is pinned.
     androidx.compose.material3.Scaffold(
         containerColor = page,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            com.truckerload.presentation.components.DashboardHero(
-                title = stringResource(R.string.premium_title),
-                showBack = true,
-                onBack = onBack,
-            ) {
-                Column(
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.Start,
-                ) {
-                    com.truckerload.presentation.components.DashboardPremiumTag(locked = true)
-                    PaywallPricePill(offer)
-                }
-            }
-        },
+        bottomBar = { PaywallFooter(offer = offer, plan = plan, background = page) },
     ) { padding ->
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            // Insets wrap verticalScroll so the viewport ends above the nav bar and IME.
-            // Union avoids stacking the two bottom insets when the keyboard is open.
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .verticalScroll(rememberScrollState()),
     ) {
-        if (feature != null) {
-            Text(
-                stringResource(feature.lockedMessage()),
-                style = MaterialTheme.typography.bodyLarge,
-                color = tc.TextPrimary,
-            )
-        }
-        Text(
-            stringResource(R.string.premium_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = tc.TextSecondary,
-        )
-        PaywallIncludedSection()
-        PremiumPlanPicker(quote = offer.quote, selected = plan, onSelect = { plan = it })
-        PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer, plan = plan)
-        TextButton(
-            onClick = { access.refresh() },
-            modifier = Modifier.fillMaxWidth(),
+        com.truckerload.presentation.components.DashboardHero(
+            title = stringResource(R.string.premium_title),
+            showBack = true,
+            onBack = onBack,
         ) {
-            Text(stringResource(R.string.premium_restore))
+            PaywallHeroCopy(headline ?: paywallHeadline(feature), offer)
         }
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (lead != null) {
+                Text(stringResource(lead), style = MaterialTheme.typography.bodyLarge, color = tc.TextPrimary)
+            }
+            PaywallBenefitsSection(feature)
+            PremiumPlanPicker(quote = offer.quote, selected = plan, onSelect = { plan = it })
+            TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.common_back))
+            }
+        }
+    }
+    }
+}
+
+@Composable
+private fun PaywallHeroCopy(@StringRes headline: Int, offer: PremiumOfferUiState) {
+    val brand = LocalBrandPalette.current
+    Column(
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.Start,
+    ) {
+        Text(
+            stringResource(headline),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = brand.heroText,
+        )
+        Text(
+            stringResource(R.string.paywall_subheadline),
+            style = MaterialTheme.typography.bodyMedium,
+            color = brand.heroTextMuted,
+        )
+        PaywallPricePill(offer)
+    }
+}
+
+/** Pinned under the list: the CTA is always in thumb reach, with the honest Play terms. */
+@Composable
+private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, background: Color) {
+    val brand = LocalBrandPalette.current
+    val access = rememberPremiumAccess()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(background)
+            .drawBehind { drawLine(brand.cardBorder, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
+            // Union avoids stacking the nav bar and keyboard insets when the keyboard is open.
+            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer, plan = plan)
         Text(
             premiumTermsText(plan),
-            style = MaterialTheme.typography.bodySmall,
-            color = tc.TextSecondary,
+            style = MaterialTheme.typography.labelSmall,
+            color = brand.textSecondary,
         )
-        TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.common_back))
+        TextButton(onClick = { access.refresh() }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.premium_restore))
         }
     }
-    }
+}
+
+/** Short line about the screen the driver came from; the default sells the whole plan. */
+@StringRes
+internal fun paywallHeadline(feature: PremiumFeature?): Int = when (feature) {
+    null -> R.string.paywall_headline_default
+    PremiumFeature.TELEGRAM -> R.string.paywall_headline_telegram
+    PremiumFeature.ANALYTICS -> R.string.paywall_headline_analytics
+    PremiumFeature.WEEKLY_GOAL -> R.string.paywall_headline_goal
+    PremiumFeature.MAP -> R.string.paywall_headline_map
+    PremiumFeature.TAX -> R.string.paywall_headline_tax
+    PremiumFeature.SCANNER -> R.string.paywall_headline_scanner
+    PremiumFeature.CAMERA -> R.string.paywall_headline_camera
+    PremiumFeature.EXPORT -> R.string.paywall_headline_export
 }
 
 @Composable
@@ -183,32 +233,8 @@ fun PremiumLockedCard(feature: PremiumFeature) {
         }
     }
     if (open) {
-        PremiumPaywallDialog(onDismiss = { open = false })
+        PremiumPaywallOverlay(feature = feature, onDismiss = { open = false })
     }
-}
-
-/** Same purchase dialog the locked-feature card uses. */
-@Composable
-fun PremiumPaywallDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.premium_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.premium_body))
-                Text(stringResource(R.string.premium_terms))
-            }
-        },
-        confirmButton = {
-            PremiumPurchaseButton(
-                filled = false,
-                onFinished = { error -> if (error == null) onDismiss() },
-            )
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
-        },
-    )
 }
 
 @Composable

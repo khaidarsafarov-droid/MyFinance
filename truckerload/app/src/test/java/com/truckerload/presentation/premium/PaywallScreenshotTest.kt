@@ -43,7 +43,8 @@ class PaywallScreenshotTest {
     }
 
     private fun assertIndigoHero(bitmap: Bitmap) {
-        val pixel = bitmap.getPixel(bitmap.width / 2, 72)
+        // Right edge of the hero row: background, not the title glyphs.
+        val pixel = bitmap.getPixel(bitmap.width - 3, 72)
         assertTrue(
             "hero should be midnight navy, was ${Integer.toHexString(pixel)}",
             Color.blue(pixel) >= 48 &&
