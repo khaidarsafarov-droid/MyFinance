@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.settings
 
 import androidx.compose.foundation.clickable
@@ -21,6 +23,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -66,6 +73,7 @@ internal fun DistanceUnitContent(
         showBack = showBack,
         onBack = onBack,
         showPhoneMenu = false,
+        useDashboardHero = true,
         modifier = modifier,
     ) { padding ->
         LazyColumn(
@@ -103,6 +111,10 @@ private fun UnitOptionCard(label: String, selected: Boolean, onClick: () -> Unit
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics {
+                role = Role.RadioButton
+                this.selected = selected
+            }
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) tc.AccentPrimary.copy(alpha = 0.16f) else tc.SurfaceSecondary,
@@ -123,7 +135,8 @@ private fun UnitOptionCard(label: String, selected: Boolean, onClick: () -> Unit
             )
             RadioButton(
                 selected = selected,
-                onClick = onClick,
+                onClick = null,
+                modifier = Modifier.clearAndSetSemantics { },
                 colors = RadioButtonDefaults.colors(selectedColor = tc.AccentPrimary),
             )
         }

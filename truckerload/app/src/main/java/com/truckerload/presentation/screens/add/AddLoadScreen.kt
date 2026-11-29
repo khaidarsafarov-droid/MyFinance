@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -40,12 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.presentation.components.DashboardHero
+import com.truckerload.presentation.components.OneUiBottomActionBar
 import com.truckerload.presentation.components.formKeyboard
 import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.components.rememberFormBack
-import com.truckerload.presentation.components.DashboardHero
-import com.truckerload.presentation.components.OneUiBottomActionBar
-import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.motion.SAVE_CONFIRM_HOLD_MS
@@ -57,6 +58,7 @@ import com.truckerload.presentation.theme.addLoadSharedBounds
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
 import kotlinx.coroutines.delay
+import com.truckerload.presentation.components.TlButton as Button
 
 @Composable
 fun AddLoadScreen(
@@ -99,7 +101,9 @@ fun AddLoadScreen(
         if (text.isBlank()) {
             Toast.makeText(context, pasteEmpty, Toast.LENGTH_SHORT).show()
         } else {
-            viewModel.setMode(AddLoadInputMode.MANUAL)
+            if (uiState.mode != AddLoadInputMode.PASTE) {
+                viewModel.setMode(AddLoadInputMode.MANUAL)
+            }
             viewModel.setRawText(text)
             pasteToken += 1
         }
@@ -187,10 +191,13 @@ fun AddLoadScreen(
         },
         bottomBar = {
             OneUiBottomActionBar {
-                val saveEnabled = !uiState.isSaving && !uiState.isExtractingDocument && when (uiState.mode) {
-                    AddLoadInputMode.MANUAL, AddLoadInputMode.DOCUMENT -> true
-                    AddLoadInputMode.PASTE -> uiState.rawText.isNotBlank()
-                }
+                val saveEnabled = addLoadSaveEnabled(
+                    mode = uiState.mode,
+                    isSaving = uiState.isSaving,
+                    isExtractingDocument = uiState.isExtractingDocument,
+                    rawText = uiState.rawText,
+                    documentName = uiState.documentName,
+                )
                 val confirmed = uiState.savedLoad != null
                 Button(
                     onClick = { if (!confirmed) saveCurrent() },
@@ -228,7 +235,10 @@ fun AddLoadScreen(
                     rawText = uiState.rawText,
                     onRawText = viewModel::setRawText,
                     onSubmit = saveCurrent,
+                    onPaste = { pasteFromClipboard() },
+                    isParsing = uiState.isParsingPreview,
                 )
+
                 AddLoadInputMode.MANUAL -> {
                     uiState.completeness?.let { AddLoadReviewCard(completeness = it, review = uiState.review) }
                     AddLoadManualForm(
@@ -249,9 +259,12 @@ fun AddLoadScreen(
                         onEquipment = viewModel::setEquipmentType,
                         showPasteBanner = true,
                         onPaste = { pasteFromClipboard() },
+                        isPasting = uiState.isParsingPreview,
+                        pasteError = uiState.previewHint ?: uiState.error,
                         onOpenDocuments = { viewModel.setMode(AddLoadInputMode.DOCUMENT) },
                     )
                 }
+
                 AddLoadInputMode.DOCUMENT -> {
                     AddLoadDocumentSection(
                         extractedText = uiState.rawText,
@@ -318,24 +331,36 @@ fun AddLoadScreen(
 }
 
 @Composable
-private fun PasteLoadCard(
-    rawText: String,
-    onRawText: (String) -> Unit,
-    onSubmit: () -> Unit,
-) {
-    OutlinedTextField(
-        value = rawText,
-        onValueChange = onRawText,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(180.dp),
-        label = { Text(stringResource(R.string.add_load_input_label)) },
-        placeholder = { Text(stringResource(R.string.add_load_input_placeholder)) },
-        keyboardOptions = formKeyboard(KeyboardType.Text, done = true),
-        keyboardActions = formKeyboardActions(onDone = { if (rawText.isNotBlank()) onSubmit() }),
-        shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
-        colors = AppTextFieldDefaults.outlined(),
-    )
+@Suppress("MaxLineLength")
+private fun PasteLoadCard(rawText: String, onRawText: (String) -> Unit, onSubmit: () -> Unit, onPaste: () -> Unit, isParsing: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            onClick = onPaste,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            if (isParsing) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+            Text(stringResource(R.string.add_load_paste_action))
+        }
+        OutlinedTextField(
+            value = rawText,
+            onValueChange = onRawText,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp),
+            label = { Text(stringResource(R.string.add_load_input_label)) },
+            placeholder = { Text(stringResource(R.string.add_load_input_placeholder)) },
+            keyboardOptions = formKeyboard(KeyboardType.Text, done = true),
+            keyboardActions = formKeyboardActions(onDone = { if (rawText.isNotBlank()) onSubmit() }),
+            shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
+            colors = AppTextFieldDefaults.outlined(),
+        )
+    }
 }
 
 @Composable

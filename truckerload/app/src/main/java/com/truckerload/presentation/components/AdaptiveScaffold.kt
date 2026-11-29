@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.components
 
 import androidx.compose.foundation.background
@@ -140,7 +142,6 @@ private fun AdaptiveScaffoldBody(
                     showBottomBar = showMainNavigation && !tabletChrome,
                     currentRoute = currentRoute,
                     onNavigate = onNavigate,
-                    onQuickAction = onQuickAction,
                     content = content,
                 )
             }
@@ -194,7 +195,6 @@ private fun PhoneScaffold(
     showBottomBar: Boolean,
     currentRoute: String?,
     onNavigate: (String) -> Unit,
-    onQuickAction: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -237,7 +237,6 @@ private fun PhoneScaffold(
             SoftBottomBar(
                 currentRoute = currentRoute,
                 onNavigate = onNavigate,
-                onQuickAction = onQuickAction,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars),

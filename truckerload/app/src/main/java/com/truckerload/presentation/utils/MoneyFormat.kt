@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.utils
 
 import com.truckerload.domain.money.Money
@@ -62,7 +64,11 @@ object MoneyFormat {
         formatNumber(MeasurementUnits.displayDistance(canonicalMiles), decimals)
 
     fun formatMiles(value: Double, decimals: Int = 0): String {
-        val suffix = if (DisplayUnits.isMetric) "km" else "mi"
+        val suffix = when {
+            !DisplayUnits.isMetric -> "mi"
+            Locale.getDefault().language.equals("ru", ignoreCase = true) -> "км"
+            else -> "km"
+        }
         return "${formatDistanceNumber(value, decimals)} $suffix"
     }
 

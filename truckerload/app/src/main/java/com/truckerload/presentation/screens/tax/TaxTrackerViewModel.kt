@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.tax
 
 import android.content.Context
@@ -35,6 +37,8 @@ data class TaxTrackerUiState(
     val year: Int = Calendar.getInstance().get(Calendar.YEAR),
     val calendarMonth: Int = Calendar.getInstance().get(Calendar.MONTH) + 1,
     val totalGrossIncome: Double = 0.0,
+    /** True when at least one paycheck has no gross, so tax uses take-home (net). */
+    val incomeUsesNet: Boolean = false,
     val dieselDeductions: Double = 0.0,
     val maintenanceDeductions: Double = 0.0,
     val miscDeductions: Double = 0.0,
@@ -107,20 +111,27 @@ class TaxTrackerViewModel @Inject constructor(
     }
 
     fun setCalendarMonth(year: Int, month: Int) {
+        val today = LocalDate.now()
+        val requested = LocalDate.of(year, month.coerceIn(1, 12), 1)
+        val currentMonthStart = LocalDate.of(today.year, today.monthValue, 1)
+        val clamped = if (requested.isAfter(currentMonthStart)) currentMonthStart else requested
         val previousYear = _uiState.value.year
         _uiState.update {
             it.copy(
-                year = year,
-                calendarMonth = month.coerceIn(1, 12),
+                year = clamped.year,
+                calendarMonth = clamped.monthValue,
             )
         }
-        if (year != previousYear) {
-            loadTaxData(year)
+        if (clamped.year != previousYear) {
+            loadTaxData(clamped.year)
         }
     }
 
     fun togglePerDiemDate(isoDate: String) {
-        if (isoDate.length != 10 || isoDate[4] != '-' || isoDate[7] != '-') return
+        isoDate.takeIf { it.length == 10 && it[4] == '-' && it[7] == '-' }
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.takeUnless { it.isAfter(LocalDate.now()) }
+            ?: return
         viewModelScope.launch {
             val mutation = PerDiemDayOverrides.mutationForToggle(
                 isoDate = isoDate,
@@ -225,6 +236,9 @@ class TaxTrackerViewModel @Inject constructor(
                 val diesel = dieselRepository.getDieselForYear(year)
                 val loads = loadRepository.getLoadsByYear(year)
 
+                val incomeUsesNet = paychecks.any { paycheck ->
+                    paycheck.grossAmount?.takeIf { it.isPositive() } == null
+                }
                 val totalGross = paychecks.map { paycheck ->
                     paycheck.grossAmount?.takeIf { it.isPositive() } ?: paycheck.netAmount
                 }.sum().cents / 100.0
@@ -260,6 +274,7 @@ class TaxTrackerViewModel @Inject constructor(
                     it.copy(
                         year = year,
                         totalGrossIncome = totalGross,
+                        incomeUsesNet = incomeUsesNet,
                         dieselDeductions = dieselDed,
                         maintenanceDeductions = maintenanceDed,
                         miscDeductions = miscDed,

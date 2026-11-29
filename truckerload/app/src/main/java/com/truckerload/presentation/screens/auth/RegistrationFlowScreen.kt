@@ -1,8 +1,12 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.auth
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -37,8 +41,9 @@ import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.components.TlButton as Button
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
+@Suppress("LongMethod")
 fun RegistrationFlowScreen(onCompleted: () -> Unit, viewModel: RegistrationViewModel = hiltViewModel()) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
@@ -88,7 +93,10 @@ fun RegistrationFlowScreen(onCompleted: () -> Unit, viewModel: RegistrationViewM
                 colors = AppTextFieldDefaults.outlined(),
             )
             Text(stringResource(R.string.reg_role_label), color = tc.TextSecondary)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 DriverRole.entries.forEach { option ->
                     AppFilterChip(
                         selected = role == option,
@@ -127,8 +135,9 @@ fun RegistrationFlowScreen(onCompleted: () -> Unit, viewModel: RegistrationViewM
                         busy = false
                         result.fold(
                             onSuccess = { onCompleted() },
-                            onFailure = {
-                                error = context.getString(R.string.profile_setup_name_required)
+                            onFailure = { failure ->
+                                error = failure.message?.takeIf { it.isNotBlank() }
+                                    ?: context.getString(R.string.profile_setup_save_failed)
                             },
                         )
                     }

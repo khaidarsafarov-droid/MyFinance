@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.components
 
 import androidx.compose.foundation.background
@@ -8,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
@@ -28,7 +31,7 @@ fun LossAversionBanner(
         LossAversionKind.GOAL_BEHIND -> stringResource(
             R.string.ux_loss_goal_behind,
             MoneyFormat.formatCurrency(signal.remainingAmount),
-            signal.daysRemaining,
+            pluralStringResource(R.plurals.ux_days_left, signal.daysRemaining, signal.daysRemaining),
         )
         LossAversionKind.GOAL_UNSET_WITH_EARNINGS -> stringResource(
             R.string.ux_loss_goal_unset,

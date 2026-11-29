@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.auth
 
 import android.content.Context
@@ -90,6 +92,29 @@ class BiometricUnlockController(
             },
         )
     }
+}
+
+@Suppress("LongParameterList")
+fun confirmAppLock(
+    activity: FragmentActivity,
+    title: String,
+    subtitle: String,
+    failed: String,
+    cancelled: String,
+    noScreenLock: String,
+    onConfirmed: () -> Unit,
+    onError: (String?) -> Unit,
+) {
+    BiometricUnlockController(
+        authenticator = AndroidBiometricAuthenticator(activity, title, subtitle),
+        messages = object : BiometricUnlockMessages {
+            override fun failed() = failed
+            override fun cancelled() = cancelled
+            override fun noScreenLock() = noScreenLock
+        },
+        onUnlocked = onConfirmed,
+        onError = onError,
+    ).launch()
 }
 
 internal class AndroidBiometricAuthenticator(

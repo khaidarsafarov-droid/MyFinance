@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -14,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -22,10 +26,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.home.adjacentMonthNames
 import com.truckerload.presentation.theme.LocalTruckColors
 import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
@@ -72,6 +78,14 @@ fun LoadCalendarWithDots(
         cells.chunked(7).map { chunk ->
             if (chunk.size == 7) chunk else chunk + List(7 - chunk.size) { Triple(0, 0, null) }
         }
+    }
+    val spillNames = remember(weeks, month, year, locale) {
+        val overflow = weeks.flatten().mapNotNull { (_, inMonth, dateStr) ->
+            dateStr.takeIf { inMonth != 1 && it != null }
+        }
+        adjacentMonthNames(overflow, month, year, locale)
+            ?.split(", ")
+            .orEmpty()
     }
 
     Column(modifier = modifier) {
@@ -122,6 +136,7 @@ fun LoadCalendarWithDots(
                     text = h,
                     style = MaterialTheme.typography.labelSmall,
                     color = tc.TextSecondary,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -140,6 +155,9 @@ fun LoadCalendarWithDots(
                     Box(
                         modifier = Modifier
                             .weight(1f)
+                            .aspectRatio(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .heightIn(min = 48.dp)
                             .padding(2.dp)
                             .clip(MaterialTheme.shapes.small)
                             .background(
@@ -149,6 +167,7 @@ fun LoadCalendarWithDots(
                                     else -> Color.Transparent
                                 },
                             )
+                            .minimumInteractiveComponentSize()
                             .clickable(
                                 enabled = dateStr != null && isCurrentMonth,
                             ) {
@@ -180,6 +199,17 @@ fun LoadCalendarWithDots(
                     }
                 }
             }
+        }
+        if (spillNames.isNotEmpty()) {
+            Text(
+                text = stringResource(
+                    R.string.home_calendar_week_spills,
+                    spillNames.joinToString(", "),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = tc.TextSecondary,
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+            )
         }
     }
 }

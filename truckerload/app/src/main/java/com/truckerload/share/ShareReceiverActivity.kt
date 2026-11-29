@@ -47,7 +47,7 @@ class ShareReceiverActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TruckerLoadTheme {
+            TruckerLoadTheme(darkTheme = true) {
                 ShareReceiverScreen(
                     checking = checking,
                     message = message,
@@ -57,10 +57,20 @@ class ShareReceiverActivity : AppCompatActivity() {
             }
         }
         if (savedInstanceState != null) {
-            show(ShareReceiverMessage.UNREADABLE)
-            return
+            checking = savedInstanceState.getBoolean(KEY_CHECKING, false)
+            val savedMessage = savedInstanceState.getString(KEY_MESSAGE)
+            message = savedMessage?.let { runCatching { ShareReceiverMessage.valueOf(it) }.getOrNull() }
+            viewLoadId = savedInstanceState.getString(KEY_LOAD)
+            if (message != null) return
         }
         consume(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_CHECKING, checking)
+        outState.putString(KEY_MESSAGE, message?.name)
+        outState.putString(KEY_LOAD, viewLoadId)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -173,5 +183,8 @@ class ShareReceiverActivity : AppCompatActivity() {
 
     private companion object {
         const val TAG = "ShareReceiver"
+        private const val KEY_CHECKING = "share_checking"
+        private const val KEY_MESSAGE = "share_message"
+        private const val KEY_LOAD = "share_load"
     }
 }

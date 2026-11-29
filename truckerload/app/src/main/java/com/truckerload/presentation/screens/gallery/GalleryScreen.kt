@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.EmptyStateButton
@@ -53,6 +54,7 @@ import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.scanner.labelRes
 import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.BentoGlassClickableCard
@@ -82,7 +84,18 @@ fun GalleryScreen(
     }
     val unlinked = stringResource(R.string.filter_unlinked)
     val locale = LocalConfiguration.current.locales[0]
-    val cards = remember(uiState.items, uiState.loads, uiState.filter, uiState.query, unlinked, locale) {
+    val categoryLabels = ScanDocumentCategory.entries.associate { category ->
+        category.name to stringResource(category.labelRes())
+    }
+    val cards = remember(
+        uiState.items,
+        uiState.loads,
+        uiState.filter,
+        uiState.query,
+        unlinked,
+        locale,
+        categoryLabels,
+    ) {
         GalleryCatalog.buildCards(
             items = uiState.items,
             loads = uiState.loads,
@@ -91,6 +104,7 @@ fun GalleryScreen(
             now = Calendar.getInstance(),
             unlinkedLabel = unlinked,
             locale = locale,
+            categoryLabels = categoryLabels,
         )
     }
     val tab = if (uiState.phase == ScreenPhase.Loading) initialTab else uiState.tab
@@ -146,13 +160,11 @@ internal fun GalleryScreenContent(
         ) {
             GalleryTabRow(tab = tab, onTab = onTab)
             GalleryFilterRow(filter = filter, onFilter = onFilter)
-            if (filter == GalleryFilter.BY_LOAD) {
-                GallerySearchField(
-                    value = query,
-                    onValueChange = onQuery,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-            }
+            GallerySearchField(
+                value = query,
+                onValueChange = onQuery,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
             when (phase) {
                 ScreenPhase.Loading -> ScreenLoading(modifier = Modifier.padding(horizontal = 16.dp))
 
@@ -161,11 +173,15 @@ internal fun GalleryScreenContent(
                 ScreenPhase.Empty -> EmptyState(
                     icon = if (tab == GalleryKind.PHOTOS) AppIcons.PhotoLibrary else AppIcons.DocumentScanner,
                     title = stringResource(
-                        if (tab == GalleryKind.PHOTOS) R.string.gallery_empty_photos else R.string.gallery_empty_scans,
+                        when {
+                            filteredEmpty -> R.string.gallery_empty_filter_title
+                            tab == GalleryKind.PHOTOS -> R.string.gallery_empty_photos
+                            else -> R.string.gallery_empty_scans
+                        },
                     ),
                     message = stringResource(
                         when {
-                            filteredEmpty -> R.string.gallery_empty_filter
+                            filteredEmpty -> R.string.gallery_empty_filter_body
                             tab == GalleryKind.PHOTOS -> R.string.empty_photos_message
                             else -> R.string.gallery_empty_scans_body
                         },
