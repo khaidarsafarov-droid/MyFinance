@@ -24,6 +24,7 @@ class AppLanguageManagerTest {
         assertEquals("Español", byCode.getValue("es").nativeName)
         assertEquals("Français", byCode.getValue("fr").nativeName)
         assertEquals("🇨🇦", byCode.getValue("fr").flagEmoji)
+        assertEquals("🇺🇸", byCode.getValue("en").flagEmoji)
     }
 
     @Test

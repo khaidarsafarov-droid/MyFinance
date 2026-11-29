@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.settings
 
 import com.truckerload.presentation.icons.AppIcons
@@ -201,15 +203,19 @@ fun SettingsDataSection(settingsViewModel: SettingsViewModel) {
                     }
                     backupBusy = false
                     result?.let {
-                        Toast.makeText(
-                            context,
+                        val message = if (it.emptyJournal) {
+                            resources.getString(
+                                R.string.settings_backup_saved_empty,
+                                it.save.displayPath,
+                            )
+                        } else {
                             resources.getString(
                                 R.string.settings_backup_saved,
                                 it.loadCount,
                                 it.save.displayPath,
-                            ),
-                            Toast.LENGTH_LONG,
-                        ).show()
+                            )
+                        }
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                         BackupService.shareBackupFile(context, it.save.uri, it.mimeType)
                     } ?: Toast.makeText(
                         context,

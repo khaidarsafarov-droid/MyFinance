@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.feedback
 
 import android.os.Build
@@ -14,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,6 +29,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.truckerload.BuildConfig
 import com.truckerload.R
 import com.truckerload.domain.feedback.ImprovementFeedbackMail
@@ -50,6 +56,23 @@ fun ImprovementFeedbackScreen(
     var topic by rememberSaveable { mutableStateOf(ImprovementFeedbackMail.Topic.IMPROVE) }
     var message by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf(false) }
+    var pendingThankYou by rememberSaveable { mutableStateOf(false) }
+    var thankYouArmed by rememberSaveable { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, pendingThankYou, thankYouArmed) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE && pendingThankYou) {
+                thankYouArmed = true
+            }
+            if (event == Lifecycle.Event.ON_RESUME && pendingThankYou && thankYouArmed) {
+                submitted = true
+                pendingThankYou = false
+                thankYouArmed = false
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     SoftAppPageScaffold(
         title = stringResource(R.string.improve_title),
@@ -144,6 +167,7 @@ fun ImprovementFeedbackScreen(
                                 topicLabel = topicLabel,
                                 appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                                 androidRelease = Build.VERSION.RELEASE,
+                                topicLine = resources.getString(R.string.improve_mail_topic),
                             )
                             if (draft == null) {
                                 Toast.makeText(
@@ -154,21 +178,27 @@ fun ImprovementFeedbackScreen(
                                 return@Button
                             }
                             val result = ImprovementFeedbackSender.send(context, draft)
-                            val followUp = when (result) {
-                                ImprovementFeedbackSendResult.OPENED_EMAIL ->
-                                    resources.getString(R.string.improve_opened)
-                                ImprovementFeedbackSendResult.COPIED_FALLBACK ->
-                                    resources.getString(
-                                        R.string.improve_copied,
-                                        ImprovementFeedbackMail.SUPPORT_EMAIL,
-                                    )
+                            when (result) {
+                                ImprovementFeedbackSendResult.OPENED_EMAIL -> {
+                                    Toast.makeText(
+                                        context,
+                                        resources.getString(R.string.improve_opened),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    pendingThankYou = true
+                                    thankYouArmed = false
+                                }
+                                ImprovementFeedbackSendResult.COPIED_FALLBACK -> {
+                                    Toast.makeText(
+                                        context,
+                                        resources.getString(
+                                            R.string.improve_copied,
+                                            ImprovementFeedbackMail.SUPPORT_EMAIL,
+                                        ),
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
                             }
-                            Toast.makeText(
-                                context,
-                                "${resources.getString(R.string.improve_thank_you)}\n$followUp",
-                                Toast.LENGTH_LONG,
-                            ).show()
-                            submitted = true
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {

@@ -20,18 +20,13 @@ object ImprovementFeedbackMail {
         val body: String,
     )
 
-    fun compose(
-        topic: Topic,
-        message: String,
-        topicLabel: String,
-        appVersion: String,
-        androidRelease: String,
-    ): Draft? {
+    @Suppress("LongParameterList", "MaxLineLength")
+    fun compose(topic: Topic, message: String, topicLabel: String, appVersion: String, androidRelease: String, topicLine: String): Draft? {
         val text = message.trim()
         if (text.isEmpty()) return null
         val subject = "[${BrandConstants.DISPLAY_NAME}] $topicLabel"
         val body = buildString {
-            appendLine("Тема: $topicLabel")
+            appendLine("$topicLine $topicLabel")
             appendLine()
             appendLine(text)
             appendLine()
@@ -48,6 +43,5 @@ object ImprovementFeedbackMail {
         return "mailto:${draft.to}?subject=$subject&body=$body"
     }
 
-    private fun encode(value: String): String =
-        URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+    private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 }

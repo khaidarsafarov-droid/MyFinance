@@ -19,7 +19,7 @@ object AppLanguageManager {
     const val DEFAULT_LANGUAGE_CODE = "en"
 
     private val supported = listOf(
-        LanguageItem(code = "en", nativeName = "English", flagEmoji = "🇬🇧"),
+        LanguageItem(code = "en", nativeName = "English", flagEmoji = "🇺🇸"),
         LanguageItem(code = "ru", nativeName = "Русский", flagEmoji = "🇷🇺"),
         LanguageItem(code = "es", nativeName = "Español", flagEmoji = "🇪🇸"),
         LanguageItem(code = "fr", nativeName = "Français", flagEmoji = "🇨🇦"),
