@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.presentation.components.ConfirmDeleteDialog
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.rememberDecodedBitmap
 import com.truckerload.utils.PhotoManager
@@ -236,7 +237,7 @@ fun CameraFlowScreen(
             PhotoBatchReviewScreen(
                 photos = uiState.sessionPhotos,
                 onAddMore = viewModel::closeBatchReview,
-                onRemoveAt = viewModel::removePhotoAt,
+                onRemoveAt = viewModel::requestRemovePhotoAt,
                 onSaveAll = viewModel::persistAllPhotos,
                 onShare = {
                     viewModel.persistThenShare { files ->
@@ -257,6 +258,14 @@ fun CameraFlowScreen(
                 saveError = uiState.errorMessage == "save_failed" || uiState.errorMessage == "decode_failed",
                 onSaveErrorShown = viewModel::clearError,
             )
+            if (uiState.pendingRemovePhoto != null) {
+                ConfirmDeleteDialog(
+                    title = stringResource(R.string.camera_delete_photo_title),
+                    message = stringResource(R.string.camera_delete_photo_message),
+                    onConfirm = viewModel::confirmRemovePhoto,
+                    onDismiss = viewModel::dismissRemovePhoto,
+                )
+            }
             if (uiState.confirmDiscardAttached) {
                 AlertDialog(
                     onDismissRequest = viewModel::dismissDiscardConfirm,

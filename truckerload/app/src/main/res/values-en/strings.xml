@@ -38,6 +38,14 @@
     <string name="common_save_failed">Save failed</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Delete</string>
+    <string name="maintenance_delete_task_title">Delete reminder?</string>
+    <string name="maintenance_delete_task_message">The reminder will be deleted. This cannot be undone.</string>
+    <string name="maintenance_delete_task_message_named">“%1$s” will be deleted. This cannot be undone.</string>
+    <string name="maintenance_delete_visit_title">Delete visit?</string>
+    <string name="maintenance_delete_visit_message">The service visit and its receipt photos will be deleted. This cannot be undone.</string>
+    <string name="maintenance_delete_visit_message_no_photo">The service visit will be deleted. This cannot be undone.</string>
+    <string name="camera_delete_photo_title">Delete photo?</string>
+    <string name="camera_delete_photo_message">The photo will be removed from this batch and deleted from the phone.</string>
     <string name="common_undo">Undo</string>
     <string name="common_done">Done</string>
     <string name="common_loading">Loading…</string>

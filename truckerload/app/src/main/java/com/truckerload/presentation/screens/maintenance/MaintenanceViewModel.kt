@@ -46,7 +46,16 @@ data class MaintenanceUiState(
     val isSaving: Boolean = false,
     val isProcessingPhoto: Boolean = false,
     val errorMessage: String? = null,
+    /** Delete waiting for "Delete / Cancel"; kept here so the dialog survives rotation. */
+    val pendingDelete: MaintenancePendingDelete? = null,
 )
+
+/** What the confirm dialog is about to delete (audit G5-01/04). */
+sealed interface MaintenancePendingDelete {
+    data class Task(val id: Long, val title: String) : MaintenancePendingDelete
+
+    data class Visit(val ids: List<Long>, val name: String, val hasReceipt: Boolean) : MaintenancePendingDelete
+}
 
 @HiltViewModel
 class MaintenanceViewModel @Inject constructor(
@@ -192,6 +201,37 @@ class MaintenanceViewModel @Inject constructor(
 
     fun deleteTask(id: Long) {
         viewModelScope.launch { repository.deleteTask(id) }
+    }
+
+    /** One tap on the bin only asks; nothing is deleted until [confirmPendingDelete]. */
+    fun requestDeleteTask(id: Long) {
+        val state = uiState.value
+        val title = (state.activeProgress.map { it.task } + state.completedTasks)
+            .firstOrNull { it.id == id }?.title.orEmpty()
+        _formState.update { it.copy(pendingDelete = MaintenancePendingDelete.Task(id, title)) }
+    }
+
+    fun requestDeleteVisit(ids: List<Long>) {
+        if (ids.isEmpty()) return
+        val entries = uiState.value.archive.filter { it.id in ids }
+        val name = entries.firstOrNull()?.serviceName.orEmpty()
+        val hasReceipt = entries.any { !it.photoPath.isNullOrBlank() }
+        _formState.update {
+            it.copy(pendingDelete = MaintenancePendingDelete.Visit(ids, name, hasReceipt))
+        }
+    }
+
+    fun dismissPendingDelete() {
+        _formState.update { it.copy(pendingDelete = null) }
+    }
+
+    fun confirmPendingDelete() {
+        val pending = _formState.value.pendingDelete ?: return
+        _formState.update { it.copy(pendingDelete = null) }
+        when (pending) {
+            is MaintenancePendingDelete.Task -> deleteTask(pending.id)
+            is MaintenancePendingDelete.Visit -> deleteVisit(pending.ids)
+        }
     }
 
     fun openReceiptSourcePicker() {

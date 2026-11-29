@@ -38,6 +38,14 @@
     <string name="common_save_failed">Ошибка сохранения</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Удалить</string>
+    <string name="maintenance_delete_task_title">Удалить напоминание?</string>
+    <string name="maintenance_delete_task_message">Напоминание будет удалено. Отменить это нельзя.</string>
+    <string name="maintenance_delete_task_message_named">«%1$s» будет удалено. Отменить это нельзя.</string>
+    <string name="maintenance_delete_visit_title">Удалить визит?</string>
+    <string name="maintenance_delete_visit_message">Запись о визите и фото чека будут удалены. Отменить это нельзя.</string>
+    <string name="maintenance_delete_visit_message_no_photo">Запись о визите будет удалена. Отменить это нельзя.</string>
+    <string name="camera_delete_photo_title">Удалить фото?</string>
+    <string name="camera_delete_photo_message">Фото уберётся из этой серии и будет удалено с телефона.</string>
     <string name="common_undo">Отменить</string>
     <string name="common_done">Готово</string>
     <string name="common_loading">Загрузка…</string>

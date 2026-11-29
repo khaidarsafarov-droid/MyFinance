@@ -123,13 +123,13 @@ fun MaintenanceScreen(onBack: () -> Unit) {
                 completedTasks = uiState.completedTasks,
                 onAddTask = viewModel::openAddTask,
                 onCompleteTask = viewModel::completeTask,
-                onDeleteTask = viewModel::deleteTask,
+                onDeleteTask = viewModel::requestDeleteTask,
             )
             MaintenanceArchiveSection(
                 archive = uiState.archive,
                 isProcessingPhoto = uiState.isProcessingPhoto,
                 onAddArchive = viewModel::openAddArchive,
-                onDeleteVisit = viewModel::deleteVisit,
+                onDeleteVisit = viewModel::requestDeleteVisit,
                 onOpenPhoto = viewModel::openReceiptViewer,
             )
             Spacer(modifier = Modifier.height(24.dp))
@@ -171,6 +171,14 @@ fun MaintenanceScreen(onBack: () -> Unit) {
         ReceiptPhotoViewerDialog(
             path = path,
             onDismiss = viewModel::dismissReceiptViewer,
+        )
+    }
+
+    uiState.pendingDelete?.let { pending ->
+        MaintenanceDeleteConfirm(
+            pending = pending,
+            onConfirm = viewModel::confirmPendingDelete,
+            onDismiss = viewModel::dismissPendingDelete,
         )
     }
 }
