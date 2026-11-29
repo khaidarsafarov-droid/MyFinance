@@ -1269,7 +1269,6 @@
     <string name="sync_import_too_many">❌ Demasiadas cargas: %1$d (máximo %2$d)</string>
     <string name="sync_import_timeout">⏱️ Importación interrumpida: se superó el límite de %1$d s</string>
     <string name="sync_import_nothing_found">❌ No se encontraron cargas. Revisa el formato (Trip ID, Total Rate, PU/DEL).</string>
-    <string name="sync_import_error">❌ Error de importación: %1$s</string>
     <string name="sync_import_done_title">✅ ¡Importación completa!</string>
     <string name="sync_import_result_header">📊 Resultado:</string>
     <string name="sync_import_found">• Encontradas: %1$d</string>

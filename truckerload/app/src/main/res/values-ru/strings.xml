@@ -1277,7 +1277,6 @@
     <string name="sync_import_too_many">❌ Слишком много грузов: %1$d (максимум %2$d)</string>
     <string name="sync_import_timeout">⏱️ Импорт прерван: превышен лимит %1$d сек</string>
     <string name="sync_import_nothing_found">❌ Грузы не найдены. Проверьте формат (Trip ID, Total Rate, PU/DEL).</string>
-    <string name="sync_import_error">❌ Ошибка импорта: %1$s</string>
     <string name="sync_import_done_title">✅ Импорт завершён!</string>
     <string name="sync_import_result_header">📊 Результат:</string>
     <string name="sync_import_found">• Найдено: %1$d</string>

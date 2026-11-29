@@ -1269,7 +1269,6 @@
     <string name="sync_import_too_many">❌ Too many loads: %1$d (maximum %2$d)</string>
     <string name="sync_import_timeout">⏱️ Import interrupted: exceeded %1$d sec limit</string>
     <string name="sync_import_nothing_found">❌ No loads found. Check format (Trip ID, Total Rate, PU/DEL).</string>
-    <string name="sync_import_error">❌ Import error: %1$s</string>
     <string name="sync_import_done_title">✅ Import complete!</string>
     <string name="sync_import_result_header">📊 Result:</string>
     <string name="sync_import_found">• Found: %1$d</string>
