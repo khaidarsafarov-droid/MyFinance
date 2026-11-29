@@ -12,8 +12,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,25 +22,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
-import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.utils.PeriodReportFormat
 import com.truckerload.utils.PeriodReportShare
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 /**
  * One share icon. The dialog offers PDF or plain text, then the system share sheet
  * sends the period already selected on Home.
  */
 @Composable
-internal fun rememberHomePeriodShare(
-    state: HomeUiState,
-    driverName: String,
-): () -> Unit {
+internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): () -> Unit {
     val viewModel: PeriodReportViewModel = hiltViewModel()
     val context = LocalContext.current
     val failedMessage = stringResource(R.string.period_report_failed)
@@ -76,10 +73,7 @@ internal fun rememberHomePeriodShare(
 }
 
 @Composable
-internal fun HomePeriodShareButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun HomePeriodShareButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
             Icons.Default.Share,
@@ -96,6 +90,7 @@ internal fun HomeRecentHeader(
     onFilterSelected: (LoadFilter) -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenMonthPicker: () -> Unit,
+    onSelectAllLoads: () -> Unit = { onFilterSelected(LoadFilter.ALL) },
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -119,16 +114,14 @@ internal fun HomeRecentHeader(
                 onFilterSelected = onFilterSelected,
                 onOpenCalendar = onOpenCalendar,
                 onOpenMonthPicker = onOpenMonthPicker,
+                onSelectAllLoads = onSelectAllLoads,
             )
         }
     }
 }
 
 @Composable
-private fun PeriodReportFormatDialog(
-    onDismiss: () -> Unit,
-    onPick: (PeriodReportFormat) -> Unit,
-) {
+private fun PeriodReportFormatDialog(onDismiss: () -> Unit, onPick: (PeriodReportFormat) -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface) {
             Column(modifier = Modifier.padding(vertical = 12.dp)) {

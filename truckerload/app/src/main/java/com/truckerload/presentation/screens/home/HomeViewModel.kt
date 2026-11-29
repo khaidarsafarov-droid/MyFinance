@@ -360,6 +360,11 @@ class HomeViewModel @Inject constructor(
         _uiState.update { it.withFilter(filter) }
     }
 
+    /** All loads across years — not an archive year labeled as "Month". */
+    fun selectAllLoads() {
+        _uiState.update { it.withArchiveYear(null) }
+    }
+
     /** Whole calendar month totals (any past/current month). */
     fun selectMonth(year: Int, month: Int) {
         _uiState.update { it.withWholeMonth(year, month) }

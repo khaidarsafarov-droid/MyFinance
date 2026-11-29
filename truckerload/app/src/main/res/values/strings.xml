@@ -425,6 +425,9 @@
     <string name="home_filter_this_week">This week</string>
     <string name="home_filter_last_week">Last week</string>
     <string name="home_filter_month">Month</string>
+    <string name="home_filter_all_loads">All loads</string>
+    <string name="home_calendar_week_spills">Also includes days from %1$s</string>
+    <string name="home_month_picker_current_week">This week · %1$s</string>
     <string name="home_month_picker_title">Choose month</string>
     <string name="home_month_picker_months">Month</string>
     <string name="home_month_picker_weeks">Week in month</string>

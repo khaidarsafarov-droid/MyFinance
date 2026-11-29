@@ -425,6 +425,9 @@
     <string name="home_filter_this_week">Esta semana</string>
     <string name="home_filter_last_week">Semana pasada</string>
     <string name="home_filter_month">Mes</string>
+    <string name="home_filter_all_loads">Todas las cargas</string>
+    <string name="home_calendar_week_spills">También incluye días de %1$s</string>
+    <string name="home_month_picker_current_week">Esta semana · %1$s</string>
     <string name="home_month_picker_title">Elegir mes</string>
     <string name="home_month_picker_months">Mes</string>
     <string name="home_month_picker_weeks">Semana del mes</string>
@@ -1495,7 +1498,7 @@
     <string name="home_stat_miles">Millas</string>
     <string name="home_stat_loads">Cargas</string>
     <string name="home_quick_diesel">Diésel</string>
-    <string name="home_quick_paycheck">Cheque</string>
+    <string name="home_quick_paycheck">Nómina</string>
     <string name="home_quick_expense">Gasto</string>
     <string name="home_quick_scanner">Escáner</string>
     <string name="rpm_badge_good">Bueno</string>

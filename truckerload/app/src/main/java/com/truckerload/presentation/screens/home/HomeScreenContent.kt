@@ -52,7 +52,6 @@ import androidx.paging.compose.LazyPagingItems
 import com.truckerload.R
 import com.truckerload.data.preferences.RpmThresholds
 import com.truckerload.domain.filter.LoadFilter
-import com.truckerload.utils.AppTime
 import com.truckerload.domain.model.Load
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
 import com.truckerload.presentation.components.OneUiLargeTitleHeader
@@ -65,8 +64,9 @@ import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.adaptiveLoadColumns
-import com.truckerload.presentation.components.TlTextButton as TextButton
+import com.truckerload.utils.AppTime
 import java.util.Calendar
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,6 +129,7 @@ internal fun HomeScreenContent(
         HomeMonthWeekPickerDialog(
             initialYear = initialYear,
             initialMonth = initialMonth,
+            availableYears = viewModel.availableYears(),
             selectedWeekStart = uiState.selectedWeekStart.takeIf {
                 uiState.filter == LoadFilter.CALENDAR_WEEK && uiState.selectedMonth != null
             },
@@ -279,6 +280,7 @@ internal fun HomeScreenContent(
                             onFilterSelected = viewModel::setFilter,
                             onOpenCalendar = onOpenCalendar,
                             onOpenMonthPicker = { showMonthPicker = true },
+                            onSelectAllLoads = viewModel::selectAllLoads,
                             modifier = Modifier.padding(bottom = 4.dp),
                         )
                     }
@@ -292,6 +294,7 @@ internal fun HomeScreenContent(
                             onFilterSelected = viewModel::setFilter,
                             onOpenCalendar = onOpenCalendar,
                             onOpenMonthPicker = { showMonthPicker = true },
+                            onSelectAllLoads = viewModel::selectAllLoads,
                         )
                     }
                 }
