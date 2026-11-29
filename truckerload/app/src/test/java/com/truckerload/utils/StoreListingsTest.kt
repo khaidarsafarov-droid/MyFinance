@@ -20,7 +20,10 @@ class StoreListingsTest {
     fun appStoreHttpsUrl_blankUntilAccountReady() {
         assertNull(StoreListings.appStoreHttpsUrl(""))
         assertNull(StoreListings.appStoreHttpsUrl("   "))
-        assertNull(StoreListings.appStoreHttpsUrl())
+        assertEquals(
+            "https://apps.apple.com/app/id6839527734",
+            StoreListings.appStoreHttpsUrl(),
+        )
         assertEquals(
             "https://apps.apple.com/app/id1234567890",
             StoreListings.appStoreHttpsUrl("1234567890"),

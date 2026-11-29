@@ -6,15 +6,14 @@ package com.truckerload.utils
  * Google Play URL is derived from the Android package and is valid as soon as
  * the Play Console listing is published.
  *
- * [APP_STORE_ID] stays empty until the Apple Developer / App Store Connect
- * listing exists. Filling it automatically adds the iPhone link to the share
- * text — no other UI change needed.
+ * [APP_STORE_ID] is the App Store Connect app ID of the iOS app, so the
+ * share text carries both store links.
  */
 object StoreListings {
     const val ANDROID_PACKAGE = "com.truckorig"
 
-    /** Numeric App Store Connect ID. Blank until the iOS listing is live. */
-    const val APP_STORE_ID = ""
+    /** Numeric App Store Connect app ID of the iOS TruckoRig app. */
+    const val APP_STORE_ID = "6839527734"
 
     fun playStoreHttpsUrl(packageName: String = ANDROID_PACKAGE): String =
         "https://play.google.com/store/apps/details?id=$packageName"
