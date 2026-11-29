@@ -72,6 +72,13 @@ fun PaycheckEditorDialog(
                 modifier = Modifier.dialogBodyScroll(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                editor.actionErrorRes?.let { res ->
+                    Text(
+                        text = stringResource(res),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = tc.AccentExpense,
+                    )
+                }
                 Text(
                     text = paycheck.weekLabel.ifBlank {
                         stringResource(

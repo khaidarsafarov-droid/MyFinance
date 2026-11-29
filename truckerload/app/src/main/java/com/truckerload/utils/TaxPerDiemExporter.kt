@@ -1,8 +1,11 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.utils
 
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import com.truckerload.domain.tax.PerDiemCalculator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -27,7 +30,9 @@ object TaxPerDiemExporter {
     ): String {
         val sorted = dates.sorted()
         val days = sorted.size
-        val perDiemTotal = days * dailyRate
+        val perDiemTotal = PerDiemCalculator.amount(days)
+        val deductibleTotal = PerDiemCalculator.deductibleAmount(days)
+        val deductibleDay = PerDiemCalculator.deductibleAmount(1)
         return buildString {
             appendLine("# ${BrandConstants.DISPLAY_NAME} per-diem report $year")
             appendLine("# gross_income_usd,$grossIncome")
@@ -35,13 +40,14 @@ object TaxPerDiemExporter {
             appendLine("# per_diem_days,$days")
             appendLine("# per_diem_rate_usd,$dailyRate")
             appendLine("# per_diem_total_usd,$perDiemTotal")
+            appendLine("# per_diem_deductible_usd,$deductibleTotal")
             appendLine(CSV_HEADER)
             for (date in sorted) {
                 appendLine(
                     listOf(
                         date,
                         String.format(Locale.US, "%.2f", dailyRate),
-                        String.format(Locale.US, "%.2f", dailyRate),
+                        String.format(Locale.US, "%.2f", deductibleDay),
                     ).joinToString(","),
                 )
             }

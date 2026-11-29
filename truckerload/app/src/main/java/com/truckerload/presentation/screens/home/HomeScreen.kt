@@ -86,6 +86,7 @@ fun HomeScreen(
     val weeklyGoal by goalVm.goalAmount.collectAsStateWithLifecycle()
     val journalStats: HomeJournalStatsViewModel = hiltViewModel()
     val totalLoadCount by journalStats.totalStats.collectAsStateWithLifecycle()
+    val hasDiesel by journalStats.hasDiesel.collectAsStateWithLifecycle()
     val defaultDriverName = stringResource(R.string.default_driver_name)
     val welcomeName = remember(socialProfile, userProfile, defaultDriverName) {
         socialProfile?.displayName
@@ -153,6 +154,9 @@ fun HomeScreen(
         uiState.selectedWeekEnd,
         uiState.selectedDateLabel,
         uiState.selectedWeekLabel,
+        uiState.selectedMonth,
+        uiState.selectedMonthYear,
+        uiState.selectedMonthLabel,
         totals.loadCount,
         totals.totalRate,
         totals.totalMiles,
@@ -314,6 +318,8 @@ fun HomeScreen(
                             weeklyGoal = weeklyGoal,
                             profileComplete = profileComplete,
                             totalLoadCount = totalLoadCount.totalLoads,
+                            hasDiesel = hasDiesel,
+                            isOffline = connectivity == ConnectivityStatus.Offline,
                             modifier = Modifier.weight(1f),
                         )
                     }

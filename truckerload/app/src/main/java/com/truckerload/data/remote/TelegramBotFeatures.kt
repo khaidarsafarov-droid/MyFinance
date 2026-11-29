@@ -27,6 +27,8 @@ object TelegramBotFeatures {
     private const val LEGACY_BTN_IMPORT = "📥 Импорт"
     private const val LEGACY_BTN_RESTORE = "🔄 Восстановить"
 
+    private const val MAX_RESTORE_WORDS = 5
+
     /** Hide the old persistent reply keyboard so chat space is free. */
     fun removeReplyKeyboard(): JSONObject = JSONObject().apply {
         put("remove_keyboard", true)
@@ -114,20 +116,20 @@ object TelegramBotFeatures {
     fun isRestoreRequest(text: String): Boolean {
         val trimmed = text.trim()
         if (isRestoreCommand(trimmed)) return true
+        if (trimmed.contains('\n')) return false
         val normalized = trimmed.lowercase()
             .replace('ё', 'е')
             .replace(Regex("[^a-zа-я0-9\\s]"), " ")
             .replace(Regex("\\s+"), " ")
             .trim()
         if (normalized.isBlank()) return false
-        val keywords = listOf(
-            "востонави",
-            "восстанови",
-            "восстановить",
-            "восстановление",
-            "restore"
-        )
-        return keywords.any { normalized.contains(it) }
+        val words = normalized.split(" ")
+        if (words.size > MAX_RESTORE_WORDS) return false
+        return words.any { word ->
+            word == "restore" ||
+                word.startsWith("восстанов") ||
+                word.startsWith("востонав")
+        }
     }
 
     private fun isRestoreCommand(text: String): Boolean =

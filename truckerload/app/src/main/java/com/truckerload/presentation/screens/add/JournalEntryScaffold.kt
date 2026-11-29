@@ -32,8 +32,6 @@ import com.truckerload.presentation.components.DashboardHero
 import com.truckerload.presentation.components.OneUiBottomActionBar
 import com.truckerload.presentation.components.dialogBodyScroll
 import com.truckerload.presentation.components.verticalContentScroll
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalOledDarkEnabled
@@ -41,6 +39,8 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.SoftUiColors
 import com.truckerload.presentation.utils.buttonTap
 import java.util.Calendar
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -173,16 +173,21 @@ fun JournalDatePickerDialog(
                 if (openTimePickerAfterConfirm) onOpenTimePicker()
             }) { Text(stringResource(R.string.common_ok)) }
         },
-    ) { DatePicker(state = dateState) }
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    ) {
+        DatePicker(
+            state = dateState,
+            modifier = Modifier.dialogBodyScroll(),
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JournalTimePickerDialog(
-    recordedAtMillis: Long,
-    onDismiss: () -> Unit,
-    onConfirm: (hour: Int, minute: Int) -> Unit,
-) {
+@Suppress("MaxLineLength")
+fun JournalTimePickerDialog(recordedAtMillis: Long, onDismiss: () -> Unit, onConfirm: (hour: Int, minute: Int) -> Unit) {
     val tc = LocalTruckColors.current
     val cal = Calendar.getInstance().apply { timeInMillis = recordedAtMillis }
     val timeState = rememberTimePickerState(
@@ -200,6 +205,9 @@ fun JournalTimePickerDialog(
                 onConfirm(timeState.hour, timeState.minute)
                 onDismiss()
             }) { Text(stringResource(R.string.common_ok)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
         text = { TimePicker(state = timeState) },
     )

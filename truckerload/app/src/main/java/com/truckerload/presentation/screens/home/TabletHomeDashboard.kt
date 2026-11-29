@@ -73,6 +73,7 @@ internal fun TabletHomeDashboard(
         "—"
     }
     val wide = useWideTabletSidebar()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val thisWeekGross by viewModel.thisWeekGross.collectAsStateWithLifecycle()
     val thisWeekDollars = thisWeekGross.cents / 100.0
     val goalProgress = if (weeklyGoal > 0) {
@@ -163,6 +164,7 @@ internal fun TabletHomeDashboard(
                         onFilterSelected = viewModel::setFilter,
                         onOpenCalendar = onOpenCalendar,
                         onOpenMonthPicker = onOpenMonthPicker,
+                        onSelectAllLoads = viewModel::selectAllLoads,
                         style = PeriodFilterStyle.HeroPill,
                     )
                 },
@@ -254,15 +256,19 @@ internal fun TabletHomeDashboard(
 
         if (totalLoadCount == 0) {
             item(key = "tablet_empty_hint", contentType = "empty") {
-                HomeEmptyJournal(
-                    title = if (uiState.filter == LoadFilter.THIS_WEEK) {
-                        stringResource(R.string.home_empty_this_week)
-                    } else {
-                        stringResource(R.string.home_empty_filtered_body)
+                HomeJournalEmptyContent(
+                    filter = uiState.filter,
+                    searchQuery = searchQuery,
+                    onAddLoad = onAddLoad,
+                    onClearSearch = {
+                        viewModel.setSearchQuery("")
+                        viewModel.setSearchExpanded(false)
                     },
-                    body = stringResource(R.string.ux_home_empty_reciprocity),
-                    ctaLabel = stringResource(R.string.home_empty_cta),
-                    onCta = onAddLoad,
+                    onResetFilter = {
+                        viewModel.setSearchQuery("")
+                        viewModel.setSearchExpanded(false)
+                        viewModel.setFilter(LoadFilter.THIS_WEEK)
+                    },
                 )
             }
         }

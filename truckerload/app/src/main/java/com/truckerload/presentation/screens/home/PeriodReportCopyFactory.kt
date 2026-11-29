@@ -82,16 +82,20 @@ internal fun periodReportTemplates(app: Application): PeriodReportPeriodTemplate
     allLoads = app.getString(R.string.period_report_all),
 )
 
-internal fun periodReportNumbers(locale: Locale): PeriodReportNumbers = PeriodReportNumbers(
+internal fun periodReportNumbers(locale: Locale, app: Application): PeriodReportNumbers = PeriodReportNumbers(
     money = { MoneyFormat.formatCurrency(it) },
-    miles = { MoneyFormat.formatMiles(it) },
+    miles = { value ->
+        val amount = MoneyFormat.formatDistanceNumber(value)
+        val unit = app.getString(if (DisplayUnits.isMetric) R.string.unit_km else R.string.unit_mi)
+        "$amount $unit"
+    },
     rpm = { MoneyFormat.formatRpm(it) },
     volume = { gallons ->
-        if (DisplayUnits.isMetric) {
-            String.format(Locale.US, "%.0f L", MeasurementUnits.displayVolume(gallons))
-        } else {
-            String.format(Locale.US, "%.0f gal", gallons)
-        }
+        val amount = MoneyFormat.formatVolumeNumber(gallons, decimals = 0)
+        val unit = app.getString(
+            if (DisplayUnits.isMetric) R.string.unit_liter_short else R.string.unit_gallon_short,
+        )
+        "$amount $unit"
     },
     date = { day ->
         day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))

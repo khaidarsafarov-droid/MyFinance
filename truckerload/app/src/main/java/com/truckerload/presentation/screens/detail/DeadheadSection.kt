@@ -30,11 +30,8 @@ import com.truckerload.presentation.components.dialogBodyScroll
 import java.util.Locale
 
 @Composable
-internal fun DeadheadEditorDialog(
-    initialMiles: Double,
-    onDismiss: () -> Unit,
-    onSave: (Double) -> Unit,
-) {
+@Suppress("LongMethod")
+internal fun DeadheadEditorDialog(initialMiles: Double, onDismiss: () -> Unit, onSave: (Double) -> Unit) {
     val metric = DisplayUnits.isMetric
     var text by rememberSaveable {
         mutableStateOf(
@@ -56,7 +53,15 @@ internal fun DeadheadEditorDialog(
                 modifier = Modifier.dialogBodyScroll(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(stringResource(R.string.load_detail_deadhead_hint))
+                Text(
+                    stringResource(
+                        if (metric) {
+                            R.string.load_detail_deadhead_hint_km
+                        } else {
+                            R.string.load_detail_deadhead_hint
+                        },
+                    ),
+                )
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },

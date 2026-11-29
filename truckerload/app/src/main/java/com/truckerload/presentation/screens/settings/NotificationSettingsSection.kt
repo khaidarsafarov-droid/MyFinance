@@ -1,5 +1,8 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,11 +13,14 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.truckerload.R
+import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.utils.openAppNotificationSettings
 
 @Composable
 fun NotificationSettingsSection(notifyMissingWeek: Boolean, notifyMaintenance: Boolean, modifier: Modifier = Modifier) {
@@ -35,6 +41,20 @@ fun NotificationSettingsSection(notifyMissingWeek: Boolean, notifyMaintenance: B
             checked = notifyMaintenance,
             onCheckedChange = prefs::setNotifyMaintenance,
         )
+        val context = LocalContext.current
+        val failed = stringResource(R.string.settings_open_system_notifications_failed)
+        TlTextButton(
+            onClick = {
+                if (!openAppNotificationSettings(context)) {
+                    Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+                }
+            },
+        ) {
+            Text(
+                text = stringResource(R.string.settings_open_system_notifications),
+                color = LocalTruckColors.current.AccentPrimary,
+            )
+        }
     }
 }
 
