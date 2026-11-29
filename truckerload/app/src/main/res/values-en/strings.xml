@@ -65,6 +65,10 @@
     <string name="analytics_top_routes_hint">Routes that paid you the most in this period.</string>
     <string name="analytics_daily_distribution_hint">Which weekdays usually bring more money — handy for planning days off.</string>
     <string name="analytics_rpm_legend_hint">Load color = how much you get paid per mile.</string>
+    <string name="analytics_rpm_legend_hint_km">Load color = how much you get paid per kilometer.</string>
+    <string name="map_empty_title">No trips on the map yet</string>
+    <string name="map_empty_body">Loads with a pickup or delivery in a US state will show up here.</string>
+
     <string name="analytics_total_loads">Loads</string>
     <string name="analytics_total_gross">Earned from loads</string>
     <string name="analytics_total_miles">Miles driven</string>

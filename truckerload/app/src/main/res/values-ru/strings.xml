@@ -65,6 +65,10 @@
     <string name="analytics_top_routes_hint">Маршруты, где вы заработали больше всего за выбранный период.</string>
     <string name="analytics_daily_distribution_hint">По каким дням недели обычно больше денег — удобно планировать выходные.</string>
     <string name="analytics_rpm_legend_hint">Цвет груза = сколько платят за милю.</string>
+    <string name="analytics_rpm_legend_hint_km">Цвет груза — сколько вам платят за километр.</string>
+    <string name="map_empty_title">На карте пока нет поездок</string>
+    <string name="map_empty_body">Грузы с погрузкой или выгрузкой в штате США появятся здесь.</string>
+
     <string name="analytics_total_loads">Грузов</string>
     <string name="analytics_total_gross">Заработано с грузов</string>
     <string name="analytics_total_miles">Пробег</string>

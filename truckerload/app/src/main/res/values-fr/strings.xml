@@ -66,6 +66,10 @@
     <string name="analytics_top_routes_hint">Trajets qui vous ont le plus payé durant cette période.</string>
     <string name="analytics_daily_distribution_hint">Jours de la semaine qui rapportent habituellement plus — utile pour planifier les congés.</string>
     <string name="analytics_rpm_legend_hint">Couleur du chargement = tarif payé par mile.</string>
+    <string name="analytics_rpm_legend_hint_km">La couleur du chargement indique le paiement au kilomètre.</string>
+    <string name="map_empty_title">Aucun trajet sur la carte pour l\'instant</string>
+    <string name="map_empty_body">Les chargements avec un enlèvement ou une livraison dans un État des États-Unis apparaîtront ici.</string>
+
     <string name="analytics_total_loads">Chargements</string>
     <string name="analytics_total_gross">Gagné sur les chargements</string>
     <string name="analytics_total_miles">Miles parcourus</string>
