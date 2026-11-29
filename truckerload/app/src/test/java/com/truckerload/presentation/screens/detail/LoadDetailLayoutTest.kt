@@ -91,7 +91,7 @@ class LoadDetailLayoutTest {
         assertEquals(1, milesClicks)
         composeRule.onNodeWithText("Delivered").performClick()
         assertEquals(1, finishClicks)
-        composeRule.onNodeWithText("Deadhead 45 mi").assertIsDisplayed()
+        composeRule.onNodeWithText("Empty 45 mi").assertIsDisplayed()
         composeRule.onNodeWithText("Dispute open").performClick()
         composeRule.onNodeWithText("In dispute").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Response date").assertIsDisplayed()
@@ -122,7 +122,7 @@ class LoadDetailLayoutTest {
             }
         }
         composeRule.onNodeWithText("Add miles").assertIsDisplayed()
-        composeRule.onNodeWithText("Add deadhead").assertIsDisplayed()
+        composeRule.onNodeWithText("Add empty miles").assertIsDisplayed()
         composeRule.onNodeWithText("Complete load").assertIsDisplayed()
         composeRule.onNodeWithText("Add dispute").assertIsDisplayed()
         composeRule.onNodeWithText("No stops on this load").performScrollTo().assertIsDisplayed()

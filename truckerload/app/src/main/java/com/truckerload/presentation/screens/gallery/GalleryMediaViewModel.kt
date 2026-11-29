@@ -101,10 +101,17 @@ class GalleryMediaViewModel @Inject constructor(
     }
 
     fun delete(id: String, kind: GalleryKind) {
+        delete(listOf(id), kind)
+    }
+
+    fun delete(ids: Collection<String>, kind: GalleryKind) {
+        if (ids.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
-            when (kind) {
-                GalleryKind.PHOTOS -> photoRepository.deletePhoto(id)
-                GalleryKind.SCANS -> scanRepository.deleteScan(id)
+            ids.forEach { id ->
+                when (kind) {
+                    GalleryKind.PHOTOS -> photoRepository.deletePhoto(id)
+                    GalleryKind.SCANS -> scanRepository.deleteScan(id)
+                }
             }
         }
     }

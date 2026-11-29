@@ -1,11 +1,6 @@
 package com.truckerload.presentation.screens.add
-import kotlinx.coroutines.CancellationException
-
-import android.database.sqlite.SQLiteException
-import java.io.IOException
-
-
 import android.app.Application
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -25,17 +20,14 @@ import com.truckerload.domain.parser.ManualLoadFactory
 import com.truckerload.domain.parser.PasteParseGap
 import com.truckerload.domain.parser.PasteParseHint
 import com.truckerload.sync.LoadAlarmPlanner
-import com.truckerload.sync.telegram.UserBrokerTemplateStore
 import com.truckerload.sync.LoadAlarmScheduler
+import com.truckerload.sync.telegram.UserBrokerTemplateStore
 import com.truckerload.utils.LoadDateRepair
 import com.truckerload.utils.LoadDocumentTextExtractor
 import com.truckerload.utils.getFirstPickUpMillis
 import com.truckerload.utils.withReportingWeek
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -45,6 +37,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import javax.inject.Inject
 
 data class LoadAlarmPromptState(
     val loadId: String,
@@ -164,10 +161,15 @@ class AddLoadViewModel @Inject constructor(
     fun importDocument(uri: Uri, mimeType: String?) {
         if (_uiState.value.isExtractingDocument) return
         val name = uri.lastPathSegment?.substringAfterLast('/') ?: mimeType
+        val blank = ManualLoadFields(date = todayIso())
         _uiState.update {
             it.copy(
                 isExtractingDocument = true,
                 documentName = name,
+                rawText = "",
+                manual = blank,
+                previewLoad = null,
+                previewHint = null,
                 error = null,
                 completeness = null,
                 review = null,
@@ -193,11 +195,8 @@ class AddLoadViewModel @Inject constructor(
         }
     }
 
-    fun save(
-        parseFailedFallback: String,
-        saveErrorFormatter: (String) -> String,
-        onOptimisticInsert: ((Load) -> Unit)?,
-    ) {
+    @Suppress("MaxLineLength")
+    fun save(parseFailedFallback: String, saveErrorFormatter: (String) -> String, onOptimisticInsert: ((Load) -> Unit)?) {
         // FIX: atomic isSaving gate — two taps were able to insert two loads
         var accepted = false
         _uiState.update { state ->
@@ -289,10 +288,7 @@ class AddLoadViewModel @Inject constructor(
     }
 
     /** Saves a draft the driver acknowledged as incomplete. */
-    fun confirmIncompleteSave(
-        saveErrorFormatter: (String) -> String,
-        onOptimisticInsert: ((Load) -> Unit)?,
-    ) {
+    fun confirmIncompleteSave(saveErrorFormatter: (String) -> String, onOptimisticInsert: ((Load) -> Unit)?) {
         if (_uiState.value.confirmIncomplete == null) return
         _uiState.update { it.copy(confirmIncomplete = null, isSaving = true, error = null) }
         saveManual(saveErrorFormatter, onOptimisticInsert, skipConfirmation = true)
@@ -392,11 +388,8 @@ class AddLoadViewModel @Inject constructor(
         )
     }
 
-    private fun saveParsed(
-        parseFailedFallback: String,
-        saveErrorFormatter: (String) -> String,
-        onOptimisticInsert: ((Load) -> Unit)?,
-    ) {
+    @Suppress("MaxLineLength")
+    private fun saveParsed(parseFailedFallback: String, saveErrorFormatter: (String) -> String, onOptimisticInsert: ((Load) -> Unit)?) {
         val text = _uiState.value.rawText
         if (text.isBlank()) {
             _uiState.update { it.copy(isSaving = false) }
@@ -441,11 +434,8 @@ class AddLoadViewModel @Inject constructor(
         }
     }
 
-    private fun persistLoad(
-        load: Load,
-        saveErrorFormatter: (String) -> String,
-        onOptimisticInsert: ((Load) -> Unit)?,
-    ) {
+    @Suppress("LongMethod")
+    private fun persistLoad(load: Load, saveErrorFormatter: (String) -> String, onOptimisticInsert: ((Load) -> Unit)?) {
         viewModelScope.launch {
             try {
                 val typed = LoadDateRepair.ensureDate(load).withReportingWeek()
@@ -500,24 +490,20 @@ class AddLoadViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(isSaving = false, error = saveErrorFormatter(e.message.orEmpty()))
                 }
-            
             } catch (e: IOException) {
                 _uiState.update {
                     it.copy(isSaving = false, error = saveErrorFormatter(e.message.orEmpty()))
                 }
-            
             } catch (e: IllegalArgumentException) {
                 _uiState.update {
                     it.copy(isSaving = false, error = saveErrorFormatter(e.message.orEmpty()))
                 }
-            
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IllegalStateException) {
                 _uiState.update {
                     it.copy(isSaving = false, error = saveErrorFormatter(e.message.orEmpty()))
                 }
-            
             }
         }
     }
@@ -535,8 +521,7 @@ class AddLoadViewModel @Inject constructor(
         return ok
     }
 
-    private fun todayIso(): String =
-        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    private fun todayIso(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
     private fun previewHintRes(text: String): Int = when (PasteParseHint.of(text)) {
         PasteParseGap.MISSING_RATE -> com.truckerload.R.string.add_load_preview_missing_rate
