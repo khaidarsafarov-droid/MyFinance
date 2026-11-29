@@ -669,7 +669,7 @@
     <string name="add_select_week">📅 Select week</string>
     <string name="add_load_input_label">Paste a rate confirmation</string>
     <string name="add_load_input_placeholder">Paste copied text from any app…</string>
-    <string name="add_load_parse_failed">Need a Total Rate line and a Pu-address or Del-address line.</string>
+    <string name="add_load_parse_failed">Need a rate and a pickup or delivery address.</string>
     <string name="add_load_saving">Saving…</string>
     <string name="add_load_saved_ack">Saved</string>
     <string name="add_load_mode_title">How to add a load</string>
@@ -747,10 +747,10 @@
     <string name="edit_load_finish_help">Default is the last DEL. Set date and time to recalculate duration, pace, and the map route.</string>
     <string name="edit_load_finish_help_with_del">Last DEL: %1$s. Change the date and time to recalculate duration, pace, and the map route.</string>
     <string name="edit_load_finish_pick_datetime">Pick date and time</string>
-    <string name="edit_load_total_rate">Total Rate</string>
+    <string name="edit_load_total_rate">Rate</string>
     <string name="edit_load_total_miles">Total miles</string>
-    <string name="edit_load_point_a">Point A</string>
-    <string name="edit_load_point_b">Point B</string>
+    <string name="edit_load_point_a">Pickup</string>
+    <string name="edit_load_point_b">Delivery</string>
     <string name="load_detail_title">Load</string>
     <string name="load_invalid">Invalid load</string>
     <string name="load_error_loading">Error loading load</string>
@@ -763,10 +763,11 @@
     <string name="dispute_clear_confirm">Remove</string>
     <string name="load_detail_cd_delete">Delete</string>
     <string name="load_detail_stat_miles">Miles</string>
-    <string name="load_detail_deadhead_title">Deadhead</string>
-    <string name="load_detail_deadhead_add">Add deadhead</string>
+    <string name="load_detail_deadhead_title">Empty miles</string>
+    <string name="load_detail_deadhead_add">Add empty miles</string>
     <string name="load_detail_deadhead_hint">Miles you drove empty to pick up this load. Example: the load is 1,000 mi and you drove 100 mi to it — enter 100. Those miles are added to this load.</string>
-    <string name="load_detail_deadhead_miles_label">Deadhead miles</string>
+    <string name="load_detail_deadhead_hint_km">Kilometers you drove empty to pick up this load. Example: the load is 1,000 km and you drove 100 km to it — enter 100. Those kilometers are added to this load.</string>
+    <string name="load_detail_deadhead_miles_label">Empty miles</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
     <string name="premium_body">The first month is free. After that, Google Play charges the monthly price on the button — $2.99 in the United States.</string>
@@ -792,7 +793,7 @@
     <string name="premium_free_loads">Loads</string>
     <string name="premium_free_diesel">Diesel</string>
     <string name="premium_free_pay">Paychecks</string>
-    <string name="premium_free_deadhead">Deadhead</string>
+    <string name="premium_free_deadhead">Empty miles</string>
     <string name="premium_subscribe">Try 1 month free</string>
     <string name="premium_subscribe_price">Try 1 month free (then %1$s/month)</string>
     <string name="premium_subscribe_paid">Subscribe — %1$s/month</string>
@@ -906,7 +907,7 @@
     <string name="load_detail_stops_empty">No stops on this load</string>
     <string name="load_detail_photos_scans">Photos &amp; scans</string>
     <string name="load_detail_chip_add_miles">Add miles</string>
-    <string name="load_detail_chip_deadhead_value">Deadhead %1$s</string>
+    <string name="load_detail_chip_deadhead_value">Empty %1$s</string>
     <string name="load_detail_chip_complete">Complete load</string>
     <string name="load_detail_chip_delivered">Delivered</string>
     <string name="load_detail_chip_add_dispute">Add dispute</string>
@@ -1536,6 +1537,8 @@
     <string name="add_load_date_pick">Pick date</string>
     <string name="add_load_paste_banner">Copied a rate confirmation? Paste it — fields fill in for you.</string>
     <string name="add_load_paste_action">Paste</string>
+    <string name="add_load_paste_parsing">Reading the message…</string>
+    <string name="add_load_rate_empty">Enter rate and miles</string>
     <string name="add_load_paste_empty">Clipboard is empty.</string>
     <string name="add_load_rpm_live">%1$s · %2$s</string>
     <string name="add_load_save_load">Save load</string>
@@ -1566,7 +1569,7 @@
     <string name="add_load_field_miles_km">kilometers</string>
     <string name="edit_load_total_miles_km">Total kilometers</string>
     <string name="load_detail_stat_miles_km">Kilometers</string>
-    <string name="load_detail_deadhead_miles_label_km">Deadhead kilometers</string>
+    <string name="load_detail_deadhead_miles_label_km">Empty kilometers</string>
     <string name="home_stat_miles_km">Kilometers</string>
     <string name="home_stat_rate_per_mile_km">Rate per kilometer</string>
     <string name="add_load_rate_per_mile_km">Rate per kilometer</string>
