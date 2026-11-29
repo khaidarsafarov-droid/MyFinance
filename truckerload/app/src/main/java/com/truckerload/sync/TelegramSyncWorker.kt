@@ -125,6 +125,15 @@ class TelegramSyncWorker @AssistedInject constructor(
             )
         }
 
+        /** Watchdog on for a bot token with Premium, off otherwise (no 15-minute no-op wakes). */
+        fun syncWatchdog(context: Context, wanted: Boolean) {
+            if (wanted) {
+                scheduleWatchdog(context)
+            } else {
+                WorkManager.getInstance(context.applicationContext).cancelUniqueWork(UNIQUE_WATCHDOG_WORK)
+            }
+        }
+
         /** Unique Telegram works. Logout cancels all of them. */
         val ALL_UNIQUE_WORK: List<String> = listOf(
             UNIQUE_ENSURE_SERVICE_WORK,
