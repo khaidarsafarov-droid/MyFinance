@@ -39,6 +39,14 @@
     <string name="common_save_failed">Échec de l\'enregistrement</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Supprimer</string>
+    <string name="maintenance_delete_task_title">Supprimer le rappel ?</string>
+    <string name="maintenance_delete_task_message">Le rappel sera supprimé. Cette action est irréversible.</string>
+    <string name="maintenance_delete_task_message_named">« %1$s » sera supprimé. Cette action est irréversible.</string>
+    <string name="maintenance_delete_visit_title">Supprimer la visite ?</string>
+    <string name="maintenance_delete_visit_message">La visite d\'entretien et les photos du reçu seront supprimées. Cette action est irréversible.</string>
+    <string name="maintenance_delete_visit_message_no_photo">La visite d\'entretien sera supprimée. Cette action est irréversible.</string>
+    <string name="camera_delete_photo_title">Supprimer la photo ?</string>
+    <string name="camera_delete_photo_message">La photo sera retirée de ce lot et supprimée du téléphone.</string>
     <string name="common_undo">Défaire</string>
     <string name="common_done">Terminé</string>
     <string name="common_loading">Chargement…</string>

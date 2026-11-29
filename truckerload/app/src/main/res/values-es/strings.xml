@@ -38,6 +38,14 @@
     <string name="common_save_failed">No se pudo guardar</string>
     <string name="common_ok">OK</string>
     <string name="common_delete">Eliminar</string>
+    <string name="maintenance_delete_task_title">¿Eliminar el recordatorio?</string>
+    <string name="maintenance_delete_task_message">Se eliminará el recordatorio. No se puede deshacer.</string>
+    <string name="maintenance_delete_task_message_named">Se eliminará «%1$s». No se puede deshacer.</string>
+    <string name="maintenance_delete_visit_title">¿Eliminar la visita?</string>
+    <string name="maintenance_delete_visit_message">Se eliminarán la visita de servicio y las fotos del recibo. No se puede deshacer.</string>
+    <string name="maintenance_delete_visit_message_no_photo">Se eliminará la visita de servicio. No se puede deshacer.</string>
+    <string name="camera_delete_photo_title">¿Eliminar la foto?</string>
+    <string name="camera_delete_photo_message">La foto se quitará de este lote y se borrará del teléfono.</string>
     <string name="common_undo">Deshacer</string>
     <string name="common_done">Listo</string>
     <string name="common_loading">Cargando…</string>
