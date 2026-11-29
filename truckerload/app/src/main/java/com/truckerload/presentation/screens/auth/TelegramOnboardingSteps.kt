@@ -92,6 +92,12 @@ internal fun TelegramOnboardingPairStep(onDone: () -> Unit) {
             style = MaterialTheme.typography.titleMedium,
             color = tc.AccentProfit,
         )
+        // How fast to expect an answer, so a quiet bot in the first minutes is not read as broken.
+        Text(
+            text = stringResource(R.string.telegram_onboarding_paired_delay),
+            style = MaterialTheme.typography.bodyMedium,
+            color = tc.TextSecondary,
+        )
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text(stringResource(R.string.telegram_onboarding_done))
         }
