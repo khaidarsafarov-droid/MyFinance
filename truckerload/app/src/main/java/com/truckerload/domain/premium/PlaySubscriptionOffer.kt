@@ -102,8 +102,8 @@ data class PremiumOfferQuote(
 /**
  * Picks the offer to buy.
  *
- * Eligible new subscribers get the free month. Someone who already used the trial
- * only receives the paid base plan from Play, and that plan is what we launch.
+ * Eligible new subscribers get whatever free trial Play returns for the base plan. Someone who
+ * already used the trial only receives the paid base plan from Play, and that plan is what we launch.
  */
 object PlayOfferSelector {
     /**
@@ -120,9 +120,8 @@ object PlayOfferSelector {
             PremiumPlan.YEARLY -> exact
         }
         if (pool.isEmpty()) return null
-        return pool.firstOrNull { PremiumPolicy.FREE_MONTH_OFFER_TAG in it.offerTags && it.includesFreeTrial }
-            ?: pool.firstOrNull { it.offerId == PremiumPolicy.FREE_MONTH_OFFER_ID && it.includesFreeTrial }
-            ?: pool.firstOrNull { it.includesFreeTrial }
+        // Chosen by the free pricing phase, never by offer ID or tag (live: free-week, free-2-weeks).
+        return pool.firstOrNull { it.includesFreeTrial }
             ?: pool.firstOrNull { it.offerId.isNullOrBlank() }
             ?: pool.first()
     }

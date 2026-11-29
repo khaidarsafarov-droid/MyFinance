@@ -30,6 +30,22 @@ class PlayOfferSelectorTest {
     }
 
     @Test
+    fun liveFreeWeek_isPickedByItsFreePhaseNotItsId() {
+        // Live Play Console: `free-week` (P1W free) active, `free-month` inactive so Play omits it.
+        val week = PlaySubscriptionOffer(
+            offerToken = "token-week",
+            offerId = "free-week",
+            basePlanId = PremiumPolicy.PLAY_BASE_PLAN_ID,
+            offerTags = emptySet(),
+            phases = listOf(PlayPricingPhase(0L, "P1W", 1, "Free"), paidPhase()),
+        )
+        val selected = PlayOfferSelector.select(listOf(paidMonthly(), week))
+        assertEquals("token-week", selected?.offerToken)
+        assertTrue(selected!!.includesFreeTrial)
+        assertFalse(selected.includesFreeMonth)
+    }
+
+    @Test
     fun usedTrial_fallsBackToPaidMonthly() {
         val selected = PlayOfferSelector.select(listOf(yearly(), paidMonthly()))
         assertEquals("token-paid", selected?.offerToken)
