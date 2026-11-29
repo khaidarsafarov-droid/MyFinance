@@ -373,13 +373,11 @@
         <item quantity="one">%d photo</item>
         <item quantity="many">%d photos</item>
         <item quantity="other">%d photos</item>
-        <item quantity="many">%d photos</item>
     </plurals>
     <plurals name="gallery_scan_count">
         <item quantity="one">%d numérisation</item>
         <item quantity="many">%d numérisations</item>
         <item quantity="other">%d numérisations</item>
-        <item quantity="many">%d numérisations</item>
     </plurals>
     <string name="retake">🔄 Reprendre</string>
     <string name="share">Partager</string>
@@ -926,13 +924,11 @@
         <item quantity="one">%d jour</item>
         <item quantity="many">%d jours</item>
         <item quantity="other">%d jours</item>
-        <item quantity="many">%d jours</item>
     </plurals>
     <plurals name="load_card_stops">
         <item quantity="one">%d arrêt</item>
         <item quantity="many">%d arrêts</item>
         <item quantity="other">%d arrêts</item>
-        <item quantity="many">%d arrêts</item>
     </plurals>
     <string name="load_card_attach_photo">Prendre une photo pour le chargement</string>
     <string name="load_card_attach_scan">Numériser un document pour le chargement</string>
@@ -1731,7 +1727,6 @@
         <item quantity="one">%d chargement ajouté</item>
         <item quantity="many">%d chargements ajoutés</item>
         <item quantity="other">%d chargements ajoutés</item>
-        <item quantity="many">%d chargements ajoutés</item>
     </plurals>
     <string name="share_field_rate">tarif</string>
     <string name="share_field_pickup">enlèvement</string>
