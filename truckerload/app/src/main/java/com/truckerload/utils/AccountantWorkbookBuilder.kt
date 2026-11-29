@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.utils
 
 import com.truckerload.domain.model.Diesel
@@ -47,6 +49,8 @@ object AccountantWorkbookBuilder {
         val perDiemDays: String = "Дней на рейсах (суточные)",
         val perDiemRate: String = "Ставка суточных, USD/день",
         val perDiemTotal: String = "Суточные всего, USD",
+        val perDiemFull: String = "Суточные 100%, USD",
+        val perDiemDeductible: String = "Суточные к вычету (80%), USD",
         val maintCount: String = "Записей ТО",
         val maintTotal: String = "ТО всего, USD",
         val miscCount: String = "Прочих расходов",
@@ -68,6 +72,7 @@ object AccountantWorkbookBuilder {
         val colSavings: String = "Экономия, USD",
         val colLocation: String = "Место",
         val colOnDutyDate: String = "Дата на рейсе",
+        val colDeductible: String = "К вычету (80%), USD",
         val colService: String = "Услуга",
         val colDescription: String = "Описание",
         val colMaintDate: String = "Дата ТО",
@@ -180,7 +185,11 @@ object AccountantWorkbookBuilder {
         if (AccountantExportSection.PER_DIEM in sections) {
             rows += listOf(text(l.perDiemDays), integerCell(perDiemDays))
             rows += listOf(text(l.perDiemRate), moneyCell(PerDiemCalculator.DAILY_RATE))
-            rows += listOf(text(l.perDiemTotal), moneyCell(perDiemTotal))
+            rows += listOf(text(l.perDiemFull), moneyCell(perDiemTotal))
+            rows += listOf(
+                text(l.perDiemDeductible),
+                moneyCell(PerDiemCalculator.deductibleAmount(perDiemDays)),
+            )
         }
         if (AccountantExportSection.MAINTENANCE in sections) {
             rows += listOf(text(l.maintCount), integerCell(input.maintenance.size))
@@ -271,15 +280,16 @@ object AccountantWorkbookBuilder {
 
     private fun perDiemSheet(input: Input): String {
         val l = input.labels
-        val header = listOf(text(l.colOnDutyDate), text(l.colRate), text(l.colAmount))
+        val header = listOf(text(l.colOnDutyDate), text(l.colRate), text(l.colDeductible))
         val rate = PerDiemCalculator.DAILY_RATE
+        val deductible = PerDiemCalculator.deductibleAmount(1)
         val body = input.perDiemDates.sorted().map { date ->
-            listOf(dateCell(date), moneyCell(rate), moneyCell(rate))
+            listOf(dateCell(date), moneyCell(rate), moneyCell(deductible))
         }
         val totalRow = listOf(
             text(l.totalDays.replace("%1\$d", input.perDiemDates.size.toString())),
             moneyCell(rate),
-            moneyCell(PerDiemCalculator.amount(input.perDiemDates.size)),
+            moneyCell(PerDiemCalculator.deductibleAmount(input.perDiemDates.size)),
         )
         return worksheet(l.perDiemSheet, listOf(header) + body + listOf(totalRow), headerRow = true)
     }

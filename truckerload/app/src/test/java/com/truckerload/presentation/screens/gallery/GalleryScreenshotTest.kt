@@ -107,6 +107,7 @@ class GalleryScreenshotTest {
                 onToggle = {},
                 onOpen = {},
                 onShare = {},
+                onDelete = {},
             )
         }
         capture("gallery-viewer-en") {

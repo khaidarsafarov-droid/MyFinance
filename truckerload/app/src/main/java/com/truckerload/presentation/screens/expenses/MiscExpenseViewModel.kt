@@ -1,7 +1,10 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.expenses
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.truckerload.R
 import com.truckerload.data.repository.MiscExpenseRepository
 import com.truckerload.domain.expense.MiscExpenseFields
 import com.truckerload.domain.model.MiscExpense
@@ -32,6 +35,7 @@ data class MiscExpenseEditorState(
     val initialReceiptPhotoPath: String? = null,
     val createdAt: Long = 0L,
     val error: MiscExpenseFields.Error? = null,
+    val actionErrorRes: Int? = null,
 )
 
 data class MiscExpenseUiState(
@@ -117,6 +121,7 @@ class MiscExpenseViewModel @Inject constructor(
             MiscExpenseFields.parseAmount(next.amountText) == null
         editor.value = next.copy(
             error = if (keptAmountError) MiscExpenseFields.Error.AMOUNT else null,
+            actionErrorRes = null,
         )
     }
 
@@ -133,7 +138,13 @@ class MiscExpenseViewModel @Inject constructor(
         }
         val amount = MiscExpenseFields.parseAmount(current.amountText) ?: return
         val now = System.currentTimeMillis()
-        viewModelScope.launchExclusive(isSaving, TAG) {
+        viewModelScope.launchExclusive(
+            isSaving,
+            TAG,
+            onError = {
+                editor.value = current.copy(actionErrorRes = R.string.misc_expense_save_failed)
+            },
+        ) {
             repository.upsert(
                 MiscExpense(
                     id = current.id,
@@ -161,7 +172,14 @@ class MiscExpenseViewModel @Inject constructor(
 
     fun confirmDelete() {
         val id = confirmDeleteId.value ?: return
-        viewModelScope.launchExclusive(isSaving, TAG) {
+        viewModelScope.launchExclusive(
+            isSaving,
+            TAG,
+            onError = {
+                confirmDeleteId.value = null
+                editor.value = editor.value?.copy(actionErrorRes = R.string.misc_expense_delete_failed)
+            },
+        ) {
             repository.delete(id)
             confirmDeleteId.value = null
             editor.value = null

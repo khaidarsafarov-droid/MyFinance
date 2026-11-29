@@ -29,10 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.truckerload.R
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
+import com.truckerload.presentation.components.CameraPermissionDeniedPanel
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalTruckColors
 import java.io.File
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 @Composable
 fun DieselLocationPermissionEffect(onGranted: () -> Unit) {
@@ -51,7 +52,9 @@ fun DieselLocationPermissionEffect(onGranted: () -> Unit) {
             PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
-        if (granted) onGranted() else {
+        if (granted) {
+            onGranted()
+        } else {
             launcher.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -63,12 +66,8 @@ fun DieselLocationPermissionEffect(onGranted: () -> Unit) {
 }
 
 @Composable
-fun DieselReceiptCaptureRow(
-    enabled: Boolean,
-    isScanning: Boolean,
-    onImagePicked: (Uri) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+@Suppress("LongMethod", "MaxLineLength")
+fun DieselReceiptCaptureRow(enabled: Boolean, isScanning: Boolean, onImagePicked: (Uri) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
@@ -95,9 +94,17 @@ fun DieselReceiptCaptureRow(
         takePictureLauncher.launch(uri)
     }
 
+    var cameraDenied by remember { mutableStateOf(false) }
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { granted -> if (granted) launchCamera() }
+    ) { granted ->
+        if (granted) {
+            cameraDenied = false
+            launchCamera()
+        } else {
+            cameraDenied = true
+        }
+    }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -105,6 +112,10 @@ fun DieselReceiptCaptureRow(
             style = MaterialTheme.typography.bodySmall,
             color = tc.TextSecondary,
         )
+
+        if (cameraDenied) {
+            CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
