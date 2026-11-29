@@ -21,7 +21,11 @@ internal class TelegramDocumentUpdateHandler(
         val importSessions = ImportSessionManager(prefs)
         val fileId = update.documentFileId
         when {
-            fileId != null && isBulkImport(update, importSessions) -> {
+            fileId != null && ImportDocumentHandler.isBulkImport(
+                update.documentFileName,
+                update.documentMimeType,
+                importSessions.isActive(update.chatId),
+            ) -> {
                 if (!importSessions.isActive(update.chatId)) {
                     importSessions.startSession(update.chatId)
                 }
@@ -50,14 +54,6 @@ internal class TelegramDocumentUpdateHandler(
 
             else -> ingest().handleMedia(update = update, loadRepository = loadRepository, prefs = prefs)
         }
-    }
-
-    private fun isBulkImport(update: TelegramUpdate, importSessions: ImportSessionManager): Boolean {
-        val isHtml = ImportDocumentHandler.isSupportedHtml(update.documentFileName, update.documentMimeType)
-        val isJson = ImportDocumentHandler.isSupportedJson(update.documentFileName, update.documentMimeType)
-        val isChatExport = ImportDocumentHandler.isTelegramExportFileName(update.documentFileName) ||
-            ImportDocumentHandler.isResultJsonFileName(update.documentFileName)
-        return (isHtml || isJson) && (isChatExport || importSessions.isActive(update.chatId))
     }
 
     private suspend fun ingestExportText(
