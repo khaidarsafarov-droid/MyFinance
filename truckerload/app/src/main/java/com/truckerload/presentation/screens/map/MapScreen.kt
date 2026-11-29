@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -236,7 +237,7 @@ private fun MapScreenBody(
                             summary.avgOutboundRpm.cents / 100.0
                         },
                     ),
-                    summary.outboundTrips,
+                    pluralStringResource(R.plurals.map_trip_count, summary.outboundTrips, summary.outboundTrips),
                 ),
             )
             Spacer(Modifier.height(2.dp))
@@ -330,7 +331,10 @@ private fun MapMetaRow(
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = stringResource(periodSubtitleRes(period), tripCount),
+            text = stringResource(
+                periodSubtitleRes(period),
+                pluralStringResource(R.plurals.map_trip_count, tripCount, tripCount),
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = tc.TextSecondary,
             maxLines = 2,
@@ -426,7 +430,7 @@ private fun TopLaneRow(lane: CrowdLaneAggregate) {
                         lane.avgRpm.cents / 100.0
                     },
                 ),
-                lane.tripCount,
+                pluralStringResource(R.plurals.map_trip_count, lane.tripCount, lane.tripCount),
             ),
             style = MaterialTheme.typography.bodySmall,
             color = tc.TextSecondary,

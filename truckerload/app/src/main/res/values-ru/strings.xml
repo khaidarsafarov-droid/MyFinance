@@ -156,7 +156,6 @@
     <string name="period_report_caption">%1$s — %2$s\n%3$s</string>
     <string name="tablet_sidebar_greeting">Привет, %1$s</string>
     <string name="tablet_sidebar_backup_title">Резервная копия</string>
-    <string name="tablet_sidebar_backup_body">Файлы резервных копий — в Настройках. Telegram синхронизируется сам.</string>
     <string name="tablet_sidebar_backup_cta">Открыть настройки</string>
     <string name="tablet_home_search_hint">Поиск груза…</string>
     <string name="tablet_stat_loads">Грузы</string>
@@ -488,7 +487,7 @@
     <string name="home_period_avg_rpm_label">ср. RPM</string>
     <string name="home_period_summary_cd">%1$s: %2$s, %3$s, %4$s</string>
     <string name="home_year_section">%1$d год</string>
-    <string name="home_year_totals">Всего %1$d грузов  •  $%2$.0f  •  %3$.0f миль</string>
+    <string name="home_year_totals">Всего %1$s  •  $%2$.0f  •  %3$.0f миль</string>
     <string name="home_month_section">%1$s (%2$d грузов)</string>
     <string name="home_filter_label_with_count">%1$s (%2$d %3$s)</string>
     <string name="home_load_word_one">груз</string>
@@ -511,12 +510,12 @@
     <string name="map_period_week">Неделя</string>
     <string name="map_period_month">Месяц</string>
     <string name="map_period_year">Год</string>
-    <string name="map_subtitle_period_week">Мои RPM · неделя · %1$d рейс(ов)</string>
-    <string name="map_subtitle_period_month">Мои RPM · месяц · %1$d рейс(ов)</string>
-    <string name="map_subtitle_period_year">Мои RPM · год · %1$d рейс(ов)</string>
+    <string name="map_subtitle_period_week">Мои RPM · неделя · %1$s</string>
+    <string name="map_subtitle_period_month">Мои RPM · месяц · %1$s</string>
+    <string name="map_subtitle_period_year">Мои RPM · год · %1$s</string>
     <string name="map_my_rates_hint">Карта: средний $/миля из штата. Нажмите штат — свежие ставки.</string>
     <string name="map_crowd_state_header">%1$s (%2$s) — ваши отправления</string>
-    <string name="map_crowd_state_avg">Средний RPM: $%1$s/миля · %2$d рейс(ов)</string>
+    <string name="map_crowd_state_avg">Средний RPM: $%1$s/миля · %2$s</string>
     <string name="map_crowd_recent_title">Недавние ставки из штата</string>
     <string name="map_crowd_recent_empty_week">За неделю из этого штата грузов нет.</string>
     <string name="map_crowd_recent_empty_month">За месяц из этого штата грузов нет.</string>
@@ -528,7 +527,7 @@
     <string name="map_crowd_top_lanes_week">Топ-направления · неделя</string>
     <string name="map_crowd_top_lanes_month">Топ-направления · месяц</string>
     <string name="map_crowd_top_lanes_year">Топ-направления · год</string>
-    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/миля · %4$d рейс(ов)</string>
+    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/миля · %4$s</string>
 
     
 
@@ -1522,7 +1521,7 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Другое</string>
-    <string name="map_state_trips">%1$s (%2$s) • %3$d рейс(ов)</string>
+    <string name="map_state_trips">%1$s (%2$s) • %3$s</string>
     <string name="map_rpm_per_mile">$%1$s / милю</string>
     <string name="map_gross_label">Гросс: $%1$s</string>
     <string name="map_rating_format">Рейтинг: %1$s</string>
@@ -1539,7 +1538,7 @@
     <string name="ux_activation_step_load">Первый груз добавлен</string>
     <string name="ux_activation_step_goal">Недельная цель задана</string>
     <string name="ux_activation_step_diesel">Дизель учтён</string>
-    <string name="ux_loss_goal_behind">До цели %1$s · ещё %2$d дн.</string>
+    <string name="ux_loss_goal_behind">До цели %1$s · %2$s</string>
     <string name="ux_loss_goal_unset">За неделю %1$s. Можно задать цель — по желанию.</string>
     <string name="ux_loss_no_loads">Неделя пустая. Добавьте груз, когда он появится.</string>
     <string name="ux_next_set_goal">Задать цель недели</string>
@@ -1608,7 +1607,7 @@
     <string name="load_detail_trip_line">Рейс #%1$s</string>
     <string name="settings_units_title">Единицы расстояния</string>
     <string name="settings_units_desc">Мили или километры. Выбор сохраняется. Для французского языка по умолчанию выбраны километры, пока вы не измените настройку.</string>
-    <string name="home_year_totals_km">Всего %1$d грузов  •  $%2$.0f  •  %3$.0f km</string>
+    <string name="home_year_totals_km">Всего %1$s  •  $%2$.0f  •  %3$.0f км</string>
     <string name="settings_units_miles">Мили</string>
     <string name="settings_units_kilometers">Километры</string>
     <string name="analytics_finance_gallons_km">Залито литров</string>
@@ -1647,9 +1646,9 @@
     <string name="home_stats_header_km">%1$d грузов всего  •  $%2$.0f  •  %3$.0f км  •  %4$s средн. RPM</string>
     <string name="map_rpm_per_km">$%1$s / км</string>
     <string name="map_my_rates_hint_km">Карта: средняя $/км из штата. Нажмите штат, чтобы увидеть недавние ставки.</string>
-    <string name="map_crowd_state_avg_km">Средний RPM: $%1$s/км · %2$d рейс(ов)</string>
+    <string name="map_crowd_state_avg_km">Средний RPM: $%1$s/км · %2$s</string>
     <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/км · %4$s</string>
-    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/км · %4$d рейс(ов)</string>
+    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/км · %4$s</string>
     <string name="settings_red_threshold_short_km">Красный $/км</string>
     <string name="settings_green_threshold_short_km">Зелёный $/км</string>
     <string name="rpm_legend_red_km">Низкий: меньше \$%1$.2f за километр</string>
@@ -1768,6 +1767,28 @@
     <string name="load_cancel_restored">Груз возвращён</string>
     <string name="load_cancel_edit_tonu">Изменить TONU</string>
     <string name="period_report_status_tonu">Отменён · TONU</string>
+    <string name="drawer_section_app">Приложение</string>
+    <string name="tablet_sidebar_backup_body_synced">Файлы резервных копий — в Настройках. Telegram синхронизируется сам, когда он привязан.</string>
+    <string name="tablet_sidebar_backup_body_waiting">Файлы резервных копий — в Настройках. Telegram подключён, но чат ещё не привязан.</string>
+    <string name="tablet_sidebar_backup_body_unlinked">Файлы резервных копий — в Настройках. Telegram не привязан, поэтому копии сами не синхронизируются.</string>
+    <plurals name="map_trip_count">
+        <item quantity="one">%d рейс</item>
+        <item quantity="few">%d рейса</item>
+        <item quantity="many">%d рейсов</item>
+        <item quantity="other">%d рейса</item>
+    </plurals>
+    <plurals name="ux_days_left">
+        <item quantity="one">ещё %d день</item>
+        <item quantity="few">ещё %d дня</item>
+        <item quantity="many">ещё %d дней</item>
+        <item quantity="other">ещё %d дня</item>
+    </plurals>
+    <plurals name="home_load_count">
+        <item quantity="one">%d груз</item>
+        <item quantity="few">%d груза</item>
+        <item quantity="many">%d грузов</item>
+        <item quantity="other">%d груза</item>
+    </plurals>
     <string name="improve_mail_topic">Тема:</string>
     <string name="profile_setup_save_failed">Не удалось сохранить профиль.</string>
     <string name="settings_week_start_recalc_title">Сменить начало недели?</string>

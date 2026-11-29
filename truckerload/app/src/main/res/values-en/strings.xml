@@ -156,7 +156,6 @@
     <string name="period_report_caption">%1$s — %2$s\n%3$s</string>
     <string name="tablet_sidebar_greeting">Hi, %1$s</string>
     <string name="tablet_sidebar_backup_title">Backup</string>
-    <string name="tablet_sidebar_backup_body">Backup files live in Settings. Telegram syncs automatically.</string>
     <string name="tablet_sidebar_backup_cta">Open settings</string>
     <string name="tablet_home_search_hint">Search loads…</string>
     <string name="tablet_stat_loads">Loads</string>
@@ -482,7 +481,7 @@
     <string name="home_period_avg_rpm_label">avg RPM</string>
     <string name="home_period_summary_cd">%1$s: %2$s, %3$s, %4$s</string>
     <string name="home_year_section">%1$d</string>
-    <string name="home_year_totals">%1$d loads total  •  $%2$.0f  •  %3$.0f mi</string>
+    <string name="home_year_totals">%1$s total  •  $%2$.0f  •  %3$.0f mi</string>
     <string name="home_month_section">%1$s (%2$d loads)</string>
     <string name="home_filter_label_with_count">%1$s (%2$d %3$s)</string>
     <string name="home_load_word_one">load</string>
@@ -505,12 +504,12 @@
     <string name="map_period_week">Week</string>
     <string name="map_period_month">Month</string>
     <string name="map_period_year">Year</string>
-    <string name="map_subtitle_period_week">My RPM · week · %1$d trip(s)</string>
-    <string name="map_subtitle_period_month">My RPM · month · %1$d trip(s)</string>
-    <string name="map_subtitle_period_year">My RPM · year · %1$d trip(s)</string>
+    <string name="map_subtitle_period_week">My RPM · week · %1$s</string>
+    <string name="map_subtitle_period_month">My RPM · month · %1$s</string>
+    <string name="map_subtitle_period_year">My RPM · year · %1$s</string>
     <string name="map_my_rates_hint">Map: avg $/mi outbound by state. Tap a state for recent rates.</string>
     <string name="map_crowd_state_header">%1$s (%2$s) — your outbound</string>
-    <string name="map_crowd_state_avg">Avg RPM: $%1$s/mi · %2$d trip(s)</string>
+    <string name="map_crowd_state_avg">Avg RPM: $%1$s/mi · %2$s</string>
     <string name="map_crowd_recent_title">Recent rates from this state</string>
     <string name="map_crowd_recent_empty_week">No loads from this state this week.</string>
     <string name="map_crowd_recent_empty_month">No loads from this state this month.</string>
@@ -522,7 +521,7 @@
     <string name="map_crowd_top_lanes_week">Top lanes · week</string>
     <string name="map_crowd_top_lanes_month">Top lanes · month</string>
     <string name="map_crowd_top_lanes_year">Top lanes · year</string>
-    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/mi · %4$d trip(s)</string>
+    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/mi · %4$s</string>
 
     
 
@@ -1512,7 +1511,7 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Other</string>
-    <string name="map_state_trips">%1$s (%2$s) • %3$d trip(s)</string>
+    <string name="map_state_trips">%1$s (%2$s) • %3$s</string>
     <string name="map_rpm_per_mile">$%1$s / mile</string>
     <string name="map_gross_label">Gross: $%1$s</string>
     <string name="map_rating_format">Rating: %1$s</string>
@@ -1529,7 +1528,7 @@
     <string name="ux_activation_step_load">First load added</string>
     <string name="ux_activation_step_goal">Weekly goal set</string>
     <string name="ux_activation_step_diesel">Diesel logged</string>
-    <string name="ux_loss_goal_behind">%1$s to goal · %2$d days left</string>
+    <string name="ux_loss_goal_behind">%1$s to goal · %2$s</string>
     <string name="ux_loss_goal_unset">%1$s this week. You can set a target if you want.</string>
     <string name="ux_loss_no_loads">Week is empty. Add a load when you have one.</string>
     <string name="ux_next_set_goal">Set a weekly goal</string>
@@ -1598,7 +1597,7 @@
     <string name="load_detail_trip_line">Trip #%1$s</string>
     <string name="settings_units_title">Distance units</string>
     <string name="settings_units_desc">Miles or kilometers. Your choice is saved. French starts on kilometers until you pick.</string>
-    <string name="home_year_totals_km">%1$d loads total  •  $%2$.0f  •  %3$.0f km</string>
+    <string name="home_year_totals_km">%1$s total  •  $%2$.0f  •  %3$.0f km</string>
     <string name="settings_units_miles">Miles</string>
     <string name="settings_units_kilometers">Kilometers</string>
     <string name="analytics_finance_gallons_km">Liters filled</string>
@@ -1637,9 +1636,9 @@
     <string name="home_stats_header_km">%1$d loads total  •  $%2$.0f  •  %3$.0f km  •  %4$s avg RPM</string>
     <string name="map_rpm_per_km">$%1$s / km</string>
     <string name="map_my_rates_hint_km">Map: avg $/km outbound by state. Tap a state for recent rates.</string>
-    <string name="map_crowd_state_avg_km">Avg RPM: $%1$s/km · %2$d trip(s)</string>
+    <string name="map_crowd_state_avg_km">Avg RPM: $%1$s/km · %2$s</string>
     <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
-    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/km · %4$d trip(s)</string>
+    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
     <string name="settings_red_threshold_short_km">Red $/km</string>
     <string name="settings_green_threshold_short_km">Green $/km</string>
     <string name="rpm_legend_red_km">Low: under \$%1$.2f per kilometer</string>
@@ -1756,6 +1755,22 @@
     <string name="load_cancel_restored">Load restored</string>
     <string name="load_cancel_edit_tonu">Edit TONU</string>
     <string name="period_report_status_tonu">Cancelled · TONU</string>
+    <string name="drawer_section_app">App</string>
+    <string name="tablet_sidebar_backup_body_synced">Backup files live in Settings. Telegram syncs automatically when it is linked.</string>
+    <string name="tablet_sidebar_backup_body_waiting">Backup files live in Settings. Telegram is connected, but the chat is not linked yet.</string>
+    <string name="tablet_sidebar_backup_body_unlinked">Backup files live in Settings. Telegram is not linked, so copies are not synced automatically.</string>
+    <plurals name="map_trip_count">
+        <item quantity="one">%d trip</item>
+        <item quantity="other">%d trips</item>
+    </plurals>
+    <plurals name="ux_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="home_load_count">
+        <item quantity="one">%d load</item>
+        <item quantity="other">%d loads</item>
+    </plurals>
     <string name="improve_mail_topic">Topic:</string>
     <string name="profile_setup_save_failed">Couldn\'t save your profile.</string>
     <string name="settings_week_start_recalc_title">Change week start?</string>

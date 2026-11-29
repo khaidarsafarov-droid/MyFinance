@@ -157,7 +157,6 @@
     <string name="period_report_caption">%1$s — %2$s\n%3$s</string>
     <string name="tablet_sidebar_greeting">Bonjour, %1$s</string>
     <string name="tablet_sidebar_backup_title">Sauvegarde</string>
-    <string name="tablet_sidebar_backup_body">Les fichiers de sauvegarde sont dans Paramètres. Telegram se synchronise automatiquement.</string>
     <string name="tablet_sidebar_backup_cta">Ouvrir les paramètres</string>
     <string name="tablet_home_search_hint">Rechercher des chargements…</string>
     <string name="tablet_stat_loads">Chargements</string>
@@ -485,7 +484,7 @@
     <string name="home_period_avg_rpm_label">RPM moy.</string>
     <string name="home_period_summary_cd">%1$s : %2$s, %3$s, %4$s</string>
     <string name="home_year_section">%1$d</string>
-    <string name="home_year_totals">%1$d chargements au total  •  $%2$.0f  •  %3$.0f mi</string>
+    <string name="home_year_totals">%1$s au total  •  $%2$.0f  •  %3$.0f mi</string>
     <string name="home_month_section">%1$s (%2$d chargements)</string>
     <string name="home_filter_label_with_count">%1$s (%2$d %3$s)</string>
     <string name="home_load_word_one">chargement</string>
@@ -508,12 +507,12 @@
     <string name="map_period_week">Semaine</string>
     <string name="map_period_month">Mois</string>
     <string name="map_period_year">Année</string>
-    <string name="map_subtitle_period_week">Mon RPM · semaine · %1$d voyage(s)</string>
-    <string name="map_subtitle_period_month">Mon RPM · mois · %1$d voyage(s)</string>
-    <string name="map_subtitle_period_year">Mon RPM · année · %1$d voyage(s)</string>
+    <string name="map_subtitle_period_week">Mon RPM · semaine · %1$s</string>
+    <string name="map_subtitle_period_month">Mon RPM · mois · %1$s</string>
+    <string name="map_subtitle_period_year">Mon RPM · année · %1$s</string>
     <string name="map_my_rates_hint">Carte : RPM moy. $/mi au départ, par État. Appuyez sur un État pour les tarifs récents.</string>
     <string name="map_crowd_state_header">%1$s (%2$s) — vos départs</string>
-    <string name="map_crowd_state_avg">RPM moy. : $%1$s/mi · %2$d voyage(s)</string>
+    <string name="map_crowd_state_avg">RPM moy. : $%1$s/mi · %2$s</string>
     <string name="map_crowd_recent_title">Tarifs récents depuis cet État</string>
     <string name="map_crowd_recent_empty_week">Aucun chargement depuis cet État cette semaine.</string>
     <string name="map_crowd_recent_empty_month">Aucun chargement depuis cet État ce mois-ci.</string>
@@ -525,7 +524,7 @@
     <string name="map_crowd_top_lanes_week">Meilleures liaisons · semaine</string>
     <string name="map_crowd_top_lanes_month">Meilleures liaisons · mois</string>
     <string name="map_crowd_top_lanes_year">Meilleures liaisons · année</string>
-    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/mi · %4$d voyage(s)</string>
+    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/mi · %4$s</string>
 
     <string name="calendar_prev_month_cd">Mois précédent</string>
     <string name="calendar_next_month_cd">Mois suivant</string>
@@ -1515,7 +1514,7 @@
     <string name="equipment_cargo_van">Fourgonnette</string>
     <string name="equipment_car_hauler">Porte-autos</string>
     <string name="equipment_other">Autre</string>
-    <string name="map_state_trips">%1$s (%2$s) • %3$d voyage(s)</string>
+    <string name="map_state_trips">%1$s (%2$s) • %3$s</string>
     <string name="map_rpm_per_mile">$%1$s / mile</string>
     <string name="map_gross_label">Brut : $%1$s</string>
     <string name="map_rating_format">Cote : %1$s</string>
@@ -1532,7 +1531,7 @@
     <string name="ux_activation_step_load">Premier chargement ajouté</string>
     <string name="ux_activation_step_goal">Objectif hebdomadaire fixé</string>
     <string name="ux_activation_step_diesel">Diesel enregistré</string>
-    <string name="ux_loss_goal_behind">%1$s avant l\'objectif · %2$d jours restants</string>
+    <string name="ux_loss_goal_behind">%1$s avant l\'objectif · %2$s</string>
     <string name="ux_loss_goal_unset">%1$s cette semaine. Vous pouvez fixer une cible si vous le souhaitez.</string>
     <string name="ux_loss_no_loads">La semaine est vide. Ajoutez un chargement lorsque vous en avez un.</string>
     <string name="ux_next_set_goal">Fixer un objectif hebdomadaire</string>
@@ -1567,7 +1566,7 @@
     <string name="home_greeting_afternoon_plain">Bon après-midi</string>
     <string name="home_greeting_evening_plain">Bonsoir</string>
     <string name="nav_home">Accueil</string>
-    <string name="nav_stats">Chiffres</string>
+    <string name="nav_stats">Statistiques</string>
     <string name="home_week_chip">Semaine %1$d · %2$s</string>
     <string name="home_week_of_goal">sur l\'objectif de %1$s</string>
     <string name="home_stat_rate_per_mile">Tarif par mile</string>
@@ -1601,7 +1600,7 @@
     <string name="load_detail_trip_line">Voyage n° %1$s</string>
     <string name="settings_units_title">Unités de distance</string>
     <string name="settings_units_desc">Miles ou kilomètres. Votre choix est enregistré. Le français commence en kilomètres tant que vous n\'avez pas choisi.</string>
-    <string name="home_year_totals_km">%1$d chargements au total  •  $%2$.0f  •  %3$.0f km</string>
+    <string name="home_year_totals_km">%1$s au total  •  $%2$.0f  •  %3$.0f km</string>
     <string name="settings_units_miles">Miles</string>
     <string name="settings_units_kilometers">Kilomètres</string>
     <string name="analytics_finance_gallons_km">Litres versés</string>
@@ -1640,9 +1639,9 @@
     <string name="home_stats_header_km">%1$d chargements au total  •  $%2$.0f  •  %3$.0f km  •  %4$s RPM moy.</string>
     <string name="map_rpm_per_km">$%1$s / km</string>
     <string name="map_my_rates_hint_km">Carte : RPM moy. $/km au départ, par État. Appuyez sur un État pour les tarifs récents.</string>
-    <string name="map_crowd_state_avg_km">RPM moy. : $%1$s/km · %2$d voyage(s)</string>
+    <string name="map_crowd_state_avg_km">RPM moy. : $%1$s/km · %2$s</string>
     <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
-    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/km · %4$d voyage(s)</string>
+    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
     <string name="settings_red_threshold_short_km">Rouge $/km</string>
     <string name="settings_green_threshold_short_km">Vert $/km</string>
     <string name="rpm_legend_red_km">Faible : sous \$%1$.2f par kilomètre</string>
@@ -1760,6 +1759,25 @@
     <string name="load_cancel_restored">Chargement restauré</string>
     <string name="load_cancel_edit_tonu">Modifier le TONU</string>
     <string name="period_report_status_tonu">Annulé · TONU</string>
+    <string name="drawer_section_app">Application</string>
+    <string name="tablet_sidebar_backup_body_synced">Les fichiers de sauvegarde sont dans les Réglages. Telegram se synchronise automatiquement lorsqu\'il est lié.</string>
+    <string name="tablet_sidebar_backup_body_waiting">Les fichiers de sauvegarde sont dans les Réglages. Telegram est connecté, mais le chat n\'est pas encore lié.</string>
+    <string name="tablet_sidebar_backup_body_unlinked">Les fichiers de sauvegarde sont dans les Réglages. Telegram n\'est pas lié, donc les copies ne se synchronisent pas toutes seules.</string>
+    <plurals name="map_trip_count">
+        <item quantity="one">%d voyage</item>
+        <item quantity="many">%d voyages</item>
+        <item quantity="other">%d voyages</item>
+    </plurals>
+    <plurals name="ux_days_left">
+        <item quantity="one">%d jour restant</item>
+        <item quantity="many">%d jours restants</item>
+        <item quantity="other">%d jours restants</item>
+    </plurals>
+    <plurals name="home_load_count">
+        <item quantity="one">%d chargement</item>
+        <item quantity="many">%d chargements</item>
+        <item quantity="other">%d chargements</item>
+    </plurals>
     <string name="improve_mail_topic">Objet :</string>
     <string name="profile_setup_save_failed">Impossible d\'enregistrer le profil.</string>
     <string name="settings_week_start_recalc_title">Changer le début de la semaine ?</string>

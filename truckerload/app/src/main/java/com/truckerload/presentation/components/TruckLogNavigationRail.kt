@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.components
 
 import androidx.compose.foundation.background
@@ -50,6 +52,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.truckerload.R
+import com.truckerload.data.preferences.TelegramTokenStore
+import com.truckerload.data.preferences.SettingsDataStore
+import androidx.compose.ui.platform.LocalContext
 import com.truckerload.data.preferences.ProfileIdentity
 import com.truckerload.presentation.di.DriverIdentityViewModel
 import com.truckerload.presentation.di.MaintenanceBadgeViewModel
@@ -371,6 +376,16 @@ private fun SoftSidebarItem(selected: Boolean, icon: ImageVector, label: String,
 
 @Composable
 private fun BackupSidebarCard(onOpenSettings: () -> Unit) {
+    val context = LocalContext.current
+    val telegramChatId by remember { SettingsDataStore(context) }
+        .observeTelegramChatId()
+        .collectAsStateWithLifecycle(null)
+    val telegramHasToken = remember { TelegramTokenStore(context).hasToken() }
+    val body = when {
+        telegramHasToken && telegramChatId != null -> stringResource(R.string.tablet_sidebar_backup_body_synced)
+        telegramHasToken -> stringResource(R.string.tablet_sidebar_backup_body_waiting)
+        else -> stringResource(R.string.tablet_sidebar_backup_body_unlinked)
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -396,17 +411,19 @@ private fun BackupSidebarCard(onOpenSettings: () -> Unit) {
             )
         }
         Text(
-            text = stringResource(R.string.tablet_sidebar_backup_body),
+            text = body,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Box(
             modifier = Modifier
+                .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .background(MaterialTheme.colorScheme.primary)
                 .clickable(role = Role.Button, onClick = onOpenSettings)
                 .heightIn(min = UiDimens.TouchTarget)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = stringResource(R.string.tablet_sidebar_backup_cta),
