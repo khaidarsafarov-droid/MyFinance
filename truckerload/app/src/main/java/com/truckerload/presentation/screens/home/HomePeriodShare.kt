@@ -28,7 +28,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.filter.LoadFilter
+import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
+import com.truckerload.presentation.premium.PremiumPaywallOverlay
+import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.utils.PeriodReportFormat
@@ -49,6 +52,13 @@ internal fun rememberHomePeriodShare(
     val ready by viewModel.shareReady.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
+    // Text summary is free; the PDF report is part of Premium export.
+    val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
+    val pdfUnlocked = premium.allows(PremiumFeature.EXPORT)
+    var paywallOpen by remember { mutableStateOf(false) }
+    if (paywallOpen) {
+        PremiumPaywallOverlay(PremiumFeature.EXPORT, onDismiss = { paywallOpen = false })
+    }
 
     LaunchedEffect(ready) {
         val share = ready ?: return@LaunchedEffect
@@ -65,10 +75,15 @@ internal fun rememberHomePeriodShare(
     }
     if (open) {
         PeriodReportFormatDialog(
+            pdfOpen = pdfUnlocked,
             onDismiss = { open = false },
             onPick = { format ->
                 open = false
-                viewModel.share(state, driverName, format)
+                if (format == PeriodReportFormat.PDF && !pdfUnlocked) {
+                    paywallOpen = true
+                } else {
+                    viewModel.share(state, driverName, format)
+                }
             },
         )
     }
@@ -125,10 +140,7 @@ internal fun HomeRecentHeader(
 }
 
 @Composable
-private fun PeriodReportFormatDialog(
-    onDismiss: () -> Unit,
-    onPick: (PeriodReportFormat) -> Unit,
-) {
+private fun PeriodReportFormatDialog(pdfOpen: Boolean, onDismiss: () -> Unit, onPick: (PeriodReportFormat) -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface) {
             Column(modifier = Modifier.padding(vertical = 12.dp)) {
@@ -136,7 +148,12 @@ private fun PeriodReportFormatDialog(
                     onClick = { onPick(PeriodReportFormat.PDF) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(stringResource(R.string.period_report_as_pdf))
+                    val pdfLabel = if (pdfOpen) {
+                        R.string.period_report_as_pdf
+                    } else {
+                        R.string.period_report_as_pdf_premium
+                    }
+                    Text(stringResource(pdfLabel))
                 }
                 TextButton(
                     onClick = { onPick(PeriodReportFormat.TEXT) },

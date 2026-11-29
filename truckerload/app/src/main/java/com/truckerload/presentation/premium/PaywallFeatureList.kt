@@ -144,6 +144,10 @@ private fun PaywallFreeForever() {
                 R.string.premium_free_diesel,
                 R.string.premium_free_pay,
                 R.string.premium_free_deadhead,
+                R.string.premium_free_photos,
+                R.string.premium_free_goal,
+                R.string.premium_free_week_text,
+                R.string.premium_free_backup,
             ).forEach { label ->
                 Text(
                     text = stringResource(label),
