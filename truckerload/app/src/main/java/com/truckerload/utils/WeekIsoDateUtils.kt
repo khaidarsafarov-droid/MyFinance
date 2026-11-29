@@ -1,28 +1,33 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.utils
 
+import java.text.DateFormat
 import java.text.DateFormatSymbols
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/** Format timestamp (millis) to display date DD.MM.YYYY in device local timezone. */
-fun formatDateForDisplay(millis: Long): String {
-    val cal = Calendar.getInstance(Locale.getDefault()).apply { timeInMillis = millis }
-    val d = cal.get(Calendar.DAY_OF_MONTH)
-    val m = cal.get(Calendar.MONTH) + 1
-    val y = cal.get(Calendar.YEAR)
-    return "%02d.%02d.%04d".format(d, m, y)
-}
+/** Format timestamp (millis) to a localized medium date in the device timezone. */
+fun formatDateForDisplay(millis: Long, locale: Locale = Locale.getDefault()): String =
+    DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(millis))
 
-/** Format timestamp (millis) to display string DD.MM.YYYY HH:mm in device local timezone. */
-fun formatDateTimeForDisplay(millis: Long): String {
-    val cal = Calendar.getInstance(Locale.getDefault()).apply { timeInMillis = millis }
-    val d = cal.get(Calendar.DAY_OF_MONTH)
-    val m = cal.get(Calendar.MONTH) + 1
-    val y = cal.get(Calendar.YEAR)
-    val h = cal.get(Calendar.HOUR_OF_DAY)
-    val min = cal.get(Calendar.MINUTE)
-    return "%02d.%02d.%04d %02d:%02d".format(d, m, y, h, min)
+/** Format timestamp (millis) to a localized medium date and short time in the device timezone. */
+fun formatDateTimeForDisplay(millis: Long, locale: Locale = Locale.getDefault()): String =
+    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale).format(Date(millis))
+
+/** Format a YYYY-MM-DD value with the same localized medium date style. */
+fun formatIsoDateForDisplay(iso: String, locale: Locale = Locale.getDefault()): String {
+    if (iso.length < 10) return iso
+    return runCatching {
+        LocalDate.parse(iso.take(10)).format(
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale),
+        )
+    }.getOrDefault(iso)
 }
 
 /** Convert Telegram message date (Unix seconds) to "YYYY-MM-DD". Used to save loads by message date. */

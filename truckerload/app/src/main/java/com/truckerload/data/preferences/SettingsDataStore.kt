@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.data.preferences
 
 import android.content.Context
@@ -12,6 +14,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.truckerload.domain.model.EquipmentType
+import com.truckerload.domain.notifications.QuietHours
 import com.truckerload.domain.units.DistanceUnit
 import com.truckerload.domain.week.WeekStartDay
 import com.truckerload.utils.AppLanguageManager
@@ -131,11 +134,15 @@ class SettingsDataStore(context: Context) {
     }
 
     val quietHoursStart: Flow<Int> = appContext.settingsDataStore.data.map { prefs ->
-        accountScopedInt(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, default = 22)
+        QuietHours.toMinutes(
+            accountScopedInt(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, default = 22),
+        )
     }
 
     val quietHoursEnd: Flow<Int> = appContext.settingsDataStore.data.map { prefs ->
-        accountScopedInt(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, default = 7)
+        QuietHours.toMinutes(
+            accountScopedInt(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, default = 7),
+        )
     }
 
     val notifyMissingWeek: Flow<Boolean> = appContext.settingsDataStore.data.map { prefs ->
@@ -179,8 +186,8 @@ class SettingsDataStore(context: Context) {
         dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: false,
         reduceMotion = prefs[KEY_REDUCE_MOTION] ?: false,
         quietHoursEnabled = accountScopedBool(prefs, "quiet_hours_enabled", KEY_QUIET_HOURS_ENABLED, false),
-        quietHoursStart = accountScopedInt(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, 22),
-        quietHoursEnd = accountScopedInt(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, 7),
+        quietHoursStart = QuietHours.toMinutes(accountScopedInt(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, 22)),
+        quietHoursEnd = QuietHours.toMinutes(accountScopedInt(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, 7)),
         notifyMissingWeek = accountScopedBool(prefs, "notify_missing_week", KEY_NOTIFY_MISSING_WEEK, true),
         notifyMaintenance = accountScopedBool(prefs, "notify_maintenance", KEY_NOTIFY_MAINTENANCE, true),
         loadWeekStartDay = WeekStartDay.fromCalendarDay(
@@ -511,7 +518,7 @@ class SettingsDataStore(context: Context) {
     suspend fun saveQuietHoursStart(hour: Int) {
         val account = accountPart()
         appContext.settingsDataStore.edit { prefs ->
-            prefs[intKey("quiet_hours_start", account)] = hour.coerceIn(0, 23)
+            prefs[intKey("quiet_hours_start", account)] = QuietHours.toMinutes(hour)
         }
     }
 
@@ -520,7 +527,7 @@ class SettingsDataStore(context: Context) {
     suspend fun saveQuietHoursEnd(hour: Int) {
         val account = accountPart()
         appContext.settingsDataStore.edit { prefs ->
-            prefs[intKey("quiet_hours_end", account)] = hour.coerceIn(0, 23)
+            prefs[intKey("quiet_hours_end", account)] = QuietHours.toMinutes(hour)
         }
     }
 

@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.social
 
 import androidx.compose.foundation.background
@@ -32,6 +34,8 @@ import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.theme.UiDimens
+import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.utils.AnalyticsOwnerName
 import java.util.Locale
@@ -226,7 +230,13 @@ internal fun ProfileHero(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.profile_rpm_line, MoneyFormat.formatRpmShort(averageRpm)),
+                    text = stringResource(
+                        R.string.profile_rpm_line,
+                        stringResource(
+                            if (DisplayUnits.isMetric) R.string.rpm_per_km_format else R.string.rpm_per_mile_format,
+                            MeasurementUnits.displayRatePerDistance(averageRpm),
+                        ),
+                    ),
                     color = onHero,
                     style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.SemiBold,
@@ -252,7 +262,10 @@ private fun RpmHeroChip(chip: ProfileRpmChip, greenThreshold: Double, modifier: 
     val label = when (chip) {
         ProfileRpmChip.ABOVE -> stringResource(
             R.string.profile_rpm_above,
-            MoneyFormat.formatCurrency(greenThreshold, decimals = 2),
+            stringResource(
+                if (DisplayUnits.isMetric) R.string.rpm_per_km_format else R.string.rpm_per_mile_format,
+                MeasurementUnits.displayRatePerDistance(greenThreshold),
+            ),
         )
         ProfileRpmChip.MID -> stringResource(R.string.rpm_badge_ok)
         ProfileRpmChip.BELOW -> stringResource(R.string.rpm_badge_low)

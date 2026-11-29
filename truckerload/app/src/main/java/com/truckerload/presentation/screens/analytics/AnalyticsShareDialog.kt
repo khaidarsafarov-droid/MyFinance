@@ -1,12 +1,14 @@
 package com.truckerload.presentation.screens.analytics
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -26,6 +28,7 @@ import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.AnalyticsShareFormat
 
+@Suppress("LongMethod")
 @Composable
 fun AnalyticsShareDialog(
     givenName: String,
@@ -71,15 +74,33 @@ fun AnalyticsShareDialog(
                     color = tc.TextSecondary,
                     modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
                 )
-                FormatRow(
-                    title = stringResource(R.string.analytics_share_as_text),
-                    hint = stringResource(R.string.analytics_share_as_text_hint),
+                OutlinedButton(
                     onClick = { onPick(AnalyticsShareFormat.TEXT, given, family) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.analytics_share_as_text))
+                }
+                Text(
+                    text = stringResource(R.string.analytics_share_as_text_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tc.TextSecondary,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
                 )
-                FormatRow(
-                    title = stringResource(R.string.analytics_share_as_csv),
-                    hint = stringResource(R.string.analytics_share_as_csv_hint),
+                Button(
                     onClick = { onPick(AnalyticsShareFormat.CSV, given, family) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.analytics_share_as_csv))
+                }
+                Text(
+                    text = stringResource(R.string.analytics_share_as_csv_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tc.TextSecondary,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
         },
@@ -89,30 +110,4 @@ fun AnalyticsShareDialog(
             }
         },
     )
-}
-
-@Composable
-private fun FormatRow(
-    title: String,
-    hint: String,
-    onClick: () -> Unit,
-) {
-    val tc = LocalTruckColors.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = tc.TextPrimary,
-        )
-        Text(
-            text = hint,
-            style = MaterialTheme.typography.bodySmall,
-            color = tc.TextSecondary,
-        )
-    }
 }

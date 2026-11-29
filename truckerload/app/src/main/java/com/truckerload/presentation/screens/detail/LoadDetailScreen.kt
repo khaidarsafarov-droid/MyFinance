@@ -1,6 +1,5 @@
 package com.truckerload.presentation.screens.detail
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -22,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -36,10 +34,10 @@ import com.truckerload.R
 import com.truckerload.domain.model.withRouteMetrics
 import com.truckerload.presentation.components.DashboardHero
 import com.truckerload.presentation.components.LoadDetailSkeleton
+import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.privacy.PrivacyTrustBadge
 import com.truckerload.presentation.theme.BentoGlassTheme
-import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.theme.focusAfterNavigate
 
@@ -58,7 +56,6 @@ fun LoadDetailScreen(
     onScanner: (loadId: String, tripId: String, loadDate: String) -> Unit = { _, _, _ -> },
     onOpenPrivacy: () -> Unit = {},
 ) {
-    val tc = LocalTruckColors.current
     val viewModel: LoadDetailViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val linkedPhotos by viewModel.watchLinkedPhotos(loadId).collectAsStateWithLifecycle(initialValue = emptyList())
@@ -117,16 +114,16 @@ fun LoadDetailScreen(
                                 tint = Color.White,
                             )
                         }
-                    }
-                    IconButton(
-                        onClick = { showDeleteConfirm = true },
-                        modifier = Modifier.size(UiDimens.ToolbarTouchTarget),
-                    ) {
-                        Icon(
-                            AppIcons.Delete,
-                            contentDescription = stringResource(R.string.load_detail_cd_delete),
-                            tint = Color.White,
-                        )
+                        IconButton(
+                            onClick = { showDeleteConfirm = true },
+                            modifier = Modifier.size(UiDimens.ToolbarTouchTarget),
+                        ) {
+                            Icon(
+                                AppIcons.Delete,
+                                contentDescription = stringResource(R.string.load_detail_cd_delete),
+                                tint = Color.White,
+                            )
+                        }
                     }
                 },
             ) {
@@ -138,12 +135,12 @@ fun LoadDetailScreen(
         },
     ) { padding ->
         when {
-            uiState.loadError != null -> Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(uiState.loadError ?: stringResource(R.string.load_error_generic), color = tc.TextPrimary)
-            }
+            uiState.loadError != null -> ScreenLoadError(
+                onRetry = viewModel::refresh,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            )
 
             uiState.isLoading || uiState.load == null -> LoadDetailSkeleton(
                 modifier = Modifier
@@ -199,7 +196,7 @@ fun LoadDetailScreen(
             },
         )
     }
-    if (showDeleteConfirm) {
+    if (showDeleteConfirm && dialogLoad != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.load_delete_confirm_title)) },

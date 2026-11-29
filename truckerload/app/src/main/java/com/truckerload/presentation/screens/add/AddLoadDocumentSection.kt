@@ -1,7 +1,5 @@
 package com.truckerload.presentation.screens.add
 
-import com.truckerload.presentation.icons.AppIcons
-
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -32,10 +30,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.truckerload.R
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
+import com.truckerload.presentation.components.CameraPermissionDeniedPanel
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
 import java.io.File
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 @Composable
 fun AddLoadDocumentSection(
@@ -50,6 +50,7 @@ fun AddLoadDocumentSection(
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
     var pendingCameraFile by remember { mutableStateOf<File?>(null) }
     var ocrExpanded by remember(extractedText, documentName) { mutableStateOf(false) }
+    var cameraDenied by remember { mutableStateOf(false) }
 
     val takePictureLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture(),
@@ -85,7 +86,12 @@ fun AddLoadDocumentSection(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (granted) launchCamera()
+        if (granted) {
+            cameraDenied = false
+            launchCamera()
+        } else {
+            cameraDenied = true
+        }
     }
 
     BentoGlassCard(modifier = modifier.fillMaxWidth()) {
@@ -98,6 +104,9 @@ fun AddLoadDocumentSection(
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
             )
+            if (cameraDenied) {
+                CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

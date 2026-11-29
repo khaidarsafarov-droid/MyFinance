@@ -1,12 +1,8 @@
 package com.truckerload.presentation.screens.camera
-import kotlinx.coroutines.CancellationException
-
-
-import com.truckerload.presentation.icons.AppIcons
-
 import android.Manifest
 import android.content.pm.PackageManager
 import android.view.ViewGroup
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -28,7 +24,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +36,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,25 +48,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlTextButton as TextButton
+import com.truckerload.presentation.components.CameraPermissionDeniedPanel
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.BentoGlassTheme
+import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.util.concurrent.Executors
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CameraScreen(
-    sessionCount: Int,
-    onOpenBatch: () -> Unit,
-    onBack: () -> Unit,
-    viewModel: CameraViewModel,
-) {
+@Suppress("LongMethod")
+fun CameraScreen(sessionCount: Int, onOpenBatch: () -> Unit, onBack: () -> Unit, viewModel: CameraViewModel) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -97,7 +95,7 @@ fun CameraScreen(
         hasCameraPermission = grants[Manifest.permission.CAMERA] == true
         hasLocationPermission =
             grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-                grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
     }
 
     LaunchedEffect(Unit) {
@@ -199,6 +197,32 @@ fun CameraScreen(
         onDispose { cameraExecutor.shutdown() }
     }
 
+    var leaveConfirm by remember { mutableStateOf(false) }
+    fun requestLeave() {
+        if (sessionCount > 0) leaveConfirm = true else onBack()
+    }
+    BackHandler { requestLeave() }
+    if (leaveConfirm) {
+        AlertDialog(
+            onDismissRequest = { leaveConfirm = false },
+            title = { Text(stringResource(R.string.camera_leave_session_title)) },
+            text = { Text(stringResource(R.string.camera_leave_session_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    leaveConfirm = false
+                    onBack()
+                }) {
+                    Text(stringResource(R.string.common_ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { leaveConfirm = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
+    }
+
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Black,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -206,7 +230,7 @@ fun CameraScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.take_photo)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = { requestLeave() }) {
                         Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
@@ -234,11 +258,12 @@ fun CameraScreen(
         ) {
             when {
                 !hasCameraPermission -> {
-                    PermissionMessage(
-                        message = stringResource(R.string.camera_permission_denied),
+                    CameraPermissionDeniedPanel(
+                        onContinueWithoutPhoto = onBack,
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }
+
                 uiState.isProcessing -> {
                     Column(
                         modifier = Modifier.align(Alignment.Center),
@@ -249,6 +274,7 @@ fun CameraScreen(
                         Text(stringResource(R.string.common_loading))
                     }
                 }
+
                 else -> {
                     AndroidView(
                         modifier = Modifier.fillMaxSize(),
@@ -287,17 +313,7 @@ fun CameraScreen(
                         )
                     }
 
-                    if (sessionCount > 0) {
-                        Button(
-                            onClick = onOpenBatch,
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(16.dp),
-                        ) {
-                            Text(stringResource(R.string.camera_batch_count, sessionCount))
-                        }
-                    }
-
+                    val shutterCd = stringResource(R.string.camera_shutter_cd)
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
@@ -309,6 +325,7 @@ fun CameraScreen(
                             .padding(6.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.onPrimary)
+                            .semantics { contentDescription = shutterCd }
                             .clickable(
                                 enabled = !captureInFlight && !uiState.isProcessing,
                                 interactionSource = remember { MutableInteractionSource() },
@@ -358,14 +375,4 @@ fun CameraScreen(
             }
         }
     }
-}
-
-@Composable
-private fun PermissionMessage(message: String, modifier: Modifier = Modifier) {
-    Text(
-        text = message,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier.padding(24.dp),
-    )
 }

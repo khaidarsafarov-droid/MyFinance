@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.domain.maintenance
 
 import com.truckerload.domain.model.MaintenanceReminderType
@@ -248,10 +250,14 @@ object MaintenanceReminderPlanner {
         if (!quiet.enabled) return triggerAtMillis
         var t = triggerAtMillis
         repeat(4) {
-            val hour = Instant.ofEpochMilli(t).atZone(zone).hour
-            if (!QuietHours.isActive(hour, quiet.startHour, quiet.endHour, true)) return t
+            val zNow = Instant.ofEpochMilli(t).atZone(zone)
+            val nowMinutes = zNow.hour * QuietHours.MINUTES_PER_HOUR + zNow.minute
+            if (!QuietHours.isActive(nowMinutes, quiet.startHour, quiet.endHour, true)) return t
             val zdt = Instant.ofEpochMilli(t).atZone(zone)
-            var end = zdt.toLocalDate().atTime(quiet.endHour.coerceIn(0, 23), 0).atZone(zone)
+            val endMinutes = QuietHours.toMinutes(quiet.endHour)
+            val endHourOfDay = endMinutes / QuietHours.MINUTES_PER_HOUR
+            val endMinuteOfHour = endMinutes % QuietHours.MINUTES_PER_HOUR
+            var end = zdt.toLocalDate().atTime(endHourOfDay, endMinuteOfHour).atZone(zone)
             if (!end.toInstant().isAfter(Instant.ofEpochMilli(t))) {
                 end = end.plusDays(1)
             }

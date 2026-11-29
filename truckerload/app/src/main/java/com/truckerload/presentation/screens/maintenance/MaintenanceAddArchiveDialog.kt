@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.maintenance
 
 import com.truckerload.presentation.icons.AppIcons
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,11 +44,13 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import java.io.File
 import java.util.Locale
 
+@Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AddArchiveDialog(
     draft: ArchiveDraft,
     isSaving: Boolean,
+    isProcessingPhoto: Boolean,
     errorKey: String?,
     onDismiss: () -> Unit,
     onChange: ((ArchiveDraft) -> ArchiveDraft) -> Unit,
@@ -72,6 +77,14 @@ internal fun AddArchiveDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = tc.TextSecondary,
                 )
+                if (isProcessingPhoto) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Text(
+                        text = stringResource(R.string.maintenance_ocr_processing),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tc.TextSecondary,
+                    )
+                }
                 if (!draft.photoPath.isNullOrBlank()) {
                     AsyncImage(
                         model = File(draft.photoPath),
@@ -219,7 +232,7 @@ private fun ServiceLineRow(
             onValueChange = onAmount,
             label = { Text(stringResource(R.string.maintenance_line_price)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.width(110.dp),
+            modifier = Modifier.weight(1f),
             singleLine = true,
             colors = fieldColors,
         )

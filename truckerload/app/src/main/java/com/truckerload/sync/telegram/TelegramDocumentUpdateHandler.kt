@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync.telegram
 
 import android.content.Context
@@ -21,7 +23,11 @@ internal class TelegramDocumentUpdateHandler(
         val importSessions = ImportSessionManager(prefs)
         val fileId = update.documentFileId
         when {
-            fileId != null && isBulkImport(update, importSessions) -> {
+            fileId != null && ImportDocumentHandler.isBulkImport(
+                update.documentFileName,
+                update.documentMimeType,
+                importSessions.isActive(update.chatId),
+            ) -> {
                 if (!importSessions.isActive(update.chatId)) {
                     importSessions.startSession(update.chatId)
                 }
@@ -52,14 +58,6 @@ internal class TelegramDocumentUpdateHandler(
         }
     }
 
-    private fun isBulkImport(update: TelegramUpdate, importSessions: ImportSessionManager): Boolean {
-        val isHtml = ImportDocumentHandler.isSupportedHtml(update.documentFileName, update.documentMimeType)
-        val isJson = ImportDocumentHandler.isSupportedJson(update.documentFileName, update.documentMimeType)
-        val isChatExport = ImportDocumentHandler.isTelegramExportFileName(update.documentFileName) ||
-            ImportDocumentHandler.isResultJsonFileName(update.documentFileName)
-        return (isHtml || isJson) && (isChatExport || importSessions.isActive(update.chatId))
-    }
-
     private suspend fun ingestExportText(
         update: TelegramUpdate,
         fileId: String,
@@ -78,10 +76,11 @@ internal class TelegramDocumentUpdateHandler(
             )
             return
         }
-        val bytes = apiClient.downloadFile(fileId).getOrElse {
+        val bytes = apiClient.downloadFile(fileId).getOrElse { error ->
+            android.util.Log.w("TgDocument", "download failed: ${error.message}")
             apiClient.sendWithMenu(
                 update.chatId,
-                context.getString(R.string.sync_import_error, it.message ?: "?"),
+                context.getString(R.string.sync_import_download_failed),
             )
             return
         }

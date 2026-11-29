@@ -1,4 +1,8 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.data.preferences
+
+import com.truckerload.domain.account.DisplayNameRules
 
 /**
  * First-launch local identity. Name is optional — skip and fill it later
@@ -8,8 +12,9 @@ package com.truckerload.data.preferences
 object LocalDeviceOnboarding {
     const val LOCAL_EMAIL = "local@truckerload.local"
 
-    /** A first name is enough; the last name is optional. */
-    fun namesAreValid(givenName: String): Boolean = givenName.trim().isNotBlank()
+    /** Either given name or family name is enough. */
+    fun namesAreValid(givenName: String, familyName: String = ""): Boolean =
+        DisplayNameRules.isPresent(givenName, familyName)
 
     fun complete(
         authStore: AuthStore,

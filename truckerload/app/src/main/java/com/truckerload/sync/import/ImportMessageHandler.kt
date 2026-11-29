@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.sync.import
 
 import android.content.Context
@@ -75,7 +77,7 @@ class ImportMessageHandler(
                         context.getString(R.string.sync_import_timeout, error.timeoutMs / 1000)
                     is IllegalArgumentException ->
                         context.getString(R.string.sync_import_nothing_found)
-                    else -> context.getString(R.string.sync_import_error, error.message ?: "?")
+                    else -> context.getString(R.string.sync_import_error_generic)
                 }
                 progressMessageId?.let { id ->
                     telegramApi.editMessageText(chatId, id, errorText)

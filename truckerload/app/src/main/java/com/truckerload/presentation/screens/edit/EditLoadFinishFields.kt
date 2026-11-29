@@ -1,7 +1,5 @@
 package com.truckerload.presentation.screens.edit
 
-import com.truckerload.presentation.icons.AppIcons
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,9 +33,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.domain.model.ActualFinishDate
 import com.truckerload.presentation.components.formKeyboard
 import com.truckerload.presentation.components.formKeyboardActions
-import com.truckerload.domain.model.ActualFinishDate
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
@@ -93,6 +92,11 @@ fun FinishDateField(
                     showTimePicker = true
                 }) { Text(stringResource(R.string.common_ok)) }
             },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
         ) { DatePicker(state = dateState) }
     }
     if (showTimePicker) {
@@ -112,7 +116,22 @@ fun FinishDateField(
                     showTimePicker = false
                 }) { Text(stringResource(R.string.common_ok)) }
             },
-            text = { TimePicker(state = timeState) },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+            text = {
+                Column {
+                    TextButton(onClick = {
+                        showTimePicker = false
+                        showDatePicker = true
+                    }) {
+                        Text(stringResource(R.string.common_back))
+                    }
+                    TimePicker(state = timeState)
+                }
+            },
         )
     }
 

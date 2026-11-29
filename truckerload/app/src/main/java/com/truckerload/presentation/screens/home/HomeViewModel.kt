@@ -9,6 +9,7 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.filter.LoadFilterUseCase
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.money.Money
 import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.sync.TelegramBotPoller
 import com.truckerload.sync.TelegramSyncWorker
@@ -214,6 +215,16 @@ class HomeViewModel @Inject constructor(
                 initialValue = null,
             )
 
+    /** This reporting week's gross, independent of the journal period filter. */
+    val thisWeekGross: StateFlow<Money> =
+        loadRepository.watchCurrentWeekYieldSnapshot()
+            .map { it.totalGross }
+            .stateIn(
+                scope = viewModelScope,
+                started = homeSharing,
+                initialValue = Money.ZERO,
+            )
+
     private val archiveYears = MutableStateFlow<List<Int>>(emptyList())
 
     /** Фильтрованный список + итоги. Calendar dots live in [calendarDatesWithLoads]. */
@@ -272,7 +283,7 @@ class HomeViewModel @Inject constructor(
                 val ids = list.map { it.id }.toSet()
                 // Keep only optimistic inserts not yet present in Room.
                 optimisticOverlay.update { current -> current.filterKeys { it !in ids } }
-                // Once Room confirms deletion, clear pending delete markers.
+                // Refresh delete hide-markers against the current Room snapshot.
                 deletes.onRoomLoads(ids)
             }
         }
@@ -317,6 +328,8 @@ class HomeViewModel @Inject constructor(
 
     fun confirmDeleteLoad() = deletes.confirm()
 
+    fun confirmDeleteLoad(loadId: String) = deletes.confirm(loadId)
+
     /** Leaving Home / process death: hard-delete so the load cannot come back. */
     fun commitPendingDeletesNow() = deletes.commitAllNow()
 
@@ -358,6 +371,11 @@ class HomeViewModel @Inject constructor(
 
     fun setFilter(filter: LoadFilter) {
         _uiState.update { it.withFilter(filter) }
+    }
+
+    /** All loads across years — not an archive year labeled as "Month". */
+    fun selectAllLoads() {
+        _uiState.update { it.withArchiveYear(null) }
     }
 
     /** Whole calendar month totals (any past/current month). */

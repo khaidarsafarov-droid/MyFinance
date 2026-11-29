@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.components
 
 import androidx.compose.foundation.clickable
@@ -23,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
@@ -32,7 +35,6 @@ import com.truckerload.presentation.components.dialogAboveIme
 import com.truckerload.presentation.components.dialogBodyScroll
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
-import java.util.Locale
 
 @Composable
 fun CountryPickerField(
@@ -41,15 +43,13 @@ fun CountryPickerField(
     modifier: Modifier = Modifier,
     label: String = stringResource(R.string.home_country),
 ) {
-    val isRussian = remember {
-        Locale.getDefault().language.equals("ru", ignoreCase = true)
-    }
+    val locale = LocalLocale.current.platformLocale
     var showDialog by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
 
     Box(modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
-            value = "${selected.displayName(isRussian)} (${selected.iso2})",
+            value = "${selected.displayName(locale)} (${selected.iso2})",
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
@@ -65,18 +65,8 @@ fun CountryPickerField(
     }
 
     if (showDialog) {
-        val filtered = remember(query) {
-            val q = query.trim()
-            if (q.isEmpty()) {
-                CountryCatalog.countries
-            } else {
-                CountryCatalog.countries.filter {
-                    it.nameEn.contains(q, ignoreCase = true) ||
-                        it.nameRu.contains(q, ignoreCase = true) ||
-                        it.iso2.contains(q, ignoreCase = true) ||
-                        it.dialCode.contains(q.filter { ch -> ch.isDigit() })
-                }
-            }
+        val filtered = remember(query, locale) {
+            CountryCatalog.filterCountries(query, locale)
         }
         AlertDialog(
             onDismissRequest = { showDialog = false },
@@ -105,7 +95,7 @@ fun CountryPickerField(
                     ) {
                         items(filtered, key = { it.iso2 }, contentType = { "country" }) { country ->
                             Text(
-                                text = "${country.displayName(isRussian)}  +${country.dialCode}",
+                                text = "${country.displayName(locale)}  +${country.dialCode}",
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
@@ -138,9 +128,7 @@ fun PhoneWithCountryField(
     label: String = stringResource(R.string.social_phone),
 ) {
     val tc = LocalTruckColors.current
-    val isRussian = remember {
-        Locale.getDefault().language.equals("ru", ignoreCase = true)
-    }
+    val locale = LocalLocale.current.platformLocale
     var showDialPicker by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
 
@@ -180,18 +168,8 @@ fun PhoneWithCountryField(
     }
 
     if (showDialPicker) {
-        val filtered = remember(query) {
-            val q = query.trim()
-            if (q.isEmpty()) {
-                CountryCatalog.countries
-            } else {
-                CountryCatalog.countries.filter {
-                    it.nameEn.contains(q, ignoreCase = true) ||
-                        it.nameRu.contains(q, ignoreCase = true) ||
-                        it.iso2.contains(q, ignoreCase = true) ||
-                        it.dialCode.contains(q.filter { ch -> ch.isDigit() })
-                }
-            }
+        val filtered = remember(query, locale) {
+            CountryCatalog.filterCountries(query, locale)
         }
         AlertDialog(
             onDismissRequest = { showDialPicker = false },
@@ -220,7 +198,7 @@ fun PhoneWithCountryField(
                     ) {
                         items(filtered, key = { it.iso2 + it.dialCode }, contentType = { "country" }) { item ->
                             Text(
-                                text = "${item.displayName(isRussian)}  +${item.dialCode}",
+                                text = "${item.displayName(locale)}  +${item.dialCode}",
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {

@@ -6,40 +6,51 @@ import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.MeasurementUnits
 import java.util.Locale
 
-/** One-line diesel fill summary for journal cards (gallons, list/discount $/gal, savings). */
+/** One-line diesel fill summary for journal cards (volume, list/discount unit price, savings). */
 internal object DieselFillCardMetaFormatter {
 
+    @Suppress("LongParameterList")
     fun format(
         diesel: Diesel,
         withDiscountFormat: String,
         listOnlyFormat: String,
         savedSuffixFormat: String,
         formatSavedAmount: (Double) -> String,
+        locale: Locale = Locale.getDefault(),
+        gallonsUnit: String = "gal",
+        litersUnit: String = "L",
     ): String {
         val gallons = diesel.gallons?.takeIf { it > 0.0 } ?: return ""
         val metric = DisplayUnits.isMetric
-        val gallonsLabel = if (metric) {
-            String.format(Locale.US, "%.2f L", MeasurementUnits.displayVolume(gallons, true))
-        } else {
-            String.format(Locale.US, "%.2f gal", gallons)
-        }
+        val volume = if (metric) MeasurementUnits.displayVolume(gallons, true) else gallons
+        val unit = if (metric) litersUnit else gallonsUnit
+        val gallonsLabel = String.format(locale, "%.2f %s", volume, unit)
 
         val list = diesel.pricePerGallon?.takeIf { it.isPositive() }
         val discount = diesel.discountPricePerGallon?.takeIf { it.isPositive() }
 
         val line = when {
             list != null && discount != null && discount < list ->
-                String.format(Locale.US, withDiscountFormat, gallonsLabel, unitDollars(list, metric), unitDollars(discount, metric))
+                String.format(
+                    locale,
+                    withDiscountFormat,
+                    gallonsLabel,
+                    unitDollars(list, metric),
+                    unitDollars(discount, metric),
+                )
+
             list != null ->
-                String.format(Locale.US, listOnlyFormat, gallonsLabel, unitDollars(list, metric))
+                String.format(locale, listOnlyFormat, gallonsLabel, unitDollars(list, metric))
+
             discount != null ->
-                String.format(Locale.US, listOnlyFormat, gallonsLabel, unitDollars(discount, metric))
+                String.format(locale, listOnlyFormat, gallonsLabel, unitDollars(discount, metric))
+
             else -> gallonsLabel
         }
 
         val savedSuffix = diesel.savingsAmount
             ?.takeIf { it.isPositive() }
-            ?.let { String.format(Locale.US, savedSuffixFormat, formatSavedAmount(it.cents / 100.0)) }
+            ?.let { String.format(locale, savedSuffixFormat, formatSavedAmount(it.cents / 100.0)) }
 
         return line + (savedSuffix ?: "")
     }

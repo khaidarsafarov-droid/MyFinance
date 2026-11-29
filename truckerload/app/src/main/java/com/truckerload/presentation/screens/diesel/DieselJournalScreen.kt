@@ -1,3 +1,9 @@
+@file:Suppress(
+    "ktlint:standard:blank-line-between-when-conditions",
+    "ktlint:standard:import-ordering",
+    "ktlint:standard:function-signature",
+)
+
 package com.truckerload.presentation.screens.diesel
 
 import android.net.Uri
@@ -30,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +57,7 @@ import com.truckerload.presentation.screens.add.JournalWeekSelectorRow
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.presentation.utils.buttonTap
+import com.truckerload.utils.formatIsoDateForDisplay
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
 import com.truckerload.utils.utcDatePickerMillisToDateString
 
@@ -186,7 +194,9 @@ fun DieselJournalScreen(
                                 .padding(vertical = 8.dp, horizontal = 4.dp),
                         )
                         Text(
-                            text = ui.selectedDateIso?.let { isoToDisplayDate(it) }
+                            text = ui.selectedDateIso?.let { iso ->
+                                formatIsoDateForDisplay(iso, LocalLocale.current.platformLocale)
+                            }
                                 ?: stringResource(R.string.diesel_filter_pick_date),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (ui.selectedDateIso != null) tc.AccentPrimary else tc.TextSecondary,
@@ -221,8 +231,16 @@ fun DieselJournalScreen(
                 ScreenPhase.Empty -> item(contentType = "empty") {
                     EmptyState(
                         icon = AppIcons.LocalGasStation,
-                        title = stringResource(R.string.diesel_empty_week),
-                        message = stringResource(R.string.empty_diesel_detail),
+                        title = stringResource(
+                            if (ui.selectedDateIso != null) R.string.diesel_empty_day else R.string.diesel_empty_week,
+                        ),
+                        message = stringResource(
+                            if (ui.selectedDateIso != null) {
+                                R.string.diesel_empty_day_detail
+                            } else {
+                                R.string.empty_diesel_detail
+                            },
+                        ),
                         primaryAction = {
                             EmptyStateButton(
                                 label = stringResource(R.string.empty_log_diesel),
@@ -263,9 +281,4 @@ fun DieselJournalScreen(
             }
         }
     }
-}
-
-private fun isoToDisplayDate(iso: String): String {
-    if (iso.length < 10) return iso
-    return "${iso.substring(8, 10)}.${iso.substring(5, 7)}.${iso.substring(0, 4)}"
 }

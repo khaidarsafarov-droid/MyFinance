@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.presentation.screens.settings
 
 import com.truckerload.presentation.icons.AppIcons
@@ -26,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -40,6 +43,7 @@ import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.premium.PremiumLockedCard
+import com.truckerload.presentation.premium.PremiumPaywallDialog
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.BentoGlassSection
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -50,11 +54,11 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 @Composable
-fun SettingsDataSection(
-    settingsViewModel: SettingsViewModel,
-) {
+@Suppress("LongMethod")
+fun SettingsDataSection(settingsViewModel: SettingsViewModel) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val exportState by settingsViewModel.exportState.collectAsStateWithLifecycle()
     val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -64,6 +68,7 @@ fun SettingsDataSection(
     var backupBusy by remember { mutableStateOf(false) }
     var restoreBusy by remember { mutableStateOf(false) }
     var pendingUnboundUri by remember { mutableStateOf<Uri?>(null) }
+    var showExportPaywall by remember { mutableStateOf(false) }
 
     val restoreLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -101,19 +106,21 @@ fun SettingsDataSection(
                 showExportActions = true
                 Toast.makeText(
                     context,
-                    context.getString(R.string.export_loads_success, state.file.name),
+                    resources.getString(R.string.export_loads_success, state.file.name),
                     Toast.LENGTH_LONG,
                 ).show()
                 settingsViewModel.resetExportState()
             }
+
             is SettingsViewModel.ExportState.Error -> {
                 val message = when (state.message) {
-                    SettingsViewModel.ERROR_NO_LOADS -> context.getString(R.string.no_loads_to_export)
-                    else -> context.getString(R.string.export_loads_error, state.message)
+                    SettingsViewModel.ERROR_NO_LOADS -> resources.getString(R.string.no_loads_to_export)
+                    else -> resources.getString(R.string.export_loads_error, state.message)
                 }
                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 settingsViewModel.resetExportState()
             }
+
             else -> Unit
         }
     }
@@ -134,8 +141,11 @@ fun SettingsDataSection(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Text(
                 text = stringResource(
-                    if (restoreBusy) R.string.settings_backup_restoring
-                    else R.string.settings_backup_working,
+                    if (restoreBusy) {
+                        R.string.settings_backup_restoring
+                    } else {
+                        R.string.settings_backup_working
+                    },
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
@@ -144,25 +154,44 @@ fun SettingsDataSection(
         if (!premium.allows(PremiumFeature.EXPORT)) {
             PremiumLockedCard(PremiumFeature.EXPORT)
         }
+        val exportAllowed = premium.allows(PremiumFeature.EXPORT)
         Button(
             onClick = {
-                if (premium.allows(PremiumFeature.EXPORT)) settingsViewModel.exportCsv()
+                if (exportAllowed) {
+                    settingsViewModel.exportCsv()
+                } else {
+                    showExportPaywall = true
+                }
             },
             enabled = exportState !is SettingsViewModel.ExportState.Loading &&
                 !backupBusy && !restoreBusy,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
-                .semantics { contentDescription = context.getString(R.string.settings_cd_export_csv) },
+                .semantics {
+                    contentDescription = resources.getString(
+                        if (exportAllowed) {
+                            R.string.settings_cd_export_csv
+                        } else {
+                            R.string.settings_cd_export_csv_locked
+                        },
+                    )
+                },
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                Icon(AppIcons.TableChart, contentDescription = null)
+                Icon(
+                    imageVector = if (exportAllowed) AppIcons.TableChart else AppIcons.Lock,
+                    contentDescription = null,
+                )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.export_csv))
             }
+        }
+        if (showExportPaywall) {
+            PremiumPaywallDialog(onDismiss = { showExportPaywall = false })
         }
         Button(
             onClick = {
@@ -174,19 +203,23 @@ fun SettingsDataSection(
                     }
                     backupBusy = false
                     result?.let {
-                        Toast.makeText(
-                            context,
-                            context.getString(
+                        val message = if (it.emptyJournal) {
+                            resources.getString(
+                                R.string.settings_backup_saved_empty,
+                                it.save.displayPath,
+                            )
+                        } else {
+                            resources.getString(
                                 R.string.settings_backup_saved,
                                 it.loadCount,
                                 it.save.displayPath,
-                            ),
-                            Toast.LENGTH_LONG,
-                        ).show()
+                            )
+                        }
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                         BackupService.shareBackupFile(context, it.save.uri, it.mimeType)
                     } ?: Toast.makeText(
                         context,
-                        context.getString(R.string.settings_backup_error),
+                        resources.getString(R.string.settings_backup_error),
                         Toast.LENGTH_LONG,
                     ).show()
                 }

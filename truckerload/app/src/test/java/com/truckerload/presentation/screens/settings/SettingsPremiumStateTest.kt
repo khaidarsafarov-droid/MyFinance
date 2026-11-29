@@ -73,7 +73,8 @@ class SettingsPremiumStateTest {
     fun hourLabelAndRpmAmount_keepStableDigits() {
         assertEquals("07:00", SettingsPremiumState.hourLabel(7))
         assertEquals("22:00", SettingsPremiumState.hourLabel(22))
-        assertEquals("23:00", SettingsPremiumState.hourLabel(99))
+        assertEquals("01:39", SettingsPremiumState.hourLabel(99))
+        assertEquals("22:30", SettingsPremiumState.hourLabel(22 * 60 + 30))
         assertEquals("2", SettingsPremiumState.rpmAmount(2.0))
         assertEquals("2.50", SettingsPremiumState.rpmAmount(2.5))
         assertEquals("2.99", SettingsPremiumState.rpmAmount(2.99))
