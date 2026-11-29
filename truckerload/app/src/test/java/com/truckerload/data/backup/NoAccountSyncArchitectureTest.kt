@@ -27,7 +27,6 @@ class NoAccountSyncArchitectureTest {
         val gradle = listOf(File("build.gradle.kts"), File("app/build.gradle.kts"))
             .first(File::isFile)
             .readText()
-            .replace("libs.play.services.auth.blockstore", "")
         assertFalse(gradle.contains("libs.play.services.auth"))
         assertFalse(gradle.contains("GOOGLE_DRIVE_API_KEY"))
     }
