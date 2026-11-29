@@ -503,7 +503,7 @@
     <string name="tax_net_profit">Net profit: $%1$.2f</string>
     <string name="tax_half_se_deduction">Half of self-employment tax: -$%1$.2f</string>
     <string name="tax_standard_deduction">Standard deduction (single, %1$d): -$%2$.2f</string>
-    <string name="tax_table_year_note">IRS figures for %1$d are not out yet, using %2$d.</string>
+    <string name="tax_table_year_note">IRS figures not out yet for %1$d; using %2$d.</string>
     <string name="tax_due_today">Due today</string>
 
     <string name="forecast_above">Ahead of schedule! Gross income is $%1$.0f above expected</string>
