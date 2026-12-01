@@ -1,8 +1,12 @@
 name: Android signed bundle
 
-# Manual only. Builds a signed release AAB for Play upload; it never uploads to Play.
+# Builds a signed release AAB for Play upload; it never uploads to Play.
+# The push trigger is only for the one-off branch cursor/signed-release-bundle-5759.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - cursor/signed-release-bundle-5759
 
 permissions:
   contents: read
