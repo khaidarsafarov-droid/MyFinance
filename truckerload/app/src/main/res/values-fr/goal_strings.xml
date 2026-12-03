@@ -16,6 +16,15 @@
     <string name="goal_day_fact_plain">réel</string>
     <string name="goal_day_goal_closed">objectif clos</string>
     <string name="goal_day_neutral_cd">Jour sans plan</string>
+    <string name="goal_basis_gross">Brut</string>
+    <string name="goal_basis_after_diesel">Après gasoil</string>
+    <string name="goal_earned_after_diesel_label">Gagné cette semaine · après gasoil</string>
+    <string name="goal_gross_minus_diesel">Brut %1$s − gasoil %2$s</string>
+    <string name="goal_breakeven_reached">Seuil de rentabilité %1$s — atteint</string>
+    <string name="goal_breakeven_left">Encore %1$s avant la rentabilité (%2$s)</string>
+    <string name="goal_breakeven_setup">Ajoutez vos frais fixes hebdo pour voir la rentabilité</string>
+    <string name="goal_fixed_costs_label">Frais fixes hebdo (facultatif)</string>
+    <string name="goal_fixed_costs_hint">Camion, remorque, assurance — pour le seuil</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d chargement</item>
         <item quantity="many">%d chargements</item>

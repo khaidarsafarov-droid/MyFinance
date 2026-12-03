@@ -16,6 +16,15 @@
     <string name="goal_day_fact_plain">факт</string>
     <string name="goal_day_goal_closed">цель закрыта</string>
     <string name="goal_day_neutral_cd">День без плана</string>
+    <string name="goal_basis_gross">Гросс</string>
+    <string name="goal_basis_after_diesel">После дизеля</string>
+    <string name="goal_earned_after_diesel_label">Заработано за неделю · после дизеля</string>
+    <string name="goal_gross_minus_diesel">Гросс %1$s − дизель %2$s</string>
+    <string name="goal_breakeven_reached">Окупаемость %1$s — пройдена</string>
+    <string name="goal_breakeven_left">До окупаемости %1$s (из %2$s)</string>
+    <string name="goal_breakeven_setup">Укажите фикс-расходы — покажем окупаемость</string>
+    <string name="goal_fixed_costs_label">Фикс-расходы в неделю (необязательно)</string>
+    <string name="goal_fixed_costs_hint">Трак, прицеп, страховка — для отметки окупаемости</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d груз</item>
         <item quantity="few">%d груза</item>

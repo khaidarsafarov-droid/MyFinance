@@ -23,6 +23,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.goal.DayPlanRow
+import com.truckerload.domain.goal.GoalNetMath
+import com.truckerload.domain.goal.GoalViewMode
 import com.truckerload.domain.goal.PaceStatus
 import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.domain.premium.PremiumFeature
@@ -114,6 +116,10 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
             onQuickGoal = viewModel::saveGoalAmount,
             paceUnlocked = premium.allows(PremiumFeature.WEEKLY_GOAL),
             onOpenPremium = { paywallOpen = true },
+            basis = uiState.basis,
+            onModeChange = viewModel::setViewMode,
+            fixedCostsInput = uiState.fixedCostsInput,
+            onFixedCostsChange = viewModel::onFixedCostsInputChange,
             modifier = Modifier
                 .fillMaxSize()
                 .focusAfterNavigate(key = "weekly-goal", enabled = motionSettled)
@@ -142,6 +148,10 @@ internal fun WeeklyGoalContent(
     onQuickGoal: (Double) -> Unit = onSuggestedGoal,
     paceUnlocked: Boolean = true,
     onOpenPremium: () -> Unit = {},
+    basis: GoalBasisUi = GoalBasisUi(),
+    onModeChange: (GoalViewMode) -> Unit = {},
+    fixedCostsInput: String = "",
+    onFixedCostsChange: (String) -> Unit = {},
 ) {
     val brand = LocalBrandPalette.current
     val bottomGap = if (useNavigationRail()) 24.dp else 96.dp
@@ -150,8 +160,14 @@ internal fun WeeklyGoalContent(
             .background(brand.page)
             .verticalContentScroll(),
     ) {
+        // The day plan stays on gross (it is built from load shares); only the header switches basis.
+        val headerProgress = if (basis.mode == GoalViewMode.AFTER_DIESEL) {
+            GoalNetMath.afterDiesel(progress, basis.weekDiesel)
+        } else {
+            progress
+        }
         GoalHeroCard(
-            progress = progress,
+            progress = headerProgress,
             isEditingGoal = isEditingGoal,
             goalInput = goalInput,
             goalError = goalError,
@@ -165,6 +181,13 @@ internal fun WeeklyGoalContent(
             motionSettled = motionSettled,
             lastWeekGross = lastWeekGross,
             onQuickGoal = onQuickGoal,
+            basis = GoalHeroBasis(
+                basis = basis,
+                grossProgress = progress,
+                onModeChange = onModeChange,
+                fixedCostsInput = fixedCostsInput,
+                onFixedCostsChange = onFixedCostsChange,
+            ),
         )
         Spacer(Modifier.height(16.dp))
         if (paceUnlocked) {

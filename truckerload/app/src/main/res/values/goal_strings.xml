@@ -16,6 +16,15 @@
     <string name="goal_day_fact_plain">actual</string>
     <string name="goal_day_goal_closed">goal closed</string>
     <string name="goal_day_neutral_cd">Day without a plan</string>
+    <string name="goal_basis_gross">Gross</string>
+    <string name="goal_basis_after_diesel">After diesel</string>
+    <string name="goal_earned_after_diesel_label">Earned this week · after diesel</string>
+    <string name="goal_gross_minus_diesel">Gross %1$s − diesel %2$s</string>
+    <string name="goal_breakeven_reached">Breakeven %1$s — covered</string>
+    <string name="goal_breakeven_left">%1$s to breakeven (%2$s)</string>
+    <string name="goal_breakeven_setup">Add weekly fixed costs to see breakeven</string>
+    <string name="goal_fixed_costs_label">Weekly fixed costs (optional)</string>
+    <string name="goal_fixed_costs_hint">Truck, trailer, insurance — for the breakeven mark</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d load</item>
         <item quantity="other">%d loads</item>

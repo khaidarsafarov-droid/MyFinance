@@ -37,6 +37,8 @@ internal fun WeeklyGoalEditForm(
     onCancelEdit: () -> Unit,
     onSuggestedGoal: (Double) -> Unit,
     modifier: Modifier = Modifier,
+    fixedCostsInput: String = "",
+    onFixedCostsChange: (String) -> Unit = {},
 ) {
     val brand = LocalBrandPalette.current
     Column(modifier = modifier.fillMaxWidth()) {
@@ -52,32 +54,8 @@ internal fun WeeklyGoalEditForm(
             colors = AppTextFieldDefaults.outlined(),
             singleLine = true,
         )
-        if (suggestedGoals.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.ux_goal_suggested_label),
-                style = MaterialTheme.typography.labelMedium,
-                color = brand.textSecondary,
-                modifier = Modifier.padding(top = 10.dp),
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                suggestedGoals.take(3).forEach { amount ->
-                    OutlinedButton(
-                        onClick = { onSuggestedGoal(amount) },
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    ) {
-                        Text(
-                            text = GoalHeadline.compactGoal(amount),
-                            maxLines = 1,
-                            softWrap = false,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                }
-            }
-        }
+        SuggestedGoalRow(suggestedGoals = suggestedGoals, onSuggestedGoal = onSuggestedGoal)
+        FixedCostsField(value = fixedCostsInput, onValueChange = onFixedCostsChange)
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -101,6 +79,53 @@ internal fun WeeklyGoalEditForm(
                     )
                 } else {
                     Text(stringResource(R.string.common_save))
+                }
+            }
+        }
+    }
+}
+
+/** Optional weekly truck, trailer and insurance costs for the breakeven mark. */
+@Composable
+private fun FixedCostsField(value: String, onValueChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        label = { Text(stringResource(R.string.goal_fixed_costs_label)) },
+        prefix = { Text(MoneyFormat.currencySymbol) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        supportingText = { Text(stringResource(R.string.goal_fixed_costs_hint)) },
+        colors = AppTextFieldDefaults.outlined(),
+        singleLine = true,
+    )
+}
+
+@Composable
+private fun SuggestedGoalRow(suggestedGoals: List<Double>, onSuggestedGoal: (Double) -> Unit) {
+    val brand = LocalBrandPalette.current
+    if (suggestedGoals.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.ux_goal_suggested_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = brand.textSecondary,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            suggestedGoals.take(3).forEach { amount ->
+                OutlinedButton(
+                    onClick = { onSuggestedGoal(amount) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        text = GoalHeadline.compactGoal(amount),
+                        maxLines = 1,
+                        softWrap = false,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
             }
         }

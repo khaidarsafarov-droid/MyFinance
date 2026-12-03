@@ -3,10 +3,13 @@ package com.truckerload.presentation.screens.goal
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.truckerload.data.preferences.GoalPlanPrefs
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
+import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.goal.ClosedWeekGross
 import com.truckerload.domain.goal.DayPlanRow
+import com.truckerload.domain.goal.GoalViewMode
 import com.truckerload.domain.goal.WeeklyDayAllocation
 import com.truckerload.domain.goal.WeeklyDayPlan
 import com.truckerload.domain.goal.WeeklyGoalCalculator
@@ -46,6 +49,9 @@ data class WeeklyGoalUiState(
     val dayPlan: List<DayPlanRow>? = null,
     /** Closed reporting week gross, for the empty-state "based on last week" line. */
     val lastWeekGross: Double = 0.0,
+    /** Gross vs after-diesel basis, this week's diesel and weekly fixed costs. */
+    val basis: GoalBasisUi = GoalBasisUi(),
+    val fixedCostsInput: String = "",
 )
 
 /**
@@ -56,8 +62,11 @@ data class WeeklyGoalUiState(
 class GoalViewModel @Inject constructor(
     private val loadRepository: LoadRepository,
     private val goalStore: WeeklyProfitGoalStore,
+    private val dieselRepository: DieselRepository,
     @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
+
+    private val planPrefs = GoalPlanPrefs(appContext)
 
     /** Цель на неделю (DataStore, сохраняется между сессиями). */
     val weeklyGoal: StateFlow<Double> = goalStore.goalAmount
@@ -72,7 +81,8 @@ class GoalViewModel @Inject constructor(
         goalStore.goalAmount,
         loadRepository.watchCurrentWeekYieldSnapshot(),
         WeekStartRuntime.revision,
-    ) { loads, goal, sqlYield, _ ->
+        dieselRepository.getAllDiesel(),
+    ) { loads, goal, sqlYield, _, diesel ->
         val today = AppTime.localDate()
         val target = Money.fromDollars(goal)
         val progress = WeeklyGoalCalculator.calculateCurrentWeek(target, loads, sqlYield)
@@ -91,6 +101,9 @@ class GoalViewModel @Inject constructor(
             progress = progress,
             closedWeekGross = ClosedWeekGross.dollars(loads, closedWeek, closedYear),
             dayPlan = dayPlan,
+            weekDiesel = diesel
+                .filter { it.weekNumber == progress.weekNumber && it.year == progress.year }
+                .fold(Money.ZERO) { acc, fill -> acc + fill.totalAmount },
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GoalFeed())
@@ -135,7 +148,13 @@ class GoalViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(motionReady, goalFeed) { ready, feed -> ready to feed }.collect { (ready, feed) ->
+            combine(
+                motionReady,
+                goalFeed,
+                planPrefs.viewMode,
+                planPrefs.fixedCosts,
+            ) { ready, feed, mode, fixed -> FeedSnapshot(ready, feed, mode, fixed) }.collect { snap ->
+                val (ready, feed) = snap
                 val progress = feed.progress
                 _uiState.update {
                     it.copy(
@@ -148,6 +167,11 @@ class GoalViewModel @Inject constructor(
                         isLoading = progress == null,
                         suggestedGoals = UxMotivation.suggestedWeeklyGoals(feed.closedWeekGross),
                         lastWeekGross = feed.closedWeekGross,
+                        basis = GoalBasisUi(
+                            mode = snap.mode,
+                            weekDiesel = feed.weekDiesel,
+                            fixedCosts = Money.fromDollars(snap.fixed),
+                        ),
                         dayPlan = if (ready) feed.dayPlan else it.dayPlan,
                     )
                 }
@@ -158,8 +182,19 @@ class GoalViewModel @Inject constructor(
     fun startEditingGoal() {
         val current = _uiState.value.progress?.targetAmount?.let { it.cents / 100.0 } ?: goalStore.getGoal()
         _uiState.update {
-            it.copy(isEditingGoal = true, goalInput = formatGoalInput(current), goalError = null)
+            it.copy(
+                isEditingGoal = true,
+                goalInput = formatGoalInput(current),
+                fixedCostsInput = formatGoalInput(planPrefs.fixedCosts.value),
+                goalError = null,
+            )
         }
+    }
+
+    fun setViewMode(mode: GoalViewMode) = planPrefs.setViewMode(mode)
+
+    fun onFixedCostsInputChange(value: String) {
+        _uiState.update { it.copy(fixedCostsInput = WeeklyGoalInputValidator.sanitize(value)) }
     }
 
     fun applySuggestedGoal(amount: Double) {
@@ -201,6 +236,9 @@ class GoalViewModel @Inject constructor(
     }
 
     private fun persistGoal(parsed: Double) {
+        if (_uiState.value.isEditingGoal) {
+            planPrefs.setFixedCosts(WeeklyGoalInputValidator.parseGoalAmount(_uiState.value.fixedCostsInput) ?: 0.0)
+        }
         _uiState.update { it.copy(isSavingGoal = true, goalError = null) }
         viewModelScope.launch {
             goalStore.save(parsed).fold(
@@ -223,7 +261,10 @@ class GoalViewModel @Inject constructor(
         val progress: WeeklyGoalProgress? = null,
         val closedWeekGross: Double = 0.0,
         val dayPlan: List<DayPlanRow> = emptyList(),
+        val weekDiesel: Money = Money.ZERO,
     )
+
+    private data class FeedSnapshot(val ready: Boolean, val feed: GoalFeed, val mode: GoalViewMode, val fixed: Double)
 
     private fun formatGoalInput(amount: Double): String = when {
         amount <= 0 -> ""
@@ -231,3 +272,11 @@ class GoalViewModel @Inject constructor(
         else -> amount.toString()
     }
 }
+
+/** Header money basis (Gemini Goal review: "Gross / After diesel" + breakeven). */
+data class GoalBasisUi(
+    val mode: GoalViewMode = GoalViewMode.GROSS,
+    val weekDiesel: Money = Money.ZERO,
+    /** Weekly fixed truck costs; zero = breakeven mark off. */
+    val fixedCosts: Money = Money.ZERO,
+)

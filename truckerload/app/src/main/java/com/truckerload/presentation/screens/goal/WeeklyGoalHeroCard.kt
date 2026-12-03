@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import com.truckerload.R
 import com.truckerload.domain.goal.GoalHeadline
 import com.truckerload.domain.goal.GoalVerdictKind
+import com.truckerload.domain.goal.GoalViewMode
 import com.truckerload.domain.goal.WeeklyGoalCalculator
 import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.domain.money.Money
@@ -76,6 +78,7 @@ internal fun GoalHeroCard(
     modifier: Modifier = Modifier,
     lastWeekGross: Double = 0.0,
     onQuickGoal: (Double) -> Unit = onSuggestedGoal,
+    basis: GoalHeroBasis = GoalHeroBasis(),
 ) {
     val brand = LocalBrandPalette.current
     val openDrawer = LocalOpenDrawer.current
@@ -169,6 +172,8 @@ internal fun GoalHeroCard(
                     onSaveGoal = onSaveGoal,
                     onCancelEdit = onCancelEdit,
                     onSuggestedGoal = onSuggestedGoal,
+                    fixedCostsInput = basis.fixedCostsInput,
+                    onFixedCostsChange = basis.onFixedCostsChange,
                 )
             }
 
@@ -184,10 +189,21 @@ internal fun GoalHeroCard(
                 progress = progress,
                 motionSettled = motionSettled,
                 onStartEdit = onStartEdit,
+                basis = basis,
             )
         }
     }
 }
+
+/** Header basis bundle so the hero signature stays short. */
+internal data class GoalHeroBasis(
+    val basis: GoalBasisUi = GoalBasisUi(),
+    /** Gross-basis progress, for the "gross − diesel" sub-line. */
+    val grossProgress: WeeklyGoalProgress? = null,
+    val onModeChange: (GoalViewMode) -> Unit = {},
+    val fixedCostsInput: String = "",
+    val onFixedCostsChange: (String) -> Unit = {},
+)
 
 internal fun Money.wholeDollars(): String = MoneyFormat.formatCurrency(this, decimals = 0)
 
@@ -201,6 +217,7 @@ internal fun GoalHeroBar(
     motionSettled: Boolean,
     contentDescription: String,
     modifier: Modifier = Modifier,
+    breakevenFraction: Float = 0f,
 ) {
     val reduce = LocalReduceMotion.current
     val brand = LocalBrandPalette.current
@@ -235,6 +252,9 @@ internal fun GoalHeroBar(
                 .clip(RoundedCornerShape(50))
                 .background(Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd))),
         )
+        if (play && breakevenFraction > 0f) {
+            BreakevenDot(fraction = breakevenFraction)
+        }
         if (play && expectedFraction > 0f) {
             Box(
                 modifier = Modifier
@@ -253,6 +273,29 @@ internal fun GoalHeroBar(
         }
     }
 }
+
+/** Breakeven: hollow gold dot, so it reads differently from the schedule tick. */
+@Composable
+private fun BoxScope.BreakevenDot(fraction: Float) {
+    val brand = LocalBrandPalette.current
+    Box(
+        modifier = Modifier
+            .align(Alignment.CenterStart)
+            .fillMaxWidth(fraction.coerceIn(MARKER_MIN_FRACTION, MARKER_MAX_FRACTION)),
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .size(12.dp)
+                .clip(CircleShape)
+                .background(brand.heroStart)
+                .border(2.dp, brand.goldOnHero, CircleShape),
+        )
+    }
+}
+
+private const val MARKER_MIN_FRACTION = 0.03f
+private const val MARKER_MAX_FRACTION = 0.97f
 
 @Composable
 internal fun HeroTile(
