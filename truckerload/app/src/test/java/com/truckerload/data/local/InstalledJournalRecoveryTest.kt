@@ -126,7 +126,14 @@ class InstalledJournalRecoveryTest {
             context.getSharedPreferences("truckerload_widget_goals_$targetPart", Context.MODE_PRIVATE)
                 .getString("weekly_profit_goal", null),
         )
-        assertEquals("backup-body", File(external, "backups/$targetPart/journal.tlb").readText())
+        // Startup moves legacy external backups into filesDir. A fast Room open
+        // can finish that move before this assertion, so either location counts.
+        val backup = listOf(
+            File(context.filesDir, "backups/$targetPart/journal.tlb"),
+            File(external, "backups/$targetPart/journal.tlb"),
+        ).firstOrNull { it.isFile }
+        check(backup != null) { "target profile is missing journal.tlb" }
+        assertEquals("backup-body", backup.readText())
     }
 
     @Test
