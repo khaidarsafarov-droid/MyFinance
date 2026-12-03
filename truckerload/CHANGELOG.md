@@ -8,6 +8,14 @@
 - Sign in with Apple is reserved (`AuthProvider.APPLE`) and not implemented.
 - Roadmap: `docs/KMP_IOS_ROADMAP.md`.
 
+## [1.6.5] — unreleased (`versionCode` 25)
+
+- Weekly goal: whole dollars, pace verdict, one-tap empty state, and loads · miles · $/mi.
+- Gross / after-diesel toggle with a weekly breakeven mark.
+- Work days and a 34-hour reset, a load-need helper, day loads, week history, and a streak.
+- Tablet two-column goal, Thursday/Saturday nudges, and a widget pace line.
+- The goal itself stays free. Pace, the day plan, and after-diesel are a blurred Premium teaser.
+
 ## [1.6.4] — unreleased (`versionCode` 24)
 
 - Tablet: Add/Edit load, paycheck, diesel and Load detail keep a centered phone-width column; Settings and Profile cards are narrowed with the background still full-bleed.
