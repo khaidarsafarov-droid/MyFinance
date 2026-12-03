@@ -55,6 +55,10 @@
     <string name="goal_nudge_short_body">Faltaron %1$s. Fija la meta de la próxima semana ahora.</string>
     <string name="widget_goal_remaining_ahead">Faltan %1$s · adelantado</string>
     <string name="widget_goal_remaining_behind">Faltan %1$s · %2$s/día</string>
+    <string name="goal_premium_teaser_title">Ritmo, plan diario y ayuda de cargas</string>
+    <string name="goal_premium_teaser_body">Mira si vas adelantado o atrasado, cuánto necesita cada día, el dinero tras diésel y la carga que cierra la semana.</string>
+    <string name="goal_premium_teaser_action">Ver Premium</string>
+    <string name="goal_premium_value">Premium</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d carga</item>
         <item quantity="many">%d cargas</item>

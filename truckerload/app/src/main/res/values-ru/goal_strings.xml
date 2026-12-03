@@ -55,6 +55,10 @@
     <string name="goal_nudge_short_body">Не хватило %1$s. Задайте цель на следующую неделю.</string>
     <string name="widget_goal_remaining_ahead">Осталось %1$s · с опережением</string>
     <string name="widget_goal_remaining_behind">Осталось %1$s · %2$s/день</string>
+    <string name="goal_premium_teaser_title">Темп, план по дням и подбор груза</string>
+    <string name="goal_premium_teaser_body">Опережаете или отстаёте, сколько нужно в каждый день, деньги после дизеля и груз, который закроет неделю.</string>
+    <string name="goal_premium_teaser_action">Открыть Premium</string>
+    <string name="goal_premium_value">Premium</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d груз</item>
         <item quantity="few">%d груза</item>

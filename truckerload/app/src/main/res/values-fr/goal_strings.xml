@@ -55,6 +55,10 @@
     <string name="goal_nudge_short_body">Il manque %1$s. Fixez l\'objectif de la semaine prochaine.</string>
     <string name="widget_goal_remaining_ahead">%1$s restants · en avance</string>
     <string name="widget_goal_remaining_behind">%1$s restants · %2$s/jour</string>
+    <string name="goal_premium_teaser_title">Rythme, plan du jour et aide au chargement</string>
+    <string name="goal_premium_teaser_body">Voyez si vous êtes en avance ou en retard, ce qu\'il faut chaque jour, l\'argent après gasoil et le chargement qui boucle la semaine.</string>
+    <string name="goal_premium_teaser_action">Voir Premium</string>
+    <string name="goal_premium_value">Premium</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d chargement</item>
         <item quantity="many">%d chargements</item>
