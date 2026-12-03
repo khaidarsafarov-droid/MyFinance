@@ -4,13 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -37,7 +36,6 @@ import com.truckerload.presentation.theme.focusAfterNavigate
 import com.truckerload.presentation.utils.useNavigationRail
 import com.truckerload.utils.FeedbackManager
 import com.truckerload.utils.GoalCelebrationStore
-import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun WeeklyGoalScreen(motionSettled: Boolean = true) {
@@ -112,6 +110,8 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
             onSaveGoal = viewModel::saveGoal,
             onCancelEdit = viewModel::cancelEditingGoal,
             onSuggestedGoal = viewModel::applySuggestedGoal,
+            lastWeekGross = uiState.lastWeekGross,
+            onQuickGoal = viewModel::saveGoalAmount,
             paceUnlocked = premium.allows(PremiumFeature.WEEKLY_GOAL),
             onOpenPremium = { paywallOpen = true },
             modifier = Modifier
@@ -138,6 +138,8 @@ internal fun WeeklyGoalContent(
     onCancelEdit: () -> Unit,
     onSuggestedGoal: (Double) -> Unit,
     modifier: Modifier = Modifier,
+    lastWeekGross: Double = 0.0,
+    onQuickGoal: (Double) -> Unit = onSuggestedGoal,
     paceUnlocked: Boolean = true,
     onOpenPremium: () -> Unit = {},
 ) {
@@ -161,15 +163,9 @@ internal fun WeeklyGoalContent(
             onCancelEdit = onCancelEdit,
             onSuggestedGoal = onSuggestedGoal,
             motionSettled = motionSettled,
+            lastWeekGross = lastWeekGross,
+            onQuickGoal = onQuickGoal,
         )
-        if (!progress.targetAmount.isPositive()) {
-            Text(
-                text = stringResource(R.string.ux_goal_ownership_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = brand.textSecondary,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-            )
-        }
         Spacer(Modifier.height(16.dp))
         if (paceUnlocked) {
             WeeklyGoalDayPlanCard(

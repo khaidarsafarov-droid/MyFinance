@@ -2,9 +2,6 @@ package com.truckerload.presentation.screens.goal
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.LoadRepository
@@ -21,7 +18,8 @@ import com.truckerload.utils.AppTime
 import com.truckerload.utils.getPreviousWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
 import com.truckerload.widget.WidgetDataUpdater
-import java.time.LocalDate
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +31,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import javax.inject.Inject
 
 data class WeeklyGoalUiState(
     val progress: WeeklyGoalProgress? = null,
@@ -44,6 +44,8 @@ data class WeeklyGoalUiState(
     val suggestedGoals: List<Double> = UxMotivation.suggestedWeeklyGoals(),
     /** Null until the enter transition has settled. */
     val dayPlan: List<DayPlanRow>? = null,
+    /** Closed reporting week gross, for the empty-state "based on last week" line. */
+    val lastWeekGross: Double = 0.0,
 )
 
 /**
@@ -54,7 +56,7 @@ data class WeeklyGoalUiState(
 class GoalViewModel @Inject constructor(
     private val loadRepository: LoadRepository,
     private val goalStore: WeeklyProfitGoalStore,
-    @ApplicationContext private val appContext: Context
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     /** Цель на неделю (DataStore, сохраняется между сессиями). */
@@ -145,6 +147,7 @@ class GoalViewModel @Inject constructor(
                         },
                         isLoading = progress == null,
                         suggestedGoals = UxMotivation.suggestedWeeklyGoals(feed.closedWeekGross),
+                        lastWeekGross = feed.closedWeekGross,
                         dayPlan = if (ready) feed.dayPlan else it.dayPlan,
                     )
                 }
@@ -182,12 +185,22 @@ class GoalViewModel @Inject constructor(
         }
     }
 
+    /** One-tap goal chip in the empty state: saves without opening the editor. */
+    fun saveGoalAmount(amount: Double) {
+        if (amount <= 0.0 || _uiState.value.isSavingGoal) return
+        persistGoal(amount)
+    }
+
     fun saveGoal() {
         val parsed = WeeklyGoalInputValidator.parseGoalAmount(_uiState.value.goalInput)
         if (parsed == null) {
             _uiState.update { it.copy(goalError = appContext.getString(com.truckerload.R.string.goal_error_enter_amount)) }
             return
         }
+        persistGoal(parsed)
+    }
+
+    private fun persistGoal(parsed: Double) {
         _uiState.update { it.copy(isSavingGoal = true, goalError = null) }
         viewModelScope.launch {
             goalStore.save(parsed).fold(

@@ -18,13 +18,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
-import com.truckerload.domain.ux.UxMotivation
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
+import com.truckerload.domain.goal.GoalHeadline
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.MoneyFormat
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 @Composable
 internal fun WeeklyGoalEditForm(
@@ -69,7 +69,7 @@ internal fun WeeklyGoalEditForm(
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
                         Text(
-                            text = UxMotivation.formatSuggestedGoal(amount),
+                            text = GoalHeadline.compactGoal(amount),
                             maxLines = 1,
                             softWrap = false,
                             style = MaterialTheme.typography.labelLarge,
