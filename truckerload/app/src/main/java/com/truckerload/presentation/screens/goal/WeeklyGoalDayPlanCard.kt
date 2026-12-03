@@ -7,6 +7,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.domain.goal.DayLoadShare
 import com.truckerload.domain.goal.DayPlanRow
 import com.truckerload.domain.goal.DayPlanStatus
 import com.truckerload.domain.goal.GoalHeadline
@@ -52,6 +55,7 @@ import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalSemantics
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -60,9 +64,12 @@ internal fun WeeklyGoalDayPlanCard(
     dayPlan: List<DayPlanRow>?,
     motionSettled: Boolean,
     modifier: Modifier = Modifier,
+    tools: GoalPlanToolsUi = GoalPlanToolsUi(),
+    onToggleOffDay: (LocalDate) -> Unit = {},
 ) {
     val brand = LocalBrandPalette.current
     val shape = RoundedCornerShape(24.dp)
+    var expandedDate by rememberSaveable { mutableStateOf<String?>(null) }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -72,28 +79,7 @@ internal fun WeeklyGoalDayPlanCard(
             .border(1.dp, brand.cardBorder, shape)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.goal_day_plan_title),
-                    color = brand.textPrimary,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = stringResource(R.string.goal_day_plan_norm),
-                    color = brand.textSecondary,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
-            // Once the goal is met the hero badge says so; a "1 day left" chip would read as unfinished work.
-            if (!GoalHeadline.isGoalMet(progress)) {
-                DaysLeftChip(daysLeft = progress.daysRemainingInWeek)
-            }
-        }
+        DayPlanHeader(progress = progress, workDays = tools.workDays)
         if (dayPlan != null) {
             Column(modifier = Modifier.padding(top = 8.dp)) {
                 val mode = when {
@@ -102,11 +88,18 @@ internal fun WeeklyGoalDayPlanCard(
                     else -> DayPlanMode.PLAN
                 }
                 dayPlan.forEachIndexed { index, row ->
+                    val key = row.date.toString()
                     DayPlanLine(
                         row = row,
                         motionSettled = motionSettled,
                         index = index,
                         mode = mode,
+                        ex = DayExpansion(
+                            expanded = expandedDate == key,
+                            loads = tools.dayLoads[row.date].orEmpty(),
+                            onToggle = { expandedDate = if (expandedDate == key) null else key },
+                            onToggleOff = { onToggleOffDay(row.date) },
+                        ),
                     )
                 }
                 val planGross = dayPlan.fold(Money.ZERO) { acc, row ->
@@ -128,6 +121,45 @@ internal fun WeeklyGoalDayPlanCard(
         }
     }
 }
+
+@Composable
+private fun DayPlanHeader(progress: WeeklyGoalProgress, workDays: Int) {
+    val brand = LocalBrandPalette.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.goal_day_plan_title),
+                color = brand.textPrimary,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = if (workDays < 7) {
+                    stringResource(R.string.goal_day_plan_norm_workdays, workDays)
+                } else {
+                    stringResource(R.string.goal_day_plan_norm)
+                },
+                color = brand.textSecondary,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+        // Once the goal is met the hero badge says so; a "1 day left" chip would read as unfinished work.
+        if (!GoalHeadline.isGoalMet(progress)) {
+            DaysLeftChip(daysLeft = progress.daysRemainingInWeek)
+        }
+    }
+}
+
+/** Expand state and actions for one day row. */
+internal data class DayExpansion(
+    val expanded: Boolean = false,
+    val loads: List<DayLoadShare> = emptyList(),
+    val onToggle: () -> Unit = {},
+    val onToggleOff: () -> Unit = {},
+)
 
 @Composable
 private fun DaysLeftChip(daysLeft: Int) {
@@ -156,7 +188,7 @@ private fun DaysLeftChip(daysLeft: Int) {
 }
 
 @Composable
-private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int, mode: DayPlanMode) {
+private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int, mode: DayPlanMode, ex: DayExpansion) {
     val reduce = LocalReduceMotion.current
     var shown by remember(row.date) { mutableStateOf(false) }
     LaunchedEffect(motionSettled) {
@@ -178,20 +210,27 @@ private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int, mod
                 slideInVertically(tween(durationMillis = 280, delayMillis = 36 * index)) { it / 3 }
         },
     ) {
-        DayPlanRowContent(
-            row = row,
-            dayName = dayName,
-            dayDate = dayDate,
-            mode = mode,
-        )
+        Column {
+            DayPlanRowContent(
+                row = row,
+                name = dayName,
+                date = dayDate,
+                mode = mode,
+                onClick = ex.onToggle,
+            )
+            AnimatedVisibility(visible = ex.expanded) {
+                GoalDayLoadsPanel(row = row, loads = ex.loads, onToggleOff = ex.onToggleOff)
+            }
+        }
     }
 }
 
 @Composable
-private fun DayPlanRowContent(row: DayPlanRow, dayName: String, dayDate: String, mode: DayPlanMode) {
+private fun DayPlanRowContent(row: DayPlanRow, name: String, date: String, mode: DayPlanMode, onClick: () -> Unit) {
     val neutral = isNeutralMark(row, mode)
     val statusCd = stringResource(
         when {
+            row.offDay -> R.string.goal_day_off_cd
             neutral -> R.string.goal_day_neutral_cd
             else -> row.status.contentDescriptionRes()
         },
@@ -200,16 +239,17 @@ private fun DayPlanRowContent(row: DayPlanRow, dayName: String, dayDate: String,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .clickable(onClickLabel = stringResource(R.string.goal_day_expand_cd, name), onClick = onClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (neutral) {
-            NeutralDayMark(contentDescription = statusCd)
-        } else {
-            DayStatusMark(row = row, contentDescription = statusCd)
+        when {
+            row.offDay -> OffDayMark(contentDescription = statusCd)
+            neutral -> NeutralDayMark(contentDescription = statusCd)
+            else -> DayStatusMark(row = row, contentDescription = statusCd)
         }
         Spacer(Modifier.width(12.dp))
-        DayPlanDayLabels(row = row, dayName = dayName, dayDate = dayDate, modifier = Modifier.weight(1f))
+        DayPlanDayLabels(row = row, dayName = name, dayDate = date, modifier = Modifier.weight(1f))
         DayPlanAmountColumn(row = row, mode = mode)
     }
 }
@@ -233,6 +273,21 @@ private fun DayPlanStatus.contentDescriptionRes(): Int = when (this) {
     DayPlanStatus.PAST_MISSED -> R.string.goal_day_missed_cd
     DayPlanStatus.FUTURE -> R.string.goal_day_future_cd
     DayPlanStatus.FUTURE_BOOKED -> R.string.goal_day_booked_cd
+}
+
+@Composable
+private fun OffDayMark(contentDescription: String) {
+    val brand = LocalBrandPalette.current
+    Box(
+        modifier = Modifier
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(brand.container)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(AppIcons.DarkMode, contentDescription = null, tint = brand.textSecondary, modifier = Modifier.size(16.dp))
+    }
 }
 
 @Composable
@@ -281,11 +336,14 @@ private fun DayPlanAmountColumn(row: DayPlanRow, mode: DayPlanMode) {
     val futureEmpty = row.status == DayPlanStatus.FUTURE
     val booked = row.status == DayPlanStatus.FUTURE_BOOKED
     val amount = when {
+        row.offDay && !row.gross.isPositive() -> "—"
+        row.offDay -> row.gross.wholeDollars()
         futureEmpty && mode != DayPlanMode.PLAN -> "—"
         futureEmpty -> row.needed.wholeDollars()
         else -> row.gross.wholeDollars()
     }
     val caption = when {
+        row.offDay -> stringResource(R.string.goal_day_off)
         futureEmpty && mode == DayPlanMode.GOAL_MET -> stringResource(R.string.goal_day_goal_closed)
         futureEmpty && mode == DayPlanMode.NO_GOAL -> ""
         futureEmpty -> stringResource(R.string.goal_day_needed)

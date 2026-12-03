@@ -25,8 +25,31 @@
     <string name="goal_breakeven_setup">Add weekly fixed costs to see breakeven</string>
     <string name="goal_fixed_costs_label">Weekly fixed costs (optional)</string>
     <string name="goal_fixed_costs_hint">Truck, trailer, insurance — for the breakeven mark</string>
+    <string name="goal_day_plan_norm_workdays">Daily norm (goal ÷ work days: %1$d)</string>
+    <string name="goal_day_off">day off / reset</string>
+    <string name="goal_day_off_cd">Day off or 34-hour reset</string>
+    <string name="goal_day_mark_off">Mark day off / 34h reset</string>
+    <string name="goal_day_mark_work">Make it a work day</string>
+    <string name="goal_day_no_loads">No loads on this day</string>
+    <string name="goal_day_load_share">%1$s of %2$s</string>
+    <string name="goal_tonu_tag">TONU</string>
+    <string name="goal_day_expand_cd">Show loads for %1$s</string>
+    <string name="goal_need_title">What load do I need?</string>
+    <string name="goal_need_summary">%1$s to go · work days left: %2$d</string>
+    <string name="goal_need_one_load">One load of ~%1$s at %2$s</string>
+    <string name="goal_need_two_loads">or two loads of %1$s each</string>
+    <string name="goal_need_rate_label">Rate: %1$s</string>
+    <string name="goal_need_offer_label">Broker offer</string>
+    <string name="goal_need_offer_closes">This load closes the week</string>
+    <string name="goal_need_offer_left">After it, %1$s still to go</string>
+    <string name="goal_history_title">Past weeks</string>
+    <string name="goal_history_vs_last">%1$s vs last week</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d load</item>
         <item quantity="other">%d loads</item>
+    </plurals>
+    <plurals name="goal_streak_weeks">
+        <item quantity="one">%d week in a row</item>
+        <item quantity="other">%d weeks in a row</item>
     </plurals>
 </resources>

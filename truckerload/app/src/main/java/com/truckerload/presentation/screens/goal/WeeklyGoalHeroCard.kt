@@ -79,6 +79,7 @@ internal fun GoalHeroCard(
     lastWeekGross: Double = 0.0,
     onQuickGoal: (Double) -> Unit = onSuggestedGoal,
     basis: GoalHeroBasis = GoalHeroBasis(),
+    streakWeeks: Int = 0,
 ) {
     val brand = LocalBrandPalette.current
     val openDrawer = LocalOpenDrawer.current
@@ -151,8 +152,16 @@ internal fun GoalHeroCard(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp),
             )
         }
-        if (!isEditingGoal && GoalHeadline.isGoalMet(progress)) {
-            GoalMetBadge(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp))
+        val met = !isEditingGoal && GoalHeadline.isGoalMet(progress)
+        if (met || (!isEditingGoal && streakWeeks >= 2)) {
+            Row(
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (met) GoalMetBadge()
+                GoalStreakChip(weeks = streakWeeks)
+            }
         }
         when {
             isEditingGoal -> Column(
