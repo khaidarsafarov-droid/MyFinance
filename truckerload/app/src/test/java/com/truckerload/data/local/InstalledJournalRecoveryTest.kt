@@ -106,6 +106,9 @@ class InstalledJournalRecoveryTest {
         check(external != null)
         File(external, "backups/$sourcePart").mkdirs()
         File(external, "backups/$sourcePart/journal.tlb").writeText("backup-body")
+        // Finish the legacy-to-internal move before recovery. App startup does the
+        // same move on a background thread and can delete the file mid-copy.
+        MediaStorageMigration.run(context, null)
         auth.logout()
         AuthStore.resetForTests()
 
