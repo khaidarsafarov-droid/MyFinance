@@ -13,6 +13,7 @@ private const val KEY_VIEW_MODE = "goal_view_mode"
 private const val KEY_FIXED_COSTS = "goal_weekly_fixed_costs"
 private const val KEY_OFF_DAYS = "goal_off_days"
 private const val OFF_DAYS_KEEP_DAYS = 70L
+private const val KEY_NUDGES = "goal_nudges_enabled"
 
 /**
  * Goal-screen options that are not the goal amount itself: gross vs after-diesel
@@ -49,6 +50,16 @@ class GoalPlanPrefs(context: Context, userId: String = defaultGoalUserId(context
     private fun readOffDays(): Set<LocalDate> = prefs.getStringSet(KEY_OFF_DAYS, emptySet()).orEmpty()
         .mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
         .toSet()
+
+    private val _nudgesEnabled = MutableStateFlow(prefs.getBoolean(KEY_NUDGES, true))
+
+    /** Thursday / Saturday goal pushes; on by default, off from the goal edit form. */
+    val nudgesEnabled: StateFlow<Boolean> = _nudgesEnabled.asStateFlow()
+
+    fun setNudgesEnabled(on: Boolean) {
+        prefs.edit { putBoolean(KEY_NUDGES, on) }
+        _nudgesEnabled.value = on
+    }
 
     fun setViewMode(mode: GoalViewMode) {
         prefs.edit { putString(KEY_VIEW_MODE, mode.name) }

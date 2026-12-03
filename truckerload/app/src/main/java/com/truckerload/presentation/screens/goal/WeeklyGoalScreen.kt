@@ -2,6 +2,7 @@ package com.truckerload.presentation.screens.goal
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +39,7 @@ import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.focusAfterNavigate
 import com.truckerload.presentation.utils.useNavigationRail
+import com.truckerload.presentation.utils.useTwoPaneLayout
 import com.truckerload.utils.FeedbackManager
 import com.truckerload.utils.GoalCelebrationStore
 import java.time.LocalDate
@@ -123,6 +125,7 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
             onModeChange = viewModel::setViewMode,
             fixedCostsInput = uiState.fixedCostsInput,
             onFixedCostsChange = viewModel::onFixedCostsInputChange,
+            onNudgesChange = viewModel::setNudgesEnabled,
             tools = uiState.tools,
             onToggleOffDay = viewModel::toggleOffDay,
             modifier = Modifier
@@ -158,22 +161,17 @@ internal fun WeeklyGoalContent(
     onModeChange: (GoalViewMode) -> Unit = {},
     fixedCostsInput: String = "",
     onFixedCostsChange: (String) -> Unit = {},
+    onNudgesChange: (Boolean) -> Unit = {},
     tools: GoalPlanToolsUi = GoalPlanToolsUi(),
     onToggleOffDay: (LocalDate) -> Unit = {},
 ) {
-    val brand = LocalBrandPalette.current
-    val bottomGap = if (useNavigationRail()) 24.dp else 96.dp
-    Column(
-        modifier = modifier
-            .background(brand.page)
-            .verticalContentScroll(),
-    ) {
-        // The day plan stays on gross (it is built from load shares); only the header switches basis.
-        val headerProgress = if (basis.mode == GoalViewMode.AFTER_DIESEL) {
-            GoalNetMath.afterDiesel(progress, basis.weekDiesel)
-        } else {
-            progress
-        }
+    // The day plan stays on gross (it is built from load shares); only the header switches basis.
+    val headerProgress = if (basis.mode == GoalViewMode.AFTER_DIESEL) {
+        GoalNetMath.afterDiesel(progress, basis.weekDiesel)
+    } else {
+        progress
+    }
+    val hero: @Composable () -> Unit = {
         GoalHeroCard(
             progress = headerProgress,
             isEditingGoal = isEditingGoal,
@@ -195,19 +193,12 @@ internal fun WeeklyGoalContent(
                 onModeChange = onModeChange,
                 fixedCostsInput = fixedCostsInput,
                 onFixedCostsChange = onFixedCostsChange,
+                onNudgesChange = onNudgesChange,
             ),
             streakWeeks = GoalPlanTools.streak(tools.history),
         )
-        Spacer(Modifier.height(16.dp))
-        // Loads are gross, so the helper works on the gross remainder.
-        if (showsLoadNeed(progress)) {
-            GoalLoadNeedCard(
-                remaining = progress.remainingAmount,
-                workDaysLeft = progress.daysRemainingInWeek,
-                weekRate = GoalHeadline.ratePerMile(progress.currentGross, progress.totalMiles),
-            )
-            Spacer(Modifier.height(16.dp))
-        }
+    }
+    val plan: @Composable () -> Unit = {
         if (paceUnlocked) {
             WeeklyGoalDayPlanCard(
                 progress = progress,
@@ -226,10 +217,69 @@ internal fun WeeklyGoalContent(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
+    }
+    GoalColumns(
+        sections = GoalSections(
+            hero = hero,
+            loadNeed = { GoalLoadNeedSection(progress) },
+            plan = plan,
+            history = { GoalHistoryCard(history = tools.history, currentGross = progress.currentGross) },
+        ),
+        modifier = modifier,
+    )
+}
+
+/** Screen blocks, arranged in one column on phones and two on wide tablets. */
+internal class GoalSections(
+    val hero: @Composable () -> Unit,
+    val loadNeed: @Composable () -> Unit,
+    val plan: @Composable () -> Unit,
+    val history: @Composable () -> Unit,
+)
+
+@Composable
+private fun GoalColumns(sections: GoalSections, modifier: Modifier = Modifier) {
+    val brand = LocalBrandPalette.current
+    val bottomGap = if (useNavigationRail()) 24.dp else 96.dp
+    if (useTwoPaneLayout()) {
+        // Tablet: hero, helper and history on the left; the day plan stays visible on the right.
+        Row(modifier = modifier.background(brand.page)) {
+            Column(modifier = Modifier.weight(1f).verticalContentScroll()) {
+                sections.hero()
+                Spacer(Modifier.height(16.dp))
+                sections.loadNeed()
+                sections.history()
+                Spacer(Modifier.height(bottomGap))
+            }
+            Column(modifier = Modifier.weight(1f).verticalContentScroll()) {
+                Spacer(Modifier.height(16.dp))
+                sections.plan()
+                Spacer(Modifier.height(bottomGap))
+            }
+        }
+        return
+    }
+    Column(modifier = modifier.background(brand.page).verticalContentScroll()) {
+        sections.hero()
         Spacer(Modifier.height(16.dp))
-        GoalHistoryCard(history = tools.history, currentGross = progress.currentGross)
+        sections.loadNeed()
+        sections.plan()
+        Spacer(Modifier.height(16.dp))
+        sections.history()
         Spacer(Modifier.height(bottomGap))
     }
+}
+
+/** Loads are gross, so the helper works on the gross remainder. */
+@Composable
+private fun GoalLoadNeedSection(progress: WeeklyGoalProgress) {
+    if (!showsLoadNeed(progress)) return
+    GoalLoadNeedCard(
+        remaining = progress.remainingAmount,
+        workDaysLeft = progress.daysRemainingInWeek,
+        weekRate = GoalHeadline.ratePerMile(progress.currentGross, progress.totalMiles),
+    )
+    Spacer(Modifier.height(16.dp))
 }
 
 private fun showsLoadNeed(p: WeeklyGoalProgress): Boolean =

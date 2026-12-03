@@ -38,6 +38,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.truckerload.R
+import com.truckerload.domain.goal.PaceStatus
 import com.truckerload.domain.week.WeekStartDay
 import com.truckerload.widget.WidgetCabinColors
 import com.truckerload.widget.WidgetDeepLink
@@ -72,6 +73,18 @@ internal data class HudDay(val label: String, val amount: String, val isToday: B
 
 internal data class HudModel(val texts: HudTexts, val fraction: Float, val goalMet: Boolean, val hasGoal: Boolean, val days: List<HudDay>)
 
+/** «$6,800 left · $2,267/day» or «· ahead» — the long goal line also tells the pace (GB-73 widget). */
+internal fun remainingWithPace(context: Context, shown: WidgetStats, remaining: String): String = when {
+    shown.goalPaceStatus == PaceStatus.AHEAD.name -> context.getString(R.string.widget_goal_remaining_ahead, remaining)
+
+    shown.goalPaceStatus == PaceStatus.BEHIND.name && shown.goalDailyNeeded > 0.0 -> {
+        val perDay = WidgetStatsFormatter.formatShortUsd(shown.goalDailyNeeded)
+        context.getString(R.string.widget_goal_remaining_behind, remaining, perDay)
+    }
+
+    else -> context.getString(R.string.widget_goal_remaining, remaining)
+}
+
 @Suppress("LongMethod", "CyclomaticComplexMethod")
 internal fun hudModel(
     context: Context,
@@ -103,7 +116,7 @@ internal fun hudModel(
     val secondFull = when {
         !hasGoal -> null
         goalMet -> context.getString(R.string.widget_goal_over, full(over))
-        else -> context.getString(R.string.widget_goal_remaining, full(remaining))
+        else -> remainingWithPace(context, shown, full(remaining))
     }
     val secondShort = when {
         !hasGoal -> null

@@ -7,18 +7,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.goal.GoalHeadline
+import com.truckerload.presentation.theme.AppSwitchDefaults
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.UiDimens
@@ -39,6 +44,7 @@ internal fun WeeklyGoalEditForm(
     modifier: Modifier = Modifier,
     fixedCostsInput: String = "",
     onFixedCostsChange: (String) -> Unit = {},
+    nudges: GoalNudgeToggle? = null,
 ) {
     val brand = LocalBrandPalette.current
     Column(modifier = modifier.fillMaxWidth()) {
@@ -56,6 +62,7 @@ internal fun WeeklyGoalEditForm(
         )
         SuggestedGoalRow(suggestedGoals = suggestedGoals, onSuggestedGoal = onSuggestedGoal)
         FixedCostsField(value = fixedCostsInput, onValueChange = onFixedCostsChange)
+        nudges?.let { NudgeSwitchRow(it) }
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -129,5 +136,31 @@ private fun SuggestedGoalRow(suggestedGoals: List<Double>, onSuggestedGoal: (Dou
                 }
             }
         }
+    }
+}
+
+/** Thursday / Saturday goal reminders switch (GB-73 P3). */
+internal data class GoalNudgeToggle(val on: Boolean, val onChange: (Boolean) -> Unit)
+
+@Composable
+private fun NudgeSwitchRow(toggle: GoalNudgeToggle) {
+    val brand = LocalBrandPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .toggleable(value = toggle.on, role = Role.Switch, onValueChange = toggle.onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            val title = stringResource(R.string.goal_nudge_toggle)
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = brand.textPrimary)
+            Text(
+                stringResource(R.string.goal_nudge_toggle_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = brand.textSecondary,
+            )
+        }
+        Switch(checked = toggle.on, onCheckedChange = null, colors = AppSwitchDefaults.colors())
     }
 }

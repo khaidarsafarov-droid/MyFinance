@@ -44,6 +44,17 @@
     <string name="goal_need_offer_left">After it, %1$s still to go</string>
     <string name="goal_history_title">Past weeks</string>
     <string name="goal_history_vs_last">%1$s vs last week</string>
+    <string name="goal_nudge_channel_name">Weekly goal</string>
+    <string name="goal_nudge_toggle">Thursday and Saturday goal reminders</string>
+    <string name="goal_nudge_toggle_hint">Two a week, never at night</string>
+    <string name="goal_nudge_push_title">%1$s to your goal</string>
+    <string name="goal_nudge_push_body">Work days left: %1$d — one load of ~%2$s at %3$s closes the week.</string>
+    <string name="goal_nudge_met_title">Week closed: %1$s (+%2$s)</string>
+    <string name="goal_nudge_met_body">Raise the bar for next week?</string>
+    <string name="goal_nudge_short_title">%1$s of %2$s this week</string>
+    <string name="goal_nudge_short_body">%1$s short. Set next week\'s goal while it\'s fresh.</string>
+    <string name="widget_goal_remaining_ahead">%1$s left · ahead</string>
+    <string name="widget_goal_remaining_behind">%1$s left · %2$s/day</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d load</item>
         <item quantity="other">%d loads</item>

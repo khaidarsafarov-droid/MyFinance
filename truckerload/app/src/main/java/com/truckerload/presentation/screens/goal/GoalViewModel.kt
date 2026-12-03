@@ -22,6 +22,7 @@ import com.truckerload.domain.model.Load
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.ux.UxMotivation
 import com.truckerload.domain.week.WeekStartRuntime
+import com.truckerload.sync.GoalNudgeWorker
 import com.truckerload.utils.AppTime
 import com.truckerload.utils.getPreviousWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
@@ -162,6 +163,8 @@ class GoalViewModel @Inject constructor(
     }
 
     init {
+        // Thursday / Saturday pushes start once the driver has used the goal tab (KEEP = idempotent).
+        runCatching { GoalNudgeWorker.schedule(appContext) }
         viewModelScope.launch {
             combine(
                 motionReady,
@@ -187,6 +190,7 @@ class GoalViewModel @Inject constructor(
                             mode = snap.mode,
                             weekDiesel = feed.weekDiesel,
                             fixedCosts = Money.fromDollars(snap.fixed),
+                            nudgesOn = planPrefs.nudgesEnabled.value,
                         ),
                         dayPlan = if (ready) feed.dayPlan else it.dayPlan,
                     )
@@ -208,6 +212,11 @@ class GoalViewModel @Inject constructor(
     }
 
     fun setViewMode(mode: GoalViewMode) = planPrefs.setViewMode(mode)
+
+    fun setNudgesEnabled(on: Boolean) {
+        planPrefs.setNudgesEnabled(on)
+        _uiState.update { it.copy(basis = it.basis.copy(nudgesOn = on)) }
+    }
 
     fun toggleOffDay(date: LocalDate) = planPrefs.toggleOffDay(date, AppTime.localDate())
 
@@ -312,6 +321,8 @@ data class GoalBasisUi(
     val weekDiesel: Money = Money.ZERO,
     /** Weekly fixed truck costs; zero = breakeven mark off. */
     val fixedCosts: Money = Money.ZERO,
+    /** Thursday / Saturday goal pushes. */
+    val nudgesOn: Boolean = true,
 )
 
 /** P2 tools: loads behind each day, closed-week history, work days in the week. */

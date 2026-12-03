@@ -183,6 +183,7 @@ internal fun GoalHeroCard(
                     onSuggestedGoal = onSuggestedGoal,
                     fixedCostsInput = basis.fixedCostsInput,
                     onFixedCostsChange = basis.onFixedCostsChange,
+                    nudges = GoalNudgeToggle(on = basis.basis.nudgesOn, onChange = basis.onNudgesChange),
                 )
             }
 
@@ -212,6 +213,7 @@ internal data class GoalHeroBasis(
     val onModeChange: (GoalViewMode) -> Unit = {},
     val fixedCostsInput: String = "",
     val onFixedCostsChange: (String) -> Unit = {},
+    val onNudgesChange: (Boolean) -> Unit = {},
 )
 
 internal fun Money.wholeDollars(): String = MoneyFormat.formatCurrency(this, decimals = 0)

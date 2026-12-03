@@ -44,6 +44,17 @@
     <string name="goal_need_offer_left">Después faltarán %1$s</string>
     <string name="goal_history_title">Semanas anteriores</string>
     <string name="goal_history_vs_last">%1$s frente a la semana pasada</string>
+    <string name="goal_nudge_channel_name">Meta semanal</string>
+    <string name="goal_nudge_toggle">Recordatorios de meta el jueves y el sábado</string>
+    <string name="goal_nudge_toggle_hint">Dos por semana, nunca de noche</string>
+    <string name="goal_nudge_push_title">Faltan %1$s para tu meta</string>
+    <string name="goal_nudge_push_body">Días de trabajo: %1$d — una carga de ~%2$s a %3$s cierra la semana.</string>
+    <string name="goal_nudge_met_title">Semana cerrada: %1$s (+%2$s)</string>
+    <string name="goal_nudge_met_body">¿Subir la meta para la próxima semana?</string>
+    <string name="goal_nudge_short_title">%1$s de %2$s esta semana</string>
+    <string name="goal_nudge_short_body">Faltaron %1$s. Fija la meta de la próxima semana ahora.</string>
+    <string name="widget_goal_remaining_ahead">Faltan %1$s · adelantado</string>
+    <string name="widget_goal_remaining_behind">Faltan %1$s · %2$s/día</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d carga</item>
         <item quantity="many">%d cargas</item>
