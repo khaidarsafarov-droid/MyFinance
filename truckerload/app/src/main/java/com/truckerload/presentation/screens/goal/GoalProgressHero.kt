@@ -163,7 +163,7 @@ internal fun GoalProgressHero(
                 fontFeatureSettings = "tnum",
                 textDecoration = if (viewingCurrentWeek) TextDecoration.Underline else null,
             ),
-            modifier = GoalAmountModifier(viewingCurrentWeek, editLabel, onStartEdit),
+            modifier = Modifier.goalOfAmount(viewingCurrentWeek, editLabel, onStartEdit),
             maxLines = 1,
         )
     }
@@ -226,7 +226,7 @@ internal fun GoalProgressHero(
             )
             HeroTile(
                 label = stringResource(R.string.goal_tile_per_day),
-                value = PerDayLabel(progress, viewingCurrentWeek, premium, premiumValue),
+                value = perDayLabel(progress, viewingCurrentWeek, premium, premiumValue),
                 valueColor = if (premium) brand.heroText else brand.goldOnHero,
                 modifier = Modifier.weight(1f),
             )
@@ -273,20 +273,20 @@ private fun GoalBasisToggle(mode: GoalViewMode, onModeChange: (GoalViewMode) -> 
 }
 
 @Composable
-private fun GoalAmountModifier(viewingCurrentWeek: Boolean, editLabel: String, onStartEdit: () -> Unit): Modifier {
-    val padding = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 6.dp)
-    if (!viewingCurrentWeek) return Modifier.padding(start = 8.dp).then(padding)
-    return Modifier
+private fun Modifier.goalOfAmount(viewingCurrentWeek: Boolean, editLabel: String, onEdit: () -> Unit): Modifier {
+    val inset = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 6.dp)
+    if (!viewingCurrentWeek) return this.padding(start = 8.dp).then(inset)
+    return this
         .padding(start = 4.dp)
         .clip(RoundedCornerShape(8.dp))
-        .clickable(role = Role.Button, onClickLabel = editLabel, onClick = onStartEdit)
-        .then(padding)
+        .clickable(role = Role.Button, onClickLabel = editLabel, onClick = onEdit)
+        .then(inset)
 }
 
 /** Closed weeks have no remainder to spread, so the per-day tile stays blank instead of $0. */
 @Composable
 @Suppress("MaxLineLength")
-private fun PerDayLabel(progress: WeeklyGoalProgress, viewingCurrentWeek: Boolean, premium: Boolean, premiumValue: String): String = when {
+private fun perDayLabel(progress: WeeklyGoalProgress, viewingCurrentWeek: Boolean, premium: Boolean, premiumValue: String): String = when {
     !premium -> premiumValue
     viewingCurrentWeek || progress.dailyTargetNeeded.isPositive() -> progress.dailyTargetNeeded.wholeDollars()
     else -> stringResource(R.string.goal_value_none)
