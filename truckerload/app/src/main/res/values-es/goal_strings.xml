@@ -59,6 +59,8 @@
     <string name="goal_premium_teaser_body">Mira si vas adelantado o atrasado, cuánto necesita cada día, el dinero tras diésel y la carga que cierra la semana.</string>
     <string name="goal_premium_teaser_action">Ver Premium</string>
     <string name="goal_premium_value">Premium</string>
+    <string name="goal_back_to_current_week">Volver a esta semana</string>
+    <string name="goal_value_none">—</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d carga</item>
         <item quantity="many">%d cargas</item>

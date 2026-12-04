@@ -80,12 +80,12 @@ internal fun GoalHeroCard(
     onQuickGoal: (Double) -> Unit = onSuggestedGoal,
     basis: GoalHeroBasis = GoalHeroBasis(),
     streakWeeks: Int = 0,
+    paging: GoalWeekPaging = GoalWeekPaging(),
 ) {
     val brand = LocalBrandPalette.current
     val openDrawer = LocalOpenDrawer.current
     val showMenu = !useNavigationRail()
     val onHero = brand.heroText
-    val onHeroMuted = brand.heroTextMuted
 
     Column(
         modifier = modifier
@@ -113,7 +113,7 @@ internal fun GoalHeroCard(
                 }
             }
             Spacer(Modifier.weight(1f))
-            if (!isEditingGoal) {
+            if (!isEditingGoal && paging.viewingCurrentWeek) {
                 Box(
                     modifier = Modifier
                         .size(UiDimens.ToolbarTouchTarget)
@@ -144,14 +144,13 @@ internal fun GoalHeroCard(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp),
         )
-        if (progress.weekLabel.isNotBlank()) {
-            Text(
-                text = progress.weekLabel,
-                color = onHeroMuted,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp),
-            )
-        }
+        GoalWeekSwitcher(
+            weekLabel = progress.weekLabel,
+            paging = paging,
+            onHero = onHero,
+            accent = brand.goldOnHero,
+            modifier = Modifier.padding(top = 2.dp),
+        )
         val met = !isEditingGoal && GoalHeadline.isGoalMet(progress)
         if (met || (!isEditingGoal && streakWeeks >= 2)) {
             Row(
@@ -193,6 +192,7 @@ internal fun GoalHeroCard(
                 lastWeekGross = lastWeekGross,
                 onQuickGoal = onQuickGoal,
                 onCustom = onStartEdit,
+                viewingCurrentWeek = paging.viewingCurrentWeek,
             )
 
             else -> GoalProgressHero(
@@ -200,6 +200,7 @@ internal fun GoalHeroCard(
                 motionSettled = motionSettled,
                 onStartEdit = onStartEdit,
                 basis = basis,
+                viewingCurrentWeek = paging.viewingCurrentWeek,
             )
         }
     }

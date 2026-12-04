@@ -59,6 +59,8 @@
     <string name="goal_premium_teaser_body">See if you\'re ahead or behind, what each day needs, after-diesel money and the load that closes the week.</string>
     <string name="goal_premium_teaser_action">See Premium</string>
     <string name="goal_premium_value">Premium</string>
+    <string name="goal_back_to_current_week">Back to this week</string>
+    <string name="goal_value_none">—</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d load</item>
         <item quantity="other">%d loads</item>

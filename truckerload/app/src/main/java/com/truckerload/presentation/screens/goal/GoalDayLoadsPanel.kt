@@ -32,7 +32,8 @@ import com.truckerload.presentation.theme.LocalBrandPalette
  * (Gemini Goal review, P2).
  */
 @Composable
-internal fun GoalDayLoadsPanel(row: DayPlanRow, loads: List<DayLoadShare>, onToggleOff: () -> Unit) {
+@Suppress("MaxLineLength")
+internal fun GoalDayLoadsPanel(row: DayPlanRow, loads: List<DayLoadShare>, onToggleOff: () -> Unit, allowOffToggle: Boolean = true) {
     val brand = LocalBrandPalette.current
     Column(
         modifier = Modifier
@@ -51,27 +52,35 @@ internal fun GoalDayLoadsPanel(row: DayPlanRow, loads: List<DayLoadShare>, onTog
             )
         }
         loads.forEach { load -> DayLoadLine(load) }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clickable(role = Role.Button, onClick = onToggleOff),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                if (row.offDay) AppIcons.Today else AppIcons.DarkMode,
-                contentDescription = null,
-                tint = brand.primary,
-                modifier = Modifier.size(18.dp),
-            )
-            Text(
-                text = stringResource(if (row.offDay) R.string.goal_day_mark_work else R.string.goal_day_mark_off),
-                color = brand.primary,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 8.dp),
-            )
+        if (allowOffToggle) {
+            OffDayToggle(row = row, onToggleOff = onToggleOff)
         }
+    }
+}
+
+@Composable
+private fun OffDayToggle(row: DayPlanRow, onToggleOff: () -> Unit) {
+    val brand = LocalBrandPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onToggleOff),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            if (row.offDay) AppIcons.Today else AppIcons.DarkMode,
+            contentDescription = null,
+            tint = brand.primary,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            text = stringResource(if (row.offDay) R.string.goal_day_mark_work else R.string.goal_day_mark_off),
+            color = brand.primary,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 8.dp),
+        )
     }
 }
 
