@@ -45,11 +45,10 @@ fun resolveMapsApiKey(): String {
     return read("local.defaults.properties")
 }
 
-fun String.escapeForBuildConfigString(): String =
-    replace("\\", "\\\\")
-        .replace("\"", "\\\"")
-        .replace("\r", "")
-        .replace("\n", "")
+fun String.escapeForBuildConfigString(): String = replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\r", "")
+    .replace("\n", "")
 
 // Crash reporting stays off for debug and release. A google-services.json on disk
 // must not apply a Google plugin or turn crash uploads back on.
@@ -238,6 +237,13 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// SDKs the unit tests pin with @Config (28, 33, 34), plus the newest jar Robolectric
+// still resolves up front. Seeded into a local Maven repo so tests do not fetch them.
+val robolectricSdk = configurations.create("robolectricSdk") {
+    isCanBeResolved = true
+    isCanBeConsumed = false
+}
+
 dependencies {
     implementation(project(":shared:contract"))
     implementation(project(":shared:domain"))
@@ -349,6 +355,11 @@ dependencies {
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.robolectric)
+    // Robolectric otherwise downloads these at test time and CI flakes on Maven.
+    add("robolectricSdk", "org.robolectric:android-all-instrumented:9-robolectric-4913185-2-i7")
+    add("robolectricSdk", "org.robolectric:android-all-instrumented:13-robolectric-9030017-i7")
+    add("robolectricSdk", "org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    add("robolectricSdk", "org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(platform(libs.androidx.compose.bom))
@@ -638,8 +649,25 @@ detekt {
 }
 
 // Robolectric screenshot tests (NATIVE graphics) outgrow Gradle's 512 MB default test heap.
+// The SDK jars are copied into a Maven layout first; Robolectric uses a jar it already
+// finds and does not open a second download that has been failing in CI.
 tasks.withType<Test>().configureEach {
     maxHeapSize = "2g"
+    val repo = layout.buildDirectory.dir("robolectric-maven")
+    dependsOn(robolectricSdk)
+    systemProperty("maven.repo.local", repo.get().asFile.absolutePath)
+    doFirst {
+        val root = repo.get().asFile
+        robolectricSdk.resolvedConfiguration.resolvedArtifacts.forEach { artifact ->
+            val id = artifact.moduleVersion.id
+            val groupPath = id.group.replace('.', '/')
+            val dest = root.resolve("$groupPath/${id.name}/${id.version}/${id.name}-${id.version}.jar")
+            dest.parentFile.mkdirs()
+            if (!dest.exists() || dest.length() != artifact.file.length()) {
+                artifact.file.copyTo(dest, overwrite = true)
+            }
+        }
+    }
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {

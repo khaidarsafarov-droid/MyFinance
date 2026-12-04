@@ -48,7 +48,7 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
     LaunchedEffect(motionSettled) {
         if (motionSettled) viewModel.onMotionSettled()
     }
-    GoalCelebrationEffect(motionSettled, progress)
+    GoalCelebrationEffect(motionSettled, progress, uiState.viewingCurrentWeek)
 
     // Same contextual paywall the rest of the app opens from a teaser. The goal
     // numbers stay free; pace, day plan, and after-diesel open this overlay.
@@ -99,6 +99,12 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
             premium = goalPremium,
             tools = uiState.tools,
             onToggleOffDay = viewModel::toggleOffDay,
+            paging = GoalWeekPaging(
+                viewingCurrentWeek = uiState.viewingCurrentWeek,
+                onPreviousWeek = { viewModel.stepWeek(-1) },
+                onNextWeek = { viewModel.stepWeek(1) },
+                onBackToCurrentWeek = viewModel::backToCurrentWeek,
+            ),
             modifier = Modifier
                 .fillMaxSize()
                 .focusAfterNavigate(key = "weekly-goal", enabled = motionSettled)
@@ -109,16 +115,18 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
 
 /** One haptic "goal reached" per week and target, after the tab transition settles. */
 @Composable
-private fun GoalCelebrationEffect(motionSettled: Boolean, progress: WeeklyGoalProgress?) {
+private fun GoalCelebrationEffect(motionSettled: Boolean, progress: WeeklyGoalProgress?, viewingCurrentWeek: Boolean) {
     val context = LocalContext.current
     LaunchedEffect(
         motionSettled,
+        viewingCurrentWeek,
         progress?.paceStatus,
         progress?.weekNumber,
         progress?.year,
         progress?.targetAmount,
     ) {
-        if (!motionSettled) return@LaunchedEffect
+        // A closed week that already met the goal must not celebrate while browsing history.
+        if (!motionSettled || !viewingCurrentWeek) return@LaunchedEffect
         val current = progress ?: return@LaunchedEffect
         if (current.paceStatus == PaceStatus.GOAL_MET &&
             !GoalCelebrationStore.wasCelebrated(
@@ -166,6 +174,7 @@ internal fun WeeklyGoalContent(
     premium: GoalPremiumUi = GoalPremiumUi(),
     tools: GoalPlanToolsUi = GoalPlanToolsUi(),
     onToggleOffDay: (LocalDate) -> Unit = {},
+    paging: GoalWeekPaging = GoalWeekPaging(),
 ) {
     // The day plan stays on gross (it is built from load shares); only the header switches basis.
     // Free users stay on gross: after-diesel is Premium.
@@ -200,6 +209,7 @@ internal fun WeeklyGoalContent(
                 premium = premium.unlocked,
             ),
             streakWeeks = if (premium.unlocked) GoalPlanTools.streak(tools.history) else 0,
+            paging = paging,
         )
     }
     val plan: @Composable () -> Unit = {
@@ -209,6 +219,7 @@ internal fun WeeklyGoalContent(
             motionSettled = motionSettled,
             tools = tools,
             onToggleOffDay = onToggleOffDay,
+            viewingCurrentWeek = paging.viewingCurrentWeek,
         )
     }
     val gross = progress.currentGross
@@ -217,7 +228,7 @@ internal fun WeeklyGoalContent(
         sections = GoalSections(
             hero = hero,
             // Free users get one teaser (on the day plan); the helper is named in it, not shown twice.
-            loadNeed = { if (premium.unlocked) GoalLoadNeedSection(progress) },
+            loadNeed = { if (premium.unlocked) GoalLoadNeedSection(progress, paging.viewingCurrentWeek) },
             plan = { GoalPremiumTeaser(premium, content = plan) },
             history = { if (premium.unlocked) historyCard() },
         ),
@@ -266,10 +277,10 @@ private fun GoalColumns(sections: GoalSections, modifier: Modifier = Modifier) {
     }
 }
 
-/** Loads are gross, so the helper works on the gross remainder. */
+/** Loads are gross, so the helper works on the gross remainder. Closed weeks have nothing left to plan. */
 @Composable
-private fun GoalLoadNeedSection(progress: WeeklyGoalProgress) {
-    if (!showsLoadNeed(progress)) return
+private fun GoalLoadNeedSection(progress: WeeklyGoalProgress, viewingCurrentWeek: Boolean) {
+    if (!showsLoadNeed(progress, viewingCurrentWeek)) return
     GoalLoadNeedCard(
         remaining = progress.remainingAmount,
         workDaysLeft = progress.daysRemainingInWeek,
@@ -278,5 +289,7 @@ private fun GoalLoadNeedSection(progress: WeeklyGoalProgress) {
     Spacer(Modifier.height(16.dp))
 }
 
-private fun showsLoadNeed(p: WeeklyGoalProgress): Boolean =
-    p.targetAmount.isPositive() && p.remainingAmount.isPositive() && p.daysRemainingInWeek > 0
+private fun showsLoadNeed(p: WeeklyGoalProgress, viewingCurrentWeek: Boolean): Boolean = viewingCurrentWeek &&
+    p.targetAmount.isPositive() &&
+    p.remainingAmount.isPositive() &&
+    p.daysRemainingInWeek > 0

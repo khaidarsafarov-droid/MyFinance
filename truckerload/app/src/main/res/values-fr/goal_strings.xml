@@ -59,6 +59,8 @@
     <string name="goal_premium_teaser_body">Voyez si vous êtes en avance ou en retard, ce qu\'il faut chaque jour, l\'argent après gasoil et le chargement qui boucle la semaine.</string>
     <string name="goal_premium_teaser_action">Voir Premium</string>
     <string name="goal_premium_value">Premium</string>
+    <string name="goal_back_to_current_week">Revenir à cette semaine</string>
+    <string name="goal_value_none">—</string>
     <plurals name="goal_loads_count">
         <item quantity="one">%d chargement</item>
         <item quantity="many">%d chargements</item>

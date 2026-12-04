@@ -66,6 +66,7 @@ internal fun GoalEmptyHero(
     lastWeekGross: Double,
     onQuickGoal: (Double) -> Unit,
     onCustom: () -> Unit,
+    viewingCurrentWeek: Boolean = true,
 ) {
     val brand = LocalBrandPalette.current
     val onHero = brand.heroText
@@ -86,6 +87,29 @@ internal fun GoalEmptyHero(
         maxLines = 1,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp),
     )
+    if (viewingCurrentWeek) {
+        GoalEmptySetters(
+            suggestedGoals = suggestedGoals,
+            lastWeekGross = lastWeekGross,
+            onQuickGoal = onQuickGoal,
+            onCustom = onCustom,
+            onHero = onHero,
+            onHeroSecondary = onHeroSecondary,
+        )
+    }
+    GoalLoadsContextLine(progress = progress)
+}
+
+/** Goal chips and the custom-amount button. Hidden on a closed week. */
+@Composable
+private fun GoalEmptySetters(
+    suggestedGoals: List<Double>,
+    lastWeekGross: Double,
+    onQuickGoal: (Double) -> Unit,
+    onCustom: () -> Unit,
+    onHero: Color,
+    onHeroSecondary: Color,
+) {
     Text(
         text = stringResource(R.string.goal_empty_cta),
         color = onHero,
@@ -121,30 +145,13 @@ internal fun GoalEmptyHero(
             )
         }
     }
-    Box(
-        modifier = Modifier
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .border(1.dp, onHero.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button, onClick = onCustom),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(R.string.goal_custom_amount),
-            color = onHero,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
+    CustomAmountButton(onHero = onHero, onCustom = onCustom)
     Text(
         text = stringResource(R.string.ux_goal_ownership_hint),
         color = onHeroSecondary,
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp),
     )
-    GoalLoadsContextLine(progress = progress)
 }
 
 @Composable
@@ -192,6 +199,27 @@ internal fun GoalMetBadge(modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 4.dp),
             maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun CustomAmountButton(onHero: Color, onCustom: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .border(1.dp, onHero.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, onClick = onCustom),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.goal_custom_amount),
+            color = onHero,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }

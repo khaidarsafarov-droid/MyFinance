@@ -66,6 +66,7 @@ internal fun WeeklyGoalDayPlanCard(
     modifier: Modifier = Modifier,
     tools: GoalPlanToolsUi = GoalPlanToolsUi(),
     onToggleOffDay: (LocalDate) -> Unit = {},
+    viewingCurrentWeek: Boolean = true,
 ) {
     val brand = LocalBrandPalette.current
     val shape = RoundedCornerShape(24.dp)
@@ -79,7 +80,7 @@ internal fun WeeklyGoalDayPlanCard(
             .border(1.dp, brand.cardBorder, shape)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        DayPlanHeader(progress = progress, workDays = tools.workDays)
+        DayPlanHeader(progress = progress, workDays = tools.workDays, showDaysLeft = viewingCurrentWeek)
         if (dayPlan != null) {
             Column(modifier = Modifier.padding(top = 8.dp)) {
                 val mode = when {
@@ -99,6 +100,7 @@ internal fun WeeklyGoalDayPlanCard(
                             loads = tools.dayLoads[row.date].orEmpty(),
                             onToggle = { expandedDate = if (expandedDate == key) null else key },
                             onToggleOff = { onToggleOffDay(row.date) },
+                            allowOffToggle = viewingCurrentWeek,
                         ),
                     )
                 }
@@ -123,7 +125,7 @@ internal fun WeeklyGoalDayPlanCard(
 }
 
 @Composable
-private fun DayPlanHeader(progress: WeeklyGoalProgress, workDays: Int) {
+private fun DayPlanHeader(progress: WeeklyGoalProgress, workDays: Int, showDaysLeft: Boolean) {
     val brand = LocalBrandPalette.current
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -147,7 +149,8 @@ private fun DayPlanHeader(progress: WeeklyGoalProgress, workDays: Int) {
             )
         }
         // Once the goal is met the hero badge says so; a "1 day left" chip would read as unfinished work.
-        if (!GoalHeadline.isGoalMet(progress)) {
+        // A closed week has no days left to plan, even though the calendar remainder is clamped to 1.
+        if (showDaysLeft && !GoalHeadline.isGoalMet(progress)) {
             DaysLeftChip(daysLeft = progress.daysRemainingInWeek)
         }
     }
@@ -159,6 +162,7 @@ internal data class DayExpansion(
     val loads: List<DayLoadShare> = emptyList(),
     val onToggle: () -> Unit = {},
     val onToggleOff: () -> Unit = {},
+    val allowOffToggle: Boolean = true,
 )
 
 @Composable
@@ -219,7 +223,12 @@ private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int, mod
                 onClick = ex.onToggle,
             )
             AnimatedVisibility(visible = ex.expanded) {
-                GoalDayLoadsPanel(row = row, loads = ex.loads, onToggleOff = ex.onToggleOff)
+                GoalDayLoadsPanel(
+                    row = row,
+                    loads = ex.loads,
+                    onToggleOff = ex.onToggleOff,
+                    allowOffToggle = ex.allowOffToggle,
+                )
             }
         }
     }

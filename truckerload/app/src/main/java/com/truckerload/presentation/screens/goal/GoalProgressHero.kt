@@ -70,6 +70,7 @@ internal fun GoalProgressHero(
     motionSettled: Boolean,
     onStartEdit: () -> Unit,
     basis: GoalHeroBasis = GoalHeroBasis(),
+    viewingCurrentWeek: Boolean = true,
 ) {
     val brand = LocalBrandPalette.current
     val premium = basis.premium
@@ -160,13 +161,9 @@ internal fun GoalProgressHero(
             color = onHeroSecondary,
             style = MaterialTheme.typography.titleMedium.copy(
                 fontFeatureSettings = "tnum",
-                textDecoration = TextDecoration.Underline,
+                textDecoration = if (viewingCurrentWeek) TextDecoration.Underline else null,
             ),
-            modifier = Modifier
-                .padding(start = 4.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(role = Role.Button, onClickLabel = editLabel, onClick = onStartEdit)
-                .padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 6.dp),
+            modifier = Modifier.goalOfAmount(viewingCurrentWeek, editLabel, onStartEdit),
             maxLines = 1,
         )
     }
@@ -199,7 +196,9 @@ internal fun GoalProgressHero(
         color = onHero,
         expectedColor = verdictColor,
     )
-    if (premium) GoalBreakevenLine(breakeven = breakeven, onSetup = onStartEdit)
+    if (premium && (breakeven != null || viewingCurrentWeek)) {
+        GoalBreakevenLine(breakeven = breakeven, onSetup = onStartEdit, allowSetup = viewingCurrentWeek)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -227,7 +226,7 @@ internal fun GoalProgressHero(
             )
             HeroTile(
                 label = stringResource(R.string.goal_tile_per_day),
-                value = if (premium) progress.dailyTargetNeeded.wholeDollars() else premiumValue,
+                value = perDayLabel(progress, viewingCurrentWeek, premium, premiumValue),
                 valueColor = if (premium) brand.heroText else brand.goldOnHero,
                 modifier = Modifier.weight(1f),
             )
@@ -273,9 +272,29 @@ private fun GoalBasisToggle(mode: GoalViewMode, onModeChange: (GoalViewMode) -> 
     }
 }
 
+@Composable
+private fun Modifier.goalOfAmount(viewingCurrentWeek: Boolean, editLabel: String, onEdit: () -> Unit): Modifier {
+    val inset = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 6.dp)
+    if (!viewingCurrentWeek) return this.padding(start = 8.dp).then(inset)
+    return this
+        .padding(start = 4.dp)
+        .clip(RoundedCornerShape(8.dp))
+        .clickable(role = Role.Button, onClickLabel = editLabel, onClick = onEdit)
+        .then(inset)
+}
+
+/** Closed weeks have no remainder to spread, so the per-day tile stays blank instead of $0. */
+@Composable
+@Suppress("MaxLineLength")
+private fun perDayLabel(progress: WeeklyGoalProgress, viewingCurrentWeek: Boolean, premium: Boolean, premiumValue: String): String = when {
+    !premium -> premiumValue
+    viewingCurrentWeek || progress.dailyTargetNeeded.isPositive() -> progress.dailyTargetNeeded.wholeDollars()
+    else -> stringResource(R.string.goal_value_none)
+}
+
 /** Breakeven status, or a one-tap prompt to enter weekly fixed costs. */
 @Composable
-private fun GoalBreakevenLine(breakeven: GoalBreakeven?, onSetup: () -> Unit) {
+private fun GoalBreakevenLine(breakeven: GoalBreakeven?, onSetup: () -> Unit, allowSetup: Boolean) {
     val brand = LocalBrandPalette.current
     val text = when {
         breakeven == null -> stringResource(R.string.goal_breakeven_setup)
@@ -289,13 +308,14 @@ private fun GoalBreakevenLine(breakeven: GoalBreakeven?, onSetup: () -> Unit) {
         )
     }
     val base = Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp)
+    val canEdit = breakeven == null && allowSetup
     Text(
         text = text,
         color = if (breakeven?.reached == true) brand.goldOnHero else brand.heroText.copy(alpha = HERO_SECONDARY_ALPHA),
         style = MaterialTheme.typography.bodyMedium.copy(
             fontFeatureSettings = "tnum",
-            textDecoration = if (breakeven == null) TextDecoration.Underline else null,
+            textDecoration = if (canEdit) TextDecoration.Underline else null,
         ),
-        modifier = if (breakeven == null) base.clickable(role = Role.Button, onClick = onSetup) else base,
+        modifier = if (canEdit) base.clickable(role = Role.Button, onClick = onSetup) else base,
     )
 }
