@@ -11,4 +11,4 @@
 
 ## Internal
 
-- `versionCode` 25, `versionName` 1.6.5. Goal stack #571–#577.
+- `versionCode` 26, `versionName` 1.6.5. Play Alpha already has 25. Goal stack #571–#577, plus Excel/CSV/PDF share and open.

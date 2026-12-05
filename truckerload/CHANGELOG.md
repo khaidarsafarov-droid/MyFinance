@@ -8,7 +8,7 @@
 - Sign in with Apple is reserved (`AuthProvider.APPLE`) and not implemented.
 - Roadmap: `docs/KMP_IOS_ROADMAP.md`.
 
-## [1.6.5] — unreleased (`versionCode` 25)
+## [1.6.5] — unreleased (`versionCode` 26; Play Alpha already has 25)
 
 - Weekly goal: whole dollars, pace verdict, one-tap empty state, and loads · miles · $/mi.
 - Gross / after-diesel toggle with a weekly breakeven mark.
