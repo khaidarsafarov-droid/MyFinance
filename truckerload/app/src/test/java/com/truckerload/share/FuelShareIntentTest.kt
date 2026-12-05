@@ -16,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34]) // Android 14 jar already seeded for CI (android-all-instrumented 14).
 class FuelShareIntentTest {
 
     @Test
