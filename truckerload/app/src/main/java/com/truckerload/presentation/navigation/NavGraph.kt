@@ -45,6 +45,8 @@ import com.truckerload.presentation.utils.AdaptiveScreenContainer
 import com.truckerload.presentation.utils.isTablet
 import com.truckerload.presentation.utils.useNavigationRail
 import com.truckerload.presentation.utils.useTwoPaneLayout
+import com.truckerload.share.PendingSharedImportStore
+import com.truckerload.share.pendingImportRoute
 import com.truckerload.widget.WidgetDeepLink
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
@@ -89,6 +91,16 @@ fun NavGraph(
             onSkip = { gate.onTelegramOnboardingFinished() },
         )
         return
+    }
+
+    val pendingImport by PendingSharedImportStore.flow.collectAsStateWithLifecycle()
+    val pendingRoute = pendingImportRoute(
+        item = pendingImport,
+        ready = isLoggedIn && needsSetup == false && needsTelegramOnboarding == false,
+    )
+    LaunchedEffect(pendingRoute) {
+        val route = pendingRoute ?: return@LaunchedEffect
+        navController.navigate(route) { launchSingleTop = true }
     }
 
     // Handle widget deep links only after NavHost is about to be composed (setup gates passed).

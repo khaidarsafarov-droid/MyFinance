@@ -87,6 +87,13 @@ class MiscExpenseViewModel @Inject constructor(
         editor.value = MiscExpenseEditorState(dateIso = formatIsoDate(System.currentTimeMillis()))
     }
 
+    fun openNewWithReceipt(path: String) {
+        editor.value = MiscExpenseEditorState(
+            dateIso = formatIsoDate(System.currentTimeMillis()),
+            receiptPhotoPath = path,
+        )
+    }
+
     fun openExisting(expense: MiscExpense) {
         editor.value = MiscExpenseEditorState(
             id = expense.id,

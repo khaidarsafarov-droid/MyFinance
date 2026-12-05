@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.share.ImportDestination
 import com.truckerload.presentation.components.TlOutlinedButton
+import com.truckerload.share.SharedImportHandoff
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.theme.AppTextFieldDefaults
@@ -60,10 +62,7 @@ import com.truckerload.domain.parser.DecimalInput
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddPaycheckScreen(
-    onSaved: () -> Unit,
-    onBack: () -> Unit,
-) {
+fun AddPaycheckScreen(onSaved: () -> Unit, onBack: () -> Unit) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
     val viewModel: AddPaycheckViewModel = hiltViewModel()
@@ -80,6 +79,9 @@ fun AddPaycheckScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     val (_, _, weekLabel) = getWeekRange(uiState.weekNumber, uiState.year)
+    SharedImportHandoff(ImportDestination.ADD_PAYCHECK) { uri, mime ->
+        viewModel.importFile(uri, mime)
+    }
     val fileLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri: Uri? ->
@@ -87,7 +89,6 @@ fun AddPaycheckScreen(
             viewModel.importFile(uri, null)
         }
     }
-
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {
