@@ -1,5 +1,6 @@
 package com.truckerload.domain.share
 
+import java.nio.charset.Charset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -75,6 +76,10 @@ class ShareOctetPolicyTest {
         assertEquals(SharedFileFormat.XLS, ShareFileFormats.detect(ShareOctetNames.MIME_XLS, "fuel.xls", null, ole))
         assertEquals(SharedFileFormat.CSV, ShareFileFormats.detect("text/csv", "fuel.csv", null, "a,b".toByteArray()))
         assertEquals(SharedFileFormat.PDF, ShareFileFormats.detect("application/pdf", "rate.pdf", null, "%PDF-1".toByteArray()))
+        val exe = "MZ".toByteArray(Charset.forName("US-ASCII"))
+        assertEquals(SharedFileFormat.OTHER, ShareFileFormats.detect("application/zip", "archive.zip", null, zip))
+        assertEquals(SharedFileFormat.OTHER, ShareFileFormats.detect("application/octet-stream", "setup.exe", null, exe))
+        assertEquals(SharedFileFormat.XLSX, ShareFileFormats.detect("application/zip", "fuel.xlsx", null, zip))
     }
 
     @Test

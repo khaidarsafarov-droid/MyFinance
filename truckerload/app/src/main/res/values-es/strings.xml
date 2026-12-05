@@ -1818,7 +1818,6 @@
     <string name="share_type_unavailable">No disponible para este archivo</string>
     <string name="share_type_unsupported_title">No se puede abrir este archivo</string>
     <string name="share_type_unsupported_body">TruckoRig abre un libro de Excel (.xlsx o .xls), un CSV o un PDF. No se añadió nada.</string>
-    <string name="share_type_def">DEF</string>
     <string name="share_type_rate_confirmation">Confirmación de tarifa</string>
     <string name="share_load_added">Carga añadida</string>
     <string name="share_load_added_missing">Carga añadida. Completa: %1$s.</string>

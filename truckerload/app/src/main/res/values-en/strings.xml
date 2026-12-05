@@ -1806,7 +1806,6 @@
     <string name="share_type_unavailable">Not available for this file</string>
     <string name="share_type_unsupported_title">Can\'t open this file</string>
     <string name="share_type_unsupported_body">TruckoRig can open an Excel workbook (.xlsx or .xls), a CSV, or a PDF. Nothing was added.</string>
-    <string name="share_type_def">DEF</string>
     <string name="share_type_rate_confirmation">Rate Confirmation</string>
     <string name="share_load_added">Load added</string>
     <string name="share_load_added_missing">Load added. Fill in %1$s.</string>

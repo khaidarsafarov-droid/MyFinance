@@ -29,6 +29,7 @@ import com.truckerload.domain.model.DieselPurchaseMath
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.UnitPrice
 import com.truckerload.domain.parser.DieselReceiptExtractor
+import com.truckerload.domain.share.ShareFuelLocation
 import com.truckerload.utils.AmountInputValidator
 import com.truckerload.utils.LocationHelper
 import com.truckerload.utils.OCRService
@@ -275,16 +276,11 @@ class AddDieselViewModel @Inject constructor(
             savedStateHandle[KEY_GALLONS_TEXT] = next.gallonsText
             savedStateHandle[KEY_PRICE_TEXT] = next.pricePerGallonText
             savedStateHandle[KEY_DISCOUNT_TEXT] = next.discountPriceText
-            val location = defLocation(next.locationText)
+            val location = ShareFuelLocation.text(defFill, next.locationText, fields.vendor)
             savedStateHandle[KEY_LOCATION_TEXT] = location
             savedStateHandle[KEY_RAW_TEXT] = next.rawExtractedText
             next.copy(locationText = location)
         }
-    }
-
-    private fun defLocation(location: String): String {
-        if (!defFill || location.startsWith("DEF")) return location
-        return if (location.isBlank()) "DEF" else "DEF · $location"
     }
 
     fun openSaveDialog() {

@@ -1809,7 +1809,6 @@
     <string name="share_type_unavailable">Indisponible pour ce fichier</string>
     <string name="share_type_unsupported_title">Impossible d\'ouvrir ce fichier</string>
     <string name="share_type_unsupported_body">TruckoRig ouvre un classeur Excel (.xlsx ou .xls), un CSV ou un PDF. Rien n\'a été ajouté.</string>
-    <string name="share_type_def">DEF</string>
     <string name="share_type_rate_confirmation">Confirmation de tarif</string>
     <string name="share_load_added">Chargement ajouté</string>
     <string name="share_load_added_missing">Chargement ajouté. Complétez : %1$s.</string>

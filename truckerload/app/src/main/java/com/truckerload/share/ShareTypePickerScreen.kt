@@ -152,7 +152,7 @@ private fun TypeRow(row: SharePickerRow, selected: Boolean, onSelect: (ShareImpo
 internal fun shareTypeLabelRes(type: ShareImportType): Int = when (type) {
     ShareImportType.LOAD -> R.string.scan_category_load
     ShareImportType.DIESEL -> R.string.scan_category_diesel
-    ShareImportType.DEF -> R.string.share_type_def
+    ShareImportType.DEF -> R.string.sync_receipt_btn_def
     ShareImportType.PAYCHECK -> R.string.scan_category_paycheck
     ShareImportType.RATE_CONFIRMATION -> R.string.share_type_rate_confirmation
     ShareImportType.EXPENSES -> R.string.misc_expense_title
