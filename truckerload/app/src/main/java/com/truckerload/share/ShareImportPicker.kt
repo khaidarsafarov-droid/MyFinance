@@ -56,26 +56,7 @@ internal fun ShareImportPicker(
             .padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            text = stringResource(R.string.share_kind_picker_title),
-            style = AppTypography.ScreenTitle,
-            color = brand.textPrimary,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            text = stringResource(R.string.share_kind_picker_body),
-            style = AppTypography.Body,
-            color = brand.textSecondary,
-        )
-        if (fileName.isNotBlank()) {
-            Text(
-                text = fileName,
-                style = AppTypography.Caption,
-                color = brand.primary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        ShareImportPickerHeader(fileName)
         SharedImportCatalogKinds.forEach { kind ->
             ShareImportKindRow(
                 kind = kind,
@@ -90,38 +71,65 @@ internal fun ShareImportPicker(
                 color = brand.textPrimary,
             )
         }
-        Button(
-            onClick = onContinue,
-            enabled = selected != null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = brand.primary,
-                contentColor = brand.onPrimary,
-                disabledContainerColor = brand.container,
-                disabledContentColor = brand.textSecondary,
-            ),
-        ) {
-            Text(stringResource(R.string.share_kind_continue))
-        }
-        OutlinedButton(
-            onClick = onCancel,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-        ) {
-            Text(stringResource(R.string.share_import_done))
-        }
+        ShareImportPickerActions(continueEnabled = selected != null, onContinue = onContinue, onCancel = onCancel)
     }
 }
 
 @Composable
-private fun ShareImportKindRow(
-    kind: SharedImportKind,
-    picked: Boolean,
-    onSelect: () -> Unit,
-) {
+private fun ShareImportPickerHeader(fileName: String) {
+    val brand = LocalBrandPalette.current
+    Text(
+        text = stringResource(R.string.share_kind_picker_title),
+        style = AppTypography.ScreenTitle,
+        color = brand.textPrimary,
+        modifier = Modifier.semantics { heading() },
+    )
+    Text(
+        text = stringResource(R.string.share_kind_picker_body),
+        style = AppTypography.Body,
+        color = brand.textSecondary,
+    )
+    if (fileName.isNotBlank()) {
+        Text(
+            text = fileName,
+            style = AppTypography.Caption,
+            color = brand.primary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun ShareImportPickerActions(continueEnabled: Boolean, onContinue: () -> Unit, onCancel: () -> Unit) {
+    val brand = LocalBrandPalette.current
+    Button(
+        onClick = onContinue,
+        enabled = continueEnabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = brand.primary,
+            contentColor = brand.onPrimary,
+            disabledContainerColor = brand.container,
+            disabledContentColor = brand.textSecondary,
+        ),
+    ) {
+        Text(stringResource(R.string.share_kind_continue))
+    }
+    OutlinedButton(
+        onClick = onCancel,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+    ) {
+        Text(stringResource(R.string.share_import_done))
+    }
+}
+
+@Composable
+private fun ShareImportKindRow(kind: SharedImportKind, picked: Boolean, onSelect: () -> Unit) {
     val brand = LocalBrandPalette.current
     val shape = CardShape
     Row(

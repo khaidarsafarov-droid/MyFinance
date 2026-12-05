@@ -6,11 +6,7 @@ import androidx.core.content.IntentCompat
 import com.truckerload.domain.share.SharePayloadPolicy
 import com.truckerload.domain.share.ShareTextBundle
 
-internal data class ShareInbound(
-    val text: String,
-    val streams: List<Uri>,
-    val mimeType: String?,
-)
+internal data class ShareInbound(val text: String, val streams: List<Uri>, val mimeType: String?)
 
 /**
  * Reads ACTION_SEND and ACTION_SEND_MULTIPLE without trusting a single extra.

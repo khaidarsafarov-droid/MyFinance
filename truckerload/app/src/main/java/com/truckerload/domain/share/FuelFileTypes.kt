@@ -22,8 +22,7 @@ object FuelFileTypes {
     private val spreadsheetExt = setOf("xlsx", "xls", "csv")
     private val imageExt = setOf("jpg", "jpeg", "png", "webp", "gif", "heic", "heif")
 
-    fun mime(raw: String?): String =
-        raw?.substringBefore(';')?.trim()?.lowercase(Locale.US).orEmpty()
+    fun mime(raw: String?): String = raw?.substringBefore(';')?.trim()?.lowercase(Locale.US).orEmpty()
 
     fun extension(name: String?): String? {
         val base = name?.substringAfterLast('/')?.substringAfterLast('\\')?.trim().orEmpty()

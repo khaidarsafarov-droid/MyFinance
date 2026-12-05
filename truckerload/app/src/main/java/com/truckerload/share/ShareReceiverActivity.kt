@@ -25,13 +25,13 @@ import com.truckerload.presentation.MainActivity
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import com.truckerload.utils.AppLocale
 import com.truckerload.utils.CrashReporting
-import java.io.File
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -267,27 +267,30 @@ class ShareReceiverActivity : AppCompatActivity() {
         val file = File(current.path)
         when {
             kind == null -> Unit
+
             destination == null -> formatRejected = true
+
             !file.isFile -> show(ShareReceiverMessage.UNREADABLE)
-            else -> stageAndOpen(file, current.mime, current.displayName, destination, "$handledKey:${kind.name}")
+
+            else -> stageAndOpen(
+                file,
+                current.mime,
+                current.displayName,
+                destination,
+                "$handledKey:${kind.name}",
+            )
         }
     }
 
-    private fun stageAndOpen(
-        file: File,
-        mime: String?,
-        displayName: String,
-        destination: ImportDestination,
-        sourceKey: String,
-    ) {
+    private fun stageAndOpen(file: File, mime: String?, name: String, dest: ImportDestination, key: String) {
         PendingSharedImportStore.stage(
             applicationContext,
             PendingSharedImportStore.newItem(
                 file = file,
                 mime = mime,
-                displayName = displayName,
-                destination = destination,
-                sourceKey = sourceKey,
+                name = name,
+                dest = dest,
+                key = key,
             ),
         )
         arrivalDone = true

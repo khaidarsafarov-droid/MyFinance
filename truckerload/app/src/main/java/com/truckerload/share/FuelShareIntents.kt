@@ -64,19 +64,20 @@ internal object FuelShareIntents {
         return known || nameless
     }
 
-    private fun looksLikeSheet(mime: String?, target: NamedTarget): Boolean =
-        FuelFileTypes.isSpreadsheet(mime, target.name) ||
-            FuelFileTypes.octetSpreadsheet(target.name, target.uri.toString())
+    private fun looksLikeSheet(mime: String?, target: NamedTarget): Boolean {
+        val byMime = FuelFileTypes.isSpreadsheet(mime, target.name)
+        val byUri = FuelFileTypes.octetSpreadsheet(target.name, target.uri.toString())
+        return byMime || byUri
+    }
 
     private fun named(uri: Uri, displayName: (Uri) -> String?): NamedTarget {
         val queried = displayName(uri)?.trim()?.takeIf { it.isNotEmpty() }
         return NamedTarget(uri, queried ?: uri.lastPathSegment)
     }
 
-    private fun isIncoming(action: String?): Boolean =
-        action == Intent.ACTION_SEND ||
-            action == Intent.ACTION_SEND_MULTIPLE ||
-            action == Intent.ACTION_VIEW
+    private fun isIncoming(action: String?): Boolean = action == Intent.ACTION_SEND ||
+        action == Intent.ACTION_SEND_MULTIPLE ||
+        action == Intent.ACTION_VIEW
 
     private fun uris(intent: Intent): List<Uri> {
         val fromView = if (intent.action == Intent.ACTION_VIEW) listOfNotNull(intent.data) else emptyList()
@@ -88,12 +89,11 @@ internal object FuelShareIntents {
             .distinctBy { it.toString() }
     }
 
-    private fun streamExtra(intent: Intent): List<Uri> =
-        if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
-            IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
-        } else {
-            listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
-        }
+    private fun streamExtra(intent: Intent): List<Uri> = if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
+        IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+    } else {
+        listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
+    }
 
     private fun clipUris(intent: Intent): List<Uri> {
         val clip = intent.clipData ?: return emptyList()

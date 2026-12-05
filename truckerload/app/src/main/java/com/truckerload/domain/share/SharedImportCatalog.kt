@@ -32,10 +32,14 @@ object SharedImportCatalog {
 
     fun accepts(kind: SharedImportKind, mime: String?, fileName: String?): Boolean = when (kind) {
         SharedImportKind.LOAD -> FuelFileTypes.isLoadDocument(mime, fileName)
+
         SharedImportKind.RATE_CONFIRMATION -> FuelFileTypes.isRateConfirmation(mime, fileName)
+
         SharedImportKind.DIESEL ->
             FuelFileTypes.isSpreadsheet(mime, fileName) || FuelFileTypes.isImage(mime, fileName)
+
         SharedImportKind.PAYCHECK -> FuelFileTypes.isPaycheck(mime, fileName)
+
         SharedImportKind.MAINTENANCE, SharedImportKind.EXPENSE -> FuelFileTypes.isImage(mime, fileName)
     }
 
@@ -45,23 +49,23 @@ object SharedImportCatalog {
     }
 
     /** A fuel share that already passed the spreadsheet check opens the diesel workbook import. */
-    fun dieselSpreadsheet(mime: String?, fileName: String?): ImportDestination? =
-        destination(SharedImportKind.DIESEL, mime, fileName)
-            ?.takeIf { it == ImportDestination.DIESEL_SPREADSHEET }
+    fun dieselSpreadsheet(mime: String?, fileName: String?): ImportDestination? {
+        val routed = destination(SharedImportKind.DIESEL, mime, fileName)
+        return routed?.takeIf { it == ImportDestination.DIESEL_SPREADSHEET }
+    }
 
-    private fun target(kind: SharedImportKind, mime: String?, fileName: String?): ImportDestination =
-        when (kind) {
-            SharedImportKind.LOAD, SharedImportKind.RATE_CONFIRMATION -> ImportDestination.ADD_LOAD_DOCUMENT
-            SharedImportKind.DIESEL -> dieselTarget(mime, fileName)
-            SharedImportKind.PAYCHECK -> ImportDestination.ADD_PAYCHECK
-            SharedImportKind.MAINTENANCE -> ImportDestination.MAINTENANCE_RECEIPT
-            SharedImportKind.EXPENSE -> ImportDestination.EXPENSE_RECEIPT
-        }
+    private fun target(kind: SharedImportKind, mime: String?, fileName: String?): ImportDestination = when (kind) {
+        SharedImportKind.LOAD, SharedImportKind.RATE_CONFIRMATION -> ImportDestination.ADD_LOAD_DOCUMENT
+        SharedImportKind.DIESEL -> dieselTarget(mime, fileName)
+        SharedImportKind.PAYCHECK -> ImportDestination.ADD_PAYCHECK
+        SharedImportKind.MAINTENANCE -> ImportDestination.MAINTENANCE_RECEIPT
+        SharedImportKind.EXPENSE -> ImportDestination.EXPENSE_RECEIPT
+    }
 
-    private fun dieselTarget(mime: String?, fileName: String?): ImportDestination =
-        if (FuelFileTypes.isSpreadsheet(mime, fileName)) {
-            ImportDestination.DIESEL_SPREADSHEET
-        } else {
-            ImportDestination.DIESEL_RECEIPT
-        }
+    private fun dieselTarget(mime: String?, fileName: String?): ImportDestination {
+        val spreadsheet = FuelFileTypes.isSpreadsheet(mime, fileName)
+        val rows = ImportDestination.DIESEL_SPREADSHEET
+        val photo = ImportDestination.DIESEL_RECEIPT
+        return if (spreadsheet) rows else photo
+    }
 }

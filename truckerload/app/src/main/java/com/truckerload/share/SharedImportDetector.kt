@@ -7,10 +7,7 @@ import com.truckerload.domain.share.ShareLoadClassifier
 import com.truckerload.domain.share.SharedImportKind
 import com.truckerload.sync.telegram.MaintenanceReceiptHint
 
-internal data class SharedImportGuess(
-    val kind: SharedImportKind?,
-    val confident: Boolean,
-)
+internal data class SharedImportGuess(val kind: SharedImportKind?, val confident: Boolean)
 
 /**
  * Suggests a picker row from text the share pipeline already extracted.
@@ -27,24 +24,21 @@ internal object SharedImportDetector {
     private const val CONFIDENT = 4
 
     fun guess(text: String, fileName: String?, mime: String?): SharedImportGuess {
-        if (FuelFileTypes.isSpreadsheet(mime, fileName)) {
-            return SharedImportGuess(SharedImportKind.DIESEL, confident = true)
+        val spreadsheet = FuelFileTypes.isSpreadsheet(mime, fileName)
+        val load = !spreadsheet && ShareLoadClassifier.read(text, fileName).accept
+        val maintenance = !spreadsheet && !load && MaintenanceReceiptHint.matches(text, fileName)
+        return when {
+            spreadsheet -> SharedImportGuess(SharedImportKind.DIESEL, confident = true)
+            load -> SharedImportGuess(SharedImportKind.LOAD, confident = true)
+            maintenance -> SharedImportGuess(SharedImportKind.MAINTENANCE, confident = true)
+            else -> fromReceipt(text, fileName)
         }
-        if (ShareLoadClassifier.read(text, fileName).accept) {
-            return SharedImportGuess(SharedImportKind.LOAD, confident = true)
-        }
-        if (MaintenanceReceiptHint.matches(text, fileName)) {
-            return SharedImportGuess(SharedImportKind.MAINTENANCE, confident = true)
-        }
-        return fromReceipt(text, fileName)
     }
 
-    fun preselect(guess: SharedImportGuess): SharedImportKind? =
-        guess.kind?.takeIf { guess.confident }
+    fun preselect(guess: SharedImportGuess): SharedImportKind? = guess.kind?.takeIf { guess.confident }
 
     /** True only for a confident load, which keeps the existing direct import. */
-    fun opensLoadDirectly(guess: SharedImportGuess): Boolean =
-        guess.confident && guess.kind == SharedImportKind.LOAD
+    fun opensLoadDirectly(guess: SharedImportGuess): Boolean = guess.confident && guess.kind == SharedImportKind.LOAD
 
     private fun fromReceipt(text: String, fileName: String?): SharedImportGuess {
         val scores = ReceiptKindClassifier.scores(text, fileName)
@@ -52,11 +46,13 @@ internal object SharedImportDetector {
         return when (ReceiptKindClassifier.classify(text, fileName)) {
             ReceiptKind.DIESEL, ReceiptKind.DEF ->
                 SharedImportGuess(SharedImportKind.DIESEL, confident = fuelScore(scores) >= CONFIDENT)
+
             ReceiptKind.PAYCHECK ->
                 SharedImportGuess(
                     SharedImportKind.PAYCHECK,
                     confident = (scores[ReceiptKind.PAYCHECK] ?: 0) >= CONFIDENT,
                 )
+
             ReceiptKind.LOAD, ReceiptKind.UNKNOWN -> rate
         }
     }

@@ -9,8 +9,8 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.ScanRepository
 import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.domain.parser.LoadField
-import com.truckerload.domain.share.ShareImportDecision
 import com.truckerload.domain.share.ShareImportDecider
+import com.truckerload.domain.share.ShareImportDecision
 import com.truckerload.domain.share.ShareImportIndex
 import com.truckerload.domain.share.SharePayloadPolicy
 import com.truckerload.domain.share.ShareTextBundle
@@ -20,21 +20,14 @@ import com.truckerload.utils.MediaStorage
 import java.io.File
 import java.io.IOException
 
-internal data class ShareAddedLoad(
-    val loadId: String,
-    val tripId: String,
-    val missing: List<LoadField>,
-)
+internal data class ShareAddedLoad(val loadId: String, val tripId: String, val missing: List<LoadField>)
 
 internal sealed class ShareOutcome {
     data class Added(val loads: List<ShareAddedLoad>) : ShareOutcome()
     data class Duplicate(val loadId: String) : ShareOutcome()
-    data class Rejected(
-        val text: String = "",
-        val file: File? = null,
-        val mime: String? = null,
-        val label: String = "",
-    ) : ShareOutcome()
+
+    @Suppress("MaxLineLength")
+    data class Rejected(val text: String = "", val file: File? = null, val mime: String? = null, val label: String = "") : ShareOutcome()
     data object TooLarge : ShareOutcome()
     data object Unreadable : ShareOutcome()
 }
@@ -124,7 +117,9 @@ internal class ShareImportPipeline(
                         label = copy.label,
                     )
                 }
+
                 ShareCopy.TooLarge -> sawTooLarge = true
+
                 ShareCopy.Rejected -> Unit
             }
         }
@@ -173,8 +168,8 @@ internal class ShareImportPipeline(
             return listOf(
                 save(
                     decision = best.second,
-                    files = accepted.mapNotNull { it.first.file },
-                    hashes = accepted.map { it.first.hash },
+                    docs = accepted.mapNotNull { it.first.file },
+                    ids = accepted.map { it.first.hash },
                 ),
             )
         }
@@ -184,22 +179,18 @@ internal class ShareImportPipeline(
         }
     }
 
-    private suspend fun save(
-        decision: ShareImportDecision.Add,
-        files: List<File>,
-        hashes: List<String>,
-    ): ShareAddedLoad {
+    private suspend fun save(decision: ShareImportDecision.Add, docs: List<File>, ids: List<String>): ShareAddedLoad {
         val draft = decision.load
         DeletedLoadLedger.allowAgain(context, draft.id, draft.tripId)
         loadRepository.insertLoad(draft)
         val saved = loadRepository.getLoadById(draft.id)
             ?: loadRepository.getByTripId(draft.tripId)
             ?: error("share_insert_missing")
-        val hashesToRemember = (hashes + decision.fileHash).filter { it.isNotBlank() }.distinct()
+        val hashesToRemember = (ids + decision.fileHash).filter { it.isNotBlank() }.distinct()
         hashesToRemember.forEach { hash ->
             index.remember(saved.id, decision.loadNumber, decision.broker, hash)
         }
-        val attachments = files.ifEmpty { listOf(writeText(draft.rawMessage)) }
+        val attachments = docs.ifEmpty { listOf(writeText(draft.rawMessage)) }
         attachments.forEachIndexed { index, file ->
             val stored = copyToScans(saved.tripId, saved.date, file, index, extensionOf(file))
             scanRepository.saveScan(
@@ -267,13 +258,7 @@ internal class ShareImportPipeline(
         return shared + "\n" + extracted
     }
 
-    private data class Piece(
-        val text: String,
-        val file: File?,
-        val hash: String,
-        val mime: String,
-        val label: String,
-    )
+    private data class Piece(val text: String, val file: File?, val hash: String, val mime: String, val label: String)
 
     private data class Collected(val items: List<Piece>, val sawTooLarge: Boolean)
 

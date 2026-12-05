@@ -44,8 +44,10 @@ internal object SharedImportFiles {
         return kept(dest, wrote)
     }
 
-    fun contentUri(context: Context, file: File): Uri =
-        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    fun contentUri(context: Context, file: File): Uri {
+        val authority = "${context.packageName}.fileprovider"
+        return FileProvider.getUriForFile(context, authority, file)
+    }
 
     private fun destination(context: Context, displayName: String): File {
         val dir = File(context.cacheDir, DIR).apply { mkdirs() }

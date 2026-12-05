@@ -4,11 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.truckerload.domain.share.ImportDestination
-import java.io.File
-import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.File
+import java.util.UUID
 
 internal data class PendingSharedImport(
     val path: String,
@@ -23,14 +23,8 @@ internal data class PendingSharedImport(
  * One incoming file waiting for the screen that already imports that type.
  * Survives rotation and process death. [consume] hands it off once.
  */
-internal fun pendingImportRoute(
-    pending: PendingSharedImport?,
-    loggedIn: Boolean,
-    needsSetup: Boolean?,
-    needsTelegram: Boolean?,
-): String? {
-    val ready = loggedIn && needsSetup == false && needsTelegram == false
-    val route = pending?.destination?.route.orEmpty()
+internal fun pendingImportRoute(item: PendingSharedImport?, ready: Boolean): String? {
+    val route = item?.destination?.route.orEmpty()
     return route.takeIf { ready && it.isNotBlank() }
 }
 
@@ -55,20 +49,17 @@ internal object PendingSharedImportStore {
         write(context, item)
     }
 
-    fun newItem(
-        file: File,
-        mime: String?,
-        displayName: String,
-        destination: ImportDestination,
-        sourceKey: String,
-    ): PendingSharedImport = PendingSharedImport(
-        path = file.absolutePath,
-        mime = mime,
-        displayName = displayName,
-        destination = destination,
-        token = UUID.randomUUID().toString(),
-        sourceKey = sourceKey,
-    )
+    fun newItem(file: File, mime: String?, name: String, dest: ImportDestination, key: String): PendingSharedImport {
+        val token = UUID.randomUUID().toString()
+        return PendingSharedImport(
+            path = file.absolutePath,
+            mime = mime,
+            displayName = name,
+            destination = dest,
+            token = token,
+            sourceKey = key,
+        )
+    }
 
     @Synchronized
     fun restore(context: Context) {
@@ -108,8 +99,7 @@ internal object PendingSharedImportStore {
     private fun decode(prefs: SharedPreferences): PendingSharedImport? {
         val path = prefs.getString(KEY_PATH, null)
         val destination = storedDestination(prefs.getString(KEY_DEST, null))
-        val usable = path != null && destination != null && File(path).isFile
-        if (!usable || path == null || destination == null) return null
+        if (path == null || destination == null || !File(path).isFile) return null
         return PendingSharedImport(
             path = path,
             mime = prefs.getString(KEY_MIME, null),
@@ -120,6 +110,8 @@ internal object PendingSharedImportStore {
         )
     }
 
-    private fun storedDestination(raw: String?): ImportDestination? =
-        raw?.let { runCatching { ImportDestination.valueOf(it) }.getOrNull() }
+    private fun storedDestination(raw: String?): ImportDestination? {
+        val parsed = raw?.let { runCatching { ImportDestination.valueOf(it) }.getOrNull() }
+        return parsed
+    }
 }

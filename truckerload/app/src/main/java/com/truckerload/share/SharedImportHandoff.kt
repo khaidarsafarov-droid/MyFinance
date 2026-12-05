@@ -12,10 +12,7 @@ import java.io.File
  * Delivers a staged share to the screen that already imports that type, once.
  */
 @Composable
-internal fun SharedImportHandoff(
-    destination: ImportDestination,
-    onImport: (Uri, String?) -> Unit,
-) {
+internal fun SharedImportHandoff(destination: ImportDestination, onImport: (Uri, String?) -> Unit) {
     val context = LocalContext.current
     val pending = PendingSharedImportStore.flow.collectAsStateWithLifecycle().value
     LaunchedEffect(pending?.token, destination) {

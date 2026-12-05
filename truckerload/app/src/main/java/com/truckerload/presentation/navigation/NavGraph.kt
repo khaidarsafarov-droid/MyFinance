@@ -33,8 +33,6 @@ import com.truckerload.presentation.components.topLevelPopEnterTransition
 import com.truckerload.presentation.premium.TrialTouchHost
 import com.truckerload.presentation.screens.auth.ProfileSetupScreen
 import com.truckerload.presentation.screens.home.HomeScreen
-import com.truckerload.share.PendingSharedImportStore
-import com.truckerload.share.pendingImportRoute
 import com.truckerload.presentation.theme.ProvideLoadSharedElementScopes
 import com.truckerload.presentation.theme.mainTabEnter
 import com.truckerload.presentation.theme.mainTabExit
@@ -47,6 +45,8 @@ import com.truckerload.presentation.utils.AdaptiveScreenContainer
 import com.truckerload.presentation.utils.isTablet
 import com.truckerload.presentation.utils.useNavigationRail
 import com.truckerload.presentation.utils.useTwoPaneLayout
+import com.truckerload.share.PendingSharedImportStore
+import com.truckerload.share.pendingImportRoute
 import com.truckerload.widget.WidgetDeepLink
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
@@ -95,10 +95,8 @@ fun NavGraph(
 
     val pendingImport by PendingSharedImportStore.flow.collectAsStateWithLifecycle()
     val pendingRoute = pendingImportRoute(
-        pending = pendingImport,
-        loggedIn = isLoggedIn,
-        needsSetup = needsSetup,
-        needsTelegram = needsTelegramOnboarding,
+        item = pendingImport,
+        ready = isLoggedIn && needsSetup == false && needsTelegramOnboarding == false,
     )
     LaunchedEffect(pendingRoute) {
         val route = pendingRoute ?: return@LaunchedEffect

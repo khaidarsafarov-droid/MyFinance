@@ -62,10 +62,7 @@ import com.truckerload.domain.parser.DecimalInput
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddPaycheckScreen(
-    onSaved: () -> Unit,
-    onBack: () -> Unit,
-) {
+fun AddPaycheckScreen(onSaved: () -> Unit, onBack: () -> Unit) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
     val viewModel: AddPaycheckViewModel = hiltViewModel()
@@ -92,7 +89,6 @@ fun AddPaycheckScreen(
             viewModel.importFile(uri, null)
         }
     }
-
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {
