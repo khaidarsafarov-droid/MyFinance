@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.domain.share.SharedImportCatalog
 import com.truckerload.domain.share.SharedImportKind
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppTypography
@@ -116,7 +117,7 @@ private fun ShareImportPickerActions(continueEnabled: Boolean, onContinue: () ->
             disabledContentColor = brand.textSecondary,
         ),
     ) {
-        Text(stringResource(R.string.share_kind_continue))
+        Text(stringResource(R.string.permission_rationale_continue))
     }
     OutlinedButton(
         onClick = onCancel,
@@ -169,15 +170,15 @@ private fun ShareImportKindRow(kind: SharedImportKind, picked: Boolean, onSelect
     }
 }
 
-private val SharedImportCatalogKinds = com.truckerload.domain.share.SharedImportCatalog.kinds
+private val SharedImportCatalogKinds = SharedImportCatalog.kinds
 
 internal fun shareKindTitle(kind: SharedImportKind): Int = when (kind) {
-    SharedImportKind.LOAD -> R.string.share_kind_load_title
+    SharedImportKind.LOAD -> R.string.scan_category_load
     SharedImportKind.RATE_CONFIRMATION -> R.string.share_kind_rate_title
-    SharedImportKind.DIESEL -> R.string.share_kind_diesel_title
-    SharedImportKind.PAYCHECK -> R.string.share_kind_paycheck_title
-    SharedImportKind.MAINTENANCE -> R.string.share_kind_maintenance_title
-    SharedImportKind.EXPENSE -> R.string.share_kind_expense_title
+    SharedImportKind.DIESEL -> R.string.scan_category_diesel
+    SharedImportKind.PAYCHECK -> R.string.scan_category_paycheck
+    SharedImportKind.MAINTENANCE -> R.string.maintenance_title
+    SharedImportKind.EXPENSE -> R.string.misc_expense_title
 }
 
 internal fun shareKindDetail(kind: SharedImportKind): Int = when (kind) {

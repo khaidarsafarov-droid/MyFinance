@@ -1,5 +1,6 @@
 package com.truckerload.share
 
+import com.truckerload.R
 import com.truckerload.domain.share.FuelFileTypes
 import com.truckerload.domain.share.ImportDestination
 import com.truckerload.domain.share.SharedImportCatalog
@@ -29,6 +30,11 @@ class SharedImportPickerLogicTest {
             assertTrue(shareKindTitle(kind) != 0)
             assertTrue(shareKindDetail(kind) != 0)
         }
+        assertEquals(R.string.scan_category_load, shareKindTitle(SharedImportKind.LOAD))
+        assertEquals(R.string.scan_category_diesel, shareKindTitle(SharedImportKind.DIESEL))
+        assertEquals(R.string.scan_category_paycheck, shareKindTitle(SharedImportKind.PAYCHECK))
+        assertEquals(R.string.maintenance_title, shareKindTitle(SharedImportKind.MAINTENANCE))
+        assertEquals(R.string.misc_expense_title, shareKindTitle(SharedImportKind.EXPENSE))
     }
 
     @Test
