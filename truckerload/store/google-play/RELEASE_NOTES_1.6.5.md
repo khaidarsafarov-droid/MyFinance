@@ -7,6 +7,7 @@
 • Plan the week: work days, how much a load still needs to close the goal, and recent weeks.
 • On a tablet the goal uses two columns. A home-screen widget line shows the pace.
 • The goal stays free. Pace, the day plan, and after-diesel are part of Premium.
+• Share or open an Excel workbook, a CSV, or a PDF. A load is saved. Anything else asks which journal it belongs to.
 
 ## Internal
 

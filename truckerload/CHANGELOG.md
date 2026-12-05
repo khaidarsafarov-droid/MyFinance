@@ -15,6 +15,7 @@
 - Work days and a 34-hour reset, a load-need helper, day loads, week history, and a streak.
 - Tablet two-column goal, Thursday/Saturday nudges, and a widget pace line.
 - The goal itself stays free. Pace, the day plan, and after-diesel are a blurred Premium teaser.
+- Share or open an Excel workbook, a CSV, or a PDF. A confident load still saves. Anything else asks which journal it belongs to, in the same order as iOS.
 
 ## [1.6.4] — unreleased (`versionCode` 24)
 
