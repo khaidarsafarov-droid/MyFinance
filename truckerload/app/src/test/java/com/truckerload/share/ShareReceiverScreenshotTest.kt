@@ -1,13 +1,13 @@
 package com.truckerload.share
 
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Looper
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
-import com.truckerload.domain.share.SharedImportKind
+import com.truckerload.domain.share.ShareImportType
+import com.truckerload.domain.share.SharedFileFormat
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,15 +20,15 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
 
-/** Before: the old not-a-load message. After: the import picker at 320dp and font scale 1.3. */
+/** Before: the old "not a load" screen. After: the type picker that replaced it. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ShareReceiverScreenshotTest {
 
     @Test
-    @Config(sdk = [33], qualifiers = "en-rUS-w390dp-h800dp")
-    fun rejectedShareShowsTheNotALoadMessage() {
-        val bitmap = capture("share-rejected-not-a-load.png", fontScale = 1f) {
+    @Config(sdk = [33], qualifiers = "en-rUS-w320dp-h640dp", fontScale = 1.3f)
+    fun beforeAndAfterAtNarrowWidthAndLargeFont() {
+        val before = capture("share-rejected-not-a-load.png") {
             ShareReceiverScreen(
                 checking = false,
                 message = ShareReceiverMessage.REJECTED,
@@ -36,40 +36,41 @@ class ShareReceiverScreenshotTest {
                 onViewLoad = null,
             )
         }
-        assertHasInk(bitmap)
-    }
-
-    @Test
-    @Config(sdk = [33], qualifiers = "en-rUS-w320dp-h640dp", fontScale = 1.3f)
-    fun pickerReplacesTheNotALoadScreenAtNarrowWidth() {
-        val bitmap = capture("share-import-picker.png", fontScale = 1.3f) {
-            ShareImportPicker(
-                fileName = "fuel-week.xlsx",
-                selected = SharedImportKind.DIESEL,
-                formatRejected = false,
+        val files = listOf(
+            ShareKeptFile(
+                path = "/cache/fuel.xlsx",
+                displayName = "fuel.xlsx",
+                mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                format = SharedFileFormat.XLSX,
+                text = "",
+            ),
+        )
+        val rows = SharePickerRows.rows(files)
+        val after = capture("share-type-picker.png") {
+            ShareTypePickerScreen(
+                rows = rows,
+                selected = ShareImportType.DIESEL,
+                fileLabel = "fuel.xlsx",
+                showXlsHint = false,
                 onSelect = {},
-                onContinue = {},
+                onImport = {},
                 onCancel = {},
             )
         }
-        assertHasInk(bitmap)
-        assertTrue(bitmap.width in 300..360)
+        assertTrue(before.width in 300..360)
+        assertTrue(after.width in 300..360)
+        assertTrue(ink(before) > 20)
+        assertTrue(ink(after) > 20)
     }
 
-    private fun capture(fileName: String, fontScale: Float, content: @Composable () -> Unit): Bitmap {
+    private fun capture(fileName: String, content: @Composable () -> Unit): Bitmap {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val config = Configuration(activity.resources.configuration)
-        config.fontScale = fontScale
-        @Suppress("DEPRECATION")
-        activity.resources.updateConfiguration(config, activity.resources.displayMetrics)
         activity.setContent {
-            TruckerLoadTheme(darkTheme = true) {
-                content()
-            }
+            TruckerLoadTheme(darkTheme = true) { content() }
         }
         val decor = activity.window.decorView
-        val width = decor.width.takeIf { it > 0 } ?: 1080
-        val height = decor.height.takeIf { it > 0 } ?: 1920
+        val width = decor.width.takeIf { it > 0 } ?: 320
+        val height = decor.height.takeIf { it > 0 } ?: 640
         decor.measure(
             View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
@@ -89,15 +90,14 @@ class ShareReceiverScreenshotTest {
         return bitmap
     }
 
-    private fun assertHasInk(bitmap: Bitmap) {
-        assertTrue(bitmap.width > 100 && bitmap.height > 100)
-        var ink = 0
+    private fun ink(bitmap: Bitmap): Int {
+        var count = 0
         val step = 8
         for (y in 0 until bitmap.height step step) {
             for (x in 0 until bitmap.width step step) {
-                if (bitmap.getPixel(x, y) != android.graphics.Color.TRANSPARENT) ink++
+                if (bitmap.getPixel(x, y) != android.graphics.Color.TRANSPARENT) count++
             }
         }
-        assertTrue(ink > 20)
+        return count
     }
 }

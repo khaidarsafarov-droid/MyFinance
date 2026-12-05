@@ -45,8 +45,6 @@ import com.truckerload.presentation.utils.AdaptiveScreenContainer
 import com.truckerload.presentation.utils.isTablet
 import com.truckerload.presentation.utils.useNavigationRail
 import com.truckerload.presentation.utils.useTwoPaneLayout
-import com.truckerload.share.PendingSharedImportStore
-import com.truckerload.share.pendingImportRoute
 import com.truckerload.widget.WidgetDeepLink
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
@@ -91,16 +89,6 @@ fun NavGraph(
             onSkip = { gate.onTelegramOnboardingFinished() },
         )
         return
-    }
-
-    val pendingImport by PendingSharedImportStore.flow.collectAsStateWithLifecycle()
-    val pendingRoute = pendingImportRoute(
-        item = pendingImport,
-        ready = isLoggedIn && needsSetup == false && needsTelegramOnboarding == false,
-    )
-    LaunchedEffect(pendingRoute) {
-        val route = pendingRoute ?: return@LaunchedEffect
-        navController.navigate(route) { launchSingleTop = true }
     }
 
     // Handle widget deep links only after NavHost is about to be composed (setup gates passed).
@@ -152,13 +140,29 @@ fun NavGraph(
                 onDeepLinkHandled()
             }
 
+            Routes.DIESEL -> {
+                navController.navigate(Routes.DIESEL) { launchSingleTop = true }
+                onDeepLinkHandled()
+            }
+
+            Routes.MISC_EXPENSES -> {
+                navController.navigate(Routes.MISC_EXPENSES) { launchSingleTop = true }
+                onDeepLinkHandled()
+            }
+
+            Routes.MAINTENANCE -> {
+                navController.navigate(Routes.MAINTENANCE) { launchSingleTop = true }
+                onDeepLinkHandled()
+            }
+
             Routes.PAYWALL -> {
                 navController.navigate(Routes.PAYWALL) { launchSingleTop = true }
                 onDeepLinkHandled()
             }
 
             else -> {
-                if (destination.startsWith("attach_pick/")) {
+                val gallery = destination.startsWith("gallery/")
+                if (destination.startsWith("attach_pick/") || gallery) {
                     navController.navigate(destination) { launchSingleTop = true }
                     onDeepLinkHandled()
                 }

@@ -7,6 +7,10 @@
 package com.truckerload.presentation.screens.diesel
 
 import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import com.truckerload.domain.share.ShareImportDestination
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.contentUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -56,9 +60,7 @@ import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.screens.add.JournalWeekSelectorRow
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.MoneyFormat
-import com.truckerload.domain.share.ImportDestination
 import com.truckerload.presentation.utils.buttonTap
-import com.truckerload.share.SharedImportHandoff
 import com.truckerload.utils.formatIsoDateForDisplay
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
 import com.truckerload.utils.utcDatePickerMillisToDateString
@@ -75,6 +77,10 @@ fun DieselJournalScreen(
     val viewModel: DieselJournalViewModel = hiltViewModel()
     val importViewModel: DieselImportViewModel = hiltViewModel()
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    ShareHandoffEffect(ShareImportDestination.DIESEL_SPREADSHEET) { files ->
+        files.firstNotNullOfOrNull { it.contentUri(context) }?.let { importViewModel.parseFile(it) }
+    }
     val importState by importViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showDatePicker by remember { mutableStateOf(false) }
@@ -85,9 +91,6 @@ fun DieselJournalScreen(
         if (uri != null) {
             importViewModel.parseFile(uri)
         }
-    }
-    SharedImportHandoff(ImportDestination.DIESEL_SPREADSHEET) { uri, _ ->
-        importViewModel.parseFile(uri)
     }
 
     LaunchedEffect(importState) {

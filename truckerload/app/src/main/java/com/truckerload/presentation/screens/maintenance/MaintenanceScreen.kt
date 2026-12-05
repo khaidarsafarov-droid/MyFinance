@@ -27,10 +27,11 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.domain.share.ImportDestination
+import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.verticalContentScroll
-import com.truckerload.share.SharedImportHandoff
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.contentUri
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,7 +40,8 @@ fun MaintenanceScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val viewModel: MaintenanceViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    SharedImportHandoff(ImportDestination.MAINTENANCE_RECEIPT) { uri, _ ->
+    ShareHandoffEffect(ShareImportDestination.MAINTENANCE) { files ->
+        val uri = files.firstOrNull()?.contentUri(context) ?: return@ShareHandoffEffect
         viewModel.processReceiptPhoto(uri)
     }
 

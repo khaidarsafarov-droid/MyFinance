@@ -2,9 +2,7 @@ package com.truckerload.share
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.OpenableColumns
 import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -18,9 +16,8 @@ import com.truckerload.data.preferences.AccountIds
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.share.PrefsShareImportIndex
 import com.truckerload.di.UserComponentManager
-import com.truckerload.domain.share.ImportDestination
-import com.truckerload.domain.share.SharedImportCatalog
-import com.truckerload.domain.share.SharedImportKind
+import com.truckerload.domain.share.ShareImportCatalog
+import com.truckerload.domain.share.ShareImportType
 import com.truckerload.presentation.MainActivity
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import com.truckerload.utils.AppLocale
@@ -31,7 +28,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -44,12 +40,14 @@ class ShareReceiverActivity : AppCompatActivity() {
     private var checking by mutableStateOf(true)
     private var message by mutableStateOf<ShareReceiverMessage?>(null)
     private var viewLoadId by mutableStateOf<String?>(null)
-    private var chooser by mutableStateOf<ShareChooserState?>(null)
-    private var selectedKind by mutableStateOf<SharedImportKind?>(null)
-    private var formatRejected by mutableStateOf(false)
+    private var pickerRows by mutableStateOf<List<SharePickerRow>>(emptyList())
+    private var pickerSelected by mutableStateOf<ShareImportType?>(null)
+    private var pickerLabel by mutableStateOf("")
+    private var pickerXlsHint by mutableStateOf(false)
+    private var pickerVisible by mutableStateOf(false)
+    private var pickerFiles: List<ShareKeptFile> = emptyList()
+    private var deliveryKey: String? = null
     private var importJob: Job? = null
-    private var handledKey: String? = null
-    private var arrivalDone: Boolean = false
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLocale.wrap(base))
@@ -59,17 +57,19 @@ class ShareReceiverActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             TruckerLoadTheme(darkTheme = true) {
-                val current = chooser
-                if (current != null) {
-                    ShareImportPicker(
-                        fileName = current.displayName,
-                        selected = selectedKind,
-                        formatRejected = formatRejected,
-                        onSelect = { kind ->
-                            selectedKind = kind
-                            formatRejected = false
+                if (pickerVisible) {
+                    ShareTypePickerScreen(
+                        rows = pickerRows,
+                        selected = pickerSelected,
+                        fileLabel = pickerLabel,
+                        showXlsHint = pickerXlsHint,
+                        onSelect = { type ->
+                            pickerSelected = type
+                            deliveryKey?.let { key ->
+                                ShareOnceStore(this@ShareReceiverActivity).savePicker(key, pickerFiles, type)
+                            }
                         },
-                        onContinue = { confirmKind(current) },
+                        onImport = { confirmPicker() },
                         onCancel = { finish() },
                     )
                 } else {
@@ -82,12 +82,45 @@ class ShareReceiverActivity : AppCompatActivity() {
                 }
             }
         }
-        if (savedInstanceState != null && savedInstanceState.getBoolean(KEY_DONE)) {
-            restore(savedInstanceState)
-            if (chooser == null && message == null) openApp()
-            return
-        }
-        consume(intent)
+        deliveryKey = ShareIntentReader.deliveryKey(intent)
+        if (!resume(savedInstanceState)) consume(intent)
+    }
+
+    private fun resume(saved: Bundle?): Boolean {
+        val done = finishedDelivery()
+        val files = if (done) null else savedFiles(saved) ?: prefsFiles()
+        if (files != null) showPicker(files.first, files.second)
+        val held = files == null && !done && heldMessage(saved)
+        return done || files != null || held
+    }
+
+    private fun finishedDelivery(): Boolean {
+        val done = deliveryKey?.let { ShareOnceStore(this).isDone(it) } == true
+        if (done) finish()
+        return done
+    }
+
+    private fun savedFiles(saved: Bundle?): Pair<List<ShareKeptFile>, ShareImportType?>? {
+        if (saved == null || !saved.getBoolean(KEY_PICKER, false)) return null
+        checking = saved.getBoolean(KEY_CHECKING, false)
+        message = saved.getString(KEY_MESSAGE)?.let { runCatching { ShareReceiverMessage.valueOf(it) }.getOrNull() }
+        viewLoadId = saved.getString(KEY_LOAD)
+        val files = ShareKeptFileCodec.decode(saved.getString(KEY_FILES))
+        val selected = saved.getString(KEY_SELECTED)?.let { runCatching { ShareImportType.valueOf(it) }.getOrNull() }
+        return files.takeIf { it.isNotEmpty() }?.let { it to selected }
+    }
+
+    private fun prefsFiles(): Pair<List<ShareKeptFile>, ShareImportType?>? {
+        val key = deliveryKey ?: return null
+        return ShareOnceStore(this).picker(key)
+    }
+
+    private fun heldMessage(saved: Bundle?): Boolean {
+        if (saved == null) return false
+        checking = saved.getBoolean(KEY_CHECKING, false)
+        message = saved.getString(KEY_MESSAGE)?.let { runCatching { ShareReceiverMessage.valueOf(it) }.getOrNull() }
+        viewLoadId = saved.getString(KEY_LOAD)
+        return message != null || !checking
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -95,46 +128,26 @@ class ShareReceiverActivity : AppCompatActivity() {
         outState.putBoolean(KEY_CHECKING, checking)
         outState.putString(KEY_MESSAGE, message?.name)
         outState.putString(KEY_LOAD, viewLoadId)
-        outState.putBoolean(KEY_DONE, arrivalDone)
-        outState.putString(KEY_HANDLED, handledKey)
-        outState.putBoolean(KEY_FORMAT, formatRejected)
-        outState.putString(KEY_SELECTED, selectedKind?.name)
-        chooser?.let { state ->
-            outState.putString(KEY_CHOOSER_PATH, state.path)
-            outState.putString(KEY_CHOOSER_MIME, state.mime)
-            outState.putString(KEY_CHOOSER_NAME, state.displayName)
-            outState.putString(KEY_CHOOSER_TEXT, state.text)
-        }
+        outState.putBoolean(KEY_PICKER, pickerVisible)
+        outState.putString(KEY_FILES, ShareKeptFileCodec.encode(pickerFiles))
+        outState.putString(KEY_SELECTED, pickerSelected?.name)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val key = FuelShareIntents.intentKey(intent)
-        if (arrivalDone && key == handledKey) return
+        val key = ShareIntentReader.deliveryKey(intent)
+        if (key != null && (key == deliveryKey || ShareOnceStore(this).isDone(key))) return
+        deliveryKey = key
         consume(intent)
     }
 
     private fun consume(intent: Intent?) {
-        val key = FuelShareIntents.intentKey(intent)
-        if (arrivalDone && key == handledKey) return
-        handledKey = key
-        arrivalDone = false
         importJob?.cancel()
         checking = true
         message = null
         viewLoadId = null
-        chooser = null
-        formatRejected = false
-        when (val decision = FuelShareIntents.read(intent, ::displayName)) {
-            is FuelShareDecision.ImportDiesel -> handDiesel(decision, intent?.type, key)
-            is FuelShareDecision.RejectedFile -> show(ShareReceiverMessage.NOT_SPREADSHEET)
-            FuelShareDecision.MissingFile -> show(ShareReceiverMessage.UNREADABLE)
-            FuelShareDecision.NotFuel -> consumeLoad(intent)
-        }
-    }
-
-    private fun consumeLoad(intent: Intent?) {
+        pickerVisible = false
         val inbound = ShareIntentReader.read(intent)
         if (inbound == null) {
             show(ShareReceiverMessage.UNREADABLE)
@@ -152,25 +165,60 @@ class ShareReceiverActivity : AppCompatActivity() {
             } ?: return@launch
             when (outcome) {
                 is ShareOutcome.Added -> {
+                    rememberDone()
                     ShareImportBus.publish(
                         ShareImportNotice(loads = outcome.loads, kind = ShareNoticeKind.ADDED),
                     )
-                    arrivalDone = true
                     openLoads()
                 }
 
                 is ShareOutcome.Duplicate -> {
+                    rememberDone()
                     viewLoadId = outcome.loadId
                     show(ShareReceiverMessage.DUPLICATE)
                 }
 
-                is ShareOutcome.Rejected -> showChooser(outcome)
+                is ShareOutcome.ChooseType -> showPicker(outcome.files, outcome.preselect)
 
                 ShareOutcome.TooLarge -> show(ShareReceiverMessage.TOO_LARGE)
 
                 ShareOutcome.Unreadable -> show(ShareReceiverMessage.UNREADABLE)
+
+                ShareOutcome.Unsupported -> show(ShareReceiverMessage.UNSUPPORTED)
             }
         }
+    }
+
+    private fun showPicker(files: List<ShareKeptFile>, selected: ShareImportType?) {
+        if (files.isEmpty()) {
+            show(ShareReceiverMessage.UNREADABLE)
+            return
+        }
+        pickerFiles = files
+        pickerRows = SharePickerRows.rows(files)
+        pickerSelected = SharePickerRows.selection(pickerRows, selected)
+        pickerLabel = files.first().displayName
+        pickerXlsHint = SharePickerRows.showXlsHint(files)
+        pickerVisible = true
+        checking = false
+        message = null
+        deliveryKey?.let { key -> ShareOnceStore(this).savePicker(key, files, pickerSelected) }
+    }
+
+    private fun confirmPicker() {
+        val selected = pickerSelected ?: return
+        val plan = ShareHandoffPlan.plan(selected, pickerFiles) ?: return
+        val (destination, files) = plan
+        val store = ShareOnceStore(this)
+        store.saveHandoff(destination, files)
+        pickerVisible = false
+        pickerFiles = emptyList()
+        rememberDone()
+        openRoute(ShareImportCatalog.routeToken(destination))
+    }
+
+    private fun rememberDone() {
+        deliveryKey?.let { ShareOnceStore(this).markDone(it) }
     }
 
     private suspend fun import(inbound: ShareInbound): ShareOutcome? {
@@ -208,141 +256,20 @@ class ShareReceiverActivity : AppCompatActivity() {
     private fun show(next: ShareReceiverMessage) {
         checking = false
         message = next
-        chooser = null
-        arrivalDone = true
         if (next != ShareReceiverMessage.DUPLICATE) viewLoadId = null
     }
 
-    private fun handDiesel(decision: FuelShareDecision.ImportDiesel, mime: String?, sourceKey: String) {
-        importJob = lifecycleScope.launch {
-            val file = withContext(Dispatchers.IO) {
-                SharedImportFiles.copyUri(applicationContext, decision.uri, decision.displayName)
-            }
-            if (file == null) {
-                show(ShareReceiverMessage.UNREADABLE)
-            } else {
-                stageAndOpen(file, mime, decision.displayName, ImportDestination.DIESEL_SPREADSHEET, sourceKey)
-            }
-        }
-    }
-
-    private fun showChooser(outcome: ShareOutcome.Rejected) {
-        importJob = lifecycleScope.launch {
-            val staged = withContext(Dispatchers.IO) { stashRejection(outcome) }
-            if (staged == null) {
-                show(ShareReceiverMessage.UNREADABLE)
-            } else {
-                presentChooser(staged, outcome.text)
-            }
-        }
-    }
-
-    private fun presentChooser(staged: ShareChooserState, text: String) {
-        val guess = SharedImportDetector.guess(text, staged.displayName, staged.mime)
-        chooser = staged
-        selectedKind = SharedImportDetector.preselect(guess)
-        formatRejected = false
-        checking = false
-        message = null
-        arrivalDone = true
-    }
-
-    private fun stashRejection(outcome: ShareOutcome.Rejected): ShareChooserState? {
-        val name = outcome.label.ifBlank { "shared.txt" }
-        val file = outcome.file?.let { SharedImportFiles.copyFile(applicationContext, it, name) }
-            ?: SharedImportFiles.writeText(applicationContext, outcome.text, name)
-        if (file == null) return null
-        return ShareChooserState(
-            path = file.absolutePath,
-            mime = outcome.mime,
-            displayName = name,
-            text = outcome.text,
-            preselect = null,
-        )
-    }
-
-    private fun confirmKind(current: ShareChooserState) {
-        val kind = selectedKind
-        val destination = kind?.let { SharedImportCatalog.destination(it, current.mime, current.displayName) }
-        val file = File(current.path)
-        when {
-            kind == null -> Unit
-
-            destination == null -> formatRejected = true
-
-            !file.isFile -> show(ShareReceiverMessage.UNREADABLE)
-
-            else -> stageAndOpen(
-                file,
-                current.mime,
-                current.displayName,
-                destination,
-                "$handledKey:${kind.name}",
-            )
-        }
-    }
-
-    private fun stageAndOpen(file: File, mime: String?, name: String, dest: ImportDestination, key: String) {
-        PendingSharedImportStore.stage(
-            applicationContext,
-            PendingSharedImportStore.newItem(
-                file = file,
-                mime = mime,
-                name = name,
-                dest = dest,
-                key = key,
-            ),
-        )
-        arrivalDone = true
-        openApp()
-    }
-
-    private fun openApp() {
-        startActivity(
-            Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
-            },
-        )
-        finish()
-    }
-
-    private fun displayName(uri: Uri): String? = runCatching {
-        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-            if (!cursor.moveToFirst()) return@use null
-            val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (index < 0) null else cursor.getString(index)
-        }
-    }.getOrNull()
-
-    private fun restore(saved: Bundle) {
-        arrivalDone = true
-        handledKey = saved.getString(KEY_HANDLED)
-        checking = saved.getBoolean(KEY_CHECKING, false)
-        message = saved.getString(KEY_MESSAGE)?.let { runCatching { ShareReceiverMessage.valueOf(it) }.getOrNull() }
-        viewLoadId = saved.getString(KEY_LOAD)
-        formatRejected = saved.getBoolean(KEY_FORMAT, false)
-        selectedKind = saved.getString(KEY_SELECTED)?.let { runCatching { SharedImportKind.valueOf(it) }.getOrNull() }
-        val path = saved.getString(KEY_CHOOSER_PATH)
-        if (path != null) {
-            chooser = ShareChooserState(
-                path = path,
-                mime = saved.getString(KEY_CHOOSER_MIME),
-                displayName = saved.getString(KEY_CHOOSER_NAME).orEmpty(),
-                text = saved.getString(KEY_CHOOSER_TEXT).orEmpty(),
-                preselect = selectedKind,
-            )
-        }
-    }
-
     private fun openLoads() {
+        openRoute("home")
+    }
+
+    private fun openRoute(route: String) {
         startActivity(
             Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra(MainActivity.EXTRA_ROUTE, "home")
+                putExtra(MainActivity.EXTRA_ROUTE, route)
             },
         )
         finish()
@@ -363,13 +290,8 @@ class ShareReceiverActivity : AppCompatActivity() {
         private const val KEY_CHECKING = "share_checking"
         private const val KEY_MESSAGE = "share_message"
         private const val KEY_LOAD = "share_load"
-        private const val KEY_DONE = "share_done"
-        private const val KEY_HANDLED = "share_handled"
-        private const val KEY_FORMAT = "share_format"
+        private const val KEY_PICKER = "share_picker"
+        private const val KEY_FILES = "share_files"
         private const val KEY_SELECTED = "share_selected"
-        private const val KEY_CHOOSER_PATH = "share_chooser_path"
-        private const val KEY_CHOOSER_MIME = "share_chooser_mime"
-        private const val KEY_CHOOSER_NAME = "share_chooser_name"
-        private const val KEY_CHOOSER_TEXT = "share_chooser_text"
     }
 }

@@ -42,7 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.domain.share.ImportDestination
+import com.truckerload.domain.share.ShareImportDestination
+import com.truckerload.domain.share.SharedFileFormat
 import com.truckerload.presentation.components.DashboardHero
 import com.truckerload.presentation.components.OneUiBottomActionBar
 import com.truckerload.presentation.components.formKeyboard
@@ -56,7 +57,8 @@ import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.addLoadSharedBounds
-import com.truckerload.share.SharedImportHandoff
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.contentUri
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
 import kotlinx.coroutines.delay
@@ -74,6 +76,20 @@ fun AddLoadScreen(
     val resources = LocalResources.current
     val viewModel: AddLoadViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    ShareHandoffEffect(ShareImportDestination.ADD_LOAD) { files ->
+        val file = files.firstOrNull() ?: return@ShareHandoffEffect
+        val uri = file.contentUri(context)
+        if (uri != null && file.format != SharedFileFormat.TEXT) {
+            viewModel.setMode(AddLoadInputMode.DOCUMENT)
+            viewModel.importDocument(uri, file.mime)
+        } else if (file.text.isNotBlank()) {
+            viewModel.setMode(AddLoadInputMode.PASTE)
+            viewModel.setRawText(file.text)
+        } else if (uri != null) {
+            viewModel.setMode(AddLoadInputMode.DOCUMENT)
+            viewModel.importDocument(uri, file.mime)
+        }
+    }
     val requestBack = rememberFormBack(isDirty = uiState.isDirty, onBack = onBack)
     val parseFailed = stringResource(R.string.add_load_parse_failed)
     val alarmSetToast = stringResource(R.string.load_alarm_set_toast)
@@ -88,10 +104,6 @@ fun AddLoadScreen(
         )
     }
 
-    SharedImportHandoff(ImportDestination.ADD_LOAD_DOCUMENT) { uri, mime ->
-        viewModel.setMode(AddLoadInputMode.DOCUMENT)
-        viewModel.importDocument(uri, mime)
-    }
     val motion = rememberMotionEnabled()
     var sawAlarm by remember { mutableStateOf(false) }
     var pasteToken by remember { mutableIntStateOf(0) }

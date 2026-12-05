@@ -7,13 +7,17 @@ import androidx.core.content.FileProvider
 import com.truckerload.data.local.DeletedLoadLedger
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.ScanRepository
+import com.truckerload.domain.importing.DieselSpreadsheetParser
 import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.domain.parser.LoadField
 import com.truckerload.domain.share.ShareImportDecider
 import com.truckerload.domain.share.ShareImportDecision
 import com.truckerload.domain.share.ShareImportIndex
+import com.truckerload.domain.share.ShareImportType
 import com.truckerload.domain.share.SharePayloadPolicy
 import com.truckerload.domain.share.ShareTextBundle
+import com.truckerload.domain.share.ShareTypeDetection
+import com.truckerload.domain.share.SharedFileFormat
 import com.truckerload.utils.AttachmentNaming
 import com.truckerload.utils.LoadDocumentTextExtractor
 import com.truckerload.utils.MediaStorage
@@ -22,14 +26,24 @@ import java.io.IOException
 
 internal data class ShareAddedLoad(val loadId: String, val tripId: String, val missing: List<LoadField>)
 
+internal data class ShareKeptFile(
+    val path: String,
+    val displayName: String,
+    val mime: String,
+    val format: SharedFileFormat,
+    val text: String,
+)
+
 internal sealed class ShareOutcome {
     data class Added(val loads: List<ShareAddedLoad>) : ShareOutcome()
     data class Duplicate(val loadId: String) : ShareOutcome()
 
-    @Suppress("MaxLineLength")
-    data class Rejected(val text: String = "", val file: File? = null, val mime: String? = null, val label: String = "") : ShareOutcome()
+    /** Not a confident load. The picker lists the real import types. */
+    data class ChooseType(val files: List<ShareKeptFile>, val preselect: ShareImportType?) : ShareOutcome()
+
     data object TooLarge : ShareOutcome()
     data object Unreadable : ShareOutcome()
+    data object Unsupported : ShareOutcome()
 }
 
 /**
@@ -50,7 +64,11 @@ internal class ShareImportPipeline(
         inbox.prepare()
         val pieces = collect(inbound)
         if (pieces.items.isEmpty()) {
-            return if (pieces.sawTooLarge) ShareOutcome.TooLarge else ShareOutcome.Unreadable
+            return when {
+                pieces.sawTooLarge -> ShareOutcome.TooLarge
+                pieces.sawUnsupported -> ShareOutcome.Unsupported
+                else -> ShareOutcome.Unreadable
+            }
         }
         val decided = pieces.items.map { piece ->
             piece to resolve(
@@ -80,30 +98,61 @@ internal class ShareImportPipeline(
         }
         val duplicate = decided.firstNotNullOfOrNull { it.second as? ShareImportDecision.Duplicate }
         if (duplicate != null) return ShareOutcome.Duplicate(duplicate.existingLoadId)
-        return rejectionOf(pieces.items)
+        return chooseType(pieces)
     }
 
-    private fun rejectionOf(items: List<Piece>): ShareOutcome.Rejected {
-        val first = items.firstOrNull()
-        return ShareOutcome.Rejected(
-            text = first?.text.orEmpty(),
-            file = first?.file,
-            mime = first?.mime,
-            label = first?.label.orEmpty(),
+    private fun chooseType(pieces: Collected): ShareOutcome {
+        val first = pieces.items.firstOrNull() ?: return ShareOutcome.Unreadable
+        val files = pieces.items.map { piece -> keep(piece) }
+        val preselect = ShareTypeDetection.preselect(
+            text = first.text,
+            name = first.label,
+            format = first.format,
+            sheet = pieces.items.any { dieselSheet(it) },
         )
+        return ShareOutcome.ChooseType(files, preselect)
+    }
+
+    private fun keep(piece: Piece): ShareKeptFile {
+        val source = piece.file ?: writeText(piece.text)
+        val kept = inbox.keep(source, piece.label, piece.mime)
+        return ShareKeptFile(
+            path = kept.absolutePath,
+            displayName = piece.label,
+            mime = piece.mime,
+            format = piece.format,
+            text = piece.text,
+        )
+    }
+
+    private fun dieselSheet(piece: Piece): Boolean {
+        val file = piece.file
+        if (file == null || piece.format != SharedFileFormat.XLSX) return false
+        return runCatching { DieselSpreadsheetParser.parse(file.readBytes(), piece.label) }.isSuccess
     }
 
     private suspend fun collect(inbound: ShareInbound): Collected {
         if (inbound.streams.isEmpty()) {
             val text = inbound.text.trim()
-            if (text.isBlank()) return Collected(emptyList(), false)
+            if (text.isBlank()) return Collected(emptyList(), sawTooLarge = false, sawUnsupported = false)
             val hash = SharePayloadPolicy.sha256(text.toByteArray(Charsets.UTF_8))
             return Collected(
-                listOf(Piece(text = text, file = null, hash = hash, mime = "text/plain", label = "shared.txt")),
+                listOf(
+                    Piece(
+                        text = text,
+                        file = null,
+                        hash = hash,
+                        mime = "text/plain",
+                        label = "shared.txt",
+                        format = SharedFileFormat.TEXT,
+                    ),
+                ),
                 sawTooLarge = false,
+                sawUnsupported = false,
             )
         }
         var sawTooLarge = false
+        var sawUnsupported = false
         val items = mutableListOf<Piece>()
         inbound.streams.forEachIndexed { index, uri ->
             when (val copy = inbox.copy(uri, index, inbound.mimeType)) {
@@ -115,15 +164,18 @@ internal class ShareImportPipeline(
                         hash = copy.hash,
                         mime = copy.mime,
                         label = copy.label,
+                        format = copy.format,
                     )
                 }
 
                 ShareCopy.TooLarge -> sawTooLarge = true
 
+                ShareCopy.Unsupported -> sawUnsupported = true
+
                 ShareCopy.Rejected -> Unit
             }
         }
-        return Collected(items, sawTooLarge)
+        return Collected(items, sawTooLarge, sawUnsupported)
     }
 
     private suspend fun readCopied(copy: ShareCopy.Ok): String {
@@ -167,9 +219,9 @@ internal class ShareImportPipeline(
             val best = accepted.minBy { it.second.missing.size }
             return listOf(
                 save(
-                    decision = best.second,
-                    docs = accepted.mapNotNull { it.first.file },
-                    ids = accepted.map { it.first.hash },
+                    added = best.second,
+                    files = accepted.mapNotNull { it.first.file },
+                    hashes = accepted.map { it.first.hash },
                 ),
             )
         }
@@ -179,18 +231,18 @@ internal class ShareImportPipeline(
         }
     }
 
-    private suspend fun save(decision: ShareImportDecision.Add, docs: List<File>, ids: List<String>): ShareAddedLoad {
-        val draft = decision.load
+    private suspend fun save(added: ShareImportDecision.Add, files: List<File>, hashes: List<String>): ShareAddedLoad {
+        val draft = added.load
         DeletedLoadLedger.allowAgain(context, draft.id, draft.tripId)
         loadRepository.insertLoad(draft)
         val saved = loadRepository.getLoadById(draft.id)
             ?: loadRepository.getByTripId(draft.tripId)
             ?: error("share_insert_missing")
-        val hashesToRemember = (ids + decision.fileHash).filter { it.isNotBlank() }.distinct()
+        val hashesToRemember = (hashes + added.fileHash).filter { it.isNotBlank() }.distinct()
         hashesToRemember.forEach { hash ->
-            index.remember(saved.id, decision.loadNumber, decision.broker, hash)
+            index.remember(saved.id, added.loadNumber, added.broker, hash)
         }
-        val attachments = docs.ifEmpty { listOf(writeText(draft.rawMessage)) }
+        val attachments = files.ifEmpty { listOf(writeText(draft.rawMessage)) }
         attachments.forEachIndexed { index, file ->
             val stored = copyToScans(saved.tripId, saved.date, file, index, extensionOf(file))
             scanRepository.saveScan(
@@ -205,7 +257,7 @@ internal class ShareImportPipeline(
             )
             if (file.absolutePath.startsWith(context.cacheDir.absolutePath)) file.delete()
         }
-        return ShareAddedLoad(saved.id, saved.tripId, decision.missing)
+        return ShareAddedLoad(saved.id, saved.tripId, added.missing)
     }
 
     private fun writeText(text: String): File {
@@ -258,9 +310,16 @@ internal class ShareImportPipeline(
         return shared + "\n" + extracted
     }
 
-    private data class Piece(val text: String, val file: File?, val hash: String, val mime: String, val label: String)
+    private data class Piece(
+        val text: String,
+        val file: File?,
+        val hash: String,
+        val mime: String,
+        val label: String,
+        val format: SharedFileFormat,
+    )
 
-    private data class Collected(val items: List<Piece>, val sawTooLarge: Boolean)
+    private data class Collected(val items: List<Piece>, val sawTooLarge: Boolean, val sawUnsupported: Boolean)
 
     private companion object {
         const val OCR_CAP = 100_000

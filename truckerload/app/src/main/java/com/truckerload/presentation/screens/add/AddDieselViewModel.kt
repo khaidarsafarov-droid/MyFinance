@@ -29,6 +29,7 @@ import com.truckerload.domain.model.DieselPurchaseMath
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.UnitPrice
 import com.truckerload.domain.parser.DieselReceiptExtractor
+import com.truckerload.domain.share.ShareFuelLocation
 import com.truckerload.utils.AmountInputValidator
 import com.truckerload.utils.LocationHelper
 import com.truckerload.utils.OCRService
@@ -243,6 +244,13 @@ class AddDieselViewModel @Inject constructor(
         }
     }
 
+    private var defFill = false
+
+    /** Telegram stores DEF in the diesel journal by prefixing the location. There is no DEF column. */
+    fun expectDefFill() {
+        defFill = true
+    }
+
     internal fun applyExtractedText(text: String) {
         val app = getApplication<Application>()
         val fields = DieselReceiptExtractor.extract(text)
@@ -268,9 +276,10 @@ class AddDieselViewModel @Inject constructor(
             savedStateHandle[KEY_GALLONS_TEXT] = next.gallonsText
             savedStateHandle[KEY_PRICE_TEXT] = next.pricePerGallonText
             savedStateHandle[KEY_DISCOUNT_TEXT] = next.discountPriceText
-            savedStateHandle[KEY_LOCATION_TEXT] = next.locationText
+            val location = ShareFuelLocation.text(defFill, next.locationText, fields.vendor)
+            savedStateHandle[KEY_LOCATION_TEXT] = location
             savedStateHandle[KEY_RAW_TEXT] = next.rawExtractedText
-            next
+            next.copy(locationText = location)
         }
     }
 
