@@ -243,6 +243,13 @@ class AddDieselViewModel @Inject constructor(
         }
     }
 
+    private var defFill = false
+
+    /** Telegram stores DEF in the diesel journal by prefixing the location. There is no DEF column. */
+    fun expectDefFill() {
+        defFill = true
+    }
+
     internal fun applyExtractedText(text: String) {
         val app = getApplication<Application>()
         val fields = DieselReceiptExtractor.extract(text)
@@ -268,10 +275,16 @@ class AddDieselViewModel @Inject constructor(
             savedStateHandle[KEY_GALLONS_TEXT] = next.gallonsText
             savedStateHandle[KEY_PRICE_TEXT] = next.pricePerGallonText
             savedStateHandle[KEY_DISCOUNT_TEXT] = next.discountPriceText
-            savedStateHandle[KEY_LOCATION_TEXT] = next.locationText
+            val location = defLocation(next.locationText)
+            savedStateHandle[KEY_LOCATION_TEXT] = location
             savedStateHandle[KEY_RAW_TEXT] = next.rawExtractedText
-            next
+            next.copy(locationText = location)
         }
+    }
+
+    private fun defLocation(location: String): String {
+        if (!defFill || location.startsWith("DEF")) return location
+        return if (location.isBlank()) "DEF" else "DEF · $location"
     }
 
     fun openSaveDialog() {

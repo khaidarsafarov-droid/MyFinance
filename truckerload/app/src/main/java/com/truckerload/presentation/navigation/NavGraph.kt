@@ -140,13 +140,29 @@ fun NavGraph(
                 onDeepLinkHandled()
             }
 
+            Routes.DIESEL -> {
+                navController.navigate(Routes.DIESEL) { launchSingleTop = true }
+                onDeepLinkHandled()
+            }
+
+            Routes.MISC_EXPENSES -> {
+                navController.navigate(Routes.MISC_EXPENSES) { launchSingleTop = true }
+                onDeepLinkHandled()
+            }
+
+            Routes.MAINTENANCE -> {
+                navController.navigate(Routes.MAINTENANCE) { launchSingleTop = true }
+                onDeepLinkHandled()
+            }
+
             Routes.PAYWALL -> {
                 navController.navigate(Routes.PAYWALL) { launchSingleTop = true }
                 onDeepLinkHandled()
             }
 
             else -> {
-                if (destination.startsWith("attach_pick/")) {
+                val gallery = destination.startsWith("gallery/")
+                if (destination.startsWith("attach_pick/") || gallery) {
                     navController.navigate(destination) { launchSingleTop = true }
                     onDeepLinkHandled()
                 }

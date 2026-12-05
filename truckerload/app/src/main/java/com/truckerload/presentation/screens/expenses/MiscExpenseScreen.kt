@@ -33,6 +33,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.share.ShareImportDestination
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.contentUri
+import com.truckerload.utils.MiscExpenseReceiptStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.truckerload.domain.model.MiscExpense
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
@@ -59,6 +65,13 @@ fun MiscExpenseScreen(
     val resources = LocalResources.current
     val viewModel: MiscExpenseViewModel = hiltViewModel()
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    ShareHandoffEffect(ShareImportDestination.MISC_EXPENSES) { files ->
+        val uri = files.firstOrNull()?.contentUri(context) ?: return@ShareHandoffEffect
+        val path = withContext(Dispatchers.IO) {
+            MiscExpenseReceiptStore.persistFromUri(context, uri)
+        }
+        if (path != null) viewModel.openNewWithReceipt(path)
+    }
     val scope = rememberCoroutineScope()
 
     val editor = ui.editor

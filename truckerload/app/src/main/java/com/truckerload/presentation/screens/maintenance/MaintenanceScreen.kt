@@ -27,8 +27,11 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.verticalContentScroll
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.contentUri
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,6 +40,10 @@ fun MaintenanceScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val viewModel: MaintenanceViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    ShareHandoffEffect(ShareImportDestination.MAINTENANCE) { files ->
+        val uri = files.firstOrNull()?.contentUri(context) ?: return@ShareHandoffEffect
+        viewModel.processReceiptPhoto(uri)
+    }
 
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
     var pendingCameraFile by remember { mutableStateOf<File?>(null) }

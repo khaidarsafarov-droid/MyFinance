@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.gallery
 
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -47,6 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.model.ScanDocumentCategory
+import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.EmptyStateButton
@@ -61,9 +63,13 @@ import com.truckerload.presentation.theme.BentoGlassClickableCard
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.appFormField
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.ShareKeptFile
+import com.truckerload.share.contentUri
 import com.truckerload.utils.MediaStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Calendar
 
 @Composable
@@ -78,6 +84,7 @@ fun GalleryScreen(
     viewModel.ensureInitialTab(initialTab)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    GalleryShareEffects(context, viewModel)
     LaunchedEffect(Unit) {
         val scansDir = withContext(Dispatchers.IO) { MediaStorage.scansDir(context) }
         viewModel.cleanupOrphanScanFiles(scansDir)
@@ -401,4 +408,32 @@ internal fun GalleryThumb(path: String, kind: GalleryKind, maxEdgePx: Int, conte
             )
         }
     }
+}
+
+@Composable
+private fun GalleryShareEffects(context: Context, viewModel: GalleryViewModel) {
+    ShareHandoffEffect(ShareImportDestination.GALLERY_TRUCK) { files ->
+        storeSharedPaper(context, viewModel, files, ScanDocumentCategory.TRUCK)
+    }
+    ShareHandoffEffect(ShareImportDestination.GALLERY_OTHER) { files ->
+        storeSharedPaper(context, viewModel, files, ScanDocumentCategory.OTHER)
+    }
+}
+
+private suspend fun storeSharedPaper(
+    context: Context,
+    viewModel: GalleryViewModel,
+    files: List<ShareKeptFile>,
+    category: ScanDocumentCategory,
+) {
+    val file = files.firstOrNull() ?: return
+    val source = file.contentUri(context) ?: return
+    val stored = withContext(Dispatchers.IO) {
+        val dest = File(MediaStorage.scansDir(context), "share_${System.currentTimeMillis()}_${file.displayName}")
+        context.contentResolver.openInputStream(source)?.use { input ->
+            dest.outputStream().use { output -> input.copyTo(output) }
+        }
+        dest.takeIf { it.isFile && it.length() > 0L }
+    }
+    if (stored != null) viewModel.storeSharedScan(stored, file.displayName, category)
 }

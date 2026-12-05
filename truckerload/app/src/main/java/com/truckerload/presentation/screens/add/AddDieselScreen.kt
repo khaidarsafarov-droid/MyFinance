@@ -23,7 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.truckerload.domain.share.ShareImportDestination
+import com.truckerload.domain.share.SharedFileFormat
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.ShareKeptFile
+import com.truckerload.share.contentUri
+import android.content.Context
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -52,6 +59,13 @@ fun AddDieselScreen(
     val tc = LocalTruckColors.current
     val viewModel: AddDieselViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    ShareHandoffEffect(ShareImportDestination.DIESEL_RECEIPT) { files ->
+        openDieselReceipt(viewModel, context, files, def = false)
+    }
+    ShareHandoffEffect(ShareImportDestination.DIESEL_DEF) { files ->
+        openDieselReceipt(viewModel, context, files, def = true)
+    }
     val requestBack = rememberFormBack(isDirty = uiState.isDirty, onBack = onBack)
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
@@ -243,5 +257,23 @@ private fun DieselEntryForm(
                 onSubmit = onSubmit,
             )
         }
+    }
+}
+
+private fun openDieselReceipt(
+    viewModel: AddDieselViewModel,
+    context: Context,
+    files: List<ShareKeptFile>,
+    def: Boolean,
+) {
+    if (def) viewModel.expectDefFill()
+    val file = files.firstOrNull() ?: return
+    val uri = file.contentUri(context)
+    if (file.format == SharedFileFormat.IMAGE && uri != null) {
+        viewModel.scanReceipt(uri)
+    } else if (file.text.isNotBlank()) {
+        viewModel.applyExtractedText(file.text)
+    } else if (uri != null) {
+        viewModel.scanReceipt(uri)
     }
 }
