@@ -29,7 +29,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.share.ImportDestination
 import com.truckerload.presentation.ScreenPhase
+import com.truckerload.share.SharedImportHandoff
 import com.truckerload.presentation.components.EditLoadSkeleton
 import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.rememberFormBack
@@ -59,6 +61,7 @@ fun AddDieselScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     DieselLocationPermissionEffect(onGranted = viewModel::ensureLocation)
+    SharedImportHandoff(ImportDestination.DIESEL_RECEIPT) { uri, _ -> viewModel.scanReceipt(uri) }
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {

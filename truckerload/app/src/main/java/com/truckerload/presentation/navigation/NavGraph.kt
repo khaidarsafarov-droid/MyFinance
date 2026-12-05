@@ -33,6 +33,8 @@ import com.truckerload.presentation.components.topLevelPopEnterTransition
 import com.truckerload.presentation.premium.TrialTouchHost
 import com.truckerload.presentation.screens.auth.ProfileSetupScreen
 import com.truckerload.presentation.screens.home.HomeScreen
+import com.truckerload.share.PendingSharedImportStore
+import com.truckerload.share.pendingImportRoute
 import com.truckerload.presentation.theme.ProvideLoadSharedElementScopes
 import com.truckerload.presentation.theme.mainTabEnter
 import com.truckerload.presentation.theme.mainTabExit
@@ -89,6 +91,18 @@ fun NavGraph(
             onSkip = { gate.onTelegramOnboardingFinished() },
         )
         return
+    }
+
+    val pendingImport by PendingSharedImportStore.flow.collectAsStateWithLifecycle()
+    val pendingRoute = pendingImportRoute(
+        pending = pendingImport,
+        loggedIn = isLoggedIn,
+        needsSetup = needsSetup,
+        needsTelegram = needsTelegramOnboarding,
+    )
+    LaunchedEffect(pendingRoute) {
+        val route = pendingRoute ?: return@LaunchedEffect
+        navController.navigate(route) { launchSingleTop = true }
     }
 
     // Handle widget deep links only after NavHost is about to be composed (setup gates passed).

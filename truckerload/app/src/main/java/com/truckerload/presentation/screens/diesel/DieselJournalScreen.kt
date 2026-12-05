@@ -56,7 +56,9 @@ import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.screens.add.JournalWeekSelectorRow
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.MoneyFormat
+import com.truckerload.domain.share.ImportDestination
 import com.truckerload.presentation.utils.buttonTap
+import com.truckerload.share.SharedImportHandoff
 import com.truckerload.utils.formatIsoDateForDisplay
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
 import com.truckerload.utils.utcDatePickerMillisToDateString
@@ -83,6 +85,9 @@ fun DieselJournalScreen(
         if (uri != null) {
             importViewModel.parseFile(uri)
         }
+    }
+    SharedImportHandoff(ImportDestination.DIESEL_SPREADSHEET) { uri, _ ->
+        importViewModel.parseFile(uri)
     }
 
     LaunchedEffect(importState) {

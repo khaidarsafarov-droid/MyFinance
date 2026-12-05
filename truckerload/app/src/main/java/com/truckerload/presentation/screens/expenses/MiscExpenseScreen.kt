@@ -46,7 +46,12 @@ import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
+import com.truckerload.domain.share.ImportDestination
 import com.truckerload.presentation.utils.MoneyFormat
+import com.truckerload.share.SharedImportHandoff
+import com.truckerload.utils.MiscExpenseReceiptStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.truckerload.utils.MiscExpenseExporter
 import kotlinx.coroutines.launch
 
@@ -60,6 +65,14 @@ fun MiscExpenseScreen(
     val viewModel: MiscExpenseViewModel = hiltViewModel()
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    SharedImportHandoff(ImportDestination.EXPENSE_RECEIPT) { uri, _ ->
+        scope.launch {
+            val path = withContext(Dispatchers.IO) {
+                MiscExpenseReceiptStore.persistFromUri(context, uri)
+            }
+            if (!path.isNullOrBlank()) viewModel.openNewWithReceipt(path)
+        }
+    }
 
     val editor = ui.editor
     when {

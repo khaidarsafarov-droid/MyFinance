@@ -90,6 +90,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.truckerload.share.PendingSharedImportStore.restore(applicationContext)
         handleIncomingIntent(intent)
         WidgetDataUpdater.updateWidgetData(applicationContext)
         requestNotificationPermissionIfNeeded()

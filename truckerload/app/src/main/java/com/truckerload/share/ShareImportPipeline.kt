@@ -29,7 +29,12 @@ internal data class ShareAddedLoad(
 internal sealed class ShareOutcome {
     data class Added(val loads: List<ShareAddedLoad>) : ShareOutcome()
     data class Duplicate(val loadId: String) : ShareOutcome()
-    data object Rejected : ShareOutcome()
+    data class Rejected(
+        val text: String = "",
+        val file: File? = null,
+        val mime: String? = null,
+        val label: String = "",
+    ) : ShareOutcome()
     data object TooLarge : ShareOutcome()
     data object Unreadable : ShareOutcome()
 }
@@ -82,7 +87,17 @@ internal class ShareImportPipeline(
         }
         val duplicate = decided.firstNotNullOfOrNull { it.second as? ShareImportDecision.Duplicate }
         if (duplicate != null) return ShareOutcome.Duplicate(duplicate.existingLoadId)
-        return ShareOutcome.Rejected
+        return rejectionOf(pieces.items)
+    }
+
+    private fun rejectionOf(items: List<Piece>): ShareOutcome.Rejected {
+        val first = items.firstOrNull()
+        return ShareOutcome.Rejected(
+            text = first?.text.orEmpty(),
+            file = first?.file,
+            mime = first?.mime,
+            label = first?.label.orEmpty(),
+        )
     }
 
     private suspend fun collect(inbound: ShareInbound): Collected {

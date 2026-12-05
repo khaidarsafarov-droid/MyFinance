@@ -9,6 +9,7 @@
 -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <cache-path name="share_inbox" path="share-inbox/" />
+    <cache-path name="shared_import" path="shared-import/" />
     <cache-path name="camera" path="camera/" />
     <cache-path name="diesel" path="diesel/" />
     <cache-path name="maintenance_cache" path="maintenance/" />
