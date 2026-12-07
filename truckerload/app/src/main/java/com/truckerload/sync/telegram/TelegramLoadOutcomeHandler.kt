@@ -260,10 +260,11 @@ internal class TelegramLoadOutcomeHandler(
     suspend fun handleLoadReviewCallback(data: String, chatId: String, loadRepository: LoadRepository, prefs: SharedPreferences) {
         val store = TelegramIncompleteLoadStore(prefs)
         val saved = store.load(chatId)
+        // The receipt-expired line is only for a receipt draft that aged out.
+        // A load review that was just saved (or was never opened) is not that draft,
+        // and saying so after "Yes" repeated the message on every extra tap and sync pass.
+        if (saved == null) return
         when {
-            saved == null ->
-                apiClient.sendWithMenu(chatId, context.getString(R.string.sync_receipt_expired))
-
             data == TelegramReceiptKeyboard.REVIEW_EDIT -> {
                 val gaps = LoadCompletenessChecker.of(saved.draft)
                 if (gaps.allMissing.isEmpty()) {

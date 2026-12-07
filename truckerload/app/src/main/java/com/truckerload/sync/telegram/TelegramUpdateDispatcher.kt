@@ -52,6 +52,8 @@ class TelegramUpdateDispatcher(
         prefs: SharedPreferences,
         stateMachine: TelegramStateMachine,
     ) {
+        val ledger = TelegramHandledUpdateLedger(prefs)
+        if (ledger.isHandled(update.updateId)) return
         val incoming = UpdateCall(
             update = update,
             loadRepository = loadRepository,
@@ -73,6 +75,7 @@ class TelegramUpdateDispatcher(
                 }
             }
         }
+        ledger.markHandled(update.updateId)
     }
 
     /** Stages run in a fixed order; a stage that handles the update ends the chain. */
