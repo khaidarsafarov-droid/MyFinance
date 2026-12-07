@@ -1,14 +1,10 @@
 package com.truckerload.data.premium
 
 import android.content.Context
-import androidx.core.content.edit
 import com.truckerload.domain.premium.TrialOfferSignals
 import com.truckerload.domain.premium.TrialReminderState
 
-data class TrialReminderSnapshot(
-    val signals: TrialOfferSignals,
-    val state: TrialReminderState,
-)
+data class TrialReminderSnapshot(val signals: TrialOfferSignals, val state: TrialReminderState)
 
 /**
  * Local prefs for the free-month reminder.
@@ -47,21 +43,11 @@ class TrialReminderStore(context: Context) {
         editor.apply()
     }
 
-    /** A yearly trial: the "/month" reminder must not reuse a monthly price. */
-    fun clearOfferPrice() {
-        prefs.edit { remove(KEY_PRICE) }
-    }
-
     fun markLaunchedWithFreeMonth(atMillis: Long) {
         prefs.edit().putLong(KEY_LAUNCHED_AT, atMillis).apply()
     }
 
-    fun recordTrial(
-        purchaseToken: String,
-        purchaseTimeMillis: Long,
-        trialEndMillis: Long,
-        formattedPrice: String?,
-    ) {
+    fun recordTrial(purchaseToken: String, purchaseTimeMillis: Long, trialEndMillis: Long, formattedPrice: String?) {
         if (purchaseToken.isBlank()) return
         val previousToken = prefs.getString(KEY_TOKEN, "").orEmpty()
         val previousEnd = prefs.getLong(KEY_TRIAL_END, 0L)
@@ -117,8 +103,7 @@ class TrialReminderStore(context: Context) {
         prefs.edit().putStringSet(key, next).apply()
     }
 
-    private fun stringSet(key: String): Set<String> =
-        prefs.getStringSet(key, emptySet()).orEmpty().toSet()
+    private fun stringSet(key: String): Set<String> = prefs.getStringSet(key, emptySet()).orEmpty().toSet()
 
     private companion object {
         const val PREFS = "truckorig_trial_reminder"

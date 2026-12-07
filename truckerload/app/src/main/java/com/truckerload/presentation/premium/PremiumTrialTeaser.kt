@@ -85,7 +85,6 @@ fun PremiumBlurTeaser(feature: PremiumFeature, onBack: () -> Unit, content: @Com
                 },
         )
         TeaserCard(
-            feature = feature,
             loads = counts,
             onOpen = { paywall = true },
             onBack = onBack,
@@ -99,13 +98,7 @@ fun PremiumBlurTeaser(feature: PremiumFeature, onBack: () -> Unit, content: @Com
 }
 
 @Composable
-private fun TeaserCard(
-    feature: PremiumFeature,
-    loads: Int,
-    onOpen: () -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun TeaserCard(loads: Int, onOpen: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
     val shape = RoundedCornerShape(24.dp)
     Column(
@@ -124,7 +117,7 @@ private fun TeaserCard(
             text = if (loads > 0) {
                 pluralStringResource(R.plurals.premium_teaser_counted, loads, loads)
             } else {
-                stringResource(paywallHeadline(feature))
+                stringResource(R.string.paywall_headline_short)
             },
             color = brand.textPrimary,
             style = MaterialTheme.typography.titleMedium,

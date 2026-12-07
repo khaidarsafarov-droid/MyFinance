@@ -27,8 +27,20 @@ class PremiumPlanPickerTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val monthly = PremiumPlanQuote(PremiumPlan.MONTHLY, "$2.99", PremiumPolicy.US_MONTHLY_PRICE_MICROS, "P1M")
-    private val yearly = PremiumPlanQuote(PremiumPlan.YEARLY, "$24.99", PremiumPolicy.US_YEARLY_PRICE_MICROS, "P1M")
+    private val monthly = PremiumPlanQuote(
+        PremiumPlan.MONTHLY,
+        "$4.99",
+        PremiumPolicy.US_MONTHLY_PRICE_MICROS,
+        "P7D",
+        "USD",
+    )
+    private val yearly = PremiumPlanQuote(
+        PremiumPlan.YEARLY,
+        "$49.99",
+        PremiumPolicy.US_YEARLY_PRICE_MICROS,
+        "P14D",
+        "USD",
+    )
 
     @Test
     fun yearlyFromPlay_showsBothPlansWithPlaySavings() {
@@ -37,7 +49,7 @@ class PremiumPlanPickerTest {
             TruckerLoadTheme(darkTheme = true, dynamicColor = false) {
                 var plan by remember { mutableStateOf(PremiumPlan.MONTHLY) }
                 PremiumPlanPicker(
-                    quote = PremiumOfferQuote("$2.99", includesFreeMonth = true, plans = listOf(monthly, yearly)),
+                    quote = PremiumOfferQuote("$4.99", includesFreeMonth = false, plans = listOf(monthly, yearly)),
                     selected = plan,
                     onSelect = {
                         plan = it
@@ -46,9 +58,12 @@ class PremiumPlanPickerTest {
                 )
             }
         }
-        composeRule.onNodeWithText("$2.99/month").assertExists()
-        composeRule.onNodeWithText("$24.99/year").assertExists()
-        composeRule.onNodeWithText("Save 30%").assertExists()
+        composeRule.onNodeWithText("$4.99/month").assertExists()
+        composeRule.onNodeWithText("$49.99/year").assertExists()
+        composeRule.onNodeWithText("$4.17/mo").assertExists()
+        composeRule.onNodeWithText("Save 16% · $9.89").assertExists()
+        composeRule.onNodeWithText("7 days free").assertExists()
+        composeRule.onNodeWithText("14 days free").assertExists()
         composeRule.onNodeWithText("Yearly").performClick()
         assertEquals(PremiumPlan.YEARLY, picked)
     }
@@ -58,7 +73,7 @@ class PremiumPlanPickerTest {
         composeRule.setContent {
             TruckerLoadTheme(darkTheme = false, dynamicColor = false) {
                 PremiumPlanPicker(
-                    quote = PremiumOfferQuote("$2.99", includesFreeMonth = true, plans = listOf(monthly)),
+                    quote = PremiumOfferQuote("$4.99", includesFreeMonth = false, plans = listOf(monthly)),
                     selected = PremiumPlan.MONTHLY,
                     onSelect = {},
                 )
