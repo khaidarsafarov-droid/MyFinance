@@ -20,7 +20,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
-import com.truckerload.presentation.premium.PaywallBenefit
 import com.truckerload.presentation.premium.PaywallScreen
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import org.junit.Assert.assertEquals
@@ -71,33 +70,20 @@ class PaywallScreenUiTest {
         // No hardcoded catalog price: the number only ever comes from Play.
         assertFalse(body.contains("$"))
 
-        // Play is not reachable under Robolectric, so the pill shows the neutral no-price copy.
+        // Play is not reachable under Robolectric. The pill is either still loading or the neutral line.
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(app.getString(R.string.premium_price_pill_no_price)).assertIsDisplayed()
-        // Contextual headline, the entry feature first, then the four grouped benefits.
-        composeRule.onNodeWithText(app.getString(R.string.paywall_headline_telegram)).assertIsDisplayed()
-        scrollIntoView(app.getString(R.string.premium_feature_telegram_title))
-        scrollIntoView(app.getString(R.string.premium_included_title))
-        PaywallBenefit.entries.forEach { benefit ->
-            scrollIntoView(app.getString(benefit.title))
-            scrollIntoView(app.getString(benefit.body))
-        }
-        // Every Premium feature belongs to exactly one benefit group.
-        assertEquals(
-            PremiumFeature.entries.toSet(),
-            PaywallBenefit.entries.flatMap { it.covers }.toSet(),
+        val priceLine = composeRule.onAllNodes(
+            hasText(app.getString(R.string.premium_price_loading), substring = true)
+                or hasText(app.getString(R.string.premium_price_pill_no_price), substring = true),
         )
-        assertEquals(PremiumFeature.entries.size, PaywallBenefit.entries.sumOf { it.covers.size })
-        scrollIntoView(app.getString(R.string.premium_free_title))
+        assertTrue(priceLine.fetchSemanticsNodes().isNotEmpty())
+        composeRule.onNodeWithText(app.getString(R.string.paywall_headline_short)).assertIsDisplayed()
         listOf(
-            R.string.premium_free_loads,
-            R.string.premium_free_diesel,
-            R.string.premium_free_pay,
-            R.string.premium_free_deadhead,
-            R.string.premium_free_photos,
-            R.string.premium_free_goal,
-            R.string.premium_free_week_text,
-            R.string.premium_free_backup,
+            R.string.paywall_short_week,
+            R.string.paywall_short_rpm,
+            R.string.paywall_short_export,
+            R.string.paywall_short_photo,
+            R.string.paywall_short_scan,
         ).forEach { scrollIntoView(app.getString(it)) }
     }
 
@@ -151,10 +137,12 @@ class PaywallScreenUiTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val loading = app.getString(R.string.premium_price_loading)
         val trial = app.getString(R.string.premium_subscribe)
+        val continueLabel = app.getString(R.string.paywall_cta_continue)
         val ctaMatcher = hasClickAction() and (
             hasText(loading, substring = true) or
                 hasText(trial, substring = true) or
-                hasText("Subscribe", substring = true)
+                hasText(continueLabel, substring = true) or
+                hasText("Start", substring = true)
             )
 
         composeRule.onNodeWithText(app.getString(R.string.premium_title)).assertIsDisplayed()

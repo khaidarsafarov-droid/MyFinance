@@ -1,11 +1,11 @@
 package com.truckerload.domain.premium
 
-import java.time.Instant
-import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
+import java.time.ZoneOffset
 
 class TrialReminderPolicyTest {
     private val day = 24L * 60L * 60L * 1000L
@@ -33,7 +33,7 @@ class TrialReminderPolicyTest {
     }
 
     @Test
-    fun reminderWindow_isTheThreeDaysBeforeTrialEnd() {
+    fun reminderWindow_isTheTwoDaysBeforeTrialEnd() {
         val opens = trialEnd - TrialReminderPolicy.REMINDER_LEAD_MS
         assertFalse(TrialReminderPolicy.inReminderWindow(opens - 1L, trialEnd))
         assertTrue(TrialReminderPolicy.inReminderWindow(opens, trialEnd))

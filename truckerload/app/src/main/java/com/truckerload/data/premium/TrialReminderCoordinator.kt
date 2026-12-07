@@ -16,17 +16,12 @@ class TrialReminderCoordinator(context: Context) {
     private val app = context.applicationContext
     private val store = TrialReminderStore(app)
 
-    fun noteOffer(
-        offer: PlaySubscriptionOffer,
-        launched: Boolean,
-        nowMillis: Long = System.currentTimeMillis(),
-    ) {
+    fun noteOffer(offer: PlaySubscriptionOffer, launched: Boolean, nowMillis: Long = System.currentTimeMillis()) {
         if (!isFreeMonthOffer(offer)) return
         val period = offer.phases.firstOrNull { it.priceAmountMicros == 0L }?.billingPeriod
-        // The reminder copy says "/month"; a yearly trial keeps the neutral no-price wording.
-        val yearly = offer.basePlanId == PremiumPolicy.PLAY_YEARLY_BASE_PLAN_ID
-        store.markOfferEligible(nowMillis, period, offer.recurringFormattedPrice.takeUnless { yearly })
-        if (yearly && launched) store.clearOfferPrice()
+        // Price text is Play's formatted recurring price, yearly or monthly. The reminder
+        // does not append "/month".
+        store.markOfferEligible(nowMillis, period, offer.recurringFormattedPrice)
         if (launched) store.markLaunchedWithFreeMonth(nowMillis)
     }
 
@@ -80,9 +75,12 @@ class TrialReminderCoordinator(context: Context) {
         )
         when (decision.work) {
             TrialWorkAction.CANCEL -> TrialEndReminderWorker.cancel(app)
+
             TrialWorkAction.KEEP -> Unit
+
             TrialWorkAction.ENQUEUE -> {
-                if (!TrialEndReminderWorker.canPost(app)) return
+                // Schedule even before notification permission is granted. The worker
+                // posts only when permission is allowed at fire time.
                 TrialEndReminderWorker.enqueue(app, decision.triggerAtMillis, nowMillis)
                 store.markScheduled(decision.triggerAtMillis)
             }
@@ -96,8 +94,7 @@ class TrialReminderCoordinator(context: Context) {
         if (hadWork) TrialEndReminderWorker.cancel(app)
     }
 
-    private fun isFreeMonthOffer(offer: PlaySubscriptionOffer): Boolean =
-        offer.includesFreeTrial ||
-            offer.offerId == PremiumPolicy.FREE_MONTH_OFFER_ID ||
-            PremiumPolicy.FREE_MONTH_OFFER_TAG in offer.offerTags
+    private fun isFreeMonthOffer(offer: PlaySubscriptionOffer): Boolean = offer.includesFreeTrial ||
+        offer.offerId == PremiumPolicy.FREE_MONTH_OFFER_ID ||
+        PremiumPolicy.FREE_MONTH_OFFER_TAG in offer.offerTags
 }

@@ -58,7 +58,7 @@ data class TrialReminderDecision(
 
 object TrialReminderPolicy {
     const val THIRTY_DAYS_MS = 30L * 24L * 60L * 60L * 1000L
-    const val REMINDER_LEAD_MS = 3L * 24L * 60L * 60L * 1000L
+    const val REMINDER_LEAD_MS = 2L * 24L * 60L * 60L * 1000L
 
     /** Device clock versus Play purchaseTime, including eligibility stored just after the buy. */
     private const val CLOCK_SKEW_MS = 60L * 60L * 1000L
@@ -99,7 +99,7 @@ object TrialReminderPolicy {
         return offerWasEligible(signals.offerEligibleAtMillis, observation.purchaseTimeMillis)
     }
 
-    /** Inclusive of the moment three days before [trialEndMillis], exclusive of the end. */
+    /** Inclusive of [REMINDER_LEAD_MS] before [trialEndMillis], exclusive of the end. */
     fun inReminderWindow(nowMillis: Long, trialEndMillis: Long): Boolean {
         if (trialEndMillis <= 0L) return false
         val opensAt = trialEndMillis - REMINDER_LEAD_MS

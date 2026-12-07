@@ -22,7 +22,6 @@ import com.truckerload.domain.premium.PremiumPlanQuote
 import com.truckerload.domain.premium.PremiumPolicy
 import com.truckerload.domain.premium.TrialPurchaseObservation
 import com.truckerload.utils.logFailure
-import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +36,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.resume
 
 /**
  * Единственная точка работы с Google Play Billing.
@@ -45,7 +45,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * в Play Console. Пока триал или оплаченный период активны, Play отдаёт покупку
  * в состоянии PURCHASED. Доступ к Premium решает только этот статус.
  *
- * Напоминание за 3 дня до конца бесплатного месяца — локальная оценка
+ * Напоминание за 2 дня до конца пробного периода Play — локальная оценка
  * ([com.truckerload.domain.premium.TrialReminderPolicy]): Play не присылает дату
  * окончания, сервера нет. Эта оценка не открывает и не закрывает Premium.
  */
@@ -65,6 +65,7 @@ class BillingManager(context: Context) {
     private val connectLock = Mutex()
 
     private val _isSubscribed = MutableStateFlow(cache.readFresh())
+
     /** true — активная подписка или бесплатный месяц Play; false — нет или истекла. */
     val isSubscribed: StateFlow<Boolean> = _isSubscribed.asStateFlow()
 
@@ -119,7 +120,7 @@ class BillingManager(context: Context) {
 
     /**
      * Цена и наличие бесплатного месяца из оффера Play.
-     * Сумму на кнопке берём только отсюда: в США это $2.99, в других странах — локальная цена Play.
+     * Сумму на кнопке и карточках берём только отсюда. Каталожную цену экраны не печатают.
      */
     suspend fun loadOffer(): PremiumOfferQuote? {
         if (!connect()) return null
@@ -133,6 +134,7 @@ class BillingManager(context: Context) {
                     formattedPrice = offer.recurringFormattedPrice,
                     priceAmountMicros = offer.recurringPriceMicros,
                     freeTrialPeriod = offer.freeTrialPeriod,
+                    priceCurrencyCode = offer.priceCurrencyCode,
                 )
             }
         }
@@ -168,10 +170,12 @@ class BillingManager(context: Context) {
         }
         return when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> null
+
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
                 refresh()
                 "already_owned"
             }
+
             else -> result.debugMessage.ifBlank { "billing_${result.responseCode}" }
         }
     }
@@ -185,7 +189,9 @@ class BillingManager(context: Context) {
                     _isSubscribed.value = active
                 }
             }
+
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> start()
+
             BillingClient.BillingResponseCode.USER_CANCELED -> Unit
         }
     }
@@ -278,21 +284,22 @@ class BillingManager(context: Context) {
 
     private fun ProductDetails.toPlayOffers(): List<PlaySubscriptionOffer> =
         subscriptionOfferDetails.orEmpty().map { offer ->
-            PlaySubscriptionOffer(
-                offerToken = offer.offerToken,
-                offerId = offer.offerId,
-                basePlanId = offer.basePlanId,
-                offerTags = offer.offerTags.toSet(),
-                phases = offer.pricingPhases.pricingPhaseList.map { phase ->
-                    PlayPricingPhase(
-                        priceAmountMicros = phase.priceAmountMicros,
-                        billingPeriod = phase.billingPeriod,
-                        billingCycleCount = phase.billingCycleCount,
-                        formattedPrice = phase.formattedPrice,
-                    )
-                },
-            )
-        }
+        PlaySubscriptionOffer(
+            offerToken = offer.offerToken,
+            offerId = offer.offerId,
+            basePlanId = offer.basePlanId,
+            offerTags = offer.offerTags.toSet(),
+            phases = offer.pricingPhases.pricingPhaseList.map { phase ->
+                PlayPricingPhase(
+                    priceAmountMicros = phase.priceAmountMicros,
+                    billingPeriod = phase.billingPeriod,
+                    billingCycleCount = phase.billingCycleCount,
+                    formattedPrice = phase.formattedPrice,
+                    priceCurrencyCode = phase.priceCurrencyCode,
+                )
+            },
+        )
+    }
 
     private suspend fun connect(): Boolean {
         if (client.isReady) return true

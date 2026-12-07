@@ -28,7 +28,7 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
- * One notification, three days before the estimated free-month end.
+ * One notification, two days before the store trial ends (day 12 of 14, day 5 of 7).
  *
  * WorkManager keeps the request across process death and reboot. The boot receiver
  * only restarts Telegram and load alarms, so this job does not add another receiver.
