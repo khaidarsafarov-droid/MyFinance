@@ -38,8 +38,8 @@ class PremiumOfferCopyTest {
                 R.string.paywall_headline_short,
                 R.string.paywall_legal_trial_year,
                 R.string.paywall_legal_trial_month,
-                R.string.paywall_bullet_rpm,
-                R.string.paywall_bullet_scan,
+                R.string.paywall_short_rpm,
+                R.string.paywall_short_scan,
             ).forEach { res ->
                 val text = resources.getString(res)
                 val hardcoded = text.contains("2.99") || text.contains("2,99") ||
@@ -47,8 +47,8 @@ class PremiumOfferCopyTest {
                     text.contains("Save 30") || text.contains("30%")
                 assertFalse("$qualifier: $text", hardcoded)
             }
-            assertTrue(resources.getString(R.string.premium_price_pill, "X€").contains("X€"))
-            assertTrue(resources.getString(R.string.premium_price_pill_paid, "X€").contains("X€"))
+            assertTrue(resources.getString(R.string.paywall_pill_trial, "14 days", "X€").contains("X€"))
+            assertTrue(resources.getString(R.string.paywall_pill_price, "X€").contains("X€"))
             assertTrue(resources.getString(R.string.trial_reminder_body_no_price, "D1").contains("D1"))
         }
     }
