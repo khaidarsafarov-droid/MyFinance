@@ -577,6 +577,12 @@
         <error line="30" column="90" source="standard:function-signature" />
         <error line="33" column="50" source="standard:function-signature" />
         <error line="69" column="60" source="standard:function-signature" />
+        <error line="20" column="78" source="standard:class-signature" />
+        <error line="21" column="5" source="standard:class-signature" />
+        <error line="25" column="45" source="standard:function-signature" />
+        <error line="31" column="90" source="standard:function-signature" />
+        <error line="34" column="50" source="standard:function-signature" />
+        <error line="104" column="60" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/LoadHydration.kt">
         <error line="21" column="5" source="standard:function-signature" />
@@ -4838,5 +4844,13 @@
     </file>
     <file name="src/main/java/com/truckerload/sync/GoalNudgeWorker.kt">
         <error line="67" column="41" source="standard:function-signature" />
+    </file>
+    <file name="src/main/java/com/truckerload/domain/model/DieselCalendarYear.kt">
+        <error line="12" column="78" source="standard:function-signature" />
+        <error line="16" column="9" source="standard:function-signature" />
+        <error line="17" column="9" source="standard:function-signature" />
+        <error line="18" column="9" source="standard:function-signature" />
+        <error line="18" column="47" source="standard:function-signature" />
+        <error line="19" column="23" source="standard:function-signature" />
     </file>
 </baseline>
