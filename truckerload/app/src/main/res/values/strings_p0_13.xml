@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_sync_rate_parts_ask">The document total is %1$s.\nLinehaul + fuel + accessorials add up to %2$s.\nSave the document total? Or tap \"I\'ll type it\" and send the amount you want.</string>
+    <string name="p0_sync_doc_not_supported">Send a photo, PDF, or DOCX. This chat reads those files. For a Telegram chat export, send messages.html or use /import.</string>
+    <string name="p0_sync_edit_by_reply">Reply in this chat to change the load. Send the rate, the miles, or a city. The correction stays in this chat and does not open Add Load.</string>
+    <string name="p0_sync_load_needs_review">⚠️ Load recognized, but please check:\n%1$s\nTap Yes to save it. Tap Edit, then reply in this chat with the rate, miles, or city to change.</string>
+    <string name="p0_load_skip_deleted">Skipped because this load was deleted</string>
+    <string name="p0_load_skip_no_changes">Skipped because nothing changed</string>
+    <string name="p0_load_skip_auto_off">Skipped because automatic updates are off</string>
+    <string name="p0_load_replaced_reason">Replaced the saved load with this message</string>
+    <string name="p0_reason_trip_replaced">Trip ID: %1$s → %2$s</string>
+    <string name="p0_change_rate">Rate</string>
+    <string name="p0_change_miles">Miles</string>
+    <string name="p0_change_km">Kilometers</string>
+    <string name="p0_change_stops">Stops</string>
+    <string name="p0_change_address">Address</string>
+    <string name="p0_change_status">Stop status</string>
+</resources>

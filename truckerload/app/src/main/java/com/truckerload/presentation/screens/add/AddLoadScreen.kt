@@ -170,6 +170,20 @@ fun AddLoadScreen(
         )
     }
 
+    if (uiState.existingTripId != null) {
+        AddLoadExistingTripDialog(
+            onConfirm = {
+                viewModel.confirmExistingTripUpdate(
+                    saveErrorFormatter = { msg ->
+                        resources.getString(R.string.common_save_error, msg)
+                    },
+                    onOptimisticInsert = onOptimisticInsert,
+                )
+            },
+            onDismiss = viewModel::dismissExistingTrip,
+        )
+    }
+
     uiState.confirmIncomplete?.let { pending ->
         AddLoadConfirmIncompleteDialog(
             completeness = pending,

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_06_weekday_sun">Вс</string>
+    <string name="p0_06_weekday_mon">Пн</string>
+    <string name="p0_06_weekday_tue">Вт</string>
+    <string name="p0_06_weekday_wed">Ср</string>
+    <string name="p0_06_weekday_thu">Чт</string>
+    <string name="p0_06_weekday_fri">Пт</string>
+    <string name="p0_06_weekday_sat">Сб</string>
+    <string name="p0_06_chart_week_detail">%1$s: %2$s · %3$s</string>
+    <string name="p0_06_paycheck_clear_search">Сбросить поиск</string>
+    <string name="p0_06_paycheck_file_too_large">Файл больше 25 МБ. Выберите сеттлмент поменьше.</string>
+    <plurals name="p0_06_chart_load_count">
+        <item quantity="one">%d груз</item>
+        <item quantity="few">%d груза</item>
+        <item quantity="many">%d грузов</item>
+        <item quantity="other">%d груза</item>
+    </plurals>
+</resources>

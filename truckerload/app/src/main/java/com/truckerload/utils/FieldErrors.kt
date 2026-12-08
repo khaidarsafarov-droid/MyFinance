@@ -7,23 +7,26 @@ import com.truckerload.domain.units.DisplayUnits
 /** Resource ids for money and number fields. Null means the value is acceptable. */
 object FieldErrors {
 
-    fun amountRes(raw: String): Int? =
-        if (AmountInputValidator.parsePositiveAmount(raw) != null) {
-            null
-        } else {
-            R.string.field_error_amount_example
-        }
+    fun amountRes(raw: String): Int? = if (AmountInputValidator.parsePositiveAmount(raw) != null) {
+        null
+    } else {
+        R.string.field_error_amount_example
+    }
 
-    fun gallonsRes(raw: String): Int? =
-        if (AmountInputValidator.parsePositiveAmount(raw) != null) {
-            null
-        } else {
-            if (DisplayUnits.isMetric) {
-                R.string.field_error_gallons_positive_km
-            } else {
-                R.string.field_error_gallons_positive
-            }
-        }
+    /** Pump price, not a dollar total. The example is a US price-sign value. */
+    fun unitPriceRes(raw: String): Int? = if (AmountInputValidator.parsePositiveAmount(raw) != null) {
+        null
+    } else {
+        R.string.p0_05_diesel_price_example
+    }
+
+    fun gallonsRes(raw: String): Int? = if (AmountInputValidator.parsePositiveAmount(raw) != null) {
+        null
+    } else if (DisplayUnits.isMetric) {
+        R.string.field_error_gallons_positive_km
+    } else {
+        R.string.field_error_gallons_positive
+    }
 
     fun milesRes(raw: String): Int? {
         if (raw.isBlank()) return null

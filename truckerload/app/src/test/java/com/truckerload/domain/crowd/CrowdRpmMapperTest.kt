@@ -1,14 +1,17 @@
 package com.truckerload.domain.crowd
 
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.money.Money
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.concurrent.TimeUnit
-import com.truckerload.domain.money.Money
 
 class CrowdRpmMapperTest {
 
@@ -76,6 +79,27 @@ class CrowdRpmMapperTest {
     }
 
     @Test
+    fun eventTimeMillis_ignoresUpdatedAtAndUsesDatePrefix() {
+        val load = sampleLoad(parsedAt = now).copy(
+            date = "2024-11-03T22:15:00",
+            parsedAt = now,
+            updatedAt = now,
+        )
+        val expected = LocalDate.parse("2024-11-03")
+            .atStartOfDay()
+            .toInstant(ZoneOffset.UTC)
+            .toEpochMilli()
+        assertEquals(expected, CrowdRpmMapper.eventTimeMillis(load))
+        assertTrue(expected != now)
+        assertEquals(
+            expected,
+            CrowdRpmMapper.eventTimeMillis(load.copy(date = "2024-11-03 22:15")),
+        )
+        val blankDate = load.copy(date = "", parsedAt = now, updatedAt = now)
+        assertEquals(0L, CrowdRpmMapper.eventTimeMillis(blankDate))
+    }
+
+    @Test
     fun shareGate_neverPublishes() {
         val sample = AnonymizedRpmSample(rpm = 2.5, miles = 100.0, region = "WA", weekNumber = 12)
         assertNull(CrowdRpmShareGate.payloadOrNull(optIn = false, samples = listOf(sample)))
@@ -93,7 +117,7 @@ class CrowdRpmMapperTest {
     ) = Load(
         id = id,
         tripId = tripId,
-        date = "2026-07-28",
+        date = Instant.ofEpochMilli(parsedAt).atZone(ZoneOffset.UTC).toLocalDate().toString(),
         totalRate = Money.fromDollars(rate),
         totalMiles = miles,
         pointA = pointA,

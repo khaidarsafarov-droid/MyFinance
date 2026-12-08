@@ -659,7 +659,7 @@ detekt {
 
 // Robolectric screenshot tests (NATIVE graphics) outgrow Gradle's 512 MB default test heap.
 // The SDK jars are copied into a Maven layout first. Robolectric must read that directory
-// instead of downloading android-all again; that download hangs in CI.
+// instead of downloading android-all again; that download hangs or fails in CI.
 tasks.withType<Test>().configureEach {
     maxHeapSize = "2g"
     val repoDir = layout.buildDirectory.dir("robolectric-maven")

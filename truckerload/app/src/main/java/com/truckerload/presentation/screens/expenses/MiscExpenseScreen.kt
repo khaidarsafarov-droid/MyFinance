@@ -114,7 +114,9 @@ fun MiscExpenseScreen(
                     } else {
                         scope.launch {
                             runCatching {
-                                val file = MiscExpenseExporter.writeCsvFile(context, ui.entries)
+                                val file = withContext(Dispatchers.IO) {
+                                    MiscExpenseExporter.writeCsvFile(context, ui.entries)
+                                }
                                 MiscExpenseExporter.shareCsv(context, file)
                             }.onFailure {
                                 Toast.makeText(

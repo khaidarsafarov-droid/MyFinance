@@ -3,6 +3,7 @@ package com.truckerload.presentation.screens.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -117,6 +117,16 @@ fun HomeScreen(
         viewModel.roomPagedLoads.collectAsLazyPagingItems()
     } else {
         null
+    }
+    val pagingRefresh = pagedLoads?.loadState?.refresh
+    val pagingCount = pagedLoads?.itemCount ?: 0
+    val pagingAppendEnd = pagedLoads?.loadState?.append?.endOfPaginationReached == true
+    LaunchedEffect(useRoomPaging, pagingRefresh, pagingCount, pagingAppendEnd) {
+        val refresh = pagingRefresh ?: return@LaunchedEffect
+        if (!useRoomPaging) return@LaunchedEffect
+        if (HomeInitialLoadGate.pagingRefreshSettled(refresh, pagingCount, pagingAppendEnd)) {
+            viewModel.onRoomPagingInitialSettled()
+        }
     }
     val weekLabel = remember(
         uiState.filter,
@@ -263,6 +273,21 @@ fun HomeScreen(
                     )
                 }
             },
+            floatingActionButton = {
+                if (!tabletChrome) {
+                    ExtendedFloatingActionButton(
+                        onClick = onAddLoad,
+                        modifier = Modifier
+                            .addLoadSharedBounds()
+                            .pressScale(),
+                        shape = RoundedCornerShape(28.dp),
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        icon = { Icon(AppIcons.Add, contentDescription = null) },
+                        text = { Text(stringResource(R.string.home_add_load_button)) },
+                    )
+                }
+            },
             snackbarHost = {
                 SnackbarHost(hostState = snackbarHostState) { data ->
                     Snackbar(
@@ -274,8 +299,14 @@ fun HomeScreen(
                 }
             },
             content = { paddingValues ->
+                val topInset = paddingValues.calculateTopPadding()
+                val bottomInset = paddingValues.calculateBottomPadding()
                 Box(modifier = Modifier.fillMaxSize()) {
-                    Column(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = topInset),
+                    ) {
                         if (connectivity == ConnectivityStatus.Offline) {
                             Text(
                                 text = stringResource(R.string.connectivity_offline_banner),
@@ -290,7 +321,7 @@ fun HomeScreen(
                         AuthStatusBanner()
                         Day7SurveyBanner(onWantMore = onOpenPaywall)
                         HomeScreenContent(
-                            paddingValues = paddingValues,
+                            paddingValues = PaddingValues(bottom = bottomInset),
                             uiState = uiState,
                             listItems = listItems,
                             periodSummary = periodSummary,
@@ -328,24 +359,6 @@ fun HomeScreen(
                     )
                     if (showSkeleton) {
                         HomeInitialLoadingOverlay()
-                    }
-                    if (!tabletChrome) {
-                        ExtendedFloatingActionButton(
-                            onClick = onAddLoad,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(
-                                    end = 16.dp,
-                                    bottom = paddingValues.calculateBottomPadding() + 16.dp,
-                                )
-                                .addLoadSharedBounds()
-                                .pressScale(),
-                            shape = RoundedCornerShape(28.dp),
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                            icon = { Icon(AppIcons.Add, contentDescription = null) },
-                            text = { Text(stringResource(R.string.home_add_load_button)) },
-                        )
                     }
                 }
             },

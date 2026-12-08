@@ -33,6 +33,7 @@ import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.formatDateForDisplay
+import com.truckerload.utils.formatUsOrderWeekRange
 
 @Composable
 fun PaycheckEditorDialog(
@@ -80,12 +81,14 @@ fun PaycheckEditorDialog(
                     )
                 }
                 Text(
-                    text = paycheck.weekLabel.ifBlank {
-                        stringResource(
-                            R.string.paycheck_week_fallback,
-                            paycheck.weekNumber,
-                            paycheck.year,
-                        )
+                    text = formatUsOrderWeekRange(paycheck.weekStartDate, paycheck.weekEndDate).ifBlank {
+                        paycheck.weekLabel.ifBlank {
+                            stringResource(
+                                R.string.paycheck_week_fallback,
+                                paycheck.weekNumber,
+                                paycheck.year,
+                            )
+                        }
                     },
                     style = MaterialTheme.typography.titleSmall,
                     color = tc.TextPrimary,
