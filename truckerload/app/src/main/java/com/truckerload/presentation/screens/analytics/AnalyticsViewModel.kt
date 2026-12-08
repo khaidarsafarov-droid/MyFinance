@@ -19,10 +19,12 @@ import com.truckerload.domain.model.analytics.DailyData
 import com.truckerload.domain.model.analytics.PeriodFinance
 import com.truckerload.domain.model.analytics.RouteData
 import com.truckerload.domain.model.analytics.WeekData
+import com.truckerload.utils.AnalyticsExportLabels
 import com.truckerload.utils.AnalyticsExportShare
 import com.truckerload.utils.AnalyticsOwnerName
 import com.truckerload.utils.AnalyticsShareFormat
 import com.truckerload.utils.analyticsExportLabels
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -166,60 +169,64 @@ class AnalyticsViewModel @Inject constructor(
     fun shareAnalytics(format: AnalyticsShareFormat, givenName: String, familyName: String) {
         viewModelScope.launch {
             val filter = _uiState.value.filter
-            val dashboard = if (lastDashboardFilter == filter) {
-                lastDashboard
-            } else {
-                runCatching { repository.loadDashboard(filter) }.getOrNull()
-            } ?: run {
-                _uiState.update { it.copy(error = app.getString(R.string.analytics_share_failed)) }
-                return@launch
-            }
+            val dashboard = dashboardForShare(filter) ?: return@launch
             val given = givenName.trim()
             val family = familyName.trim()
-            runCatching { shareNameStore.save(given, family) }
             _uiState.update { it.copy(ownerGivenName = given, ownerFamilyName = family) }
             val owner = AnalyticsOwnerName.display(given, family)
             val labels = analyticsExportLabels(app, filter, owner)
-            runCatching {
-                AnalyticsExportShare.writeReport(app, dashboard, labels, format, filter.exportKey())
-            }.onSuccess { file ->
-                val caption = if (owner.isBlank()) {
-                    app.getString(
-                        R.string.analytics_share_caption,
-                        labels.appName,
-                        labels.title,
-                        labels.period,
-                    )
-                } else {
-                    app.getString(
-                        R.string.analytics_share_caption_named,
-                        labels.appName,
-                        labels.title,
-                        labels.period,
-                        owner,
-                    )
-                }
-                _uiState.update {
-                    it.copy(
-                        shareReady = AnalyticsShareReady(
-                            file = file,
-                            format = format,
-                            caption = caption,
-                        ),
-                        ownerGivenName = given,
-                        ownerFamilyName = family,
-                        error = null,
-                    )
-                }
-            }.onFailure {
-                _uiState.update {
-                    it.copy(
-                        shareReady = null,
-                        error = app.getString(R.string.analytics_share_failed),
-                    )
-                }
-            }
+            publishShare(dashboard, labels, format, filter.exportKey(), owner)
         }
+    }
+
+    private suspend fun dashboardForShare(filter: AnalyticsFilter): AnalyticsDashboard? {
+        val dashboard = if (lastDashboardFilter == filter) {
+            lastDashboard
+        } else {
+            runCatching { repository.loadDashboard(filter) }.getOrNull()
+        }
+        if (dashboard == null) {
+            _uiState.update { it.copy(error = app.getString(R.string.analytics_share_failed)) }
+        }
+        return dashboard
+    }
+
+    private suspend fun publishShare(
+        dashboard: AnalyticsDashboard,
+        labels: AnalyticsExportLabels,
+        format: AnalyticsShareFormat,
+        periodKey: String,
+        owner: String,
+    ) {
+        val given = _uiState.value.ownerGivenName
+        val family = _uiState.value.ownerFamilyName
+        runCatching {
+            withContext(Dispatchers.IO) {
+                shareNameStore.save(given, family)
+                AnalyticsExportShare.writeReport(app, dashboard, labels, format, periodKey)
+            }
+        }.onSuccess { file ->
+            val ready = AnalyticsShareReady(
+                file = file,
+                format = format,
+                caption = shareCaption(labels, owner),
+            )
+            _uiState.update { it.copy(shareReady = ready, error = null) }
+        }.onFailure {
+            _uiState.update { it.copy(shareReady = null, error = app.getString(R.string.analytics_share_failed)) }
+        }
+    }
+
+    private fun shareCaption(labels: AnalyticsExportLabels, owner: String): String = if (owner.isBlank()) {
+        app.getString(R.string.analytics_share_caption, labels.appName, labels.title, labels.period)
+    } else {
+        app.getString(
+            R.string.analytics_share_caption_named,
+            labels.appName,
+            labels.title,
+            labels.period,
+            owner,
+        )
     }
 
     fun clearShareReady() {

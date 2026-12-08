@@ -1,11 +1,7 @@
 package com.truckerload.presentation.screens.add
-import kotlinx.coroutines.CancellationException
-
-import android.database.sqlite.SQLiteException
-import java.io.IOException
-
 
 import android.app.Application
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -27,6 +23,7 @@ import com.truckerload.utils.getWeekNumberAndYearFromTimestamp
 import com.truckerload.utils.getWeekRange
 import com.truckerload.utils.shiftWeekNumberAndYear
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +31,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
@@ -99,6 +98,10 @@ class AddPaycheckViewModel @Inject constructor(
     val uiState: StateFlow<AddPaycheckUiState> = _uiState.asStateFlow()
 
     private var pendingSourceUri: Uri? = null
+    private var unsavedTemp: File? = null
+
+    @Volatile
+    private var cleared = false
 
     init {
         val baseline = savedStateHandle.get<String>(KEY_DRAFT) ?: _uiState.value.draftSignature().also {
@@ -114,8 +117,11 @@ class AddPaycheckViewModel @Inject constructor(
 
     fun applyLastAmount() {
         val last = _uiState.value.lastAmount ?: return
-        val text = if (last % 1.0 == 0.0) last.toLong().toString()
-        else String.format(Locale.US, "%.2f", last)
+        val text = if (last % 1.0 == 0.0) {
+            last.toLong().toString()
+        } else {
+            String.format(Locale.US, "%.2f", last)
+        }
         setAmountText(text)
     }
 
@@ -137,24 +143,53 @@ class AddPaycheckViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
-            val copiedPath = withContext(Dispatchers.IO) {
-                PaycheckSourceFiles.copyFromUri(getApplication(), uri, displayName)
+            val staged = withContext(Dispatchers.IO) {
+                deleteUnsavedTemp()
+                PaycheckSourceFiles.stageImport(getApplication(), uri, displayName)
             }
-            val textResult = withContext(Dispatchers.IO) {
-                extractor.extract(uri, mimeType)
+            when (staged) {
+                PaycheckSourceFiles.StagedImport.TooLarge ->
+                    failImport(R.string.p0_06_paycheck_file_too_large)
+
+                PaycheckSourceFiles.StagedImport.Failed ->
+                    failImport(R.string.add_paycheck_file_read_failed)
+
+                is PaycheckSourceFiles.StagedImport.Ready ->
+                    readStaged(extractor, staged.file, displayName, mimeType)
             }
-            textResult.fold(
-                onSuccess = { text -> applyParsedFile(text, displayName, copiedPath) },
-                onFailure = {
-                    _uiState.update {
-                        it.copy(
-                            isParsingFile = false,
-                            sourceFilePath = copiedPath,
-                            error = getApplication<Application>().getString(R.string.add_paycheck_file_read_failed),
-                            parseNotice = null,
-                        )
-                    }
-                },
+        }
+    }
+
+    private suspend fun readStaged(extractor: LoadDocumentTextExtractor, file: File, name: String, mime: String?) {
+        holdTemp(file)
+        val textResult = withContext(Dispatchers.IO) {
+            extractor.extract(Uri.fromFile(file), mime)
+        }
+        textResult.fold(
+            onSuccess = { text -> applyParsedFile(text, name, null) },
+            onFailure = {
+                _uiState.update {
+                    it.copy(
+                        isParsingFile = false,
+                        sourceFilePath = null,
+                        error = getApplication<Application>().getString(R.string.add_paycheck_file_read_failed),
+                        parseNotice = null,
+                    )
+                }
+            },
+        )
+    }
+
+    private fun failImport(messageRes: Int) {
+        pendingSourceUri = null
+        deleteUnsavedTemp()
+        _uiState.update {
+            it.copy(
+                isParsingFile = false,
+                sourceFileName = null,
+                sourceFilePath = null,
+                error = getApplication<Application>().getString(messageRes),
+                parseNotice = null,
             )
         }
     }
@@ -270,9 +305,26 @@ class AddPaycheckViewModel @Inject constructor(
         save(confirmedReplace = true)
     }
 
-    /** "Cancel" in the dialog: nothing is written; the form keeps what was typed. */
+    /** "Cancel" in the dialog: nothing is written; the form keeps the typed amount and drops the unsaved file. */
     fun cancelReplace() {
-        _uiState.update { it.copy(pendingReplace = null) }
+        pendingSourceUri = null
+        deleteUnsavedTemp()
+        _uiState.update {
+            it.copy(
+                pendingReplace = null,
+                sourceFileName = null,
+                sourceFilePath = null,
+                rawExtractedText = "",
+                parseNotice = null,
+            )
+        }
+    }
+
+    override fun onCleared() {
+        cleared = true
+        pendingSourceUri = null
+        deleteUnsavedTemp()
+        super.onCleared()
     }
 
     private fun save(confirmedReplace: Boolean) {
@@ -334,10 +386,11 @@ class AddPaycheckViewModel @Inject constructor(
             return
         }
         val copiedPath = withContext(Dispatchers.IO) {
-            state.sourceFilePath?.takeIf { path ->
-                PaycheckSourceFiles.exists(getApplication(), path)
-            } ?: pendingUri?.let { uri ->
-                PaycheckSourceFiles.copyFromUri(getApplication(), uri, state.sourceFileName)
+            val temp = unsavedTemp
+            if (temp != null && temp.exists()) {
+                PaycheckSourceFiles.promoteStaged(getApplication(), temp, state.sourceFileName)
+            } else {
+                null
             }
         }
         if (state.sourceFileName != null && copiedPath == null && pendingUri != null) {
@@ -357,8 +410,25 @@ class AddPaycheckViewModel @Inject constructor(
             } else {
                 paycheckRepository.insertPaycheck(paycheck)
             }
+            val oldPath = existing?.sourceFilePath
+            if (copiedPath != null && !oldPath.isNullOrBlank() && oldPath != copiedPath) {
+                PaycheckSourceFiles.delete(getApplication(), oldPath)
+            }
         }
         onSaved(amount, weekNumber, year)
+    }
+
+    private fun holdTemp(file: File) {
+        val previous = unsavedTemp
+        unsavedTemp = if (cleared) null else file
+        if (previous != null && previous != file) previous.delete()
+        if (cleared) file.delete()
+    }
+
+    private fun deleteUnsavedTemp() {
+        val file = unsavedTemp
+        unsavedTemp = null
+        file?.delete()
     }
 
     /**
@@ -392,6 +462,7 @@ class AddPaycheckViewModel @Inject constructor(
 
     private fun onSaved(amount: Double, weekNumber: Int, year: Int) {
         pendingSourceUri = null
+        deleteUnsavedTemp()
         lastUsedDefaultsStore.savePaycheckAmount(amount)
         savedStateHandle[KEY_AMOUNT_TEXT] = ""
         savedStateHandle[KEY_WEEK_NUMBER] = weekNumber
@@ -450,12 +521,12 @@ class AddPaycheckViewModel @Inject constructor(
         }
     }
 
-
     companion object {
-        internal fun formatAmountText(amount: Double): String =
-            if (amount % 1.0 == 0.0) amount.toLong().toString()
-            else String.format(Locale.US, "%.2f", amount)
-
+        internal fun formatAmountText(amount: Double): String = if (amount % 1.0 == 0.0) {
+            amount.toLong().toString()
+        } else {
+            String.format(Locale.US, "%.2f", amount)
+        }
 
         private const val KEY_AMOUNT_TEXT = "add_paycheck_amount_text"
         private const val KEY_RECORDED_AT_MILLIS = "add_paycheck_recorded_at_millis"

@@ -233,7 +233,7 @@ private fun AnalyticsScreenBody(
                                 ) {
                                     itemsIndexed(
                                         uiState.weeks,
-                                        key = { _, week -> week.label },
+                                        key = { _, week -> "${week.year}-${week.weekNumber}" },
                                         contentType = { _, _ -> "filter" },
                                     ) { index, week ->
                                         AppFilterChip(

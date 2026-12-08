@@ -41,6 +41,7 @@ data class PaycheckEditorState(
     val error: PaycheckSalaryFields.Error? = null,
     val attachFailed: Boolean = false,
     val actionErrorRes: Int? = null,
+    val fileAvailable: Boolean = false,
 )
 
 data class PaycheckJournalUiState(
@@ -151,24 +152,32 @@ class PaycheckJournalViewModel @Inject constructor(
     }
 
     fun openEditor(paycheck: Paycheck) {
-        editor.value = PaycheckEditorState(
-            paycheck = paycheck,
-            netText = PaycheckSalaryFields.formatAmount(paycheck.netAmount),
-            sourceFileName = paycheck.sourceFileName,
-            sourceFilePath = paycheck.sourceFilePath,
-            originalSourceFilePath = paycheck.sourceFilePath,
-        )
+        viewModelScope.launch {
+            val available = withContext(Dispatchers.IO) {
+                PaycheckSourceFiles.exists(appContext, paycheck.sourceFilePath)
+            }
+            editor.value = PaycheckEditorState(
+                paycheck = paycheck,
+                netText = PaycheckSalaryFields.formatAmount(paycheck.netAmount),
+                sourceFileName = paycheck.sourceFileName,
+                sourceFilePath = paycheck.sourceFilePath,
+                originalSourceFilePath = paycheck.sourceFilePath,
+                fileAvailable = available,
+            )
+        }
     }
 
     fun dismissEditor() {
         if (isSaving.value) return
-        val current = editor.value
-        val extraPath = current?.sourceFilePath
-            ?.takeIf { it != current.originalSourceFilePath }
-        if (extraPath != null) {
-            PaycheckSourceFiles.delete(appContext, extraPath)
+        val extraPath = editor.value?.let { current ->
+            current.sourceFilePath?.takeIf { it != current.originalSourceFilePath }
         }
         editor.value = null
+        if (extraPath != null) {
+            viewModelScope.launch(Dispatchers.IO) {
+                PaycheckSourceFiles.delete(appContext, extraPath)
+            }
+        }
     }
 
     fun updateEditor(transform: (PaycheckEditorState) -> PaycheckEditorState) {
@@ -198,13 +207,16 @@ class PaycheckJournalViewModel @Inject constructor(
                 editor.value = latest.copy(attachFailed = true)
                 return@launch
             }
-            latest.sourceFilePath
-                ?.takeIf { it != latest.originalSourceFilePath && it != copied }
-                ?.let { PaycheckSourceFiles.delete(appContext, it) }
+            withContext(Dispatchers.IO) {
+                latest.sourceFilePath
+                    ?.takeIf { it != latest.originalSourceFilePath && it != copied }
+                    ?.let { PaycheckSourceFiles.delete(appContext, it) }
+            }
             editor.value = latest.copy(
                 sourceFilePath = copied,
                 sourceFileName = displayName.ifBlank { latest.sourceFileName },
                 attachFailed = false,
+                fileAvailable = true,
             )
         }
     }
@@ -232,7 +244,9 @@ class PaycheckJournalViewModel @Inject constructor(
             val previousPath = current.originalSourceFilePath
             val newPath = current.sourceFilePath
             if (previousPath != null && previousPath != newPath) {
-                PaycheckSourceFiles.delete(appContext, previousPath)
+                withContext(Dispatchers.IO) {
+                    PaycheckSourceFiles.delete(appContext, previousPath)
+                }
             }
             editor.value = null
         }
@@ -250,8 +264,8 @@ class PaycheckJournalViewModel @Inject constructor(
                 current.originalSourceFilePath?.let { add(it) }
             }
             paycheckRepository.deletePaycheck(current.paycheck.id)
-            paths.forEach { path ->
-                PaycheckSourceFiles.delete(appContext, path)
+            withContext(Dispatchers.IO) {
+                paths.forEach { path -> PaycheckSourceFiles.delete(appContext, path) }
             }
             editor.value = null
         }
