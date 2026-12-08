@@ -580,6 +580,9 @@ class LoadRepository(
         }
     }
 
+    /** One load, including stops and penalties, for the detail screen. */
+    fun watchLoadById(loadId: String): Flow<Load?> = loadDao.watchLoadById(loadId).hydrateOneOnIo(stopDao, penaltyDao)
+
     private fun WeekYieldAgg.toSnapshot(): WeekYieldSnapshot =
         WeekYieldSnapshot(totalGross = Money.fromCents(totalGross), totalActiveDays = totalActiveDays)
 }
