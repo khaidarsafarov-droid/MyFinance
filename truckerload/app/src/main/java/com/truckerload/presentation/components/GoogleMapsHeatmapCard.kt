@@ -2,14 +2,7 @@
 
 package com.truckerload.presentation.components
 import android.content.Context
-import android.util.Log
 import android.view.MotionEvent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -36,13 +29,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -59,19 +54,14 @@ import com.google.maps.android.data.geojson.GeoJsonLayer
 import com.google.maps.android.data.geojson.GeoJsonPolygonStyle
 import com.truckerload.R
 import com.truckerload.presentation.components.StateRating
-import com.truckerload.presentation.components.getStateDisplayName
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppFilterChip
-import com.truckerload.presentation.theme.AppTypography
-import com.truckerload.presentation.theme.LocalReduceMotion
-import com.truckerload.presentation.theme.LocalSemantics
-import com.truckerload.presentation.theme.motionDurationMs
+import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.utils.logFailure
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -96,7 +86,7 @@ private val COLOR_BAD = 0xFFF87171.toInt()
 private val COLOR_NEUTRAL = 0xFFFDE047.toInt()
 private val COLOR_NO_DATA = 0xFF64748B.toInt()
 private val COLOR_BORDER = 0xFF000000.toInt()
-private val COLOR_SELECTED_SHADOW = 0xFF78838F.toInt()
+private val LEGEND_ON_BRIGHT = 0xFF1D1708.toInt()
 private val STROKE_WIDTH_NORMAL = 2f
 private val STROKE_WIDTH_SELECTED = 5f
 
@@ -146,10 +136,10 @@ fun GoogleMapsHeatmapCard(
     }
     val byCode = remember(metrics) { metrics.associateBy { it.code } }
     val topStateCodes = remember(metrics) {
-        metrics.sortedByDescending { it.revenue }.take(6).map { it.code }
+        metrics.filter { it.trips > 0 }.sortedByDescending { it.revenue }.take(6).map { it.code }
     }
-    val selected = if (selectedCode.isNotBlank()) byCode[selectedCode] else null
-    val reduceMotion = LocalReduceMotion.current
+    val onStateSelectedState = rememberUpdatedState(onStateSelected)
+    val selectedStroke = LocalBrandPalette.current.goldEnd.toArgb()
     val darkMap = MaterialTheme.colorScheme.background.luminance() < DARK_MAP_LUMINANCE
     var googleMapRef by remember { mutableStateOf<GoogleMap?>(null) }
 
@@ -174,6 +164,7 @@ fun GoogleMapsHeatmapCard(
                 var geoJsonLayer by remember { mutableStateOf<GeoJsonLayer?>(null) }
                 var styledMetrics by remember { mutableStateOf<List<USStateMetric>?>(null) }
                 var styledSelected by remember { mutableStateOf<String?>(null) }
+                var styledStroke by remember { mutableStateOf<Int?>(null) }
                 val lifecycleOwner = LocalLifecycleOwner.current
 
                 LaunchedEffect(geoJson, mapView) {
@@ -184,33 +175,34 @@ fun GoogleMapsHeatmapCard(
                         if (geoJsonLayer != null) return@getMapAsync
                         googleMap.attachGeoJsonLayer(
                             json = json,
-                            byCode = byCode,
-                            selectedCode = selectedCode,
-                            onStateSelected = onStateSelected,
+                            onStateSelected = onStateSelectedState,
                             onReady = { geoJsonLayer = it },
                         )
                     }
                 }
 
-                LaunchedEffect(metrics, selectedCode, geoJsonLayer) {
+                LaunchedEffect(metrics, selectedCode, geoJsonLayer, selectedStroke) {
                     val layer = geoJsonLayer ?: return@LaunchedEffect
-                    if (styledMetrics === metrics && styledSelected != null) {
-                        if (styledSelected != selectedCode) {
-                            applyStateStyles(
-                                layer = layer,
-                                byCode = byCode,
-                                selectedCode = selectedCode,
-                                onlyCodes = setOfNotNull(
-                                    styledSelected?.takeIf { it.isNotBlank() },
-                                    selectedCode.takeIf { it.isNotBlank() },
-                                ),
-                            )
-                        }
-                    } else {
-                        applyStateStyles(layer, byCode, selectedCode)
+                    val selectionOnly = styledMetrics === metrics &&
+                        styledSelected != null &&
+                        styledStroke == selectedStroke
+                    if (selectionOnly && styledSelected != selectedCode) {
+                        applyStateStyles(
+                            layer = layer,
+                            byCode = byCode,
+                            selectedCode = selectedCode,
+                            selectedStroke = selectedStroke,
+                            onlyCodes = setOfNotNull(
+                                styledSelected?.takeIf { it.isNotBlank() },
+                                selectedCode.takeIf { it.isNotBlank() },
+                            ),
+                        )
+                    } else if (!selectionOnly) {
+                        applyStateStyles(layer, byCode, selectedCode, selectedStroke)
                     }
                     styledMetrics = metrics
                     styledSelected = selectedCode
+                    styledStroke = selectedStroke
                 }
 
                 DisposableEffect(lifecycleOwner) {
@@ -259,13 +251,7 @@ fun GoogleMapsHeatmapCard(
                                 }
                                 false
                             }
-                            // MapView needs onStart/onResume to load tiles; call immediately if already started
-                            if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                                onStart()
-                                if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                                    onResume()
-                                }
-                            }
+                            // onStart/onResume come from the lifecycle observer, including its catch-up.
                             getMapAsync { googleMap ->
                                 googleMap.uiSettings.apply {
                                     isZoomControlsEnabled = true
@@ -280,15 +266,6 @@ fun GoogleMapsHeatmapCard(
                                 )
                                 googleMapRef = googleMap
                                 googleMap.setMapStyle(mapStyleOptions(darkMap))
-                                geoJson?.let { json ->
-                                    googleMap.attachGeoJsonLayer(
-                                        json = json,
-                                        byCode = byCode,
-                                        selectedCode = selectedCode,
-                                        onStateSelected = onStateSelected,
-                                        onReady = { geoJsonLayer = it },
-                                    )
-                                }
                             }
                         }
                     },
@@ -324,54 +301,10 @@ fun GoogleMapsHeatmapCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(4.dp)
-                            .background(LocalSemantics.current.successContainer, RoundedCornerShape(4.dp))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.map_rating_good),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = LocalSemantics.current.success,
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .padding(4.dp)
-                            .background(LocalSemantics.current.dangerContainer, RoundedCornerShape(4.dp))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.map_rating_low),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = LocalSemantics.current.danger,
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .padding(4.dp)
-                            .background(LocalSemantics.current.warningContainer, RoundedCornerShape(4.dp))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.map_rating_neutral),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .padding(4.dp)
-                            .background(Color(COLOR_NO_DATA), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.map_rating_no_data),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
-                        )
-                    }
+                    LegendSwatch(COLOR_GOOD, R.string.map_rating_good)
+                    LegendSwatch(COLOR_BAD, R.string.map_rating_bad)
+                    LegendSwatch(COLOR_NEUTRAL, R.string.map_rating_neutral)
+                    LegendSwatch(COLOR_NO_DATA, R.string.map_rating_no_data)
                 }
             }
             FlowRow(
@@ -382,7 +315,7 @@ fun GoogleMapsHeatmapCard(
                 AppFilterChip(
                     selected = selectedCode.isBlank(),
                     onClick = { onStateSelected("") },
-                    label = { Text(stringResource(R.string.stats_reset_filters)) },
+                    label = { Text(stringResource(R.string.map_all_states)) },
                 )
                 topStateCodes.forEach { code ->
                     AppFilterChip(
@@ -392,78 +325,29 @@ fun GoogleMapsHeatmapCard(
                     )
                 }
             }
-            val enterMs = motionDurationMs(reduceMotion, 220)
-            val exitMs = motionDurationMs(reduceMotion, 180)
-            AnimatedVisibility(
-                visible = selected != null,
-                enter = fadeIn(tween(enterMs)) + slideInVertically(tween(enterMs)) { it / 4 },
-                exit = fadeOut(tween(exitMs)) + slideOutVertically(tween(exitMs)) { it / 4 },
-            ) {
-                selected?.let { state ->
-                    val rpmNumber = if (com.truckerload.domain.units.DisplayUnits.isMetric) {
-                        com.truckerload.domain.units.MeasurementUnits.displayRatePerDistance(state.revenuePerMile)
-                    } else {
-                        state.revenuePerMile
-                    }
-                    val rpmStr = if (state.trips > 0) {
-                        String.format(Locale.getDefault(), "%.2f", rpmNumber)
-                    } else {
-                        "—"
-                    }
-                    val grossStr = String.format(Locale.getDefault(), "%,.0f", state.revenue)
-                    val ratingLabel = when (state.rating) {
-                        StateRating.GOOD -> stringResource(R.string.map_rating_good)
-                        StateRating.BAD -> stringResource(R.string.map_rating_bad)
-                        StateRating.NEUTRAL -> stringResource(R.string.map_rating_neutral)
-                        StateRating.NO_DATA -> stringResource(R.string.map_rating_no_data)
-                    }
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = stringResource(
-                                    R.string.map_state_trips,
-                                    getStateDisplayName(state.code),
-                                    state.code,
-                                    pluralStringResource(R.plurals.map_trip_count, state.trips, state.trips),
-                                ),
-                                style = AppTypography.CardTitle,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(
-                                    if (com.truckerload.domain.units.DisplayUnits.isMetric) {
-                                        R.string.map_rpm_per_km
-                                    } else {
-                                        R.string.map_rpm_per_mile
-                                    },
-                                    rpmStr,
-                                ),
-                                modifier = Modifier.padding(top = 4.dp),
-                                style = AppTypography.Body,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = stringResource(R.string.map_gross_label, grossStr),
-                                modifier = Modifier.padding(top = 2.dp),
-                                style = AppTypography.Body,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = stringResource(R.string.map_rating_format, ratingLabel),
-                                modifier = Modifier.padding(top = 6.dp),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.outline,
-                            )
-                        }
-                    }
-                }
-            }
         }
+    }
+}
+
+@Composable
+private fun LegendSwatch(fill: Int, labelRes: Int) {
+    val background = Color(fill)
+    val onSwatch = if (background.luminance() > DARK_MAP_LUMINANCE) {
+        Color(LEGEND_ON_BRIGHT)
+    } else {
+        Color.White
+    }
+    Box(
+        modifier = Modifier
+            .padding(4.dp)
+            .background(background, RoundedCornerShape(4.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    ) {
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.labelSmall,
+            color = onSwatch,
+        )
     }
 }
 
@@ -492,19 +376,16 @@ private fun loadGeoJsonFromRaw(context: Context): JSONObject? = peekCachedGeoJso
 
 private fun GoogleMap.attachGeoJsonLayer(
     json: JSONObject,
-    byCode: Map<String, USStateMetric>,
-    selectedCode: String,
-    onStateSelected: (String) -> Unit,
+    onStateSelected: State<(String) -> Unit>,
     onReady: (GeoJsonLayer) -> Unit,
 ) {
     try {
         val layer = GeoJsonLayer(this, json)
         layer.addLayerToMap()
-        applyStateStyles(layer, byCode, selectedCode)
         layer.setOnFeatureClickListener { feature ->
             val name = feature.getProperty("name") ?: return@setOnFeatureClickListener
             val code = STATE_NAME_TO_ABBR[name] ?: name
-            onStateSelected(code)
+            onStateSelected.value(code)
         }
         onReady(layer)
     } catch (e: IllegalArgumentException) {
@@ -520,14 +401,21 @@ private fun applyStateStyles(
     layer: GeoJsonLayer,
     byCode: Map<String, USStateMetric>,
     selectedCode: String,
+    selectedStroke: Int,
     onlyCodes: Set<String>? = null,
 ) {
     for (feature in layer.features) {
-        applyFeatureStyle(feature, byCode, selectedCode, onlyCodes)
+        applyFeatureStyle(feature, byCode, selectedCode, selectedStroke, onlyCodes)
     }
 }
 
-private fun applyFeatureStyle(feature: GeoJsonFeature, byCode: Map<String, USStateMetric>, selectedCode: String, onlyCodes: Set<String>?) {
+private fun applyFeatureStyle(
+    feature: GeoJsonFeature,
+    byCode: Map<String, USStateMetric>,
+    selectedCode: String,
+    selectedStroke: Int,
+    onlyCodes: Set<String>?,
+) {
     val name = feature.getProperty("name") ?: return
     val code = STATE_NAME_TO_ABBR[name] ?: name
     if (onlyCodes != null && code !in onlyCodes) return
@@ -542,7 +430,7 @@ private fun applyFeatureStyle(feature: GeoJsonFeature, byCode: Map<String, USSta
     }
     feature.polygonStyle = GeoJsonPolygonStyle().apply {
         this.fillColor = fillColor
-        setStrokeColor(if (isSelected) COLOR_SELECTED_SHADOW else COLOR_BORDER)
+        setStrokeColor(if (isSelected) selectedStroke else COLOR_BORDER)
         setStrokeWidth(if (isSelected) STROKE_WIDTH_SELECTED else STROKE_WIDTH_NORMAL)
         if (isSelected) setZIndex(10f)
     }
