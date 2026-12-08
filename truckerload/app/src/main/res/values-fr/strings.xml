@@ -83,7 +83,6 @@
     <string name="analytics_filter_months">Mois</string>
     <string name="analytics_filter_weeks">Semaine</string>
     <string name="analytics_period_month_of">%1$s %2$d</string>
-    <string name="analytics_chart_week_detail">%1$s : %2$s · %3$d chargements</string>
     <string name="analytics_chart_empty">Aucune donnée pour cette période</string>
 
     <string name="first_run_title">Quel est votre nom ?</string>

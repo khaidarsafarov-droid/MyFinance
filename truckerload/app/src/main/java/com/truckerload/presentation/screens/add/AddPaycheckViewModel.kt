@@ -324,7 +324,6 @@ class AddPaycheckViewModel @Inject constructor(
         cleared = true
         pendingSourceUri = null
         deleteUnsavedTemp()
-        super.onCleared()
     }
 
     private fun save(confirmedReplace: Boolean) {
