@@ -105,8 +105,10 @@ class TrialReminderStore(context: Context) {
         putToken(KEY_DISMISSED, purchaseToken)
     }
 
+    @Suppress("MaxLineLength")
     fun wasNotified(purchaseToken: String): Boolean = purchaseToken.isNotBlank() && purchaseToken in stringSet(KEY_NOTIFIED)
 
+    @Suppress("MaxLineLength")
     fun wasBannerDismissed(purchaseToken: String): Boolean = purchaseToken.isNotBlank() && purchaseToken in stringSet(KEY_DISMISSED)
 
     fun markScheduled(triggerAtMillis: Long) {
