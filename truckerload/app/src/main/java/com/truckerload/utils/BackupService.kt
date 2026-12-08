@@ -203,7 +203,7 @@ object BackupService {
     }
 
     /** Writes the zip or JSON file. Photos and scans go in one zip with backup.json. */
-    private fun writeManualBackup(appContext: Context): CreateResult? {
+    private suspend fun writeManualBackup(appContext: Context): CreateResult? {
         val db = AppDatabase.getInstanceForActiveUser(appContext) ?: return null
         val backup = BackupSnapshotBuilder.build(appContext, db)
         val emptyJournal = !BackupSnapshotBuilder.hasExportableContent(backup)
