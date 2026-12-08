@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_05_unit_gal">gal</string>
+    <string name="p0_05_unit_liter">L</string>
+    <string name="p0_05_diesel_price_example">Escribe un precio como 3.899</string>
+    <string name="p0_05_diesel_paid_total">Total: %1$s</string>
+    <string name="p0_05_diesel_card_meta_with_discount">%1$s · %2$s → %3$s</string>
+    <string name="p0_05_diesel_card_meta_list_only">%1$s · %2$s</string>
+    <string name="p0_05_diesel_import_compare_line">%1$s: %2$s · %3$s · %4$s</string>
+    <string name="p0_05_diesel_import_compare_delta">Diferencia: %1$s · %2$s</string>
+    <string name="p0_05_diesel_import_xls_unsupported">Los archivos Excel .xls no son compatibles. Exporta CSV o .xlsx.</string>
+    <plurals name="p0_05_diesel_import_fills">
+        <item quantity="one">Semana %1$s · %2$d carga en el archivo</item>
+        <item quantity="many">Semana %1$s · %2$d cargas en el archivo</item>
+        <item quantity="other">Semana %1$s · %2$d cargas en el archivo</item>
+    </plurals>
+    <plurals name="p0_05_diesel_fill_count">
+        <item quantity="one">%d carga</item>
+        <item quantity="many">%d cargas</item>
+        <item quantity="other">%d cargas</item>
+    </plurals>
+</resources>

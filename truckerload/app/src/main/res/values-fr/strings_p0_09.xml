@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_delete_backup_step_title">Sauvegardez avant de supprimer</string>
+    <string name="settings_delete_backup_step_message">Enregistrez une copie des chargements, du carburant et des chèques de ce téléphone avant qu\'ils soient effacés. Les copies déjà enregistrées hors de l\'appli sont conservées.</string>
+    <string name="settings_delete_backup_step_continue">J\'ai sauvegardé</string>
+    <string name="settings_week_rebind_progress">Recalcul des semaines…</string>
+    <string name="settings_biometric_disable_title">Désactiver le verrouillage ?</string>
+    <string name="settings_biometric_disable_subtitle">Confirmez que c\'est bien vous avant de désactiver le verrouillage de l\'appli.</string>
+</resources>

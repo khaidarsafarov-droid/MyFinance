@@ -81,7 +81,6 @@
     <string name="analytics_filter_months">Month</string>
     <string name="analytics_filter_weeks">Week</string>
     <string name="analytics_period_month_of">%1$s %2$d</string>
-    <string name="analytics_chart_week_detail">%1$s: %2$s · %3$d loads</string>
     <string name="analytics_chart_empty">No data for this period yet</string>
 
     <string name="first_run_title">What’s your name?</string>
@@ -491,8 +490,6 @@
     <string name="finance_fuel_analytics_spent">Spent: $%1$s</string>
     <string name="finance_fuel_analytics_per_100_miles">Per 100 miles: $%1$s</string>
     <string name="finance_fuel_analytics_savings">Discount saved: $%1$s</string>
-
-    <string name="stats_reset_filters">Reset</string>
     <string name="map_title">Rate map</string>
     <string name="map_expand_fullscreen">Open map fullscreen</string>
     <string name="map_period_week">Week</string>
@@ -574,7 +571,6 @@
     <string name="add_diesel_price_per_gallon">Price per gallon</string>
     <string name="add_diesel_discount_price">Discount price</string>
     <string name="add_diesel_location">Location</string>
-    <string name="add_diesel_paid_total">Amount with discount: %1$s</string>
     <string name="add_diesel_you_saved">You saved: %1$s</string>
     <string name="add_diesel_gallons_preview">%1$s gal</string>
     <string name="add_diesel_summary_paid">Paid: %1$s</string>
@@ -603,8 +599,6 @@
     <string name="diesel_filter_all_days">All days</string>
     <string name="diesel_filter_pick_date">Pick a date</string>
     <string name="diesel_week_total">This week: %1$s</string>
-    <string name="diesel_card_meta_with_discount">%1$s · $%2$.2f/gal → $%3$.2f/gal</string>
-    <string name="diesel_card_meta_list_only">%1$s · $%2$.2f/gal</string>
     <string name="diesel_card_meta_saved_suffix"> · −%1$s</string>
     <string name="diesel_import_action">Import Excel</string>
     <string name="diesel_import_loading">Reading file…</string>
@@ -612,13 +606,10 @@
     <string name="diesel_import_error">Import failed: %1$s</string>
     <string name="diesel_import_preview_title">Import diesel from file</string>
     <string name="diesel_import_conflict_title">This week already has fills</string>
-    <string name="diesel_import_week_subtitle">Week %1$s · %2$d fills in file</string>
     <string name="diesel_import_driver">Driver: %1$s</string>
     <string name="diesel_import_compare_title">Comparison</string>
     <string name="diesel_import_compare_in_app">In app</string>
     <string name="diesel_import_compare_file">In file</string>
-    <string name="diesel_import_compare_line">%1$s: %2$d fills · %3$s · %4$s gal</string>
-    <string name="diesel_import_compare_delta">Difference: %1$s · %2$s gal</string>
     <string name="diesel_import_existing_title">Already in app</string>
     <string name="diesel_import_from_file_title">From file</string>
     <string name="diesel_import_add_from_file">Add from file (keep existing)</string>
@@ -751,7 +742,6 @@
     <string name="load_alarm_skip">No thanks</string>
     <string name="load_alarm_set">Set alarm</string>
     <string name="load_alarm_set_toast">Alarm set</string>
-    <string name="load_alarm_custom_date_title">Alarm date</string>
     <string name="load_alarm_custom_time_title">Alarm time</string>
     <string name="load_alarm_invalid_custom_time">Pick a time in the future and before load start</string>
     <string name="load_alarm_notify_title">Time to prepare for pickup</string>
@@ -782,7 +772,6 @@
     <string name="dispute_clear_confirm_title">Remove this dispute?</string>
     <string name="dispute_clear_confirm_body">The date and amount already entered will be cleared.</string>
     <string name="dispute_clear_confirm">Remove</string>
-    <string name="load_detail_cd_delete">Delete</string>
     <string name="load_detail_stat_miles">Miles</string>
     <string name="load_detail_deadhead_title">Empty miles</string>
     <string name="load_detail_deadhead_add">Add empty miles</string>
@@ -1080,15 +1069,12 @@
     <string name="widget_label">TruckoRig 2×2</string>
     <string name="widget_label_wide">TruckoRig 4×2</string>
     <string name="widget_brand_title">📝🚛 TruckoRig</string>
-    <string name="widget_brand_title_plain">TruckoRig</string>
     <string name="widget_goal_out_of">out of %1$s</string>
     <string name="widget_camera">Camera</string>
     <string name="widget_scanner">Scanner</string>
     <string name="widget_camera_short">Camera</string>
     <string name="widget_scanner_short">Scanner</string>
     <string name="widget_diesel_short">Diesel</string>
-    <string name="widget_metric_goal">Goal</string>
-    <string name="widget_metric_rpm">RPM</string>
     <string name="widget_metric_goal_value">Goal %1$s</string>
     <string name="widget_day_today">Today</string>
     <string name="widget_goal_remaining">%1$s left</string>
@@ -1302,7 +1288,6 @@
     <string name="sync_status">📊 TruckoRig status:\n• Loads: %1$d\n• Paychecks: %2$d\n• Diesel: %3$d\n\nBot is connected. Replies take seconds while the app is open, usually 2–3 min in the background. Forward new data — I will add it to the app.</string>
     <string name="sync_help_load">📦 Load:\nCopy a rate confirmation from any app — WhatsApp, email, Amazon Relay — or send a photo, PDF, or DOCX.\nA clear load saves immediately. If the rate or a city is missing, the bot asks for that piece.</string>
     <string name="sync_help_pay">💰 Paycheck / diesel / DEF:\nSend a photo or file. The bot shows the amount and other totals from the document. If it picked the wrong one, tap another or type your own, e.g. 4040.30.</string>
-    <string name="sync_doc_not_supported">📎 To import loads, send Telegram export HTML files (messages.html) or /import.\nPDF/DOCX not supported yet — copy the text or photograph the page.</string>
     <string name="sync_no_new_data">🔄 Connection established, but no new data found to sync.</string>
     <string name="sync_paycheck_not_found">🔄 Sync successful. No new paycheck data found (amount empty).</string>
     <string name="sync_paycheck_exists">Paycheck for week %1$d is already in the journal. Send a new one to add another.</string>
@@ -1338,17 +1323,14 @@
     <string name="sync_receipt_load_parse_failed">Could not build a load from this file. Send a rate confirmation or text with Rate / Miles / addresses.</string>
     <string name="sync_load_missing_fields">📦 Looks like a load, but these are missing: %1$s.\nSend a file with those fields, or add the load in the app where you can fill them in.</string>
     <string name="sync_load_found_ask">📦 Found: %1$s\nStill missing: %2$s\nReply with the missing piece, or add the load in the app.</string>
-    <string name="sync_load_needs_review">⚠️ Load recognized, but please check:\n%1$s\nSave it now (Yes) or edit the prefilled fields in the app (Edit).</string>
     <string name="sync_load_review_yes">Yes</string>
     <string name="sync_load_review_edit">Edit</string>
-    <string name="sync_load_review_edit_hint">The fields are prefilled in Add Load in the app. You can also reply here with the missing piece.</string>
     <string name="sync_load_typo_again">Didn\'t catch that. Send the missing %1$s again, or /cancel.</string>
     <string name="sync_parse_unrecognized">❓ Could not read this as a load. Send a clear screenshot or the load as text, or enter it manually in the app.</string>
     <string name="sync_load_undo_done">Removed the last load this chat saved: %1$s</string>
     <string name="sync_load_undo_none">This chat has not saved a load to remove.</string>
     <string name="sync_load_rate_updated">Rate updated for %1$s\n%2$s</string>
     <string name="sync_load_rate_bad">Send /rate and the amount, for example /rate 2500</string>
-    <string name="sync_rate_parts_ask">The document total is $%1$s.\nLinehaul + fuel + accessorials add up to $%2$s.\nSave the document total? Or tap \"I\'ll type it\" and send the amount you want.</string>
     <string name="sync_teach_start">Send the rate confirmation text. Then send the load number and the total as they are printed. I will remember those labels.</string>
     <string name="sync_teach_ask_trip">Send the load number exactly as it appears.</string>
     <string name="sync_teach_ask_rate">Send the total rate exactly as it appears, for example 2500.00.</string>
@@ -1472,7 +1454,6 @@
     <string name="privacy_settings_row_subtitle">What stays on this phone, and what you choose to send</string>
     <string name="privacy_card_loads_title">Your loads and rates</string>
     <string name="privacy_card_loads_body_device">Your journal — loads, paychecks, diesel, and maintenance — is stored on this phone.</string>
-    <string name="settings_notifications_open_failed">Could not open system notification settings.</string>
     <string name="settings_quiet_hours_notifications_off">Notifications are turned off for this app in system settings, so quiet hours will not hide alerts. Tap here to open system notification settings.</string>
     <string name="privacy_card_play_body">If you subscribe, Google Play handles the purchase. Your journal is not sent to Play.</string>
     <string name="privacy_card_play_title">Google Play</string>
@@ -1520,7 +1501,6 @@
     <string name="goal_error_enter_amount">Enter a goal amount</string>
     <string name="per_day_suffix">/day</string>
     <string name="map_rating_good">Good</string>
-    <string name="map_rating_low">Low</string>
     <string name="edit_load_invalid_number">Enter a valid number</string>
     <string name="home_delete_failed">Could not delete load</string>
     <string name="ocr_image_disabled">OCR is disabled — send load or receipt text</string>
@@ -1562,9 +1542,6 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Other</string>
-    <string name="map_state_trips">%1$s (%2$s) • %3$s</string>
-    <string name="map_rpm_per_mile">$%1$s / mile</string>
-    <string name="map_gross_label">Gross: $%1$s</string>
     <string name="map_rating_format">Rating: %1$s</string>
     <string name="notification_permission_rationale">TruckerLoad can notify you about paychecks, diesel, and maintenance. Allow notifications in the next step.</string>
     <string name="notification_permission_not_now">Not now</string>
@@ -1685,7 +1662,6 @@
     <string name="finance_fuel_analytics_price_per_liter">$%1$s/L</string>
     <string name="finance_fuel_analytics_per_100_km">Per 100 km: $%1$s</string>
     <string name="home_stats_header_km">%1$d loads total  •  $%2$.0f  •  %3$.0f km  •  %4$s avg RPM</string>
-    <string name="map_rpm_per_km">$%1$s / km</string>
     <string name="map_my_rates_hint_km">Map: avg $/km outbound by state. Tap a state for recent rates.</string>
     <string name="map_crowd_state_avg_km">Avg RPM: $%1$s/km · %2$s</string>
     <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
@@ -1698,8 +1674,6 @@
     <string name="profile_miles_caption_km">kilometers</string>
     <string name="sync_stats_km">📊 Statistics:\nTotal loads: %1$d\nThis week: %2$d\nWeekly gross: $%3$s\nWeekly kilometers: %4$s</string>
     <string name="sync_restore_manual_added_km">✅ Load #%1$s added: %2$.0f km for $%3$s</string>
-    <string name="diesel_card_meta_with_discount_km">%1$s · $%2$.2f/L → $%3$.2f/L</string>
-    <string name="diesel_card_meta_list_only_km">%1$s · $%2$.2f/L</string>
     <string name="workbook_col_distance_km">km</string>
     <string name="workbook_col_volume_km">Liters</string>
     <string name="workbook_col_price_km">Price / L</string>
@@ -1791,7 +1765,6 @@
     <string name="share_direct_label">Add to Loads</string>
     <string name="db_startup_loading">Opening your journal</string>
     <string name="db_startup_failed_title">Couldn\'t open your journal</string>
-    <string name="db_startup_failed_body">TruckoRig couldn\'t unlock the journal on this phone. Your loads are still here. Retry opens the same journal again. Recover looks for another journal already stored on this phone — it does not download from the cloud. If a copy is found, it can replace the one that failed to open.</string>
     <string name="db_startup_retry">Try again</string>
     <string name="db_startup_recover">Recover journal</string>
     <string name="load_cancel_action">Cancel load</string>
@@ -1799,7 +1772,6 @@
     <string name="load_cancel_badge">Cancelled</string>
     <string name="load_cancel_title">Load cancelled?</string>
     <string name="load_cancel_edit_title">TONU pay</string>
-    <string name="load_cancel_body">The load stays in your log. Its rate becomes the TONU pay, loaded miles become 0, deadhead stays. You can restore it later.</string>
     <string name="load_cancel_tonu_hint">TONU (Truck Ordered Not Used) is paid when a booked load is cancelled. Amazon usually pays $175, many brokers $225. Enter what your broker pays.</string>
     <string name="load_cancel_window_hint">Cancelled within 2 hours of pickup: TONU is usually owed.</string>
     <string name="load_cancel_tonu_label">TONU amount, $</string>

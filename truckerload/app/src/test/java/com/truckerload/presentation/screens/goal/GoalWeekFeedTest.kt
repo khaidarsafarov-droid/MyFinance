@@ -20,7 +20,7 @@ import java.time.ZoneId
 class GoalWeekFeedTest {
 
     @Test
-    fun `current week keeps the sql yield and stays editable`() = on(LocalDate.of(2026, 12, 3)) {
+    fun `current week gross follows loads and stays editable`() = on(LocalDate.of(2026, 12, 3)) {
         val current = getCurrentWeekNumberAndYear()
         val (start, _, _) = getWeekRange(current.first, current.second)
         val feed = assembleGoalWeek(
@@ -35,10 +35,10 @@ class GoalWeekFeedTest {
         assertTrue(feed.viewingCurrentWeek)
         assertEquals(current.first, progress.weekNumber)
         assertEquals(current.second, progress.year)
-        assertEquals(Money.fromDollars(800.0), progress.currentGross)
+        assertEquals(Money.fromDollars(500.0), progress.currentGross)
         assertTrue(progress.dailyTargetNeeded.isPositive())
         assertEquals(
-            16,
+            10,
             WeeklyGoalCalculator.displayPercentLabel(progress.currentGross.cents, progress.targetAmount.cents),
         )
     }

@@ -37,6 +37,9 @@ import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.theme.UiDimens
 
+private const val HERO_WASH_ALPHA = 0.16f
+private const val HERO_GRID_ALPHA = 0.12f
+
 @Composable
 internal fun SettingsPremiumHero(
     model: SettingsPremiumHeroModel,
@@ -190,7 +193,13 @@ private fun StatusLine(model: SettingsPremiumHeroModel, muted: Color, modifier: 
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
-                .background(if (active) semantic.successContainer else Color.White.copy(alpha = 0.16f))
+                .background(
+                    if (active) {
+                        semantic.successContainer
+                    } else {
+                        LocalBrandPalette.current.goldOnHero.copy(alpha = HERO_WASH_ALPHA)
+                    },
+                )
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -235,7 +244,7 @@ private fun FeatureGrid(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.12f))
+            .background(LocalBrandPalette.current.goldOnHero.copy(alpha = HERO_GRID_ALPHA))
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -285,9 +294,9 @@ private fun HeroAction(
     val container = if (gold) {
         Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd))
     } else {
-        Brush.horizontalGradient(listOf(Color.White, Color.White))
+        Brush.horizontalGradient(listOf(BrandPalettes.Dark.goldTagBg, BrandPalettes.Dark.goldTagBg))
     }
-    val content = if (gold) brand.goldOnGold else brand.labelOnWhite()
+    val content = if (gold) brand.goldOnGold else BrandPalettes.Dark.goldTagText
     Row(
         modifier = modifier
             .fillMaxWidth()

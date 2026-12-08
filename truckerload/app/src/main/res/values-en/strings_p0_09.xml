@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_delete_backup_step_title">Back up before deleting</string>
+    <string name="settings_delete_backup_step_message">Save a backup of this phone\'s loads, fuel, and paychecks before they are erased. Copies you already stored outside the app stay.</string>
+    <string name="settings_delete_backup_step_continue">I backed up</string>
+    <string name="settings_week_rebind_progress">Recalculating weeks…</string>
+    <string name="settings_biometric_disable_title">Turn off app lock?</string>
+    <string name="settings_biometric_disable_subtitle">Confirm it\'s you before app lock turns off.</string>
+</resources>
