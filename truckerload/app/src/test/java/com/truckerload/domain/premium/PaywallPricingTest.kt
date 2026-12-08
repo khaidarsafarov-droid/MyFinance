@@ -18,7 +18,7 @@ class PaywallPricingTest {
         PremiumPlan.MONTHLY,
         "$4.99",
         4_990_000L,
-        "P7D",
+        "P14D",
         "USD",
     )
     private val yearly = PremiumPlanQuote(

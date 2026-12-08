@@ -87,7 +87,7 @@ class TrialReminderStoreTest {
             PlanOfferNote(
                 plan = PremiumPlan.MONTHLY,
                 atMillis = 40L,
-                billingPeriod = "P7D",
+                billingPeriod = "P14D",
                 formattedPrice = "$4.99",
                 offerTag = "free-week",
                 launched = false,

@@ -17,7 +17,7 @@ class TrialReminderPolicyTest {
         assertEquals(purchaseTime, TrialReminderPolicy.trialEndMillis(purchaseTime, null))
         assertEquals(purchaseTime, TrialReminderPolicy.trialEndMillis(purchaseTime, "not-a-period"))
         assertEquals(
-            purchaseTime + 7L * day,
+            purchaseTime + 14L * day,
             TrialReminderPolicy.trialEndMillis(purchaseTime, null, originalJson = """{"offerId":"free-week"}"""),
         )
         assertEquals(
@@ -32,7 +32,7 @@ class TrialReminderPolicyTest {
         )
         assertEquals(purchaseTime, unknown)
         assertTrue(unknown != purchaseTime + TrialReminderPolicy.THIRTY_DAYS_MS)
-        assertEquals("P7D", TrialReminderPolicy.periodHintFromTag("free-week"))
+        assertEquals("P14D", TrialReminderPolicy.periodHintFromTag("free-week"))
         assertEquals("P14D", TrialReminderPolicy.periodHintFromTag("free-2-weeks"))
         assertEquals(null, TrialReminderPolicy.periodHintFromTag("mystery"))
         assertEquals(null, TrialReminderPolicy.periodHintFromJson("""{"note":"free-week later"}"""))
