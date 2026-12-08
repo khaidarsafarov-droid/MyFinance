@@ -64,6 +64,26 @@ class BackupArchiveTest {
     }
 
     @Test
+    fun maintenanceAndExpensePhotosArePacked() {
+        val receipt = tmp.newFile("shop.jpg").apply { writeBytes(jpegWithExif(128)) }
+        val backup = BackupData(
+            maintenanceArchive = listOf(
+                BackupMaintenanceArchive(id = 4, photoPath = receipt.absolutePath),
+            ),
+            miscExpenses = listOf(
+                BackupMiscExpense(id = 9, receiptPhotoPath = receipt.absolutePath),
+            ),
+        )
+        val names = BackupArchive.mediaEntries(backup).map { it.name }
+        assertEquals(listOf("media/maintenance/m4", "media/expenses/e9"), names)
+        val out = ByteArrayOutputStream()
+        BackupArchive.write(out, json.toByteArray(), BackupArchive.mediaEntries(backup))
+        val contents = BackupArchive.read(ByteArrayInputStream(out.toByteArray()), tmp.newFolder("stage"), 1024)
+        assertEquals(receipt.readBytes().size, contents.maintenancePhotos.getValue("m4").readBytes().size)
+        assertEquals(receipt.readBytes().size, contents.expensePhotos.getValue("e9").readBytes().size)
+    }
+
+    @Test
     fun entryNamesNeverBecomePaths() {
         val out = ByteArrayOutputStream()
         ZipOutputStream(out).use { zip ->
