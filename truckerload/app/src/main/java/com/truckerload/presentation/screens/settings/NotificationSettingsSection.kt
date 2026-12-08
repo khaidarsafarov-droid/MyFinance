@@ -155,7 +155,10 @@ private fun rememberOpenNotificationSettings(): () -> Unit {
         }
     }
     return {
-        if (needsPostNotificationsRequest(context)) {
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            needsPostNotificationsRequest(context)
+        ) {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else if (!openAppNotificationSettings(context)) {
             Toast.makeText(context, failed, Toast.LENGTH_LONG).show()

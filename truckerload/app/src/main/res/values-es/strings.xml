@@ -762,7 +762,6 @@
     <string name="load_alarm_skip">No, gracias</string>
     <string name="load_alarm_set">Poner alarma</string>
     <string name="load_alarm_set_toast">Alarma puesta</string>
-    <string name="load_alarm_custom_date_title">Fecha de la alarma</string>
     <string name="load_alarm_custom_time_title">Hora de la alarma</string>
     <string name="load_alarm_invalid_custom_time">Elige una hora en el futuro y antes del inicio de la carga</string>
     <string name="load_alarm_notify_title">Hora de prepararte para el pickup</string>
@@ -1495,7 +1494,6 @@
     <string name="privacy_settings_row_subtitle">Qué se queda en este teléfono y qué eliges enviar</string>
     <string name="privacy_card_loads_title">Tus cargas y tarifas</string>
     <string name="privacy_card_loads_body_device">Tu diario — cargas, pagos, diésel y mantenimiento — se guarda en este teléfono.</string>
-    <string name="settings_notifications_open_failed">No se pudieron abrir los ajustes de notificaciones del sistema.</string>
     <string name="settings_quiet_hours_notifications_off">Las notificaciones de esta app están desactivadas en los ajustes del sistema, así que las horas silenciosas no ocultarán avisos. Toca aquí para abrir los ajustes de notificaciones.</string>
     <string name="privacy_card_play_body">Si te suscribes, Google Play gestiona la compra. El diario no se envía a Play.</string>
     <string name="privacy_card_play_title">Google Play</string>

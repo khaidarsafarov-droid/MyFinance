@@ -760,7 +760,6 @@
     <string name="load_alarm_skip">Non merci</string>
     <string name="load_alarm_set">Régler l\'alarme</string>
     <string name="load_alarm_set_toast">Alarme réglée</string>
-    <string name="load_alarm_custom_date_title">Date de l\'alarme</string>
     <string name="load_alarm_custom_time_title">Heure de l\'alarme</string>
     <string name="load_alarm_invalid_custom_time">Choisissez une heure future, avant le départ du chargement</string>
     <string name="load_alarm_notify_title">Préparez-vous pour la cueillette</string>
@@ -1486,7 +1485,6 @@
     <string name="privacy_settings_row_subtitle">Ce qui reste sur ce téléphone, et ce que vous choisissez d\'envoyer</string>
     <string name="privacy_card_loads_title">Vos chargements et tarifs</string>
     <string name="privacy_card_loads_body_device">Votre journal — charges, chèques de paie, diesel et entretien — est stocké sur ce téléphone.</string>
-    <string name="settings_notifications_open_failed">Impossible d\'ouvrir les réglages de notification du système.</string>
     <string name="settings_quiet_hours_notifications_off">Les notifications de cette appli sont désactivées dans les réglages système, donc les heures silencieuses ne masqueront pas les alertes. Touchez ici pour ouvrir les réglages de notification.</string>
     <string name="privacy_card_play_body">Si vous vous abonnez, Google Play gère l\'achat. Votre journal n\'est pas envoyé à Play.</string>
     <string name="privacy_card_play_title">Google Play</string>

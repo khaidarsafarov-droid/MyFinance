@@ -12,6 +12,7 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import androidx.annotation.RequiresApi
 import android.provider.Settings
 import android.text.format.DateFormat
 import android.util.Log
@@ -137,6 +138,7 @@ class LoadAlarmReceiver : BroadcastReceiver() {
             }
         }
 
+        @RequiresApi(Build.VERSION_CODES.O)
         private fun createAlarmChannel(context: Context, manager: NotificationManager) {
             val attributes = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)

@@ -30,8 +30,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
@@ -43,7 +45,6 @@ import com.truckerload.sync.LoadAlarmPlanner
 import com.truckerload.sync.LoadAlarmTimeFormat
 import java.time.ZoneId
 import java.util.Calendar
-import java.util.Locale
 import java.util.TimeZone
 
 @Composable
@@ -59,8 +60,9 @@ fun AddLoadAlarmOfferDialog(
     val context = LocalContext.current
     val is24Hour = DateFormat.is24HourFormat(context)
     val zone = remember { ZoneId.systemDefault() }
-    val pickupLabel = remember(pickupMillis, is24Hour) {
-        LoadAlarmTimeFormat.format(pickupMillis, zone, Locale.getDefault(), is24Hour)
+    val locale = LocalLocale.current.platformLocale
+    val pickupLabel = remember(pickupMillis, is24Hour, locale) {
+        LoadAlarmTimeFormat.format(pickupMillis, zone, locale, is24Hour)
     }
     val message = if (tripId.isNotBlank()) {
         stringResource(R.string.load_alarm_offer_message, tripId, pickupLabel)
@@ -109,8 +111,9 @@ private fun PresetButton(
         LoadAlarmPlanner.Preset.ONE_HOUR -> stringResource(R.string.load_alarm_option_1h)
     }
     val alarmAt = LoadAlarmPlanner.triggerAt(pickupMillis, preset.hoursBefore)
-    val alarmLabel = remember(alarmAt, is24Hour) {
-        LoadAlarmTimeFormat.format(alarmAt, zone, Locale.getDefault(), is24Hour)
+    val locale = LocalLocale.current.platformLocale
+    val alarmLabel = remember(alarmAt, is24Hour, locale) {
+        LoadAlarmTimeFormat.format(alarmAt, zone, locale, is24Hour)
     }
     TextButton(onClick = { onPreset(preset) }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.load_alarm_option_with_time, name, alarmLabel))
@@ -199,7 +202,12 @@ private fun CustomAlarmTimeDialog(
 ) {
     val tc = LocalTruckColors.current
     val alarmAt = combineDateAndTime(selectedDateUtcMillis, timeState.hour, timeState.minute)
-    val alarmLabel = LoadAlarmTimeFormat.format(alarmAt, zone, Locale.getDefault(), is24Hour)
+    val alarmLabel = LoadAlarmTimeFormat.format(
+        alarmAt,
+        zone,
+        LocalLocale.current.platformLocale,
+        is24Hour,
+    )
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = tc.CardBackground,
@@ -260,7 +268,9 @@ fun openExactAlarmSettings(context: Context): Boolean = ExactAlarmAccess.openSet
 
 @Composable
 private fun Modifier.dialogScroll(): Modifier {
-    val maxHeight = dialogBodyMaxHeightDp(LocalConfiguration.current.screenHeightDp).dp
+    val heightPx = LocalWindowInfo.current.containerSize.height
+    val heightDp = with(LocalDensity.current) { heightPx.toDp().value }.toInt()
+    val maxHeight = dialogBodyMaxHeightDp(heightDp).dp
     return this.heightIn(max = maxHeight).verticalScroll(rememberScrollState())
 }
 
