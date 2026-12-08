@@ -15,7 +15,7 @@ import java.util.Locale
  * [PremiumPolicy.FREE_MONTH_OFFER_TAG]) on [PremiumPolicy.PLAY_PRODUCT_ID], base plan
  * [PremiumPolicy.PLAY_BASE_PLAN_ID]. Trial end is purchaseTime plus that offer's free-phase
  * billing period when ProductDetails has been seen (P1M is one calendar month in [zone]).
- * Live offers are `free-week` (7 days) and `free-2-weeks` (14 days). A missing period uses
+ * Live offers are `free-week` and `free-2-weeks`, both 14 days. A missing period uses
  * that tag when the purchase JSON carries it, and otherwise stays at purchase time.
  * It does not invent a 30-day trial. This reminder does not unlock or lock Premium.
  */
@@ -83,7 +83,7 @@ object TrialReminderPolicy {
         if (fromOffer != null) return fromOffer
         val hinted = (periodHintFromJson(originalJson) ?: periodHintFromTag(offerTag))
             ?.let { addBillingPeriod(purchaseTimeMillis, it, zone) }
-        // Live trials are 7 days (monthly) and 14 days (yearly). Do not invent a 30-day trial.
+        // Monthly and yearly trials are both 14 days. Do not invent a 30-day or 7-day trial.
         return hinted ?: purchaseTimeMillis
     }
 
@@ -92,8 +92,7 @@ object TrialReminderPolicy {
      * `free-2-weeks` is checked before `free-week` so the longer id is not truncated.
      */
     fun periodHintFromTag(tag: String?): String? = when (tag?.trim()?.lowercase(Locale.US)) {
-        FREE_TWO_WEEKS_TAG -> TWO_WEEKS_PERIOD
-        FREE_WEEK_TAG -> WEEK_PERIOD
+        FREE_TWO_WEEKS_TAG, FREE_WEEK_TAG -> TWO_WEEKS_PERIOD
         PremiumPolicy.FREE_MONTH_OFFER_ID -> MONTH_PERIOD
         else -> null
     }
@@ -204,7 +203,6 @@ object TrialReminderPolicy {
 
     private const val FREE_WEEK_TAG = "free-week"
     private const val FREE_TWO_WEEKS_TAG = "free-2-weeks"
-    private const val WEEK_PERIOD = "P7D"
     private const val TWO_WEEKS_PERIOD = "P14D"
     private const val MONTH_PERIOD = "P1M"
     private val STORE_TRIAL_TAGS = listOf(FREE_TWO_WEEKS_TAG, FREE_WEEK_TAG, PremiumPolicy.FREE_MONTH_OFFER_ID)

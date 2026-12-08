@@ -105,7 +105,7 @@ class PaywallScreenshotTest {
                 PremiumPlan.MONTHLY,
                 "$4.99",
                 PremiumPolicy.US_MONTHLY_PRICE_MICROS,
-                "P7D",
+                "P14D",
                 "USD",
             ),
             PremiumPlanQuote(

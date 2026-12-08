@@ -27,7 +27,7 @@ data class PlaySubscriptionOffer(
                 phases.any { it.priceAmountMicros > 0L }
         }
 
-    /** First phase is free (any length Play sends: P7D, P14D, P1M...) and a paid phase follows. */
+    /** First phase is free. Both live plans use P14D, then a paid phase. */
     val includesFreeTrial: Boolean
         get() {
             val first = phases.firstOrNull() ?: return false
