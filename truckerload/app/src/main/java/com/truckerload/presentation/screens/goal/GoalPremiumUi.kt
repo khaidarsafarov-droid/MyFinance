@@ -1,11 +1,13 @@
 package com.truckerload.presentation.screens.goal
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -56,18 +58,22 @@ internal fun GoalPremiumTeaser(premium: GoalPremiumUi, modifier: Modifier = Modi
     }
     val brand = LocalBrandPalette.current
     val label = stringResource(R.string.goal_premium_teaser_action)
-    Box(modifier = modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp))) {
+    Box(
+        modifier = modifier
+            .padding(horizontal = 16.dp)
+            .heightIn(min = 220.dp)
+            .clip(RoundedCornerShape(20.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
         Box(modifier = Modifier.blur(TEASER_BLUR.dp).clearAndSetSemantics { }) { content() }
         Box(
             modifier = Modifier
                 .matchParentSize()
                 // Blur needs Android 12; the scrim keeps older phones from showing the numbers.
-                .background(brand.page.copy(alpha = TEASER_SCRIM_ALPHA))
+                .background(brand.page.copy(alpha = teaserScrimAlpha()))
                 .clickable(role = Role.Button, onClickLabel = label, onClick = premium.onOpen),
-            contentAlignment = Alignment.Center,
-        ) {
-            TeaserPanel(label)
-        }
+        )
+        TeaserPanel(label)
     }
 }
 
@@ -103,5 +109,12 @@ private fun TeaserPanel(label: String) {
     }
 }
 
+private fun teaserScrimAlpha(): Float = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+    TEASER_SCRIM_ALPHA_LEGACY
+} else {
+    TEASER_SCRIM_ALPHA
+}
+
 private const val TEASER_BLUR = 10
 private const val TEASER_SCRIM_ALPHA = 0.8f
+private const val TEASER_SCRIM_ALPHA_LEGACY = 0.94f

@@ -36,12 +36,21 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
+/** Goal form failure. The screen formats it with stringResource, not the system locale. */
+enum class GoalInputError {
+    /** Blank, unreadable, or not greater than zero. */
+    NotPositive,
+
+    /** The goal store rejected the write after validation. */
+    SaveFailed,
+}
+
 data class WeeklyGoalUiState(
     val progress: WeeklyGoalProgress? = null,
     val goalInput: String = "",
     val isEditingGoal: Boolean = false,
     val isSavingGoal: Boolean = false,
-    val goalError: String? = null,
+    val goalError: GoalInputError? = null,
     val isLoading: Boolean = true,
     val suggestedGoals: List<Double> = UxMotivation.suggestedWeeklyGoals(),
     /** Null until the enter transition has settled. */
@@ -260,33 +269,43 @@ class GoalViewModel @Inject constructor(
     fun saveGoal() {
         if (!_uiState.value.viewingCurrentWeek) return
         val parsed = WeeklyGoalInputValidator.parseGoalAmount(_uiState.value.goalInput)
-        if (parsed == null) {
-            _uiState.update { it.copy(goalError = appContext.getString(com.truckerload.R.string.goal_error_enter_amount)) }
+        if (parsed == null || parsed <= 0.0) {
+            _uiState.update { it.copy(goalError = GoalInputError.NotPositive) }
             return
         }
         persistGoal(parsed)
     }
 
     private fun persistGoal(parsed: Double) {
-        if (_uiState.value.isEditingGoal) {
-            planPrefs.setFixedCosts(WeeklyGoalInputValidator.parseGoalAmount(_uiState.value.fixedCostsInput) ?: 0.0)
+        if (parsed <= 0.0) {
+            _uiState.update { it.copy(goalError = GoalInputError.NotPositive) }
+            return
         }
+        val fixedCosts = pendingFixedCosts()
         _uiState.update { it.copy(isSavingGoal = true, goalError = null) }
         viewModelScope.launch {
             goalStore.save(parsed).fold(
                 onSuccess = {
+                    if (fixedCosts != null) planPrefs.setFixedCosts(fixedCosts)
                     WidgetDataUpdater.updateWidgetData(appContext)
                     _uiState.update {
                         it.copy(isSavingGoal = false, isEditingGoal = false, goalError = null)
                     }
                 },
-                onFailure = { e ->
+                onFailure = {
                     _uiState.update {
-                        it.copy(isSavingGoal = false, goalError = e.message)
+                        it.copy(isSavingGoal = false, goalError = GoalInputError.SaveFailed)
                     }
                 },
             )
         }
+    }
+
+    /** Blank fixed costs become zero. An unparseable value is left untouched. */
+    private fun pendingFixedCosts(): Double? {
+        if (!_uiState.value.isEditingGoal) return null
+        val raw = _uiState.value.fixedCostsInput
+        return if (raw.isBlank()) 0.0 else WeeklyGoalInputValidator.parseGoalAmount(raw)
     }
 
     private data class FeedSnapshot(val ready: Boolean, val feed: GoalFeed, val mode: GoalViewMode, val fixed: Double)
