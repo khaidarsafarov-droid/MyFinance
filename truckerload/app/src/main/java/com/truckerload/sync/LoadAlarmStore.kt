@@ -46,6 +46,13 @@ class LoadAlarmStore(context: Context) {
         )
     }
 
+    /** One write for a full restore, instead of put/remove once per alarm. */
+    fun replaceAll(entries: List<Entry>) {
+        val editor = prefs.edit().clear()
+        entries.forEach { entry -> editor.putString(entry.loadId, encode(entry)) }
+        editor.commit()
+    }
+
     companion object {
         private const val PREFS = "truckerload_load_alarms"
     }

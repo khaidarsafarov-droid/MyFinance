@@ -59,6 +59,7 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.addLoadSharedBounds
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.contentUri
+import com.truckerload.sync.LoadAlarmScheduleResult
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
 import kotlinx.coroutines.delay
@@ -94,6 +95,18 @@ fun AddLoadScreen(
     val parseFailed = stringResource(R.string.add_load_parse_failed)
     val alarmSetToast = stringResource(R.string.load_alarm_set_toast)
     val invalidCustomTime = stringResource(R.string.load_alarm_invalid_custom_time)
+    val exactSettingsFailed = stringResource(R.string.load_alarm_exact_settings_failed)
+    var exactAlarmDenied by remember { mutableStateOf(false) }
+    fun onAlarmScheduled(result: LoadAlarmScheduleResult) {
+        when (result) {
+            LoadAlarmScheduleResult.SCHEDULED ->
+                Toast.makeText(context, alarmSetToast, Toast.LENGTH_SHORT).show()
+
+            LoadAlarmScheduleResult.EXACT_DENIED -> exactAlarmDenied = true
+
+            LoadAlarmScheduleResult.REJECTED -> Unit
+        }
+    }
     val saveCurrent = {
         viewModel.save(
             parseFailedFallback = parseFailed,
@@ -148,11 +161,7 @@ fun AddLoadScreen(
             tripId = prompt.tripId,
             pickupMillis = prompt.pickupMillis,
             availablePresets = prompt.availablePresets,
-            onPreset = { preset ->
-                if (viewModel.schedulePresetAlarm(preset)) {
-                    Toast.makeText(context, alarmSetToast, Toast.LENGTH_SHORT).show()
-                }
-            },
+            onPreset = { preset -> onAlarmScheduled(viewModel.schedulePresetAlarm(preset)) },
             onCustom = viewModel::showCustomAlarmPicker,
             onDismiss = viewModel::dismissAlarmPrompt,
         )
@@ -162,11 +171,20 @@ fun AddLoadScreen(
             pickupMillis = prompt.pickupMillis,
             error = prompt.customError,
             onConfirm = { triggerAt ->
-                if (viewModel.scheduleCustomAlarm(triggerAt, invalidCustomTime)) {
-                    Toast.makeText(context, alarmSetToast, Toast.LENGTH_SHORT).show()
-                }
+                onAlarmScheduled(viewModel.scheduleCustomAlarm(triggerAt, invalidCustomTime))
             },
             onDismiss = viewModel::hideCustomAlarmPicker,
+        )
+    }
+    if (exactAlarmDenied) {
+        AddLoadExactAlarmDeniedDialog(
+            onOpenSettings = {
+                exactAlarmDenied = false
+                if (!openExactAlarmSettings(context)) {
+                    Toast.makeText(context, exactSettingsFailed, Toast.LENGTH_LONG).show()
+                }
+            },
+            onDismiss = { exactAlarmDenied = false },
         )
     }
 

@@ -2,22 +2,25 @@
 
 package com.truckerload.sync
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
+import android.provider.Settings
+import android.text.format.DateFormat
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import com.truckerload.R
 import com.truckerload.presentation.MainActivity
 import com.truckerload.presentation.navigation.Routes
-import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 
 /** Fires a high-priority notification when a scheduled load pickup alarm triggers. */
@@ -31,85 +34,132 @@ class LoadAlarmReceiver : BroadcastReceiver() {
         if (loadId.isNotEmpty()) {
             LoadAlarmStore(app).remove(loadId)
         }
-        showNotification(app, loadId, tripId, pickupMillis)
-    }
-
-    private fun showNotification(
-        context: Context,
-        loadId: String,
-        tripId: String,
-        pickupMillis: Long,
-    ) {
-        createChannel(context)
-        val route = if (loadId.isNotEmpty()) Routes.loadDetail(loadId) else Routes.HOME
-        val openIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(MainActivity.EXTRA_ROUTE, route)
-            data = "truckerload://app/$route".toUri()
-        }
-        val contentPending = PendingIntent.getActivity(
-            context,
-            LoadAlarmScheduler.requestCode(loadId),
-            openIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val pickupLabel = if (pickupMillis > 0L) {
-            formatPickupLabel(pickupMillis, ZoneId.systemDefault())
-        } else {
-            "—"
-        }
-        val title = context.getString(R.string.load_alarm_notify_title)
-        val body = if (tripId.isNotBlank()) {
-            context.getString(R.string.load_alarm_notify_body, tripId, pickupLabel)
-        } else {
-            context.getString(R.string.load_alarm_notify_body_no_trip, pickupLabel)
-        }
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_truckorig)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setAutoCancel(true)
-            .setContentIntent(contentPending)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
-            .build()
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notifyId = if (loadId.isNotEmpty()) {
-            NOTIFY_BASE + (loadId.hashCode() and 0x0FFF)
-        } else {
-            NOTIFY_BASE
-        }
-        nm.notify(notifyId, notification)
-    }
-
-    private fun createChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                context.getString(R.string.load_alarm_channel_name),
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply {
-                description = context.getString(R.string.load_alarm_channel_desc)
-                enableVibration(true)
-            },
+        show(
+            app,
+            LoadAlarmStore.Entry(loadId, tripId, 0L, pickupMillis),
+            urgent = false,
         )
     }
 
     companion object {
-        const val CHANNEL_ID = "truckerload_load_alarms"
+        const val CHANNEL_ID = "truckerload_load_alarms_v2"
+        private const val LEGACY_CHANNEL_ID = "truckerload_load_alarms"
         private const val NOTIFY_BASE = 4200
+        private const val NOTIFY_SLOT = 0x0FFF
+        private const val TAG = "LoadAlarm"
+
+        fun show(context: Context, entry: LoadAlarmStore.Entry, urgent: Boolean): Boolean =
+            runCatching { post(context, entry, urgent) }
+                .onFailure { error -> Log.w(TAG, "notification not posted", error) }
+                .getOrDefault(false)
 
         internal fun formatPickupLabel(
             pickupMillis: Long,
             zone: ZoneId,
             locale: Locale = Locale.getDefault(),
-        ): String {
-            val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale)
-            return formatter.format(Instant.ofEpochMilli(pickupMillis).atZone(zone))
+            is24Hour: Boolean = false,
+        ): String = LoadAlarmTimeFormat.format(pickupMillis, zone, locale, is24Hour)
+
+        private fun post(context: Context, entry: LoadAlarmStore.Entry, urgent: Boolean): Boolean {
+            ensureChannel(context)
+            val is24Hour = DateFormat.is24HourFormat(context)
+            val pickupLabel = pickupLabel(entry.pickupMillis, is24Hour)
+            val title = title(context, urgent)
+            val body = body(context, entry.tripId, pickupLabel, urgent)
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_truckorig)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(if (urgent) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setSound(alarmSound())
+                .setAutoCancel(true)
+                .setContentIntent(contentIntent(context, entry.loadId))
+                .build()
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+            manager.notify(notifyId(entry.loadId), notification)
+            return true
+        }
+
+        private fun pickupLabel(pickupMillis: Long, is24Hour: Boolean): String {
+            if (pickupMillis <= 0L) return "—"
+            return formatPickupLabel(
+                pickupMillis,
+                ZoneId.systemDefault(),
+                Locale.getDefault(),
+                is24Hour,
+            )
+        }
+
+        private fun title(context: Context, urgent: Boolean): String {
+            val res = if (urgent) R.string.load_alarm_missed_title else R.string.load_alarm_notify_title
+            return context.getString(res)
+        }
+
+        private fun body(context: Context, tripId: String, pickupLabel: String, urgent: Boolean): String {
+            if (urgent) {
+                return if (tripId.isNotBlank()) {
+                    context.getString(R.string.load_alarm_missed_body, tripId, pickupLabel)
+                } else {
+                    context.getString(R.string.load_alarm_missed_body_no_trip, pickupLabel)
+                }
+            }
+            return if (tripId.isNotBlank()) {
+                context.getString(R.string.load_alarm_notify_body, tripId, pickupLabel)
+            } else {
+                context.getString(R.string.load_alarm_notify_body_no_trip, pickupLabel)
+            }
+        }
+
+        private fun contentIntent(context: Context, loadId: String): PendingIntent {
+            val route = if (loadId.isNotEmpty()) Routes.loadDetail(loadId) else Routes.HOME
+            val openIntent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(MainActivity.EXTRA_ROUTE, route)
+                data = "truckerload://app/$route".toUri()
+            }
+            return PendingIntent.getActivity(
+                context,
+                LoadAlarmScheduler.requestCode(loadId),
+                openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+
+        private fun ensureChannel(context: Context) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
+            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+                createAlarmChannel(context, manager)
+            }
+        }
+
+        private fun createAlarmChannel(context: Context, manager: NotificationManager) {
+            val attributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                context.getString(R.string.load_alarm_channel_name),
+                NotificationManager.IMPORTANCE_HIGH,
+            )
+            channel.description = context.getString(R.string.load_alarm_channel_desc)
+            channel.setSound(alarmSound(), attributes)
+            channel.enableVibration(true)
+            channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            manager.createNotificationChannel(channel)
+        }
+
+        private fun alarmSound() = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: Settings.System.DEFAULT_ALARM_ALERT_URI
+
+        private fun notifyId(loadId: String): Int {
+            if (loadId.isEmpty()) return NOTIFY_BASE
+            return NOTIFY_BASE + (loadId.hashCode() and NOTIFY_SLOT)
         }
     }
 }

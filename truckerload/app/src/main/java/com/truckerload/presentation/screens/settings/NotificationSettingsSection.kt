@@ -4,13 +4,14 @@ package com.truckerload.presentation.screens.settings
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import android.provider.Settings
+import android.text.format.DateFormat
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,11 +30,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
+import androidx.core.app.NotificationManagerCompat
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -42,13 +46,16 @@ import com.truckerload.R
 import com.truckerload.domain.notifications.QuietHours
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.theme.midnightTimePickerColors
 import com.truckerload.presentation.utils.openAppNotificationSettings
+import com.truckerload.sync.LoadAlarmTimeFormat
 
 @Composable
 fun NotificationSettingsSection(notifyMissingWeek: Boolean, notifyMaintenance: Boolean, modifier: Modifier = Modifier) {
     val prefs: SettingsPreferencesViewModel = hiltViewModel()
 
-    Column(modifier = modifier) {
+    val openNotifications = rememberOpenNotificationSettings()
+    Column(modifier = modifier.fillMaxWidth()) {
         SettingsSwitchRow(
             icon = com.truckerload.presentation.icons.AppIcons.Notifications,
             title = stringResource(R.string.settings_notify_missing_week),
@@ -63,15 +70,7 @@ fun NotificationSettingsSection(notifyMissingWeek: Boolean, notifyMaintenance: B
             checked = notifyMaintenance,
             onCheckedChange = prefs::setNotifyMaintenance,
         )
-        val context = LocalContext.current
-        val failed = stringResource(R.string.settings_open_system_notifications_failed)
-        TlTextButton(
-            onClick = {
-                if (!openAppNotificationSettings(context)) {
-                    Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
-                }
-            },
-        ) {
+        TlTextButton(onClick = openNotifications) {
             Text(
                 text = stringResource(R.string.settings_open_system_notifications),
                 color = LocalTruckColors.current.AccentPrimary,
@@ -96,9 +95,15 @@ internal fun QuietHoursEditor(quietHoursEnabled: Boolean, quietHoursStart: Int, 
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+    val openNotifications = rememberOpenNotificationSettings()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LocalTruckColors.current.Background)
+            .padding(horizontal = 8.dp),
+    ) {
         if (!notificationsAllowed) {
-            QuietHoursNotificationsOffWarning(context)
+            QuietHoursNotificationsOffWarning(onOpen = openNotifications)
         }
         SettingsSwitchRow(
             icon = com.truckerload.presentation.icons.AppIcons.Schedule,
@@ -123,39 +128,60 @@ internal fun QuietHoursEditor(quietHoursEnabled: Boolean, quietHoursStart: Int, 
 }
 
 @Composable
-private fun QuietHoursNotificationsOffWarning(context: Context) {
-    val openFailed = stringResource(R.string.settings_notifications_open_failed)
+private fun QuietHoursNotificationsOffWarning(onOpen: () -> Unit) {
     Text(
         text = stringResource(R.string.settings_quiet_hours_notifications_off),
         color = LocalTruckColors.current.TextSecondary,
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                    }
-                } else {
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = "package:${context.packageName}".toUri()
-                    }
-                }
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(intent) }.onFailure {
-                    Toast.makeText(context, openFailed, Toast.LENGTH_SHORT).show()
-                }
-            }
+            .clickable(onClick = onOpen)
             .padding(horizontal = 14.dp, vertical = 8.dp),
     )
+}
+
+@Composable
+private fun rememberOpenNotificationSettings(): () -> Unit {
+    val context = LocalContext.current
+    val failed = stringResource(R.string.settings_open_system_notifications_failed)
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        if (!granted || !enabled) {
+            if (!openAppNotificationSettings(context)) {
+                Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    return {
+        if (needsPostNotificationsRequest(context)) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else if (!openAppNotificationSettings(context)) {
+            Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+private fun needsPostNotificationsRequest(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+    val granted = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.POST_NOTIFICATIONS,
+    )
+    return granted != PackageManager.PERMISSION_GRANTED
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuietTimeRow(label: String, stored: Int, onChange: (Int) -> Unit) {
     val tc = LocalTruckColors.current
+    val context = LocalContext.current
+    val is24Hour = DateFormat.is24HourFormat(context)
+    val locale = LocalLocale.current.platformLocale
     var showPicker by remember { mutableStateOf(false) }
     val minutes = QuietHours.toMinutes(stored)
+    val clock = LoadAlarmTimeFormat.formatMinutes(minutes, is24Hour, locale)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -165,7 +191,7 @@ private fun QuietTimeRow(label: String, stored: Int, onChange: (Int) -> Unit) {
     ) {
         Text(label, color = tc.TextPrimary, style = MaterialTheme.typography.bodySmall)
         Text(
-            text = QuietHours.label(stored),
+            text = clock,
             color = tc.AccentPrimary,
             style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
         )
@@ -174,10 +200,13 @@ private fun QuietTimeRow(label: String, stored: Int, onChange: (Int) -> Unit) {
         val timeState = rememberTimePickerState(
             initialHour = minutes / 60,
             initialMinute = minutes % 60,
-            is24Hour = true,
+            is24Hour = is24Hour,
         )
         AlertDialog(
             onDismissRequest = { showPicker = false },
+            containerColor = tc.CardBackground,
+            titleContentColor = tc.TextPrimary,
+            textContentColor = tc.TextPrimary,
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -191,13 +220,14 @@ private fun QuietTimeRow(label: String, stored: Int, onChange: (Int) -> Unit) {
                     Text(stringResource(R.string.common_cancel))
                 }
             },
-            text = { TimePicker(state = timeState) },
+            text = { TimePicker(state = timeState, colors = midnightTimePickerColors()) },
         )
     }
 }
 
-private fun areNotificationsAllowed(context: android.content.Context): Boolean {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+private fun areNotificationsAllowed(context: Context): Boolean {
+    val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return enabled
     return ContextCompat.checkSelfPermission(
         context,
         Manifest.permission.POST_NOTIFICATIONS,
