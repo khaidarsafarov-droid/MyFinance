@@ -1316,7 +1316,6 @@
     <string name="sync_status">📊 État TruckoRig :\n• Chargements : %1$d\n• Chèques de paie : %2$d\n• Diesel : %3$d\n\nLe bot est connecté. Réponse en quelques secondes quand l’app est ouverte, env. 2–3 min en arrière-plan. Transférez de nouvelles données — je les ajouterai à l’application.</string>
     <string name="sync_help_load">📦 Chargement :\nCopiez une confirmation de tarif depuis n\'importe quelle application — WhatsApp, courriel, Amazon Relay — ou envoyez une photo, un PDF ou un DOCX.\nUn chargement clair est enregistré tout de suite. Si le tarif ou une ville manque, le bot demande cette donnée.</string>
     <string name="sync_help_pay">💰 Chèque de paie / diesel / DEF :\nEnvoyez une photo ou un fichier. Le bot montre le montant et les autres totaux du document. S\'il a choisi le mauvais, appuyez sur un autre ou tapez le vôtre, p. ex. 4040.30.</string>
-    <string name="sync_doc_not_supported">📎 Pour importer des chargements, envoyez les fichiers HTML d\'exportation Telegram (messages.html) ou /import.\nPDF/DOCX pas encore pris en charge — copiez le texte ou photographiez la page.</string>
     <string name="sync_no_new_data">🔄 Connexion établie, mais aucune nouvelle donnée à synchroniser.</string>
     <string name="sync_paycheck_not_found">🔄 Synchronisation réussie. Aucune nouvelle donnée de paie (montant vide).</string>
     <string name="sync_paycheck_exists">Le chèque de paie de la semaine %1$d est déjà dans le journal. Envoyez-en un nouveau pour en ajouter un autre.</string>
@@ -1352,17 +1351,14 @@
     <string name="sync_receipt_load_parse_failed">Impossible de construire un chargement à partir de ce fichier. Envoyez une confirmation de tarif ou un texte avec Rate / Miles / adresses.</string>
     <string name="sync_load_missing_fields">📦 Cela ressemble à un chargement, mais il manque : %1$s.\nEnvoyez un fichier avec ces champs, ou ajoutez le chargement dans l\'application où vous pouvez les remplir.</string>
     <string name="sync_load_found_ask">📦 Trouvé : %1$s\nIl manque encore : %2$s\nRépondez avec la donnée manquante, ou ajoutez le chargement dans l\'application.</string>
-    <string name="sync_load_needs_review">⚠️ Chargement reconnu, mais veuillez vérifier :\n%1$s\nEnregistrer maintenant (Oui) ou modifier les champs préremplis dans l\'application (Modifier).</string>
     <string name="sync_load_review_yes">Oui</string>
     <string name="sync_load_review_edit">Modifier</string>
-    <string name="sync_load_review_edit_hint">Les champs sont préremplis dans Ajouter un chargement dans l\'application. Vous pouvez aussi répondre ici avec la donnée manquante.</string>
     <string name="sync_load_typo_again">Pas compris. Renvoyez la donnée manquante (%1$s), ou /cancel.</string>
     <string name="sync_parse_unrecognized">❓ Impossible de lire ceci comme un chargement. Envoyez une capture nette ou le texte du chargement, ou saisissez-le manuellement dans l\'application.</string>
     <string name="sync_load_undo_done">Dernier chargement enregistré par cette discussion retiré : %1$s</string>
     <string name="sync_load_undo_none">Cette discussion n\'a enregistré aucun chargement à retirer.</string>
     <string name="sync_load_rate_updated">Tarif mis à jour pour %1$s\n%2$s</string>
     <string name="sync_load_rate_bad">Envoyez /rate et le montant, par exemple /rate 2500</string>
-    <string name="sync_rate_parts_ask">Le total du document est de $%1$s.\nLe frais de ligne + le carburant + les accessoires donnent $%2$s.\nEnregistrer le total du document ? Ou appuyez sur « Je vais le saisir » et envoyez le montant voulu.</string>
     <string name="sync_teach_start">Envoyez le texte de la confirmation de tarif. Ensuite, envoyez le numéro de chargement et le total tels qu\'ils sont imprimés. Je retiendrai ces libellés.</string>
     <string name="sync_teach_ask_trip">Envoyez le numéro de chargement exactement comme il apparaît.</string>
     <string name="sync_teach_ask_rate">Envoyez le tarif total exactement comme il apparaît, par exemple 2500.00.</string>

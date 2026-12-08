@@ -3,6 +3,7 @@ package com.truckerload.sync.telegram
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.edit
 import com.truckerload.data.local.KeystoreLockedException
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.remote.TelegramUpdate
@@ -59,11 +60,11 @@ internal object TelegramPairWindow {
     private const val KEY_UNTIL = "until"
 
     fun open(context: Context, nowMillis: Long = System.currentTimeMillis()) {
-        prefs(context).edit().putLong(KEY_UNTIL, nowMillis + TELEGRAM_BARE_START_WINDOW_MS).commit()
+        prefs(context).edit { putLong(KEY_UNTIL, nowMillis + TELEGRAM_BARE_START_WINDOW_MS) }
     }
 
     fun close(context: Context) {
-        prefs(context).edit().remove(KEY_UNTIL).commit()
+        prefs(context).edit { remove(KEY_UNTIL) }
     }
 
     fun isOpen(context: Context, nowMillis: Long = System.currentTimeMillis()): Boolean =
@@ -138,7 +139,7 @@ internal object TelegramPairHint {
         if (chatId.isBlank()) return false
         val key = "pair_hint_$chatId"
         if (prefs.getBoolean(key, false)) return false
-        prefs.edit().putBoolean(key, true).apply()
+        prefs.edit { putBoolean(key, true) }
         return true
     }
 }
