@@ -24,6 +24,9 @@ import com.truckerload.presentation.screens.home.HomeScreenTopBar
 import com.truckerload.presentation.screens.home.HomeUiState
 import com.truckerload.presentation.screens.home.HomeViewModel
 import com.truckerload.presentation.theme.TruckerLoadTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -49,7 +52,7 @@ class HomeDashboardUiTest {
     fun dashboard_showsDemoLoad_andScannerAction() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val loads = mock<LoadRepository>()
-        val viewModel = HomeViewModel(loads, app)
+        val viewModel = HomeViewModel(loads, app, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
         val demo = demoLoad()
         var scannerOpened = false
 

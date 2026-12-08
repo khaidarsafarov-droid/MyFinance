@@ -5,6 +5,7 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.filter.LoadFilterUseCase
 import com.truckerload.domain.model.Load
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,7 +54,7 @@ class HomeViewModelPeriodSummaryTest {
         whenever(loadRepository.watchLoads()).thenReturn(loadsFlow)
         whenever(loadRepository.getLoadsByWeek(any(), any())).thenReturn(loadsFlow)
         whenever(loadRepository.getLoadsByDateRange(any(), any())).thenReturn(loadsFlow)
-        viewModel = HomeViewModel(loadRepository, app)
+        viewModel = HomeViewModel(loadRepository, app, CoroutineScope(dispatcher))
     }
 
     @After

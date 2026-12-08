@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.truckerload.data.repository.LoadRepository
+import com.truckerload.di.ApplicationScope
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.filter.LoadFilterUseCase
 import com.truckerload.domain.model.Load
@@ -19,7 +20,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +49,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val loadRepository: LoadRepository,
     private val app: Application,
+    @ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
 
     companion object {
@@ -67,9 +68,6 @@ class HomeViewModel @Inject constructor(
 
     private val filterUseCase = LoadFilterUseCase()
     private val botStatus = HomeBotStatus(app)
-
-    /** Survives onCleared. viewModelScope is already cancelled there, and runBlocking would ANR. */
-    private val deleteScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -173,12 +171,8 @@ class HomeViewModel @Inject constructor(
         app = app,
         loadRepository = loadRepository,
         scope = viewModelScope,
-        commitScope = deleteScope,
+        commitScope = applicationScope,
         optimisticOverlay = optimisticOverlay,
-        tripIdOf = { id ->
-            displayedLoadsFromDb.value.firstOrNull { it.id == id }?.tripId
-                ?: optimisticOverlay.value[id]?.tripId
-        },
     )
     val pendingDeleteConfirmId: StateFlow<String?> = deletes.pendingDeleteConfirmId
     val undoDeleteLoadId: StateFlow<String?> = deletes.undoDeleteLoadId
@@ -264,9 +258,14 @@ class HomeViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val roomPagedLoads: Flow<PagingData<Load>> =
-        combine(filterState, WeekStartRuntime.revision) { filter, _ -> filter }
-            .flatMapLatest { filter -> HomeRoomPagingFlow.observe(filter, loadRepository) }
-            .cachedIn(viewModelScope)
+        combine(
+            combine(filterState, WeekStartRuntime.revision) { filter, _ -> filter }
+                .flatMapLatest { filter -> HomeRoomPagingFlow.observe(filter, loadRepository) }
+                .cachedIn(viewModelScope),
+            deletes.pendingDeleteIds,
+        ) { paging, pending ->
+            HomePagedDeleteFilter.apply(paging, pending)
+        }
 
     fun usesRoomPaging(filter: LoadFilter, year: Int?) = HomeRoomPagingPolicy.usesRoomPaging(filter, year)
 
@@ -276,7 +275,9 @@ class HomeViewModel @Inject constructor(
         }
         viewModelScope.launch {
             displayedLoadsFromDb.collect { list ->
-                if (!initialLoadDone.value) {
+                val state = _uiState.value
+                val paged = HomeRoomPagingPolicy.usesRoomPaging(state.filter, state.selectedYear)
+                if (!initialLoadDone.value && HomeInitialLoadGate.acceptRoomSnapshot(paged, list.isEmpty())) {
                     initialLoadDone.value = true
                 }
                 _uiState.update { it.copy(loads = list) }
@@ -312,13 +313,21 @@ class HomeViewModel @Inject constructor(
         optimisticOverlay.update { it - loadId }
     }
 
-    fun deleteLoad(loadId: String) = deletes.request(loadId)
+    fun deleteLoad(loadId: String, tripId: String? = null) = deletes.request(loadId, tripId)
 
     /**
      * Soft-hides the load immediately and starts an Undo window before hard delete.
-     * Keeps confirm APIs for callers that still use the dialog path.
+     * [tripId] comes from the card. Paged journals do not keep the row in memory, so a
+     * lookup there would always store a null trip and let Telegram re-ingest it.
      */
-    fun requestDeleteLoad(loadId: String) = deletes.request(loadId)
+    fun requestDeleteLoad(loadId: String, tripId: String? = null) = deletes.request(loadId, tripId)
+
+    /** First Room page has settled. An empty in-memory stub must not call this. */
+    fun onRoomPagingInitialSettled() {
+        if (!initialLoadDone.value) {
+            initialLoadDone.value = true
+        }
+    }
 
     fun undoDeleteLoad() = deletes.undo()
 
