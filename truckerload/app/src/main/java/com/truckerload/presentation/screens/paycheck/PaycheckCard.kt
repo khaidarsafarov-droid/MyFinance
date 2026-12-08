@@ -25,6 +25,7 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.presentation.utils.buttonTap
 import com.truckerload.utils.formatDateForDisplay
+import com.truckerload.utils.formatUsOrderWeekRange
 
 @Composable
 fun PaycheckCard(
@@ -57,12 +58,14 @@ fun PaycheckCard(
                 verticalAlignment = Alignment.Top,
             ) {
                 Text(
-                    text = paycheck.weekLabel.ifBlank {
-                        stringResource(
-                            R.string.paycheck_week_fallback,
-                            paycheck.weekNumber,
-                            paycheck.year,
-                        )
+                    text = formatUsOrderWeekRange(paycheck.weekStartDate, paycheck.weekEndDate).ifBlank {
+                        paycheck.weekLabel.ifBlank {
+                            stringResource(
+                                R.string.paycheck_week_fallback,
+                                paycheck.weekNumber,
+                                paycheck.year,
+                            )
+                        }
                     },
                     style = MaterialTheme.typography.titleSmall,
                     color = tc.TextPrimary,

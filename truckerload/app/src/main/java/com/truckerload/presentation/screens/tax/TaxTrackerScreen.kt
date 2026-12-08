@@ -24,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,13 +34,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.domain.tax.AccountantExportSection
 import com.truckerload.domain.tax.PerDiemCalculator
 import com.truckerload.presentation.components.DashboardHero
 import com.truckerload.presentation.components.LoadCalendarWithDots
@@ -61,38 +60,16 @@ import java.util.Locale
 fun TaxTrackerScreen(onBack: () -> Unit) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
-    val resources = LocalResources.current
     val viewModel: TaxTrackerViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var showSendSheet by remember { mutableStateOf(false) }
 
-    fun sendWorkbook(sections: Set<AccountantExportSection>) {
-        viewModel.setExporting(true)
-        scope.launch {
-            runCatching {
-                val input = viewModel.prepareWorkbookInput(sections)
-                if (viewModel.isWorkbookEmpty(input, sections)) {
-                    viewModel.setExporting(false, resources.getString(R.string.tax_send_empty))
-                    return@launch
-                }
-                val file = AccountantExportShare.writeWorkbook(context, input, sections)
-                AccountantExportShare.shareWorkbook(context, file)
-                viewModel.setExporting(
-                    false,
-                    resources.getString(R.string.tax_export_success, file.name)
-                )
-                showSendSheet = false
-            }.onFailure { err ->
-                viewModel.setExporting(
-                    false,
-                    resources.getString(
-                        R.string.tax_export_error,
-                        err.message ?: err.javaClass.simpleName,
-                    ),
-                )
-            }
-        }
+    LaunchedEffect(uiState.shareReady) {
+        val file = uiState.shareReady ?: return@LaunchedEffect
+        runCatching { AccountantExportShare.shareWorkbook(context, file) }
+        viewModel.consumeShareReady()
+        showSendSheet = false
     }
 
     Scaffold(
@@ -360,7 +337,7 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
             year = uiState.year,
             exporting = uiState.isExporting,
             onDismiss = { showSendSheet = false },
-            onSend = ::sendWorkbook,
+            onSend = viewModel::sendWorkbook,
         )
     }
 }

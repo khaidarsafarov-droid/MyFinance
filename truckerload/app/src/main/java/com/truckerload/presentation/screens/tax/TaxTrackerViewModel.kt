@@ -19,6 +19,7 @@ import com.truckerload.domain.tax.PerDiemDayOverrides
 import com.truckerload.domain.tax.QuarterlyTaxDates
 import com.truckerload.domain.tax.TaxEstimator
 import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.utils.AccountantExportShare
 import com.truckerload.utils.AccountantWorkbookBuilder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -26,9 +27,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.truckerload.utils.runCatchingCancellable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.LocalDate
 import java.util.Calendar
 import javax.inject.Inject
@@ -65,6 +70,8 @@ data class TaxTrackerUiState(
     val isExporting: Boolean = false,
     val errorMessage: String? = null,
     val exportMessage: String? = null,
+    /** One-shot file ready to hand to the system share sheet. Cleared after it is consumed. */
+    val shareReady: File? = null,
 )
 
 // Hilt-injected repositories: every tax input has its own source.
@@ -154,6 +161,56 @@ class TaxTrackerViewModel @Inject constructor(
     }
 
     /**
+     * Builds the workbook on a coroutine that survives rotation, then emits [TaxTrackerUiState.shareReady] once.
+     */
+    fun sendWorkbook(sections: Set<AccountantExportSection>) {
+        if (_uiState.value.isExporting) return
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isExporting = true, exportMessage = null, errorMessage = null, shareReady = null)
+            }
+            val outcome = runCatchingCancellable { exportWorkbook(sections) }
+            if (!isActive) {
+                _uiState.update { it.copy(isExporting = false) }
+                return@launch
+            }
+            outcome.onSuccess { file ->
+                if (file == null) {
+                    setExporting(false, appContext.getString(R.string.tax_send_empty))
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isExporting = false,
+                            shareReady = file,
+                            exportMessage = appContext.getString(R.string.tax_export_success, file.name),
+                        )
+                    }
+                }
+            }.onFailure { err ->
+                setExporting(
+                    false,
+                    appContext.getString(
+                        R.string.tax_export_error,
+                        err.message ?: err.javaClass.simpleName,
+                    ),
+                )
+            }
+        }
+    }
+
+    fun consumeShareReady() {
+        _uiState.update { it.copy(shareReady = null) }
+    }
+
+    private suspend fun exportWorkbook(sections: Set<AccountantExportSection>): File? {
+        val input = prepareWorkbookInput(sections)
+        if (TaxExportSelection.isEmpty(input, sections)) return null
+        return withContext(Dispatchers.IO) {
+            AccountantExportShare.writeWorkbook(appContext, input, sections)
+        }
+    }
+
+    /**
      * Loads year-scoped rows for the accountant workbook.
      * Call from a coroutine; empty selected sections still produce a Summary sheet.
      */
@@ -184,10 +241,11 @@ class TaxTrackerViewModel @Inject constructor(
             emptyList()
         }
         val metric = DisplayUnits.isMetric
-        val yearPrefix = year.toString()
-        val miscExpenses = miscExpenseRepository
-            .getAllOnce()
-            .filter { expense -> expense.date.startsWith(yearPrefix) }
+        val miscExpenses = if (AccountantExportSection.MAINTENANCE in resolved) {
+            TaxExportSelection.miscForYear(miscExpenseRepository.getAllOnce(), year)
+        } else {
+            emptyList()
+        }
         return AccountantWorkbookBuilder.Input(
             year = year,
             loads = loads,
@@ -212,19 +270,8 @@ class TaxTrackerViewModel @Inject constructor(
         )
     }
 
-    fun isWorkbookEmpty(input: AccountantWorkbookBuilder.Input, sections: Set<AccountantExportSection>): Boolean {
-        if (input.miscExpenses.isNotEmpty()) return false
-        val resolved = AccountantWorkbookBuilder.resolveSections(sections)
-        return resolved.all { section ->
-            when (section) {
-                AccountantExportSection.LOADS -> input.loads.isEmpty()
-                AccountantExportSection.DIESEL -> input.diesel.isEmpty()
-                AccountantExportSection.PER_DIEM -> input.perDiemDates.isEmpty()
-                AccountantExportSection.MAINTENANCE -> input.maintenance.isEmpty()
-                AccountantExportSection.ALL -> true
-            }
-        }
-    }
+    fun isWorkbookEmpty(input: AccountantWorkbookBuilder.Input, sections: Set<AccountantExportSection>): Boolean =
+        TaxExportSelection.isEmpty(input, sections)
 
     private fun loadTaxData(year: Int) {
         taxLoadJob?.cancel()

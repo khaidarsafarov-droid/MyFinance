@@ -2539,11 +2539,11 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/paycheck/PaycheckCard.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="31" column="5" source="standard:function-signature" />
         <error line="32" column="5" source="standard:function-signature" />
         <error line="33" column="5" source="standard:function-signature" />
         <error line="34" column="5" source="standard:function-signature" />
-        <error line="34" column="38" source="standard:function-signature" />
+        <error line="35" column="5" source="standard:function-signature" />
+        <error line="35" column="38" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/paycheck/PaycheckEditorDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -3710,7 +3710,7 @@
         <error line="114" column="1" source="standard:indent" />
     </file>
     <file name="src/main/java/com/truckerload/utils/WeekCalendarMath.kt">
-        <error line="9" column="62" source="standard:function-signature" />
+        <error line="31" column="62" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/utils/WeekPeriodUtils.kt">
         <error line="39" column="80" source="standard:function-signature" />
