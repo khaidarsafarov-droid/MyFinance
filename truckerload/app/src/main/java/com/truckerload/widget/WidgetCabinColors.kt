@@ -152,16 +152,25 @@ data class WidgetCabinColors(
 
         /**
          * Brand palette only. Wallpaper dynamic color does not recolor the widget.
+         * An explicit widget [themeMode] wins over the in-app theme. SYSTEM follows the app.
          */
-        suspend fun resolve(context: Context): Pair<ColorScheme, WidgetCabinColors> = runCatching {
+        @Suppress("MaxLineLength")
+        suspend fun resolve(context: Context, themeMode: WidgetThemeMode = WidgetThemeMode.SYSTEM): Pair<ColorScheme, WidgetCabinColors> {
             val app = context.applicationContext
-            val settings = SettingsDataStore(app)
-            val dark = isDarkTheme(app, settings.getThemeModeOnce())
-            if (dark) {
+            val dark = when (themeMode) {
+                WidgetThemeMode.LIGHT -> false
+
+                WidgetThemeMode.DARK -> true
+
+                WidgetThemeMode.SYSTEM -> runCatching {
+                    isDarkTheme(app, SettingsDataStore(app).getThemeModeOnce())
+                }.getOrElse { isDarkTheme(app, AppThemeMode.SYSTEM) }
+            }
+            return if (dark) {
                 forestDarkColorScheme() to ForestDark
             } else {
                 forestLightColorScheme() to ForestLight
             }
-        }.getOrElse { forestLightColorScheme() to ForestLight }
+        }
     }
 }
