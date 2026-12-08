@@ -1806,7 +1806,6 @@
     <string name="share_direct_label">Vers les chargements</string>
     <string name="db_startup_loading">Ouverture du journal</string>
     <string name="db_startup_failed_title">Impossible d\'ouvrir le journal</string>
-    <string name="db_startup_failed_body">TruckoRig n\'a pas pu déverrouiller le journal sur ce téléphone. Vos charges sont toujours ici. Réessayer rouvre le même journal. Récupérer cherche un autre journal déjà stocké sur cet appareil — rien n\'est téléchargé depuis le cloud. Si une copie est trouvée, elle peut remplacer celle qui n\'a pas pu s\'ouvrir.</string>
     <string name="db_startup_retry">Réessayer</string>
     <string name="db_startup_recover">Récupérer le journal</string>
     <string name="load_cancel_action">Annuler le chargement</string>

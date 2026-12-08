@@ -1802,7 +1802,6 @@
     <string name="share_direct_label">Add to Loads</string>
     <string name="db_startup_loading">Opening your journal</string>
     <string name="db_startup_failed_title">Couldn\'t open your journal</string>
-    <string name="db_startup_failed_body">TruckoRig couldn\'t unlock the journal on this phone. Your loads are still here. Retry opens the same journal again. Recover looks for another journal already stored on this phone — it does not download from the cloud. If a copy is found, it can replace the one that failed to open.</string>
     <string name="db_startup_retry">Try again</string>
     <string name="db_startup_recover">Recover journal</string>
     <string name="load_cancel_action">Cancel load</string>
