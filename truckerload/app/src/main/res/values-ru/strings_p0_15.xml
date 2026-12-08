@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="load_alarm_exact_denied_title">Точные будильники выключены</string>
+    <string name="load_alarm_exact_denied_body">TruckoRig не поставил этот будильник на погрузку. Без точных будильников Android может задержать его на час, пока телефон спит, поэтому будильник не поставлен.</string>
+    <string name="load_alarm_exact_denied_settings">Разрешить точные будильники</string>
+    <string name="load_alarm_exact_settings_failed">Не удалось открыть настройки точных будильников</string>
+    <string name="load_alarm_at_time">Будильник: %1$s</string>
+    <string name="load_alarm_option_with_time">%1$s (%2$s)</string>
+    <string name="load_alarm_missed_title">Погрузка уже скоро</string>
+    <string name="load_alarm_missed_body">Время напоминания уже прошло. Груз %1$s — старт %2$s.</string>
+    <string name="load_alarm_missed_body_no_trip">Время напоминания уже прошло. Погрузка: %1$s.</string>
+</resources>

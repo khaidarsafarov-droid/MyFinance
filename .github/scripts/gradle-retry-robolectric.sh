@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Downloads the Robolectric SDK jars into a local Maven repo, then runs Gradle.
-# Maven Central often answers those jars with HTTP 429. Curl retries the download.
-# Gradle checks that local repo before Maven Central.
+# Tries to download the Robolectric SDK jars into a local Maven repo, then runs Gradle.
+# Maven Central often answers those jars with HTTP 429. A failed prefetch is skipped
+# so Gradle can use its cache, and the Gradle command itself still retries four times.
 set -euo pipefail
 
 prefetch_robolectric_sdks() {
@@ -21,11 +21,17 @@ prefetch_robolectric_sdks() {
     jar="$dir/android-all-instrumented-$ver.jar"
     if [ ! -s "$jar" ]; then
       echo "Downloading Robolectric SDK $ver"
-      curl --fail --location --retry 20 --retry-delay 15 --retry-all-errors \
-        -o "$jar" "$base/$ver/android-all-instrumented-$ver.jar"
+      # A rate limit must not fail the job. Gradle still has its own cache and retries.
+      if ! curl --fail --location --retry 5 --retry-delay 10 --retry-all-errors \
+        -o "$jar.partial" "$base/$ver/android-all-instrumented-$ver.jar"; then
+        rm -f "$jar.partial"
+        echo "Could not prefetch $ver; Gradle will resolve it."
+        continue
+      fi
+      mv "$jar.partial" "$jar"
     fi
     pom="$dir/android-all-instrumented-$ver.pom"
-    if [ ! -s "$pom" ]; then
+    if [ -s "$jar" ] && [ ! -s "$pom" ]; then
       cat > "$pom" << EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <project>

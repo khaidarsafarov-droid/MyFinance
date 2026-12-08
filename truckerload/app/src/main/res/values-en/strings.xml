@@ -750,7 +750,6 @@
     <string name="load_alarm_skip">No thanks</string>
     <string name="load_alarm_set">Set alarm</string>
     <string name="load_alarm_set_toast">Alarm set</string>
-    <string name="load_alarm_custom_date_title">Alarm date</string>
     <string name="load_alarm_custom_time_title">Alarm time</string>
     <string name="load_alarm_invalid_custom_time">Pick a time in the future and before load start</string>
     <string name="load_alarm_notify_title">Time to prepare for pickup</string>
@@ -781,7 +780,6 @@
     <string name="dispute_clear_confirm_title">Remove this dispute?</string>
     <string name="dispute_clear_confirm_body">The date and amount already entered will be cleared.</string>
     <string name="dispute_clear_confirm">Remove</string>
-    <string name="load_detail_cd_delete">Delete</string>
     <string name="load_detail_stat_miles">Miles</string>
     <string name="load_detail_deadhead_title">Empty miles</string>
     <string name="load_detail_deadhead_add">Add empty miles</string>
@@ -1464,7 +1462,6 @@
     <string name="privacy_settings_row_subtitle">What stays on this phone, and what you choose to send</string>
     <string name="privacy_card_loads_title">Your loads and rates</string>
     <string name="privacy_card_loads_body_device">Your journal — loads, paychecks, diesel, and maintenance — is stored on this phone.</string>
-    <string name="settings_notifications_open_failed">Could not open system notification settings.</string>
     <string name="settings_quiet_hours_notifications_off">Notifications are turned off for this app in system settings, so quiet hours will not hide alerts. Tap here to open system notification settings.</string>
     <string name="privacy_card_play_body">If you subscribe, Google Play handles the purchase. Your journal is not sent to Play.</string>
     <string name="privacy_card_play_title">Google Play</string>
@@ -1783,7 +1780,6 @@
     <string name="load_cancel_badge">Cancelled</string>
     <string name="load_cancel_title">Load cancelled?</string>
     <string name="load_cancel_edit_title">TONU pay</string>
-    <string name="load_cancel_body">The load stays in your log. Its rate becomes the TONU pay, loaded miles become 0, deadhead stays. You can restore it later.</string>
     <string name="load_cancel_tonu_hint">TONU (Truck Ordered Not Used) is paid when a booked load is cancelled. Amazon usually pays $175, many brokers $225. Enter what your broker pays.</string>
     <string name="load_cancel_window_hint">Cancelled within 2 hours of pickup: TONU is usually owed.</string>
     <string name="load_cancel_tonu_label">TONU amount, $</string>
