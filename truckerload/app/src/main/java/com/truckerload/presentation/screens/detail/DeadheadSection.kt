@@ -43,6 +43,7 @@ internal fun DeadheadEditorDialog(initialMiles: Double, onDismiss: () -> Unit, o
         )
     }
     val parsed = if (metric) parseDeadheadDisplay(text) else DeadheadMiles.parse(text)
+    val invalid = parsed == null
     val keyboard = LocalSoftwareKeyboardController.current
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -77,11 +78,17 @@ internal fun DeadheadEditorDialog(initialMiles: Double, onDismiss: () -> Unit, o
                         )
                     },
                     singleLine = true,
-                    isError = parsed == null,
+                    isError = invalid,
+                    supportingText = if (invalid) {
+                        { Text(stringResource(R.string.load_detail_p0_deadhead_error)) }
+                    } else {
+                        null
+                    },
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
+                        keyboardType = if (metric) KeyboardType.Decimal else KeyboardType.Number,
                         imeAction = ImeAction.Done,
                     ),
+                    colors = loadDetailDialogFieldColors(),
                     keyboardActions = KeyboardActions(
                         onDone = {
                             keyboard?.hide()

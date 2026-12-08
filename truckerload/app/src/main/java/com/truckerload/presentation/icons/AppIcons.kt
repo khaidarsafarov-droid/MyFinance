@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Payments
@@ -129,6 +130,7 @@ object AppIcons {
     val Logout = Icons.AutoMirrored.Filled.ExitToApp
     val Map = Icons.Filled.Map
     val Menu = Icons.Filled.Menu
+    val MoreVert = Icons.Filled.MoreVert
     val Mic = Icons.Filled.Phone
     val Notifications = Icons.Filled.Notifications
     val OpenInNew = Icons.AutoMirrored.Filled.OpenInNew

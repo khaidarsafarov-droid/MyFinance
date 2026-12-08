@@ -756,7 +756,6 @@
     <string name="load_alarm_skip">Не нужно</string>
     <string name="load_alarm_set">Поставить</string>
     <string name="load_alarm_set_toast">Будильник поставлен</string>
-    <string name="load_alarm_custom_date_title">Дата будильника</string>
     <string name="load_alarm_custom_time_title">Время будильника</string>
     <string name="load_alarm_invalid_custom_time">Выберите время в будущем и до старта груза</string>
     <string name="load_alarm_notify_title">Пора готовиться к загрузке</string>
@@ -787,7 +786,6 @@
     <string name="dispute_clear_confirm_title">Снять диспут?</string>
     <string name="dispute_clear_confirm_body">Уже введённые дата и сумма будут очищены.</string>
     <string name="dispute_clear_confirm">Снять</string>
-    <string name="load_detail_cd_delete">Удалить</string>
     <string name="load_detail_stat_miles">Мили</string>
     <string name="load_detail_deadhead_title">Порожний пробег</string>
     <string name="load_detail_deadhead_add">Добавить порожний</string>
@@ -1491,7 +1489,6 @@
     <string name="privacy_settings_row_subtitle">Что остаётся на телефоне и что вы отправляете сами</string>
     <string name="privacy_card_loads_title">Ваши грузы и ставки</string>
     <string name="privacy_card_loads_body_device">Журнал — грузы, зарплаты, дизель и ТО — хранится на этом телефоне.</string>
-    <string name="settings_notifications_open_failed">Не удалось открыть системные настройки уведомлений.</string>
     <string name="settings_quiet_hours_notifications_off">Уведомления для этого приложения выключены в системных настройках, поэтому тихие часы не скроют оповещения. Нажмите, чтобы открыть системные настройки уведомлений.</string>
     <string name="privacy_card_play_body">Если вы оформите подписку, покупку обрабатывает Google Play. Журнал в Play не отправляется.</string>
     <string name="privacy_card_play_title">Google Play</string>
@@ -1812,7 +1809,6 @@
     <string name="load_cancel_badge">Отменён</string>
     <string name="load_cancel_title">Груз отменён?</string>
     <string name="load_cancel_edit_title">Оплата TONU</string>
-    <string name="load_cancel_body">Груз останется в журнале. Ставка станет суммой TONU, гружёные мили обнулятся, deadhead останется. Потом можно вернуть.</string>
     <string name="load_cancel_tonu_hint">TONU (Truck Ordered Not Used) — оплата за отменённый груз. Amazon обычно платит $175, многие брокеры $225. Укажите сумму, которую платит ваш брокер.</string>
     <string name="load_cancel_window_hint">Отмена меньше чем за 2 часа до погрузки: обычно положен TONU.</string>
     <string name="load_cancel_tonu_label">Сумма TONU, $</string>

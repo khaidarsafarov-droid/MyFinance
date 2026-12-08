@@ -46,7 +46,7 @@ import com.truckerload.utils.stopMillisForLoad
 /** Earliest scheduled PU time, or null when no stop has a usable time (date-only fallback is not a pickup time). */
 internal fun scheduledPickupMillis(load: Load): Long? = load.stops
     .filter { it.type == StopType.PU }
-    .mapNotNull { stopMillisForLoad(it.scheduledTime, load.date) }
+    .mapNotNull { stopMillisForLoad(it.scheduledTime, load.date, it.timezone) }
     .minOrNull()
 
 /**
@@ -106,7 +106,7 @@ private fun TonuForm(intro: Boolean, inWindow: Boolean, text: String, onText: (S
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (intro) {
-            Text(stringResource(R.string.load_cancel_body))
+            Text(stringResource(R.string.load_detail_p0_cancel_body))
         }
         if (inWindow) {
             Text(
@@ -138,20 +138,36 @@ private fun TonuForm(intro: Boolean, inWindow: Boolean, text: String, onText: (S
                 label = { AppChipLabel(stringResource(R.string.load_cancel_no_pay)) },
             )
         }
-        OutlinedTextField(
-            value = text,
-            onValueChange = onText,
-            label = { Text(stringResource(R.string.load_cancel_tonu_label)) },
-            singleLine = true,
-            isError = text.isNotBlank() && !LoadCancellation.isValidTonu(parsed),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Decimal,
-                imeAction = ImeAction.Done,
-            ),
-            keyboardActions = KeyboardActions(onDone = { onDone() }),
-            modifier = Modifier.fillMaxWidth(),
+        TonuAmountField(
+            text = text,
+            invalid = text.isNotBlank() && !LoadCancellation.isValidTonu(parsed),
+            onText = onText,
+            onDone = onDone,
         )
     }
+}
+
+@Composable
+private fun TonuAmountField(text: String, invalid: Boolean, onText: (String) -> Unit, onDone: () -> Unit) {
+    OutlinedTextField(
+        value = text,
+        onValueChange = onText,
+        label = { Text(stringResource(R.string.load_cancel_tonu_label)) },
+        supportingText = if (invalid) {
+            { Text(stringResource(R.string.load_detail_p0_tonu_error)) }
+        } else {
+            null
+        },
+        singleLine = true,
+        isError = invalid,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Decimal,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        colors = loadDetailDialogFieldColors(),
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 /** Confirms restoring the rate and loaded miles from before the cancellation. */
