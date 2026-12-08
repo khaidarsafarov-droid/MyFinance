@@ -787,7 +787,6 @@
     <string name="dispute_clear_confirm_title">Снять диспут?</string>
     <string name="dispute_clear_confirm_body">Уже введённые дата и сумма будут очищены.</string>
     <string name="dispute_clear_confirm">Снять</string>
-    <string name="load_detail_cd_delete">Удалить</string>
     <string name="load_detail_stat_miles">Мили</string>
     <string name="load_detail_deadhead_title">Порожний пробег</string>
     <string name="load_detail_deadhead_add">Добавить порожний</string>
@@ -1812,7 +1811,6 @@
     <string name="load_cancel_badge">Отменён</string>
     <string name="load_cancel_title">Груз отменён?</string>
     <string name="load_cancel_edit_title">Оплата TONU</string>
-    <string name="load_cancel_body">Груз останется в журнале. Ставка станет суммой TONU, гружёные мили обнулятся, deadhead останется. Потом можно вернуть.</string>
     <string name="load_cancel_tonu_hint">TONU (Truck Ordered Not Used) — оплата за отменённый груз. Amazon обычно платит $175, многие брокеры $225. Укажите сумму, которую платит ваш брокер.</string>
     <string name="load_cancel_window_hint">Отмена меньше чем за 2 часа до погрузки: обычно положен TONU.</string>
     <string name="load_cancel_tonu_label">Сумма TONU, $</string>
