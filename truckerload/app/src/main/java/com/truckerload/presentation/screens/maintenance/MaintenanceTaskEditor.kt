@@ -129,6 +129,9 @@ internal fun ArchiveDraft.Companion.fromVisit(entries: List<MaintenanceArchiveEn
         }.ifEmpty { listOf(ArchiveLineDraft()) },
         photoPath = photo,
         ocrText = ordered.firstOrNull { !it.ocrText.isNullOrBlank() }?.ocrText,
+        odometer = first.odometerMiles?.let {
+            formatStoredMiles(it, com.truckerload.domain.units.DisplayUnits.isMetric)
+        }.orEmpty(),
         editingIds = ordered.map { it.id },
         originalPhotoPath = photo,
         preservedCreatedAt = first.createdAt,

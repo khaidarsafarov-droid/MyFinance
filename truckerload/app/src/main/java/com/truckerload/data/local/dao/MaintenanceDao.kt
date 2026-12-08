@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.truckerload.data.local.entities.MaintenanceArchiveEntity
 import com.truckerload.data.local.entities.MaintenanceTaskEntity
+import com.truckerload.data.local.entities.TruckOdometerEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -76,4 +77,19 @@ interface MaintenanceDao {
 
     @Query("DELETE FROM maintenance_archive")
     suspend fun deleteAllArchive()
+
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM maintenance_archive WHERE serviceDate LIKE :prefix")
+    suspend fun sumArchiveCents(prefix: String): Long
+
+    @Query(
+        "SELECT * FROM maintenance_archive WHERE serviceDate LIKE :prefix " +
+            "ORDER BY serviceDate ASC, createdAt ASC",
+    )
+    suspend fun archiveWithDatePrefix(prefix: String): List<MaintenanceArchiveEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertTruckOdometer(row: TruckOdometerEntity)
+
+    @Query("SELECT * FROM truck_odometer WHERE id = 1 LIMIT 1")
+    fun watchTruckOdometer(): Flow<TruckOdometerEntity?>
 }

@@ -127,5 +127,6 @@ object BackupSnapshotBuilder {
         photoPath = photoPath,
         ocrText = ocrText,
         createdAt = createdAt,
+        odometerMiles = odometerMiles,
     )
 }

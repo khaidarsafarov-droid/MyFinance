@@ -13,10 +13,15 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +40,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.truckerload.R
 import com.truckerload.domain.maintenance.MaintenanceReminderAccess
 import com.truckerload.presentation.components.TlTextButton as TextButton
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.openAppNotificationSettings
@@ -148,11 +154,21 @@ private fun ReminderBanner(
     onAction: () -> Unit,
 ) {
     val tc = LocalTruckColors.current
-    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(text = text, color = tc.TextPrimary)
-            TextButton(onClick = onAction) {
-                Text(action)
+    var hidden by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (hidden) return
+    BentoGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        borderColor = tc.AccentWarning.copy(alpha = 0.7f),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Icon(AppIcons.Info, contentDescription = null, tint = tc.AccentWarning)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = text, color = tc.TextPrimary, modifier = Modifier.weight(1f))
+            }
+            Row {
+                TextButton(onClick = onAction) { Text(action) }
+                TextButton(onClick = { hidden = true }) { Text(stringResource(R.string.maintenance_banner_hide)) }
             }
         }
     }
@@ -174,11 +190,12 @@ private fun PermissionDialog(
         title = { Text(title, color = tc.TextPrimary) },
         text = { Text(body, color = tc.TextSecondary) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirm) }
+            Column {
+                TextButton(onClick = onConfirm, modifier = Modifier.fillMaxWidth()) { Text(confirm) }
+                TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(dismiss) }
+            }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(dismiss) }
-        },
+        dismissButton = {},
     )
 }
 

@@ -186,11 +186,11 @@
     <ID>LongMethod:LoadsNavGraph.kt$@OptIn(ExperimentalSharedTransitionApi::class) fun NavGraphBuilder.loadsNavGraph( navController: NavHostController, reduceMotion: Boolean, sharedTransitionScope: SharedTransitionScope, )</ID>
     <ID>LongMethod:MainActivity.kt$MainActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
     <ID>LongMethod:MaintenanceAddTaskDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun AddTaskDialog( draft: TaskDraft, isSaving: Boolean, errorKey: String?, onDismiss: () -&gt; Unit, onChange: ((TaskDraft) -&gt; TaskDraft) -&gt; Unit, onSave: () -&gt; Unit, )</ID>
-    <ID>LongMethod:MaintenanceArchiveSection.kt$@Composable private fun VisitCard( visit: MaintenanceVisit, onDelete: () -&gt; Unit, onOpenPhoto: (String) -&gt; Unit, onEdit: () -&gt; Unit, )</ID>
+    <ID>LongMethod:MaintenanceArchiveSection.kt$@Composable internal fun VisitCard( visit: MaintenanceVisit, onDelete: () -&gt; Unit, onOpenPhoto: (String) -&gt; Unit, onEdit: () -&gt; Unit, )</ID>
     <ID>LongMethod:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context, dbWaitMs: Long)</ID>
     <ID>LongMethod:MaintenanceReminderPrompts.kt$@Composable fun MaintenanceReminderHost(taskSaved: SharedFlow&lt;Unit&gt;)</ID>
     <ID>LongMethod:MaintenanceScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun MaintenanceScreen(onBack: () -&gt; Unit)</ID>
-    <ID>LongMethod:MaintenanceTasksSection.kt$@Composable private fun ActiveTaskCard( progress: MaintenanceProgress, onComplete: () -&gt; Unit, onDelete: () -&gt; Unit, onEdit: () -&gt; Unit, )</ID>
+    <ID>LongMethod:MaintenanceTasksSection.kt$@Composable internal fun ActiveTaskCard( progress: MaintenanceProgress, onComplete: () -&gt; Unit, onDelete: () -&gt; Unit, onEdit: () -&gt; Unit, )</ID>
     <ID>LongMethod:MaintenanceViewModel.kt$MaintenanceViewModel$fun saveTask()</ID>
     <ID>LongMethod:MapScreen.kt$@Composable private fun MapScreenBody( padding: PaddingValues, uiState: MapUiState, viewModel: MapViewModel, showToolbarTitle: Boolean, )</ID>
     <ID>LongMethod:Migration42To43.kt$&lt;no name provided&gt;$override fun migrate(db: SupportSQLiteDatabase)</ID>

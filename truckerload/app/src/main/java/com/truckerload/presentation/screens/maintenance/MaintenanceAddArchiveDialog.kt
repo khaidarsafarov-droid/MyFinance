@@ -13,8 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,17 +59,24 @@ internal fun AddArchiveDialog(
     onChange: ((ArchiveDraft) -> ArchiveDraft) -> Unit,
     onSave: () -> Unit,
     onScanPhoto: () -> Unit,
+    onPreviewPhoto: (String) -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
     var showDatePicker by remember { mutableStateOf(false) }
-    val fieldColors = AppTextFieldDefaults.outlined()
+    val fieldColors = AppTextFieldDefaults.outlined(androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
     val total = String.format(Locale.US, "%,.2f", draft.lineTotal())
 
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = Modifier.dialogAboveIme(),
         containerColor = tc.CardBackground,
-        title = {
+    ) {
+        Column(
+            modifier = Modifier
+                .dialogBodyScroll()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Text(
                 stringResource(
                     if (draft.editingIds.isEmpty()) {
@@ -77,12 +87,6 @@ internal fun AddArchiveDialog(
                 ),
                 color = tc.TextPrimary,
             )
-        },
-        text = {
-            Column(
-                modifier = Modifier.dialogBodyScroll(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
                 Text(
                     text = stringResource(R.string.maintenance_edit_receipt_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -97,14 +101,16 @@ internal fun AddArchiveDialog(
                     )
                 }
                 if (!draft.photoPath.isNullOrBlank()) {
+                    val photo = draft.photoPath
                     AsyncImage(
-                        model = File(draft.photoPath),
+                        model = File(photo),
                         contentDescription = stringResource(R.string.maintenance_receipt_photo),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(140.dp)
-                            .clip(MaterialTheme.shapes.medium),
-                        contentScale = ContentScale.Crop,
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable { onPreviewPhoto(photo) },
+                        contentScale = ContentScale.Fit,
                     )
                 }
                 OutlinedButton(onClick = onScanPhoto, modifier = Modifier.fillMaxWidth()) {
@@ -147,6 +153,8 @@ internal fun AddArchiveDialog(
                         line = line,
                         showRemove = draft.lines.size > 1,
                         fieldColors = fieldColors,
+                        descriptionError = errorKey == "empty_description" || errorKey == "empty_lines",
+                        amountError = errorKey == "invalid_amount",
                         onDescription = { value ->
                             onChange { draft ->
                                 draft.copy(lines = draft.lines.mapIndexed { i, item ->
@@ -186,23 +194,33 @@ internal fun AddArchiveDialog(
                     style = MaterialTheme.typography.titleMedium,
                     color = tc.AccentExpense,
                 )
+                OutlinedTextField(
+                    value = draft.odometer,
+                    onValueChange = { value ->
+                        onChange { it.copy(odometer = value.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }) }
+                    },
+                    label = { Text(stringResource(R.string.maintenance_visit_odometer)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = fieldColors,
+                )
                 errorKey?.let { key ->
                     Text(errorText(key), color = tc.AccentExpense, style = MaterialTheme.typography.bodySmall)
                 }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.common_cancel))
+                    }
+                    Button(
+                        onClick = onSave,
+                        enabled = !isSaving && !isProcessingPhoto,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(stringResource(R.string.common_save))
+                    }
+                }
             }
-        },
-        confirmButton = {
-            Button(onClick = onSave, enabled = !isSaving && !isProcessingPhoto) {
-                Text(stringResource(R.string.common_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_cancel))
-            }
-        },
-    )
-
+    }
     if (showDatePicker) {
         IsoDatePickerDialog(
             initial = draft.serviceDate,
@@ -215,11 +233,16 @@ internal fun AddArchiveDialog(
     }
 }
 
+private const val NAME_WEIGHT = 1.5f
+private const val PRICE_WEIGHT = 0.9f
+
 @Composable
 private fun ServiceLineRow(
     line: ArchiveLineDraft,
     showRemove: Boolean,
     fieldColors: androidx.compose.material3.TextFieldColors,
+    descriptionError: Boolean,
+    amountError: Boolean,
     onDescription: (String) -> Unit,
     onAmount: (String) -> Unit,
     onRemove: () -> Unit,
@@ -234,8 +257,9 @@ private fun ServiceLineRow(
             value = line.description,
             onValueChange = onDescription,
             label = { Text(stringResource(R.string.maintenance_line_name)) },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(NAME_WEIGHT),
             singleLine = true,
+            isError = descriptionError && line.description.isBlank(),
             colors = fieldColors,
         )
         OutlinedTextField(
@@ -243,8 +267,9 @@ private fun ServiceLineRow(
             onValueChange = onAmount,
             label = { Text(stringResource(R.string.maintenance_line_price)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(PRICE_WEIGHT),
             singleLine = true,
+            isError = amountError && (line.parsedAmount() == null || (line.parsedAmount() ?: 0.0) < 0.0),
             colors = fieldColors,
         )
         if (showRemove) {

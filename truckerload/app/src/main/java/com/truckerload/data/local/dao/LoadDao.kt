@@ -537,6 +537,19 @@ interface LoadDao {
     @Query("SELECT COUNT(*) FROM loads")
     fun watchLoadCount(): Flow<Int>
 
+    /**
+     * Journal miles whose load date falls in [year] (`YYYY`). Outliers above
+     * [maxMiles] are ignored, matching the maintenance mileage cap.
+     */
+    @Query(
+        """
+        SELECT COALESCE(SUM(totalMiles + deadheadMiles), 0.0) FROM loads
+        WHERE isCancelled = 0 AND totalMiles > 0 AND totalMiles <= :maxMiles
+        AND length(date) >= 4 AND substr(date, 1, 4) = :year
+        """,
+    )
+    suspend fun sumYearMiles(year: String, maxMiles: Double): Double
+
     /** Live count of loads that were not cancelled; the trial teasers count only these. */
     @Query("SELECT COUNT(*) FROM loads WHERE isCancelled = 0")
     fun watchActiveLoadCount(): Flow<Int>

@@ -21,7 +21,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
@@ -40,6 +49,9 @@ import com.truckerload.utils.dateStringToUtcDatePickerMillis
 import com.truckerload.utils.utcDatePickerMillisToDateString
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+
+private const val MIN_ZOOM = 1f
+private const val MAX_ZOOM = 6f
 
 @Composable
 internal fun ReceiptSourceDialog(
@@ -94,6 +106,12 @@ internal fun ReceiptPhotoViewerDialog(
             decorFitsSystemWindows = false,
         ),
     ) {
+        var scale by remember { mutableFloatStateOf(1f) }
+        var offset by remember { mutableStateOf(Offset.Zero) }
+        val transform = rememberTransformableState { zoom, pan, _ ->
+            scale = (scale * zoom).coerceIn(MIN_ZOOM, MAX_ZOOM)
+            offset += pan
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -105,7 +123,14 @@ internal fun ReceiptPhotoViewerDialog(
                 contentDescription = stringResource(R.string.maintenance_receipt_photo),
                 modifier = Modifier
                     .fillMaxSize()
-                    .align(Alignment.Center),
+                    .align(Alignment.Center)
+                    .transformable(transform)
+                    .graphicsLayer(
+                        scaleX = scale,
+                        scaleY = scale,
+                        translationX = offset.x,
+                        translationY = offset.y,
+                    ),
                 contentScale = ContentScale.Fit,
             )
             OverlayCloseButton(
@@ -143,8 +168,32 @@ internal fun IsoDatePickerDialog(
         },
         colors = androidx.compose.material3.DatePickerDefaults.colors(containerColor = tc.CardBackground),
     ) {
-        DatePicker(state = state)
+        DatePicker(
+            state = state,
+            colors = maintenanceDatePickerColors(),
+        )
     }
+}
+
+@Composable
+private fun maintenanceDatePickerColors(): androidx.compose.material3.DatePickerColors {
+    val tc = LocalTruckColors.current
+    return androidx.compose.material3.DatePickerDefaults.colors(
+        containerColor = tc.CardBackground,
+        titleContentColor = tc.TextPrimary,
+        headlineContentColor = tc.TextPrimary,
+        weekdayContentColor = tc.TextSecondary,
+        subheadContentColor = tc.TextSecondary,
+        yearContentColor = tc.TextPrimary,
+        currentYearContentColor = tc.AccentPrimary,
+        selectedYearContentColor = tc.OnAccent,
+        selectedYearContainerColor = tc.AccentPrimary,
+        dayContentColor = tc.TextPrimary,
+        selectedDayContentColor = tc.OnAccent,
+        selectedDayContainerColor = tc.AccentPrimary,
+        todayContentColor = tc.AccentPrimary,
+        todayDateBorderColor = tc.AccentPrimary,
+    )
 }
 
 @Composable

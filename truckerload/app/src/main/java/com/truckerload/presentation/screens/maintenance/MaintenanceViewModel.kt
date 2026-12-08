@@ -57,6 +57,9 @@ data class MaintenanceUiState(
     val pendingDelete: MaintenancePendingDelete? = null,
     /** Done waiting for an odometer check and an optional history entry. */
     val pendingDone: MaintenancePendingDone? = null,
+    val truckOdometerMiles: Double? = null,
+    val truckOdometerAt: Long? = null,
+    val yearMiles: Double = 0.0,
 )
 
 /** Odometer confirmation shown before a reminder is closed or rolled forward. */
@@ -93,16 +96,26 @@ class MaintenanceViewModel @Inject constructor(
     private val _taskSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val taskSaved: SharedFlow<Unit> = _taskSaved.asSharedFlow()
 
+    private val truckAndMiles = combine(
+        repository.watchTruckOdometer(),
+        repository.watchYearMiles(),
+    ) { odometer, yearMiles -> odometer to yearMiles }
+
     val uiState: StateFlow<MaintenanceUiState> = combine(
         repository.watchActiveProgress(),
         repository.watchTasks(),
         repository.watchArchive(),
+        truckAndMiles,
         _formState,
-    ) { progress, tasks, archive, form ->
+    ) { progress, tasks, archive, extra, form ->
+        val (odometer, yearMiles) = extra
         form.copy(
             activeProgress = progress,
             completedTasks = tasks.filter { it.isCompleted },
             archive = archive,
+            truckOdometerMiles = odometer?.first,
+            truckOdometerAt = odometer?.second,
+            yearMiles = yearMiles,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -111,13 +124,21 @@ class MaintenanceViewModel @Inject constructor(
     )
 
     fun openAddTask() {
+        val miles = uiState.value.truckOdometerMiles
+        val text = miles?.let { formatStoredMiles(it, DisplayUnits.isMetric) }.orEmpty()
         _formState.update {
             it.copy(
                 showAddTask = true,
-                taskDraft = TaskDraft(),
+                taskDraft = TaskDraft(odometerAtStart = text),
                 errorMessage = null,
             )
         }
+    }
+
+    fun saveTruckOdometer(displayText: String) {
+        val miles = DecimalInput.parse(displayText)?.let(MeasurementUnits::storedDistance) ?: return
+        if (miles < 0.0) return
+        viewModelScope.launch { repository.saveTruckOdometer(miles) }
     }
 
     fun dismissAddTask() {
@@ -310,10 +331,12 @@ class MaintenanceViewModel @Inject constructor(
     }
 
     fun openAddArchive() {
+        val miles = uiState.value.truckOdometerMiles
+        val text = miles?.let { formatStoredMiles(it, DisplayUnits.isMetric) }.orEmpty()
         _formState.update {
             it.copy(
                 showAddArchive = true,
-                archiveDraft = ArchiveDraft(),
+                archiveDraft = ArchiveDraft(odometer = text),
                 errorMessage = null,
             )
         }
@@ -401,11 +424,16 @@ class MaintenanceViewModel @Inject constructor(
                             isProcessingPhoto = false,
                             showAddArchive = true,
                             archiveDraft = mergeReceiptParse(
-                                existing = state.archiveDraft,
-                                alreadyOpen = state.showAddArchive,
-                                photoPath = photoPath,
-                                rawText = rawText,
-                                parsed = parsed,
+                                ReceiptMerge(
+                                    existing = state.archiveDraft,
+                                    alreadyOpen = state.showAddArchive,
+                                    photoPath = photoPath,
+                                    rawText = rawText,
+                                    parsed = parsed,
+                                    taxLabel = getApplication<Application>().getString(
+                                        com.truckerload.R.string.maintenance_tax_fees,
+                                    ),
+                                ),
                             ),
                         )
                     }
@@ -447,58 +475,6 @@ class MaintenanceViewModel @Inject constructor(
 
     fun deleteVisit(ids: List<Long>) {
         viewModelScope.launch { repository.deleteArchives(ids) }
-    }
-
-    private fun mergeReceiptParse(
-        existing: ArchiveDraft,
-        alreadyOpen: Boolean,
-        photoPath: String,
-        rawText: String,
-        parsed: ServiceReceiptTextParser.ParseResult,
-    ): ArchiveDraft {
-        val today = java.time.LocalDate.now()
-            .format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE)
-        val parsedLines = linesFromParse(parsed)
-        if (!alreadyOpen) {
-            return ArchiveDraft(
-                serviceName = parsed.serviceName.orEmpty(),
-                serviceDate = parsed.date ?: today,
-                lines = parsedLines,
-                photoPath = photoPath,
-                ocrText = rawText,
-            )
-        }
-        val keepLines = existing.lines.any { it.description.isNotBlank() || it.amount.isNotBlank() }
-        if (existing.photoPath != photoPath) {
-            discardUnsavedReceipt(existing.photoPath, existing.originalPhotoPath)
-        }
-        return existing.copy(
-            serviceName = existing.serviceName.ifBlank { parsed.serviceName.orEmpty() },
-            serviceDate = existing.serviceDate.ifBlank { parsed.date ?: today },
-            lines = if (keepLines) existing.lines else parsedLines,
-            photoPath = photoPath,
-            ocrText = rawText,
-        )
-    }
-
-    private fun linesFromParse(
-        parsed: ServiceReceiptTextParser.ParseResult,
-    ): List<ArchiveLineDraft> {
-        val items = parsed.lineItems
-        if (items.isNotEmpty()) {
-            return items.map { item ->
-                ArchiveLineDraft(
-                    description = item.description,
-                    amount = ArchiveDraft.formatAmount(item.amount),
-                )
-            }
-        }
-        return listOf(
-            ArchiveLineDraft(
-                description = parsed.descriptionHint.orEmpty(),
-                amount = ArchiveDraft.formatAmount(parsed.amount ?: 0.0),
-            ),
-        )
     }
 
     /** Saves receipt photo under [Application.getFilesDir]/receipts — app-private storage. */
@@ -572,9 +548,4 @@ private fun parseConfirmedOdometer(text: String): ConfirmedOdometer {
     if (text.isBlank()) return ConfirmedOdometer.Value(null)
     val miles = DecimalInput.parse(text)?.let(MeasurementUnits::storedDistance)
     return if (miles == null || miles < 0.0) ConfirmedOdometer.Invalid else ConfirmedOdometer.Value(miles)
-}
-
-private fun discardUnsavedReceipt(path: String?, original: String?) {
-    if (path.isNullOrBlank() || path == original) return
-    MaintenanceReceiptFiles.deleteQuietly(path)
 }

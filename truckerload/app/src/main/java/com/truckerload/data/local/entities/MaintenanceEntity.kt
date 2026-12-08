@@ -45,4 +45,6 @@ data class MaintenanceArchiveEntity(
     val photoPath: String?,
     val ocrText: String?,
     val createdAt: Long,
+    /** Miles on the truck when this line was done. Null on rows from before calibration. */
+    val odometerMiles: Double? = null,
 )

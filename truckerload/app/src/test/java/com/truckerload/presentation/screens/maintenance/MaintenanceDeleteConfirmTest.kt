@@ -76,6 +76,8 @@ class MaintenanceDeleteConfirmTest {
         whenever(repository.watchActiveProgress()).thenReturn(flowOf(emptyList()))
         whenever(repository.watchTasks()).thenReturn(MutableStateFlow(listOf(oilChange)))
         whenever(repository.watchArchive()).thenReturn(MutableStateFlow(listOf(visit)))
+        whenever(repository.watchTruckOdometer()).thenReturn(flowOf(null))
+        whenever(repository.watchYearMiles()).thenReturn(flowOf(0.0))
         repository.stub {
             onBlocking { deleteTask(any()) } doAnswer { inv: org.mockito.invocation.InvocationOnMock ->
                 deletedTasks += inv.getArgument<Long>(0)

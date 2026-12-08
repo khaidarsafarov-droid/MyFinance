@@ -40,6 +40,7 @@ import com.truckerload.data.local.entities.ScanEntity
 import com.truckerload.data.local.entities.StopEntity
 import com.truckerload.data.local.entities.SyncOutboxEntity
 import com.truckerload.data.local.entities.TelegramInboxEntity
+import com.truckerload.data.local.entities.TruckOdometerEntity
 import com.truckerload.data.local.entities.UserAccountEntity
 
 /**
@@ -61,13 +62,14 @@ import com.truckerload.data.local.entities.UserAccountEntity
         MediaSyncQueueEntity::class,
         MaintenanceTaskEntity::class,
         MaintenanceArchiveEntity::class,
+        TruckOdometerEntity::class,
         CrowdRateEntity::class,
         UserAccountEntity::class,
         DriverProfessionalEntity::class,
         PerDiemDayOverrideEntity::class,
         MiscExpenseEntity::class,
     ],
-    version = 45,
+    version = 46,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

@@ -52,11 +52,11 @@ object AppTextFieldDefaults {
     }
 
     @Composable
-    fun outlined(): androidx.compose.material3.TextFieldColors {
+    fun outlined(placeholder: Color? = null): androidx.compose.material3.TextFieldColors {
         val cs = MaterialTheme.colorScheme
         val brand = LocalBrandPalette.current
         // luminance() is not @Composable, so it can be remembered; colors() is not.
-        val hint = remember(cs.surfaceVariant, brand.heroTextMuted, cs.onSurfaceVariant, cs.onSurface) {
+        val hint = placeholder ?: remember(cs.surfaceVariant, brand.heroTextMuted, cs.onSurfaceVariant, cs.onSurface) {
             readableOnField(
                 field = cs.surfaceVariant,
                 candidates = listOf(brand.heroTextMuted, cs.onSurfaceVariant),

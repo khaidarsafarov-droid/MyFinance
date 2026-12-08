@@ -50,6 +50,7 @@ data class BackupMaintenanceArchive(
     val photoPath: String? = null,
     val ocrText: String? = null,
     val createdAt: Long = 0,
+    val odometerMiles: Double? = null,
 ) {
     fun toDomain(): MaintenanceArchiveEntry = MaintenanceArchiveEntry(
         id = id,
@@ -60,5 +61,6 @@ data class BackupMaintenanceArchive(
         photoPath = photoPath,
         ocrText = ocrText,
         createdAt = createdAt,
+        odometerMiles = odometerMiles,
     )
 }

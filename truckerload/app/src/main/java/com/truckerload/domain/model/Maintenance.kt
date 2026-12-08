@@ -33,6 +33,8 @@ data class MaintenanceArchiveEntry(
     val photoPath: String? = null,
     val ocrText: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
+    /** Truck odometer at the shop, in miles. Null when the driver did not enter one. */
+    val odometerMiles: Double? = null,
 ) {
     fun toReceiptData(): ReceiptData = ReceiptData.fromArchive(this)
 }

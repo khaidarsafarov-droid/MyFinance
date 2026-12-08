@@ -74,7 +74,11 @@ fun MaintenanceArchiveSection(
         )
     }
     if (visits.isEmpty()) {
-        EmptyHint(stringResource(R.string.maintenance_empty_archive))
+        EmptyHint(
+            text = stringResource(R.string.maintenance_empty_archive),
+            actionLabel = stringResource(R.string.maintenance_empty_add_visit),
+            onAction = onAddArchive,
+        )
     } else {
         visits.forEach { visit ->
             VisitCard(
@@ -88,7 +92,7 @@ fun MaintenanceArchiveSection(
 }
 
 @Composable
-private fun VisitCard(
+internal fun VisitCard(
     visit: MaintenanceVisit,
     onDelete: () -> Unit,
     onOpenPhoto: (String) -> Unit,

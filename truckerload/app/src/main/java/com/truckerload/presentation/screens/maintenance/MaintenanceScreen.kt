@@ -4,12 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -27,7 +21,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.components.SoftAppPageScaffold
-import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.contentUri
 
@@ -98,33 +91,26 @@ fun MaintenanceScreen(onBack: () -> Unit) {
         showPhoneMenu = false,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalContentScroll()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            MaintenanceReminderHost(taskSaved = viewModel.taskSaved)
-            MaintenanceTasksSection(
-                activeProgress = uiState.activeProgress,
-                completedTasks = uiState.completedTasks,
-                onAddTask = viewModel::openAddTask,
-                onCompleteTask = viewModel::requestComplete,
-                onDeleteTask = viewModel::requestDeleteTask,
-                onEditTask = viewModel::openEditTask,
-            )
-            MaintenanceArchiveSection(
-                archive = uiState.archive,
-                isProcessingPhoto = uiState.isProcessingPhoto,
-                onAddArchive = viewModel::openAddArchive,
-                onDeleteVisit = viewModel::requestDeleteVisit,
-                onOpenPhoto = viewModel::openReceiptViewer,
-                onEditVisit = viewModel::openEditVisit,
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-        }
+        MaintenanceBoard(
+            padding = padding,
+            taskSaved = viewModel.taskSaved,
+            activeProgress = uiState.activeProgress,
+            completedTasks = uiState.completedTasks,
+            archive = uiState.archive,
+            yearMiles = uiState.yearMiles,
+            truckMiles = uiState.truckOdometerMiles,
+            truckCalibratedAt = uiState.truckOdometerAt,
+            isProcessingPhoto = uiState.isProcessingPhoto,
+            onAddTask = viewModel::openAddTask,
+            onCompleteTask = viewModel::requestComplete,
+            onDeleteTask = viewModel::requestDeleteTask,
+            onEditTask = viewModel::openEditTask,
+            onAddArchive = viewModel::openAddArchive,
+            onDeleteVisit = viewModel::requestDeleteVisit,
+            onOpenPhoto = viewModel::openReceiptViewer,
+            onEditVisit = viewModel::openEditVisit,
+            onCalibrate = viewModel::saveTruckOdometer,
+        )
     }
 
     if (uiState.showReceiptSourcePicker) {
@@ -156,6 +142,7 @@ fun MaintenanceScreen(onBack: () -> Unit) {
             onChange = viewModel::updateArchiveDraft,
             onSave = viewModel::saveArchive,
             onScanPhoto = viewModel::openReceiptSourcePicker,
+            onPreviewPhoto = viewModel::openReceiptViewer,
         )
     }
 

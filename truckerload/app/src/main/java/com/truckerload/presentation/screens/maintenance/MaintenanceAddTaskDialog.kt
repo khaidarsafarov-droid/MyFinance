@@ -43,7 +43,7 @@ internal fun AddTaskDialog(
     val tc = LocalTruckColors.current
     var showStartPicker by remember { mutableStateOf(false) }
     var showDuePicker by remember { mutableStateOf(false) }
-    val fieldColors = AppTextFieldDefaults.outlined()
+    val fieldColors = AppTextFieldDefaults.outlined(MaterialTheme.colorScheme.onSurface)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -73,26 +73,22 @@ internal fun AddTaskDialog(
                     placeholder = { Text(stringResource(R.string.maintenance_field_title_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    isError = errorKey == "empty_title",
                     colors = fieldColors,
                 )
-                Text(
-                    text = stringResource(R.string.maintenance_field_date),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = tc.TextSecondary,
-                )
-                Row(
+                OutlinedTextField(
+                    value = draft.startDate,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text(stringResource(R.string.maintenance_field_date)) },
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = draft.startDate,
-                        color = tc.TextPrimary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = { showStartPicker = true }) {
-                        Text(stringResource(R.string.common_edit))
-                    }
-                }
+                    trailingIcon = {
+                        TextButton(onClick = { showStartPicker = true }) {
+                            Text(stringResource(R.string.common_edit))
+                        }
+                    },
+                    colors = fieldColors,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppFilterChip(
                         selected = draft.reminderType == MaintenanceReminderType.MILES,
@@ -133,25 +129,24 @@ internal fun AddTaskDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        isError = errorKey == "invalid_interval",
                         colors = fieldColors,
                     )
                 } else {
-                    Row(
+                    OutlinedTextField(
+                        value = draft.dueDate,
+                        onValueChange = {},
+                        readOnly = true,
+                        isError = errorKey == "invalid_due_date",
+                        label = { Text(stringResource(R.string.maintenance_due_date)) },
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.maintenance_due_date),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = tc.TextSecondary,
-                            )
-                            Text(draft.dueDate, color = tc.TextPrimary)
-                        }
-                        TextButton(onClick = { showDuePicker = true }) {
-                            Text(stringResource(R.string.common_edit))
-                        }
-                    }
+                        trailingIcon = {
+                            TextButton(onClick = { showDuePicker = true }) {
+                                Text(stringResource(R.string.common_edit))
+                            }
+                        },
+                        colors = fieldColors,
+                    )
                     OutlinedTextField(
                         value = draft.repeatEveryDays,
                         onValueChange = { value ->
@@ -162,6 +157,7 @@ internal fun AddTaskDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        isError = errorKey == "invalid_repeat",
                         colors = fieldColors,
                     )
                 }
@@ -171,10 +167,16 @@ internal fun AddTaskDialog(
                     label = {
                         Text(
                             stringResource(
-                                if (com.truckerload.domain.units.DisplayUnits.isMetric) {
-                                    R.string.maintenance_current_odometer_km
+                                if (draft.reminderType == MaintenanceReminderType.MILES) {
+                                    if (com.truckerload.domain.units.DisplayUnits.isMetric) {
+                                        R.string.maintenance_current_odometer_km
+                                    } else {
+                                        R.string.maintenance_current_odometer
+                                    }
+                                } else if (com.truckerload.domain.units.DisplayUnits.isMetric) {
+                                    R.string.maintenance_current_odometer_km_optional
                                 } else {
-                                    R.string.maintenance_current_odometer
+                                    R.string.maintenance_current_odometer_optional
                                 },
                             ),
                         )
@@ -182,6 +184,7 @@ internal fun AddTaskDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    isError = errorKey == "invalid_odometer",
                     colors = fieldColors,
                 )
                 errorKey?.let { key ->

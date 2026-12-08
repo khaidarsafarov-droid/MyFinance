@@ -1244,7 +1244,6 @@
     <string name="maintenance_task_content_description">%1$s, %2$s, %3$s</string>
     <string name="maintenance_miles_progress">Parcouru depuis l\'entretien : %1$s mi (%3$d chargements) · %2$s mi restants</string>
     <string name="maintenance_odometer_estimate">Odomètre ≈ %1$s / cible %2$s mi</string>
-    <string name="maintenance_due_badge">Dû</string>
     <string name="maintenance_due_today">Dû aujourd\'hui</string>
     <string name="maintenance_days_left">%1$d jours restants</string>
     <string name="maintenance_overdue_days">%1$d jours de retard</string>
@@ -1258,6 +1257,22 @@
     <string name="maintenance_done_odometer_km">Compteur (km)</string>
     <string name="maintenance_done_log">Noter la dépense</string>
     <string name="maintenance_error_photo">Impossible de lire cette photo. Essayez-en une autre.</string>
+    <string name="maintenance_tab_reminders">Rappels</string>
+    <string name="maintenance_tab_history">Historique et dépenses</string>
+    <string name="maintenance_spend_year">Cette année : $%1$s</string>
+    <string name="maintenance_spend_month">Ce mois : $%1$s</string>
+    <string name="maintenance_spend_per_mile">$%1$s/mi</string>
+    <string name="maintenance_truck_odometer">Compteur du camion</string>
+    <string name="maintenance_calibrate">Étalonner</string>
+    <string name="maintenance_odometer_unset">Non défini</string>
+    <string name="maintenance_odometer_set">%1$s · depuis le %2$s</string>
+    <string name="maintenance_visit_odometer">Compteur (mi)</string>
+    <string name="maintenance_empty_add">Ajouter un rappel</string>
+    <string name="maintenance_empty_add_visit">Ajouter une visite</string>
+    <string name="maintenance_banner_hide">Masquer</string>
+    <string name="maintenance_tax_fees">Taxe / frais</string>
+    <string name="maintenance_current_odometer_optional">Compteur actuel (mi, facultatif)</string>
+    <string name="maintenance_current_odometer_km_optional">Compteur actuel (km, facultatif)</string>
     <string name="maintenance_repeat_days">Répéter tous les (jours)</string>
     <string name="maintenance_repeat_days_hint">Vide = une seule fois</string>
     <string name="maintenance_error_repeat">De 1 à 3650 jours, ou laissez vide</string>

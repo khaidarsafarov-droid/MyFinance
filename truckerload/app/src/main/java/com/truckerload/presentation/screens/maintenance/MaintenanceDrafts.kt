@@ -32,6 +32,7 @@ data class ArchiveDraft(
     val lines: List<ArchiveLineDraft> = listOf(ArchiveLineDraft()),
     val photoPath: String? = null,
     val ocrText: String? = null,
+    val odometer: String = "",
     val editingIds: List<Long> = emptyList(),
     val originalPhotoPath: String? = null,
     val preservedCreatedAt: Long? = null,
@@ -64,6 +65,9 @@ data class ArchiveDraft(
                 photoPath = photoPath,
                 ocrText = ocrText,
                 createdAt = createdAt,
+                odometerMiles = DecimalInput.parse(odometer)?.let(
+                    com.truckerload.domain.units.MeasurementUnits::storedDistance,
+                ),
             )
         }
     }

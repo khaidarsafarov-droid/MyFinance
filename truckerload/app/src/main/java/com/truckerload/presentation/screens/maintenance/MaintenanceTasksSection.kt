@@ -52,7 +52,11 @@ fun MaintenanceTasksSection(
         onAdd = onAddTask,
     )
     if (activeProgress.isEmpty()) {
-        EmptyHint(stringResource(R.string.maintenance_empty_tasks))
+        EmptyHint(
+            text = stringResource(R.string.maintenance_empty_tasks),
+            actionLabel = stringResource(R.string.maintenance_empty_add),
+            onAction = onAddTask,
+        )
     } else {
         activeProgress.forEach { progress ->
             ActiveTaskCard(
@@ -78,7 +82,7 @@ fun MaintenanceTasksSection(
 }
 
 @Composable
-private fun CompletedTaskRow(
+internal fun CompletedTaskRow(
     task: MaintenanceTask,
     locale: java.util.Locale,
     onEditTask: (Long) -> Unit,
@@ -139,20 +143,26 @@ internal fun SectionHeader(
 }
 
 @Composable
-internal fun EmptyHint(text: String) {
+internal fun EmptyHint(
+    text: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
     val tc = LocalTruckColors.current
     BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(16.dp),
-            color = tc.TextSecondary,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text = text, color = tc.TextSecondary, style = MaterialTheme.typography.bodyMedium)
+            if (actionLabel != null && onAction != null) {
+                com.truckerload.presentation.components.TlButton(onClick = onAction) {
+                    Text(actionLabel)
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun ActiveTaskCard(
+internal fun ActiveTaskCard(
     progress: MaintenanceProgress,
     onComplete: () -> Unit,
     onDelete: () -> Unit,

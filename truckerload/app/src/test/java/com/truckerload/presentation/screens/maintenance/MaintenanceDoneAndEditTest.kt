@@ -73,6 +73,8 @@ class MaintenanceDoneAndEditTest {
         whenever(repository.watchActiveProgress()).thenReturn(flowOf(listOf(progress)))
         whenever(repository.watchTasks()).thenReturn(MutableStateFlow(listOf(oil)))
         whenever(repository.watchArchive()).thenReturn(flowOf(emptyList()))
+        whenever(repository.watchTruckOdometer()).thenReturn(flowOf(null))
+        whenever(repository.watchYearMiles()).thenReturn(flowOf(0.0))
         repository.stub {
             onBlocking { getTask(7L) } doReturn oil
             onBlocking { updateTask(any()) } doReturn Unit

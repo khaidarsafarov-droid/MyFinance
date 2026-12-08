@@ -3,6 +3,8 @@ package com.truckerload.data.repository
 import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.local.toDomain
 import com.truckerload.data.local.toEntity
+import com.truckerload.data.local.entities.TruckOdometerEntity
+import com.truckerload.domain.maintenance.MaintenanceMileageUseCase
 import com.truckerload.domain.maintenance.MaintenanceProgressCalculator
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceProgress
@@ -118,11 +120,27 @@ class MaintenanceRepository(
 
     /** Completed ТО expenses for a calendar year (by serviceDate YYYY-MM-DD). */
     suspend fun getArchiveForYear(year: Int): List<MaintenanceArchiveEntry> {
-        val prefix = "%04d-".format(year)
-        return dao.getAllArchiveOnce()
-            .map { it.toDomain() }
-            .filter { it.serviceDate.startsWith(prefix) }
-            .sortedBy { it.serviceDate }
+        val prefix = "%04d-%%".format(year)
+        return dao.archiveWithDatePrefix(prefix).map { it.toDomain() }
+    }
+
+    fun watchTruckOdometer(): Flow<Pair<Double, Long>?> =
+        dao.watchTruckOdometer().map { row -> row?.let { it.miles to it.calibratedAt } }.flowOn(Dispatchers.IO)
+
+    fun watchYearMiles(): Flow<Double> =
+        loadDao.watchLoadCount().mapLatest {
+            val year = LocalDate.now().year.toString()
+            loadDao.sumYearMiles(year, MaintenanceMileageUseCase.MAX_PLAUSIBLE_LOAD_MILES.toDouble())
+        }.flowOn(Dispatchers.IO)
+
+    suspend fun saveTruckOdometer(miles: Double) {
+        dao.upsertTruckOdometer(
+            TruckOdometerEntity(
+                miles = miles,
+                calibratedAt = System.currentTimeMillis(),
+            ),
+        )
+        scheduleAutoBackup()
     }
 
     suspend fun getDueProgressForNotifications(today: LocalDate = LocalDate.now()): List<MaintenanceProgress> {
