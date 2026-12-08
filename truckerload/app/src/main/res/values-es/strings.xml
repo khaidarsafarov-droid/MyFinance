@@ -585,7 +585,6 @@
     <string name="add_diesel_price_per_gallon">Precio por galón</string>
     <string name="add_diesel_discount_price">Precio con descuento</string>
     <string name="add_diesel_location">Ubicación</string>
-    <string name="add_diesel_paid_total">Monto con descuento: %1$s</string>
     <string name="add_diesel_you_saved">Ahorraste: %1$s</string>
     <string name="add_diesel_gallons_preview">%1$s gal</string>
     <string name="add_diesel_summary_paid">Pagado: %1$s</string>
@@ -614,8 +613,6 @@
     <string name="diesel_filter_all_days">Todos los días</string>
     <string name="diesel_filter_pick_date">Elegir fecha</string>
     <string name="diesel_week_total">Esta semana: %1$s</string>
-    <string name="diesel_card_meta_with_discount">%1$s · $%2$.2f/gal → $%3$.2f/gal</string>
-    <string name="diesel_card_meta_list_only">%1$s · $%2$.2f/gal</string>
     <string name="diesel_card_meta_saved_suffix"> · −%1$s</string>
     <string name="diesel_import_action">Importar Excel</string>
     <string name="diesel_import_loading">Leyendo archivo…</string>
@@ -623,13 +620,10 @@
     <string name="diesel_import_error">Falló la importación: %1$s</string>
     <string name="diesel_import_preview_title">Importar diésel desde archivo</string>
     <string name="diesel_import_conflict_title">Esta semana ya tiene cargas de combustible</string>
-    <string name="diesel_import_week_subtitle">Semana %1$s · %2$d cargas en el archivo</string>
     <string name="diesel_import_driver">Conductor: %1$s</string>
     <string name="diesel_import_compare_title">Comparación</string>
     <string name="diesel_import_compare_in_app">En la app</string>
     <string name="diesel_import_compare_file">En el archivo</string>
-    <string name="diesel_import_compare_line">%1$s: %2$d cargas · %3$s · %4$s gal</string>
-    <string name="diesel_import_compare_delta">Diferencia: %1$s · %2$s gal</string>
     <string name="diesel_import_existing_title">Ya en la app</string>
     <string name="diesel_import_from_file_title">Del archivo</string>
     <string name="diesel_import_add_from_file">Agregar del archivo (conservar lo existente)</string>
@@ -1721,8 +1715,6 @@
     <string name="profile_miles_caption_km">kilómetros</string>
     <string name="sync_stats_km">📊 Estadísticas:\nCargas totales: %1$d\nEsta semana: %2$d\nBruto semanal: $%3$s\nKilómetros semanales: %4$s</string>
     <string name="sync_restore_manual_added_km">✅ Carga #%1$s añadida: %2$.0f km por $%3$s</string>
-    <string name="diesel_card_meta_with_discount_km">%1$s · $%2$.2f/L → $%3$.2f/L</string>
-    <string name="diesel_card_meta_list_only_km">%1$s · $%2$.2f/L</string>
     <string name="workbook_col_distance_km">km</string>
     <string name="workbook_col_volume_km">Litros</string>
     <string name="workbook_col_price_km">Precio / L</string>

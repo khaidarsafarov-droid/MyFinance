@@ -1,17 +1,24 @@
 package com.truckerload.domain.importing
 
-import android.util.Xml
 import com.truckerload.domain.parser.ParseInputSanitizer
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserException
+import org.w3c.dom.Document
+import org.w3c.dom.Element
+import org.w3c.dom.Node
+import org.w3c.dom.Text
+import org.xml.sax.InputSource
+import org.xml.sax.SAXException
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.StringReader
 import java.util.zip.ZipInputStream
+import javax.xml.XMLConstants
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.parsers.ParserConfigurationException
 
 /**
  * Reads worksheets of an Office Open XML (.xlsx) workbook into dense tables.
- * One pass over the ZIP. Cells are read with Android [XmlPullParser], which
+ * One pass over the ZIP. Cells are read with the platform XML parser, which
  * understands namespaces, self-closing tags, and numeric character entities.
  * Classic BIFF .xls is not a ZIP and is rejected by the caller.
  */
@@ -46,10 +53,24 @@ object XlsxWorkbookReader {
         .maxWithOrNull(compareBy({ DieselSpreadsheetParser.headerQuality(it) }, { it.size }))
         .orEmpty()
 
-    internal fun parseSharedStrings(xml: String): List<String> = pull(xml, ::readSharedStrings)
+    internal fun parseSharedStrings(xml: String): List<String> =
+        elementsNamed(document(xml), "si").map(::sharedItemText)
 
-    internal fun parseSheet(xml: String, sharedStrings: List<String>): List<List<String>> =
-        pull(xml) { parser -> SheetAccumulator(sharedStrings).consume(parser).toTable() }
+    internal fun parseSheet(xml: String, sharedStrings: List<String>): List<List<String>> {
+        val parsed = mutableListOf<Pair<Int, Map<Int, String>>>()
+        var previousRow = 0
+        elementsNamed(document(xml), "row").forEach { row ->
+            val number = row.attr("r").toIntOrNull() ?: (previousRow + 1)
+            previousRow = number
+            val cells = rowCells(row, sharedStrings)
+            if (cells.isNotEmpty()) parsed += number to cells
+        }
+        if (parsed.isEmpty()) return emptyList()
+        val maxCol = parsed.maxOf { it.second.keys.maxOrNull() ?: 0 }
+        return parsed.sortedBy { it.first }.map { (_, cells) ->
+            (0..maxCol).map { col -> cells[col].orEmpty() }
+        }
+    }
 
     internal fun columnIndex(letters: String): Int {
         var index = 0
@@ -59,142 +80,96 @@ object XlsxWorkbookReader {
         return index - 1
     }
 
-    private fun <T> pull(xml: String, read: (XmlPullParser) -> T): T = try {
-        val parser = Xml.newPullParser()
-        parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
-        parser.setInput(StringReader(xml))
-        read(parser)
-    } catch (error: XmlPullParserException) {
-        throw IllegalStateException("unreadable_sheet", error)
-    }
-
-    private fun readSharedStrings(parser: XmlPullParser): List<String> {
-        val items = mutableListOf<String>()
-        val current = StringBuilder()
-        var inItem = false
-        var inText = false
-        var inPhonetic = false
-        while (parser.eventType != XmlPullParser.END_DOCUMENT) {
-            when (parser.eventType) {
-                XmlPullParser.START_TAG -> when (parser.localTag()) {
-                    "si" -> {
-                        inItem = true
-                        current.setLength(0)
-                    }
-
-                    "t" -> inText = inItem
-
-                    "rPh" -> inPhonetic = true
-                }
-
-                XmlPullParser.TEXT, XmlPullParser.CDSECT -> {
-                    if (inText && !inPhonetic) current.append(parser.text)
-                }
-
-                XmlPullParser.END_TAG -> when (parser.localTag()) {
-                    "t" -> inText = false
-
-                    "rPh" -> inPhonetic = false
-
-                    "si" -> {
-                        items += current.toString()
-                        inItem = false
-                    }
-                }
-            }
-            parser.next()
-        }
-        return items
-    }
-
-    private class SheetAccumulator(private val sharedStrings: List<String>) {
-        private val rows = mutableListOf<Pair<Int, Map<Int, String>>>()
-        private var cells = mutableMapOf<Int, String>()
-        private var rowNumber = 0
-        private var nextColumn = 0
-        private var column = 0
-        private var inRow = false
-        private var inCell = false
-        private var inValue = false
-        private var inInline = false
-        private var cellType: String? = null
-        private val value = StringBuilder()
-
-        fun consume(parser: XmlPullParser): SheetAccumulator {
-            while (parser.eventType != XmlPullParser.END_DOCUMENT) {
-                when (parser.eventType) {
-                    XmlPullParser.START_TAG -> onStart(parser)
-                    XmlPullParser.TEXT, XmlPullParser.CDSECT -> if (inValue || inInline) value.append(parser.text)
-                    XmlPullParser.END_TAG -> onEnd(parser)
-                }
-                parser.next()
-            }
-            return this
-        }
-
-        fun toTable(): List<List<String>> {
-            if (rows.isEmpty()) return emptyList()
-            val maxCol = rows.maxOf { it.second.keys.maxOrNull() ?: 0 }
-            return rows.sortedBy { it.first }.map { (_, rowCells) ->
-                (0..maxCol).map { col -> rowCells[col].orEmpty() }
-            }
-        }
-
-        private fun onStart(parser: XmlPullParser) {
-            when (parser.localTag()) {
-                "row" -> startRow(parser)
-                "c" -> startCell(parser)
-                "v" -> if (inCell) inValue = true
-                "is" -> if (inCell) inInline = true
-                "t" -> if (inCell && inInline) inValue = true
-            }
-        }
-
-        private fun onEnd(parser: XmlPullParser) {
-            when (parser.localTag()) {
-                "v", "t" -> inValue = false
-                "is" -> inInline = false
-                "c" -> finishCell()
-                "row" -> finishRow()
-            }
-        }
-
-        private fun startRow(parser: XmlPullParser) {
-            inRow = true
-            rowNumber = parser.attr("r")?.toIntOrNull() ?: (rowNumber + 1)
-            cells = mutableMapOf()
-            nextColumn = 0
-        }
-
-        private fun startCell(parser: XmlPullParser) {
-            inCell = true
-            cellType = parser.attr("t")
-            val ref = parser.attr("r")
-            column = ref?.takeWhile { it.isLetter() }?.let(::columnIndex) ?: nextColumn
-            value.setLength(0)
-        }
-
-        private fun finishCell() {
-            val text = cellText(value.toString().trim(), cellType)
+    private fun rowCells(row: Element, sharedStrings: List<String>): Map<Int, String> {
+        val cells = mutableMapOf<Int, String>()
+        var nextColumn = 0
+        elementsNamed(row, "c").forEach { cell ->
+            val letters = cell.attr("r").takeWhile { it.isLetter() }
+            val column = if (letters.isEmpty()) nextColumn else columnIndex(letters)
+            val text = cellText(cell, sharedStrings)
             if (text.isNotEmpty()) cells[column] = text
             nextColumn = column + 1
-            inCell = false
-            inValue = false
-            inInline = false
-            cellType = null
         }
-
-        private fun finishRow() {
-            if (inRow && cells.isNotEmpty()) rows += rowNumber to cells.toMap()
-            inRow = false
-        }
-
-        private fun cellText(raw: String, type: String?): String = when (type) {
-            "s" -> sharedStrings.getOrNull(raw.toIntOrNull() ?: -1).orEmpty()
-            "inlineStr" -> raw
-            else -> raw
-        }.trim()
+        return cells
     }
+
+    private fun cellText(cell: Element, sharedStrings: List<String>): String {
+        val type = cell.attr("t").ifEmpty { null }
+        val raw = if (type == "inlineStr") visibleText(cell) else childText(cell, "v")
+        val value = if (type == "s") sharedStrings.getOrNull(raw.toIntOrNull() ?: -1).orEmpty() else raw
+        return value.trim()
+    }
+
+    private fun sharedItemText(item: Element): String = visibleText(item).trim()
+
+    private fun childText(element: Element, local: String): String =
+        elementsNamed(element, local).firstOrNull()?.let(::visibleText).orEmpty()
+
+    private fun visibleText(node: Node): String = buildString { appendVisible(node) }
+
+    private fun StringBuilder.appendVisible(node: Node) {
+        val children = node.childNodes
+        for (index in 0 until children.length) {
+            when (val child = children.item(index)) {
+                is Text -> append(child.data)
+                is Element -> if (child.localName != "rPh") appendVisible(child)
+            }
+        }
+    }
+
+    private fun elementsNamed(root: Node, local: String): List<Element> {
+        val found = mutableListOf<Element>()
+        val nodes = if (root is Element) {
+            root.getElementsByTagNameNS("*", local)
+        } else {
+            (root as Document).getElementsByTagNameNS("*", local)
+        }
+        for (index in 0 until nodes.length) {
+            val node = nodes.item(index)
+            if (node is Element) found += node
+        }
+        return found
+    }
+
+    private fun document(xml: String): Document {
+        val factory = DocumentBuilderFactory.newInstance()
+        factory.isNamespaceAware = true
+        factory.isExpandEntityReferences = false
+        enableFeature(factory, XMLConstants.FEATURE_SECURE_PROCESSING, true)
+        enableFeature(factory, "http://apache.org/xml/features/disallow-doctype-decl", true)
+        enableFeature(factory, "http://xml.org/sax/features/external-general-entities", false)
+        enableFeature(factory, "http://xml.org/sax/features/external-parameter-entities", false)
+        return try {
+            factory.newDocumentBuilder().parse(InputSource(StringReader(bindPrefixes(xml))))
+        } catch (error: SAXException) {
+            unreadable(error)
+        } catch (error: IOException) {
+            unreadable(error)
+        } catch (error: ParserConfigurationException) {
+            unreadable(error)
+        }
+    }
+
+    private fun unreadable(error: Exception): Nothing = throw IllegalStateException("unreadable_sheet", error)
+
+    private fun enableFeature(factory: DocumentBuilderFactory, name: String, enabled: Boolean) {
+        try {
+            factory.setFeature(name, enabled)
+        } catch (ignored: ParserConfigurationException) {
+            // Some Android XML parsers do not implement every SAX feature.
+        }
+    }
+
+    /** Declares unbound prefixes such as `x:c` so a strict parser can read spreadsheet XML. */
+    private fun bindPrefixes(xml: String): String {
+        val prefixes = TAG_PREFIX.findAll(xml).map { it.groupValues[1] }.toSet()
+        val match = FIRST_TAG.find(xml)
+        if (prefixes.isEmpty() || match == null) return xml
+        val decls = prefixes.joinToString(" ") { """xmlns:$it="urn:xlsx:$it"""" }
+        return xml.replaceRange(match.range, "<${match.groupValues[1]} $decls")
+    }
+
+    private fun Element.attr(local: String): String = getAttribute(local)
 
     private data class WorkbookEntries(val sharedStringsXml: String?, val sheets: List<Pair<String, String>>)
 
@@ -245,7 +220,6 @@ object XlsxWorkbookReader {
         return digits.toIntOrNull() ?: Int.MAX_VALUE
     }
 
-    private fun XmlPullParser.localTag(): String = name.substringAfter(':')
-
-    private fun XmlPullParser.attr(local: String): String? = getAttributeValue(null, local)
+    private val TAG_PREFIX = Regex("""</?([A-Za-z_][\w.-]*):""")
+    private val FIRST_TAG = Regex("""<(?![!?])([A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?)""")
 }

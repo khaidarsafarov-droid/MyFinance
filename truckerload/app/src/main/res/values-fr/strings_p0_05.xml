@@ -6,11 +6,17 @@
     <string name="p0_05_diesel_paid_total">Total : %1$s</string>
     <string name="p0_05_diesel_card_meta_with_discount">%1$s · %2$s → %3$s</string>
     <string name="p0_05_diesel_card_meta_list_only">%1$s · %2$s</string>
-    <string name="p0_05_diesel_import_compare_line">%1$s : %2$d pleins · %3$s · %4$s</string>
+    <string name="p0_05_diesel_import_compare_line">%1$s : %2$s · %3$s · %4$s</string>
     <string name="p0_05_diesel_import_compare_delta">Écart : %1$s · %2$s</string>
     <string name="p0_05_diesel_import_xls_unsupported">Les fichiers Excel .xls ne sont pas pris en charge. Exportez un CSV ou un .xlsx.</string>
     <plurals name="p0_05_diesel_import_fills">
         <item quantity="one">Semaine %1$s · %2$d plein dans le fichier</item>
+        <item quantity="many">Semaine %1$s · %2$d pleins dans le fichier</item>
         <item quantity="other">Semaine %1$s · %2$d pleins dans le fichier</item>
+    </plurals>
+    <plurals name="p0_05_diesel_fill_count">
+        <item quantity="one">%d plein</item>
+        <item quantity="many">%d pleins</item>
+        <item quantity="other">%d pleins</item>
     </plurals>
 </resources>

@@ -273,11 +273,12 @@ private fun CompareLine(label: String, count: Int, total: Double, gallons: Doubl
     val metric = DisplayUnits.isMetric
     val volume = if (metric) MeasurementUnits.displayVolume(gallons, true) else gallons
     val unit = stringResource(if (metric) R.string.p0_05_unit_liter else R.string.p0_05_unit_gal)
+    val fills = pluralStringResource(R.plurals.p0_05_diesel_fill_count, count, count)
     Text(
         text = stringResource(
             R.string.p0_05_diesel_import_compare_line,
             label,
-            count,
+            fills,
             MoneyFormat.formatCurrency(total, decimals = 2),
             String.format(locale, "%.1f %s", volume, unit),
         ),
