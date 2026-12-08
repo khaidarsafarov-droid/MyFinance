@@ -793,7 +793,6 @@
     <string name="dispute_clear_confirm_title">¿Quitar esta disputa?</string>
     <string name="dispute_clear_confirm_body">Se borrarán la fecha y el importe ya introducidos.</string>
     <string name="dispute_clear_confirm">Quitar</string>
-    <string name="load_detail_cd_delete">Eliminar</string>
     <string name="load_detail_stat_miles">Millas</string>
     <string name="load_detail_deadhead_title">Millas en vacío</string>
     <string name="load_detail_deadhead_add">Añadir millas en vacío</string>
@@ -1823,7 +1822,6 @@
     <string name="load_cancel_badge">Cancelada</string>
     <string name="load_cancel_title">¿Carga cancelada?</string>
     <string name="load_cancel_edit_title">Pago TONU</string>
-    <string name="load_cancel_body">La carga queda en tu registro. La tarifa pasa a ser el pago TONU, las millas cargadas quedan en 0 y el deadhead se mantiene. Puedes restaurarla después.</string>
     <string name="load_cancel_tonu_hint">TONU (Truck Ordered Not Used) se paga cuando cancelan una carga reservada. Amazon suele pagar $175, muchos brokers $225. Escribe lo que paga tu broker.</string>
     <string name="load_cancel_window_hint">Cancelada a menos de 2 horas del pickup: normalmente corresponde TONU.</string>
     <string name="load_cancel_tonu_label">Monto TONU, $</string>

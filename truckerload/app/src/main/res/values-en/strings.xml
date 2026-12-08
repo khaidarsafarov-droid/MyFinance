@@ -790,7 +790,6 @@
     <string name="dispute_clear_confirm_title">Remove this dispute?</string>
     <string name="dispute_clear_confirm_body">The date and amount already entered will be cleared.</string>
     <string name="dispute_clear_confirm">Remove</string>
-    <string name="load_detail_cd_delete">Delete</string>
     <string name="load_detail_stat_miles">Miles</string>
     <string name="load_detail_deadhead_title">Empty miles</string>
     <string name="load_detail_deadhead_add">Add empty miles</string>
@@ -1810,7 +1809,6 @@
     <string name="load_cancel_badge">Cancelled</string>
     <string name="load_cancel_title">Load cancelled?</string>
     <string name="load_cancel_edit_title">TONU pay</string>
-    <string name="load_cancel_body">The load stays in your log. Its rate becomes the TONU pay, loaded miles become 0, deadhead stays. You can restore it later.</string>
     <string name="load_cancel_tonu_hint">TONU (Truck Ordered Not Used) is paid when a booked load is cancelled. Amazon usually pays $175, many brokers $225. Enter what your broker pays.</string>
     <string name="load_cancel_window_hint">Cancelled within 2 hours of pickup: TONU is usually owed.</string>
     <string name="load_cancel_tonu_label">TONU amount, $</string>

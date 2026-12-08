@@ -791,7 +791,6 @@
     <string name="dispute_clear_confirm_title">Retirer ce litige ?</string>
     <string name="dispute_clear_confirm_body">La date et le montant déjà saisis seront effacés.</string>
     <string name="dispute_clear_confirm">Retirer</string>
-    <string name="load_detail_cd_delete">Supprimer</string>
     <string name="load_detail_stat_miles">Miles</string>
     <string name="load_detail_deadhead_title">Trajet à vide</string>
     <string name="load_detail_deadhead_add">Ajouter le trajet à vide</string>
@@ -1814,7 +1813,6 @@
     <string name="load_cancel_badge">Annulé</string>
     <string name="load_cancel_title">Chargement annulé ?</string>
     <string name="load_cancel_edit_title">Paiement TONU</string>
-    <string name="load_cancel_body">Le chargement reste dans votre journal. Le tarif devient le paiement TONU, les miles chargés passent à 0, le deadhead reste. Vous pourrez le restaurer.</string>
     <string name="load_cancel_tonu_hint">Le TONU (Truck Ordered Not Used) est payé quand un chargement réservé est annulé. Amazon paie souvent 175 $, beaucoup de courtiers 225 $. Saisissez ce que paie votre courtier.</string>
     <string name="load_cancel_window_hint">Annulé moins de 2 heures avant la cueillette : un TONU est généralement dû.</string>
     <string name="load_cancel_tonu_label">Montant TONU, $</string>
