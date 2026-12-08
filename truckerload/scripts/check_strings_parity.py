@@ -8,12 +8,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "app" / "src" / "main" / "res"
 FOLDERS = ("values", "values-en", "values-ru", "values-es", "values-fr")
-NAME_RE = re.compile(r'<string\s+name="([^"]+)"')
+NAME_RE = re.compile(r'<(?:string|plurals)\s+name="([^"]+)"')
 
 
 def keys(folder: str) -> set[str]:
-    text = (ROOT / folder / "strings.xml").read_text(encoding="utf-8")
-    return set(NAME_RE.findall(text))
+    folder_path = ROOT / folder
+    names: set[str] = set()
+    for path in sorted(folder_path.glob("strings*.xml")):
+        text = path.read_text(encoding="utf-8")
+        names |= set(NAME_RE.findall(text))
+    return names
 
 
 def main() -> int:

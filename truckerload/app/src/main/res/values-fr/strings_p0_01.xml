@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_01_premium_monthly">Mois</string>
+    <string name="p0_01_premium_yearly">An</string>
+    <string name="p0_01_premium_price_month">%1$s/mois</string>
+    <string name="p0_01_premium_price_year">%1$s/an</string>
+    <string name="p0_01_premium_price_month_catalog">$4.99/mois</string>
+    <string name="p0_01_premium_price_year_catalog">$49.99/an</string>
+    <string name="p0_01_premium_save_badge">Économisez %1$d%%</string>
+    <string name="p0_01_premium_price_failed">Impossible de charger le prix Google Play.</string>
+    <string name="p0_01_premium_price_retry">Réessayer</string>
+    <string name="p0_01_premium_subscribe">S\'abonner</string>
+    <plurals name="p0_01_premium_trial_badge">
+        <item quantity="one">%d jour d\'essai</item>
+        <item quantity="other">%d jours d\'essai</item>
+    </plurals>
+    <string name="p0_01_db_startup_failed_body_recoverable">TruckoRig n\'a pas pu ouvrir le journal sur ce téléphone. Vos charges sont toujours ici. Réessayer rouvre le même journal. Récupérer cherche un autre journal déjà stocké sur cet appareil. Rien n\'est téléchargé depuis le cloud. Si une copie est trouvée, elle peut remplacer celle qui n\'a pas pu s\'ouvrir.</string>
+    <string name="p0_01_db_startup_failed_body_blocked">TruckoRig n\'a pas pu ouvrir le journal sur ce téléphone. Vos charges sont toujours ici. Récupérer cherche un autre journal déjà stocké sur cet appareil. Rien n\'est téléchargé depuis le cloud. Si une copie est trouvée, elle peut remplacer celle qui n\'a pas pu s\'ouvrir.</string>
+</resources>
