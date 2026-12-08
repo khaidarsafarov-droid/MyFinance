@@ -8,6 +8,7 @@ import com.truckerload.domain.model.Load
 import com.truckerload.domain.money.Money
 import com.truckerload.utils.AppTime
 import com.truckerload.utils.getCurrentWeekNumberAndYear
+import com.truckerload.utils.getMillisForWeek
 import com.truckerload.utils.getWeekRange
 import com.truckerload.utils.shiftWeekNumberAndYear
 import org.junit.Assert.assertEquals
@@ -61,6 +62,11 @@ class GoalWeekFeedTest {
                 diesel = listOf(
                     diesel(past.first, past.second, 40.0),
                     diesel(current.first, current.second, 90.0),
+                    // Stored on the current diesel-card week, but pumped during the past loads week.
+                    diesel(current.first, current.second, 15.0).copy(
+                        id = 900,
+                        addedAt = getMillisForWeek(past.first, past.second),
+                    ),
                 ),
             ),
         )
@@ -71,7 +77,7 @@ class GoalWeekFeedTest {
         assertEquals(Money.fromCents(9_999L), progress.currentGross)
         assertEquals(Money.ZERO, progress.dailyTargetNeeded)
         assertEquals(PaceStatus.BEHIND, progress.paceStatus)
-        assertEquals(Money.fromDollars(40.0), feed.weekDiesel)
+        assertEquals(Money.fromDollars(55.0), feed.weekDiesel)
         assertEquals(
             99,
             WeeklyGoalCalculator.displayPercentLabel(progress.currentGross.cents, progress.targetAmount.cents),
@@ -196,6 +202,6 @@ class GoalWeekFeedTest {
         location = null,
         rawExtractedText = "",
         sourceFileName = null,
-        addedAt = 0L,
+        addedAt = getMillisForWeek(week, year),
     )
 }
