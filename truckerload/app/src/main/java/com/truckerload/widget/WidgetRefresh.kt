@@ -65,7 +65,8 @@ object WidgetRefresh {
         lastPaintedFingerprint = fingerprint
     }
 
-    internal fun renderFingerprint(stats: WidgetStats): Int = stats.hashCode()
+    internal fun renderFingerprint(stats: WidgetStats): Int =
+        stats.copy(updatedAtMillis = 0L).hashCode()
 
     internal fun shouldRepaint(force: Boolean, lastPainted: Int?, fingerprint: Int): Boolean =
         force || lastPainted == null || lastPainted != fingerprint
