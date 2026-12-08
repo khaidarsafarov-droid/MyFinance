@@ -502,8 +502,6 @@
     <string name="finance_fuel_analytics_spent">Gastado: $%1$s</string>
     <string name="finance_fuel_analytics_per_100_miles">Por 100 millas: $%1$s</string>
     <string name="finance_fuel_analytics_savings">Ahorro por descuento: $%1$s</string>
-
-    <string name="stats_reset_filters">Restablecer</string>
     <string name="map_title">Mapa de tarifas</string>
     <string name="map_expand_fullscreen">Abrir mapa a pantalla completa</string>
     <string name="map_period_week">Semana</string>

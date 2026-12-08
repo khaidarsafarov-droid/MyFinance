@@ -499,8 +499,6 @@
     <string name="finance_fuel_analytics_spent">Spent: $%1$s</string>
     <string name="finance_fuel_analytics_per_100_miles">Per 100 miles: $%1$s</string>
     <string name="finance_fuel_analytics_savings">Discount saved: $%1$s</string>
-
-    <string name="stats_reset_filters">Reset</string>
     <string name="map_title">Rate map</string>
     <string name="map_expand_fullscreen">Open map fullscreen</string>
     <string name="map_period_week">Week</string>
