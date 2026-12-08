@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -112,6 +113,7 @@ fun SettingsScreen(
             .replace(".", "")
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
     }
+    val context = LocalContext.current
     val is24Hour = DateFormat.is24HourFormat(context)
     val quietClock: (Int) -> String = { stored ->
         LoadAlarmTimeFormat.formatMinutes(QuietHours.toMinutes(stored), is24Hour, locale)
