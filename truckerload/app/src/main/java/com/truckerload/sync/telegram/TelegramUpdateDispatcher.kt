@@ -65,17 +65,22 @@ class TelegramUpdateDispatcher(
         )
         try {
             dispatch(incoming)
+            ledger.markHandled(update.updateId)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Throwable) {
+            if (isInfrastructureFailure(e)) {
+                // Leave the update unhandled so TelegramBotSyncEngine retries, then dead-letters.
+                throw e
+            }
             Log.e(TAG, "Update ${update.updateId} failed safely: ${LogRedactor.redact(e.message)}", e)
             runCatchingCancellable {
                 if (update.chatId.isNotBlank()) {
                     apiClient.sendWithMenu(update.chatId, context.getString(R.string.sync_parse_failed))
                 }
             }
+            ledger.markHandled(update.updateId)
         }
-        ledger.markHandled(update.updateId)
     }
 
     /** Stages run in a fixed order; a stage that handles the update ends the chain. */
@@ -127,7 +132,7 @@ class TelegramUpdateDispatcher(
         val update = call.update
         return when (gate) {
             ChatGate.Foreign -> {
-                answerCallback(update, context.getString(R.string.sync_chat_not_authorized))
+                notifyForeignOnce(call, update)
                 true
             }
 
@@ -495,8 +500,24 @@ class TelegramUpdateDispatcher(
     }
 
     /**
+     * A foreign chat hears [R.string.sync_chat_not_authorized] once. Later messages stay quiet.
+     * A blank chat id (a callback with no chat) is not a flood source, so it is always answered.
+     */
+    private suspend fun notifyForeignOnce(call: UpdateCall, update: TelegramUpdate) {
+        val text = context.getString(R.string.sync_chat_not_authorized)
+        val first = update.chatId.isBlank() ||
+            TelegramPairHint.markIfFirst(call.prefs, "foreign-${update.chatId}")
+        if (update.isCallbackQuery) {
+            answerCallback(update, if (first) text else "")
+        } else if (first) {
+            runCatchingCancellable { apiClient.sendMessage(update.chatId, text) }
+        }
+    }
+
+    /**
      * Bound chat: only that chat id is accepted.
-     * Unbound private `/start` (the Telegram Start button, with or without a code) pairs once.
+     * An unbound private `/start` pairs when the code matches, or when it is a bare Start
+     * inside the short window opened by the in-app link button.
      * Never overwrite a bound chat id from inbound messages.
      */
     private suspend fun answerCallback(update: TelegramUpdate, text: String) {
@@ -516,28 +537,15 @@ class TelegramUpdateDispatcher(
         val bound = settings.getTelegramChatIdOnce()
         if (bound != null) {
             if (bound == chatIdLong) return ChatGate.Accepted
-            runCatchingCancellable {
-                apiClient.sendMessage(
-                    update.chatId,
-                    context.getString(R.string.sync_chat_not_authorized),
-                )
-            }
             Log.w(TAG, "Rejected unauthorized chatId=$chatIdLong (bound=$bound)")
             return ChatGate.Foreign
         }
-        if (shouldPairOnStart(
-                text = update.text,
-                isCallbackQuery = update.isCallbackQuery,
-                chatType = update.chatType,
-            )
-        ) {
-            telegramStartPayload(update.text)?.let { settings.consumeTelegramPairingCode(it) }
-            settings.saveTelegramChatId(chatIdLong)
-            Log.i(TAG, "Paired Telegram chatId=$chatIdLong via /start")
-            return ChatGate.JustPaired
+        return if (acceptPairingStart(context, settings, update, chatIdLong)) {
+            ChatGate.JustPaired
+        } else {
+            Log.w(TAG, "Unpaired chatId=$chatIdLong — /start with the pairing code links this chat")
+            ChatGate.Unpaired
         }
-        Log.w(TAG, "Unpaired chatId=$chatIdLong — /start pairs this chat")
-        return ChatGate.Unpaired
     }
 
     private enum class ChatGate { Accepted, JustPaired, Foreign, Unpaired }

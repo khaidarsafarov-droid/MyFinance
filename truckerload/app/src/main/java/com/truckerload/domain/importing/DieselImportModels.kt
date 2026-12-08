@@ -13,6 +13,9 @@ data class ParsedDieselFill(
     val totalAmount: Double,
     val productLabel: String? = null,
     val rawLine: String = "",
+    /** Reporting week of [transactionDate]. Null only for hand-built rows. */
+    val weekNumber: Int? = null,
+    val year: Int? = null,
 )
 
 /** Parsed spreadsheet ready to import. */

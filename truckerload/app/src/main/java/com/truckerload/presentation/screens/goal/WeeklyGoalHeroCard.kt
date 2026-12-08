@@ -66,7 +66,7 @@ internal fun GoalHeroCard(
     progress: WeeklyGoalProgress,
     isEditingGoal: Boolean,
     goalInput: String,
-    goalError: String?,
+    goalError: GoalInputError?,
     isSavingGoal: Boolean,
     suggestedGoals: List<Double>,
     onStartEdit: () -> Unit,
@@ -182,6 +182,8 @@ internal fun GoalHeroCard(
                     onSuggestedGoal = onSuggestedGoal,
                     fixedCostsInput = basis.fixedCostsInput,
                     onFixedCostsChange = basis.onFixedCostsChange,
+                    fixedCostsLocked = !basis.premium,
+                    onFixedCostsLocked = basis.onOpenPaywall,
                     nudges = GoalNudgeToggle(on = basis.basis.nudgesOn, onChange = basis.onNudgesChange),
                 )
             }
@@ -217,6 +219,8 @@ internal data class GoalHeroBasis(
     val onNudgesChange: (Boolean) -> Unit = {},
     /** False for free users: pace, per-day need, after-diesel and breakeven are Premium. */
     val premium: Boolean = true,
+    /** Opens the paywall from a locked tile or the fixed-costs row. */
+    val onOpenPaywall: () -> Unit = {},
 )
 
 internal fun Money.wholeDollars(): String = MoneyFormat.formatCurrency(this, decimals = 0)
@@ -235,9 +239,9 @@ internal fun GoalHeroBar(
 ) {
     val reduce = LocalReduceMotion.current
     val brand = LocalBrandPalette.current
-    var play by remember { mutableStateOf(false) }
-    LaunchedEffect(motionSettled) {
-        if (motionSettled) play = true
+    var play by remember { mutableStateOf(motionSettled || reduce) }
+    LaunchedEffect(motionSettled, reduce) {
+        if (motionSettled || reduce) play = true
     }
     val fill by animateFloatAsState(
         targetValue = if (play) progressFraction else 0f,
@@ -317,12 +321,20 @@ internal fun HeroTile(
     value: String,
     modifier: Modifier = Modifier,
     valueColor: Color = LocalBrandPalette.current.heroText,
+    onClick: (() -> Unit)? = null,
 ) {
+    val openLabel = stringResource(R.string.goal_premium_teaser_action)
+    val tap = if (onClick == null) {
+        Modifier
+    } else {
+        Modifier.clickable(role = Role.Button, onClickLabel = openLabel, onClick = onClick)
+    }
     Column(
         modifier = modifier
             .heightIn(min = 72.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(Color.White.copy(alpha = 0.14f))
+            .then(tap)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Text(

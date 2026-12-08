@@ -13,8 +13,8 @@ enum class CrowdScope {
 /**
  * Local map heatmap row (on-device only). Not the Crowd RPM share payload.
  *
- * Shareable fields live on [AnonymizedRpmSample]. [rate] is reconstructed as
- * `rpm * miles` for local coloring — never log this type as a network body.
+ * Shareable fields live on [AnonymizedRpmSample]. [rate] is the load gross
+ * (totalRate), not cent-rounded RPM times miles. Never log this as a network body.
  */
 data class CrowdRateReport(
     val id: String,

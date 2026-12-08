@@ -4,10 +4,10 @@ import androidx.room.withTransaction
 import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.local.toDomain
 import com.truckerload.data.local.toEntity
+import com.truckerload.domain.importing.DieselImportIdentity
 import com.truckerload.domain.model.Diesel
-import com.truckerload.domain.store.DieselStore
 import com.truckerload.domain.model.JournalSyncClock
-import androidx.room.withTransaction
+import com.truckerload.domain.store.DieselStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -39,6 +39,40 @@ class DieselRepository(
         notifyWidgetDataChanged()
     }
 
+    /**
+     * One transaction for a whole file. Transaction [Diesel.addedAt] is kept so the
+     * journal day stays the fuel date and a second import of the same rows is a duplicate.
+     */
+    override suspend fun insertNewFills(fills: List<Diesel>) {
+        if (fills.isEmpty()) return
+        val wrote = db.withTransaction { insertMissing(fills) }
+        if (wrote) notifyImportWrite()
+    }
+
+    override suspend fun replaceImportedWeeks(fills: List<Diesel>) {
+        if (fills.isEmpty()) return
+        db.withTransaction {
+            fills.map { it.weekNumber to it.year }.distinct().forEach { (week, year) ->
+                dao.deleteForWeek(week, year)
+            }
+            dao.insertAll(fills.map { it.toEntity() })
+        }
+        notifyImportWrite()
+    }
+
+    private suspend fun insertMissing(fills: List<Diesel>): Boolean {
+        val seen = dao.getAllOnce().map { DieselImportIdentity.key(it.toDomain()) }.toMutableSet()
+        val fresh = fills.filter { seen.add(DieselImportIdentity.key(it)) }
+        if (fresh.isEmpty()) return false
+        dao.insertAll(fresh.map { it.toEntity() })
+        return true
+    }
+
+    private fun notifyImportWrite() {
+        scheduleAutoBackup()
+        notifyWidgetDataChanged()
+    }
+
     override suspend fun deleteDiesel(id: Int) {
         dao.deleteById(id)
         scheduleAutoBackup()
@@ -66,8 +100,7 @@ class DieselRepository(
         notifyWidgetDataChanged()
     }
 
-    suspend fun getDieselForYear(year: Int): List<Diesel> =
-        getAllDiesel().first().filter { it.year == year }
+    suspend fun getDieselForYear(year: Int): List<Diesel> = getAllDiesel().first().filter { it.year == year }
 
     override suspend fun getAllDieselOnce(): List<Diesel> = getAllDiesel().first()
 

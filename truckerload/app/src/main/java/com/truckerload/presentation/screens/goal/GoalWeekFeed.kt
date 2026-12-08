@@ -53,8 +53,8 @@ internal data class GoalFeed(
 
 /**
  * Progress, day plan and history for the week on screen.
- * The current week keeps the SQL yield and work-day adjustment. A past week
- * is that week's loads only, with no daily target invented from a remainder.
+ * Gross is that week's loads. A past week does not invent a daily target
+ * from a one-day remainder. The current week still adjusts for days off.
  */
 internal fun assembleGoalWeek(inputs: GoalWeekInputs): GoalFeed {
     val today = AppTime.localDate()

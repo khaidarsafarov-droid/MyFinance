@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -33,14 +34,12 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.formatDateForDisplay
 
 @Composable
-fun DieselQuickAddScreen(
-    onDone: () -> Unit,
-    onCancel: () -> Unit,
-    imeBottom: Dp = 0.dp,
-) {
+@Suppress("LongMethod")
+fun DieselQuickAddScreen(onDone: () -> Unit, onCancel: () -> Unit, imeBottom: Dp = 0.dp) {
     val viewModel: AddDieselViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val tc = LocalTruckColors.current
+    val locale = LocalLocale.current.platformLocale
 
     DieselLocationPermissionEffect(onGranted = viewModel::ensureLocation)
 
@@ -80,7 +79,7 @@ fun DieselQuickAddScreen(
             Text(
                 text = stringResource(
                     R.string.add_diesel_quick_add_hint,
-                    formatDateForDisplay(uiState.recordedAtMillis),
+                    formatDateForDisplay(uiState.recordedAtMillis, locale),
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
