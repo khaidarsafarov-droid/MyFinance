@@ -131,13 +131,13 @@ class MaintenanceAlarmSchedulerTest {
         val context = context()
         val russian = localized(context, Locale("ru"))
         assertEquals("Готово", russian.getString(com.truckerload.R.string.maintenance_reminder_action_done))
-        assertEquals("Отложить", russian.getString(com.truckerload.R.string.maintenance_reminder_action_snooze))
+        assertEquals("Отложить (1 ч)", russian.getString(com.truckerload.R.string.maintenance_reminder_action_snooze))
         val spanish = localized(context, Locale("es"))
         assertEquals("Listo", spanish.getString(com.truckerload.R.string.maintenance_reminder_action_done))
-        assertEquals("Posponer", spanish.getString(com.truckerload.R.string.maintenance_reminder_action_snooze))
+        assertEquals("Posponer (1 h)", spanish.getString(com.truckerload.R.string.maintenance_reminder_action_snooze))
         val french = localized(context, Locale("fr"))
         assertEquals("Terminé", french.getString(com.truckerload.R.string.maintenance_reminder_action_done))
-        assertEquals("Reporter", french.getString(com.truckerload.R.string.maintenance_reminder_action_snooze))
+        assertEquals("Reporter (1 h)", french.getString(com.truckerload.R.string.maintenance_reminder_action_snooze))
     }
 
     private fun context(): Application = ApplicationProvider.getApplicationContext()
