@@ -31,6 +31,7 @@ import androidx.core.net.toUri
 import com.truckerload.R
 import com.truckerload.domain.premium.PaywallTimeline
 import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 
@@ -41,13 +42,14 @@ private const val PRIVACY_URL = "https://khaidarsafarov-droid.github.io/MyFinanc
 @Composable
 internal fun PaywallPricePill(
     offer: PremiumOfferUiState,
+    plan: PremiumPlan?,
     planQuotePeriod: String?,
     price: String?,
     modifier: Modifier = Modifier,
 ) {
     val brand = LocalBrandPalette.current
     Text(
-        text = pricePillText(offer, planQuotePeriod, price),
+        text = pricePillText(offer, plan, planQuotePeriod, price),
         color = brand.goldOnGold,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
@@ -59,14 +61,21 @@ internal fun PaywallPricePill(
 }
 
 @Composable
-internal fun pricePillText(offer: PremiumOfferUiState, freeTrialPeriod: String?, price: String?): String {
+internal fun pricePillText(
+    offer: PremiumOfferUiState,
+    plan: PremiumPlan?,
+    freeTrialPeriod: String?,
+    price: String?,
+): String {
     if (!offer.loaded) return stringResource(R.string.premium_price_loading)
     if (price == null) return stringResource(R.string.premium_price_pill_no_price)
     val trial = trialLabel(freeTrialPeriod)
-    return if (trial != null) {
-        stringResource(R.string.paywall_pill_trial, trial, price)
-    } else {
-        stringResource(R.string.paywall_pill_price, price)
+    val yearly = plan == PremiumPlan.YEARLY
+    return when {
+        trial != null && yearly -> stringResource(R.string.p0_10_paywall_pill_trial_year, trial, price)
+        trial != null -> stringResource(R.string.p0_10_paywall_pill_trial_month, trial, price)
+        yearly -> stringResource(R.string.p0_10_paywall_pill_price_year, price)
+        else -> stringResource(R.string.p0_10_paywall_pill_price_month, price)
     }
 }
 
@@ -138,9 +147,17 @@ private fun BulletRow(icon: ImageVector, text: String) {
 
 /** Today / reminder day / trial end. Hidden by the caller when the driver is not eligible. */
 @Composable
-internal fun PaywallTimelineBlock(timeline: PaywallTimeline, modifier: Modifier = Modifier) {
+internal fun PaywallTimelineBlock(
+    timeline: PaywallTimeline,
+    zeroPrice: String?,
+    modifier: Modifier = Modifier,
+) {
     val brand = LocalBrandPalette.current
-    val endBody = stringResource(R.string.paywall_timeline_end_body)
+    val endBody = if (zeroPrice != null) {
+        stringResource(R.string.p0_10_paywall_timeline_end_body, zeroPrice)
+    } else {
+        stringResource(R.string.p0_10_paywall_timeline_end_no_amount)
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()

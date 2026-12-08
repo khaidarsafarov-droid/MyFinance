@@ -4,57 +4,83 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Looper
 import com.truckerload.data.local.AppDatabase
 import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.PremiumPolicy
+import com.truckerload.domain.premium.PremiumPurchaseNotice
 import com.truckerload.domain.premium.PremiumStatus
 import com.truckerload.domain.premium.PremiumTrialPolicy
 import com.truckerload.domain.premium.TrialState
+import com.truckerload.utils.logFailure
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 /**
  * Фасад для экранов. Статус подписки — это [BillingManager.isSubscribed]:
  * true, если Google Play видит активную подписку или её бесплатный месяц.
+ *
+ * SecurePreferences and [PremiumTrialStore] open on [Dispatchers.IO]. Compose calls
+ * [get] on the main thread, and a Keystore read there can freeze the first frame.
  */
 class PremiumAccess private constructor(context: Context) {
-    private val billing = BillingManager(context)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-
-    val isSubscribed: StateFlow<Boolean> = billing.isSubscribed
-
     private val appContext = context.applicationContext
-    private val trial = PremiumTrialStore(context)
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, error ->
+            logFailure("PremiumAccess", "Premium task stopped", error)
+        },
+    )
+
+    private val subscribedState = MutableStateFlow(false)
+    val isSubscribed: StateFlow<Boolean> = subscribedState
+
+    private val purchaseNoticeState = MutableStateFlow<PremiumPurchaseNotice?>(null)
+    val purchaseNotice: StateFlow<PremiumPurchaseNotice?> = purchaseNoticeState
+
+    private val trialDaysLeft = MutableStateFlow(0)
+    private val unlockedByLoads = MutableStateFlow(false)
+
+    @Volatile
+    private var billing: BillingManager? = null
+
+    @Volatile
+    private var trial: PremiumTrialStore? = null
+
+    private val ready = CompletableDeferred<Unit>()
+    private val opening = ThreadLocal<Boolean>()
+
+    val status: StateFlow<PremiumStatus> = combine(subscribedState, trialDaysLeft, unlockedByLoads) { s, d, l ->
+        PremiumPolicy.status(s, d, l)
+    }.stateIn(scope, SharingStarted.Eagerly, currentStatus())
 
     @Volatile
     private var trialOriginChecked = false
-    private val trialDaysLeft = MutableStateFlow(trial.daysLeft(System.currentTimeMillis(), markSeen = false))
-    private val unlockedByLoads = MutableStateFlow(false)
-    private var trialTimer: Job? = null
 
-    val status: StateFlow<PremiumStatus> = combine(billing.isSubscribed, trialDaysLeft, unlockedByLoads) { s, d, l ->
-        PremiumPolicy.status(s, d, l)
-    }.stateIn(scope, SharingStarted.Eagerly, currentStatus())
+    private var trialTimer: Job? = null
 
     @Volatile
     private var lastAttemptAtMs = 0L
 
     init {
-        // Any process start (also a background worker) asks Play only when the cached answer
-        // is old, so a paid user whose app stays closed keeps Premium before the cache expires.
-        refreshIfStale(PremiumPolicy.BACKGROUND_REFRESH_AGE_MS)
-        checkTrialOrigin()
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            scope.launch(Dispatchers.IO) { openStores() }
+        } else {
+            openStores()
+        }
     }
 
     /**
@@ -62,6 +88,7 @@ class PremiumAccess private constructor(context: Context) {
      * backup restore and when the day count changes, so gates close on time.
      */
     fun reevaluateTrial() {
+        val trial = trial ?: return
         trialDaysLeft.value = trial.daysLeft(System.currentTimeMillis(), markSeen = trialOriginChecked)
         if (trialDaysLeft.value > 0 || PremiumTrialPolicy.loadRuleOn()) checkJournal()
         trialTimer?.cancel()
@@ -74,6 +101,7 @@ class PremiumAccess private constructor(context: Context) {
 
     /** Block Store keeps the start across reinstalls: take the earliest, then store it back. */
     private fun checkTrialOrigin() {
+        val trial = trial ?: return
         scope.launch(Dispatchers.IO) {
             val blockStore = TrialBlockStore(appContext)
             trial.mergeEarliest(blockStore.read())
@@ -85,6 +113,7 @@ class PremiumAccess private constructor(context: Context) {
 
     /** A journal older than the stored start (restored backup) pulls the start back. */
     private fun checkJournal() {
+        val trial = trial ?: return
         scope.launch(Dispatchers.IO) {
             val loads = AppDatabase.getInstanceForActiveUser(appContext)?.loadDao()
             trial.mergeEarliest(runCatching { loads?.oldestParsedAt() }.getOrNull())
@@ -97,8 +126,12 @@ class PremiumAccess private constructor(context: Context) {
     }
 
     fun refresh() {
+        if (!ready.isCompleted) {
+            whenReady { refresh() }
+            return
+        }
         lastAttemptAtMs = System.currentTimeMillis()
-        scope.launch(Dispatchers.IO) { billing.refresh() }
+        scope.launch(Dispatchers.IO) { billing?.refresh() }
     }
 
     /**
@@ -106,31 +139,66 @@ class PremiumAccess private constructor(context: Context) {
      * the last few minutes. Opening the app uses [PremiumPolicy.FOREGROUND_REFRESH_AGE_MS].
      */
     fun refreshIfStale(minAgeMs: Long = PremiumPolicy.FOREGROUND_REFRESH_AGE_MS) {
+        if (!ready.isCompleted) {
+            whenReady { refreshIfStale(minAgeMs) }
+            return
+        }
         val now = System.currentTimeMillis()
         if (minAgeMs == PremiumPolicy.FOREGROUND_REFRESH_AGE_MS) reevaluateTrial()
-        if (!PremiumPolicy.shouldRefresh(now, billing.lastOnlineCheckAtMs(), lastAttemptAtMs, minAgeMs)) return
+        val checkedAt = billing?.lastOnlineCheckAtMs() ?: 0L
+        if (!PremiumPolicy.shouldRefresh(now, checkedAt, lastAttemptAtMs, minAgeMs)) return
         refresh()
     }
 
     /** True only when Play itself said there is no subscription; an old cache is not an answer. */
-    fun isKnownLocked(): Boolean = billing.isKnownUnsubscribed()
+    fun isKnownLocked(): Boolean {
+        awaitReadyIfOffMain()
+        return billing?.isKnownUnsubscribed() == true
+    }
 
     /**
      * Play's answer after a fresh query. Null when Play did not answer, so a reminder
      * does not treat an offline phone as a canceled subscription.
      */
-    suspend fun refreshKnown(): Boolean? = withContext(Dispatchers.IO) { billing.refreshKnown() }
+    suspend fun refreshKnown(): Boolean? {
+        ready.await()
+        return withContext(Dispatchers.IO) { billing?.refreshKnown() }
+    }
 
     /** Subscribed, or inside the in-app trial. Workers (Telegram) use this too. */
-    fun isUnlocked(): Boolean = currentStatus().unlocked
+    fun isUnlocked(): Boolean {
+        awaitReadyIfOffMain()
+        return currentStatus().unlocked
+    }
+
+    fun isReady(): Boolean = ready.isCompleted
+
+    /** Runs [block] after the billing and trial stores have opened. */
+    fun whenReady(block: () -> Unit) {
+        if (ready.isCompleted) {
+            block()
+        } else {
+            scope.launch {
+                ready.await()
+                block()
+            }
+        }
+    }
 
     /** Trial state for the in-app touches. */
-    fun trialState(): TrialState = trial.state(System.currentTimeMillis(), isSubscribed.value, trialOriginChecked)
+    fun trialState(): TrialState {
+        awaitReadyIfOffMain()
+        val trial = trial ?: return TrialState(0, 0, trialSeen = false, subscribed = isSubscribed.value)
+        return trial.state(System.currentTimeMillis(), isSubscribed.value, trialOriginChecked)
+    }
 
     private fun currentStatus(): PremiumStatus =
-        PremiumPolicy.status(billing.isSubscribed.value, trialDaysLeft.value, unlockedByLoads.value)
+        PremiumPolicy.status(subscribedState.value, trialDaysLeft.value, unlockedByLoads.value)
 
-    suspend fun loadOffer(): PremiumOfferQuote? = billing.loadOffer()
+    suspend fun loadOffer(): PremiumOfferQuote? {
+        ready.await()
+        return billing?.loadOffer()
+    }
 
     /** Открывает подписку в Google Play: отмена, смена карты, дата следующего списания. */
     fun openSubscriptionManagement(activity: Activity) {
@@ -143,12 +211,61 @@ class PremiumAccess private constructor(context: Context) {
 
     fun purchase(activity: Activity, plan: PremiumPlan = PremiumPlan.MONTHLY, onResult: (String?) -> Unit) {
         scope.launch(Dispatchers.IO) {
-            val error = runCatching { billing.launchBillingFlow(activity, plan) }.getOrElse { it.message }
+            ready.await()
+            val error = runCatching { billing?.launchBillingFlow(activity, plan) }.getOrElse { it.message }
             withContext(Dispatchers.Main) {
                 onResult(error?.takeUnless { it == "already_owned" })
             }
         }
     }
+
+    private fun openStores() {
+        if (opening.get() == true) return
+        opening.set(true)
+        try {
+            val opened = runCatching { loadStores() }.onFailure { error ->
+                logFailure("PremiumAccess", "Premium stores failed to open", error)
+            }.getOrNull()
+            if (opened != null) publish(opened)
+            if (!ready.isCompleted) ready.complete(Unit)
+            if (opened != null) {
+                refreshIfStale(PremiumPolicy.BACKGROUND_REFRESH_AGE_MS)
+                checkTrialOrigin()
+            }
+        } finally {
+            opening.set(false)
+            if (!ready.isCompleted) ready.complete(Unit)
+        }
+    }
+
+    private fun loadStores(): OpenedStores {
+        val billing = BillingManager(appContext)
+        val trial = PremiumTrialStore(appContext)
+        val days = trial.daysLeft(System.currentTimeMillis(), markSeen = false)
+        return OpenedStores(billing, trial, days, billing.isSubscribed.value)
+    }
+
+    private fun publish(opened: OpenedStores) {
+        billing = opened.billing
+        trial = opened.trial
+        subscribedState.value = opened.subscribed
+        trialDaysLeft.value = opened.trialDays
+        scope.launch { opened.billing.isSubscribed.collect { subscribedState.value = it } }
+        scope.launch { opened.billing.purchaseNotice.collect { purchaseNoticeState.value = it } }
+    }
+
+    private fun awaitReadyIfOffMain() {
+        if (ready.isCompleted || opening.get() == true) return
+        if (Looper.myLooper() == Looper.getMainLooper()) return
+        runBlocking { ready.await() }
+    }
+
+    private data class OpenedStores(
+        val billing: BillingManager,
+        val trial: PremiumTrialStore,
+        val trialDays: Int,
+        val subscribed: Boolean,
+    )
 
     companion object {
         private const val TRIAL_TICK_SLACK_MS = 1_000L

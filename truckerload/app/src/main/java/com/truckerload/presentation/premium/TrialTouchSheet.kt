@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.premium.PremiumPlan
@@ -38,6 +40,11 @@ import com.truckerload.presentation.utils.MoneyFormat
 @Composable
 internal fun TrialTouchSheet(shown: ShownTouch, onDismiss: () -> Unit) {
     val brand = LocalBrandPalette.current
+    val subscribed by rememberPremiumAccess().isSubscribed.collectAsStateWithLifecycle()
+    // The Play sheet opening is not a purchase. Dismiss only after Play reports subscribed.
+    LaunchedEffect(subscribed) {
+        if (subscribed) onDismiss()
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -111,7 +118,6 @@ private fun ValueReport(shown: ShownTouch, onDismiss: () -> Unit) {
         offer = offer,
         plan = plan,
         label = stringResource(R.string.trial_touch2_keep),
-        onFinished = { error -> if (error == null) onDismiss() },
     )
     TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.trial_touch2_later))
@@ -134,7 +140,6 @@ private fun TrialEnded(n: TrialNumbers, onDismiss: () -> Unit) {
         } else {
             stringResource(R.string.trial_touch3_back)
         },
-        onFinished = { error -> if (error == null) onDismiss() },
     )
     TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.trial_touch3_stay))

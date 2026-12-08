@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,14 +41,15 @@ import com.truckerload.data.premium.PremiumAccess
 import com.truckerload.domain.premium.PaywallCopy
 import com.truckerload.domain.premium.PaywallCta
 import com.truckerload.domain.premium.PaywallLegal
+import com.truckerload.domain.premium.PaywallPlanMath
 import com.truckerload.domain.premium.PaywallSubhead
 import com.truckerload.domain.premium.PaywallTimeline
 import com.truckerload.domain.premium.PaywallTimelinePlanner
 import com.truckerload.domain.premium.PremiumFeature
-import com.truckerload.domain.premium.PremiumOfferPrice
 import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.PremiumPlanQuote
+import com.truckerload.domain.premium.PremiumPurchaseNotice
 import com.truckerload.domain.premium.TrialPeriod
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -93,16 +96,22 @@ fun PaywallScreen(
     @StringRes headline: Int? = null,
     @StringRes lead: Int? = null,
     previewQuote: PremiumOfferQuote? = null,
+    closeWhenSubscribed: Boolean = false,
 ) {
     val tc = LocalTruckColors.current
     val brand = LocalBrandPalette.current
+    val subscribed by rememberPremiumAccess().isSubscribed.collectAsStateWithLifecycle()
+    // launchBillingFlow returns when the Play sheet opens. Close only after Play says subscribed.
+    LaunchedEffect(closeWhenSubscribed, subscribed) {
+        if (closeWhenSubscribed && subscribed) onBack()
+    }
     val offer = previewQuote?.asOfferState() ?: rememberPremiumOffer()
     var plan by rememberPremiumPlan()
     val effective = PaywallCopy.effectivePlan(plan, offer.quote)
     val planQuote = offer.quote?.plan(effective)
     val timeline = if (offer.loaded) PaywallTimelinePlanner.fromPeriod(planQuote?.freeTrialPeriod) else null
     val full = feature == null && headline == null
-    val trialDaysLeft = rememberPremiumAccess().status.collectAsStateWithLifecycle().value.trialDaysLeft
+    val zeroPrice = PaywallPlanMath.zero(planQuote, LocalLocale.current.platformLocale)
     val page = if (com.truckerload.presentation.theme.LocalOledDarkEnabled.current) {
         com.truckerload.presentation.theme.SoftUiColors.BackgroundOled
     } else {
@@ -125,7 +134,7 @@ fun PaywallScreen(
             offer = offer,
             planQuote = planQuote,
             timeline = timeline,
-            trialDaysLeft = trialDaysLeft,
+            zeroPrice = zeroPrice,
             selected = effective,
             onSelect = { plan = it },
             textColor = tc.TextPrimary,
@@ -145,7 +154,7 @@ private fun PaywallScroll(
     offer: PremiumOfferUiState,
     planQuote: PremiumPlanQuote?,
     timeline: PaywallTimeline?,
-    trialDaysLeft: Int,
+    zeroPrice: String?,
     selected: PremiumPlan,
     onSelect: (PremiumPlan) -> Unit,
     textColor: androidx.compose.ui.graphics.Color,
@@ -162,13 +171,13 @@ private fun PaywallScroll(
             showBack = true,
             onBack = onBack,
         ) {
-            PaywallHeroCopy(headline, full, offer, planQuote, timeline, trialDaysLeft)
+            PaywallHeroCopy(headline, full, offer, planQuote, timeline)
         }
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (lead != null) {
                 Text(stringResource(lead), style = MaterialTheme.typography.bodyLarge, color = textColor)
             }
-            if (full && timeline != null) PaywallTimelineBlock(timeline)
+            if (full && timeline != null) PaywallTimelineBlock(timeline, zeroPrice)
             if (!full) PaywallBullets(feature)
             if (full) {
                 Text(
@@ -203,7 +212,6 @@ private fun PaywallHeroCopy(
     offer: PremiumOfferUiState,
     planQuote: PremiumPlanQuote?,
     timeline: PaywallTimeline?,
-    trialDaysLeft: Int,
 ) {
     val brand = LocalBrandPalette.current
     val title = when {
@@ -213,7 +221,7 @@ private fun PaywallHeroCopy(
         else -> stringResource(R.string.paywall_headline_short)
     }
     val subhead = if (full) fullSubhead(offer.loaded, timeline) else null
-    val price = PremiumOfferPrice.fromPlay(planQuote?.formattedPrice)
+    val price = planQuote?.let { PaywallPlanMath.charged(it, LocalLocale.current.platformLocale) }
     Column(
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -228,8 +236,7 @@ private fun PaywallHeroCopy(
         if (subhead != null) {
             Text(subhead, style = MaterialTheme.typography.bodyMedium, color = brand.heroTextMuted)
         }
-        PaywallPricePill(offer, planQuote?.freeTrialPeriod, price)
-        PremiumTrialBadge(trialDaysLeft)
+        PaywallPricePill(offer, planQuote?.plan, planQuote?.freeTrialPeriod, price)
     }
 }
 
@@ -352,11 +359,27 @@ internal fun PremiumPurchaseButton(
             onFinished(error)
         }
     }
-    if (filled) {
-        TlButton(onClick = ::startPurchase, enabled = !buying, modifier = modifier) { Text(text) }
-    } else {
-        TextButton(onClick = ::startPurchase, enabled = !buying, modifier = modifier) { Text(text) }
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        val buttonMod = Modifier.fillMaxWidth()
+        if (filled) {
+            TlButton(onClick = ::startPurchase, enabled = !buying, modifier = buttonMod) { Text(text) }
+        } else {
+            TextButton(onClick = ::startPurchase, enabled = !buying, modifier = buttonMod) { Text(text) }
+        }
+        PendingPurchaseNote()
     }
+}
+
+@Composable
+private fun PendingPurchaseNote() {
+    val notice by rememberPremiumAccess().purchaseNotice.collectAsStateWithLifecycle()
+    if (notice != PremiumPurchaseNotice.PENDING) return
+    Text(
+        text = stringResource(R.string.p0_10_billing_pending),
+        color = LocalBrandPalette.current.goldTagText,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
 }
 
 @Composable
@@ -390,7 +413,7 @@ private fun subscribeLabel(offer: PremiumOfferUiState, plan: PremiumPlan): Strin
 @Composable
 internal fun premiumTermsText(plan: PremiumPlan, offer: PremiumOfferUiState): String {
     val quote = offer.quote?.plan(plan)
-    val price = PremiumOfferPrice.fromPlay(quote?.formattedPrice)
+    val price = quote?.let { PaywallPlanMath.charged(it, LocalLocale.current.platformLocale) }
     val hasTrial = TrialPeriod.parse(quote?.freeTrialPeriod) != null
     return when (PaywallCopy.legal(plan, price != null, hasTrial)) {
         PaywallLegal.NO_PRICE_TRIAL -> stringResource(R.string.paywall_legal_no_price_trial)

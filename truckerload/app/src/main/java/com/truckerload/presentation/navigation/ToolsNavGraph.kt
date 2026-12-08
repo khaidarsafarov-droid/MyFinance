@@ -464,6 +464,6 @@ fun NavGraphBuilder.toolsNavGraph(
         popEnterTransition = { navPopEnter(reduceMotion) },
         popExitTransition = { navPopExit(reduceMotion) },
     ) {
-        PaywallScreen(onBack = { navController.popBackStack() })
+        PaywallScreen(onBack = { navController.popBackStack() }, closeWhenSubscribed = true)
     }
 }

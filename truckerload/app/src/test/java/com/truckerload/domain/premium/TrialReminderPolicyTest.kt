@@ -13,15 +13,29 @@ class TrialReminderPolicyTest {
     private val purchaseTime = trialEnd - TrialReminderPolicy.THIRTY_DAYS_MS
 
     @Test
-    fun trialEnd_usesThirtyDaysWhenPlaySentNoPeriod() {
+    fun trialEnd_doesNotInventThirtyDaysWhenPlaySentNoPeriod() {
+        assertEquals(purchaseTime, TrialReminderPolicy.trialEndMillis(purchaseTime, null))
+        assertEquals(purchaseTime, TrialReminderPolicy.trialEndMillis(purchaseTime, "not-a-period"))
         assertEquals(
-            purchaseTime + TrialReminderPolicy.THIRTY_DAYS_MS,
-            TrialReminderPolicy.trialEndMillis(purchaseTime, null),
+            purchaseTime + 7L * day,
+            TrialReminderPolicy.trialEndMillis(purchaseTime, null, originalJson = """{"offerId":"free-week"}"""),
         )
         assertEquals(
-            purchaseTime + TrialReminderPolicy.THIRTY_DAYS_MS,
-            TrialReminderPolicy.trialEndMillis(purchaseTime, "not-a-period"),
+            purchaseTime + 14L * day,
+            TrialReminderPolicy.trialEndMillis(purchaseTime, null, originalJson = """{"offerTags":["free-2-weeks"]}"""),
         )
+        val unknown = TrialReminderPolicy.trialEndMillis(
+            purchaseTime,
+            null,
+            originalJson = """{"offerId":"mystery"}""",
+            offerTag = "not-a-trial",
+        )
+        assertEquals(purchaseTime, unknown)
+        assertTrue(unknown != purchaseTime + TrialReminderPolicy.THIRTY_DAYS_MS)
+        assertEquals("P7D", TrialReminderPolicy.periodHintFromTag("free-week"))
+        assertEquals("P14D", TrialReminderPolicy.periodHintFromTag("free-2-weeks"))
+        assertEquals(null, TrialReminderPolicy.periodHintFromTag("mystery"))
+        assertEquals(null, TrialReminderPolicy.periodHintFromJson("""{"note":"free-week later"}"""))
     }
 
     @Test

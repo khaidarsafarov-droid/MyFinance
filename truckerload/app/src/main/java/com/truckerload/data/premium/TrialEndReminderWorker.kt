@@ -23,6 +23,7 @@ import com.truckerload.domain.premium.PremiumPolicy
 import com.truckerload.domain.premium.TrialReminderPolicy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CancellationException
 import java.time.ZoneId
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -45,6 +46,8 @@ class TrialEndReminderWorker @AssistedInject constructor(
         // Null means Play did not answer. Keep the reminder that was scheduled while Premium was active.
         val known = try {
             PremiumAccess.get(app).refreshKnown()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             null
         }
