@@ -122,12 +122,7 @@ fun WeeklyRevenueLineChart(
     selectedIndex?.let { index ->
         weeks.getOrNull(index)?.let { week ->
             Text(
-                text = stringResource(
-                    R.string.analytics_chart_week_detail,
-                    week.label,
-                    MoneyFormat.formatCurrency(week.gross),
-                    week.loadCount,
-                ),
+                text = chartWeekDetail(week),
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
                 modifier = Modifier.fillMaxWidth(),
@@ -147,4 +142,3 @@ fun ChartEmptyState(modifier: Modifier = Modifier) {
         )
     }
 }
-

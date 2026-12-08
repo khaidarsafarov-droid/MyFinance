@@ -228,10 +228,10 @@ class HudLayoutTest {
             assertEquals(3, it.buttonCount)
             assertEquals(HudButtonStyle.ICON, it.buttonStyle)
         }
-        // 250×120: gauge left, buttons anchored to the right edge.
+        // 250×120: gauge left, buttons stop short of the padding edge by the dp→px safety margin.
         hudLayoutFor(250f, 120f, ru()).let {
             val last = it.boxes.filter { b -> b.name.matches(Regex("button-\\d")) }.maxBy { b -> b.x }
-            assertEquals(250f - it.padH, last.x + last.w, 0.5f)
+            assertEquals(250f - it.padH - HUD_WIDTH_SAFETY_DP, last.x + last.w, 0.5f)
         }
     }
 

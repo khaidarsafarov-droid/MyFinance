@@ -90,7 +90,7 @@ internal fun HomeLoadCardRow(
     columns: Int,
     settleKey: Any,
     onLoadClick: (String) -> Unit,
-    onDelete: (String) -> Unit,
+    onDelete: (id: String, tripId: String) -> Unit,
     onLoadCamera: (loadId: String, tripId: String, loadDate: String) -> Unit,
     onLoadScan: (loadId: String, tripId: String, loadDate: String) -> Unit,
     modifier: Modifier = Modifier,
@@ -107,7 +107,7 @@ internal fun HomeLoadCardRow(
             SwipeableLoadCard(
                 card = card,
                 onClick = { if (card.id.isNotBlank()) onLoadClick(card.id) },
-                onDelete = { if (card.id.isNotBlank()) onDelete(card.id) },
+                onDelete = { if (card.id.isNotBlank()) onDelete(card.id, card.tripId) },
                 modifier = Modifier
                     .weight(1f)
                     .arriveIfRecent(card.parsedAt),

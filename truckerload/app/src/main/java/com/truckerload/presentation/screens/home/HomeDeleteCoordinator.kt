@@ -19,8 +19,8 @@ import kotlinx.coroutines.launch
  * Soft delete with an Undo window, then hard delete. Owns every delete-related flag the Home
  * journal shows: ids hidden from the list, the Undo target, the last error, and the swipe reset.
  *
- * [scope] is the view model scope. [commitScope] outlives it so a pending delete can still finish
- * from `onCleared`, where the view model scope is already cancelled.
+ * [scope] is the view model scope. [commitScope] is the process IO scope so a pending delete
+ * can still finish from `onCleared`, where the view model scope is already cancelled.
  */
 internal class HomeDeleteCoordinator(
     private val app: Application,
@@ -28,7 +28,6 @@ internal class HomeDeleteCoordinator(
     private val scope: CoroutineScope,
     private val commitScope: CoroutineScope,
     private val optimisticOverlay: MutableStateFlow<Map<String, Load>>,
-    private val tripIdOf: (String) -> String?,
 ) {
     /** IDs being deleted: excluded from the merged list so they cannot reappear via the overlay. */
     private val _pendingDeleteIds = MutableStateFlow<Set<String>>(emptySet())
@@ -64,18 +63,17 @@ internal class HomeDeleteCoordinator(
      * Soft-hides the load immediately and starts an Undo window before the hard delete.
      * Keeps the confirm APIs for callers that still use the dialog path.
      */
-    fun request(loadId: String) {
+    fun request(loadId: String, tripId: String? = null) {
         if (loadId.isBlank()) return
         FeedbackManager.onDeleteGesture()
         val previous = _undoDeleteLoadId.value
         if (previous != null && previous != loadId) {
             commit(previous)
         }
-        val tripId = tripIdOf(loadId)
         optimisticOverlay.update { it - loadId }
         _pendingDeleteIds.update { it + loadId }
         _undoDeleteLoadId.value = loadId
-        DeletedLoadLedger.markPending(app, loadId, tripId)
+        DeletedLoadLedger.markPending(app, loadId, tripId?.trim()?.takeIf { it.isNotBlank() })
         // Commit is driven by the Undo snackbar (Dismissed / timeout) or [commitAllNow]
         // when leaving Home — not by a parallel 5-second timer that races TalkBack.
     }

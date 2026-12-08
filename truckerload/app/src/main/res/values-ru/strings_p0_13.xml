@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_sync_rate_parts_ask">Итог в документе: %1$s.\nЛинейная ставка + топливо + доп. сборы дают %2$s.\nСохранить итог из документа? Или нажмите «Напишу сам» и пришлите нужную сумму.</string>
+    <string name="p0_sync_doc_not_supported">Отправьте фото, PDF или DOCX — этот чат их читает. Для экспорта чата Telegram пришлите messages.html или команду /import.</string>
+    <string name="p0_sync_edit_by_reply">Ответьте в этом чате, чтобы поправить груз. Пришлите ставку, мили или город. Правка остаётся в чате и не открывает «Добавить груз».</string>
+    <string name="p0_sync_load_needs_review">⚠️ Груз распознан, проверьте:\n%1$s\nНажмите «Да», чтобы сохранить. Нажмите «Править» и ответьте в этом чате ставкой, милями или городом.</string>
+    <string name="p0_load_skip_deleted">Пропущен: груз был удалён</string>
+    <string name="p0_load_skip_no_changes">Пропущен: ничего не изменилось</string>
+    <string name="p0_load_skip_auto_off">Пропущен: автообновление выключено</string>
+    <string name="p0_load_replaced_reason">Сохранённый груз заменён этим сообщением</string>
+    <string name="p0_reason_trip_replaced">Номер рейса: %1$s → %2$s</string>
+    <string name="p0_change_rate">Ставка</string>
+    <string name="p0_change_miles">Мили</string>
+    <string name="p0_change_km">Километры</string>
+    <string name="p0_change_stops">Остановки</string>
+    <string name="p0_change_address">Адрес</string>
+    <string name="p0_change_status">Статус остановки</string>
+</resources>

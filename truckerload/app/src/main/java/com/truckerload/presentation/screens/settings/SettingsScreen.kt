@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.settings
 
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -17,11 +18,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.notifications.QuietHours
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.DistanceUnitPolicy
@@ -35,6 +38,7 @@ import com.truckerload.presentation.theme.SoftUiColors
 import com.truckerload.presentation.theme.screenEnterAnimation
 import com.truckerload.presentation.utils.TabletCenteredContent
 import com.truckerload.presentation.utils.useNavigationRail
+import com.truckerload.sync.LoadAlarmTimeFormat
 import com.truckerload.utils.AppLanguageManager
 import java.text.DateFormatSymbols
 
@@ -109,11 +113,16 @@ fun SettingsScreen(
             .replace(".", "")
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
     }
+    val context = LocalContext.current
+    val is24Hour = DateFormat.is24HourFormat(context)
+    val quietClock: (Int) -> String = { stored ->
+        LoadAlarmTimeFormat.formatMinutes(QuietHours.toMinutes(stored), is24Hour, locale)
+    }
     val quietValue = if (quietHoursEnabled) {
         stringResource(
             R.string.settings_quiet_range,
-            SettingsPremiumState.hourLabel(quietHoursStart),
-            SettingsPremiumState.hourLabel(quietHoursEnd),
+            quietClock(quietHoursStart),
+            quietClock(quietHoursEnd),
         )
     } else {
         stringResource(R.string.settings_quiet_off)

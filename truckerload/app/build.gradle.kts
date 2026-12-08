@@ -1,6 +1,8 @@
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.TestComponent
 import com.google.android.libraries.mapsplatform.secrets_gradle_plugin.SecretsPluginExtension
+import java.io.File
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -238,10 +240,22 @@ ksp {
 }
 
 // SDKs the unit tests pin with @Config (28, 33, 34), plus the newest jar Robolectric
-// still resolves up front. Seeded into a local Maven repo so tests do not fetch them.
-val robolectricSdk = configurations.create("robolectricSdk") {
-    isCanBeResolved = true
-    isCanBeConsumed = false
+// still resolves up front. Each version is its own configuration: one configuration
+// would keep only the newest jar, and tests would still download the others.
+val robolectricSdkVersions = listOf(
+    "9-robolectric-4913185-2-i7",
+    "13-robolectric-9030017-i7",
+    "14-robolectric-10818077-i7",
+    "15-robolectric-12650502-i7",
+)
+val robolectricSdkConfigs = robolectricSdkVersions.map { version ->
+    val configName = "robolectricSdk" + version.replace(Regex("[^A-Za-z0-9]"), "")
+    configurations.create(configName) {
+        isCanBeResolved = true
+        isCanBeConsumed = false
+    }.also { cfg ->
+        dependencies.add(cfg.name, "org.robolectric:android-all-instrumented:$version")
+    }
 }
 
 dependencies {
@@ -355,11 +369,6 @@ dependencies {
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.robolectric)
-    // Robolectric otherwise downloads these at test time and CI flakes on Maven.
-    add("robolectricSdk", "org.robolectric:android-all-instrumented:9-robolectric-4913185-2-i7")
-    add("robolectricSdk", "org.robolectric:android-all-instrumented:13-robolectric-9030017-i7")
-    add("robolectricSdk", "org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
-    add("robolectricSdk", "org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(platform(libs.androidx.compose.bom))
@@ -649,25 +658,66 @@ detekt {
 }
 
 // Robolectric screenshot tests (NATIVE graphics) outgrow Gradle's 512 MB default test heap.
-// The SDK jars are copied into a Maven layout first; Robolectric uses a jar it already
-// finds and does not open a second download that has been failing in CI.
+// The SDK jars are copied into a Maven layout first. Robolectric must read that directory
+// instead of downloading android-all again; that download hangs or fails in CI.
 tasks.withType<Test>().configureEach {
     maxHeapSize = "2g"
-    val repo = layout.buildDirectory.dir("robolectric-maven")
-    dependsOn(robolectricSdk)
-    systemProperty("maven.repo.local", repo.get().asFile.absolutePath)
+    val repoDir = layout.buildDirectory.dir("robolectric-maven")
+    val repoPath = repoDir.get().asFile.absolutePath
+    dependsOn(robolectricSdkConfigs)
+    systemProperty("maven.repo.local", repoPath)
+    systemProperty("robolectric.dependency.repo.url", File(repoPath).toURI().toString().trimEnd('/'))
+    systemProperty("robolectric.dependency.repo.id", "localRobolectric")
     doFirst {
-        val root = repo.get().asFile
-        robolectricSdk.resolvedConfiguration.resolvedArtifacts.forEach { artifact ->
-            val id = artifact.moduleVersion.id
-            val groupPath = id.group.replace('.', '/')
-            val dest = root.resolve("$groupPath/${id.name}/${id.version}/${id.name}-${id.version}.jar")
-            dest.parentFile.mkdirs()
-            if (!dest.exists() || dest.length() != artifact.file.length()) {
-                artifact.file.copyTo(dest, overwrite = true)
+        val root = repoDir.get().asFile
+        robolectricSdkConfigs.forEach { cfg ->
+            cfg.resolvedConfiguration.resolvedArtifacts.forEach { artifact ->
+                val id = artifact.moduleVersion.id
+                publishRobolectricMaven(root, artifact.file, id.group, id.name, id.version)
             }
         }
     }
+}
+
+fun publishRobolectricMaven(root: File, artifactFile: File, group: String, name: String, version: String) {
+    val destDir = root.resolve("${group.replace('.', '/')}/$name/$version")
+    destDir.mkdirs()
+    val baseName = "$name-$version"
+    val jar = destDir.resolve("$baseName.jar")
+    if (!jar.exists() || jar.length() != artifactFile.length()) {
+        artifactFile.copyTo(jar, overwrite = true)
+    }
+    val pom = destDir.resolve("$baseName.pom")
+    if (!pom.exists()) {
+        pom.writeText(
+            """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>$group</groupId>
+              <artifactId>$name</artifactId>
+              <version>$version</version>
+            </project>
+            """.trimIndent(),
+        )
+    }
+    listOf(jar, pom).forEach { file ->
+        val checksum = destDir.resolve("${file.name}.sha512")
+        if (!checksum.exists()) checksum.writeText(sha512Hex(file))
+    }
+}
+
+fun sha512Hex(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-512")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            digest.update(buffer, 0, count)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {

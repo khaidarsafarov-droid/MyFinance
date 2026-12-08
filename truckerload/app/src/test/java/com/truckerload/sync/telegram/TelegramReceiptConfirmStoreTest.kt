@@ -102,4 +102,42 @@ class TelegramReceiptConfirmStoreTest {
             com.truckerload.utils.PaycheckSourceFiles.exists(context, path),
         )
     }
+
+    @Test
+    fun save_overwriteDeletesThePreviousFileAndKeepsTheNewOne() {
+        val context = RuntimeEnvironment.getApplication()
+        val previous = com.truckerload.utils.PaycheckSourceFiles.copyFromBytes(
+            context,
+            byteArrayOf(1, 2, 3),
+            "old.pdf",
+        )
+        val replacement = com.truckerload.utils.PaycheckSourceFiles.copyFromBytes(
+            context,
+            byteArrayOf(4, 5, 6),
+            "new.pdf",
+        )
+        val prefs = context.getSharedPreferences("tg_confirm_overwrite", 0)
+        val store = TelegramReceiptConfirmStore(prefs, context)
+        store.save("chat-3", draft(previous))
+        store.save("chat-3", draft(replacement))
+        org.junit.Assert.assertFalse(com.truckerload.utils.PaycheckSourceFiles.exists(context, previous))
+        org.junit.Assert.assertTrue(com.truckerload.utils.PaycheckSourceFiles.exists(context, replacement))
+        assertEquals(replacement, store.load("chat-3")?.sourceFilePath)
+    }
+
+    private fun draft(path: String?) = ReceiptPreview(
+        kind = ReceiptKind.PAYCHECK,
+        amount = 10.0,
+        gallons = null,
+        pricePerGallon = null,
+        date = null,
+        location = null,
+        vendor = null,
+        driverName = null,
+        tripId = null,
+        extractedText = "x",
+        highlightToken = null,
+        sourceFileName = "file.pdf",
+        sourceFilePath = path,
+    )
 }

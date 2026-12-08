@@ -15,6 +15,7 @@ import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.goal.WeeklyGoalCalculator
+import com.truckerload.utils.AppLocale
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,7 @@ import java.util.Locale
 object WidgetStatsLoader {
 
     suspend fun refresh(context: Context): WidgetStats = withContext(Dispatchers.IO) {
+        val localized = AppLocale.wrap(context)
         val appContext = context.applicationContext
         val db = AppDatabase.getInstanceForActiveUser(appContext)
             ?: runCatching { AppDatabase.getInstance(appContext) }.getOrNull()
@@ -63,7 +65,7 @@ object WidgetStatsLoader {
         val rpmTarget = RpmThresholdsStore(appContext).thresholds.value.targetProfit
         val weekRpm = if (goalProgress.totalMiles > 0) grossDollars / goalProgress.totalMiles else 0.0
         val statsLine = if (DisplayUnits.isMetric) {
-            appContext.getString(
+            localized.getString(
                 R.string.home_stats_header_km,
                 goalProgress.loadsCount,
                 grossDollars,
@@ -75,7 +77,7 @@ object WidgetStatsLoader {
                 },
             )
         } else {
-            appContext.getString(
+            localized.getString(
                 R.string.home_stats_header,
                 goalProgress.loadsCount,
                 grossDollars,
@@ -109,7 +111,7 @@ object WidgetStatsLoader {
             dayGross = dayTotals.map { it.gross },
             dayMiles = dayTotals.map { it.miles },
             totalActiveDays = goalProgress.totalActiveDays,
-            updatedAtMillis = System.currentTimeMillis()
+            updatedAtMillis = System.currentTimeMillis(),
         ).also { WidgetDataStore.save(appContext, it) }
     }
 }

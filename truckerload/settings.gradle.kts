@@ -14,6 +14,9 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        val robolectricPrefetch = rootDir.resolve("build/robolectric-prefetch")
+        robolectricPrefetch.mkdirs()
+        maven { url = uri(robolectricPrefetch) }
         google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }

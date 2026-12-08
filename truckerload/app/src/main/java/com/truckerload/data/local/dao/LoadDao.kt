@@ -540,6 +540,9 @@ interface LoadDao {
     /** Live count of loads that were not cancelled; the trial teasers count only these. */
     @Query("SELECT COUNT(*) FROM loads WHERE isCancelled = 0")
     fun watchActiveLoadCount(): Flow<Int>
+
+    @Query("SELECT * FROM loads WHERE id = :loadId")
+    fun watchLoadById(loadId: String): Flow<LoadEntity?>
 }
 
 /** Row for [LoadDao.journalTotals]. */
