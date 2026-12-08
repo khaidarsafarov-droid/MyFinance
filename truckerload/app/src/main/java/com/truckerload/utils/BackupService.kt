@@ -182,70 +182,67 @@ object BackupService {
 
     suspend fun createManualBackup(context: Context): CreateResult? = autoBackupMutex.withLock {
         withContext(Dispatchers.IO) {
-        try {
-            val appContext = context.applicationContext
-            val db = AppDatabase.getInstanceForActiveUser(appContext) ?: return@withContext null
-            val backup = BackupSnapshotBuilder.build(appContext, db)
-            val emptyJournal = !BackupSnapshotBuilder.hasExportableContent(backup)
-            val json = BackupDataCodec.toJson(backup)
-            val jsonBytes = json.toByteArray(Charsets.UTF_8)
-            // Photos and scans present: one zip with backup.json and the original files.
-            val media = BackupArchive.mediaEntries(backup)
-            val withMedia = media.isNotEmpty()
-            val fileName = if (withMedia) {
-                BackupArchive.fileName(backup.exportedAt)
-            } else {
-                BackupSchema.jsonFileName(backup.exportedAt)
+            try {
+                writeManualBackup(context.applicationContext)
+            } catch (e: SQLiteException) {
+                logFailure(TAG, "createManualBackup failed", e)
+                null
+            } catch (e: IOException) {
+                logFailure(TAG, "createManualBackup failed", e)
+                null
+            } catch (e: IllegalArgumentException) {
+                logFailure(TAG, "createManualBackup failed", e)
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IllegalStateException) {
+                logFailure(TAG, "createManualBackup failed", e)
+                null
             }
-            val mimeType = if (withMedia) BackupArchive.MIME else BackupSchema.JSON_MIME
-            val writeBackup: (java.io.OutputStream) -> Unit = { out ->
-                if (withMedia) BackupArchive.write(out, jsonBytes, media) else out.write(jsonBytes)
-            }
-            val storageHelper = StorageHelper(appContext)
-
-            val publicSave = storageHelper.saveToPublicDownloads(
-                fileName,
-                BrandConstants.DOWNLOADS_FOLDER,
-                mimeType,
-                writeBackup,
-            )
-            val usedAppStorage = publicSave == null
-            val saveResult = publicSave ?: run {
-                val file = storageHelper.saveToAppStorage(fileName, "backups", writeBackup)
-                StorageHelper.SaveResult(
-                    storageHelper.getShareableUri(file),
-                    file.absolutePath,
-                )
-            }
-
-            saveCompanionBackup(appContext, fileName, json)
-            CreateResult(
-                save = saveResult,
-                loadCount = backup.loads.size,
-                mimeType = mimeType,
-                usedAppStorage = usedAppStorage,
-                emptyJournal = emptyJournal,
-            )
-        } catch (e: SQLiteException) {
-            logFailure(TAG, "createManualBackup failed", e)
-            null
-        
-        } catch (e: IOException) {
-            logFailure(TAG, "createManualBackup failed", e)
-            null
-        
-        } catch (e: IllegalArgumentException) {
-            logFailure(TAG, "createManualBackup failed", e)
-            null
-        
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: IllegalStateException) {
-            logFailure(TAG, "createManualBackup failed", e)
-            null
-        
         }
+    }
+
+    /** Writes the zip or JSON file. Photos and scans go in one zip with backup.json. */
+    private fun writeManualBackup(appContext: Context): CreateResult? {
+        val db = AppDatabase.getInstanceForActiveUser(appContext) ?: return null
+        val backup = BackupSnapshotBuilder.build(appContext, db)
+        val emptyJournal = !BackupSnapshotBuilder.hasExportableContent(backup)
+        val json = BackupDataCodec.toJson(backup)
+        val jsonBytes = json.toByteArray(Charsets.UTF_8)
+        val media = BackupArchive.mediaEntries(backup)
+        val withMedia = media.isNotEmpty()
+        val fileName = if (withMedia) {
+            BackupArchive.fileName(backup.exportedAt)
+        } else {
+            BackupSchema.jsonFileName(backup.exportedAt)
         }
+        val mimeType = if (withMedia) BackupArchive.MIME else BackupSchema.JSON_MIME
+        val writeBackup: (java.io.OutputStream) -> Unit = { out ->
+            if (withMedia) BackupArchive.write(out, jsonBytes, media) else out.write(jsonBytes)
+        }
+        val storageHelper = StorageHelper(appContext)
+        val publicSave = storageHelper.saveToPublicDownloads(
+            fileName,
+            BrandConstants.DOWNLOADS_FOLDER,
+            mimeType,
+            writeBackup,
+        )
+        val usedAppStorage = publicSave == null
+        val saveResult = publicSave ?: run {
+            val file = storageHelper.saveToAppStorage(fileName, "backups", writeBackup)
+            StorageHelper.SaveResult(
+                storageHelper.getShareableUri(file),
+                file.absolutePath,
+            )
+        }
+        saveCompanionBackup(appContext, fileName, json)
+        return CreateResult(
+            save = saveResult,
+            loadCount = backup.loads.size,
+            mimeType = mimeType,
+            usedAppStorage = usedAppStorage,
+            emptyJournal = emptyJournal,
+        )
     }
 
     fun shareBackupFile(context: Context, uri: Uri, mimeType: String = BackupSchema.JSON_MIME) {
