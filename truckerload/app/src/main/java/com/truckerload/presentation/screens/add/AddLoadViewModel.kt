@@ -10,12 +10,6 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.normalizeTripId
-import com.truckerload.domain.parser.FieldConfidence
-import com.truckerload.domain.parser.LoadCompleteness
-import com.truckerload.domain.parser.LoadDraftFields
-import com.truckerload.domain.parser.LoadField
-import com.truckerload.domain.parser.LoadReview
-import com.truckerload.domain.parser.LoadReviewAnalyzer
 import com.truckerload.domain.parser.ManualLoadFactory
 import com.truckerload.domain.parser.PasteParseGap
 import com.truckerload.domain.parser.PasteParseHint
@@ -43,54 +37,6 @@ import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
-data class LoadAlarmPromptState(
-    val loadId: String,
-    val tripId: String,
-    val pickupMillis: Long,
-    val availablePresets: List<LoadAlarmPlanner.Preset>,
-    val showCustomPicker: Boolean = false,
-    val customError: String? = null,
-)
-
-data class AddLoadUiState(
-    val mode: AddLoadInputMode = AddLoadInputMode.MANUAL,
-    val rawText: String = "",
-    val manual: ManualLoadFields = ManualLoadFields(),
-    val documentName: String? = null,
-    val isExtractingDocument: Boolean = false,
-    val error: String? = null,
-    val isSaving: Boolean = false,
-    val savedLoad: Load? = null,
-    val alarmPrompt: LoadAlarmPromptState? = null,
-    val previewLoad: Load? = null,
-    val isParsingPreview: Boolean = false,
-    val previewHint: String? = null,
-    val equipmentType: EquipmentType? = null,
-    /** Gaps in the imported draft; drives the review card. */
-    val completeness: LoadCompleteness? = null,
-    /** Confidence, warnings, broker and windows of the last imported text; null for typed loads. */
-    val review: LoadReview? = null,
-    /** Set when save is held back until the driver confirms an incomplete load. */
-    val confirmIncomplete: LoadCompleteness? = null,
-    val showFieldErrors: Boolean = false,
-    val fieldErrorNonce: Int = 0,
-    val draftBaseline: String? = null,
-) {
-    fun draftSignature(): String = FormDraft.addLoad(
-        mode = mode.name,
-        rawText = rawText,
-        tripId = manual.tripId,
-        date = manual.date,
-        rate = manual.rate,
-        miles = manual.miles,
-        points = manual.allPoints(),
-        equipment = equipmentType?.name.orEmpty(),
-        documentName = documentName.orEmpty(),
-    )
-
-    val isDirty: Boolean get() = FormDraft.isDirty(draftBaseline, draftSignature())
-}
-
 @HiltViewModel
 class AddLoadViewModel @Inject constructor(
     application: Application,
@@ -99,9 +45,14 @@ class AddLoadViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
 ) : AndroidViewModel(application) {
 
+    private val rawDraft = AddLoadRawDraftStore(application.cacheDir, savedStateHandle)
+    private val background = AddLoadBackgroundWork(aiRepository)
+    private var pendingTripUpdate: Load? = null
+    private var rawWriteJob: Job? = null
+
     private val _uiState = MutableStateFlow(
         AddLoadUiState(
-            rawText = savedStateHandle[KEY_RAW] ?: "",
+            rawText = AddLoadInputPrep.cap(rawDraft.restore()),
             // Always open on the manual form. A restored paste stays in rawText
             // until the driver chooses Paste; inferring Paste from leftover text
             // was opening this screen on the paste field.
@@ -115,10 +66,19 @@ class AddLoadViewModel @Inject constructor(
     private var previewGeneration = 0
 
     init {
-        UserBrokerTemplateStore.publish(getApplication())
+        val restored = _uiState.value.rawText
+        if (!rawDraft.isSynced(restored)) {
+            if (restored.isEmpty()) rawDraft.clear() else rememberRaw(restored)
+        }
         _uiState.update { captureBaseline(it) }
-        val initial = _uiState.value.rawText
-        if (initial.isNotBlank()) schedulePreview(initial)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                UserBrokerTemplateStore.publish(getApplication())
+            } finally {
+                background.markTemplatesReady()
+            }
+        }
+        if (restored.isNotBlank()) schedulePreview(restored)
     }
 
     private fun captureBaseline(state: AddLoadUiState): AddLoadUiState {
@@ -137,17 +97,26 @@ class AddLoadViewModel @Inject constructor(
     }
 
     fun setRawText(value: String) {
-        savedStateHandle[KEY_RAW] = value
+        val text = AddLoadInputPrep.cap(value)
+        rememberRaw(text)
         _uiState.update {
             it.copy(
-                rawText = value,
+                rawText = text,
                 error = null,
                 previewLoad = null,
                 previewHint = null,
-                isParsingPreview = value.isNotBlank(),
+                isParsingPreview = text.isNotBlank(),
             )
         }
-        schedulePreview(value)
+        schedulePreview(text)
+    }
+
+    private fun rememberRaw(text: String) {
+        val generation = rawDraft.stage(text)
+        rawWriteJob?.cancel()
+        rawWriteJob = viewModelScope.launch(Dispatchers.IO) {
+            rawDraft.writeIfCurrent(generation, text)
+        }
     }
 
     fun setManualTripId(value: String) = updateManual { it.copy(tripId = value) }
@@ -160,6 +129,8 @@ class AddLoadViewModel @Inject constructor(
 
     fun importDocument(uri: Uri, mimeType: String?) {
         if (_uiState.value.isExtractingDocument) return
+        rawWriteJob?.cancel()
+        rawDraft.clear()
         val name = uri.lastPathSegment?.substringAfterLast('/') ?: mimeType
         val blank = ManualLoadFields(date = todayIso())
         _uiState.update {
@@ -180,17 +151,17 @@ class AddLoadViewModel @Inject constructor(
             val result = withContext(Dispatchers.IO) {
                 LoadDocumentTextExtractor(getApplication()).extract(uri, mimeType)
             }
-            result
-                .onSuccess { text -> applyDocumentText(text, name) }
-                .onFailure {
-                    _uiState.update {
-                        it.copy(
-                            error = getApplication<Application>().getString(
-                                com.truckerload.R.string.add_load_document_failed,
-                            ),
-                        )
-                    }
+            if (result.isSuccess) {
+                applyDocumentText(result.getOrThrow(), name)
+            } else {
+                _uiState.update {
+                    it.copy(
+                        error = getApplication<Application>().getString(
+                            com.truckerload.R.string.add_load_document_failed,
+                        ),
+                    )
                 }
+            }
             _uiState.update { it.copy(isExtractingDocument = false) }
         }
     }
@@ -200,7 +171,7 @@ class AddLoadViewModel @Inject constructor(
         // FIX: atomic isSaving gate — two taps were able to insert two loads
         var accepted = false
         _uiState.update { state ->
-            if (state.isSaving) return@update state
+            if (state.isSaving || state.existingTripId != null) return@update state
             accepted = true
             state.copy(isSaving = true, error = null)
         }
@@ -251,28 +222,40 @@ class AddLoadViewModel @Inject constructor(
         return scheduleAlarm(triggerAtMillis)
     }
 
-    private fun applyDocumentText(text: String, fileName: String? = null) {
-        savedStateHandle[KEY_RAW] = text
+    private suspend fun applyDocumentText(text: String, fileName: String? = null) {
         previewJob?.cancel()
-        val draft = aiRepository.extractLoadFields(text, fileName)
+        val prepared = background.extract(text, fileName)
+        if (prepared == null) {
+            rawWriteJob?.cancel()
+            rawDraft.clear()
+            _uiState.update {
+                it.copy(
+                    rawText = "",
+                    isParsingPreview = false,
+                    error = getApplication<Application>().getString(
+                        com.truckerload.R.string.add_load_document_failed,
+                    ),
+                )
+            }
+            return
+        }
+        rememberRaw(prepared.text)
         val fallbackDate = _uiState.value.manual.date.ifBlank { todayIso() }
-        val fields = ManualLoadFields.fromDraft(draft, fallbackDate)
+        val fields = ManualLoadFields.fromDraft(prepared.draft, fallbackDate)
         _uiState.update {
             it.copy(
-                rawText = text,
+                rawText = prepared.text,
                 error = null,
                 previewLoad = null,
                 previewHint = null,
                 isParsingPreview = false,
                 manual = fields,
                 completeness = fields.completeness(),
-                review = reviewOf(text, draft),
+                review = prepared.review,
                 confirmIncomplete = null,
             )
         }
     }
-
-    private fun reviewOf(text: String, draft: LoadDraftFields) = LoadReviewAnalyzer.analyze(text, draft)
 
     private fun updateManual(transform: (ManualLoadFields) -> ManualLoadFields) {
         _uiState.update { state ->
@@ -298,6 +281,21 @@ class AddLoadViewModel @Inject constructor(
         _uiState.update { it.copy(confirmIncomplete = null, isSaving = false) }
     }
 
+    fun confirmExistingTripUpdate(saveErrorFormatter: (String) -> String, onOptimisticInsert: ((Load) -> Unit)?) {
+        val incoming = pendingTripUpdate ?: return
+        if (_uiState.value.existingTripId == null) return
+        pendingTripUpdate = null
+        _uiState.update {
+            it.copy(existingTripId = null, replaceExistingTrip = true, isSaving = true, error = null)
+        }
+        persistLoad(incoming, saveErrorFormatter, onOptimisticInsert)
+    }
+
+    fun dismissExistingTrip() {
+        pendingTripUpdate = null
+        _uiState.update { it.copy(existingTripId = null, replaceExistingTrip = false, isSaving = false) }
+    }
+
     private fun schedulePreview(value: String) {
         previewJob?.cancel()
         if (value.isBlank()) {
@@ -309,15 +307,15 @@ class AddLoadViewModel @Inject constructor(
             delay(PREVIEW_DEBOUNCE_MS)
             if (generation != previewGeneration || _uiState.value.rawText != value) return@launch
             _uiState.update { it.copy(isParsingPreview = true, previewHint = null) }
-            aiRepository.parseLoadFromUserInput(value)
+            val parsed = background.parse(value)
+            if (generation != previewGeneration || _uiState.value.rawText != value) return@launch
+            parsed
                 .onSuccess { load ->
-                    if (generation != previewGeneration || _uiState.value.rawText != value) return@launch
                     _uiState.update {
                         it.copy(previewLoad = load, isParsingPreview = false, previewHint = null)
                     }
                 }
                 .onFailure {
-                    if (generation != previewGeneration || _uiState.value.rawText != value) return@launch
                     _uiState.update {
                         it.copy(
                             previewLoad = null,
@@ -400,11 +398,13 @@ class AddLoadViewModel @Inject constructor(
             val parseResult = if (cached != null && cached.rawMessage == text) {
                 Result.success(cached)
             } else {
-                aiRepository.parseLoadFromUserInput(text)
+                background.parse(text)
             }
-            parseResult
-                .onSuccess { persistLoad(it, saveErrorFormatter, onOptimisticInsert) }
-                .onFailure { fallBackToReview(text, parseFailedFallback) }
+            if (parseResult.isSuccess) {
+                persistLoad(parseResult.getOrThrow(), saveErrorFormatter, onOptimisticInsert)
+            } else {
+                fallBackToReview(text, parseFailedFallback)
+            }
         }
     }
 
@@ -412,20 +412,23 @@ class AddLoadViewModel @Inject constructor(
      * Pasted text that does not parse into a full load is not an error: keep whatever
      * fields were recognized and let the driver complete and confirm them.
      */
-    private fun fallBackToReview(text: String, parseFailedFallback: String) {
-        val draft = aiRepository.extractLoadFields(text)
-        if (draft.isEmpty()) {
+    private suspend fun fallBackToReview(text: String, parseFailedFallback: String) {
+        val prepared = background.extract(text)
+        if (prepared == null || prepared.draft.isEmpty()) {
             _uiState.update { it.copy(isSaving = false, error = parseFailedFallback) }
             return
         }
-        val fields = ManualLoadFields.fromDraft(draft, _uiState.value.manual.date.ifBlank { todayIso() })
+        val fields = ManualLoadFields.fromDraft(
+            prepared.draft,
+            _uiState.value.manual.date.ifBlank { todayIso() },
+        )
         _uiState.update {
             it.copy(
                 isSaving = false,
                 mode = AddLoadInputMode.MANUAL,
                 manual = fields,
                 completeness = fields.completeness(),
-                review = reviewOf(text, draft),
+                review = prepared.review,
                 confirmIncomplete = null,
                 error = getApplication<Application>().getString(
                     com.truckerload.R.string.add_load_review_needed,
@@ -434,77 +437,96 @@ class AddLoadViewModel @Inject constructor(
         }
     }
 
-    @Suppress("LongMethod")
     private fun persistLoad(load: Load, saveErrorFormatter: (String) -> String, onOptimisticInsert: ((Load) -> Unit)?) {
         viewModelScope.launch {
             try {
                 val typed = LoadDateRepair.ensureDate(load).withReportingWeek()
-                // FIX: same Trip ID must update (unique tripId) instead of crashing / orphaning stops
-                val tripId = typed.tripId.trim()
-                val existing = if (tripId.isNotBlank()) {
-                    loadRepository.getByTripId(tripId)
-                        ?: loadRepository.getByTripId(normalizeTripId(tripId))
-                } else {
-                    null
-                }
-                val persisted = if (existing != null) {
-                    val updated = typed.copy(id = existing.id, parsedAt = existing.parsedAt)
-                    loadRepository.updateLoad(updated)
-                    updated
-                } else {
-                    loadRepository.insertLoad(typed, reviveDeleted = true)
-                    typed
-                }
-                // FIX: alarm / journal must use the Room row id after an update
+                val existing = findExisting(typed.tripId)
+                if (pauseForExistingTrip(existing, typed)) return@launch
+                val persisted = storeResolvedLoad(existing, typed)
                 onOptimisticInsert?.invoke(persisted)
-                savedStateHandle[KEY_RAW] = ""
-                val pickup = getFirstPickUpMillis(persisted)
-                val offer = pickup?.let { LoadAlarmPlanner.buildOffer(it, System.currentTimeMillis()) }
-                val alarmPrompt = if (offer != null && offer.canOffer) {
-                    LoadAlarmPromptState(
-                        loadId = persisted.id,
-                        tripId = persisted.tripId,
-                        pickupMillis = offer.pickupMillis,
-                        availablePresets = offer.availablePresets,
-                    )
-                } else {
-                    null
-                }
-                _uiState.update {
-                    it.copy(
-                        isSaving = false,
-                        savedLoad = persisted,
-                        rawText = "",
-                        manual = ManualLoadFields(date = todayIso()),
-                        documentName = null,
-                        alarmPrompt = alarmPrompt,
-                        previewLoad = null,
-                        previewHint = null,
-                        isParsingPreview = false,
-                        completeness = null,
-                        review = null,
-                        confirmIncomplete = null,
-                    )
-                }
+                showSaved(persisted)
             } catch (e: SQLiteException) {
-                _uiState.update {
-                    it.copy(isSaving = false, error = saveErrorFormatter(e.message.orEmpty()))
-                }
+                failSave(saveErrorFormatter, e.message.orEmpty())
             } catch (e: IOException) {
-                _uiState.update {
-                    it.copy(isSaving = false, error = saveErrorFormatter(e.message.orEmpty()))
-                }
+                failSave(saveErrorFormatter, e.message.orEmpty())
             } catch (e: IllegalArgumentException) {
-                _uiState.update {
-                    it.copy(isSaving = false, error = saveErrorFormatter(e.message.orEmpty()))
-                }
+                failSave(saveErrorFormatter, e.message.orEmpty())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IllegalStateException) {
-                _uiState.update {
-                    it.copy(isSaving = false, error = saveErrorFormatter(e.message.orEmpty()))
-                }
+                failSave(saveErrorFormatter, e.message.orEmpty())
             }
+        }
+    }
+
+    private suspend fun findExisting(tripId: String): Load? {
+        val trimmed = tripId.trim()
+        if (trimmed.isBlank()) return null
+        return loadRepository.getByTripId(trimmed)
+            ?: loadRepository.getByTripId(normalizeTripId(trimmed))
+    }
+
+    /** True when the driver must confirm before this Trip ID is overwritten. */
+    private fun pauseForExistingTrip(existing: Load?, typed: Load): Boolean {
+        val replacing = _uiState.value.replaceExistingTrip
+        if (existing == null || replacing) {
+            if (replacing) _uiState.update { it.copy(replaceExistingTrip = false) }
+            return false
+        }
+        pendingTripUpdate = typed
+        val label = existing.tripId.ifBlank { typed.tripId.trim() }
+        _uiState.update { it.copy(isSaving = false, existingTripId = label) }
+        return true
+    }
+
+    private suspend fun storeResolvedLoad(existing: Load?, typed: Load): Load {
+        if (existing == null) {
+            loadRepository.insertLoad(typed, reviveDeleted = true)
+            return typed
+        }
+        val updated = mergeExistingTripLoad(existing, typed)
+        loadRepository.updateLoad(updated)
+        return updated
+    }
+
+    private fun failSave(saveErrorFormatter: (String) -> String, message: String) {
+        _uiState.update { it.copy(isSaving = false, error = saveErrorFormatter(message)) }
+    }
+
+    private fun showSaved(persisted: Load) {
+        pendingTripUpdate = null
+        rawWriteJob?.cancel()
+        rawDraft.clear()
+        val pickup = getFirstPickUpMillis(persisted)
+        val offer = pickup?.let { LoadAlarmPlanner.buildOffer(it, System.currentTimeMillis()) }
+        val alarmPrompt = if (offer != null && offer.canOffer) {
+            LoadAlarmPromptState(
+                loadId = persisted.id,
+                tripId = persisted.tripId,
+                pickupMillis = offer.pickupMillis,
+                availablePresets = offer.availablePresets,
+            )
+        } else {
+            null
+        }
+        _uiState.update {
+            it.copy(
+                isSaving = false,
+                savedLoad = persisted,
+                rawText = "",
+                manual = ManualLoadFields(date = todayIso()),
+                documentName = null,
+                alarmPrompt = alarmPrompt,
+                previewLoad = null,
+                previewHint = null,
+                isParsingPreview = false,
+                completeness = null,
+                review = null,
+                confirmIncomplete = null,
+                existingTripId = null,
+                replaceExistingTrip = false,
+            )
         }
     }
 
@@ -531,23 +553,8 @@ class AddLoadViewModel @Inject constructor(
     }
 
     companion object {
-        private const val KEY_RAW = "add_load_raw_text"
         private const val KEY_DRAFT = "add_load_draft_baseline"
         private const val PREVIEW_DEBOUNCE_MS = 450L
         private const val MIN_PREVIEW_CHARS = 40
     }
-}
-
-/** A field the driver edited by hand is no longer "please check". */
-internal fun LoadReview.afterEdit(before: ManualLoadFields, after: ManualLoadFields): LoadReview {
-    val edited = buildSet {
-        if (before.rate != after.rate) add(LoadField.RATE)
-        if (before.miles != after.miles) add(LoadField.MILES)
-        if (before.pointA != after.pointA) add(LoadField.PICKUP)
-        if (before.pointB != after.pointB) add(LoadField.DELIVERY)
-        if (before.tripId != after.tripId) add(LoadField.TRIP_ID)
-        if (before.date != after.date) add(LoadField.DATE)
-    }
-    if (edited.isEmpty()) return this
-    return copy(confidence = confidence + edited.associateWith { FieldConfidence.HIGH })
 }

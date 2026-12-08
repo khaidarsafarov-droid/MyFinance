@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_load_existing_trip_title">Обновить этот груз?</string>
+    <string name="add_load_existing_trip_message">Груз с таким Trip ID уже есть — обновить?</string>
+    <string name="add_load_existing_trip_update">Обновить</string>
+</resources>
