@@ -652,6 +652,17 @@
 
     <issue
         id="GradleDependency"
+        message="A newer version of net.zetetic:sqlcipher-android than 4.20.0 is available: 4.21.0"
+        errorLine1="sqlcipher = &quot;4.20.0&quot;"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="29"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
         message="A newer version of androidx.navigation:navigation-compose than 2.9.8 is available: 2.10.2"
         errorLine1="navigationCompose = &quot;2.9.8&quot;"
         errorLine2="                    ~~~~~~~">
