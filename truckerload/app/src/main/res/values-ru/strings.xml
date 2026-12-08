@@ -586,7 +586,6 @@
     <string name="add_diesel_price_per_gallon">Цена за галлон</string>
     <string name="add_diesel_discount_price">Цена со скидкой</string>
     <string name="add_diesel_location">Локация</string>
-    <string name="add_diesel_paid_total">Сумма со скидкой: %1$s</string>
     <string name="add_diesel_you_saved">Вы сэкономили: %1$s</string>
     <string name="add_diesel_gallons_preview">%1$s гал</string>
     <string name="add_diesel_summary_paid">К оплате: %1$s</string>
@@ -615,8 +614,6 @@
     <string name="diesel_filter_all_days">Все дни</string>
     <string name="diesel_filter_pick_date">Выбрать число</string>
     <string name="diesel_week_total">За неделю: %1$s</string>
-    <string name="diesel_card_meta_with_discount">%1$s · $%2$.2f/гал → $%3$.2f/гал</string>
-    <string name="diesel_card_meta_list_only">%1$s · $%2$.2f/гал</string>
     <string name="diesel_card_meta_saved_suffix"> · −%1$s</string>
     <string name="diesel_import_action">Импорт из Excel</string>
     <string name="diesel_import_loading">Чтение файла…</string>
@@ -624,13 +621,10 @@
     <string name="diesel_import_error">Ошибка импорта: %1$s</string>
     <string name="diesel_import_preview_title">Импорт дизеля из файла</string>
     <string name="diesel_import_conflict_title">За эту неделю уже есть заправки</string>
-    <string name="diesel_import_week_subtitle">Неделя %1$s · %2$d заправок в файле</string>
     <string name="diesel_import_driver">Водитель: %1$s</string>
     <string name="diesel_import_compare_title">Сравнение</string>
     <string name="diesel_import_compare_in_app">В приложении</string>
     <string name="diesel_import_compare_file">В файле</string>
-    <string name="diesel_import_compare_line">%1$s: %2$d заправок · %3$s · %4$s гал</string>
-    <string name="diesel_import_compare_delta">Разница: %1$s · %2$s гал</string>
     <string name="diesel_import_existing_title">Уже в приложении</string>
     <string name="diesel_import_from_file_title">Из файла</string>
     <string name="diesel_import_add_from_file">Добавить из файла (оставить свои)</string>
@@ -1719,8 +1713,6 @@
     <string name="profile_miles_caption_km">километры</string>
     <string name="sync_stats_km">📊 Статистика:\nВсего грузов: %1$d\nНа этой неделе: %2$d\nВаловой за неделю: $%3$s\nКилометры за неделю: %4$s</string>
     <string name="sync_restore_manual_added_km">✅ Груз #%1$s добавлен: %2$.0f км за $%3$s</string>
-    <string name="diesel_card_meta_with_discount_km">%1$s · $%2$.2f/л → $%3$.2f/л</string>
-    <string name="diesel_card_meta_list_only_km">%1$s · $%2$.2f/л</string>
     <string name="workbook_col_distance_km">Км</string>
     <string name="workbook_col_volume_km">Литры</string>
     <string name="workbook_col_price_km">Цена / л</string>

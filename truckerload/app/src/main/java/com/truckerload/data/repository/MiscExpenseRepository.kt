@@ -15,11 +15,12 @@ import kotlinx.coroutines.withContext
 class MiscExpenseRepository(
     private val db: AppDatabase,
     private val appContext: Context,
+    private val effects: JournalWriteEffects = JournalWriteEffects.Installed,
 ) {
     private val dao = db.miscExpenseDao()
 
-    fun observeAll(): Flow<List<MiscExpense>> =
-        dao.observeAll().map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.IO)
+    @Suppress("MaxLineLength")
+    fun observeAll(): Flow<List<MiscExpense>> = dao.observeAll().map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.IO)
 
     suspend fun getAllOnce(): List<MiscExpense> = withContext(Dispatchers.IO) {
         dao.getAll().map { it.toDomain() }
@@ -33,19 +34,22 @@ class MiscExpenseRepository(
             }
         }
         dao.upsert(expense.toEntity())
+        effects.onBackupWorthyWrite()
+        effects.onDataChanged()
     }
 
     suspend fun delete(id: Int) = withContext(Dispatchers.IO) {
         val previous = dao.getById(id)?.receiptPhotoPath
         dao.deleteById(id)
         MiscExpenseReceiptStore.deleteIfManaged(appContext, previous)
+        effects.onBackupWorthyWrite()
+        effects.onDataChanged()
     }
 
     /** Drop a camera/gallery file that was never saved to Room. */
-    suspend fun discardUnsavedReceipt(currentPath: String?, initialPath: String?) =
-        withContext(Dispatchers.IO) {
-            if (!currentPath.isNullOrBlank() && currentPath != initialPath) {
-                MiscExpenseReceiptStore.deleteIfManaged(appContext, currentPath)
-            }
+    suspend fun discardUnsavedReceipt(currentPath: String?, initialPath: String?) = withContext(Dispatchers.IO) {
+        if (!currentPath.isNullOrBlank() && currentPath != initialPath) {
+            MiscExpenseReceiptStore.deleteIfManaged(appContext, currentPath)
         }
+    }
 }

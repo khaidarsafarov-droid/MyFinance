@@ -34,10 +34,11 @@ class DieselFillCardMetaFormatterTest {
     fun format_showsListAndDiscountPricePerGallon() {
         val line = DieselFillCardMetaFormatter.format(
             diesel = diesel(),
-            withDiscountFormat = "%1\$s · \$%2\$.2f/gal → \$%3\$.2f/gal",
-            listOnlyFormat = "%1\$s · \$%2\$.2f/gal",
+            withDiscountFormat = "%1\$s · %2\$s → %3\$s",
+            listOnlyFormat = "%1\$s · %2\$s",
             savedSuffixFormat = " · −%1\$s",
             formatSavedAmount = { String.format(java.util.Locale.US, "%.2f", it) },
+            locale = java.util.Locale.US,
         )
         assertTrue(line.contains("500.00 gal"))
         assertTrue(line.contains("5.20"))
@@ -50,12 +51,13 @@ class DieselFillCardMetaFormatterTest {
     fun format_withoutDiscount_showsListPriceOnly() {
         val line = DieselFillCardMetaFormatter.format(
             diesel = diesel(discountPricePerGallon = null),
-            withDiscountFormat = "%1\$s · \$%2\$.2f/gal → \$%3\$.2f/gal",
-            listOnlyFormat = "%1\$s · \$%2\$.2f/gal",
+            withDiscountFormat = "%1\$s · %2\$s → %3\$s",
+            listOnlyFormat = "%1\$s · %2\$s",
             savedSuffixFormat = " · −%1\$s",
             formatSavedAmount = { it.toString() },
+            locale = java.util.Locale.US,
         )
-        assertEquals("500.00 gal · \$5.20/gal", line)
+        assertEquals("500.00 gal · \$5.200/gal", line)
     }
 
     @Test
@@ -66,7 +68,24 @@ class DieselFillCardMetaFormatterTest {
             listOnlyFormat = "",
             savedSuffixFormat = "",
             formatSavedAmount = { it.toString() },
+            locale = java.util.Locale.US,
         )
         assertEquals("500.00 gal", line)
+    }
+
+    @Test
+    fun format_keepsThreeDecimalPumpPrice() {
+        val line = DieselFillCardMetaFormatter.format(
+            diesel = diesel(gallons = 86.4, pricePerGallon = 3.899, discountPricePerGallon = 3.649),
+            withDiscountFormat = "%1\$s · %2\$s → %3\$s",
+            listOnlyFormat = "%1\$s · %2\$s",
+            savedSuffixFormat = "",
+            formatSavedAmount = { it.toString() },
+            locale = java.util.Locale.US,
+        )
+        assertTrue(line, line.contains("\$3.899/gal"))
+        assertTrue(line, line.contains("\$3.649/gal"))
+        assertTrue(!line.contains("\$3.90"))
+        assertTrue(!line.contains("\$3.65/"))
     }
 }
