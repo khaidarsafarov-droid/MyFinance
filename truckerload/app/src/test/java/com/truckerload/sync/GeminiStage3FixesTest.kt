@@ -30,9 +30,10 @@ class GeminiStage3FixesTest {
     fun alarmLabel_isStableAcrossThreads() {
         val zone = ZoneId.of("America/New_York")
         val millis = ZonedDateTime.of(2026, 3, 4, 7, 5, 0, 0, zone).toInstant().toEpochMilli()
+        val zoned = Instant.ofEpochMilli(millis).atZone(zone)
         val expectedLabel = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
             .withLocale(Locale.US)
-            .format(Instant.ofEpochMilli(millis).atZone(zone))
+            .format(zoned) + " " + DateTimeFormatter.ofPattern("z", Locale.US).format(zoned)
         assertEquals(expectedLabel, LoadAlarmReceiver.formatPickupLabel(millis, zone, Locale.US))
         val pool = Executors.newFixedThreadPool(THREADS)
         try {

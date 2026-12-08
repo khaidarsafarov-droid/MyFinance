@@ -14,7 +14,9 @@ import com.truckerload.domain.parser.ManualLoadFactory
 import com.truckerload.domain.parser.PasteParseGap
 import com.truckerload.domain.parser.PasteParseHint
 import com.truckerload.sync.LoadAlarmPlanner
+import com.truckerload.sync.LoadAlarmScheduleResult
 import com.truckerload.sync.LoadAlarmScheduler
+import com.truckerload.sync.LoadAlarmStore
 import com.truckerload.sync.telegram.UserBrokerTemplateStore
 import com.truckerload.utils.LoadDateRepair
 import com.truckerload.utils.LoadDocumentTextExtractor
@@ -207,19 +209,20 @@ class AddLoadViewModel @Inject constructor(
         }
     }
 
-    fun schedulePresetAlarm(preset: LoadAlarmPlanner.Preset): Boolean {
-        val prompt = _uiState.value.alarmPrompt ?: return false
-        return scheduleAlarm(LoadAlarmPlanner.triggerAt(prompt.pickupMillis, preset.hoursBefore))
+    fun schedulePresetAlarm(preset: LoadAlarmPlanner.Preset): LoadAlarmScheduleResult {
+        val prompt = _uiState.value.alarmPrompt ?: return LoadAlarmScheduleResult.REJECTED
+        val triggerAt = LoadAlarmPlanner.triggerAt(prompt.pickupMillis, preset.hoursBefore)
+        return scheduleAlarm(triggerAt)
     }
 
-    fun scheduleCustomAlarm(triggerAtMillis: Long, invalidTimeMessage: String): Boolean {
-        val prompt = _uiState.value.alarmPrompt ?: return false
+    fun scheduleCustomAlarm(triggerAtMillis: Long, invalidTimeMessage: String): LoadAlarmScheduleResult {
+        val prompt = _uiState.value.alarmPrompt ?: return LoadAlarmScheduleResult.REJECTED
         val now = System.currentTimeMillis()
-        if (!LoadAlarmPlanner.isValidAlarmTime(triggerAtMillis, prompt.pickupMillis, now)) {
+        val valid = LoadAlarmPlanner.isValidAlarmTime(triggerAtMillis, prompt.pickupMillis, now)
+        if (!valid) {
             _uiState.update { it.copy(alarmPrompt = prompt.copy(customError = invalidTimeMessage)) }
-            return false
         }
-        return scheduleAlarm(triggerAtMillis)
+        return if (valid) scheduleAlarm(triggerAtMillis) else LoadAlarmScheduleResult.REJECTED
     }
 
     private suspend fun applyDocumentText(text: String, fileName: String? = null) {
@@ -530,17 +533,21 @@ class AddLoadViewModel @Inject constructor(
         }
     }
 
-    private fun scheduleAlarm(triggerAtMillis: Long): Boolean {
-        val prompt = _uiState.value.alarmPrompt ?: return false
-        val ok = LoadAlarmScheduler.schedule(
+    private fun scheduleAlarm(triggerAtMillis: Long): LoadAlarmScheduleResult {
+        val prompt = _uiState.value.alarmPrompt ?: return LoadAlarmScheduleResult.REJECTED
+        val result = LoadAlarmScheduler.schedule(
             context = getApplication(),
-            loadId = prompt.loadId,
-            tripId = prompt.tripId,
-            triggerAtMillis = triggerAtMillis,
-            pickupMillis = prompt.pickupMillis,
+            entry = LoadAlarmStore.Entry(
+                loadId = prompt.loadId,
+                tripId = prompt.tripId,
+                triggerAtMillis = triggerAtMillis,
+                pickupMillis = prompt.pickupMillis,
+            ),
         )
-        if (ok) _uiState.update { it.copy(alarmPrompt = null) }
-        return ok
+        if (result == LoadAlarmScheduleResult.SCHEDULED) {
+            _uiState.update { it.copy(alarmPrompt = null) }
+        }
+        return result
     }
 
     private fun todayIso(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
