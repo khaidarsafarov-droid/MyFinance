@@ -20,13 +20,14 @@ import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.PremiumPlanQuote
 import com.truckerload.domain.premium.PremiumPolicy
+import com.truckerload.domain.premium.PremiumPurchaseNotice
 import com.truckerload.domain.premium.TrialPurchaseObservation
 import com.truckerload.utils.logFailure
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,7 +36,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.resume
 
 /**
@@ -69,9 +71,12 @@ class BillingManager(context: Context) {
     /** true — активная подписка или бесплатный месяц Play; false — нет или истекла. */
     val isSubscribed: StateFlow<Boolean> = _isSubscribed.asStateFlow()
 
-    private var reconnectAttempt = 0
-    private var connecting: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
-    private val reconnectScheduled = AtomicBoolean(false)
+    private val _purchaseNotice = MutableStateFlow<PremiumPurchaseNotice?>(null)
+
+    /** Set while Play reports [Purchase.PurchaseState.PENDING]. Cleared once Premium is active. */
+    val purchaseNotice: StateFlow<PremiumPurchaseNotice?> = _purchaseNotice.asStateFlow()
+
+    private val connectingRef = AtomicReference<CompletableDeferred<Boolean>?>(null)
 
     private val client: BillingClient = BillingClient.newBuilder(app)
         .setListener { result, purchases -> onPurchasesUpdated(result, purchases) }
@@ -114,7 +119,6 @@ class BillingManager(context: Context) {
         val active = applyPurchases(purchases)
         cache.save(active)
         _isSubscribed.value = active
-        reconnectAttempt = 0
         return active
     }
 
@@ -126,9 +130,11 @@ class BillingManager(context: Context) {
         if (!connect()) return null
         val offers = (queryProduct() ?: return null).toPlayOffers()
         val selected = PlayOfferSelector.select(offers, PremiumPlan.MONTHLY) ?: return null
-        trialReminders.noteOffer(selected, launched = false)
         val plans = PremiumPlan.entries.mapNotNull { plan ->
             PlayOfferSelector.select(offers, plan)?.let { offer ->
+                // Each plan keeps its own trial period and price. Noting monthly here used to
+                // overwrite a yearly P14D / $49.99 the driver had already launched.
+                trialReminders.noteOffer(offer, launched = false)
                 PremiumPlanQuote(
                     plan = plan,
                     formattedPrice = offer.recurringFormattedPrice,
@@ -150,6 +156,7 @@ class BillingManager(context: Context) {
      * Годовой план покупается, только если Play вернул base plan "yearly".
      */
     suspend fun launchBillingFlow(activity: Activity, plan: PremiumPlan = PremiumPlan.MONTHLY): String? {
+        if (!activityCanBill(activity)) return null
         if (!connect()) return "billing_unavailable"
         val details = queryProduct() ?: return "product_missing"
         val selected = PlayOfferSelector.select(details.toPlayOffers(), plan) ?: return "offer_missing"
@@ -165,9 +172,10 @@ class BillingManager(context: Context) {
                 ),
             )
             .build()
+        // Null means the activity died before the sheet opened. That is not a successful purchase.
         val result = withContext(Dispatchers.Main) {
-            client.launchBillingFlow(activity, params)
-        }
+            if (!activityCanBill(activity)) null else client.launchBillingFlow(activity, params)
+        } ?: return null
         return when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> null
 
@@ -216,6 +224,7 @@ class BillingManager(context: Context) {
         }
         val alreadyAcked = purchased.any { it.isAcknowledged }
         val active = alreadyAcked || (purchased.isNotEmpty() && !ackFailed)
+        notePending(ours, active)
         trialReminders.onAcknowledgedSubscriptions(
             premiumActive = active,
             purchases = purchased.mapNotNull { purchase ->
@@ -233,6 +242,16 @@ class BillingManager(context: Context) {
         )
         return active
     }
+
+    private fun notePending(ours: List<Purchase>, active: Boolean) {
+        _purchaseNotice.value = when {
+            active -> null
+            ours.any { it.purchaseState == Purchase.PurchaseState.PENDING } -> PremiumPurchaseNotice.PENDING
+            else -> null
+        }
+    }
+
+    private fun activityCanBill(activity: Activity): Boolean = !activity.isFinishing && !activity.isDestroyed
 
     private suspend fun retryPendingAcks() {
         for (token in cache.pendingAcks()) {
@@ -305,101 +324,63 @@ class BillingManager(context: Context) {
         if (client.isReady) return true
         val pending = connectLock.withLock {
             if (client.isReady) return true
-            connecting?.let { return@withLock it }
-            val created = kotlinx.coroutines.CompletableDeferred<Boolean>()
-            connecting = created
-            client.startConnection(object : BillingClientStateListener {
-                override fun onBillingSetupFinished(result: BillingResult) {
-                    connecting = null
-                    created.complete(result.responseCode == BillingClient.BillingResponseCode.OK)
-                }
-
-                override fun onBillingServiceDisconnected() {
-                    // Не вызывать connect() отсюда: этот callback может прийти, пока connect() ещё ждёт.
-                    // A disconnect before setup finished must still release the waiting caller.
-                    if (created.complete(false)) clearConnecting(created)
-                    scheduleReconnect()
-                }
-            })
+            connectingRef.get()?.let { return@withLock it }
+            val created = CompletableDeferred<Boolean>()
+            connectingRef.set(created)
+            client.startConnection(connectionListener(created))
             created
         }
         // Play Store frozen or missing: give up instead of leaving the paywall and refresh hanging.
-        val connected = kotlinx.coroutines.withTimeoutOrNull(CONNECT_TIMEOUT_MS) { pending.await() }
-        if (connected == null && pending.complete(false)) clearConnecting(pending)
+        val connected = withTimeoutOrNull(CONNECT_TIMEOUT_MS) { pending.await() }
+        if (connected == null && pending.complete(false)) connectingRef.compareAndSet(pending, null)
         return connected == true
     }
 
-    private fun clearConnecting(attempt: kotlinx.coroutines.CompletableDeferred<Boolean>) {
-        if (connecting === attempt) connecting = null
-    }
+    private fun connectionListener(created: CompletableDeferred<Boolean>) = object : BillingClientStateListener {
+        override fun onBillingSetupFinished(result: BillingResult) {
+            connectingRef.compareAndSet(created, null)
+            created.complete(result.responseCode == BillingClient.BillingResponseCode.OK)
+        }
 
-    private fun scheduleReconnect() {
-        if (reconnectAttempt >= MAX_RECONNECT) return
-        if (!reconnectScheduled.compareAndSet(false, true)) return
-        reconnectAttempt += 1
-        scope.launch {
-            delay(RECONNECT_DELAY_MS * reconnectAttempt)
-            reconnectScheduled.set(false)
-            if (connect()) refresh()
+        override fun onBillingServiceDisconnected() {
+            // Do not call connect() here: this callback can arrive while connect() is still waiting.
+            // enableAutoServiceReconnection() retries the service. A second scheduler raced this flag.
+            if (created.complete(false)) connectingRef.compareAndSet(created, null)
         }
     }
 
+    /**
+     * Encrypted prefs trust the values. A Keystore fallback still stores the flag and pending
+     * acks, but only a matching HMAC (or keystore seal) may unlock Premium offline.
+     */
     private class SubscriptionCache(context: Context) {
         private val prefs = SecurePreferences.open(context, PREFS)
-        private val encrypted = !SecurePreferences.plaintextFallbackUsed
+        private val plaintext = SecurePreferences.plaintextFallbackUsed
+        private val delegate = SubscriptionEntitlementCache(
+            sink = SharedPrefsSubscriptionCache(prefs),
+            signer = if (plaintext) BillingCacheMac.signer(context) else null,
+        )
 
-        /** Просроченный или незашифрованный кэш не открывает Premium. */
-        fun readFresh(now: Long = System.currentTimeMillis()): Boolean {
-            if (!encrypted) return false
-            return PremiumPolicy.cachedEntitlement(
-                nowMs = now,
-                checkedAtMs = prefs.getLong(KEY_CHECKED_AT, 0L),
-                cachedSubscribed = prefs.getBoolean(KEY_SUBSCRIBED, false),
-            )
-        }
+        fun readFresh(now: Long = System.currentTimeMillis()): Boolean = delegate.readFresh(now)
 
-        fun checkedAtMs(): Long = if (encrypted) prefs.getLong(KEY_CHECKED_AT, 0L) else 0L
+        fun checkedAtMs(): Long = delegate.checkedAtMs()
 
-        fun isFresh(now: Long = System.currentTimeMillis()): Boolean {
-            val checkedAt = checkedAtMs()
-            return checkedAt > 0L &&
-                now - checkedAt in -PremiumPolicy.CACHE_CLOCK_SKEW_MS..PremiumPolicy.SUBSCRIPTION_CACHE_TTL_MS
-        }
+        fun isFresh(now: Long = System.currentTimeMillis()): Boolean = delegate.isFresh(now)
 
-        fun save(subscribed: Boolean) {
-            if (!encrypted) return
-            prefs.edit()
-                .putBoolean(KEY_SUBSCRIBED, subscribed)
-                .putLong(KEY_CHECKED_AT, System.currentTimeMillis())
-                .apply()
-        }
+        fun save(subscribed: Boolean) = delegate.save(subscribed, System.currentTimeMillis())
 
-        fun pendingAcks(): Set<String> {
-            if (!encrypted) return emptySet()
-            return prefs.getStringSet(KEY_PENDING_ACKS, emptySet()).orEmpty()
-        }
+        fun pendingAcks(): Set<String> = delegate.pendingAcks()
 
-        fun addPendingAck(token: String) {
-            if (!encrypted || token.isBlank()) return
-            prefs.edit().putStringSet(KEY_PENDING_ACKS, pendingAcks() + token).apply()
-        }
+        fun addPendingAck(token: String) = delegate.addPendingAck(token)
 
-        fun removePendingAck(token: String) {
-            if (!encrypted) return
-            prefs.edit().putStringSet(KEY_PENDING_ACKS, pendingAcks() - token).apply()
-        }
+        fun removePendingAck(token: String) = delegate.removePendingAck(token)
 
         companion object {
             private const val PREFS = "truckorig_billing"
-            private const val KEY_SUBSCRIBED = "is_subscribed"
-            private const val KEY_CHECKED_AT = "last_online_check_at"
-            private const val KEY_PENDING_ACKS = "pending_ack_tokens"
         }
     }
 
     companion object {
-        private const val MAX_RECONNECT = 3
-        private const val RECONNECT_DELAY_MS = 1_500L
         private const val CONNECT_TIMEOUT_MS = 15_000L
     }
 }

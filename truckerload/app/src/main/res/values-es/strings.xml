@@ -835,7 +835,6 @@
     <string name="paywall_timeline_today_body">Acceso completo</string>
     <string name="paywall_timeline_day">Día %1$d</string>
     <string name="paywall_timeline_remind_body">Te avisamos antes de que termine la prueba</string>
-    <string name="paywall_timeline_end_body">Empieza tu plan, o cancela por $0</string>
     <string name="paywall_cta_continue">Continuar</string>
     <string name="paywall_cta_trial">Empezar prueba gratis de %1$d días</string>
     <string name="paywall_legal_trial_year">Ahora no se cobra nada. Luego %1$s/año, se renueva solo. Cancela cuando quieras en los ajustes de Google Play al menos 24 horas antes de que termine la prueba.</string>
@@ -848,8 +847,6 @@
     <string name="paywall_plan_save_amount">Ahorra %1$d%% · %2$s</string>
     <string name="paywall_terms_link">Términos</string>
     <string name="paywall_privacy_link">Privacidad</string>
-    <string name="paywall_pill_trial">%1$s gratis · luego %2$s</string>
-    <string name="paywall_pill_price">%1$s · cancela cuando quieras</string>
     <string name="premium_subscribe">Empezar prueba gratis</string>
     <string name="premium_subscribe_paid">Suscribirse — %1$s/mes</string>
     <string name="premium_price_loading">Cargando el precio de Google Play…</string>

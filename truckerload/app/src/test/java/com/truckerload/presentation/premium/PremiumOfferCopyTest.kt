@@ -47,8 +47,8 @@ class PremiumOfferCopyTest {
                     text.contains("Save 30") || text.contains("30%")
                 assertFalse("$qualifier: $text", hardcoded)
             }
-            assertTrue(resources.getString(R.string.paywall_pill_trial, "14 days", "X€").contains("X€"))
-            assertTrue(resources.getString(R.string.paywall_pill_price, "X€").contains("X€"))
+            assertTrue(resources.getString(R.string.p0_10_paywall_pill_trial_year, "14 days", "X€").contains("X€"))
+            assertTrue(resources.getString(R.string.p0_10_paywall_pill_price_month, "X€").contains("X€"))
             assertTrue(resources.getString(R.string.trial_reminder_body_no_price, "D1").contains("D1"))
         }
     }

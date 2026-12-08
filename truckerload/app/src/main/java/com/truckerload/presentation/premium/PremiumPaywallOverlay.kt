@@ -21,6 +21,12 @@ fun PremiumPaywallOverlay(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        PaywallScreen(onBack = onDismiss, feature = feature, headline = headline, lead = lead)
+        PaywallScreen(
+            onBack = onDismiss,
+            feature = feature,
+            headline = headline,
+            lead = lead,
+            closeWhenSubscribed = true,
+        )
     }
 }

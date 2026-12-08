@@ -35,7 +35,7 @@ object PremiumPolicy {
      * The United States prices to enter in Play Console live in
      * [US_MONTHLY_PRICE_MICROS] and [US_YEARLY_PRICE_MICROS]. Screens never print them.
      * Offer id: [FREE_MONTH_OFFER_ID] — legacy free-month tag [FREE_MONTH_OFFER_TAG].
-     * Store trials are whatever free phase Play returns (P7D monthly, P14D yearly).
+     * Store trials are 14 days on both the monthly and yearly plans.
      *
      * Play localizes the charge. The button and the plan cards show only Play's price.
      */
@@ -116,6 +116,9 @@ object PremiumPolicy {
             trialDaysLeft = if (subscribed) 0 else trialDaysLeft,
         )
 }
+
+/** Google Play accepted the subscription, but the payment itself is not finished yet. */
+enum class PremiumPurchaseNotice { PENDING }
 
 /** Play's formatted price, or null. Screens show neutral copy without a number when null. */
 object PremiumOfferPrice {

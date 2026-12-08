@@ -25,7 +25,6 @@ import com.truckerload.domain.goal.GoalPlanTools
 import com.truckerload.domain.goal.GoalWorkDays
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.notifications.QuietHours
-import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.MainActivity
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.utils.getCurrentWeekNumberAndYear
@@ -65,10 +64,7 @@ class GoalNudgeWorker @AssistedInject constructor(
         return Result.success()
     }
 
-    private fun paceUnlocked(): Boolean {
-        val status = PremiumAccess.get(applicationContext).status.value
-        return status.allows(PremiumFeature.WEEKLY_GOAL)
-    }
+    private fun paceUnlocked(): Boolean = PremiumAccess.get(applicationContext).isUnlocked()
 
     private suspend fun mayPost(planPrefs: GoalPlanPrefs, hour: Int): Boolean {
         val allowed = planPrefs.nudgesEnabled.value && MissingWeekNotifications.canPost(applicationContext)

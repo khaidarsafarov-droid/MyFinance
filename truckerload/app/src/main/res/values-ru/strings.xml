@@ -839,7 +839,6 @@
     <string name="paywall_timeline_today_body">Полный доступ</string>
     <string name="paywall_timeline_day">День %1$d</string>
     <string name="paywall_timeline_remind_body">Напомним до конца пробного периода</string>
-    <string name="paywall_timeline_end_body">Начинается план, или отмена за $0</string>
     <string name="paywall_cta_continue">Продолжить</string>
     <string name="paywall_cta_trial">Начать пробный период на %1$d дн.</string>
     <string name="paywall_legal_trial_year">Сейчас платить не нужно. Затем %1$s/год, продлевается автоматически. Отмена в любой момент в настройках Google Play не позднее чем за 24 часа до конца пробного периода.</string>
@@ -852,8 +851,6 @@
     <string name="paywall_plan_save_amount">Выгода %1$d%% · %2$s</string>
     <string name="paywall_terms_link">Условия</string>
     <string name="paywall_privacy_link">Конфиденциальность</string>
-    <string name="paywall_pill_trial">%1$s бесплатно · далее %2$s</string>
-    <string name="paywall_pill_price">%1$s · отмена в любой момент</string>
     <string name="premium_subscribe">Попробовать бесплатно</string>
     <string name="premium_subscribe_paid">Подписаться — %1$s/мес</string>
     <string name="premium_price_loading">Загрузка цены из Google Play…</string>

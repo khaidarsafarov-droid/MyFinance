@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.truckerload.domain.premium.PremiumOfferQuote
@@ -31,7 +33,7 @@ class PremiumPlanPickerTest {
         PremiumPlan.MONTHLY,
         "$4.99",
         PremiumPolicy.US_MONTHLY_PRICE_MICROS,
-        "P7D",
+        "P14D",
         "USD",
     )
     private val yearly = PremiumPlanQuote(
@@ -62,8 +64,7 @@ class PremiumPlanPickerTest {
         composeRule.onNodeWithText("$49.99/year").assertExists()
         composeRule.onNodeWithText("$4.17/mo").assertExists()
         composeRule.onNodeWithText("Save 16% · $9.89").assertExists()
-        composeRule.onNodeWithText("7 days free").assertExists()
-        composeRule.onNodeWithText("14 days free").assertExists()
+        composeRule.onAllNodesWithText("14 days free").assertCountEquals(2)
         composeRule.onNodeWithText("Yearly").performClick()
         assertEquals(PremiumPlan.YEARLY, picked)
     }

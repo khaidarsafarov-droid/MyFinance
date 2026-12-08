@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_10_billing_pending">Paiement en attente. Premium s\'active quand Google Play termine le prélèvement.</string>
+    <string name="p0_10_paywall_pill_trial_month">%1$s gratuit · puis %2$s/mois</string>
+    <string name="p0_10_paywall_pill_trial_year">%1$s gratuit · puis %2$s/an</string>
+    <string name="p0_10_paywall_pill_price_month">%1$s/mois · annulez quand vous voulez</string>
+    <string name="p0_10_paywall_pill_price_year">%1$s/an · annulez quand vous voulez</string>
+    <string name="p0_10_paywall_timeline_end_body">Votre forfait commence, ou annulez pour %1$s</string>
+    <string name="p0_10_paywall_timeline_end_no_amount">Votre forfait commence. Annulez avant, et rien n\'est débité.</string>
+</resources>

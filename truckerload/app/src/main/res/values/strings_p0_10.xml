@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_10_billing_pending">Payment pending. Premium starts when Google Play finishes the charge.</string>
+    <string name="p0_10_paywall_pill_trial_month">%1$s free · then %2$s/mo</string>
+    <string name="p0_10_paywall_pill_trial_year">%1$s free · then %2$s/yr</string>
+    <string name="p0_10_paywall_pill_price_month">%1$s/mo · cancel anytime</string>
+    <string name="p0_10_paywall_pill_price_year">%1$s/yr · cancel anytime</string>
+    <string name="p0_10_paywall_timeline_end_body">Your plan starts, or cancel for %1$s</string>
+    <string name="p0_10_paywall_timeline_end_no_amount">Your plan starts. Cancel before then and you pay nothing.</string>
+</resources>
