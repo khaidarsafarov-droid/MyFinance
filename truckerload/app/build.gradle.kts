@@ -655,16 +655,29 @@ tasks.withType<Test>().configureEach {
     maxHeapSize = "2g"
     val repo = layout.buildDirectory.dir("robolectric-maven")
     dependsOn(robolectricSdk)
-    systemProperty("maven.repo.local", repo.get().asFile.absolutePath)
     doFirst {
         val root = repo.get().asFile
+        // Set this after other plugins configure the task. Robolectric otherwise
+        // downloads android-all from Maven Central and the CI fetch fails.
+        systemProperty("maven.repo.local", root.absolutePath)
         robolectricSdk.resolvedConfiguration.resolvedArtifacts.forEach { artifact ->
             val id = artifact.moduleVersion.id
             val groupPath = id.group.replace('.', '/')
-            val dest = root.resolve("$groupPath/${id.name}/${id.version}/${id.name}-${id.version}.jar")
-            dest.parentFile.mkdirs()
-            if (!dest.exists() || dest.length() != artifact.file.length()) {
-                artifact.file.copyTo(dest, overwrite = true)
+            val destDir = root.resolve("$groupPath/${id.name}/${id.version}")
+            destDir.mkdirs()
+            val baseName = "${id.name}-${id.version}"
+            val jar = destDir.resolve("$baseName.jar")
+            if (!jar.exists() || jar.length() != artifact.file.length()) {
+                artifact.file.copyTo(jar, overwrite = true)
+            }
+            val versionDir = artifact.file.parentFile?.parentFile
+            versionDir?.listFiles()?.forEach { hashDir ->
+                hashDir.listFiles()?.forEach { file ->
+                    val companion = file.name == "$baseName.pom" ||
+                        file.name == "$baseName.jar.sha512" ||
+                        file.name == "$baseName.pom.sha512"
+                    if (companion) file.copyTo(destDir.resolve(file.name), overwrite = true)
+                }
             }
         }
     }
