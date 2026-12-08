@@ -188,9 +188,7 @@ internal class TelegramLoadOutcomeHandler(
                 val next = gaps.allMissing.firstOrNull()?.let { context.getString(loadFieldLabel(it)) } ?: missing
                 context.getString(R.string.sync_load_typo_again, next)
             }
-            missing.isBlank() -> context.getString(
-                R.string.sync_load_review_edit_hint,
-            )
+            missing.isBlank() -> context.getString(R.string.p0_sync_edit_by_reply)
             else -> context.getString(
                 R.string.sync_load_found_ask,
                 IncompleteLoadFill.foundSummary(draft),
@@ -240,7 +238,7 @@ internal class TelegramLoadOutcomeHandler(
         val body = listOf(summary, flags).filter { it.isNotBlank() }.joinToString("\n")
         apiClient.sendHtml(
             chatId = pending.chatId,
-            html = context.getString(R.string.sync_load_needs_review, ReceiptPreviewFormatter.escape(body)),
+            html = context.getString(R.string.p0_sync_load_needs_review, ReceiptPreviewFormatter.escape(body)),
             replyMarkup = TelegramReceiptKeyboard.loadReview(
                 yes = context.getString(R.string.sync_load_review_yes),
                 edit = context.getString(R.string.sync_load_review_edit),
@@ -268,7 +266,7 @@ internal class TelegramLoadOutcomeHandler(
             data == TelegramReceiptKeyboard.REVIEW_EDIT -> {
                 val gaps = LoadCompletenessChecker.of(saved.draft)
                 if (gaps.allMissing.isEmpty()) {
-                    apiClient.sendWithMenu(chatId, context.getString(R.string.sync_load_review_edit_hint))
+                    apiClient.sendWithMenu(chatId, context.getString(R.string.p0_sync_edit_by_reply))
                 } else {
                     askIncomplete(chatId, saved.draft, gaps)
                 }

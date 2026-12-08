@@ -296,7 +296,7 @@ class TelegramMessageParser(
         update: TelegramUpdate,
         loadRepository: LoadRepository,
     ): String {
-        val fileId = update.documentFileId ?: return context.getString(R.string.sync_doc_not_supported)
+        val fileId = update.documentFileId ?: return context.getString(R.string.p0_sync_doc_not_supported)
         val declaredSize = update.documentFileSize
         if (declaredSize != null && declaredSize > TelegramApi.MAX_DOWNLOAD_BYTES) {
             return context.getString(
