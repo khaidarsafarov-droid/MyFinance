@@ -42,6 +42,7 @@ fun MaintenanceTasksSection(
     onAddTask: () -> Unit,
     onCompleteTask: (Long) -> Unit,
     onDeleteTask: (Long) -> Unit,
+    onEditTask: (Long) -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
 
@@ -57,6 +58,7 @@ fun MaintenanceTasksSection(
                 progress = progress,
                 onComplete = { onCompleteTask(progress.task.id) },
                 onDelete = { onDeleteTask(progress.task.id) },
+                onEdit = { onEditTask(progress.task.id) },
             )
         }
     }
@@ -81,6 +83,13 @@ fun MaintenanceTasksSection(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(task.title, color = tc.TextPrimary)
                         Text(task.startDate, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
+                    }
+                    IconButton(onClick = { onEditTask(task.id) }) {
+                        Icon(
+                            AppIcons.Edit,
+                            contentDescription = stringResource(R.string.maintenance_edit),
+                            tint = tc.TextSecondary,
+                        )
                     }
                     IconButton(onClick = { onDeleteTask(task.id) }) {
                         Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
@@ -133,6 +142,7 @@ private fun ActiveTaskCard(
     progress: MaintenanceProgress,
     onComplete: () -> Unit,
     onDelete: () -> Unit,
+    onEdit: () -> Unit,
 ) {
     val tc = LocalTruckColors.current
     val task = progress.task
@@ -270,6 +280,13 @@ private fun ActiveTaskCard(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onComplete, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.maintenance_mark_done))
+                }
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        AppIcons.Edit,
+                        contentDescription = stringResource(R.string.maintenance_edit),
+                        tint = tc.TextSecondary,
+                    )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)

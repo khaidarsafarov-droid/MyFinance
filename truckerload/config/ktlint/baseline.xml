@@ -2465,28 +2465,28 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/maintenance/MaintenanceAddTaskDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="110" column="50" source="standard:function-literal" />
-        <error line="110" column="61" source="standard:function-literal" />
-        <error line="110" column="71" source="standard:argument-list-wrapping" />
-        <error line="110" column="106" source="standard:function-literal" />
-        <error line="110" column="136" source="standard:binary-expression-wrapping" />
-        <error line="110" column="141" source="standard:max-line-length" />
-        <error line="110" column="142" source="standard:binary-expression-wrapping" />
-        <error line="110" column="147" source="standard:function-literal" />
-        <error line="110" column="148" source="standard:argument-list-wrapping" />
-        <error line="110" column="150" source="standard:function-literal" />
-        <error line="110" column="152" source="standard:function-literal" />
-        <error line="159" column="46" source="standard:function-literal" />
-        <error line="159" column="57" source="standard:function-literal" />
-        <error line="159" column="67" source="standard:argument-list-wrapping" />
-        <error line="159" column="104" source="standard:function-literal" />
-        <error line="159" column="134" source="standard:binary-expression-wrapping" />
-        <error line="159" column="140" source="standard:binary-expression-wrapping" />
-        <error line="159" column="141" source="standard:max-line-length" />
-        <error line="159" column="145" source="standard:function-literal" />
-        <error line="159" column="146" source="standard:argument-list-wrapping" />
-        <error line="159" column="148" source="standard:function-literal" />
-        <error line="159" column="150" source="standard:function-literal" />
+        <error line="121" column="50" source="standard:function-literal" />
+        <error line="121" column="61" source="standard:function-literal" />
+        <error line="121" column="71" source="standard:argument-list-wrapping" />
+        <error line="121" column="106" source="standard:function-literal" />
+        <error line="121" column="136" source="standard:binary-expression-wrapping" />
+        <error line="121" column="141" source="standard:max-line-length" />
+        <error line="121" column="142" source="standard:binary-expression-wrapping" />
+        <error line="121" column="147" source="standard:function-literal" />
+        <error line="121" column="148" source="standard:argument-list-wrapping" />
+        <error line="121" column="150" source="standard:function-literal" />
+        <error line="121" column="152" source="standard:function-literal" />
+        <error line="170" column="46" source="standard:function-literal" />
+        <error line="170" column="57" source="standard:function-literal" />
+        <error line="170" column="67" source="standard:argument-list-wrapping" />
+        <error line="170" column="104" source="standard:function-literal" />
+        <error line="170" column="134" source="standard:binary-expression-wrapping" />
+        <error line="170" column="140" source="standard:binary-expression-wrapping" />
+        <error line="170" column="141" source="standard:max-line-length" />
+        <error line="170" column="145" source="standard:function-literal" />
+        <error line="170" column="146" source="standard:argument-list-wrapping" />
+        <error line="170" column="148" source="standard:function-literal" />
+        <error line="170" column="150" source="standard:function-literal" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/maintenance/MaintenanceDialogs.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2504,12 +2504,12 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/maintenance/MaintenanceDrafts.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="22" column="5" source="standard:class-signature" />
         <error line="23" column="5" source="standard:class-signature" />
-        <error line="23" column="29" source="standard:class-signature" />
-        <error line="35" column="48" source="standard:function-signature" />
-        <error line="38" column="30" source="standard:function-signature" />
-        <error line="68" column="50" source="standard:function-signature" />
+        <error line="24" column="5" source="standard:class-signature" />
+        <error line="24" column="29" source="standard:class-signature" />
+        <error line="39" column="48" source="standard:function-signature" />
+        <error line="42" column="30" source="standard:function-signature" />
+        <error line="72" column="50" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/map/CrowdMapAggregator.kt">
         <error line="3" column="1" source="standard:import-ordering" />

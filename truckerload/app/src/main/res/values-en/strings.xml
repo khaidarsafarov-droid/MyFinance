@@ -1244,6 +1244,15 @@
     <string name="maintenance_days_left">%1$d days left</string>
     <string name="maintenance_overdue_days">%1$d days overdue</string>
     <string name="maintenance_mark_done">Done</string>
+    <string name="maintenance_edit">Edit</string>
+    <string name="maintenance_edit_task_title">Edit reminder</string>
+    <string name="maintenance_edit_archive_title">Edit visit</string>
+    <string name="maintenance_done_title">Service done</string>
+    <string name="maintenance_done_body">%1$s is done. Confirm the odometer. A repeating reminder moves to the next service, the same way the notification button does.</string>
+    <string name="maintenance_done_odometer">Odometer (mi)</string>
+    <string name="maintenance_done_odometer_km">Odometer (km)</string>
+    <string name="maintenance_done_log">Log expense</string>
+    <string name="maintenance_error_photo">Couldn\'t read that photo. Try another one.</string>
     <string name="maintenance_repeat_days">Repeat every (days)</string>
     <string name="maintenance_repeat_days_hint">Empty means one time</string>
     <string name="maintenance_error_repeat">Enter a whole number of days</string>

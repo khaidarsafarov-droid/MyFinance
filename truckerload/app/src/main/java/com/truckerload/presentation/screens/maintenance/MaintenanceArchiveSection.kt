@@ -51,6 +51,7 @@ fun MaintenanceArchiveSection(
     onAddArchive: () -> Unit,
     onDeleteVisit: (List<Long>) -> Unit,
     onOpenPhoto: (String) -> Unit,
+    onEditVisit: (List<Long>) -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
     val visits = remember(archive) { MaintenanceVisits.group(archive) }
@@ -80,6 +81,7 @@ fun MaintenanceArchiveSection(
                 visit = visit,
                 onDelete = { onDeleteVisit(visit.ids) },
                 onOpenPhoto = onOpenPhoto,
+                onEdit = { onEditVisit(visit.ids) },
             )
         }
     }
@@ -90,10 +92,15 @@ private fun VisitCard(
     visit: MaintenanceVisit,
     onDelete: () -> Unit,
     onOpenPhoto: (String) -> Unit,
+    onEdit: () -> Unit,
 ) {
     val tc = LocalTruckColors.current
     val receiptPath = visit.photoPath?.takeIf { it.isNotBlank() }
-    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+    BentoGlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onEdit),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -173,8 +180,17 @@ private fun VisitCard(
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            IconButton(onClick = onDelete) {
-                Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
+            Column {
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        AppIcons.Edit,
+                        contentDescription = stringResource(R.string.maintenance_edit),
+                        tint = tc.TextSecondary,
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
+                }
             }
         }
     }

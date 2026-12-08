@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.truckerload.data.local.entities.MaintenanceArchiveEntity
 import com.truckerload.data.local.entities.MaintenanceTaskEntity
@@ -56,6 +57,22 @@ interface MaintenanceDao {
 
     @Query("DELETE FROM maintenance_archive WHERE id = :id")
     suspend fun deleteArchive(id: Long)
+
+    @Query("DELETE FROM maintenance_archive WHERE id IN (:ids)")
+    suspend fun deleteArchivesByIds(ids: List<Long>)
+
+    @Query("SELECT COUNT(*) FROM maintenance_archive WHERE photoPath = :path")
+    suspend fun countByPhotoPath(path: String): Int
+
+    /**
+     * Replaces every line of one visit. Old rows and the new rows are written
+     * in a single transaction so a failed save cannot leave a half-edited visit.
+     */
+    @Transaction
+    suspend fun replaceVisit(deleteIds: List<Long>, entries: List<MaintenanceArchiveEntity>) {
+        if (deleteIds.isNotEmpty()) deleteArchivesByIds(deleteIds)
+        if (entries.isNotEmpty()) insertArchives(entries)
+    }
 
     @Query("DELETE FROM maintenance_archive")
     suspend fun deleteAllArchive()

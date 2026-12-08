@@ -46,6 +46,8 @@ class MaintenanceRepository(
         return id
     }
 
+    suspend fun getTask(id: Long): MaintenanceTask? = dao.getTaskById(id)?.toDomain()
+
     suspend fun updateTask(task: MaintenanceTask) {
         dao.updateTask(task.copy(updatedAt = System.currentTimeMillis()).toEntity())
         scheduleAutoBackup()
@@ -92,11 +94,26 @@ class MaintenanceRepository(
         val photoPaths = ids.mapNotNull { id ->
             dao.getArchiveById(id)?.photoPath?.takeIf { it.isNotBlank() }
         }.distinct()
-        ids.forEach { dao.deleteArchive(it) }
-        photoPaths.forEach { path ->
-            runCatching { java.io.File(path).delete() }
-        }
+        dao.deleteArchivesByIds(ids)
+        photoPaths.forEach { path -> deletePhotoIfUnused(path) }
         scheduleAutoBackup()
+    }
+
+    /** Replaces the lines of one visit. A receipt file is removed only when no row still points at it. */
+    suspend fun replaceVisit(oldIds: List<Long>, entries: List<MaintenanceArchiveEntry>) {
+        if (oldIds.isEmpty() || entries.isEmpty()) return
+        val oldPhotos = oldIds.mapNotNull { id ->
+            dao.getArchiveById(id)?.photoPath?.takeIf { it.isNotBlank() }
+        }.toSet()
+        dao.replaceVisit(oldIds, entries.map { it.copy(id = 0).toEntity() })
+        val kept = entries.mapNotNull { it.photoPath?.takeIf { path -> path.isNotBlank() } }.toSet()
+        (oldPhotos - kept).forEach { path -> deletePhotoIfUnused(path) }
+        scheduleAutoBackup()
+    }
+
+    private suspend fun deletePhotoIfUnused(path: String) {
+        if (dao.countByPhotoPath(path) > 0) return
+        runCatching { java.io.File(path).delete() }
     }
 
     /** Completed ТО expenses for a calendar year (by serviceDate YYYY-MM-DD). */

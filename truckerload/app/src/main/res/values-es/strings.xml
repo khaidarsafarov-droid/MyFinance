@@ -1256,6 +1256,15 @@
     <string name="maintenance_days_left">Quedan %1$d días</string>
     <string name="maintenance_overdue_days">%1$d días de retraso</string>
     <string name="maintenance_mark_done">Listo</string>
+    <string name="maintenance_edit">Editar</string>
+    <string name="maintenance_edit_task_title">Editar recordatorio</string>
+    <string name="maintenance_edit_archive_title">Editar visita</string>
+    <string name="maintenance_done_title">Servicio hecho</string>
+    <string name="maintenance_done_body">%1$s está hecho. Confirma el odómetro. Un recordatorio que se repite pasa al siguiente servicio, igual que el botón de la notificación.</string>
+    <string name="maintenance_done_odometer">Odómetro (mi)</string>
+    <string name="maintenance_done_odometer_km">Odómetro (km)</string>
+    <string name="maintenance_done_log">Anotar el gasto</string>
+    <string name="maintenance_error_photo">No se pudo leer esa foto. Prueba con otra.</string>
     <string name="maintenance_repeat_days">Repetir cada (días)</string>
     <string name="maintenance_repeat_days_hint">Vacío significa una sola vez</string>
     <string name="maintenance_error_repeat">Escribe un número entero de días</string>

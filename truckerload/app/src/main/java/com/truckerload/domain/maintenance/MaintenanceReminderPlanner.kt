@@ -89,6 +89,7 @@ object MaintenanceReminderPlanner {
         task.startDate.take(10),
         task.dueDate?.take(10).orEmpty(),
         task.intervalMiles?.toString().orEmpty(),
+        task.odometerAtStart?.toString().orEmpty(),
         task.repeatIntervalDays?.toString().orEmpty(),
         task.isCompleted.toString(),
     ).joinToString("|")

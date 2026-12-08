@@ -1,10 +1,10 @@
 package com.truckerload.presentation.screens.maintenance
 
+import com.truckerload.domain.money.Money
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.truckerload.domain.money.Money
 
 class ArchiveDraftTest {
 
@@ -49,6 +49,36 @@ class ArchiveDraftTest {
         assertEquals("VALVE ADJUSTMENT", entries[0].description)
         assertEquals(Money.fromDollars(500.0), entries[0].amount)
         assertEquals(Money.fromDollars(43.12), entries[1].amount)
+    }
+
+    @Test
+    fun fromVisit_keepsCreatedAtAndIds_soAnEditStaysOneVisit() {
+        val entries = listOf(
+            com.truckerload.domain.model.MaintenanceArchiveEntry(
+                id = 3L,
+                serviceName = "Highway Truck Stop",
+                serviceDate = "2026-08-01",
+                description = "Oil",
+                amount = Money.fromDollars(80.0),
+                photoPath = "/tmp/receipt.jpg",
+                createdAt = 99L,
+            ),
+            com.truckerload.domain.model.MaintenanceArchiveEntry(
+                id = 4L,
+                serviceName = "Highway Truck Stop",
+                serviceDate = "2026-08-01",
+                description = "Filter",
+                amount = Money.fromDollars(20.0),
+                photoPath = "/tmp/receipt.jpg",
+                createdAt = 99L,
+            ),
+        )
+        val draft = ArchiveDraft.fromVisit(entries)
+        assertEquals(listOf(3L, 4L), draft.editingIds)
+        assertEquals(99L, draft.preservedCreatedAt)
+        val saved = draft.toEntries()
+        assertTrue(saved.all { it.createdAt == 99L })
+        assertEquals(listOf("Oil", "Filter"), saved.map { it.description })
     }
 
     @Test

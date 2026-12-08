@@ -16,6 +16,7 @@ data class TaskDraft(
     val odometerAtStart: String = "",
     val dueDate: String = LocalDate.now().plusMonths(1).format(DateTimeFormatter.ISO_LOCAL_DATE),
     val repeatEveryDays: String = "",
+    val editingTaskId: Long? = null,
 )
 
 data class ArchiveLineDraft(
@@ -31,6 +32,9 @@ data class ArchiveDraft(
     val lines: List<ArchiveLineDraft> = listOf(ArchiveLineDraft()),
     val photoPath: String? = null,
     val ocrText: String? = null,
+    val editingIds: List<Long> = emptyList(),
+    val originalPhotoPath: String? = null,
+    val preservedCreatedAt: Long? = null,
 ) {
     fun filledLines(): List<ArchiveLineDraft> =
         lines.filter { it.description.isNotBlank() || it.amount.isNotBlank() }
@@ -49,7 +53,7 @@ data class ArchiveDraft(
         return null
     }
 
-    fun toEntries(createdAt: Long = System.currentTimeMillis()): List<MaintenanceArchiveEntry> {
+    fun toEntries(createdAt: Long = preservedCreatedAt ?: System.currentTimeMillis()): List<MaintenanceArchiveEntry> {
         if (validationError() != null) return emptyList()
         return filledLines().map { line ->
             MaintenanceArchiveEntry(

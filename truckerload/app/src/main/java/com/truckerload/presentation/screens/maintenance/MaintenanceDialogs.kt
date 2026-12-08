@@ -177,7 +177,73 @@ internal fun errorText(key: String): String = when (key) {
 
     "empty_lines" -> stringResource(R.string.maintenance_error_empty_lines)
 
+    "photo_failed" -> stringResource(R.string.maintenance_error_photo)
+
     else -> stringResource(R.string.common_save_failed)
+}
+
+@Composable
+internal fun MaintenanceDoneDialog(
+    pending: MaintenancePendingDone,
+    isSaving: Boolean,
+    errorKey: String?,
+    onOdometerChange: (String) -> Unit,
+    onDone: () -> Unit,
+    onLogVisit: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val tc = LocalTruckColors.current
+    val metric = com.truckerload.domain.units.DisplayUnits.isMetric
+    AlertDialog(
+        onDismissRequest = { if (!isSaving) onDismiss() },
+        containerColor = tc.CardBackground,
+        title = { Text(stringResource(R.string.maintenance_done_title), color = tc.TextPrimary) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.maintenance_done_body, pending.title),
+                    color = tc.TextSecondary,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = pending.odometerText,
+                    onValueChange = onOdometerChange,
+                    label = {
+                        Text(
+                            stringResource(
+                                if (metric) {
+                                    R.string.maintenance_done_odometer_km
+                                } else {
+                                    R.string.maintenance_done_odometer
+                                },
+                            ),
+                        )
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = com.truckerload.presentation.theme.AppTextFieldDefaults.outlined(),
+                )
+                errorKey?.let { key ->
+                    Text(errorText(key), color = tc.AccentExpense, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            Column {
+                TextButton(onClick = onLogVisit, enabled = !isSaving) {
+                    Text(stringResource(R.string.maintenance_done_log))
+                }
+                TextButton(onClick = onDone, enabled = !isSaving) {
+                    Text(stringResource(R.string.maintenance_mark_done))
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isSaving) {
+                Text(stringResource(R.string.common_cancel))
+            }
+        },
+    )
 }
 
 /**

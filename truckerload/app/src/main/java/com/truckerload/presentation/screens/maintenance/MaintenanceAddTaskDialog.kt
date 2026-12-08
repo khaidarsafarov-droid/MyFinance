@@ -49,7 +49,18 @@ internal fun AddTaskDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.dialogAboveIme(),
         containerColor = tc.CardBackground,
-        title = { Text(stringResource(R.string.maintenance_add_task_title), color = tc.TextPrimary) },
+        title = {
+            Text(
+                stringResource(
+                    if (draft.editingTaskId == null) {
+                        R.string.maintenance_add_task_title
+                    } else {
+                        R.string.maintenance_edit_task_title
+                    },
+                ),
+                color = tc.TextPrimary,
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.dialogBodyScroll(),

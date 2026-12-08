@@ -1247,6 +1247,15 @@
     <string name="maintenance_days_left">%1$d jours restants</string>
     <string name="maintenance_overdue_days">%1$d jours de retard</string>
     <string name="maintenance_mark_done">Terminé</string>
+    <string name="maintenance_edit">Modifier</string>
+    <string name="maintenance_edit_task_title">Modifier le rappel</string>
+    <string name="maintenance_edit_archive_title">Modifier la visite</string>
+    <string name="maintenance_done_title">Entretien fait</string>
+    <string name="maintenance_done_body">%1$s est fait. Confirmez le compteur. Un rappel qui se répète passe au prochain entretien, comme le bouton de la notification.</string>
+    <string name="maintenance_done_odometer">Compteur (mi)</string>
+    <string name="maintenance_done_odometer_km">Compteur (km)</string>
+    <string name="maintenance_done_log">Noter la dépense</string>
+    <string name="maintenance_error_photo">Impossible de lire cette photo. Essayez-en une autre.</string>
     <string name="maintenance_repeat_days">Répéter tous les (jours)</string>
     <string name="maintenance_repeat_days_hint">Vide = une seule fois</string>
     <string name="maintenance_error_repeat">Entrez un nombre entier de jours</string>

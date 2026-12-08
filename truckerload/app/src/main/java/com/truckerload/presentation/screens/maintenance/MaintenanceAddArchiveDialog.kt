@@ -66,7 +66,18 @@ internal fun AddArchiveDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.dialogAboveIme(),
         containerColor = tc.CardBackground,
-        title = { Text(stringResource(R.string.maintenance_add_archive_title), color = tc.TextPrimary) },
+        title = {
+            Text(
+                stringResource(
+                    if (draft.editingIds.isEmpty()) {
+                        R.string.maintenance_add_archive_title
+                    } else {
+                        R.string.maintenance_edit_archive_title
+                    },
+                ),
+                color = tc.TextPrimary,
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.dialogBodyScroll(),
@@ -181,7 +192,7 @@ internal fun AddArchiveDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onSave, enabled = !isSaving) {
+            Button(onClick = onSave, enabled = !isSaving && !isProcessingPhoto) {
                 Text(stringResource(R.string.common_save))
             }
         },

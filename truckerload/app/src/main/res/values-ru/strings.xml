@@ -1268,6 +1268,15 @@
     <string name="maintenance_days_left">Осталось %1$d дн.</string>
     <string name="maintenance_overdue_days">Просрочено на %1$d дн.</string>
     <string name="maintenance_mark_done">Сделано</string>
+    <string name="maintenance_edit">Изменить</string>
+    <string name="maintenance_edit_task_title">Изменить напоминание</string>
+    <string name="maintenance_edit_archive_title">Изменить визит</string>
+    <string name="maintenance_done_title">ТО сделано</string>
+    <string name="maintenance_done_body">«%1$s» сделано. Подтвердите одометр. Повторяющееся напоминание перенесётся на следующий цикл — так же, как кнопка в уведомлении.</string>
+    <string name="maintenance_done_odometer">Одометр (мили)</string>
+    <string name="maintenance_done_odometer_km">Одометр (км)</string>
+    <string name="maintenance_done_log">Записать расход в историю</string>
+    <string name="maintenance_error_photo">Не удалось прочитать фото. Попробуйте другое.</string>
     <string name="maintenance_repeat_days">Повторять каждые (дней)</string>
     <string name="maintenance_repeat_days_hint">Пусто — разовое напоминание</string>
     <string name="maintenance_error_repeat">Укажите целое число дней</string>
