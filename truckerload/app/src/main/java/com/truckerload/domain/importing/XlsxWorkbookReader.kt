@@ -53,8 +53,7 @@ object XlsxWorkbookReader {
         .maxWithOrNull(compareBy({ DieselSpreadsheetParser.headerQuality(it) }, { it.size }))
         .orEmpty()
 
-    internal fun parseSharedStrings(xml: String): List<String> =
-        elementsNamed(document(xml), "si").map(::sharedItemText)
+    internal fun parseSharedStrings(xml: String): List<String> = elementsNamed(document(xml), "si").map(::sharedItemText)
 
     internal fun parseSheet(xml: String, sharedStrings: List<String>): List<List<String>> {
         val parsed = mutableListOf<Pair<Int, Map<Int, String>>>()
