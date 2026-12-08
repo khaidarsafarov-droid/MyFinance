@@ -1042,6 +1042,7 @@
     <string name="backup_restore_confirm_title">Restore from file?</string>
     <string name="backup_restore_confirm_body">Your current journal (loads, paychecks, diesel) will be replaced by the file. Photos and scans linked to removed loads will be deleted; other media on this device will be kept.</string>
     <string name="backup_restore_confirm_action">Restore</string>
+    <string name="backup_restore_preview_body">This file has %1$d loads, %2$d paychecks, and %3$d fuel entries. Restoring replaces the journal on this phone. Photos and scans linked to removed loads will be deleted.</string>
     <string name="settings_theme_title">Theme</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>

@@ -1066,6 +1066,7 @@
     <string name="backup_restore_confirm_title">Восстановить из файла?</string>
     <string name="backup_restore_confirm_body">Текущий журнал (грузы, зарплаты, дизель) будет заменён данными из файла. Фото и сканы, привязанные к удалённым грузам, будут удалены; остальные медиафайлы на устройстве сохранятся.</string>
     <string name="backup_restore_confirm_action">Восстановить</string>
+    <string name="backup_restore_preview_body">В файле %1$d грузов, %2$d зарплат и %3$d записей о топливе. Восстановление заменит журнал на этом телефоне. Фото и сканы, привязанные к удалённым грузам, будут удалены.</string>
     <string name="settings_theme_title">Тема оформления</string>
     <string name="settings_theme_system">Системная</string>
     <string name="settings_theme_light">Светлая</string>

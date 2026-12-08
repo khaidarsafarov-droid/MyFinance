@@ -1054,6 +1054,7 @@
     <string name="backup_restore_confirm_title">¿Restaurar desde archivo?</string>
     <string name="backup_restore_confirm_body">Tu diario actual (cargas, pagos, diésel) se reemplazará por el archivo. Se eliminarán fotos y escaneos vinculados a cargas quitadas; el resto de multimedia en este dispositivo se conservará.</string>
     <string name="backup_restore_confirm_action">Restaurar</string>
+    <string name="backup_restore_preview_body">Este archivo tiene %1$d cargas, %2$d pagos y %3$d registros de combustible. Restaurar reemplaza el diario en este teléfono. Se eliminarán las fotos y los escaneos vinculados a cargas quitadas.</string>
     <string name="settings_theme_title">Tema</string>
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Claro</string>

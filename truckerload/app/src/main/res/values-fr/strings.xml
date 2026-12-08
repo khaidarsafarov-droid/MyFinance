@@ -1045,6 +1045,7 @@
     <string name="backup_restore_confirm_title">Restaurer depuis un fichier ?</string>
     <string name="backup_restore_confirm_body">Votre journal actuel (chargements, chèques de paie, diesel) sera remplacé par le fichier. Les photos et numérisations liées aux chargements retirés seront supprimées; les autres médias de cet appareil seront conservés.</string>
     <string name="backup_restore_confirm_action">Restaurer</string>
+    <string name="backup_restore_preview_body">Ce fichier contient %1$d chargements, %2$d chèques de paie et %3$d relevés de carburant. La restauration remplace le journal sur ce téléphone. Les photos et numérisations liées aux chargements retirés seront supprimées.</string>
     <string name="settings_theme_title">Thème</string>
     <string name="settings_theme_system">Système</string>
     <string name="settings_theme_light">Clair</string>

@@ -117,6 +117,19 @@ class BackupArchiveTest {
         BackupArchive.read(ByteArrayInputStream(out.toByteArray()), tmp.newFolder(), maxJsonBytes = 1024)
     }
 
+    @Test
+    fun readJsonSkipsMediaEntries() {
+        val photo = tmp.newFile("a.jpg").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+        val out = ByteArrayOutputStream()
+        BackupArchive.write(
+            out,
+            json.toByteArray(),
+            BackupArchive.mediaEntries(BackupData(photos = listOf(BackupPhoto(id = "p", filePath = photo.absolutePath)))),
+        )
+        val text = BackupArchive.readJson(ByteArrayInputStream(out.toByteArray()), maxJsonBytes = 1024)
+        assertEquals(json, text)
+    }
+
     @Test(expected = BackupRestoreException.TooLarge::class)
     fun oversizedJsonIsRejected() {
         val out = ByteArrayOutputStream()
