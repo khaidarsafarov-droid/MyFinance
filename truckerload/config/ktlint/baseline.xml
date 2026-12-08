@@ -3084,6 +3084,9 @@
         <error line="145" column="27" source="standard:class-signature" />
         <error line="145" column="27" source="standard:trailing-comma-on-declaration-site" />
         <error line="153" column="91" source="standard:trailing-comma-on-call-site" />
+        <error line="146" column="9" source="standard:class-signature" />
+        <error line="146" column="36" source="standard:class-signature" />
+        <error line="154" column="91" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/truckerload/sync/TelegramLastLoad.kt">
         <error line="28" column="42" source="standard:function-signature" />
