@@ -1103,15 +1103,12 @@
     <string name="widget_label">TruckoRig 2×2</string>
     <string name="widget_label_wide">TruckoRig 4×2</string>
     <string name="widget_brand_title">📝🚛 TruckoRig</string>
-    <string name="widget_brand_title_plain">TruckoRig</string>
     <string name="widget_goal_out_of">de %1$s</string>
     <string name="widget_camera">Cámara</string>
     <string name="widget_scanner">Escáner</string>
     <string name="widget_camera_short">Cámara</string>
     <string name="widget_scanner_short">Escáner</string>
     <string name="widget_diesel_short">Diésel</string>
-    <string name="widget_metric_goal">Meta</string>
-    <string name="widget_metric_rpm">RPM</string>
     <string name="widget_metric_goal_value">Meta %1$s</string>
     <string name="widget_day_today">Hoy</string>
     <string name="widget_goal_remaining">Faltan %1$s</string>

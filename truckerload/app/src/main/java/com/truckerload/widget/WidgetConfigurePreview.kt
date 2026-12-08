@@ -26,7 +26,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +37,6 @@ import com.truckerload.R
 import com.truckerload.widget.glance.HudGaugeGeometry
 import java.time.DayOfWeek
 import java.time.format.TextStyle
-import java.util.Locale
 
 private object PreviewDimens {
     const val GAUGE_SMALL = 96
@@ -337,8 +336,7 @@ private fun PreviewDayLine(palette: PreviewPalette) {
 
 @Composable
 private fun previewDayLabels(): List<String> {
-    val locales = LocalConfiguration.current.locales
-    val locale = if (locales.isEmpty) Locale.getDefault() else locales[0]
+    val locale = LocalLocale.current.platformLocale
     return DayOfWeek.values().map { day ->
         day.getDisplayName(TextStyle.NARROW_STANDALONE, locale)
     }
