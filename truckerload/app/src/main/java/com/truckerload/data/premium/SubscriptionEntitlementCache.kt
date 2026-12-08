@@ -38,10 +38,7 @@ internal interface SubscriptionCacheSigner {
  * file is plaintext, a matching signature is required so a paying driver keeps Premium
  * offline and a flipped flag does not.
  */
-internal class SubscriptionEntitlementCache(
-    private val sink: SubscriptionCacheSink,
-    private val signer: SubscriptionCacheSigner?,
-) {
+internal class SubscriptionEntitlementCache(private val sink: SubscriptionCacheSink, private val signer: SubscriptionCacheSigner?) {
     fun readFresh(now: Long): Boolean {
         val record = trustedOrNull() ?: return false
         return PremiumPolicy.cachedEntitlement(now, record.checkedAtMs, record.subscribed)
@@ -97,9 +94,7 @@ internal class SubscriptionEntitlementCache(
     }
 }
 
-internal class SharedPrefsSubscriptionCache(
-    private val prefs: SharedPreferences,
-) : SubscriptionCacheSink {
+internal class SharedPrefsSubscriptionCache(private val prefs: SharedPreferences) : SubscriptionCacheSink {
     override fun read(): SubscriptionCacheRecord = SubscriptionCacheRecord(
         subscribed = prefs.getBoolean(KEY_SUBSCRIBED, false),
         checkedAtMs = prefs.getLong(KEY_CHECKED_AT, 0L),
