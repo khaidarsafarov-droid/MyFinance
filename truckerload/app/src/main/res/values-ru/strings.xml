@@ -1814,7 +1814,6 @@
     <string name="share_direct_label">В грузы</string>
     <string name="db_startup_loading">Открытие журнала…</string>
     <string name="db_startup_failed_title">Не удалось открыть журнал</string>
-    <string name="db_startup_failed_body">TruckoRig не смог открыть журнал на этом телефоне. Ваши рейсы по-прежнему здесь. «Повторить» снова открывает тот же журнал. «Восстановить» ищет другую копию журнала уже на этом телефоне — из облака ничего не скачивается. Если копия найдётся, она может заменить журнал, который не открылся.</string>
     <string name="db_startup_retry">Повторить</string>
     <string name="db_startup_recover">Восстановить журнал</string>
     <string name="load_cancel_action">Отменить груз</string>
