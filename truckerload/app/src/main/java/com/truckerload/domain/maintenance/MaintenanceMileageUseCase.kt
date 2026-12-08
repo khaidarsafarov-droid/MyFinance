@@ -225,6 +225,7 @@ object MaintenanceMileageUseCase {
                     isDue = snap.isUrgent,
                     loadsCounted = snap.loadCount,
                     progressFraction = snap.progressFraction,
+                    isDueSoon = MaintenanceDue.milesSoon(snap.isUrgent, snap.remainingMiles, interval),
                 )
             }
             MaintenanceReminderType.DATE -> {
@@ -241,6 +242,7 @@ object MaintenanceMileageUseCase {
                     isDue = isDue,
                     loadsCounted = 0,
                     progressFraction = 0f,
+                    isDueSoon = MaintenanceDue.dateSoon(isDue, daysLeft),
                 )
             }
         }

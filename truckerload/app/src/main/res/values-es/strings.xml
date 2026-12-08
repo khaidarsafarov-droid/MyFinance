@@ -1246,7 +1246,9 @@
     <string name="maintenance_due_date">Recordar para una fecha</string>
     <string name="maintenance_service_date">Fecha del servicio: %1$s</string>
     <string name="maintenance_urgent_badge">Urgente</string>
-    <string name="maintenance_urgent_message">¡Se necesita servicio ahora!</string>
+    <string name="maintenance_urgent_message">Hora del servicio</string>
+    <string name="maintenance_soon_badge">Pronto</string>
+    <string name="maintenance_due_target">Vence el %1$s</string>
     <string name="maintenance_ok_status">Al día</string>
     <string name="maintenance_task_content_description">%1$s, %2$s, %3$s</string>
     <string name="maintenance_miles_progress">Recorrido desde el servicio: %1$s mi (%3$d cargas) · quedan %2$s mi</string>
@@ -1267,9 +1269,9 @@
     <string name="maintenance_error_photo">No se pudo leer esa foto. Prueba con otra.</string>
     <string name="maintenance_repeat_days">Repetir cada (días)</string>
     <string name="maintenance_repeat_days_hint">Vacío significa una sola vez</string>
-    <string name="maintenance_error_repeat">Escribe un número entero de días</string>
+    <string name="maintenance_error_repeat">De 1 a 3650 días, o déjalo vacío</string>
     <string name="maintenance_reminder_action_done">Listo</string>
-    <string name="maintenance_reminder_action_snooze">Posponer</string>
+    <string name="maintenance_reminder_action_snooze">Posponer (1 h)</string>
     <string name="maintenance_reminder_channel_name">Alarmas de mantenimiento</string>
     <string name="maintenance_reminder_channel_desc">Recordatorios fuertes para el cambio de aceite y otros servicios</string>
     <string name="maintenance_notif_permission_title">Permitir notificaciones</string>
@@ -1292,7 +1294,7 @@
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>
     <string name="maintenance_archive_when">Cuándo</string>
     <string name="maintenance_add_line">Agregar línea</string>
-    <string name="maintenance_line_name">Servicio</string>
+    <string name="maintenance_line_name">Trabajo / pieza</string>
     <string name="maintenance_line_price">Precio ($)</string>
     <string name="maintenance_lines_total">Total: $%1$s</string>
     <string name="maintenance_scan_receipt">Escanear recibo</string>

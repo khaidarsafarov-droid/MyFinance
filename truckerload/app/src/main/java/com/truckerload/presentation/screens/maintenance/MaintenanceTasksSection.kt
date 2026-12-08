@@ -45,6 +45,7 @@ fun MaintenanceTasksSection(
     onEditTask: (Long) -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
 
     SectionHeader(
         title = stringResource(R.string.maintenance_active_section),
@@ -71,30 +72,43 @@ fun MaintenanceTasksSection(
             modifier = Modifier.padding(top = 8.dp),
         )
         completedTasks.take(10).forEach { task ->
-            BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(AppIcons.CheckCircle, contentDescription = null, tint = tc.AccentPrimary)
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(task.title, color = tc.TextPrimary)
-                        Text(task.startDate, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
-                    }
-                    IconButton(onClick = { onEditTask(task.id) }) {
-                        Icon(
-                            AppIcons.Edit,
-                            contentDescription = stringResource(R.string.maintenance_edit),
-                            tint = tc.TextSecondary,
-                        )
-                    }
-                    IconButton(onClick = { onDeleteTask(task.id) }) {
-                        Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
-                    }
-                }
+            CompletedTaskRow(task, locale, onEditTask, onDeleteTask)
+        }
+    }
+}
+
+@Composable
+private fun CompletedTaskRow(
+    task: MaintenanceTask,
+    locale: java.util.Locale,
+    onEditTask: (Long) -> Unit,
+    onDeleteTask: (Long) -> Unit,
+) {
+    val tc = LocalTruckColors.current
+    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(AppIcons.CheckCircle, contentDescription = null, tint = tc.AccentPrimary)
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                val completedLabel = formatMaintenanceInstant(task.completedAt, locale)
+                    .ifBlank { formatMaintenanceDate(task.startDate, locale) }
+                Text(task.title, color = tc.TextPrimary)
+                Text(completedLabel, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
+            }
+            IconButton(onClick = { onEditTask(task.id) }) {
+                Icon(
+                    AppIcons.Edit,
+                    contentDescription = stringResource(R.string.maintenance_edit),
+                    tint = tc.TextSecondary,
+                )
+            }
+            IconButton(onClick = { onDeleteTask(task.id) }) {
+                Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
             }
         }
     }
@@ -147,13 +161,20 @@ private fun ActiveTaskCard(
     val tc = LocalTruckColors.current
     val task = progress.task
     val urgent = progress.isDue
+    val soon = progress.isDueSoon && !urgent
     val statusLabel = stringResource(
         when {
             urgent -> R.string.maintenance_urgent_badge
-            progress.isDue -> R.string.maintenance_due_badge
+            soon -> R.string.maintenance_soon_badge
             else -> R.string.maintenance_ok_status
         },
     )
+    val accent = when {
+        urgent -> tc.AccentExpense
+        soon -> tc.AccentWarning
+        else -> tc.AccentPrimary
+    }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val dueLabel = when (task.reminderType) {
         MaintenanceReminderType.MILES -> {
             val remaining = progress.milesRemaining ?: 0.0
@@ -179,14 +200,18 @@ private fun ActiveTaskCard(
         modifier = Modifier
             .fillMaxWidth()
             .semantics { contentDescription = taskDescription },
-        borderColor = if (urgent) tc.AccentExpense.copy(alpha = 0.55f) else null,
+        borderColor = when {
+            urgent -> tc.AccentExpense.copy(alpha = 0.55f)
+            soon -> tc.AccentWarning.copy(alpha = 0.7f)
+            else -> null
+        },
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     AppIcons.Build,
                     contentDescription = null,
-                    tint = if (urgent) tc.AccentExpense else tc.AccentPrimary,
+                    tint = accent,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -195,21 +220,32 @@ private fun ActiveTaskCard(
                     color = tc.TextPrimary,
                     modifier = Modifier.weight(1f),
                 )
-                if (progress.isDue) {
+                if (urgent || soon) {
                     Text(
-                        text = stringResource(
-                            if (urgent) R.string.maintenance_urgent_badge else R.string.maintenance_due_badge,
-                        ),
-                        color = tc.AccentExpense,
+                        text = statusLabel,
+                        color = accent,
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
             }
             Text(
-                text = stringResource(R.string.maintenance_service_date, task.startDate),
+                text = stringResource(
+                    R.string.maintenance_service_date,
+                    formatMaintenanceDate(task.startDate, locale),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
             )
+            if (task.reminderType == MaintenanceReminderType.DATE && !task.dueDate.isNullOrBlank()) {
+                Text(
+                    text = stringResource(
+                        R.string.maintenance_due_target,
+                        formatMaintenanceDate(task.dueDate, locale),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (urgent || soon) accent else tc.TextSecondary,
+                )
+            }
             when (task.reminderType) {
                 MaintenanceReminderType.MILES -> {
                     val metric = com.truckerload.domain.units.DisplayUnits.isMetric
@@ -229,7 +265,7 @@ private fun ActiveTaskCard(
                             remaining,
                             progress.loadsCounted,
                         ),
-                        color = if (urgent) tc.AccentExpense else tc.TextPrimary,
+                        color = if (urgent || soon) accent else tc.TextPrimary,
                     )
                     if (urgent) {
                         Text(
@@ -254,7 +290,7 @@ private fun ActiveTaskCard(
                     LinearProgressIndicator(
                         progress = { progress.progressFraction },
                         modifier = Modifier.fillMaxWidth(),
-                        color = if (urgent) tc.AccentExpense else tc.AccentPrimary,
+                        color = accent,
                     )
                 }
                 MaintenanceReminderType.DATE -> {
@@ -266,7 +302,7 @@ private fun ActiveTaskCard(
                             days == 0L -> stringResource(R.string.maintenance_due_today)
                             else -> stringResource(R.string.maintenance_days_left, days)
                         },
-                        color = if (progress.isDue) tc.AccentExpense else tc.TextPrimary,
+                        color = if (urgent || soon) accent else tc.TextPrimary,
                     )
                     if (urgent) {
                         Text(

@@ -96,7 +96,7 @@ class MaintenanceReminderUiTest {
         composeRule.onNodeWithText("Reminders").assertIsDisplayed()
         composeRule.onNodeWithText("Oil change").assertIsDisplayed()
         composeRule.onNodeWithText("Urgent").assertIsDisplayed()
-        composeRule.onNodeWithText("Service required now!").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Time for service").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Driven since service: 1,200 mi (4 loads) · 800 mi left")
             .performScrollTo()
             .assertIsDisplayed()

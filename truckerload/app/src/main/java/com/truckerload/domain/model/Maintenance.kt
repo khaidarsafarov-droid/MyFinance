@@ -48,4 +48,6 @@ data class MaintenanceProgress(
     val isDue: Boolean,
     val loadsCounted: Int = 0,
     val progressFraction: Float = 0f,
+    /** Within 1,500 miles or 7 days, and not yet due. */
+    val isDueSoon: Boolean = false,
 )

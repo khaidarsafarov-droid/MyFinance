@@ -1258,7 +1258,9 @@
     <string name="maintenance_due_date">Напомнить к дате</string>
     <string name="maintenance_service_date">Дата ТО: %1$s</string>
     <string name="maintenance_urgent_badge">Срочно</string>
-    <string name="maintenance_urgent_message">Срочно требуется замена!</string>
+    <string name="maintenance_urgent_message">Пора на ТО</string>
+    <string name="maintenance_soon_badge">Скоро</string>
+    <string name="maintenance_due_target">Срок: %1$s</string>
     <string name="maintenance_ok_status">В срок</string>
     <string name="maintenance_task_content_description">%1$s, %2$s, %3$s</string>
     <string name="maintenance_miles_progress">Пройдено после ТО: %1$s миль (%3$d груз.) · осталось %2$s миль</string>
@@ -1279,9 +1281,9 @@
     <string name="maintenance_error_photo">Не удалось прочитать фото. Попробуйте другое.</string>
     <string name="maintenance_repeat_days">Повторять каждые (дней)</string>
     <string name="maintenance_repeat_days_hint">Пусто — разовое напоминание</string>
-    <string name="maintenance_error_repeat">Укажите целое число дней</string>
+    <string name="maintenance_error_repeat">От 1 до 3650 дней или оставьте пустым</string>
     <string name="maintenance_reminder_action_done">Готово</string>
-    <string name="maintenance_reminder_action_snooze">Отложить</string>
+    <string name="maintenance_reminder_action_snooze">Отложить (1 ч)</string>
     <string name="maintenance_reminder_channel_name">Сигналы ТО</string>
     <string name="maintenance_reminder_channel_desc">Громкие напоминания о замене масла и другом обслуживании</string>
     <string name="maintenance_notif_permission_title">Разрешите уведомления</string>
@@ -1304,7 +1306,7 @@
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>
     <string name="maintenance_archive_when">Когда</string>
     <string name="maintenance_add_line">Добавить позицию</string>
-    <string name="maintenance_line_name">Сервис</string>
+    <string name="maintenance_line_name">Работа / запчасть</string>
     <string name="maintenance_line_price">Цена ($)</string>
     <string name="maintenance_lines_total">Итого: $%1$s</string>
     <string name="maintenance_scan_receipt">Распознать чек</string>

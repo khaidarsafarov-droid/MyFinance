@@ -84,6 +84,9 @@ object ServiceReceiptTextParser {
         RegexOption.IGNORE_CASE,
     )
 
+    const val TAX_LINE = "Tax / Fees"
+    private const val TAX_GAP_DOLLARS = 0.05
+
     data class ParseResult(
         val amount: Double?,
         val date: String?,
@@ -112,10 +115,13 @@ object ServiceReceiptTextParser {
         val date = extractDate(text) ?: defaultDate
         val serviceName = extractServiceName(text, lines)
         val descriptionHint = extractDescription(lines, serviceName)
-        val lineItems = ServiceReceiptLineItems.extract(lines)
-            .filterNot { item ->
-                !serviceName.isNullOrBlank() && item.description.equals(serviceName, ignoreCase = true)
-            }
+        val lineItems = reconcileTaxGap(
+            ServiceReceiptLineItems.extract(lines)
+                .filterNot { item ->
+                    !serviceName.isNullOrBlank() && item.description.equals(serviceName, ignoreCase = true)
+                },
+            amount,
+        )
 
         return ParseResult(
             amount = amount,
@@ -124,6 +130,19 @@ object ServiceReceiptTextParser {
             descriptionHint = descriptionHint,
             lineItems = lineItems,
         )
+    }
+
+    /**
+     * When recognized lines add up to less than the receipt total, the gap is
+     * usually sales tax that the line splitter skipped. Keep it as its own row
+     * so the tax deduction is not lost.
+     */
+    internal fun reconcileTaxGap(
+        items: List<ServiceReceiptLineItems.LineItem>,
+        total: Double?,
+    ): List<ServiceReceiptLineItems.LineItem> {
+        val gap = if (items.isEmpty() || total == null || total <= 0.0) 0.0 else total - items.sumOf { it.amount }
+        return if (gap < TAX_GAP_DOLLARS) items else items + ServiceReceiptLineItems.LineItem(TAX_LINE, gap)
     }
 
     private fun extractTotal(text: String, lines: List<String>): Double? {
