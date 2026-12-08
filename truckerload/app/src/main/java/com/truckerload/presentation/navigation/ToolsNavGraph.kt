@@ -112,7 +112,10 @@ fun NavGraphBuilder.toolsNavGraph(
         popExitTransition = { tabExitTransition(reduceMotion) },
     ) {
         PremiumGate(PremiumFeature.MAP, onBack = { navController.popBackStack() }, blurTeaser = true) {
-            MapScreen(onBack = { navController.popBackStack() })
+            MapScreen(
+                onBack = { navController.popBackStack() },
+                onAddLoad = { navController.navigate(Routes.ADD_LOAD) { launchSingleTop = true } },
+            )
         }
     }
     composable(

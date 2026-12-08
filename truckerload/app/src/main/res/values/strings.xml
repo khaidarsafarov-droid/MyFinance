@@ -499,8 +499,6 @@
     <string name="finance_fuel_analytics_spent">Spent: $%1$s</string>
     <string name="finance_fuel_analytics_per_100_miles">Per 100 miles: $%1$s</string>
     <string name="finance_fuel_analytics_savings">Discount saved: $%1$s</string>
-
-    <string name="stats_reset_filters">Reset</string>
     <string name="map_title">Rate map</string>
     <string name="map_expand_fullscreen">Open map fullscreen</string>
     <string name="map_period_week">Week</string>
@@ -1528,7 +1526,6 @@
     <string name="goal_error_enter_amount">Enter a goal amount</string>
     <string name="per_day_suffix">/day</string>
     <string name="map_rating_good">Good</string>
-    <string name="map_rating_low">Low</string>
     <string name="edit_load_invalid_number">Enter a valid number</string>
     <string name="home_delete_failed">Could not delete load</string>
     <string name="ocr_image_disabled">OCR is disabled — send load or receipt text</string>
@@ -1570,9 +1567,6 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Other</string>
-    <string name="map_state_trips">%1$s (%2$s) • %3$s</string>
-    <string name="map_rpm_per_mile">$%1$s / mile</string>
-    <string name="map_gross_label">Gross: $%1$s</string>
     <string name="map_rating_format">Rating: %1$s</string>
     <string name="notification_permission_rationale">TruckerLoad can notify you about paychecks, diesel, and maintenance. Allow notifications in the next step.</string>
     <string name="notification_permission_not_now">Not now</string>
@@ -1693,7 +1687,6 @@
     <string name="finance_fuel_analytics_price_per_liter">$%1$s/L</string>
     <string name="finance_fuel_analytics_per_100_km">Per 100 km: $%1$s</string>
     <string name="home_stats_header_km">%1$d loads total  •  $%2$.0f  •  %3$.0f km  •  %4$s avg RPM</string>
-    <string name="map_rpm_per_km">$%1$s / km</string>
     <string name="map_my_rates_hint_km">Map: avg $/km outbound by state. Tap a state for recent rates.</string>
     <string name="map_crowd_state_avg_km">Avg RPM: $%1$s/km · %2$s</string>
     <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>

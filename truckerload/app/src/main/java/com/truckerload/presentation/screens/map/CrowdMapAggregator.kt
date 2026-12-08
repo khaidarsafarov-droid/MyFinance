@@ -1,14 +1,14 @@
 package com.truckerload.presentation.screens.map
 
 import com.truckerload.domain.crowd.AnonymizedRpmSample
-import com.truckerload.domain.money.Money
-import com.truckerload.domain.money.sum
 import com.truckerload.domain.crowd.CrowdLaneAggregate
 import com.truckerload.domain.crowd.CrowdRateReport
 import com.truckerload.domain.crowd.CrowdRateSource
 import com.truckerload.domain.crowd.CrowdRpmMapper
 import com.truckerload.domain.crowd.CrowdStateSummary
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.money.Money
+import com.truckerload.domain.money.sum
 import com.truckerload.presentation.components.StateRating
 import com.truckerload.presentation.components.USHeatLevel
 import com.truckerload.presentation.components.USStateMetric
@@ -20,10 +20,10 @@ import java.util.concurrent.TimeUnit
  *
  * Heatmap rows are built from [CrowdRpmMapper] (rpm + miles + 2-letter states).
  * They never use `Load.id` / `tripId` as report ids. `CrowdRateReport.rate` is
- * reconstructed as `rpm * miles` for local coloring only — it is not a Crowd RPM
+ * the load's totalRate, not a cent-rounded RPM times miles. It is not a Crowd
  * share field. See `docs/CROWD_RPM_PRIVACY.md`.
  *
- * Heatmap buckets are (fromState) across all trailer types on the driver's loads.
+ * Heatmap buckets are outbound (fromState). A load stays if either state is US.
  */
 object CrowdMapAggregator {
 
@@ -41,17 +41,16 @@ object CrowdMapAggregator {
             val at = CrowdRpmMapper.eventTimeMillis(load)
             if (at < cutoff || at > skew) return@mapIndexedNotNull null
             val sample = CrowdRpmMapper.fromLoad(load) ?: return@mapIndexedNotNull null
-            val from = CrowdRpmMapper.originState(load)?.takeIf { it in known }
-                ?: return@mapIndexedNotNull null
-            val to = CrowdRpmMapper.destState(load)?.takeIf { it in known }
-                ?: return@mapIndexedNotNull null
+            val from = CrowdRpmMapper.originState(load)
+            val to = CrowdRpmMapper.destState(load)
+            if (from !in known && to !in known) return@mapIndexedNotNull null
             val rpmMoney = Money.fromDollars(sample.rpm)
             CrowdRateReport(
                 id = "anon:$index",
-                fromState = from,
-                toState = to,
+                fromState = from.orEmpty(),
+                toState = to.orEmpty(),
                 rpm = rpmMoney,
-                rate = rpmMoney.scaledBy(sample.miles),
+                rate = load.totalRate,
                 miles = sample.miles,
                 reportedAtMillis = at,
                 source = CrowdRateSource.ME,
@@ -60,21 +59,20 @@ object CrowdMapAggregator {
         }
     }
 
-    fun toAnonymizedSample(report: CrowdRateReport, week: Int, year: Int): AnonymizedRpmSample =
-        AnonymizedRpmSample(
-            rpm = report.rpm.cents / 100.0,
-            miles = report.miles,
-            region = CrowdRpmMapper.regionOf(report.fromState, report.toState),
-            weekNumber = week,
-            fromState = report.fromState,
-            toState = report.toState,
-            week = week,
-            year = year,
-            equipmentType = report.equipmentType,
-        )
+    fun toAnonymizedSample(report: CrowdRateReport, week: Int, year: Int): AnonymizedRpmSample = AnonymizedRpmSample(
+        rpm = report.rpm.cents / 100.0,
+        miles = report.miles,
+        region = CrowdRpmMapper.regionOf(report.fromState, report.toState),
+        weekNumber = week,
+        fromState = report.fromState,
+        toState = report.toState,
+        week = week,
+        year = year,
+        equipmentType = report.equipmentType,
+    )
 
-    fun filterMeOnly(reports: List<CrowdRateReport>): List<CrowdRateReport> =
-        reports.filter { it.source == CrowdRateSource.ME }
+    @Suppress("MaxLineLength")
+    fun filterMeOnly(reports: List<CrowdRateReport>): List<CrowdRateReport> = reports.filter { it.source == CrowdRateSource.ME }
 
     fun heatmapFromOutbound(reports: List<CrowdRateReport>): List<USStateMetric> {
         val known = getUsStateCodes()
@@ -123,11 +121,7 @@ object CrowdMapAggregator {
         }.sortedByDescending { it.revenue }
     }
 
-    fun stateSummary(
-        reports: List<CrowdRateReport>,
-        stateCode: String,
-        recentLimit: Int = 12,
-    ): CrowdStateSummary {
+    fun stateSummary(reports: List<CrowdRateReport>, stateCode: String, recentLimit: Int = 12): CrowdStateSummary {
         val outbound = reports.filter { it.fromState == stateCode }
         val miles = outbound.sumOf { it.miles }
         val revenue = outbound.map { it.rate }.sum()
@@ -145,24 +139,24 @@ object CrowdMapAggregator {
         )
     }
 
-    fun topLanes(reports: List<CrowdRateReport>, limit: Int = 8): List<CrowdLaneAggregate> =
-        reports.groupBy { it.fromState to it.toState }
-            .map { (lane, list) ->
-                val miles = list.sumOf { it.miles }
-                val revenue = list.map { it.rate }.sum()
-                CrowdLaneAggregate(
-                    fromState = lane.first,
-                    toState = lane.second,
-                    tripCount = list.size,
-                    avgRpm = if (miles > 0) {
-                        Money.fromCents(kotlin.math.round(revenue.cents / miles).toLong())
-                    } else {
-                        Money.ZERO
-                    },
-                    totalRevenue = revenue,
-                    totalMiles = miles,
-                )
-            }
-            .sortedByDescending { it.tripCount }
-            .take(limit)
+    fun topLanes(reports: List<CrowdRateReport>, limit: Int = 8): List<CrowdLaneAggregate> = reports.groupBy {
+        it.fromState to it.toState
+    }.map { (lane, list) ->
+        val miles = list.sumOf { it.miles }
+        val revenue = list.map { it.rate }.sum()
+        CrowdLaneAggregate(
+            fromState = lane.first,
+            toState = lane.second,
+            tripCount = list.size,
+            avgRpm = if (miles > 0) {
+                Money.fromCents(kotlin.math.round(revenue.cents / miles).toLong())
+            } else {
+                Money.ZERO
+            },
+            totalRevenue = revenue,
+            totalMiles = miles,
+        )
+    }
+        .sortedByDescending { it.tripCount }
+        .take(limit)
 }
