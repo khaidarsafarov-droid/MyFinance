@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.maintenance
 
 import android.app.Application
+import androidx.lifecycle.SavedStateHandle
 import com.truckerload.data.repository.MaintenanceRepository
 import com.truckerload.domain.maintenance.MaintenanceCompletion
 import com.truckerload.domain.model.MaintenanceProgress
@@ -76,7 +77,11 @@ class MaintenanceDoneAndEditTest {
             onBlocking { getTask(7L) } doReturn oil
             onBlocking { updateTask(any()) } doReturn Unit
         }
-        viewModel = MaintenanceViewModel(RuntimeEnvironment.getApplication() as Application, repository)
+        viewModel = MaintenanceViewModel(
+            RuntimeEnvironment.getApplication() as Application,
+            repository,
+            SavedStateHandle(),
+        )
         viewModel.onTaskCompleted = { _, outcome -> published += outcome }
     }
 

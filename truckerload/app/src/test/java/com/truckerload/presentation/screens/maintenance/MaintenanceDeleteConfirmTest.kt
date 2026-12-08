@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.SavedStateHandle
 import com.truckerload.data.repository.MaintenanceRepository
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceReminderType
@@ -85,7 +86,11 @@ class MaintenanceDeleteConfirmTest {
                 Unit
             }
         }
-        viewModel = MaintenanceViewModel(RuntimeEnvironment.getApplication() as Application, repository)
+        viewModel = MaintenanceViewModel(
+            RuntimeEnvironment.getApplication() as Application,
+            repository,
+            SavedStateHandle(),
+        )
     }
 
     @After

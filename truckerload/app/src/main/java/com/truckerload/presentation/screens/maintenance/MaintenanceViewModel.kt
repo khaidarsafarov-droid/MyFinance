@@ -77,7 +77,7 @@ sealed interface MaintenancePendingDelete {
 class MaintenanceViewModel @Inject constructor(
     app: Application,
     private val repository: MaintenanceRepository,
-    savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    savedStateHandle: SavedStateHandle,
 ) : AndroidViewModel(app) {
 
     private val ocrService = OCRService(app)

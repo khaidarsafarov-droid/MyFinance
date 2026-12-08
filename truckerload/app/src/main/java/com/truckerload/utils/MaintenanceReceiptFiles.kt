@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.FileOutputStream
@@ -86,7 +87,7 @@ object MaintenanceReceiptFiles {
         val scale = MAX_EDGE_PX.toFloat() / longEdge.toFloat()
         val width = (source.width * scale).toInt().coerceAtLeast(1)
         val height = (source.height * scale).toInt().coerceAtLeast(1)
-        return Bitmap.createScaledBitmap(source, width, height, true)
+        return source.scale(width, height)
     }
 
     private fun rotate(source: Bitmap, degrees: Int): Bitmap {
