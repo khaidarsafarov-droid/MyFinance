@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_back_save_title">¿Guardar este escaneo?</string>
+    <string name="scan_back_save_body">Guárdalo en la app o sal sin guardar.</string>
+    <string name="scan_back_save_action">Guardar</string>
+    <string name="scan_back_exit">Salir sin guardar</string>
+    <string name="scan_send_and_save">Enviar y guardar</string>
+    <string name="scan_send_all_and_save">Enviar todo y guardar</string>
+    <string name="scan_save_downloads">Guardar en Descargas</string>
+    <string name="scan_copy_ocr">Copiar OCR</string>
+    <string name="scan_more_actions">Más acciones</string>
+    <string name="scan_preview_cd">Vista previa de la página escaneada</string>
+    <string name="scan_open_gallery">Galería</string>
+    <string name="gallery_clear_search">Borrar búsqueda</string>
+    <string name="gallery_clear_search_filter">Borrar búsqueda/filtro</string>
+</resources>

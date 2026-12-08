@@ -16,7 +16,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,9 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.utils.DocumentScannerService
@@ -51,33 +47,8 @@ fun ScannerFlowScreen(
     val activity = context as? ComponentActivity
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val lifecycleOwner = LocalLifecycleOwner.current
-    // Share → pause (chooser/app) → resume → then save to load.
-    var shareAwaitingReturn by remember { mutableStateOf(false) }
-    var shareDidPause by remember { mutableStateOf(false) }
-
-    DisposableEffect(lifecycleOwner, shareAwaitingReturn) {
-        if (!shareAwaitingReturn) {
-            return@DisposableEffect onDispose { }
-        }
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_PAUSE -> shareDidPause = true
-
-                Lifecycle.Event.ON_RESUME -> {
-                    if (shareDidPause) {
-                        shareAwaitingReturn = false
-                        shareDidPause = false
-                        viewModel.saveAfterShare()
-                    }
-                }
-
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
+    var launchScannerPending by remember { mutableStateOf(false) }
+    var confirmLeave by remember { mutableStateOf(false) }
 
     val scannerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
@@ -89,33 +60,28 @@ fun ScannerFlowScreen(
         }
     }
 
-    LaunchedEffect(activity, uiState.scanLaunchKey) {
-        // Do not re-launch GMS while processing/showing a result (avoids stuck spinner + double UI).
-        if (uiState.autoAttachedAndDone || uiState.isProcessing || uiState.pendingScan != null) {
-            return@LaunchedEffect
-        }
-        if (activity == null) {
-            if (uiState.sessionScans.isEmpty()) {
-                viewModel.onScanStartFailed()
-            }
-            return@LaunchedEffect
-        }
-        if (!DocumentScannerService.isAvailable(context)) {
-            if (uiState.sessionScans.isEmpty()) {
-                viewModel.onScanStartFailed()
-            }
-            return@LaunchedEffect
-        }
-        val scanner = DocumentScannerService(context).createScanner()
-        scanner.getStartScanIntent(activity)
-            .addOnSuccessListener { intentSender ->
-                scannerLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
-            }
-            .addOnFailureListener {
-                if (uiState.sessionScans.isEmpty()) {
-                    viewModel.onScanStartFailed()
-                }
-            }
+    LaunchedEffect(uiState.scanLaunchKey) {
+        if (uiState.scanLaunchKey > 0) launchScannerPending = true
+    }
+
+    LaunchedEffect(activity, uiState.scanLaunchKey, launchScannerPending) {
+        val request = ScannerLaunchRequest(
+            scanLaunchKey = uiState.scanLaunchKey,
+            launchScannerPending = launchScannerPending,
+            hasPendingScan = uiState.pendingScan != null,
+            isProcessing = uiState.isProcessing,
+            autoAttachedAndDone = uiState.autoAttachedAndDone,
+        )
+        if (!shouldLaunchDocumentScanner(request)) return@LaunchedEffect
+        val addingAnother = launchScannerPending
+        if (addingAnother) launchScannerPending = false
+        launchDocumentScanner(
+            activity = activity,
+            context = context,
+            sessionEmpty = uiState.sessionScans.isEmpty(),
+            scannerLauncher = scannerLauncher,
+            onStartFailed = viewModel::onScanStartFailed,
+        )
     }
 
     LaunchedEffect(uiState.errorKey) {
@@ -206,24 +172,9 @@ fun ScannerFlowScreen(
                             onSaveToApp = viewModel::saveToApp,
                             onSaveToPhone = viewModel::saveToPhone,
                             onShare = {
-                                val file = viewModel.mergedShareFile()
-                                if (file != null) {
-                                    val waitForReturn =
-                                        viewModel.isAttachedToLoad && !pending.savedToDb
-                                    if (waitForReturn) {
-                                        shareDidPause = false
-                                        shareAwaitingReturn = true
-                                    }
+                                viewModel.saveThenShare { file ->
                                     val started = ShareHelperWrapper.share(context, file)
-                                    if (!started) {
-                                        shareAwaitingReturn = false
-                                        shareDidPause = false
-                                        viewModel.onShareUnavailable()
-                                    }
-                                } else {
-                                    shareAwaitingReturn = false
-                                    shareDidPause = false
-                                    viewModel.onShareUnavailable()
+                                    if (!started) viewModel.onShareUnavailable()
                                 }
                             },
                             onAddAnother = viewModel::requestAnotherScan,
@@ -232,11 +183,13 @@ fun ScannerFlowScreen(
                             },
                             onCategoryChange = viewModel::setScanCategory,
                             onBack = {
-                                // Keep the recognized result in ViewModel state.
-                            },
-                            onClose = {
-                                viewModel.clearPendingScan()
-                                onFinished()
+                                val current = uiState.pendingScan
+                                if (current == null || current.savedToDb) {
+                                    viewModel.clearPendingScan()
+                                    onFinished()
+                                } else {
+                                    confirmLeave = true
+                                }
                             },
                         )
                     }
@@ -293,6 +246,41 @@ fun ScannerFlowScreen(
             }
         }
     }
+    if (confirmLeave) {
+        ScanLeaveDialog(
+            onSave = {
+                confirmLeave = false
+                viewModel.saveAndExit()
+            },
+            onExitWithoutSaving = {
+                confirmLeave = false
+                viewModel.clearPendingScan()
+                onFinished()
+            },
+            onDismiss = { confirmLeave = false },
+        )
+    }
+}
+
+private fun launchDocumentScanner(
+    activity: ComponentActivity?,
+    context: android.content.Context,
+    sessionEmpty: Boolean,
+    scannerLauncher: androidx.activity.result.ActivityResultLauncher<androidx.activity.result.IntentSenderRequest>,
+    onStartFailed: () -> Unit,
+) {
+    if (activity == null || !DocumentScannerService.isAvailable(context)) {
+        if (sessionEmpty) onStartFailed()
+        return
+    }
+    val scanner = DocumentScannerService(context).createScanner()
+    scanner.getStartScanIntent(activity)
+        .addOnSuccessListener { intentSender ->
+            scannerLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+        }
+        .addOnFailureListener {
+            if (sessionEmpty) onStartFailed()
+        }
 }
 
 @Composable

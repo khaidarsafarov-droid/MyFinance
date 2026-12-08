@@ -283,7 +283,7 @@ private fun ZoomableGalleryPage(
 }
 
 @Composable
-private fun BoxScope.PdfPageChrome(page: Int, pageCount: Int, onPage: (Int) -> Unit) {
+internal fun BoxScope.PdfPageChrome(page: Int, pageCount: Int, onPage: (Int) -> Unit) {
     if (pageCount <= 1) return
     IconButton(
         onClick = { onPage((page - 1).coerceAtLeast(0)) },

@@ -327,7 +327,7 @@ internal fun PlayScanner(pending: PendingScan, attached: Boolean = true) {
         onShare = {},
         onAddAnother = {},
         onOpenGallery = {},
-        onClose = {},
+        onBack = {},
     )
 }
 
