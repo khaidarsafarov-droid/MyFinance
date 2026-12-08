@@ -99,6 +99,7 @@ internal fun WeeklyGoalEditForm(
 @Composable
 private fun goalInputErrorText(error: GoalInputError): String = stringResource(
     when (error) {
+        GoalInputError.EnterAmount -> R.string.goal_error_enter_amount
         GoalInputError.NotPositive -> R.string.goal_error_positive
         GoalInputError.SaveFailed -> R.string.p0_goal_error_save
     },

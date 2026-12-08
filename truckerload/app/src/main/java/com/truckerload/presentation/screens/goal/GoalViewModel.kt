@@ -38,7 +38,10 @@ import javax.inject.Inject
 
 /** Goal form failure. The screen formats it with stringResource, not the system locale. */
 enum class GoalInputError {
-    /** Blank, unreadable, or not greater than zero. */
+    /** Blank or unreadable. */
+    EnterAmount,
+
+    /** Parsed, but not greater than zero. */
     NotPositive,
 
     /** The goal store rejected the write after validation. */
@@ -269,7 +272,11 @@ class GoalViewModel @Inject constructor(
     fun saveGoal() {
         if (!_uiState.value.viewingCurrentWeek) return
         val parsed = WeeklyGoalInputValidator.parseGoalAmount(_uiState.value.goalInput)
-        if (parsed == null || parsed <= 0.0) {
+        if (parsed == null) {
+            _uiState.update { it.copy(goalError = GoalInputError.EnterAmount) }
+            return
+        }
+        if (parsed <= 0.0) {
             _uiState.update { it.copy(goalError = GoalInputError.NotPositive) }
             return
         }
