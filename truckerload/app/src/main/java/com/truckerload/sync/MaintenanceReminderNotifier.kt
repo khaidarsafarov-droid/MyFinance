@@ -88,7 +88,7 @@ object MaintenanceReminderNotifier {
             taskId,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(com.truckerload.R.drawable.ic_stat_truckorig)
             .setContentTitle(context.getString(R.string.notify_maintenance_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

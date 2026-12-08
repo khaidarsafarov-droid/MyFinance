@@ -124,6 +124,12 @@ class MaintenanceRepository(
         return dao.archiveWithDatePrefix(prefix).map { it.toDomain() }
     }
 
+    /** SQL filter for the history tab and its PDF. Blank fields match everything. */
+    suspend fun searchArchive(year: Int?, category: String, query: String): List<MaintenanceArchiveEntry> {
+        val prefix = year?.let { "%04d-%%".format(it) }.orEmpty()
+        return dao.searchArchive(prefix, category.trim(), query.trim()).map { it.toDomain() }
+    }
+
     fun watchTruckOdometer(): Flow<Pair<Double, Long>?> =
         dao.watchTruckOdometer().map { row -> row?.let { it.miles to it.calibratedAt } }.flowOn(Dispatchers.IO)
 

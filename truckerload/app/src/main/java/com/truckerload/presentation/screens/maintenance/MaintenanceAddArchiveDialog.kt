@@ -4,6 +4,7 @@ package com.truckerload.presentation.screens.maintenance
 
 import com.truckerload.presentation.icons.AppIcons
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,7 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
 import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.components.dialogAboveIme
 import com.truckerload.presentation.components.dialogBodyScroll
+import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
 import java.io.File
@@ -193,6 +195,28 @@ internal fun AddArchiveDialog(
                     text = stringResource(R.string.maintenance_lines_total, total),
                     style = MaterialTheme.typography.titleMedium,
                     color = tc.AccentExpense,
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    MaintenancePreset.entries.forEach { preset ->
+                        val presetTitle = stringResource(preset.titleRes)
+                        AppFilterChip(
+                            selected = draft.category == preset.category,
+                            onClick = {
+                                onChange { it.copy(category = preset.category, serviceName = presetTitle) }
+                            },
+                            label = { Text(stringResource(preset.titleRes)) },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = draft.notes,
+                    onValueChange = { value -> onChange { it.copy(notes = value) } },
+                    label = { Text(stringResource(R.string.maintenance_notes)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = fieldColors,
                 )
                 OutlinedTextField(
                     value = draft.odometer,

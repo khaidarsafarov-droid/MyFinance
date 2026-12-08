@@ -87,6 +87,18 @@ interface MaintenanceDao {
     )
     suspend fun archiveWithDatePrefix(prefix: String): List<MaintenanceArchiveEntity>
 
+    @Query(
+        "SELECT * FROM maintenance_archive WHERE " +
+            "(:yearPrefix = '' OR serviceDate LIKE :yearPrefix) AND " +
+            "(:category = '' OR IFNULL(category, '') = :category) AND " +
+            "(:query = '' OR serviceName LIKE '%' || :query || '%' " +
+            "OR description LIKE '%' || :query || '%' " +
+            "OR IFNULL(notes, '') LIKE '%' || :query || '%' " +
+            "OR IFNULL(category, '') LIKE '%' || :query || '%') " +
+            "ORDER BY serviceDate DESC, createdAt DESC",
+    )
+    suspend fun searchArchive(yearPrefix: String, category: String, query: String): List<MaintenanceArchiveEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertTruckOdometer(row: TruckOdometerEntity)
 

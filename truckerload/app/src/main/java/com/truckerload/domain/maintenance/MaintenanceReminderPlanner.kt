@@ -82,6 +82,8 @@ object MaintenanceReminderPlanner {
     fun isRecurring(task: MaintenanceTask): Boolean = when (task.reminderType) {
         MaintenanceReminderType.MILES -> (task.intervalMiles ?: 0.0) > 0.0
         MaintenanceReminderType.DATE -> (task.repeatIntervalDays ?: 0) > 0
+        MaintenanceReminderType.MILES_OR_DATE ->
+            (task.intervalMiles ?: 0.0) > 0.0 || (task.repeatIntervalDays ?: 0) > 0
     }
 
     fun fingerprint(task: MaintenanceTask): String = listOf(
@@ -125,7 +127,9 @@ object MaintenanceReminderPlanner {
                 quiet = quiet,
                 today = today,
             )
-            if (task.reminderType == MaintenanceReminderType.MILES && (task.intervalMiles ?: 0.0) > 0.0) {
+            val tracksMiles = task.reminderType == MaintenanceReminderType.MILES ||
+                task.reminderType == MaintenanceReminderType.MILES_OR_DATE
+            if (tracksMiles && (task.intervalMiles ?: 0.0) > 0.0) {
                 needsAnchor = true
             }
         }
@@ -221,6 +225,7 @@ object MaintenanceReminderPlanner {
                 )
                 rolled to FireState(fingerprint = fingerprint(rolled))
             }
+            MaintenanceReminderType.MILES_OR_DATE -> rollEither(task, today, estimatedOdometer, nowMillis)
         }
     }
 
@@ -300,8 +305,53 @@ object MaintenanceReminderPlanner {
         val planned = when (task.reminderType) {
             MaintenanceReminderType.DATE -> planDate(task, cleared, nowMillis, zone, quiet, today)
             MaintenanceReminderType.MILES -> planMiles(task, cleared, nowMillis, zone, milesDue, quiet)
+            MaintenanceReminderType.MILES_OR_DATE ->
+                planEither(task, cleared, nowMillis, zone, milesDue, quiet, today)
         }
         return if (snoozeDue) planned.copy(notify = true) else planned
+    }
+
+    /**
+     * Arms the date when it is still ahead. Once either the miles or the date
+     * is due, nags like a mileage reminder until the driver marks it done.
+     */
+    private fun planEither(
+        task: MaintenanceTask,
+        state: FireState,
+        nowMillis: Long,
+        zone: ZoneId,
+        milesDue: Boolean,
+        quiet: QuietWindow,
+        today: LocalDate,
+    ): TaskPlan {
+        val due = parseDate(task.dueDate)
+        val dateDue = due != null && !today.isBefore(due)
+        return when {
+            milesDue || dateDue -> planMiles(task, state, nowMillis, zone, milesDue = true, quiet)
+            due != null -> planDate(task, state, nowMillis, zone, quiet, today)
+            else -> TaskPlan(task.id, state.copy(fingerprint = fingerprint(task)))
+        }
+    }
+
+    private fun rollEither(
+        task: MaintenanceTask,
+        today: LocalDate,
+        estimatedOdometer: Double?,
+        nowMillis: Long,
+    ): Pair<MaintenanceTask, FireState> {
+        val days = task.repeatIntervalDays ?: 0
+        val hasMiles = (task.intervalMiles ?: 0.0) > 0.0
+        val rolledBase = estimatedOdometer ?: task.odometerAtStart
+        val rolled = task.copy(
+            startDate = today.format(iso),
+            odometerAtStart = if (hasMiles) rolledBase else task.odometerAtStart,
+            dueDate = if (days > 0) today.plusDays(days.toLong()).format(iso) else task.dueDate,
+            notifiedAt = null,
+            isCompleted = false,
+            completedAt = null,
+            updatedAt = nowMillis,
+        )
+        return rolled to FireState(fingerprint = fingerprint(rolled))
     }
 
     private fun planDate(

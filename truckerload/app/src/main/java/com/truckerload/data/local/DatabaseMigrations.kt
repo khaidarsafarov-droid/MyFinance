@@ -2,6 +2,7 @@ package com.truckerload.data.local
 
 import androidx.room.migration.Migration
 import com.truckerload.data.local.migrations.MIGRATION_45_46
+import com.truckerload.data.local.migrations.MIGRATION_46_47
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
@@ -77,6 +78,7 @@ val ALL_ROOM_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_43_44,
     MIGRATION_44_45,
     MIGRATION_45_46,
+    MIGRATION_46_47,
 )
 
 /** Forward path from the first supported schema (v6) to current. */

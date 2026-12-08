@@ -192,7 +192,7 @@ object MaintenanceMileageUseCase {
         loads: List<LoadInput>,
         today: LocalDate = LocalDate.now(),
     ): MaintenanceProgress {
-        val counted = if (task.reminderType == MaintenanceReminderType.MILES) {
+        val counted = if (task.countsJournalMiles()) {
             val snap = calculate(0L, 0L, task.startDate, loads, today)
             ServiceMiles(snap.milesSinceService, snap.loadCount)
         } else {
@@ -245,6 +245,9 @@ object MaintenanceMileageUseCase {
                     isDueSoon = MaintenanceDue.dateSoon(isDue, daysLeft),
                 )
             }
+
+            MaintenanceReminderType.MILES_OR_DATE ->
+                MaintenanceEitherProgress.progress(task, counted, today)
         }
     }
 }

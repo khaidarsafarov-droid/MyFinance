@@ -4,7 +4,6 @@ import com.truckerload.data.local.dao.LoadDao
 import com.truckerload.domain.maintenance.MaintenanceMileageUseCase
 import com.truckerload.domain.maintenance.MaintenanceMileageUseCase.ServiceMiles
 import com.truckerload.domain.model.MaintenanceProgress
-import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
 import java.time.LocalDate
 import java.time.ZoneId
@@ -37,7 +36,7 @@ internal object MaintenanceMileageQuery {
         task: MaintenanceTask,
         today: LocalDate = LocalDate.now(),
     ): MaintenanceProgress {
-        val counted = if (task.reminderType == MaintenanceReminderType.MILES) {
+        val counted = if (task.countsJournalMiles()) {
             serviceMiles(loadDao, task.startDate, today)
         } else {
             ServiceMiles(0L, 0)

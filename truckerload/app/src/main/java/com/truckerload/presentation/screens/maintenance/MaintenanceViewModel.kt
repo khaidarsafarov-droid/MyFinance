@@ -81,9 +81,8 @@ class MaintenanceViewModel @Inject constructor(
     app: Application,
     private val repository: MaintenanceRepository,
     savedStateHandle: SavedStateHandle,
+    private val ocrService: OCRService,
 ) : AndroidViewModel(app) {
-
-    private val ocrService = OCRService(app)
     private val cameraSession = MaintenanceCameraSession(app, savedStateHandle)
 
     /** Tests replace this so a Done tap does not arm real alarms. */

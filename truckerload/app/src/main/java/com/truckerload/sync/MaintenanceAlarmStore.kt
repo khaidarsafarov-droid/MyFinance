@@ -1,5 +1,6 @@
 package com.truckerload.sync
 
+import android.annotation.SuppressLint
 import android.content.Context
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.FireState
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.Occurrence
@@ -26,10 +27,12 @@ class MaintenanceAlarmStore(context: Context) {
         )
     }
 
+    /** commit, not apply: the boot receiver reads this file before the process can die. */
+    @SuppressLint("ApplySharedPref")
     fun write(userId: String, alarms: UserAlarms) {
         val root = root()
         root.put(userId, alarms.toJson())
-        prefs.edit().putString(KEY_ROOT, root.toString()).apply()
+        prefs.edit().putString(KEY_ROOT, root.toString()).commit()
     }
 
     fun allAlarms(): List<Pair<String, Occurrence>> {

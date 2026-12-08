@@ -35,6 +35,7 @@ internal object MaintenanceTaskEditor {
         return when (draft.reminderType) {
             MaintenanceReminderType.MILES -> milesTask(draft, title)
             MaintenanceReminderType.DATE -> dateTask(draft, title)
+            MaintenanceReminderType.MILES_OR_DATE -> eitherTask(draft, title)
         }
     }
 
@@ -107,6 +108,46 @@ internal object MaintenanceTaskEditor {
             ),
         )
     }
+
+    private fun eitherTask(draft: TaskDraft, title: String): TaskBuild {
+        val interval = DecimalInput.parse(draft.intervalMiles)?.let(MeasurementUnits::storedDistance)
+        val odometer = DecimalInput.parse(draft.odometerAtStart)?.let(MeasurementUnits::storedDistance)
+        val repeatRaw = draft.repeatEveryDays.trim()
+        val repeatDays = if (repeatRaw.isEmpty()) {
+            null
+        } else {
+            repeatRaw.toIntOrNull()?.takeIf { it in 1..MAX_REPEAT_DAYS }
+        }
+        val hasMiles = interval != null && interval > 0.0
+        val hasDate = draft.dueDate.isNotBlank()
+        val error = eitherError(draft, hasMiles, odometer, repeatRaw, repeatDays)
+        if (error != null) return TaskBuild.Invalid(error)
+        return TaskBuild.Ready(
+            MaintenanceTask(
+                title = title,
+                startDate = draft.startDate,
+                reminderType = MaintenanceReminderType.MILES_OR_DATE,
+                intervalMiles = if (hasMiles) interval else null,
+                odometerAtStart = if (hasMiles) odometer else odometer?.takeIf { it >= 0.0 },
+                dueDate = draft.dueDate.takeIf { hasDate },
+                repeatIntervalDays = repeatDays,
+            ),
+        )
+    }
+
+    private fun eitherError(
+        draft: TaskDraft,
+        hasMiles: Boolean,
+        odometer: Double?,
+        repeatRaw: String,
+        repeatDays: Int?,
+    ): String? = when {
+        !hasMiles && draft.dueDate.isBlank() -> "invalid_due_date"
+        draft.intervalMiles.isNotBlank() && !hasMiles -> "invalid_interval"
+        hasMiles && (odometer == null || odometer < 0.0) -> "invalid_odometer"
+        repeatRaw.isNotEmpty() && repeatDays == null -> "invalid_repeat"
+        else -> null
+    }
 }
 
 internal fun formatStoredMiles(miles: Double, metric: Boolean): String {
@@ -132,6 +173,8 @@ internal fun ArchiveDraft.Companion.fromVisit(entries: List<MaintenanceArchiveEn
         odometer = first.odometerMiles?.let {
             formatStoredMiles(it, com.truckerload.domain.units.DisplayUnits.isMetric)
         }.orEmpty(),
+        notes = ordered.firstOrNull { !it.notes.isNullOrBlank() }?.notes.orEmpty(),
+        category = ordered.firstOrNull { !it.category.isNullOrBlank() }?.category.orEmpty(),
         editingIds = ordered.map { it.id },
         originalPhotoPath = photo,
         preservedCreatedAt = first.createdAt,

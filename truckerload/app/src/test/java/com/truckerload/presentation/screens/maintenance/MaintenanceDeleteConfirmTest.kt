@@ -92,6 +92,7 @@ class MaintenanceDeleteConfirmTest {
             RuntimeEnvironment.getApplication() as Application,
             repository,
             SavedStateHandle(),
+            com.truckerload.utils.OCRService(RuntimeEnvironment.getApplication()),
         )
     }
 

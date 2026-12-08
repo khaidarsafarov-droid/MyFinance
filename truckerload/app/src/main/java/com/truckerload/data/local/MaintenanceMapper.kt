@@ -53,6 +53,8 @@ fun MaintenanceArchiveEntity.toDomain(): MaintenanceArchiveEntry =
         ocrText = ocrText,
         createdAt = createdAt,
         odometerMiles = odometerMiles,
+        notes = notes,
+        category = category,
     )
 
 fun MaintenanceArchiveEntry.toEntity(): MaintenanceArchiveEntity =
@@ -66,4 +68,6 @@ fun MaintenanceArchiveEntry.toEntity(): MaintenanceArchiveEntity =
         ocrText = ocrText,
         createdAt = createdAt,
         odometerMiles = odometerMiles,
+        notes = notes,
+        category = category,
     )

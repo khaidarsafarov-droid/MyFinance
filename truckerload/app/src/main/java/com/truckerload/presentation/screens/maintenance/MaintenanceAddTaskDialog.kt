@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.maintenance
 
 import com.truckerload.presentation.theme.AppFilterChip
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -110,8 +111,27 @@ internal fun AddTaskDialog(
                         onClick = { onChange { it.copy(reminderType = MaintenanceReminderType.DATE) } },
                         label = { Text(stringResource(R.string.maintenance_by_date)) },
                     )
+                    AppFilterChip(
+                        selected = draft.reminderType == MaintenanceReminderType.MILES_OR_DATE,
+                        onClick = { onChange { it.copy(reminderType = MaintenanceReminderType.MILES_OR_DATE) } },
+                        label = { Text(stringResource(R.string.maintenance_by_either)) },
+                    )
                 }
-                if (draft.reminderType == MaintenanceReminderType.MILES) {
+                Row(
+                    modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    MaintenancePreset.entries.forEach { preset ->
+                        val presetTitle = stringResource(preset.titleRes)
+                        AppFilterChip(
+                            selected = draft.reminderType == MaintenanceReminderType.MILES_OR_DATE &&
+                                draft.title == presetTitle,
+                            onClick = { onChange { preset.applyTo(it, presetTitle) } },
+                            label = { Text(stringResource(preset.titleRes)) },
+                        )
+                    }
+                }
+                if (draft.reminderType != MaintenanceReminderType.DATE) {
                     OutlinedTextField(
                         value = draft.intervalMiles,
                         onValueChange = { value -> onChange { it.copy(intervalMiles = value.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }) } },
@@ -132,7 +152,8 @@ internal fun AddTaskDialog(
                         isError = errorKey == "invalid_interval",
                         colors = fieldColors,
                     )
-                } else {
+                }
+                if (draft.reminderType != MaintenanceReminderType.MILES) {
                     OutlinedTextField(
                         value = draft.dueDate,
                         onValueChange = {},

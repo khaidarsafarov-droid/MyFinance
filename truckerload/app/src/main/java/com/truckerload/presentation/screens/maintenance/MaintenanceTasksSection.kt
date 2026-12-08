@@ -190,14 +190,11 @@ internal fun ActiveTaskCard(
             val remaining = progress.milesRemaining ?: 0.0
             String.format(Locale.US, "%,.0f", remaining)
         }
-        MaintenanceReminderType.DATE -> {
-            val days = progress.daysRemaining
-            when {
-                days == null -> task.dueDate.orEmpty()
-                days < 0 -> stringResource(R.string.maintenance_overdue_days, -days)
-                days == 0L -> stringResource(R.string.maintenance_due_today)
-                else -> stringResource(R.string.maintenance_days_left, days)
-            }
+        MaintenanceReminderType.DATE -> dateRemainingLabel(progress, task)
+        MaintenanceReminderType.MILES_OR_DATE -> {
+            val miles = progress.milesRemaining?.let { String.format(Locale.US, "%,.0f", it) }
+            val date = dateRemainingLabel(progress, task)
+            listOfNotNull(miles, date.takeIf { it.isNotBlank() }).joinToString(" · ")
         }
     }
     val taskDescription = stringResource(
@@ -246,7 +243,8 @@ internal fun ActiveTaskCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
             )
-            if (task.reminderType == MaintenanceReminderType.DATE && !task.dueDate.isNullOrBlank()) {
+            val showsDate = task.reminderType != MaintenanceReminderType.MILES && !task.dueDate.isNullOrBlank()
+            if (showsDate) {
                 Text(
                     text = stringResource(
                         R.string.maintenance_due_target,
@@ -304,16 +302,38 @@ internal fun ActiveTaskCard(
                     )
                 }
                 MaintenanceReminderType.DATE -> {
-                    val days = progress.daysRemaining
                     Text(
-                        text = when {
-                            days == null -> task.dueDate.orEmpty()
-                            days < 0 -> stringResource(R.string.maintenance_overdue_days, -days)
-                            days == 0L -> stringResource(R.string.maintenance_due_today)
-                            else -> stringResource(R.string.maintenance_days_left, days)
-                        },
+                        text = dateRemainingLabel(progress, task),
                         color = if (urgent || soon) accent else tc.TextPrimary,
                     )
+                    if (urgent) {
+                        Text(
+                            stringResource(R.string.maintenance_urgent_message),
+                            color = tc.AccentExpense,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
+                }
+                MaintenanceReminderType.MILES_OR_DATE -> {
+                    if ((task.intervalMiles ?: 0.0) > 0.0) {
+                        val remaining = String.format(Locale.US, "%,.0f", progress.milesRemaining ?: 0.0)
+                        val driven = String.format(Locale.US, "%,.0f", progress.milesDrivenSinceStart)
+                        Text(
+                            stringResource(
+                                R.string.maintenance_miles_progress,
+                                driven,
+                                remaining,
+                                progress.loadsCounted,
+                            ),
+                            color = if (urgent || soon) accent else tc.TextPrimary,
+                        )
+                    }
+                    if (!task.dueDate.isNullOrBlank()) {
+                        Text(
+                            text = dateRemainingLabel(progress, task),
+                            color = if (urgent || soon) accent else tc.TextPrimary,
+                        )
+                    }
                     if (urgent) {
                         Text(
                             stringResource(R.string.maintenance_urgent_message),
@@ -339,5 +359,16 @@ internal fun ActiveTaskCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun dateRemainingLabel(progress: MaintenanceProgress, task: MaintenanceTask): String {
+    val days = progress.daysRemaining
+    return when {
+        days == null -> task.dueDate.orEmpty()
+        days < 0 -> stringResource(R.string.maintenance_overdue_days, -days)
+        days == 0L -> stringResource(R.string.maintenance_due_today)
+        else -> stringResource(R.string.maintenance_days_left, days)
     }
 }

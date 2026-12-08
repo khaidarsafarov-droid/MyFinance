@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.maintenance
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,6 +24,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.maintenance.MaintenanceCostSummaries
+import com.truckerload.domain.maintenance.MaintenanceHistoryFilter
+import com.truckerload.domain.maintenance.MaintenanceVisit
+import com.truckerload.domain.maintenance.MaintenanceVisits
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceProgress
 import com.truckerload.domain.model.MaintenanceTask
@@ -35,6 +40,7 @@ import java.util.Locale
 private const val TAB_REMINDERS = 0
 private const val TAB_HISTORY = 1
 private const val COMPLETED_LIMIT = 10
+private const val YEAR_PREFIX = 4
 
 @Suppress("LongMethod")
 @Composable
@@ -57,8 +63,12 @@ internal fun MaintenanceBoard(
     onOpenPhoto: (String) -> Unit,
     onEditVisit: (List<Long>) -> Unit,
     onCalibrate: (String) -> Unit,
+    onExport: (List<MaintenanceVisit>) -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableIntStateOf(TAB_REMINDERS) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var yearText by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
     val summary = MaintenanceCostSummaries.from(archive, LocalDate.now(), yearMiles)
     LazyColumn(
         modifier = Modifier
@@ -128,6 +138,30 @@ internal fun MaintenanceBoard(
             }
         } else {
             item { MaintenanceSpendCard(summary) }
+            item {
+                HistoryFilters(
+                    query = query,
+                    yearText = yearText,
+                    category = category,
+                    years = archive.map { it.serviceDate.take(YEAR_PREFIX) }
+                        .filter { it.length == YEAR_PREFIX }
+                        .distinct(),
+                    onQuery = { query = it },
+                    onYear = { yearText = it },
+                    onCategory = { category = it },
+                    onExport = {
+                        val shown = MaintenanceVisits.group(
+                            MaintenanceHistoryFilter.apply(
+                                archive,
+                                yearText.toIntOrNull(),
+                                category,
+                                query,
+                            ),
+                        )
+                        onExport(shown)
+                    },
+                )
+            }
             item { SectionHeader(stringResource(R.string.maintenance_archive_section), onAddArchive) }
             if (isProcessingPhoto) {
                 item {
@@ -137,7 +171,9 @@ internal fun MaintenanceBoard(
                     )
                 }
             }
-            val visits = com.truckerload.domain.maintenance.MaintenanceVisits.group(archive)
+            val visits = com.truckerload.domain.maintenance.MaintenanceVisits.group(
+                MaintenanceHistoryFilter.apply(archive, yearText.toIntOrNull(), category, query),
+            )
             if (visits.isEmpty()) {
                 item {
                     EmptyHint(
@@ -257,5 +293,66 @@ private fun TruckOdometerBar(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun HistoryFilters(
+    query: String,
+    yearText: String,
+    category: String,
+    years: List<String>,
+    onQuery: (String) -> Unit,
+    onYear: (String) -> Unit,
+    onCategory: (String) -> Unit,
+    onExport: () -> Unit,
+) {
+    val tc = LocalTruckColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.material3.OutlinedTextField(
+            value = query,
+            onValueChange = onQuery,
+            label = { Text(stringResource(R.string.maintenance_search)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            colors = com.truckerload.presentation.theme.AppTextFieldDefaults.outlined(tc.TextPrimary),
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            com.truckerload.presentation.theme.AppFilterChip(
+                selected = yearText.isEmpty(),
+                onClick = { onYear("") },
+                label = { Text(stringResource(R.string.maintenance_filter_all)) },
+            )
+            years.forEach { year ->
+                com.truckerload.presentation.theme.AppFilterChip(
+                    selected = yearText == year,
+                    onClick = { onYear(year) },
+                    label = { Text(year) },
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            com.truckerload.presentation.theme.AppFilterChip(
+                selected = category.isEmpty(),
+                onClick = { onCategory("") },
+                label = { Text(stringResource(R.string.maintenance_filter_all)) },
+            )
+            MaintenancePreset.entries.forEach { preset ->
+                com.truckerload.presentation.theme.AppFilterChip(
+                    selected = category == preset.category,
+                    onClick = { onCategory(preset.category) },
+                    label = { Text(stringResource(preset.titleRes)) },
+                )
+            }
+        }
+        TlOutlinedButton(onClick = onExport, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.maintenance_export_pdf))
+        }
     }
 }

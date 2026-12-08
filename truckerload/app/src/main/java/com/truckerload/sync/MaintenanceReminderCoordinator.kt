@@ -17,7 +17,6 @@ import com.truckerload.domain.maintenance.MaintenanceReminderPlanner
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.FireState
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.Occurrence
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.QuietWindow
-import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
 import com.truckerload.sync.MaintenanceAlarmStore.PendingAction
 import com.truckerload.sync.MaintenanceAlarmStore.UserAlarms
@@ -201,7 +200,7 @@ object MaintenanceReminderCoordinator {
         }
         // One SQL sum per mileage task. Alarms and boot no longer read every load.
         val milesDue = runBlocking {
-            tasks.filter { it.reminderType == MaintenanceReminderType.MILES }
+            tasks.filter { it.countsJournalMiles() }
                 .associate { task ->
                     task.id to MaintenanceMileageQuery.progress(db.loadDao(), task, today).isDue
                 }

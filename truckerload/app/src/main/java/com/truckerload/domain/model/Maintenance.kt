@@ -5,6 +5,9 @@ import com.truckerload.domain.money.Money
 enum class MaintenanceReminderType {
     MILES,
     DATE,
+
+    /** Whichever comes first: the mile interval or the date. */
+    MILES_OR_DATE,
 }
 
 data class MaintenanceTask(
@@ -22,7 +25,14 @@ data class MaintenanceTask(
     val notifiedAt: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
-)
+) {
+    /** Journal miles move this reminder. A date-only miles-or-date task does not. */
+    fun countsJournalMiles(): Boolean = when (reminderType) {
+        MaintenanceReminderType.MILES -> true
+        MaintenanceReminderType.DATE -> false
+        MaintenanceReminderType.MILES_OR_DATE -> (intervalMiles ?: 0.0) > 0.0
+    }
+}
 
 data class MaintenanceArchiveEntry(
     val id: Long = 0,
@@ -35,6 +45,10 @@ data class MaintenanceArchiveEntry(
     val createdAt: Long = System.currentTimeMillis(),
     /** Truck odometer at the shop, in miles. Null when the driver did not enter one. */
     val odometerMiles: Double? = null,
+    /** Warranty or shop notes. Null on rows saved before notes existed. */
+    val notes: String? = null,
+    /** Stable preset id such as "oil" or "dot". Null when the driver typed a one-off job. */
+    val category: String? = null,
 ) {
     fun toReceiptData(): ReceiptData = ReceiptData.fromArchive(this)
 }

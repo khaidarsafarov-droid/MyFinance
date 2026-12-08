@@ -110,6 +110,7 @@ fun MaintenanceScreen(onBack: () -> Unit) {
             onOpenPhoto = viewModel::openReceiptViewer,
             onEditVisit = viewModel::openEditVisit,
             onCalibrate = viewModel::saveTruckOdometer,
+            onExport = { visits -> com.truckerload.utils.MaintenanceHistoryShare.share(context, visits) },
         )
     }
 

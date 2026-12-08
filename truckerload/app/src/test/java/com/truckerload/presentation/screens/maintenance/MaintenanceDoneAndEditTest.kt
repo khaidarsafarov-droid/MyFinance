@@ -83,6 +83,7 @@ class MaintenanceDoneAndEditTest {
             RuntimeEnvironment.getApplication() as Application,
             repository,
             SavedStateHandle(),
+            com.truckerload.utils.OCRService(RuntimeEnvironment.getApplication()),
         )
         viewModel.onTaskCompleted = { _, outcome -> published += outcome }
     }

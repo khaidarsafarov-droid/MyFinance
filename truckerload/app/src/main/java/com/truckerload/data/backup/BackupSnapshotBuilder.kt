@@ -128,5 +128,7 @@ object BackupSnapshotBuilder {
         ocrText = ocrText,
         createdAt = createdAt,
         odometerMiles = odometerMiles,
+        notes = notes,
+        category = category,
     )
 }

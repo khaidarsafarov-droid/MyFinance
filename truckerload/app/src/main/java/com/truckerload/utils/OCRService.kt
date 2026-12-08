@@ -2,6 +2,9 @@ package com.truckerload.utils
 
 import android.content.Context
 import android.net.Uri
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -19,7 +22,10 @@ data class OcrResult(
     val detectedLanguage: String = LanguageDetector.detect(text),
 )
 
-class OCRService(context: Context) {
+@Singleton
+class OCRService @Inject constructor(
+    @ApplicationContext context: Context,
+) {
 
     private val appContext = context.applicationContext
 

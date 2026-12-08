@@ -47,4 +47,6 @@ data class MaintenanceArchiveEntity(
     val createdAt: Long,
     /** Miles on the truck when this line was done. Null on rows from before calibration. */
     val odometerMiles: Double? = null,
+    val notes: String? = null,
+    val category: String? = null,
 )

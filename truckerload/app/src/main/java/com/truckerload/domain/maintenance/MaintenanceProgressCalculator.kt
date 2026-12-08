@@ -1,7 +1,6 @@
 package com.truckerload.domain.maintenance
 
 import com.truckerload.domain.model.MaintenanceProgress
-import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
 import java.time.LocalDate
 
@@ -18,7 +17,7 @@ object MaintenanceProgressCalculator {
         loadsCounted: Int = 0,
     ): MaintenanceProgress {
         // Legacy path: treat pre-summed miles as if they came from endDate >= serviceDate.
-        val loads = if (milesDrivenSinceStart > 0 && task.reminderType == MaintenanceReminderType.MILES) {
+        val loads = if (milesDrivenSinceStart > 0 && task.countsJournalMiles()) {
             listOf(
                 MaintenanceMileageUseCase.LoadInput(
                     tripId = "SUM",
