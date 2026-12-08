@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLocale
@@ -82,46 +84,74 @@ internal fun WeeklyGoalDayPlanCard(
     ) {
         DayPlanHeader(progress = progress, workDays = tools.workDays, showDaysLeft = viewingCurrentWeek)
         if (dayPlan != null) {
-            Column(modifier = Modifier.padding(top = 8.dp)) {
-                val mode = when {
-                    !progress.targetAmount.isPositive() -> DayPlanMode.NO_GOAL
-                    GoalHeadline.isGoalMet(progress) -> DayPlanMode.GOAL_MET
-                    else -> DayPlanMode.PLAN
-                }
-                dayPlan.forEachIndexed { index, row ->
-                    val key = row.date.toString()
-                    DayPlanLine(
-                        row = row,
-                        motionSettled = motionSettled,
-                        index = index,
-                        mode = mode,
-                        ex = DayExpansion(
-                            expanded = expandedDate == key,
-                            loads = tools.dayLoads[row.date].orEmpty(),
-                            onToggle = { expandedDate = if (expandedDate == key) null else key },
-                            onToggleOff = { onToggleOffDay(row.date) },
-                            allowOffToggle = viewingCurrentWeek,
-                        ),
-                    )
-                }
-                val planGross = dayPlan.fold(Money.ZERO) { acc, row ->
-                    acc + row.gross
-                }
-                if (planGross.cents != progress.currentGross.cents) {
-                    Text(
-                        text = stringResource(
-                            R.string.goal_day_plan_reconcile,
-                            planGross.wholeDollars(),
-                            progress.currentGross.wholeDollars(),
-                        ),
-                        color = brand.textSecondary,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-            }
+            DayPlanRows(
+                progress = progress,
+                dayPlan = dayPlan,
+                motionSettled = motionSettled,
+                tools = tools,
+                expandedDate = expandedDate,
+                onExpand = { expandedDate = it },
+                onToggleOffDay = onToggleOffDay,
+                viewingCurrentWeek = viewingCurrentWeek,
+            )
         }
     }
+}
+
+@Composable
+private fun DayPlanRows(
+    progress: WeeklyGoalProgress,
+    dayPlan: List<DayPlanRow>,
+    motionSettled: Boolean,
+    tools: GoalPlanToolsUi,
+    expandedDate: String?,
+    onExpand: (String?) -> Unit,
+    onToggleOffDay: (LocalDate) -> Unit,
+    viewingCurrentWeek: Boolean,
+) {
+    val brand = LocalBrandPalette.current
+    val mode = when {
+        !progress.targetAmount.isPositive() -> DayPlanMode.NO_GOAL
+        GoalHeadline.isGoalMet(progress) -> DayPlanMode.GOAL_MET
+        else -> DayPlanMode.PLAN
+    }
+    Column(modifier = Modifier.padding(top = 8.dp)) {
+        dayPlan.forEachIndexed { index, row ->
+            key(row.date) {
+                val dateKey = row.date.toString()
+                DayPlanLine(
+                    row = row,
+                    motionSettled = motionSettled,
+                    index = index,
+                    mode = mode,
+                    ex = DayExpansion(
+                        expanded = expandedDate == dateKey,
+                        loads = tools.dayLoads[row.date].orEmpty(),
+                        onToggle = { onExpand(if (expandedDate == dateKey) null else dateKey) },
+                        onToggleOff = { onToggleOffDay(row.date) },
+                        allowOffToggle = viewingCurrentWeek,
+                    ),
+                )
+            }
+        }
+        DayPlanReconcile(plan = dayPlan, weekGross = progress.currentGross, color = brand.textSecondary)
+    }
+}
+
+@Composable
+private fun DayPlanReconcile(plan: List<DayPlanRow>, weekGross: Money, color: Color) {
+    val planGross = plan.fold(Money.ZERO) { acc, row -> acc + row.gross }
+    if (planGross.cents == weekGross.cents) return
+    Text(
+        text = stringResource(
+            R.string.goal_day_plan_reconcile,
+            planGross.wholeDollars(),
+            weekGross.wholeDollars(),
+        ),
+        color = color,
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.padding(top = 8.dp),
+    )
 }
 
 @Composable
@@ -194,9 +224,9 @@ private fun DaysLeftChip(daysLeft: Int) {
 @Composable
 private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int, mode: DayPlanMode, ex: DayExpansion) {
     val reduce = LocalReduceMotion.current
-    var shown by remember(row.date) { mutableStateOf(false) }
-    LaunchedEffect(motionSettled) {
-        if (motionSettled) shown = true
+    var shown by remember(row.date) { mutableStateOf(motionSettled || reduce) }
+    LaunchedEffect(motionSettled, row.date) {
+        if (motionSettled || reduce) shown = true
     }
     val locale = LocalLocale.current.platformLocale
     val dayName = row.date.format(DateTimeFormatter.ofPattern("EEEE", locale)).replaceFirstChar { char ->
@@ -220,6 +250,7 @@ private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int, mod
                 name = dayName,
                 date = dayDate,
                 mode = mode,
+                expanded = ex.expanded,
                 onClick = ex.onToggle,
             )
             AnimatedVisibility(visible = ex.expanded) {
@@ -235,7 +266,9 @@ private fun DayPlanLine(row: DayPlanRow, motionSettled: Boolean, index: Int, mod
 }
 
 @Composable
-private fun DayPlanRowContent(row: DayPlanRow, name: String, date: String, mode: DayPlanMode, onClick: () -> Unit) {
+@Suppress("MaxLineLength")
+private fun DayPlanRowContent(row: DayPlanRow, name: String, date: String, mode: DayPlanMode, expanded: Boolean, onClick: () -> Unit) {
+    val brand = LocalBrandPalette.current
     val neutral = isNeutralMark(row, mode)
     val statusCd = stringResource(
         when {
@@ -260,6 +293,13 @@ private fun DayPlanRowContent(row: DayPlanRow, name: String, date: String, mode:
         Spacer(Modifier.width(12.dp))
         DayPlanDayLabels(row = row, dayName = name, dayDate = date, modifier = Modifier.weight(1f))
         DayPlanAmountColumn(row = row, mode = mode)
+        Spacer(Modifier.width(4.dp))
+        Icon(
+            imageVector = if (expanded) AppIcons.ExpandLess else AppIcons.ExpandMore,
+            contentDescription = null,
+            tint = brand.primary,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 

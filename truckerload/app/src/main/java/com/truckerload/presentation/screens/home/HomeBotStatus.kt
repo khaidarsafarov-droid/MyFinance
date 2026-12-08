@@ -15,17 +15,16 @@ internal class HomeBotStatus(private val app: Application) {
 
     enum class State { NOT_CONFIGURED, ACTIVE, INACTIVE }
 
-    suspend fun check(): State {
-        val store = TelegramTokenStore(app)
-        return when {
-            !premiumUnlocked() -> State.INACTIVE
-
-            !store.hasToken() -> State.NOT_CONFIGURED
-
-            else -> {
-                val token = store.getToken()
-                val health = withContext(Dispatchers.IO) { TelegramBotHealth.check(token) }
-                if (health.ok) State.ACTIVE else State.INACTIVE
+    suspend fun check(): State = if (!premiumUnlocked()) {
+        State.INACTIVE
+    } else {
+        // Token reads hit the keystore and disk. Keep them off the main thread.
+        withContext(Dispatchers.IO) {
+            val store = TelegramTokenStore(app)
+            when {
+                !store.hasToken() -> State.NOT_CONFIGURED
+                TelegramBotHealth.check(store.getToken()).ok -> State.ACTIVE
+                else -> State.INACTIVE
             }
         }
     }

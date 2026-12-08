@@ -82,7 +82,6 @@
     <string name="analytics_filter_months">Mes</string>
     <string name="analytics_filter_weeks">Semana</string>
     <string name="analytics_period_month_of">%1$s %2$d</string>
-    <string name="analytics_chart_week_detail">%1$s: %2$s · %3$d cargas</string>
     <string name="analytics_chart_empty">Aún no hay datos de este período</string>
 
     <string name="first_run_title">¿Cómo te llamas?</string>
@@ -502,8 +501,6 @@
     <string name="finance_fuel_analytics_spent">Gastado: $%1$s</string>
     <string name="finance_fuel_analytics_per_100_miles">Por 100 millas: $%1$s</string>
     <string name="finance_fuel_analytics_savings">Ahorro por descuento: $%1$s</string>
-
-    <string name="stats_reset_filters">Restablecer</string>
     <string name="map_title">Mapa de tarifas</string>
     <string name="map_expand_fullscreen">Abrir mapa a pantalla completa</string>
     <string name="map_period_week">Semana</string>
@@ -585,7 +582,6 @@
     <string name="add_diesel_price_per_gallon">Precio por galón</string>
     <string name="add_diesel_discount_price">Precio con descuento</string>
     <string name="add_diesel_location">Ubicación</string>
-    <string name="add_diesel_paid_total">Monto con descuento: %1$s</string>
     <string name="add_diesel_you_saved">Ahorraste: %1$s</string>
     <string name="add_diesel_gallons_preview">%1$s gal</string>
     <string name="add_diesel_summary_paid">Pagado: %1$s</string>
@@ -614,8 +610,6 @@
     <string name="diesel_filter_all_days">Todos los días</string>
     <string name="diesel_filter_pick_date">Elegir fecha</string>
     <string name="diesel_week_total">Esta semana: %1$s</string>
-    <string name="diesel_card_meta_with_discount">%1$s · $%2$.2f/gal → $%3$.2f/gal</string>
-    <string name="diesel_card_meta_list_only">%1$s · $%2$.2f/gal</string>
     <string name="diesel_card_meta_saved_suffix"> · −%1$s</string>
     <string name="diesel_import_action">Importar Excel</string>
     <string name="diesel_import_loading">Leyendo archivo…</string>
@@ -623,13 +617,10 @@
     <string name="diesel_import_error">Falló la importación: %1$s</string>
     <string name="diesel_import_preview_title">Importar diésel desde archivo</string>
     <string name="diesel_import_conflict_title">Esta semana ya tiene cargas de combustible</string>
-    <string name="diesel_import_week_subtitle">Semana %1$s · %2$d cargas en el archivo</string>
     <string name="diesel_import_driver">Conductor: %1$s</string>
     <string name="diesel_import_compare_title">Comparación</string>
     <string name="diesel_import_compare_in_app">En la app</string>
     <string name="diesel_import_compare_file">En el archivo</string>
-    <string name="diesel_import_compare_line">%1$s: %2$d cargas · %3$s · %4$s gal</string>
-    <string name="diesel_import_compare_delta">Diferencia: %1$s · %2$s gal</string>
     <string name="diesel_import_existing_title">Ya en la app</string>
     <string name="diesel_import_from_file_title">Del archivo</string>
     <string name="diesel_import_add_from_file">Agregar del archivo (conservar lo existente)</string>
@@ -1102,15 +1093,12 @@
     <string name="widget_label">TruckoRig 2×2</string>
     <string name="widget_label_wide">TruckoRig 4×2</string>
     <string name="widget_brand_title">📝🚛 TruckoRig</string>
-    <string name="widget_brand_title_plain">TruckoRig</string>
     <string name="widget_goal_out_of">de %1$s</string>
     <string name="widget_camera">Cámara</string>
     <string name="widget_scanner">Escáner</string>
     <string name="widget_camera_short">Cámara</string>
     <string name="widget_scanner_short">Escáner</string>
     <string name="widget_diesel_short">Diésel</string>
-    <string name="widget_metric_goal">Meta</string>
-    <string name="widget_metric_rpm">RPM</string>
     <string name="widget_metric_goal_value">Meta %1$s</string>
     <string name="widget_day_today">Hoy</string>
     <string name="widget_goal_remaining">Faltan %1$s</string>
@@ -1324,7 +1312,6 @@
     <string name="sync_status">📊 Estado de TruckoRig:\n• Cargas: %1$d\n• Pagos: %2$d\n• Diésel: %3$d\n\nBot conectado. Responde en segundos con la app abierta, unos 2–3 min en segundo plano. Reenvía datos nuevos: los agregaré a la app.</string>
     <string name="sync_help_load">📦 Carga:\nCopia una confirmación de tarifa desde cualquier app — WhatsApp, correo, Amazon Relay — o envía una foto, PDF o DOCX.\nUna carga clara se guarda al momento. Si falta la tarifa o una ciudad, el bot pide solo eso.</string>
     <string name="sync_help_pay">💰 Pago / diésel / DEF:\nEnvía una foto o archivo. El bot muestra el monto y otros totales del documento. Si eligió el incorrecto, toca otro o escribe el tuyo, p. ej. 4040.30.</string>
-    <string name="sync_doc_not_supported">📎 Para importar cargas, envía archivos HTML de exportación de Telegram (messages.html) o /import.\nPDF/DOCX aún no se admiten: copia el texto o fotografía la página.</string>
     <string name="sync_no_new_data">🔄 Conexión establecida, pero no se encontraron datos nuevos para sincronizar.</string>
     <string name="sync_paycheck_not_found">🔄 Sincronización correcta. No se encontraron datos nuevos de pago (monto vacío).</string>
     <string name="sync_paycheck_exists">El pago de la semana %1$d ya está en el diario. Envía uno nuevo para agregar otro.</string>
@@ -1360,17 +1347,14 @@
     <string name="sync_receipt_load_parse_failed">No se pudo armar una carga con este archivo. Envía una confirmación de tarifa o texto con Rate / Miles / direcciones.</string>
     <string name="sync_load_missing_fields">📦 Parece una carga, pero falta esto: %1$s.\nEnvía un archivo con esos campos o agrega la carga en la app, donde puedes completarlos.</string>
     <string name="sync_load_found_ask">📦 Encontré: %1$s\nTodavía falta: %2$s\nResponde con el dato que falta o agrega la carga en la app.</string>
-    <string name="sync_load_needs_review">⚠️ Carga reconocida, pero revisa:\n%1$s\nGuárdala ahora (Sí) o edita los campos rellenados en la app (Editar).</string>
     <string name="sync_load_review_yes">Sí</string>
     <string name="sync_load_review_edit">Editar</string>
-    <string name="sync_load_review_edit_hint">Los campos ya están rellenados en Añadir carga en la app. También puedes responder aquí con el dato que falta.</string>
     <string name="sync_load_typo_again">No lo entendí. Envía de nuevo el dato que falta (%1$s) o /cancel.</string>
     <string name="sync_parse_unrecognized">❓ No se pudo leer esto como una carga. Envía una captura nítida o el texto de la carga, o introdúcela a mano en la app.</string>
     <string name="sync_load_undo_done">Quité la última carga que guardó este chat: %1$s</string>
     <string name="sync_load_undo_none">Este chat no tiene una carga para quitar.</string>
     <string name="sync_load_rate_updated">Tarifa actualizada para %1$s\n%2$s</string>
     <string name="sync_load_rate_bad">Envía /rate y el monto, por ejemplo /rate 2500</string>
-    <string name="sync_rate_parts_ask">El total del documento es $%1$s.\nLinehaul + fuel + accessorials suman $%2$s.\n¿Guardar el total del documento? O toca \"Lo escribo yo\" y envía el monto que quieres.</string>
     <string name="sync_teach_start">Envía el texto de la confirmación de tarifa. Después envía el número de carga y el total tal como están impresos. Recordaré esas etiquetas.</string>
     <string name="sync_teach_ask_trip">Envía el número de carga exactamente como aparece.</string>
     <string name="sync_teach_ask_rate">Envía la tarifa total exactamente como aparece, por ejemplo 2500.00.</string>
@@ -1541,7 +1525,6 @@
     <string name="goal_error_enter_amount">Ingresa un monto de meta</string>
     <string name="per_day_suffix">/día</string>
     <string name="map_rating_good">Bueno</string>
-    <string name="map_rating_low">Bajo</string>
     <string name="edit_load_invalid_number">Ingresa un número válido</string>
     <string name="home_delete_failed">No se pudo eliminar la carga</string>
     <string name="ocr_image_disabled">OCR está desactivado: envía el texto de la carga o el recibo</string>
@@ -1583,9 +1566,6 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Otro</string>
-    <string name="map_state_trips">%1$s (%2$s) • %3$s</string>
-    <string name="map_rpm_per_mile">$%1$s / milla</string>
-    <string name="map_gross_label">Bruto: $%1$s</string>
     <string name="map_rating_format">Calificación: %1$s</string>
     <string name="notification_permission_rationale">TruckerLoad puede avisarte sobre pagos, diésel y mantenimiento. Permite las notificaciones en el siguiente paso.</string>
     <string name="notification_permission_not_now">Ahora no</string>
@@ -1706,7 +1686,6 @@
     <string name="finance_fuel_analytics_price_per_liter">$%1$s/L</string>
     <string name="finance_fuel_analytics_per_100_km">Por 100 km: $%1$s</string>
     <string name="home_stats_header_km">%1$d cargas en total  •  $%2$.0f  •  %3$.0f km  •  %4$s RPM medio</string>
-    <string name="map_rpm_per_km">$%1$s / km</string>
     <string name="map_my_rates_hint_km">Mapa: promedio $/km de salida por estado. Toca un estado para ver tarifas recientes.</string>
     <string name="map_crowd_state_avg_km">RPM medio: $%1$s/km · %2$s</string>
     <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
@@ -1719,8 +1698,6 @@
     <string name="profile_miles_caption_km">kilómetros</string>
     <string name="sync_stats_km">📊 Estadísticas:\nCargas totales: %1$d\nEsta semana: %2$d\nBruto semanal: $%3$s\nKilómetros semanales: %4$s</string>
     <string name="sync_restore_manual_added_km">✅ Carga #%1$s añadida: %2$.0f km por $%3$s</string>
-    <string name="diesel_card_meta_with_discount_km">%1$s · $%2$.2f/L → $%3$.2f/L</string>
-    <string name="diesel_card_meta_list_only_km">%1$s · $%2$.2f/L</string>
     <string name="workbook_col_distance_km">km</string>
     <string name="workbook_col_volume_km">Litros</string>
     <string name="workbook_col_price_km">Precio / L</string>
@@ -1813,7 +1790,6 @@
     <string name="share_direct_label">A cargas</string>
     <string name="db_startup_loading">Abriendo tu diario</string>
     <string name="db_startup_failed_title">No se pudo abrir tu diario</string>
-    <string name="db_startup_failed_body">TruckoRig no pudo desbloquear el diario en este teléfono. Tus cargas siguen aquí. Reintentar vuelve a abrir el mismo diario. Recuperar busca otro diario ya guardado en este teléfono; no se descarga de la nube. Si hay una copia, puede reemplazar la que no se pudo abrir.</string>
     <string name="db_startup_retry">Intentar de nuevo</string>
     <string name="db_startup_recover">Recuperar diario</string>
     <string name="load_cancel_action">Cancelar carga</string>

@@ -4,13 +4,13 @@ import com.truckerload.domain.crowd.CrowdRateReport
 import com.truckerload.domain.crowd.CrowdRateSource
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.money.Money
 import com.truckerload.presentation.components.StateRating
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.TimeUnit
-import com.truckerload.domain.money.Money
 
 class CrowdMapAggregatorTest {
 
@@ -64,8 +64,26 @@ class CrowdMapAggregatorTest {
     @Test
     fun stateSummary_listsRecentOutbound() {
         val reports = listOf(
-            CrowdRateReport("1", "WA", "OR", Money.fromDollars(2.9), Money.fromDollars(1160.0), 400.0, now - TimeUnit.HOURS.toMillis(3), CrowdRateSource.ME),
-            CrowdRateReport("2", "WA", "CA", Money.fromDollars(2.5), Money.fromDollars(1250.0), 500.0, now - TimeUnit.DAYS.toMillis(2), CrowdRateSource.ME),
+            CrowdRateReport(
+                "1",
+                "WA",
+                "OR",
+                Money.fromDollars(2.9),
+                Money.fromDollars(1160.0),
+                400.0,
+                now - TimeUnit.HOURS.toMillis(3),
+                CrowdRateSource.ME,
+            ),
+            CrowdRateReport(
+                "2",
+                "WA",
+                "CA",
+                Money.fromDollars(2.5),
+                Money.fromDollars(1250.0),
+                500.0,
+                now - TimeUnit.DAYS.toMillis(2),
+                CrowdRateSource.ME,
+            ),
             CrowdRateReport("3", "OR", "WA", Money.fromDollars(3.0), Money.fromDollars(900.0), 300.0, now, CrowdRateSource.ME),
         )
         val summary = CrowdMapAggregator.stateSummary(reports, "WA")
@@ -181,6 +199,70 @@ class CrowdMapAggregatorTest {
         assertTrue(wa.rating != StateRating.NO_DATA)
     }
 
+    @Test
+    fun reportsFromLoads_usesTripDateNotALaterEdit() {
+        val load = sampleLoad(
+            id = "old-date",
+            pointA = "Dallas, TX",
+            pointB = "Austin, TX",
+            rate = 800.0,
+            miles = 200.0,
+            parsedAt = now - TimeUnit.DAYS.toMillis(2),
+        ).copy(date = "2020-01-15", updatedAt = now)
+        assertTrue(CrowdMapAggregator.reportsFromLoads(listOf(load), nowMillis = now).isEmpty())
+    }
+
+    @Test
+    fun reportsFromLoads_keepsLoadWhenOneStateIsValid() {
+        val load = sampleLoad(
+            id = "one-state",
+            pointA = "Dallas, TX",
+            pointB = "Somewhere",
+            rate = 800.0,
+            miles = 200.0,
+            parsedAt = now - TimeUnit.DAYS.toMillis(1),
+        )
+        val reports = CrowdMapAggregator.reportsFromLoads(listOf(load), nowMillis = now)
+        assertEquals(1, reports.size)
+        assertEquals("TX", reports[0].fromState)
+        assertEquals("", reports[0].toState)
+        assertEquals(load.totalRate, reports[0].rate)
+    }
+
+    @Test
+    fun reportsFromLoads_keepsCrossBorderLoadWhenOneStateIsUs() {
+        val load = sampleLoad(
+            id = "border",
+            pointA = "Toronto, ON",
+            pointB = "Miami, FL",
+            rate = 2100.0,
+            miles = 1400.0,
+            parsedAt = now - TimeUnit.DAYS.toMillis(1),
+        )
+        val reports = CrowdMapAggregator.reportsFromLoads(listOf(load), nowMillis = now)
+        assertEquals(1, reports.size)
+        assertEquals("ON", reports[0].fromState)
+        assertEquals("FL", reports[0].toState)
+    }
+
+    @Test
+    fun reportsFromLoads_grossEqualsTotalRateNotRoundedRpmTimesMiles() {
+        val load = sampleLoad(
+            id = "gross",
+            pointA = "Dallas, TX",
+            pointB = "Austin, TX",
+            rate = 3006.0,
+            miles = 1200.0,
+            parsedAt = now - TimeUnit.DAYS.toMillis(1),
+        )
+        val report = CrowdMapAggregator.reportsFromLoads(listOf(load), nowMillis = now).single()
+        val roundedRpmTimesMiles = Money.fromDollars(3006.0 / 1200.0).scaledBy(1200.0)
+        assertEquals(load.totalRate, report.rate)
+        assertTrue(report.rate != roundedRpmTimesMiles)
+        val tx = CrowdMapAggregator.heatmapFromOutbound(listOf(report)).first { it.code == "TX" }
+        assertEquals(3006.0, tx.revenue, 0.001)
+    }
+
     private fun sampleLoad(
         id: String,
         pointA: String,
@@ -192,7 +274,10 @@ class CrowdMapAggregatorTest {
     ) = Load(
         id = id,
         tripId = "T-$id",
-        date = "2026-07-28",
+        date = java.time.Instant.ofEpochMilli(parsedAt)
+            .atZone(java.time.ZoneOffset.UTC)
+            .toLocalDate()
+            .toString(),
         totalRate = Money.fromDollars(rate),
         totalMiles = miles,
         pointA = pointA,

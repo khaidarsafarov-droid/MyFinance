@@ -14,6 +14,12 @@ class TelegramReceiptConfirmStore(
 ) {
     fun save(chatId: String, preview: ReceiptPreview) {
         synchronized(draftLock) {
+            val previousPath = prefs.getString(key(chatId), null)?.let { raw ->
+                runCatching { fromJson(JSONObject(raw)).sourceFilePath }.getOrNull()
+            }
+            if (!previousPath.isNullOrBlank() && previousPath != preview.sourceFilePath) {
+                context?.let { PaycheckSourceFiles.delete(it, previousPath) }
+            }
             prefs.edit(commit = true) {
                 putString(key(chatId), toJson(preview).toString())
                 putLong(timeKey(chatId), System.currentTimeMillis())

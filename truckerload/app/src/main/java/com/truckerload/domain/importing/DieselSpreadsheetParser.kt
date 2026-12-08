@@ -68,7 +68,7 @@ object DieselSpreadsheetParser {
     private const val MIN_HEADER_SCORE = 2
 
     fun parse(bytes: ByteArray, fileName: String): DieselSpreadsheetImport {
-        val table = XlsxWorkbookReader.readPrimaryTable(bytes)
+        val table = readTable(bytes, fileName)
         require(table.isNotEmpty()) { "empty_workbook" }
         val meta = parseFileName(fileName)
         val headerIdx = findHeaderRowIndex(table)
@@ -96,6 +96,34 @@ object DieselSpreadsheetParser {
             year = year,
             fills = fills,
         )
+    }
+
+    /**
+     * .xlsx is a ZIP workbook. CSV is parsed as text. Classic BIFF .xls is refused —
+     * the picker does not offer that MIME, and a shared .xls must not look like an empty sheet.
+     */
+    private fun readTable(bytes: ByteArray, fileName: String): List<List<String>> = when {
+        isZip(bytes) -> XlsxWorkbookReader.readPrimaryTable(bytes)
+        isClassicExcel(bytes, fileName) -> error("xls_unsupported")
+        else -> DieselCsvTable.read(bytes)
+    }
+
+    @Suppress("MagicNumber")
+    private fun isZip(bytes: ByteArray): Boolean =
+        bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()
+
+    private fun isClassicExcel(bytes: ByteArray, fileName: String): Boolean {
+        if (isOleCompound(bytes)) return true
+        val base = fileName.substringAfterLast('/').substringAfterLast('\\').lowercase(Locale.US)
+        return base.endsWith(".xls") && !base.endsWith(".xlsx")
+    }
+
+    @Suppress("MagicNumber")
+    private fun isOleCompound(bytes: ByteArray): Boolean {
+        if (bytes.size < 4) return false
+        val marker = bytes[0] == 0xD0.toByte() && bytes[1] == 0xCF.toByte()
+        val rest = bytes[2] == 0x11.toByte() && bytes[3] == 0xE0.toByte()
+        return marker && rest
     }
 
     /** How many fuel columns the best header row of [rows] recognises (0 when there is no header row). */
@@ -206,14 +234,15 @@ object DieselSpreadsheetParser {
     private fun parseDataRow(row: List<String>, columns: ColumnMap): ParsedDieselFill? {
         val rawLine = row.filter { it.isNotBlank() }.joinToString(" | ")
         if (rawLine.isBlank()) return null
-        val lower = rawLine.lowercase(Locale.US)
-        if (lower.contains("total") && !lower.contains("total qty")) return null
-        if (lower == "итого" || lower.startsWith("total,")) return null
 
         val product = columns.product?.let { row.getOrNull(it) }?.trim()?.takeIf { it.isNotBlank() }
         if (product != null && !isDieselProduct(product)) return null
 
-        val date = columns.date?.let { parseDateCell(row.getOrNull(it)) }
+        // A station named "Total" is a real fill. Skip only a missing date, or a date cell
+        // that is itself a totals label ("Total", "Итого") rather than a calendar day.
+        val dateCell = columns.date?.let { row.getOrNull(it) }
+        if (isTotalsLabel(dateCell)) return null
+        val date = parseDateCell(dateCell) ?: return null
         val location = joinLocation(
             name = columns.location?.let { cellAt(row, it) },
             city = columns.city?.let { cellAt(row, it) },
@@ -237,6 +266,8 @@ object DieselSpreadsheetParser {
             amount = gallons * paidPrice
         }
         if (amount == null || amount <= 0.0) return null
+        val (weekNumber, year) = getWeekNumberAndYearFromDate(date, WeekStartRuntime.diesel)
+        if (weekNumber <= 0 || year <= 0) return null
         return ParsedDieselFill(
             transactionDate = date,
             location = location,
@@ -246,7 +277,17 @@ object DieselSpreadsheetParser {
             totalAmount = amount,
             productLabel = product,
             rawLine = rawLine,
+            weekNumber = weekNumber,
+            year = year,
         )
+    }
+
+    /** The date cell is a footer label, not a station name in another column. */
+    private fun isTotalsLabel(value: String?): Boolean {
+        val cell = value?.trim()?.lowercase(Locale.US)?.replace(Regex("\\s+"), " ").orEmpty()
+        val exact = cell == "total" || cell == "totals" || cell == "итого"
+        val prefix = cell.startsWith("grand total") || cell.startsWith("total payables")
+        return cell.isNotEmpty() && (exact || prefix)
     }
 
     internal fun joinLocation(name: String?, city: String?, state: String?): String? {

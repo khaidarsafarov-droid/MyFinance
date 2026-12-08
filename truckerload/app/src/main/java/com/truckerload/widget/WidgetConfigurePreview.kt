@@ -1,9 +1,8 @@
 package com.truckerload.widget
 
-import com.truckerload.presentation.icons.AppIcons
-
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -28,219 +26,307 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.truckerload.R
-import com.truckerload.presentation.theme.SoftUiColors
+import com.truckerload.widget.glance.HudGaugeGeometry
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 
+private object PreviewDimens {
+    const val GAUGE_SMALL = 96
+    const val GAUGE_REGULAR = 108
+    const val GAUGE_LARGE = 124
+    const val CORNER = 26
+    const val PAD_H = 12
+    const val PAD_V = 10
+    const val SECTION_GAP = 8
+    const val SHADOW = 4
+    const val BUTTON_HEIGHT = 44
+    const val BUTTON_RADIUS = 14
+    const val ICON = 18
+    const val DOT = 6
+    const val PERCENT_SP = 16
+    const val GROSS_SP = 12
+    const val LABEL_SP = 11
+    const val DAY_SP = 10
+    const val TEXT_GAP = 4
+    const val STROKE_RATIO = 0.075f
+    const val HALF = 0.5f
+    const val PROGRESS = 0.72f
+    const val EMPTY_LINES = 2
+}
+
+private data class PreviewPalette(
+    val bg: Color,
+    val text: Color,
+    val secondary: Color,
+    val accent: Color,
+    val hero: Color,
+    val track: Color,
+    val pillBg: Color,
+    val pillText: Color,
+    val button: Color,
+)
+
+private val previewActions = listOf(
+    R.drawable.ic_widget_camera to R.string.widget_camera_short,
+    R.drawable.ic_widget_viewfinder to R.string.widget_scanner_short,
+    R.drawable.ic_widget_diesel to R.string.widget_diesel_short,
+)
+
+/** Configure-screen stand-in for the live horseshoe HUD. Height follows the content, including on small. */
 @Composable
 internal fun WidgetLivePreview(
     sizeMode: WidgetSizeMode,
     showGross: Boolean,
     showPace: Boolean,
     showGoal: Boolean,
-    @Suppress("UNUSED_PARAMETER") themeMode: WidgetThemeMode,
+    themeMode: WidgetThemeMode,
 ) {
-    val bg = Color(WidgetCabinPalette.BG)
-    val textPrimary = Color(WidgetCabinPalette.TEXT)
-    val textSecondary = Color(WidgetCabinPalette.MUTED)
-    val accent = Color(WidgetCabinPalette.ACCENT)
-    val track = Color(WidgetCabinPalette.RING_TRACK)
-    val ringColor = Color(WidgetCabinPalette.RING)
-    val compact = sizeMode == WidgetSizeMode.SMALL
-    val height = when (sizeMode) {
-        WidgetSizeMode.SMALL -> 100.dp
-        WidgetSizeMode.MEDIUM, WidgetSizeMode.AUTO -> 148.dp
-        WidgetSizeMode.LARGE -> 184.dp
+    val palette = cabinPreviewPalette(themeMode)
+    val gross = if (showGross) {
+        stringResource(R.string.widget_configure_preview_gross)
+    } else {
+        stringResource(R.string.widget_amount_hidden)
     }
-    val progress = if (showGoal) 0.72f else 0f
-
+    val compact = sizeMode == WidgetSizeMode.SMALL
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(height)
-            .shadow(4.dp, RoundedCornerShape(20.dp), ambientColor = SoftUiColors.ShadowTint)
-            .clip(RoundedCornerShape(20.dp))
-            .background(bg)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+            .shadow(
+                elevation = PreviewDimens.SHADOW.dp,
+                shape = RoundedCornerShape(PreviewDimens.CORNER.dp),
+                ambientColor = palette.secondary,
+            )
+            .clip(RoundedCornerShape(PreviewDimens.CORNER.dp))
+            .background(palette.bg)
+            .padding(horizontal = PreviewDimens.PAD_H.dp, vertical = PreviewDimens.PAD_V.dp),
+        verticalArrangement = Arrangement.spacedBy(PreviewDimens.SECTION_GAP.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        if (!compact) {
             Text(
-                text = stringResource(R.string.widget_brand_title_plain),
-                color = textPrimary,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                text = stringResource(R.string.widget_configure_preview_week),
+                color = palette.secondary,
+                style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
             )
-            if (!compact) {
-                Text(
-                    text = stringResource(R.string.widget_configure_preview_week),
-                    color = textSecondary,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                )
-            }
         }
-
-        if (compact) {
-            CompactPreviewBody(
-                showGross = showGross,
-                showGoal = showGoal,
-                textPrimary = textPrimary,
-                textSecondary = textSecondary,
-                accent = accent,
-            )
-        } else {
-            StandardPreviewBody(
-                sizeMode = sizeMode,
-                showGross = showGross,
-                showPace = showPace,
-                showGoal = showGoal,
-                textPrimary = textPrimary,
-                textSecondary = textSecondary,
-                ringColor = ringColor,
-                track = track,
-                progress = progress,
-            )
+        PreviewMetrics(compact, sizeMode, showGross, showPace, showGoal, palette, gross)
+        if (!compact) {
+            PreviewDayLine(palette)
         }
-        PreviewActionRow()
+        PreviewActionButtons(palette)
     }
 }
 
 @Composable
-private fun CompactPreviewBody(
-    showGross: Boolean,
-    showGoal: Boolean,
-    textPrimary: Color,
-    textSecondary: Color,
-    accent: Color,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            if (showGross) {
-                Text(
-                    text = stringResource(R.string.widget_configure_preview_gross),
-                    color = textPrimary,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 18.sp,
-                    maxLines = 1,
-                )
-            }
-            if (showGoal) {
-                Text(
-                    text = "72%",
-                    color = textSecondary,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                )
-            }
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = stringResource(R.string.widget_metric_goal),
-                color = textSecondary,
-                fontSize = 11.sp,
-                maxLines = 1,
-            )
-            Text(
-                text = "$13,000",
-                color = textPrimary,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                maxLines = 1,
-            )
-            Text(
-                text = stringResource(R.string.widget_metric_rpm),
-                color = textSecondary,
-                fontSize = 11.sp,
-                maxLines = 1,
-            )
-            Text(
-                text = "$1.74",
-                color = accent,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                maxLines = 1,
-            )
-        }
+private fun cabinPreviewPalette(themeMode: WidgetThemeMode): PreviewPalette {
+    val dark = when (themeMode) {
+        WidgetThemeMode.DARK -> true
+        WidgetThemeMode.LIGHT -> false
+        WidgetThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
+    val cabin = if (dark) WidgetCabinColors.ForestDark else WidgetCabinColors.ForestLight
+    return PreviewPalette(
+        bg = Color(cabin.bg),
+        text = Color(cabin.text),
+        secondary = Color(cabin.secondary),
+        accent = Color(cabin.accent),
+        hero = Color(cabin.hero),
+        track = Color(cabin.track),
+        pillBg = Color(cabin.pillBg),
+        pillText = Color(cabin.pillText),
+        button = Color(cabin.actionChip),
+    )
 }
 
 @Composable
-private fun StandardPreviewBody(
+private fun PreviewMetrics(
+    compact: Boolean,
     sizeMode: WidgetSizeMode,
     showGross: Boolean,
     showPace: Boolean,
     showGoal: Boolean,
-    textPrimary: Color,
-    textSecondary: Color,
-    ringColor: Color,
-    track: Color,
-    progress: Float,
+    palette: PreviewPalette,
+    gross: String,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    val gauge = when {
+        compact -> PreviewDimens.GAUGE_SMALL
+        sizeMode == WidgetSizeMode.LARGE -> PreviewDimens.GAUGE_LARGE
+        else -> PreviewDimens.GAUGE_REGULAR
+    }
+    val percent = if (showGoal) stringResource(R.string.widget_preview_percent) else "—"
+    val progress = if (showGoal) PreviewDimens.PROGRESS else 0f
+    if (compact) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            PreviewHorseshoe(palette, gauge, progress, percent, gross)
+            PreviewSide(showGross, showPace, showGoal, palette, center = true)
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(PreviewDimens.SECTION_GAP.dp),
+        ) {
+            PreviewHorseshoe(palette, gauge, progress, percent, gross)
+            PreviewSide(showGross, showPace, showGoal, palette, center = false, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun PreviewHorseshoe(palette: PreviewPalette, gaugeDp: Int, progress: Float, percent: String, gross: String) {
+    val gauge = gaugeDp.dp
+    Box(modifier = Modifier.size(gauge), contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.size(gauge)) {
+            val stroke = this.size.minDimension * PreviewDimens.STROKE_RATIO
+            val inset = stroke * PreviewDimens.HALF
+            val arc = Size(this.size.width - inset - inset, this.size.height - inset - inset)
+            val topLeft = Offset(inset, inset)
+            val style = Stroke(width = stroke, cap = StrokeCap.Round)
+            drawArc(
+                color = palette.track,
+                startAngle = HudGaugeGeometry.START_DEG,
+                sweepAngle = HudGaugeGeometry.SWEEP_DEG,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arc,
+                style = style,
+            )
+            if (progress > 0f) {
+                drawArc(
+                    color = palette.accent,
+                    startAngle = HudGaugeGeometry.START_DEG,
+                    sweepAngle = HudGaugeGeometry.SWEEP_DEG * progress,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arc,
+                    style = style,
+                )
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = percent,
+                color = palette.accent,
+                fontWeight = FontWeight.Bold,
+                fontSize = PreviewDimens.PERCENT_SP.sp,
+                maxLines = 1,
+            )
+            Text(
+                text = gross,
+                color = palette.hero,
+                fontWeight = FontWeight.Bold,
+                fontSize = PreviewDimens.GROSS_SP.sp,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PreviewSide(
+    showGross: Boolean,
+    showPace: Boolean,
+    showGoal: Boolean,
+    palette: PreviewPalette,
+    center: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val align = if (center) Alignment.CenterHorizontally else Alignment.Start
+    val money = maskedAmount(showGross, R.string.widget_preview_goal_amount)
+    val left = maskedAmount(showGross, R.string.widget_preview_left_amount)
+    val rpm = maskedAmount(showGross, R.string.widget_preview_rpm_amount)
+    Column(
+        modifier = modifier,
+        horizontalAlignment = align,
+        verticalArrangement = Arrangement.spacedBy(PreviewDimens.TEXT_GAP.dp),
     ) {
-        PreviewRing(
-            size = if (sizeMode == WidgetSizeMode.LARGE) 78.dp else 64.dp,
-            progress = progress,
-            accent = ringColor,
-            track = track,
-            hole = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (showGross) {
-                        Text(
-                            text = stringResource(R.string.widget_configure_preview_gross),
-                            color = textPrimary,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = if (sizeMode == WidgetSizeMode.LARGE) 12.sp else 11.sp,
-                            maxLines = 1,
-                        )
-                    }
-                    if (showGoal) {
-                        Text(
-                            text = "72%",
-                            color = textSecondary,
-                            fontSize = 9.sp,
-                            maxLines = 1,
-                        )
-                        Text(
-                            text = stringResource(R.string.widget_goal_out_of, "$3,450"),
-                            color = textSecondary,
-                            fontSize = 8.sp,
-                            maxLines = 1,
-                        )
-                    }
-                    if (!showGross && !showGoal && !showPace) {
-                        Text(
-                            text = stringResource(R.string.widget_configure_preview_empty),
-                            color = textSecondary,
-                            fontSize = 8.sp,
-                            maxLines = 2,
-                        )
-                    }
-                }
-            },
+        if (showGoal) {
+            Text(
+                text = stringResource(R.string.widget_metric_goal_value, money),
+                color = palette.secondary,
+                fontSize = PreviewDimens.LABEL_SP.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.widget_goal_remaining, left),
+                color = palette.text,
+                fontWeight = FontWeight.Bold,
+                fontSize = PreviewDimens.LABEL_SP.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (showGoal && showPace) {
+            Text(
+                text = stringResource(R.string.widget_configure_preview_pace),
+                color = palette.secondary,
+                fontSize = PreviewDimens.LABEL_SP.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (!showGoal && !showGross && !showPace) {
+            Text(
+                text = stringResource(R.string.widget_configure_preview_empty),
+                color = palette.secondary,
+                fontSize = PreviewDimens.LABEL_SP.sp,
+                maxLines = PreviewDimens.EMPTY_LINES,
+            )
+        }
+        PreviewRpmPill(palette, stringResource(R.string.widget_rpm_pill, rpm))
+    }
+}
+
+@Composable
+private fun maskedAmount(showGross: Boolean, amountRes: Int): String =
+    stringResource(if (showGross) amountRes else R.string.widget_amount_hidden)
+
+@Composable
+private fun PreviewRpmPill(palette: PreviewPalette, label: String) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(PreviewDimens.GAUGE_LARGE.dp))
+            .background(palette.pillBg)
+            .padding(horizontal = PreviewDimens.SECTION_GAP.dp, vertical = PreviewDimens.TEXT_GAP.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            color = palette.pillText,
+            fontWeight = FontWeight.Bold,
+            fontSize = PreviewDimens.LABEL_SP.sp,
+            maxLines = 1,
         )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (showPace) {
+    }
+}
+
+@Composable
+private fun PreviewDayLine(palette: PreviewPalette) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        previewDayLabels().forEach { label ->
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(PreviewDimens.DOT.dp)
+                        .clip(CircleShape)
+                        .background(palette.accent),
+                )
                 Text(
-                    text = stringResource(R.string.widget_configure_preview_pace),
-                    color = textSecondary,
-                    style = MaterialTheme.typography.labelMedium,
+                    text = label,
+                    color = palette.secondary,
+                    fontSize = PreviewDimens.DAY_SP.sp,
                     maxLines = 1,
                 )
             }
@@ -249,95 +335,45 @@ private fun StandardPreviewBody(
 }
 
 @Composable
-private fun PreviewRing(
-    size: Dp,
-    progress: Float,
-    accent: Color,
-    track: Color,
-    hole: @Composable () -> Unit,
-) {
-    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.size(size)) {
-            val stroke = size.toPx() * (6f / 92f)
-            val inset = stroke / 2f + 1.5f
-            val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
-            val topLeft = Offset(inset, inset)
-            drawArc(
-                color = track,
-                startAngle = 0f,
-                sweepAngle = 360f,
-                useCenter = false,
-                topLeft = topLeft,
-                size = arcSize,
-                style = Stroke(width = stroke),
-            )
-            if (progress > 0f) {
-                drawArc(
-                    color = accent,
-                    startAngle = -90f,
-                    sweepAngle = 360f * progress,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = Stroke(width = stroke, cap = StrokeCap.Round),
-                )
-            }
-        }
-        hole()
+private fun previewDayLabels(): List<String> {
+    val locale = LocalLocale.current.platformLocale
+    return DayOfWeek.values().map { day ->
+        day.getDisplayName(TextStyle.NARROW_STANDALONE, locale)
     }
 }
 
 @Composable
-private fun PreviewActionRow() {
-    // Same order as CabinQuickAction: Camera, Scanner, Diesel.
-    val actions = listOf(
-        Triple(
-            AppIcons.PhotoCamera,
-            stringResource(R.string.widget_camera_short),
-            Color(WidgetCabinPalette.ACTION_CAMERA),
-        ),
-        Triple(
-            AppIcons.DocumentScanner,
-            stringResource(R.string.widget_scanner_short),
-            Color(WidgetCabinPalette.ACTION_SCANNER),
-        ),
-        Triple(
-            AppIcons.LocalGasStation,
-            stringResource(R.string.widget_diesel_short),
-            Color(WidgetCabinPalette.ACTION_DIESEL),
-        ),
-    )
+private fun PreviewActionButtons(palette: PreviewPalette) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PreviewDimens.SECTION_GAP.dp),
     ) {
-        actions.forEachIndexed { index, (icon, label, tint) ->
-            if (index > 0) {
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(22.dp)
-                        .background(Color(WidgetCabinPalette.DIVIDER)),
-                )
-            }
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.Center,
+        previewActions.forEach { (icon, labelRes) ->
+            val label = stringResource(labelRes)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(PreviewDimens.BUTTON_HEIGHT.dp)
+                    .clip(RoundedCornerShape(PreviewDimens.BUTTON_RADIUS.dp))
+                    .background(palette.button)
+                    .padding(horizontal = PreviewDimens.TEXT_GAP.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(Color(WidgetCabinPalette.ACTION_CHIP)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = label,
-                        tint = tint,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
+                Icon(
+                    painter = painterResource(icon),
+                    contentDescription = label,
+                    tint = palette.accent,
+                    modifier = Modifier.size(PreviewDimens.ICON.dp),
+                )
+                Text(
+                    text = label,
+                    color = palette.text,
+                    fontSize = PreviewDimens.DAY_SP.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = PreviewDimens.TEXT_GAP.dp),
+                )
             }
         }
     }

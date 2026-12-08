@@ -230,7 +230,7 @@ class HudRenderCaptureTest {
         val widget = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         host.draw(Canvas(widget))
 
-        val model = hudModel(activity, shown, shown, day, weekRange)
+        val model = hudModel(activity, shown, shown, day, HudDisplayPrefs(weekRange = weekRange))
         val spec = hudLayoutFor(size.width.value, size.height.value, model.texts, PaintHudMeasure(1f))
         val (gw, gh) = WidgetHudBitmaps.gaugePx(spec.gaugeW, spec.gaugeH, density)
         val gauge = WidgetHudBitmaps.gauge(gw, gh, model.fraction, colors.accent, colors.track, colors.secondary, colors.bg)
@@ -250,6 +250,7 @@ class HudRenderCaptureTest {
     private fun checkViews(host: ViewGroup, density: Float, buttonLabels: List<String>): List<String> {
         val issues = mutableListOf<String>()
         val hostRect = Rect(0, 0, host.width, host.height)
+        var contentRight = 0
         val texts = mutableListOf<Pair<TextView, Rect>>()
         val buttons = mutableListOf<Pair<String, Rect>>()
         fun rectOf(v: View): Rect {
@@ -269,6 +270,7 @@ class HudRenderCaptureTest {
         fun walk(v: View) {
             if (v.visibility != View.VISIBLE) return
             val r = rectOf(v)
+            if (r.right > contentRight) contentRight = r.right
             if (v.width > 0 && v.height > 0 && !Rect(hostRect).apply { inset(-1, -1) }.contains(r)) {
                 issues += "outside cell: ${v.javaClass.simpleName} $r"
             }
@@ -299,6 +301,9 @@ class HudRenderCaptureTest {
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
         walk(host)
+        if (contentRight > host.width) {
+            issues += "RemoteViews width ${contentRight}px > slot ${host.width}px"
+        }
         for (i in buttons.indices) {
             for (j in i + 1 until buttons.size) {
                 if (Rect.intersects(buttons[i].second, buttons[j].second)) {

@@ -57,7 +57,6 @@ class HomeDeleteCoordinatorTest {
             scope = scope,
             commitScope = scope,
             optimisticOverlay = overlay,
-            tripIdOf = { null },
         )
     }
 

@@ -23,6 +23,9 @@ interface DieselDao {
     @Query("SELECT * FROM diesel WHERE id = :id LIMIT 1")
     suspend fun getById(id: Int): DieselEntity?
 
+    @Query("SELECT * FROM diesel")
+    suspend fun getAllOnce(): List<DieselEntity>
+
     /** Reporting-period rows; pass empty [minDate] / [maxDate] for an open bound. */
     @Query(
         """
