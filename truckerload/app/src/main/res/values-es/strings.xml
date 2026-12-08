@@ -1541,7 +1541,6 @@
     <string name="goal_error_enter_amount">Ingresa un monto de meta</string>
     <string name="per_day_suffix">/día</string>
     <string name="map_rating_good">Bueno</string>
-    <string name="map_rating_low">Bajo</string>
     <string name="edit_load_invalid_number">Ingresa un número válido</string>
     <string name="home_delete_failed">No se pudo eliminar la carga</string>
     <string name="ocr_image_disabled">OCR está desactivado: envía el texto de la carga o el recibo</string>
@@ -1583,9 +1582,6 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Otro</string>
-    <string name="map_state_trips">%1$s (%2$s) • %3$s</string>
-    <string name="map_rpm_per_mile">$%1$s / milla</string>
-    <string name="map_gross_label">Bruto: $%1$s</string>
     <string name="map_rating_format">Calificación: %1$s</string>
     <string name="notification_permission_rationale">TruckerLoad puede avisarte sobre pagos, diésel y mantenimiento. Permite las notificaciones en el siguiente paso.</string>
     <string name="notification_permission_not_now">Ahora no</string>
@@ -1706,7 +1702,6 @@
     <string name="finance_fuel_analytics_price_per_liter">$%1$s/L</string>
     <string name="finance_fuel_analytics_per_100_km">Por 100 km: $%1$s</string>
     <string name="home_stats_header_km">%1$d cargas en total  •  $%2$.0f  •  %3$.0f km  •  %4$s RPM medio</string>
-    <string name="map_rpm_per_km">$%1$s / km</string>
     <string name="map_my_rates_hint_km">Mapa: promedio $/km de salida por estado. Toca un estado para ver tarifas recientes.</string>
     <string name="map_crowd_state_avg_km">RPM medio: $%1$s/km · %2$s</string>
     <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
