@@ -105,11 +105,9 @@ class TrialReminderStore(context: Context) {
         putToken(KEY_DISMISSED, purchaseToken)
     }
 
-    fun wasNotified(purchaseToken: String): Boolean =
-        purchaseToken.isNotBlank() && purchaseToken in stringSet(KEY_NOTIFIED)
+    fun wasNotified(purchaseToken: String): Boolean = purchaseToken.isNotBlank() && purchaseToken in stringSet(KEY_NOTIFIED)
 
-    fun wasBannerDismissed(purchaseToken: String): Boolean =
-        purchaseToken.isNotBlank() && purchaseToken in stringSet(KEY_DISMISSED)
+    fun wasBannerDismissed(purchaseToken: String): Boolean = purchaseToken.isNotBlank() && purchaseToken in stringSet(KEY_DISMISSED)
 
     fun markScheduled(triggerAtMillis: Long) {
         prefs.edit().putLong(KEY_SCHEDULED, triggerAtMillis).apply()
