@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.theme.AppSwitchDefaults
-import com.truckerload.presentation.theme.SoftUiColors
+import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.SoftUiElevation
 import com.truckerload.presentation.theme.SoftUiShapes
 import com.truckerload.presentation.utils.isTablet
@@ -59,7 +59,7 @@ fun WidgetConfigureScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SoftUiColors.ShellBg)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
@@ -73,12 +73,12 @@ fun WidgetConfigureScreen(
             Text(
                 text = stringResource(R.string.widget_configure_title),
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = SoftUiColors.TextPrimaryLight,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
                 text = stringResource(R.string.widget_configure_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
-                color = SoftUiColors.TextSecondaryLight,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
             )
 
@@ -175,7 +175,7 @@ private fun PreviewPane(
         Text(
             text = stringResource(R.string.widget_configure_preview),
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = SoftUiColors.TextSecondaryLight,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 12.dp),
         )
         Box(
@@ -183,7 +183,7 @@ private fun PreviewPane(
                 .fillMaxWidth()
                 .heightIn(min = 160.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(SoftUiColors.OuterBg)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(16.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -293,11 +293,11 @@ private fun SoftSectionCard(
             .shadow(
                 elevation = SoftUiElevation.Card,
                 shape = SoftUiShapes.Card,
-                ambientColor = SoftUiColors.ShadowTint,
-                spotColor = SoftUiColors.ShadowNeutral,
+                ambientColor = LocalBrandPalette.current.shadow,
+                spotColor = LocalBrandPalette.current.shadow,
             )
             .clip(SoftUiShapes.Card)
-            .background(SoftUiColors.SurfaceLight)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
         content = content,
     )
@@ -308,7 +308,7 @@ private fun SectionLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-        color = SoftUiColors.TextPrimaryLight,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(bottom = 4.dp),
     )
 }
@@ -316,7 +316,7 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun SoftDivider() {
     HorizontalDivider(
-        color = SoftUiColors.CardBorder,
+        color = MaterialTheme.colorScheme.outlineVariant,
         thickness = 1.dp,
         modifier = Modifier.padding(vertical = 2.dp),
     )
@@ -396,9 +396,10 @@ private fun ChoiceTile(
     modifier: Modifier = Modifier,
     minHeight: Dp = 64.dp,
 ) {
-    val bg = if (selected) SoftUiColors.Sage else SoftUiColors.ContentBg
-    val border = if (selected) SoftUiColors.ForestAccent else SoftUiColors.SageBorder
-    val titleColor = if (selected) SoftUiColors.ForestPrimary else SoftUiColors.TextSecondaryLight
+    val scheme = MaterialTheme.colorScheme
+    val bg = if (selected) scheme.primaryContainer else scheme.surfaceVariant
+    val border = if (selected) scheme.primary else scheme.outline
+    val titleColor = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
     Column(
         modifier = modifier
             .heightIn(min = minHeight)
@@ -420,7 +421,7 @@ private fun ChoiceTile(
             Text(
                 text = hint,
                 style = MaterialTheme.typography.labelSmall,
-                color = SoftUiColors.TextSecondaryLight,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp),
@@ -430,11 +431,7 @@ private fun ChoiceTile(
 }
 
 @Composable
-private fun MetricToggleRow(
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
+private fun MetricToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -446,7 +443,7 @@ private fun MetricToggleRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            color = SoftUiColors.TextPrimaryLight,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         Switch(
