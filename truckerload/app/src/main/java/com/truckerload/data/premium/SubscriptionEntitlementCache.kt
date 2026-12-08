@@ -38,6 +38,7 @@ internal interface SubscriptionCacheSigner {
  * file is plaintext, a matching signature is required so a paying driver keeps Premium
  * offline and a flipped flag does not.
  */
+@Suppress("MaxLineLength")
 internal class SubscriptionEntitlementCache(private val sink: SubscriptionCacheSink, private val signer: SubscriptionCacheSigner?) {
     fun readFresh(now: Long): Boolean {
         val record = trustedOrNull() ?: return false
