@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_load_existing_trip_title">Update this load?</string>
+    <string name="add_load_existing_trip_message">A load with this Trip ID already exists — update?</string>
+    <string name="add_load_existing_trip_update">Update</string>
+</resources>

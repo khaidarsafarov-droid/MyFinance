@@ -8,6 +8,7 @@ import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.remote.TelegramUpdate
 import com.truckerload.di.userComponentManager
+import com.truckerload.sync.telegram.PoisonDecision
 import com.truckerload.sync.telegram.TelegramApiClient
 import com.truckerload.sync.telegram.TelegramMessageParser
 import com.truckerload.sync.telegram.TelegramPollStatus
@@ -15,6 +16,7 @@ import com.truckerload.sync.telegram.TelegramStateMachine
 import com.truckerload.sync.telegram.TelegramSyncRunResult
 import com.truckerload.sync.telegram.TelegramSyncScheduler
 import com.truckerload.sync.telegram.TelegramUpdateDispatcher
+import com.truckerload.sync.telegram.poisonDecision
 import com.truckerload.utils.LogRedactor
 import com.truckerload.utils.logFailure
 import com.truckerload.utils.runCatchingCancellable
@@ -135,7 +137,7 @@ class TelegramBotSyncEngine(private val context: Context) {
         return SyncRunResult(skipped = false, processedUpdates = processed, nextDelaySeconds = nextDelay)
     }
 
-    private class Batch(
+    internal class Batch(
         val apiClient: TelegramApiClient,
         val prefs: android.content.SharedPreferences,
         val settingsDataStore: SettingsDataStore,
@@ -150,7 +152,7 @@ class TelegramBotSyncEngine(private val context: Context) {
      * subset) never reached the failure branch, so one message could crash the app on every
      * background poll. After [MAX_POISON_RETRIES] attempts the update is skipped.
      */
-    private suspend fun processUpdate(batch: Batch, update: TelegramUpdate, handle: suspend () -> Unit): Long? {
+    internal suspend fun processUpdate(batch: Batch, update: TelegramUpdate, handle: suspend () -> Unit): Long? {
         val attempt = recordAttempt(batch.prefs, update.updateId)
         val next = if (attempt > MAX_POISON_RETRIES) {
             deadLetter(batch, update)
@@ -191,7 +193,11 @@ class TelegramBotSyncEngine(private val context: Context) {
                     "handleUpdate failed for updateId=${update.updateId}: ${LogRedactor.redact(failure.message)}",
                     LogRedactor.redactThrowable(failure),
                 )
-                if (tries < MAX_POISON_RETRIES) null else deadLetter(batch, update)
+                if (poisonDecision(tries, MAX_POISON_RETRIES) == PoisonDecision.RETRY) {
+                    null
+                } else {
+                    deadLetter(batch, update)
+                }
             }
         }
         return next

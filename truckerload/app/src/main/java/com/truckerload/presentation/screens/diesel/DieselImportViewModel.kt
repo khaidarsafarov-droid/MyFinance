@@ -57,7 +57,7 @@ class DieselImportViewModel @Inject constructor(
         if (_uiState.value is DieselImportUiState.Loading) return
         _uiState.value = DieselImportUiState.Loading
         viewModelScope.launch {
-            runCatching {
+            suspendRunCatching {
                 val fileName = resolveDisplayName(uri)
                 val bytes = withContext(Dispatchers.IO) { readBytes(uri) }
                 require(bytes.isNotEmpty()) { "empty_file" }
@@ -119,8 +119,13 @@ class DieselImportViewModel @Inject constructor(
     }
 
     private fun mapError(error: Throwable): String = when (error.message) {
-        "empty_workbook", "header_not_found", "no_fuel_rows", "empty_file", "week_unknown" ->
+        "empty_workbook", "header_not_found", "no_fuel_rows", "empty_file", "week_unknown",
+        "unreadable_sheet",
+        ->
             application.getString(R.string.diesel_import_unreadable)
+
+        "xls_unsupported" ->
+            application.getString(R.string.p0_05_diesel_import_xls_unsupported)
 
         BoundedByteRead.ERROR_TOO_LARGE ->
             application.getString(R.string.diesel_import_file_too_large)

@@ -12,18 +12,22 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,13 +69,16 @@ fun MiscExpenseReceiptAttachSection(
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     val scope = rememberCoroutineScope()
-    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
-    var pendingCameraFile by remember { mutableStateOf<File?>(null) }
+    var pendingCameraPath by rememberSaveable { mutableStateOf<String?>(null) }
+    var cameraResultReady by rememberSaveable { mutableStateOf(false) }
+    var cameraResultSuccess by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var receiptOnDisk by remember { mutableStateOf(false) }
 
-    fun discardUnsaved(path: String?) {
-        if (!path.isNullOrBlank() && path != initialReceiptPhotoPath) {
-            MiscExpenseReceiptStore.deleteIfManaged(context, path)
+    LaunchedEffect(receiptPhotoPath) {
+        val current = receiptPhotoPath
+        receiptOnDisk = withContext(Dispatchers.IO) {
+            !current.isNullOrBlank() && File(current).isFile
         }
     }
 
@@ -85,7 +92,9 @@ fun MiscExpenseReceiptAttachSection(
                     source = uri,
                     previousPath = null,
                 )
-                if (next != null) discardUnsaved(previousUnsaved)
+                if (next != null && !previousUnsaved.isNullOrBlank() && previousUnsaved != initialReceiptPhotoPath) {
+                    MiscExpenseReceiptStore.deleteIfManaged(context, previousUnsaved)
+                }
                 next
             }
             busy = false
@@ -96,15 +105,30 @@ fun MiscExpenseReceiptAttachSection(
     val takePictureLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture(),
     ) { success ->
-        pendingCameraUri = null
-        val file = pendingCameraFile
-        pendingCameraFile = null
-        if (success && file != null && file.isFile && file.length() > 0L) {
-            discardUnsaved(receiptPhotoPath)
-            onReceiptPathChange(file.absolutePath)
-        } else {
-            file?.delete()
+        cameraResultSuccess = success
+        cameraResultReady = true
+    }
+
+    LaunchedEffect(cameraResultReady, pendingCameraPath) {
+        if (!cameraResultReady || pendingCameraPath.isNullOrBlank()) return@LaunchedEffect
+        val path = pendingCameraPath ?: return@LaunchedEffect
+        val success = cameraResultSuccess
+        val kept = withContext(Dispatchers.IO) {
+            val file = File(path)
+            val good = success && file.isFile && file.length() > 0L
+            if (!good && file.exists()) file.delete()
+            if (good) path else null
         }
+        cameraResultReady = false
+        pendingCameraPath = null
+        if (kept == null) return@LaunchedEffect
+        val previous = receiptPhotoPath
+        if (!previous.isNullOrBlank() && previous != initialReceiptPhotoPath && previous != kept) {
+            withContext(Dispatchers.IO) {
+                MiscExpenseReceiptStore.deleteIfManaged(context, previous)
+            }
+        }
+        onReceiptPathChange(kept)
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(
@@ -112,15 +136,19 @@ fun MiscExpenseReceiptAttachSection(
     ) { uri -> if (uri != null) persistUri(uri) }
 
     fun launchCamera() {
-        val file = MiscExpenseReceiptStore.createCameraCaptureFile(context)
-        pendingCameraFile = file
-        val uri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.fileprovider",
-            file,
-        )
-        pendingCameraUri = uri
-        takePictureLauncher.launch(uri)
+        scope.launch {
+            val file = withContext(Dispatchers.IO) {
+                MiscExpenseReceiptStore.createCameraCaptureFile(context)
+            }
+            pendingCameraPath = file.absolutePath
+            cameraResultReady = false
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                file,
+            )
+            takePictureLauncher.launch(uri)
+        }
     }
 
     var cameraDenied by remember { mutableStateOf(false) }
@@ -166,6 +194,7 @@ fun MiscExpenseReceiptAttachSection(
                 enabled = enabled && !busy,
             ) {
                 Icon(AppIcons.PhotoCamera, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.misc_expense_receipt_camera))
             }
             OutlinedButton(
@@ -174,12 +203,13 @@ fun MiscExpenseReceiptAttachSection(
                 enabled = enabled && !busy,
             ) {
                 Icon(AppIcons.PhotoLibrary, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.misc_expense_receipt_gallery))
             }
         }
 
         val path = receiptPhotoPath
-        if (!path.isNullOrBlank() && File(path).isFile) {
+        if (!path.isNullOrBlank() && receiptOnDisk) {
             AsyncImage(
                 model = File(path),
                 contentDescription = stringResource(R.string.misc_expense_receipt_attached),
@@ -214,8 +244,14 @@ fun MiscExpenseReceiptAttachSection(
                     }
                     TlTextButton(
                         onClick = {
-                            discardUnsaved(path)
-                            onReceiptPathChange(null)
+                            scope.launch {
+                                withContext(Dispatchers.IO) {
+                                    if (path != initialReceiptPhotoPath) {
+                                        MiscExpenseReceiptStore.deleteIfManaged(context, path)
+                                    }
+                                }
+                                onReceiptPathChange(null)
+                            }
                         },
                         enabled = enabled && !busy,
                     ) {

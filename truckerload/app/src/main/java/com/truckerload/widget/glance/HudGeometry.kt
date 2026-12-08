@@ -8,6 +8,12 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
+/**
+ * Extra horizontal slack after `padH * 2`. dp→px rounding on padding, gaps, and
+ * button widths can add a few pixels per edge; 5dp keeps RemoteViews inside the slot.
+ */
+internal const val HUD_WIDTH_SAFETY_DP = 5f
+
 /** Smallest text the HUD will draw (readable at arm's length in a cab). */
 private const val MIN_TEXT_SP = 10f
 private const val MIN_SMALL_SP = 9f
@@ -55,7 +61,7 @@ internal fun buildHud(
     val padH = (10f * s).coerceIn(6f, 16f)
     val padV = (8f * s).coerceIn(5f, 14f)
     val gap = (6f * s).coerceIn(3f, 10f)
-    val innerW = w - padH * 2f
+    val innerW = (w - padH * 2f - HUD_WIDTH_SAFETY_DP).coerceAtLeast(0f)
     val innerH = h - padV * 2f
     val corner = if (min(w, h) < 140f) 20f else 26f
     val g = HudGaugeGeometry

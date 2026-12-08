@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_06_weekday_sun">Dom</string>
+    <string name="p0_06_weekday_mon">Lun</string>
+    <string name="p0_06_weekday_tue">Mar</string>
+    <string name="p0_06_weekday_wed">Mié</string>
+    <string name="p0_06_weekday_thu">Jue</string>
+    <string name="p0_06_weekday_fri">Vie</string>
+    <string name="p0_06_weekday_sat">Sáb</string>
+    <string name="p0_06_chart_week_detail">%1$s: %2$s · %3$s</string>
+    <string name="p0_06_paycheck_clear_search">Borrar búsqueda</string>
+    <string name="p0_06_paycheck_file_too_large">El archivo supera 25 MB. Elige un settlement más pequeño.</string>
+    <plurals name="p0_06_chart_load_count">
+        <item quantity="one">%d carga</item>
+        <item quantity="many">%d cargas</item>
+        <item quantity="other">%d cargas</item>
+    </plurals>
+</resources>

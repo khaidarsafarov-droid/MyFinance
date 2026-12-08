@@ -89,6 +89,7 @@ class TelegramFileIngestHandler(
         val caption = update.text.trim()
         val combined = listOf(caption, fileText).filter { it.isNotBlank() }.joinToString("\n\n")
         if (MaintenanceReceiptHint.matches(combined, fileName)) {
+            PaycheckSourceFiles.delete(context, storedPath)
             apiClient.sendWithMenu(update.chatId, context.getString(R.string.sync_maintenance_receipt_in_app))
             return
         }

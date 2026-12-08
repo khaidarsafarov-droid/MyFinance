@@ -121,6 +121,7 @@ internal fun GoalProgressHero(
     ).filter { it.isNotEmpty() }.joinToString(", ")
     val editLabel = stringResource(R.string.goal_edit_target)
     val premiumValue = stringResource(R.string.goal_premium_value)
+    val openPaywall = if (premium) null else basis.onOpenPaywall
 
     if (premium) {
         GoalBasisToggle(
@@ -210,24 +211,28 @@ internal fun GoalProgressHero(
                 label = stringResource(R.string.goal_tile_over_goal),
                 value = "+" + GoalHeadline.overGoal(progress).wholeDollars(),
                 valueColor = brand.goldOnHero,
+                onClick = openPaywall,
                 modifier = Modifier.weight(1f),
             )
             HeroTile(
                 label = stringResource(R.string.goal_tile_avg_pace),
                 value = if (premium) GoalHeadline.averagePerDay(progress).wholeDollars() else premiumValue,
                 valueColor = if (premium) brand.heroText else brand.goldOnHero,
+                onClick = openPaywall,
                 modifier = Modifier.weight(1f),
             )
         } else {
             HeroTile(
                 label = stringResource(R.string.goal_tile_remaining),
                 value = progress.remainingAmount.wholeDollars(),
+                onClick = openPaywall,
                 modifier = Modifier.weight(1f),
             )
             HeroTile(
                 label = stringResource(R.string.goal_tile_per_day),
                 value = perDayLabel(progress, viewingCurrentWeek, premium, premiumValue),
                 valueColor = if (premium) brand.heroText else brand.goldOnHero,
+                onClick = openPaywall,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -253,7 +258,7 @@ private fun GoalBasisToggle(mode: GoalViewMode, onModeChange: (GoalViewMode) -> 
             val selected = option == mode
             Box(
                 modifier = Modifier
-                    .heightIn(min = 36.dp)
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(percent = 50))
                     .background(if (selected) brand.goldStart else Color.Transparent)
                     .selectable(selected = selected, role = Role.Tab, onClick = { onModeChange(option) })
@@ -274,9 +279,11 @@ private fun GoalBasisToggle(mode: GoalViewMode, onModeChange: (GoalViewMode) -> 
 
 @Composable
 private fun Modifier.goalOfAmount(viewingCurrentWeek: Boolean, editLabel: String, onEdit: () -> Unit): Modifier {
-    val inset = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 6.dp)
-    if (!viewingCurrentWeek) return this.padding(start = 8.dp).then(inset)
+    val target = Modifier.heightIn(min = 48.dp)
+    val inset = Modifier.padding(start = 4.dp, end = 4.dp, top = 18.dp, bottom = 6.dp)
+    if (!viewingCurrentWeek) return this.then(target).padding(start = 8.dp).then(inset)
     return this
+        .then(target)
         .padding(start = 4.dp)
         .clip(RoundedCornerShape(8.dp))
         .clickable(role = Role.Button, onClickLabel = editLabel, onClick = onEdit)
@@ -307,15 +314,28 @@ private fun GoalBreakevenLine(breakeven: GoalBreakeven?, onSetup: () -> Unit, al
             breakeven.threshold.wholeDollars(),
         )
     }
-    val base = Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp)
     val canEdit = breakeven == null && allowSetup
-    Text(
-        text = text,
-        color = if (breakeven?.reached == true) brand.goldOnHero else brand.heroText.copy(alpha = HERO_SECONDARY_ALPHA),
-        style = MaterialTheme.typography.bodyMedium.copy(
-            fontFeatureSettings = "tnum",
-            textDecoration = if (canEdit) TextDecoration.Underline else null,
-        ),
-        modifier = if (canEdit) base.clickable(role = Role.Button, onClick = onSetup) else base,
-    )
+    val tap = if (canEdit) Modifier.clickable(role = Role.Button, onClick = onSetup) else Modifier
+    Box(
+        modifier = Modifier
+            .padding(top = 6.dp)
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .then(tap)
+            .padding(start = 20.dp, end = 20.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text = text,
+            color = if (breakeven?.reached == true) {
+                brand.goldOnHero
+            } else {
+                brand.heroText.copy(alpha = HERO_SECONDARY_ALPHA)
+            },
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontFeatureSettings = "tnum",
+                textDecoration = if (canEdit) TextDecoration.Underline else null,
+            ),
+        )
+    }
 }

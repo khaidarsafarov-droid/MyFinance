@@ -2,6 +2,7 @@
     "ktlint:standard:blank-line-between-when-conditions",
     "ktlint:standard:import-ordering",
     "ktlint:standard:function-signature",
+    "ktlint:standard:indent",
 )
 
 package com.truckerload.presentation.screens.paycheck
@@ -9,6 +10,7 @@ package com.truckerload.presentation.screens.paycheck
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -33,7 +36,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,19 +48,32 @@ import com.truckerload.R
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.EmptyStateButton
+import com.truckerload.presentation.components.EmptyStateSecondaryButton
 import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.ScreenLoading
-import com.truckerload.domain.model.Paycheck
 import com.truckerload.presentation.components.SoftActionChip
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.add.JournalWeekSelectorRow
 import com.truckerload.presentation.theme.AppTextFieldDefaults
+import com.truckerload.presentation.theme.BrandPalettes
+import com.truckerload.presentation.theme.LocalBrandPalette
+import com.truckerload.presentation.theme.LocalOledDarkEnabled
+import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.theme.SemanticColors
+import com.truckerload.presentation.theme.Shapes
+import com.truckerload.presentation.theme.SoftUiColors
+import com.truckerload.presentation.theme.Typography
+import com.truckerload.presentation.theme.forestDarkColorScheme
+import com.truckerload.presentation.theme.overlayOledIfNeeded
+import com.truckerload.presentation.theme.truckPaletteFrom
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.presentation.utils.buttonTap
 import com.truckerload.utils.PaycheckSourceFiles
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,6 +81,7 @@ fun PaycheckJournalScreen(
     onBack: () -> Unit,
     onAdd: () -> Unit,
 ) {
+    PaycheckMidnightTheme {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
     val viewModel: PaycheckJournalViewModel = hiltViewModel()
@@ -86,7 +102,7 @@ fun PaycheckJournalScreen(
         PaycheckEditorDialog(
             editor = editor,
             isSaving = ui.isSaving,
-            fileAvailable = PaycheckSourceFiles.exists(context, editor.sourceFilePath),
+            fileAvailable = editor.fileAvailable,
             onDismiss = viewModel::dismissEditor,
             onChange = viewModel::updateEditor,
             onSave = viewModel::saveEditor,
@@ -124,7 +140,9 @@ fun PaycheckJournalScreen(
         )
     }
 
+    val page = if (LocalOledDarkEnabled.current) SoftUiColors.BackgroundOled else LocalBrandPalette.current.page
     SoftAppPageScaffold(
+        modifier = Modifier.fillMaxSize(),
         title = stringResource(R.string.paycheck_title),
         useDashboardHero = true,
         showBack = true,
@@ -143,6 +161,7 @@ fun PaycheckJournalScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .background(page)
                 .padding(padding)
                 .imePadding(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -213,11 +232,13 @@ fun PaycheckJournalScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = tc.TextPrimary,
                     )
-                    Text(
-                        text = stringResource(R.string.paycheck_journal_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = tc.TextSecondary,
-                    )
+                    if (phase == ScreenPhase.Content) {
+                        Text(
+                            text = stringResource(R.string.paycheck_journal_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tc.TextSecondary,
+                        )
+                    }
                 }
             }
             when (phase) {
@@ -243,6 +264,14 @@ fun PaycheckJournalScreen(
                                 )
                             }
                         },
+                        secondaryAction = {
+                            if (searching) {
+                                EmptyStateSecondaryButton(
+                                    label = stringResource(R.string.p0_06_paycheck_clear_search),
+                                    onClick = { viewModel.setSearchQuery("") },
+                                )
+                            }
+                        },
                     )
                 }
                 ScreenPhase.Content -> items(ui.entries, key = { it.id }, contentType = { "paycheck" }) { paycheck ->
@@ -252,15 +281,22 @@ fun PaycheckJournalScreen(
                         onClick = { viewModel.openEditor(paycheck) },
                         onOpenFile = paycheck.sourceFileName?.takeIf { it.isNotBlank() }?.let {
                             {
-                                openPaycheckFile(
-                                    paycheck = paycheck,
-                                    context = context,
-                                    snackbarHostState = snackbarHostState,
-                                    fileMissing = fileMissing,
-                                    fileOpenFailed = fileOpenFailed,
-                                    onEdit = { viewModel.openEditor(paycheck) },
-                                    scope = scope,
-                                )
+                                scope.launch {
+                                    val exists = withContext(Dispatchers.IO) {
+                                        PaycheckSourceFiles.exists(context, paycheck.sourceFilePath)
+                                    }
+                                    if (exists) {
+                                        val opened = PaycheckSourceFiles.open(
+                                            context,
+                                            paycheck.sourceFilePath,
+                                            paycheck.sourceFileName,
+                                        )
+                                        if (!opened) snackbarHostState.showSnackbar(fileOpenFailed)
+                                    } else {
+                                        viewModel.openEditor(paycheck)
+                                        snackbarHostState.showSnackbar(fileMissing)
+                                    }
+                                }
                             }
                         },
                     )
@@ -268,23 +304,24 @@ fun PaycheckJournalScreen(
             }
         }
     }
+    }
 }
 
-private fun openPaycheckFile(
-    paycheck: Paycheck,
-    context: android.content.Context,
-    snackbarHostState: SnackbarHostState,
-    fileMissing: String,
-    fileOpenFailed: String,
-    onEdit: () -> Unit,
-    scope: kotlinx.coroutines.CoroutineScope,
-) {
-    if (PaycheckSourceFiles.exists(context, paycheck.sourceFilePath)) {
-        if (!PaycheckSourceFiles.open(context, paycheck.sourceFilePath, paycheck.sourceFileName)) {
-            scope.launch { snackbarHostState.showSnackbar(fileOpenFailed) }
-        }
-        return
+@Composable
+private fun PaycheckMidnightTheme(content: @Composable () -> Unit) {
+    val oled = LocalOledDarkEnabled.current
+    val scheme = remember(oled) { overlayOledIfNeeded(forestDarkColorScheme(), oled) }
+    val trucks = remember(scheme) { truckPaletteFrom(scheme, SemanticColors.Dark) }
+    CompositionLocalProvider(
+        LocalTruckColors provides trucks,
+        LocalBrandPalette provides BrandPalettes.Dark,
+        LocalSemanticColors provides SemanticColors.Dark,
+    ) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = Typography,
+            shapes = Shapes,
+            content = content,
+        )
     }
-    onEdit()
-    scope.launch { snackbarHostState.showSnackbar(fileMissing) }
 }

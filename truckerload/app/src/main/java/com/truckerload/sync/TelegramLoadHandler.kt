@@ -8,6 +8,7 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.RoomLoadStore
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.parser.LoadParsingEngine
+import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.parser.LoadProcessor
 import com.truckerload.domain.parser.ParseInput
 import com.truckerload.domain.parser.ParserConfig
@@ -115,12 +116,42 @@ class TelegramLoadHandler(
             is ProcessingResult.Updated ->
                 context.getString(R.string.load_updated, tripId) + "\n" +
                     context.getString(R.string.changes_detected) + ": " +
-                    result.changes.joinToString(", ")
+                    result.changes.joinToString(", ") { localizeChange(it) }
             is ProcessingResult.Replaced ->
-                context.getString(R.string.load_replaced, tripId) + "\n" + result.reason
+                context.getString(R.string.load_replaced, tripId) + "\n" + replacedReason(result.reason)
             is ProcessingResult.Skipped ->
-                context.getString(R.string.load_skipped, tripId) + "\n" + result.reason
+                context.getString(R.string.load_skipped, tripId) + "\n" + skippedReason(result.reason)
         }
         return if (detail.isBlank()) head else "$head\n$detail"
+    }
+
+    private fun skippedReason(reason: String): String = when (reason) {
+        "Deleted" -> context.getString(R.string.p0_load_skip_deleted)
+        "No changes" -> context.getString(R.string.p0_load_skip_no_changes)
+        "Auto-update disabled" -> context.getString(R.string.p0_load_skip_auto_off)
+        else -> reason
+    }
+
+    private fun replacedReason(reason: String): String {
+        val trip = TRIP_REPLACED.matchEntire(reason) ?: return context.getString(R.string.p0_load_replaced_reason)
+        return context.getString(R.string.p0_reason_trip_replaced, trip.groupValues[1], trip.groupValues[2])
+    }
+
+    private fun localizeChange(raw: String): String {
+        val parts = raw.split(": ", limit = 2)
+        val miles = if (DisplayUnits.isMetric) R.string.p0_change_km else R.string.p0_change_miles
+        val label = when (parts[0]) {
+            "totalRate" -> context.getString(R.string.p0_change_rate)
+            "totalMiles" -> context.getString(miles)
+            "stopCount" -> context.getString(R.string.p0_change_stops)
+            "stopAddress" -> context.getString(R.string.p0_change_address)
+            "stopStatus" -> context.getString(R.string.p0_change_status)
+            else -> parts[0]
+        }
+        return if (parts.size == 2) "$label: ${parts[1]}" else label
+    }
+
+    private companion object {
+        val TRIP_REPLACED = Regex("""tripId: (.+) → (.+)""")
     }
 }

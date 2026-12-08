@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_all_states">Todos los estados</string>
+    <string name="map_empty_week_month">No hay cargas esta semana. Se muestra el mes.</string>
+    <string name="map_empty_week_year">No hay cargas esta semana. Se muestra el año.</string>
+    <string name="map_period_empty">No hay cargas en este período.</string>
+</resources>

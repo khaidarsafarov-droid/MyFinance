@@ -26,6 +26,7 @@ import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.presentation.MainActivity
+import com.truckerload.utils.AppLocale
 import com.truckerload.widget.WidgetCabinColors
 import com.truckerload.widget.WidgetDataStore
 import com.truckerload.widget.WidgetDayProjection
@@ -39,12 +40,10 @@ internal val CabinSize4x2 = DpSize(360.dp, 190.dp)
 internal val CabinSize4x3 = DpSize(360.dp, 300.dp)
 internal val CabinSize4x4 = DpSize(360.dp, 360.dp)
 
-private val CabinResponsiveSizes = setOf(
-    DpSize(110.dp, 110.dp),
+/** Canonical cells only. Extra sizes multiplied the pre-31 Binder payload. */
+internal val CabinResponsiveSizes = setOf(
     CabinSize2x2,
-    DpSize(250.dp, 120.dp),
     CabinSize4x2,
-    DpSize(360.dp, 236.dp),
     CabinSize4x3,
 )
 
@@ -111,24 +110,25 @@ class OneUiWideGlanceReceiver : GlanceAppWidgetReceiver() {
 }
 
 private suspend fun GlanceAppWidget.provideCabinGlance(context: Context, id: GlanceId) {
+    val localized = AppLocale.wrap(context)
     DatabaseStartup.awaitReadyOrFalse()
     runCatching {
-        getAppWidgetState(context, PreferencesGlanceStateDefinition, id)[WidgetGlanceRevisionKey]
+        getAppWidgetState(localized, PreferencesGlanceStateDefinition, id)[WidgetGlanceRevisionKey]
     }
-    val week = WidgetDataStore.load(context)
-    val stored = WidgetDaySelectionStore.load(context, id)
+    val week = WidgetDataStore.load(localized)
+    val stored = WidgetDaySelectionStore.load(localized, id)
     val todayOffset = WidgetDayProjection.todayOffset()
     val selected = WidgetDayProjection.clampSelection(stored, todayOffset)
     val shown = WidgetDayProjection.project(week, stored, todayOffset)
-    val (scheme, colors) = WidgetCabinColors.resolve(context)
     val appWidgetId = runCatching {
-        GlanceAppWidgetManager(context).getAppWidgetId(id)
+        GlanceAppWidgetManager(localized).getAppWidgetId(id)
     }.getOrDefault(AppWidgetManager.INVALID_APPWIDGET_ID)
     val prefs = if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-        WidgetPrefsStore.load(context, appWidgetId)
+        WidgetPrefsStore.load(localized, appWidgetId)
     } else {
         WidgetPrefs()
     }
+    val (scheme, colors) = WidgetCabinColors.resolve(localized, prefs.themeMode)
     provideContent {
         CompositionLocalProvider(
             LocalCabinColors provides colors,
@@ -136,10 +136,13 @@ private suspend fun GlanceAppWidget.provideCabinGlance(context: Context, id: Gla
         ) {
             CabinGlanceTheme(scheme) {
                 CabinBudgetBySize(
-                    context = context,
+                    context = localized,
                     shown = shown,
                     week = week,
                     selectedOffset = selected,
+                    showGross = prefs.showGross,
+                    showPace = prefs.showPace,
+                    showGoal = prefs.showGoal,
                 )
             }
         }
@@ -148,8 +151,24 @@ private suspend fun GlanceAppWidget.provideCabinGlance(context: Context, id: Gla
 
 /** One HUD for both providers; [HudBody] reads the exact cell size and decides what fits. */
 @Composable
-private fun CabinBudgetBySize(context: Context, shown: WidgetStats, week: WidgetStats, selectedOffset: Int) {
-    HudBody(context, shown, week, selectedOffset)
+private fun CabinBudgetBySize(
+    context: Context,
+    shown: WidgetStats,
+    week: WidgetStats,
+    selectedOffset: Int,
+    showGross: Boolean,
+    showPace: Boolean,
+    showGoal: Boolean,
+) {
+    HudBody(
+        context = context,
+        shown = shown,
+        week = week,
+        selectedOffset = selectedOffset,
+        showGross = showGross,
+        showPace = showPace,
+        showGoal = showGoal,
+    )
 }
 
 @Composable

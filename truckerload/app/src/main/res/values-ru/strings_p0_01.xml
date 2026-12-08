@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_01_premium_monthly">Месяц</string>
+    <string name="p0_01_premium_yearly">Год</string>
+    <string name="p0_01_premium_price_month">%1$s/мес</string>
+    <string name="p0_01_premium_price_year">%1$s/год</string>
+    <string name="p0_01_premium_price_month_catalog">$4.99/мес</string>
+    <string name="p0_01_premium_price_year_catalog">$49.99/год</string>
+    <string name="p0_01_premium_save_badge">Выгода %1$d%%</string>
+    <string name="p0_01_premium_price_failed">Не удалось загрузить цену из Google Play.</string>
+    <string name="p0_01_premium_price_retry">Повторить</string>
+    <string name="p0_01_premium_subscribe">Оформить</string>
+    <plurals name="p0_01_premium_trial_badge">
+        <item quantity="one">%d день бесплатно</item>
+        <item quantity="few">%d дня бесплатно</item>
+        <item quantity="many">%d дней бесплатно</item>
+        <item quantity="other">%d дня бесплатно</item>
+    </plurals>
+    <string name="p0_01_db_startup_failed_body_recoverable">TruckoRig не смог открыть журнал на этом телефоне. Ваши рейсы по-прежнему здесь. «Повторить» снова открывает тот же журнал. «Восстановить» ищет другую копию журнала уже на этом телефоне. Из облака ничего не скачивается. Если копия найдётся, она может заменить журнал, который не открылся.</string>
+    <string name="p0_01_db_startup_failed_body_blocked">TruckoRig не смог открыть журнал на этом телефоне. Ваши рейсы по-прежнему здесь. «Восстановить» ищет другую копию журнала уже на этом телефоне. Из облака ничего не скачивается. Если копия найдётся, она может заменить журнал, который не открылся.</string>
+</resources>
