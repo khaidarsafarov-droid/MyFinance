@@ -33,6 +33,7 @@ import com.truckerload.domain.share.ShareFuelLocation
 import com.truckerload.utils.AmountInputValidator
 import com.truckerload.utils.LocationHelper
 import com.truckerload.utils.OCRService
+import com.truckerload.utils.suspendRunCatching
 import com.truckerload.utils.applyUtcDatePickerDay
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekNumberAndYearFromTimestamp
@@ -159,7 +160,7 @@ class AddDieselViewModel @Inject constructor(
 
     private fun loadExistingRecord() {
         viewModelScope.launch {
-            runCatching { dieselRepository.getDieselById(editDieselId) }
+            suspendRunCatching { dieselRepository.getDieselById(editDieselId) }
                 .onSuccess { existing ->
                     if (existing != null) {
                         loadForEdit(existing)
@@ -226,7 +227,7 @@ class AddDieselViewModel @Inject constructor(
             _uiState.update { it.copy(isScanning = true, scanMessage = null, error = null) }
             val app = getApplication<Application>()
             val ocr = OCRService(app)
-            val result = runCatching {
+            val result = suspendRunCatching {
                 withContext(Dispatchers.IO) { ocr.recognizeFromUri(app, uri) }
             }
             ocr.close()

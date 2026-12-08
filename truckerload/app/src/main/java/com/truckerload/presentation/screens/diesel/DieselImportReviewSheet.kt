@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -24,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
@@ -42,7 +45,7 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.utils.formatDateForDisplay
-import java.util.Locale
+import com.truckerload.utils.formatIsoDateForDisplay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,9 +83,10 @@ fun DieselImportReviewSheet(
                 color = tc.TextPrimary,
             )
             Text(
-                text = stringResource(
-                    R.string.diesel_import_week_subtitle,
-                    review.weekRangeLabel(),
+                text = pluralStringResource(
+                    R.plurals.p0_05_diesel_import_fills,
+                    review.import.fills.size,
+                    importWeekRangeLabel(review),
                     review.import.fills.size,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
@@ -120,6 +124,19 @@ fun DieselImportReviewSheet(
             )
             review.importedPreview.forEach { fill ->
                 ImportFillRow(diesel = fill, editable = false, onClick = {})
+            }
+
+            if (isApplying) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(UiDimens.IconFab),
+                        color = tc.AccentPrimary,
+                        strokeWidth = 2.dp,
+                    )
+                }
             }
 
             if (review.hasConflict) {
@@ -225,11 +242,21 @@ private fun ComparisonCard(review: DieselImportReview) {
                 gallons = cmp.importedGallons,
             )
             if (review.hasConflict) {
+                val locale = LocalLocale.current.platformLocale
+                val metric = DisplayUnits.isMetric
+                val unit = stringResource(
+                    if (metric) R.string.p0_05_unit_liter else R.string.p0_05_unit_gal,
+                )
+                val deltaVolume = if (metric) {
+                    MeasurementUnits.displayVolume(cmp.deltaGallons, true)
+                } else {
+                    cmp.deltaGallons
+                }
                 Text(
                     text = stringResource(
-                        R.string.diesel_import_compare_delta,
+                        R.string.p0_05_diesel_import_compare_delta,
                         MoneyFormat.formatCurrency(cmp.deltaTotal, decimals = 2),
-                        String.format(Locale.US, "%.1f", cmp.deltaGallons),
+                        String.format(locale, "%.1f %s", deltaVolume, unit),
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = tc.TextSecondary,
@@ -245,10 +272,10 @@ private fun CompareLine(label: String, count: Int, total: Double, gallons: Doubl
     val locale = LocalLocale.current.platformLocale
     val metric = DisplayUnits.isMetric
     val volume = if (metric) MeasurementUnits.displayVolume(gallons, true) else gallons
-    val unit = stringResource(if (metric) R.string.add_diesel_gallons_km else R.string.add_diesel_gallons)
+    val unit = stringResource(if (metric) R.string.p0_05_unit_liter else R.string.p0_05_unit_gal)
     Text(
         text = stringResource(
-            R.string.diesel_import_compare_line,
+            R.string.p0_05_diesel_import_compare_line,
             label,
             count,
             MoneyFormat.formatCurrency(total, decimals = 2),
@@ -310,4 +337,14 @@ private fun ImportFillRow(diesel: Diesel, editable: Boolean, onClick: () -> Unit
     }
 }
 
-private fun DieselImportReview.weekRangeLabel(): String = "${import.weekStartDate} – ${import.weekEndDate}"
+@Composable
+private fun importWeekRangeLabel(review: DieselImportReview): String {
+    val locale = LocalLocale.current.platformLocale
+    val starts = review.importedPreview.map { it.weekStartDate }.filter { it.length >= ISO_DATE_LENGTH }
+    val ends = review.importedPreview.map { it.weekEndDate }.filter { it.length >= ISO_DATE_LENGTH }
+    val start = starts.minOrNull() ?: review.import.weekStartDate
+    val end = ends.maxOrNull() ?: review.import.weekEndDate
+    return formatIsoDateForDisplay(start, locale) + " – " + formatIsoDateForDisplay(end, locale)
+}
+
+private const val ISO_DATE_LENGTH = 10
