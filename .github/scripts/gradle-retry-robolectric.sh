@@ -22,8 +22,8 @@ prefetch_robolectric_sdks() {
     if [ ! -s "$jar" ]; then
       echo "Downloading Robolectric SDK $ver"
       # A rate limit must not fail the job. Gradle still has its own cache and retries.
-      if ! curl --fail --location --retry 2 --retry-delay 5 --retry-all-errors \
-        --connect-timeout 15 --max-time 45 \
+      # No curl --retry: Maven Central's Retry-After on HTTP 429 is hours, and curl waits it out.
+      if ! curl --fail --location --connect-timeout 10 --max-time 30 \
         -o "$jar.partial" "$base/$ver/android-all-instrumented-$ver.jar"; then
         rm -f "$jar.partial"
         echo "Could not prefetch $ver; Gradle will resolve it."
