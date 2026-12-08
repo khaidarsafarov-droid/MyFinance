@@ -1052,7 +1052,6 @@
     <string name="settings_backup_restore_hint">Archivo de copia .json o .zip (el .tlb sigue funcionando). Si no está en Downloads/TruckoRig, ábrelo desde la ruta que se mostró al guardarlo.</string>
     <string name="settings_backup_share_title">Compartir respaldo</string>
     <string name="backup_restore_confirm_title">¿Restaurar desde archivo?</string>
-    <string name="backup_restore_confirm_body">Tu diario actual (cargas, pagos, diésel) se reemplazará por el archivo. Se eliminarán fotos y escaneos vinculados a cargas quitadas; el resto de multimedia en este dispositivo se conservará.</string>
     <string name="backup_restore_confirm_action">Restaurar</string>
     <string name="backup_restore_preview_body">Este archivo tiene %1$d cargas, %2$d pagos y %3$d registros de combustible. Restaurar reemplaza el diario en este teléfono. Se eliminarán las fotos y los escaneos vinculados a cargas quitadas.</string>
     <string name="settings_theme_title">Tema</string>

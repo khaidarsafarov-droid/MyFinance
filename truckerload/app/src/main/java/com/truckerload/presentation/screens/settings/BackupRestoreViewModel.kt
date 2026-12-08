@@ -11,8 +11,9 @@ import com.truckerload.utils.BackupService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,29 +46,27 @@ class BackupRestoreViewModel @Inject constructor(
         if (_prompt.value is Prompt.Reading || _prompt.value is Prompt.Running) return
         viewModelScope.launch {
             _prompt.value = Prompt.Reading
-            _prompt.value = try {
-                val (file, preview) = withContext(Dispatchers.IO) { stageAndPeek(uri) }
-                Prompt.Ready(file.absolutePath, preview)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
-            }
+            val staged = withContext(Dispatchers.IO) { stage(uri) }
+            _prompt.value = staged.fold(
+                onSuccess = { file -> readyOrFinished(file) },
+                onFailure = { error -> Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error)) },
+            )
         }
     }
 
     fun confirm(allowUnbound: Boolean = false) {
         val current = _prompt.value
-        val path = when (current) {
-            is Prompt.Ready -> current.path
-            is Prompt.Unbound -> if (allowUnbound) current.path else return
-            else -> return
+        val path = when {
+            current is Prompt.Ready -> current.path
+            current is Prompt.Unbound && allowUnbound -> current.path
+            else -> null
         }
         val preview = when (current) {
             is Prompt.Ready -> current.preview
             is Prompt.Unbound -> current.preview
-            else -> return
+            else -> null
         }
+        if (path == null || preview == null) return
         viewModelScope.launch {
             _prompt.value = Prompt.Running
             val result = withContext(Dispatchers.IO) {
@@ -110,34 +109,47 @@ class BackupRestoreViewModel @Inject constructor(
         }
     }
 
-    private fun stageAndPeek(uri: Uri): Pair<File, BackupRestorePreview> {
-        val staged = File(appContext.cacheDir, "pending-restore.bin")
-        appContext.contentResolver.openInputStream(uri)?.use { input ->
-            staged.outputStream().use { output ->
-                val buffer = ByteArray(8192)
-                var total = 0
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    total += count
-                    if (total > MAX_STAGED_BYTES) {
-                        staged.delete()
-                        throw BackupRestoreException.TooLarge()
-                    }
-                    output.write(buffer, 0, count)
-                }
-            }
-        } ?: throw BackupRestoreException.ReadFailed()
-        return BackupService.peekFile(staged).fold(
-            onSuccess = { preview -> staged to preview },
+    private fun readyOrFinished(file: File): Prompt {
+        return BackupService.peekFile(file).fold(
+            onSuccess = { preview -> Prompt.Ready(file.absolutePath, preview) },
             onFailure = { error ->
-                staged.delete()
-                throw error
+                file.delete()
+                Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
             },
         )
     }
 
+    private fun stage(uri: Uri): Result<File> = runCatching {
+        val staged = File(appContext.cacheDir, "pending-restore.bin")
+        val input = appContext.contentResolver.openInputStream(uri)
+            ?: throw BackupRestoreException.ReadFailed()
+        copyCapped(input, staged)
+        staged
+    }
+
+    private fun copyCapped(input: InputStream, dest: File) {
+        input.use { source ->
+            dest.outputStream().use { output -> writeCapped(source, output, dest) }
+        }
+    }
+
+    private fun writeCapped(source: InputStream, output: OutputStream, dest: File) {
+        val buffer = ByteArray(COPY_BUFFER)
+        var total = 0
+        while (true) {
+            val count = source.read(buffer)
+            if (count < 0) break
+            total += count
+            if (total > MAX_STAGED_BYTES) {
+                dest.delete()
+                throw BackupRestoreException.TooLarge()
+            }
+            output.write(buffer, 0, count)
+        }
+    }
+
     private companion object {
         const val MAX_STAGED_BYTES = 32 * 1024 * 1024
+        const val COPY_BUFFER = 8192
     }
 }

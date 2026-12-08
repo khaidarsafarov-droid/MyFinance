@@ -1064,7 +1064,6 @@
     <string name="settings_backup_restore_hint">Файл резервной копии .json или .zip (.tlb тоже подходит). Если его нет в Загрузки/TruckoRig, откройте его по пути, который был показан при сохранении.</string>
     <string name="settings_backup_share_title">Поделиться бэкапом</string>
     <string name="backup_restore_confirm_title">Восстановить из файла?</string>
-    <string name="backup_restore_confirm_body">Текущий журнал (грузы, зарплаты, дизель) будет заменён данными из файла. Фото и сканы, привязанные к удалённым грузам, будут удалены; остальные медиафайлы на устройстве сохранятся.</string>
     <string name="backup_restore_confirm_action">Восстановить</string>
     <string name="backup_restore_preview_body">В файле %1$d грузов, %2$d зарплат и %3$d записей о топливе. Восстановление заменит журнал на этом телефоне. Фото и сканы, привязанные к удалённым грузам, будут удалены.</string>
     <string name="settings_theme_title">Тема оформления</string>
