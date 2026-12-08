@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.settings
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,14 +17,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.data.preferences.SettingsDataStore
-import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.DistanceUnitPolicy
@@ -51,6 +49,7 @@ fun SettingsScreen(
 ) {
     val settingsViewModel: SettingsViewModel = hiltViewModel()
     val settings by settingsViewModel.settingsSnapshot.collectAsStateWithLifecycle()
+    val distanceUnit by DisplayUnits.current.collectAsStateWithLifecycle()
     val themeMode = settings.themeMode
     val oledDark = settings.oledDark
     val dynamicColor = settings.dynamicColor
@@ -72,11 +71,9 @@ fun SettingsScreen(
 
     var detail by remember { mutableStateOf<SettingsDetail?>(null) }
     var paywallFor by remember { mutableStateOf<PremiumFeature?>(null) }
-    val context = LocalContext.current
-    val telegramChatId by remember { SettingsDataStore(context).observeTelegramChatId() }
-        .collectAsStateWithLifecycle(initialValue = null)
-    // Re-read when the Telegram sheet closes, so a key added there shows up in the row.
-    val telegramHasToken = remember(detail) { TelegramTokenStore(context).hasToken() }
+    val telegramChatId by settingsViewModel.telegramChatId.collectAsStateWithLifecycle()
+    val telegramHasToken by settingsViewModel.telegramHasToken.collectAsStateWithLifecycle()
+    LaunchedEffect(detail) { settingsViewModel.refreshTelegramToken() }
     val telegramSubtitle = stringResource(
         TelegramRowStatus.subtitleRes(
             premiumUnlocked = premium.allows(PremiumFeature.TELEGRAM),
@@ -121,12 +118,12 @@ fun SettingsScreen(
     } else {
         stringResource(R.string.settings_quiet_off)
     }
-    val minRate = if (DisplayUnits.isMetric) {
+    val minRate = if (distanceUnit.isMetric) {
         MeasurementUnits.displayRatePerDistance(thresholds.minProfit)
     } else {
         thresholds.minProfit
     }
-    val targetRate = if (DisplayUnits.isMetric) {
+    val targetRate = if (distanceUnit.isMetric) {
         MeasurementUnits.displayRatePerDistance(thresholds.targetProfit)
     } else {
         thresholds.targetProfit
@@ -148,6 +145,7 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(page)
                 .padding(padding)
                 .verticalContentScroll(),
         ) {

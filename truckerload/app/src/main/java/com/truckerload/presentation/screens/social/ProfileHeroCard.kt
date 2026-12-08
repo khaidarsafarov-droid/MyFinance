@@ -19,18 +19,20 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.presentation.components.LocalOpenDrawer
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.theme.BrandPalettes
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.theme.UiDimens
@@ -59,6 +61,7 @@ internal fun ProfileHero(
     modifier: Modifier = Modifier,
 ) {
     val brand = LocalBrandPalette.current
+    val distanceUnit by DisplayUnits.current.collectAsStateWithLifecycle()
     val onHero = brand.heroText
     val muted = brand.heroTextMuted
     val display = AnalyticsOwnerName.display(givenName, familyName)
@@ -105,7 +108,7 @@ internal fun ProfileHero(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.16f)),
+                        .background(BrandPalettes.Dark.goldTagBg),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -196,16 +199,21 @@ internal fun ProfileHero(
                     .padding(start = 16.dp, end = 16.dp, top = 16.dp)
                     .heightIn(min = 52.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    .background(Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd)))
                     .clickable(role = Role.Button, onClick = onAddLoad)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(AppIcons.Add, contentDescription = null, tint = brand.labelOnWhite(), modifier = Modifier.size(20.dp))
+                Icon(
+                    AppIcons.Add,
+                    contentDescription = null,
+                    tint = brand.goldOnGold,
+                    modifier = Modifier.size(20.dp),
+                )
                 Text(
                     text = stringResource(R.string.home_add_load_button),
-                    color = brand.labelOnWhite(),
+                    color = brand.goldOnGold,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 8.dp),
@@ -233,7 +241,7 @@ internal fun ProfileHero(
                     text = stringResource(
                         R.string.profile_rpm_line,
                         stringResource(
-                            if (DisplayUnits.isMetric) R.string.rpm_per_km_format else R.string.rpm_per_mile_format,
+                            if (distanceUnit.isMetric) R.string.rpm_per_km_format else R.string.rpm_per_mile_format,
                             MeasurementUnits.displayRatePerDistance(averageRpm),
                         ),
                     ),
@@ -244,6 +252,7 @@ internal fun ProfileHero(
                 RpmHeroChip(
                     chip = chip,
                     greenThreshold = greenThreshold,
+                    metric = distanceUnit.isMetric,
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
@@ -252,7 +261,12 @@ internal fun ProfileHero(
 }
 
 @Composable
-private fun RpmHeroChip(chip: ProfileRpmChip, greenThreshold: Double, modifier: Modifier = Modifier) {
+private fun RpmHeroChip(
+    chip: ProfileRpmChip,
+    greenThreshold: Double,
+    metric: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val semantic = LocalSemanticColors.current
     val (bg, fg) = when (chip) {
         ProfileRpmChip.ABOVE -> semantic.successContainer to semantic.success
@@ -263,7 +277,7 @@ private fun RpmHeroChip(chip: ProfileRpmChip, greenThreshold: Double, modifier: 
         ProfileRpmChip.ABOVE -> stringResource(
             R.string.profile_rpm_above,
             stringResource(
-                if (DisplayUnits.isMetric) R.string.rpm_per_km_format else R.string.rpm_per_mile_format,
+                if (metric) R.string.rpm_per_km_format else R.string.rpm_per_mile_format,
                 MeasurementUnits.displayRatePerDistance(greenThreshold),
             ),
         )
