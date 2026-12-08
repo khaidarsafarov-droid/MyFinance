@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_load_existing_trip_title">¿Actualizar este cargamento?</string>
+    <string name="add_load_existing_trip_message">Ya existe un cargamento con este Trip ID — ¿actualizar?</string>
+    <string name="add_load_existing_trip_update">Actualizar</string>
+</resources>
