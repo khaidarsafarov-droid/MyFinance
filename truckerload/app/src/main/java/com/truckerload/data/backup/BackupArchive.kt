@@ -28,6 +28,8 @@ object BackupArchive {
     const val JSON_ENTRY = "backup.json"
     private const val PHOTO_PREFIX = "media/photos/"
     private const val SCAN_PREFIX = "media/scans/"
+    private const val MAINTENANCE_PREFIX = "media/maintenance/"
+    private const val EXPENSE_PREFIX = "media/expenses/"
     private const val BUFFER = 64 * 1024
 
     /** Ids become staging file names: a letter or digit first, then letters, digits, `-`, `_`, `.`. */
@@ -38,7 +40,13 @@ object BackupArchive {
 
     data class MediaEntry(val name: String, val file: File)
 
-    class Contents(val json: String, val photos: Map<String, File>, val scans: Map<String, File>)
+    class Contents(
+        val json: String,
+        val photos: Map<String, File>,
+        val scans: Map<String, File>,
+        val maintenancePhotos: Map<String, File> = emptyMap(),
+        val expensePhotos: Map<String, File> = emptyMap(),
+    )
 
     fun fileName(exportedAt: Long): String = BackupSchema.jsonFileName(exportedAt).removeSuffix(".json") + ".zip"
 
@@ -59,7 +67,15 @@ object BackupArchive {
         val scans = backup.scans.orEmpty().mapNotNull { row ->
             entry(SCAN_PREFIX, row.id, row.filePath)
         }
-        return photos + scans
+        val maintenance = backup.maintenanceArchive.mapNotNull { row ->
+            val path = row.photoPath ?: return@mapNotNull null
+            entry(MAINTENANCE_PREFIX, "m${row.id}", path)
+        }
+        val expenses = backup.miscExpenses.orEmpty().mapNotNull { row ->
+            val path = row.receiptPhotoPath ?: return@mapNotNull null
+            entry(EXPENSE_PREFIX, "e${row.id}", path)
+        }
+        return photos + scans + maintenance + expenses
     }
 
     private fun entry(prefix: String, id: String, path: String): MediaEntry? {
@@ -113,13 +129,15 @@ object BackupArchive {
             }
         }
         val text = reader.json ?: throw BackupRestoreException.InvalidFormat()
-        return Contents(text, reader.photos, reader.scans)
+        return Contents(text, reader.photos, reader.scans, reader.maintenancePhotos, reader.expensePhotos)
     }
 
     private class EntryReader(val staging: File, val maxJsonBytes: Int, val minFreeBytes: Long) {
         var json: String? = null
         val photos = HashMap<String, File>()
         val scans = HashMap<String, File>()
+        val maintenancePhotos = HashMap<String, File>()
+        val expensePhotos = HashMap<String, File>()
 
         fun accept(zip: ZipInputStream, name: String) {
             when {
@@ -132,6 +150,14 @@ object BackupArchive {
                 name.startsWith(SCAN_PREFIX) ->
                     stage(zip, name.removePrefix(SCAN_PREFIX), File(staging, "s"), minFreeBytes)
                         ?.let { scans[it.name] = it }
+
+                name.startsWith(MAINTENANCE_PREFIX) ->
+                    stage(zip, name.removePrefix(MAINTENANCE_PREFIX), File(staging, "m"), minFreeBytes)
+                        ?.let { maintenancePhotos[it.name] = it }
+
+                name.startsWith(EXPENSE_PREFIX) ->
+                    stage(zip, name.removePrefix(EXPENSE_PREFIX), File(staging, "e"), minFreeBytes)
+                        ?.let { expensePhotos[it.name] = it }
             }
         }
     }

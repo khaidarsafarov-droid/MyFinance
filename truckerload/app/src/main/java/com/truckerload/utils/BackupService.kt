@@ -180,14 +180,15 @@ object BackupService {
             WidgetDataUpdater.updateWidgetData(context.applicationContext)
         }
 
-    suspend fun createManualBackup(context: Context): CreateResult? = withContext(Dispatchers.IO) {
+    suspend fun createManualBackup(context: Context): CreateResult? = autoBackupMutex.withLock {
+        withContext(Dispatchers.IO) {
         try {
             val appContext = context.applicationContext
             val db = AppDatabase.getInstanceForActiveUser(appContext) ?: return@withContext null
             val backup = BackupSnapshotBuilder.build(appContext, db)
             val emptyJournal = !BackupSnapshotBuilder.hasExportableContent(backup)
             val json = BackupDataCodec.toJson(backup)
-            val jsonBytes = BackupDataCodec.toUtf8Bytes(backup)
+            val jsonBytes = json.toByteArray(Charsets.UTF_8)
             // Photos and scans present: one zip with backup.json and the original files.
             val media = BackupArchive.mediaEntries(backup)
             val withMedia = media.isNotEmpty()
@@ -244,6 +245,7 @@ object BackupService {
             null
         
         }
+        }
     }
 
     fun shareBackupFile(context: Context, uri: Uri, mimeType: String = BackupSchema.JSON_MIME) {
@@ -280,7 +282,9 @@ object BackupService {
         context: Context,
         uri: Uri,
         allowUnboundAccount: Boolean = false,
-    ): Result<String> = withContext(Dispatchers.IO) {
+    ): Result<String> = autoBackupMutex.withLock {
+        pendingAutoBackupJob?.cancel()
+        withContext(Dispatchers.IO) {
         try {
             val appContext = context.applicationContext
             if (BackupArchiveRestore.isArchive(appContext, uri)) {
@@ -298,9 +302,9 @@ object BackupService {
                     return@withContext Result.failure(err)
                 }
 
-            restoreFromJson(appContext, json, allowUnboundAccount).map { backup ->
-                restoreSuccessMessage(appContext, backup)
-            }
+            restoreFromJson(appContext, json, allowUnboundAccount)
+                .onSuccess { WidgetDataUpdater.updateWidgetData(appContext) }
+                .map { backup -> restoreSuccessMessage(appContext, backup) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: BackupRestoreException) {
@@ -321,6 +325,7 @@ object BackupService {
             Log.e(TAG, "restoreFromUri failed: ${e.javaClass.simpleName}")
             Result.failure(e)
         
+        }
         }
     }
 
