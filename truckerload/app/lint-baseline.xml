@@ -916,6 +916,17 @@
 
     <issue
         id="NewerVersionAvailable"
+        message="A newer version of org.jlleitschuh.gradle.ktlint than 14.2.0 is available: 15.0.0"
+        errorLine1="ktlintGradle = &quot;14.2.0&quot;"
+        errorLine2="               ~~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="66"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
         message="A newer version of org.jetbrains.kotlinx:kotlinx-serialization-json than 1.11.0 is available: 1.13.0"
         errorLine1="kotlinxSerialization = &quot;1.11.0&quot;"
         errorLine2="                       ~~~~~~~~">

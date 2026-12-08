@@ -13,23 +13,63 @@ class TelegramReceiptConfirmStore(
     private val context: Context? = null,
 ) {
     fun save(chatId: String, preview: ReceiptPreview) {
-        prefs.edit(commit = true) {
-            putString(key(chatId), toJson(preview).toString())
-            putLong(timeKey(chatId), System.currentTimeMillis())
+        synchronized(draftLock) {
+            prefs.edit(commit = true) {
+                putString(key(chatId), toJson(preview).toString())
+                putLong(timeKey(chatId), System.currentTimeMillis())
+                remove(noticeKey(chatId))
+            }
         }
     }
 
-    fun load(chatId: String): ReceiptPreview? {
+    fun load(chatId: String): ReceiptPreview? = (lookup(chatId) as? ReceiptDraftLookup.Ready)?.preview
+
+    /**
+     * Distinguishes a draft that aged out from one that is simply gone.
+     * A missing draft must not be reported as expired: that is what spammed the
+     * chat after a load was confirmed and the draft row had already been cleared.
+     */
+    internal fun lookup(chatId: String): ReceiptDraftLookup = synchronized(draftLock) {
         val savedAt = prefs.getLong(timeKey(chatId), 0L)
-        if (savedAt != 0L && System.currentTimeMillis() - savedAt > TTL_MS) {
-            clear(chatId, discardFile = true)
-            return null
+        val raw = prefs.getString(key(chatId), null)
+        val agedOut = savedAt != 0L && System.currentTimeMillis() - savedAt > TTL_MS
+        if (agedOut) {
+            clearUnlocked(chatId, discardFile = true)
+            ReceiptDraftLookup.Expired(savedAt)
+        } else {
+            val preview = raw?.let { runCatching { fromJson(JSONObject(it)) }.getOrNull() }
+            if (preview == null) ReceiptDraftLookup.Missing else ReceiptDraftLookup.Ready(preview)
         }
-        val raw = prefs.getString(key(chatId), null) ?: return null
-        return runCatching { fromJson(JSONObject(raw)) }.getOrNull()
+    }
+
+    /**
+     * True the first time this chat's expired draft (identified by [savedAtMillis])
+     * should be announced. Later taps on the same draft stay quiet.
+     */
+    internal fun claimExpiredNotice(chatId: String, savedAtMillis: Long): Boolean {
+        if (savedAtMillis <= 0L) return false
+        return synchronized(draftLock) {
+            val key = noticeKey(chatId)
+            val already = prefs.getLong(key, 0L) == savedAtMillis
+            if (!already) prefs.edit(commit = true) { putLong(key, savedAtMillis) }
+            !already
+        }
+    }
+
+    /** Moves the draft's clock back past the TTL. */
+    internal fun expireDraft(chatId: String) {
+        synchronized(draftLock) {
+            val savedAt = prefs.getLong(timeKey(chatId), 0L).takeIf { it > 0L }
+                ?: System.currentTimeMillis()
+            prefs.edit(commit = true) { putLong(timeKey(chatId), savedAt - (TTL_MS * 2)) }
+        }
     }
 
     fun clear(chatId: String, discardFile: Boolean = false) {
+        synchronized(draftLock) { clearUnlocked(chatId, discardFile) }
+    }
+
+    private fun clearUnlocked(chatId: String, discardFile: Boolean) {
         if (discardFile) discardStoredFile(chatId)
         prefs.edit {
             remove(key(chatId))
@@ -58,6 +98,7 @@ class TelegramReceiptConfirmStore(
 
     private fun key(chatId: String) = KEY_PREFIX + chatId
     private fun timeKey(chatId: String) = TIME_PREFIX + chatId
+    private fun noticeKey(chatId: String) = NOTICE_PREFIX + chatId
 
     private fun toJson(preview: ReceiptPreview) = JSONObject().apply {
         put("kind", preview.kind.name)
@@ -121,5 +162,9 @@ class TelegramReceiptConfirmStore(
         private const val TTL_MS = 30L * 60L * 1000L
         private const val KEY_PREFIX = "tg_receipt_"
         private const val TIME_PREFIX = "tg_receipt_at_"
+
+        /** Not under [KEY_PREFIX]: soleChatId treats every tg_receipt_ key as a chat. */
+        private const val NOTICE_PREFIX = "tg_expired_notice_"
+        private val draftLock = Any()
     }
 }
