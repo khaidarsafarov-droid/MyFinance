@@ -1,6 +1,7 @@
 package com.truckerload.data.premium
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.truckerload.domain.premium.PremiumPolicy
 
 internal data class SubscriptionCacheRecord(
@@ -107,12 +108,12 @@ internal class SharedPrefsSubscriptionCache(
     )
 
     override fun write(record: SubscriptionCacheRecord) {
-        prefs.edit()
-            .putBoolean(KEY_SUBSCRIBED, record.subscribed)
-            .putLong(KEY_CHECKED_AT, record.checkedAtMs)
-            .putStringSet(KEY_PENDING_ACKS, HashSet(record.pendingAcks))
-            .putString(KEY_SIGNATURE, record.signature)
-            .apply()
+        prefs.edit {
+            putBoolean(KEY_SUBSCRIBED, record.subscribed)
+            putLong(KEY_CHECKED_AT, record.checkedAtMs)
+            putStringSet(KEY_PENDING_ACKS, HashSet(record.pendingAcks))
+            putString(KEY_SIGNATURE, record.signature)
+        }
     }
 
     private companion object {

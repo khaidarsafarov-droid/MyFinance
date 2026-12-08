@@ -1,6 +1,7 @@
 package com.truckerload.data.premium
 
 import android.content.Context
+import androidx.core.content.edit
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.TrialOfferSignals
 import com.truckerload.domain.premium.TrialReminderState
@@ -138,7 +139,7 @@ class TrialReminderStore(context: Context) {
     private fun putToken(key: String, token: String) {
         val next = stringSet(key).toMutableSet()
         next.add(token)
-        prefs.edit().putStringSet(key, next).apply()
+        prefs.edit { putStringSet(key, next) }
     }
 
     private fun stringSet(key: String): Set<String> = prefs.getStringSet(key, emptySet()).orEmpty().toSet()

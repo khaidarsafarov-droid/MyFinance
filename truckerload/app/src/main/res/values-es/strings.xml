@@ -47,7 +47,6 @@
     <string name="camera_delete_photo_title">¿Eliminar la foto?</string>
     <string name="camera_delete_photo_message">La foto se quitará de este lote y se borrará del teléfono.</string>
     <string name="common_undo">Deshacer</string>
-    <string name="common_done">Listo</string>
     <string name="common_loading">Cargando…</string>
     <string name="analytics_title">Mis números</string>
     <string name="analytics_subtitle">Pago, diésel y rutas — lado a lado, sin restar</string>
@@ -404,15 +403,10 @@
     <string name="scan_success">Documento escaneado correctamente</string>
     <string name="scan_attached_to_load">Escaneo guardado y adjunto a la carga</string>
     <string name="scan_attaching">Guardando escaneo…</string>
-    <string name="scan_send_then_save_hint">Comparte el documento primero: después de enviarlo, se guardará en esta carga.</string>
-    <string name="save_to_load_without_share">Guardar en la carga sin compartir</string>
     <string name="scan_cancelled">Escaneo cancelado</string>
     <string name="scan_error">Falló el escaneo</string>
     <string name="scan_results">Resultados del escaneo</string>
-    <string name="save_to_app">Guardar en la app</string>
-    <string name="save_to_phone">Guardar en el teléfono</string>
     <string name="send_to">Compartir</string>
-    <string name="scans_gallery">Galería</string>
     <string name="scan_search_hint">Carga, pago, fecha…</string>
     <string name="scan_category_load">Carga</string>
     <string name="scan_category_paycheck">Pago</string>
@@ -424,13 +418,11 @@
     <string name="scan_size">Tamaño: %1$s</string>
     <string name="scan_session_count">En la sesión: %1$d</string>
     <string name="scan_add_another">Agregar otro</string>
-    <string name="scan_share_all">Compartir todos</string>
     <string name="scan_already_saved">Guardado en la app</string>
     <string name="scan_share_failed">No se pudo compartir el archivo</string>
     <string name="ocr_text">Texto reconocido</string>
     <string name="ocr_show_text">Mostrar texto reconocido</string>
     <string name="ocr_hide_text">Ocultar texto</string>
-    <string name="copy_text">Copiar texto</string>
     <string name="text_copied">Texto copiado</string>
     <string name="ocr_russian_detected">🇷🇺 Texto en ruso detectado</string>
     <string name="russian_text">🇷🇺 Texto en ruso detectado</string>
