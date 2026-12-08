@@ -144,7 +144,7 @@ class CameraViewModel @Inject constructor(
             }
         }
         if (previous.isProcessing) {
-            imageFile.delete()
+            viewModelScope.launch(Dispatchers.IO) { imageFile.delete() }
             _uiState.update { it.copy(errorMessage = "busy") }
             return
         }
@@ -231,7 +231,7 @@ class CameraViewModel @Inject constructor(
                     it.copy(isProcessing = false, errorMessage = "save_failed")
                 }
             } finally {
-                imageFile.delete()
+                withContext(Dispatchers.IO) { imageFile.delete() }
             }
         }
     }
@@ -304,9 +304,14 @@ class CameraViewModel @Inject constructor(
     }
 
     fun discardSession(removeAttached: Boolean = false) {
-        _uiState.value.sessionPhotos.forEach { photo ->
+        val photos = _uiState.value.sessionPhotos
+        viewModelScope.launch(Dispatchers.IO) {
+            photos.forEach { photo ->
+                if (!photo.savedToDb || removeAttached) photo.file.delete()
+            }
+        }
+        photos.forEach { photo ->
             if (!photo.savedToDb || removeAttached) {
-                photo.file.delete()
                 if (photo.savedToDb && photo.dbId != null) {
                     viewModelScope.launch { photoRepository.deletePhoto(photo.dbId) }
                 }

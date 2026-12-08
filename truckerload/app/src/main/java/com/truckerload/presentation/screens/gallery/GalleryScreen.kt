@@ -19,9 +19,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -172,52 +175,82 @@ internal fun GalleryScreenContent(
                 onValueChange = onQuery,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            when (phase) {
-                ScreenPhase.Loading -> ScreenLoading(modifier = Modifier.padding(horizontal = 16.dp))
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                when (phase) {
+                    ScreenPhase.Loading -> ScreenLoading(modifier = Modifier.padding(horizontal = 16.dp))
 
-                ScreenPhase.Error -> ScreenLoadError(onRetry = onRetry)
+                    ScreenPhase.Error -> ScreenLoadError(onRetry = onRetry)
 
-                ScreenPhase.Empty -> EmptyState(
-                    icon = if (tab == GalleryKind.PHOTOS) AppIcons.PhotoLibrary else AppIcons.DocumentScanner,
-                    title = stringResource(
-                        when {
-                            filteredEmpty -> R.string.gallery_empty_filter_title
-                            tab == GalleryKind.PHOTOS -> R.string.gallery_empty_photos
-                            else -> R.string.gallery_empty_scans
-                        },
-                    ),
-                    message = stringResource(
-                        when {
-                            filteredEmpty -> R.string.gallery_empty_filter_body
-                            tab == GalleryKind.PHOTOS -> R.string.empty_photos_message
-                            else -> R.string.gallery_empty_scans_body
-                        },
-                    ),
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    primaryAction = {
-                        if (!filteredEmpty) {
-                            EmptyStateButton(
-                                label = stringResource(
-                                    if (tab == GalleryKind.PHOTOS) R.string.empty_take_photo else R.string.scanner,
-                                ),
-                                onClick = onCapture,
-                                icon = if (tab == GalleryKind.PHOTOS) AppIcons.PhotoCamera else AppIcons.DocumentScanner,
+                    ScreenPhase.Empty -> Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        EmptyState(
+                            icon = if (tab == GalleryKind.PHOTOS) AppIcons.PhotoLibrary else AppIcons.DocumentScanner,
+                            title = stringResource(
+                                when {
+                                    filteredEmpty -> R.string.gallery_empty_filter_title
+                                    tab == GalleryKind.PHOTOS -> R.string.gallery_empty_photos
+                                    else -> R.string.gallery_empty_scans
+                                },
+                            ),
+                            message = stringResource(
+                                when {
+                                    filteredEmpty -> R.string.gallery_empty_filter_body
+                                    tab == GalleryKind.PHOTOS -> R.string.empty_photos_message
+                                    else -> R.string.gallery_empty_scans_body
+                                },
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            primaryAction = {
+                                if (filteredEmpty) {
+                                    EmptyStateButton(
+                                        label = stringResource(R.string.gallery_clear_search_filter),
+                                        onClick = {
+                                            onQuery("")
+                                            onFilter(GalleryFilter.ALL)
+                                        },
+                                    )
+                                } else {
+                                    EmptyStateButton(
+                                        label = stringResource(
+                                            if (tab == GalleryKind.PHOTOS) {
+                                                R.string.empty_take_photo
+                                            } else {
+                                                R.string.scanner
+                                            },
+                                        ),
+                                        onClick = onCapture,
+                                        icon = if (tab == GalleryKind.PHOTOS) {
+                                            AppIcons.PhotoCamera
+                                        } else {
+                                            AppIcons.DocumentScanner
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                    }
+
+                    ScreenPhase.Content -> LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(cards, key = { it.loadKey }, contentType = { "gallery-load" }) { card ->
+                            GalleryLoadCardRow(
+                                card = card,
+                                kind = tab,
+                                onClick = { onOpenLoad(card.loadKey) },
                             )
                         }
-                    },
-                )
-
-                ScreenPhase.Content -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(cards, key = { it.loadKey }, contentType = { "gallery-load" }) { card ->
-                        GalleryLoadCardRow(
-                            card = card,
-                            kind = tab,
-                            onClick = { onOpenLoad(card.loadKey) },
-                        )
                     }
                 }
             }
@@ -316,6 +349,19 @@ private fun GallerySearchField(value: String, onValueChange: (String) -> Unit, m
                 contentDescription = stringResource(R.string.common_search),
                 tint = AppTextFieldDefaults.iconColor(),
             )
+        },
+        trailingIcon = if (value.isEmpty()) {
+            null
+        } else {
+            {
+                IconButton(onClick = { onValueChange("") }) {
+                    Icon(
+                        AppIcons.Close,
+                        contentDescription = stringResource(R.string.gallery_clear_search),
+                        tint = AppTextFieldDefaults.iconColor(),
+                    )
+                }
+            }
         },
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(

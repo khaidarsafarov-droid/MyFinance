@@ -87,7 +87,7 @@ class DocumentScanUiTest {
                     onAddAnother = {},
                     onOpenGallery = {},
                     onCategoryChange = { category = it },
-                    onClose = {},
+                    onBack = {},
                 )
             }
         }
@@ -97,7 +97,7 @@ class DocumentScanUiTest {
         composeRule.onNodeWithText("Pages: 2").assertIsDisplayed()
         composeRule.onNodeWithText("Show recognized text").performScrollTo().performClick()
         composeRule.onNodeWithText("DEMO BOL 1001").assertIsDisplayed()
-        composeRule.onNodeWithText("Save to app").performScrollTo().performClick()
+        composeRule.onNodeWithText("Save").performScrollTo().performClick()
         assertTrue(saved)
         assertEquals(ScanDocumentCategory.OTHER, category)
     }

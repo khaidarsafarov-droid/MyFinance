@@ -48,7 +48,6 @@
     <string name="camera_delete_photo_title">Supprimer la photo ?</string>
     <string name="camera_delete_photo_message">La photo sera retirée de ce lot et supprimée du téléphone.</string>
     <string name="common_undo">Défaire</string>
-    <string name="common_done">Terminé</string>
     <string name="common_loading">Chargement…</string>
     <string name="analytics_title">Mes chiffres</string>
     <string name="analytics_subtitle">Paie, diesel et trajets — côte à côte, sans soustraction</string>
@@ -403,15 +402,10 @@
     <string name="scan_success">Document numérisé</string>
     <string name="scan_attached_to_load">Numérisation enregistrée et jointe au chargement</string>
     <string name="scan_attaching">Enregistrement de la numérisation…</string>
-    <string name="scan_send_then_save_hint">Partagez d\'abord le document — après l\'envoi, il sera enregistré sur ce chargement.</string>
-    <string name="save_to_load_without_share">Enregistrer sur le chargement sans partager</string>
     <string name="scan_cancelled">Numérisation annulée</string>
     <string name="scan_error">Échec de la numérisation</string>
     <string name="scan_results">Résultat de la numérisation</string>
-    <string name="save_to_app">Enregistrer dans l\'application</string>
-    <string name="save_to_phone">Enregistrer sur le téléphone</string>
     <string name="send_to">Partager</string>
-    <string name="scans_gallery">Galerie</string>
     <string name="scan_search_hint">Chargement, paie, date…</string>
     <string name="scan_category_load">Chargement</string>
     <string name="scan_category_paycheck">Paie</string>
@@ -423,13 +417,11 @@
     <string name="scan_size">Taille : %1$s</string>
     <string name="scan_session_count">Dans la séance : %1$d</string>
     <string name="scan_add_another">Ajouter un autre</string>
-    <string name="scan_share_all">Tout partager</string>
     <string name="scan_already_saved">Enregistré dans l\'application</string>
     <string name="scan_share_failed">Impossible de partager le fichier</string>
     <string name="ocr_text">Texte reconnu</string>
     <string name="ocr_show_text">Afficher le texte reconnu</string>
     <string name="ocr_hide_text">Masquer le texte</string>
-    <string name="copy_text">Copier le texte</string>
     <string name="text_copied">Texte copié</string>
     <string name="ocr_russian_detected">🇷🇺 Texte russe détecté</string>
     <string name="russian_text">🇷🇺 Texte russe détecté</string>

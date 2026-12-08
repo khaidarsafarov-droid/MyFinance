@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_back_save_title">Сохранить скан?</string>
+    <string name="scan_back_save_body">Сохранить в приложение или выйти без сохранения.</string>
+    <string name="scan_back_save_action">Сохранить</string>
+    <string name="scan_back_exit">Выйти без сохранения</string>
+    <string name="scan_send_and_save">Отправить и сохранить</string>
+    <string name="scan_send_all_and_save">Отправить все и сохранить</string>
+    <string name="scan_save_downloads">Сохранить в Загрузки</string>
+    <string name="scan_copy_ocr">Копировать OCR</string>
+    <string name="scan_more_actions">Ещё действия</string>
+    <string name="scan_preview_cd">Превью страницы скана</string>
+    <string name="scan_open_gallery">В галерею</string>
+    <string name="gallery_clear_search">Очистить поиск</string>
+    <string name="gallery_clear_search_filter">Сбросить поиск/фильтр</string>
+</resources>

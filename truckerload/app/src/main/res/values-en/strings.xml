@@ -47,7 +47,6 @@
     <string name="camera_delete_photo_title">Delete photo?</string>
     <string name="camera_delete_photo_message">The photo will be removed from this batch and deleted from the phone.</string>
     <string name="common_undo">Undo</string>
-    <string name="common_done">Done</string>
     <string name="common_loading">Loading…</string>
     <string name="analytics_title">My numbers</string>
     <string name="analytics_subtitle">Paycheck, diesel, and routes — side by side, no subtraction</string>
@@ -400,15 +399,10 @@
     <string name="scan_success">Document scanned successfully</string>
     <string name="scan_attached_to_load">Scan saved and attached to the load</string>
     <string name="scan_attaching">Saving scan…</string>
-    <string name="scan_send_then_save_hint">Share the document first — after you send it, it will be saved to this load.</string>
-    <string name="save_to_load_without_share">Save to load without sharing</string>
     <string name="scan_cancelled">Scan cancelled</string>
     <string name="scan_error">Scan failed</string>
     <string name="scan_results">Scan results</string>
-    <string name="save_to_app">Save to app</string>
-    <string name="save_to_phone">Save to phone</string>
     <string name="send_to">Share</string>
-    <string name="scans_gallery">Gallery</string>
     <string name="scan_search_hint">Load, paycheck, date…</string>
     <string name="scan_category_load">Load</string>
     <string name="scan_category_paycheck">Paycheck</string>
@@ -420,13 +414,11 @@
     <string name="scan_size">Size: %1$s</string>
     <string name="scan_session_count">In session: %1$d</string>
     <string name="scan_add_another">Add another</string>
-    <string name="scan_share_all">Share all</string>
     <string name="scan_already_saved">Saved to app</string>
     <string name="scan_share_failed">Could not share the file</string>
     <string name="ocr_text">Recognized text</string>
     <string name="ocr_show_text">Show recognized text</string>
     <string name="ocr_hide_text">Hide text</string>
-    <string name="copy_text">Copy text</string>
     <string name="text_copied">Text copied</string>
     <string name="ocr_russian_detected">🇷🇺 Russian text detected</string>
     <string name="russian_text">🇷🇺 Russian text detected</string>
