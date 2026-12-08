@@ -13,6 +13,7 @@ import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.utils.findActivity
+import kotlinx.coroutines.CancellationException
 
 @Composable
 internal fun SettingsPremiumHeroHost(showBack: Boolean, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -23,7 +24,10 @@ internal fun SettingsPremiumHeroHost(showBack: Boolean, onBack: () -> Unit, modi
     var quote by remember { mutableStateOf<PremiumOfferQuote?>(null) }
     var paywallOpen by remember { mutableStateOf(false) }
     LaunchedEffect(access) {
-        quote = access.loadOffer()
+        val loadedOffer = runCatching { access.loadOffer() }
+        val error = loadedOffer.exceptionOrNull()
+        if (error is CancellationException) throw error
+        quote = loadedOffer.getOrNull()
         loaded = true
     }
     val model = SettingsPremiumState.hero(subscribed, loaded, quote)

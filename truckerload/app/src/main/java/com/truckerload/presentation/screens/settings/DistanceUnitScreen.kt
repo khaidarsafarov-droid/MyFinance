@@ -19,9 +19,6 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -32,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.DistanceUnit
@@ -45,14 +43,12 @@ import com.truckerload.presentation.utils.useNavigationRail
 fun DistanceUnitScreen(onBack: () -> Unit, showBack: Boolean = true) {
     val prefs: SettingsPreferencesViewModel = hiltViewModel()
     val tabletChrome = useNavigationRail()
-    var selected by remember { mutableStateOf(DisplayUnits.current) }
+    val selected by DisplayUnits.current.collectAsStateWithLifecycle()
     DistanceUnitContent(
         selected = selected,
         showBack = showBack && !tabletChrome,
         onBack = onBack,
-        onSelect = { unit ->
-            prefs.setDistanceUnit(unit) { selected = unit }
-        },
+        onSelect = { unit -> prefs.setDistanceUnit(unit) {} },
     )
 }
 

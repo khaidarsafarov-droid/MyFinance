@@ -24,8 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.data.preferences.SettingsDataStore
-import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.domain.notifications.QuietHours
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.units.DisplayUnits
@@ -55,6 +53,7 @@ fun SettingsScreen(
 ) {
     val settingsViewModel: SettingsViewModel = hiltViewModel()
     val settings by settingsViewModel.settingsSnapshot.collectAsStateWithLifecycle()
+    val distanceUnit by DisplayUnits.current.collectAsStateWithLifecycle()
     val themeMode = settings.themeMode
     val oledDark = settings.oledDark
     val dynamicColor = settings.dynamicColor
@@ -76,11 +75,9 @@ fun SettingsScreen(
 
     var detail by remember { mutableStateOf<SettingsDetail?>(null) }
     var paywallFor by remember { mutableStateOf<PremiumFeature?>(null) }
-    val context = LocalContext.current
-    val telegramChatId by remember { SettingsDataStore(context).observeTelegramChatId() }
-        .collectAsStateWithLifecycle(initialValue = null)
-    // Re-read when the Telegram sheet closes, so a key added there shows up in the row.
-    val telegramHasToken = remember(detail) { TelegramTokenStore(context).hasToken() }
+    val telegramChatId by settingsViewModel.telegramChatId.collectAsStateWithLifecycle()
+    val telegramHasToken by settingsViewModel.telegramHasToken.collectAsStateWithLifecycle()
+    LaunchedEffect(detail) { settingsViewModel.refreshTelegramToken() }
     val telegramSubtitle = stringResource(
         TelegramRowStatus.subtitleRes(
             premiumUnlocked = premium.allows(PremiumFeature.TELEGRAM),
@@ -116,6 +113,7 @@ fun SettingsScreen(
             .replace(".", "")
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
     }
+    val context = LocalContext.current
     val is24Hour = DateFormat.is24HourFormat(context)
     val quietClock: (Int) -> String = { stored ->
         LoadAlarmTimeFormat.formatMinutes(QuietHours.toMinutes(stored), is24Hour, locale)
@@ -129,12 +127,12 @@ fun SettingsScreen(
     } else {
         stringResource(R.string.settings_quiet_off)
     }
-    val minRate = if (DisplayUnits.isMetric) {
+    val minRate = if (distanceUnit.isMetric) {
         MeasurementUnits.displayRatePerDistance(thresholds.minProfit)
     } else {
         thresholds.minProfit
     }
-    val targetRate = if (DisplayUnits.isMetric) {
+    val targetRate = if (distanceUnit.isMetric) {
         MeasurementUnits.displayRatePerDistance(thresholds.targetProfit)
     } else {
         thresholds.targetProfit
