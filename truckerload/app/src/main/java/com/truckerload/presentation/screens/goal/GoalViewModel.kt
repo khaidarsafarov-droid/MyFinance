@@ -272,15 +272,11 @@ class GoalViewModel @Inject constructor(
     fun saveGoal() {
         if (!_uiState.value.viewingCurrentWeek) return
         val parsed = WeeklyGoalInputValidator.parseGoalAmount(_uiState.value.goalInput)
-        if (parsed == null) {
-            _uiState.update { it.copy(goalError = GoalInputError.EnterAmount) }
-            return
+        when {
+            parsed == null -> _uiState.update { it.copy(goalError = GoalInputError.EnterAmount) }
+            parsed <= 0.0 -> _uiState.update { it.copy(goalError = GoalInputError.NotPositive) }
+            else -> persistGoal(parsed)
         }
-        if (parsed <= 0.0) {
-            _uiState.update { it.copy(goalError = GoalInputError.NotPositive) }
-            return
-        }
-        persistGoal(parsed)
     }
 
     private fun persistGoal(parsed: Double) {
