@@ -1308,7 +1308,6 @@
     <string name="sync_status">📊 TruckoRig status:\n• Loads: %1$d\n• Paychecks: %2$d\n• Diesel: %3$d\n\nBot is connected. Replies take seconds while the app is open, usually 2–3 min in the background. Forward new data — I will add it to the app.</string>
     <string name="sync_help_load">📦 Load:\nCopy a rate confirmation from any app — WhatsApp, email, Amazon Relay — or send a photo, PDF, or DOCX.\nA clear load saves immediately. If the rate or a city is missing, the bot asks for that piece.</string>
     <string name="sync_help_pay">💰 Paycheck / diesel / DEF:\nSend a photo or file. The bot shows the amount and other totals from the document. If it picked the wrong one, tap another or type your own, e.g. 4040.30.</string>
-    <string name="sync_doc_not_supported">📎 To import loads, send Telegram export HTML files (messages.html) or /import.\nPDF/DOCX not supported yet — copy the text or photograph the page.</string>
     <string name="sync_no_new_data">🔄 Connection established, but no new data found to sync.</string>
     <string name="sync_paycheck_not_found">🔄 Sync successful. No new paycheck data found (amount empty).</string>
     <string name="sync_paycheck_exists">Paycheck for week %1$d is already in the journal. Send a new one to add another.</string>
@@ -1344,17 +1343,14 @@
     <string name="sync_receipt_load_parse_failed">Could not build a load from this file. Send a rate confirmation or text with Rate / Miles / addresses.</string>
     <string name="sync_load_missing_fields">📦 Looks like a load, but these are missing: %1$s.\nSend a file with those fields, or add the load in the app where you can fill them in.</string>
     <string name="sync_load_found_ask">📦 Found: %1$s\nStill missing: %2$s\nReply with the missing piece, or add the load in the app.</string>
-    <string name="sync_load_needs_review">⚠️ Load recognized, but please check:\n%1$s\nSave it now (Yes) or edit the prefilled fields in the app (Edit).</string>
     <string name="sync_load_review_yes">Yes</string>
     <string name="sync_load_review_edit">Edit</string>
-    <string name="sync_load_review_edit_hint">The fields are prefilled in Add Load in the app. You can also reply here with the missing piece.</string>
     <string name="sync_load_typo_again">Didn\'t catch that. Send the missing %1$s again, or /cancel.</string>
     <string name="sync_parse_unrecognized">❓ Could not read this as a load. Send a clear screenshot or the load as text, or enter it manually in the app.</string>
     <string name="sync_load_undo_done">Removed the last load this chat saved: %1$s</string>
     <string name="sync_load_undo_none">This chat has not saved a load to remove.</string>
     <string name="sync_load_rate_updated">Rate updated for %1$s\n%2$s</string>
     <string name="sync_load_rate_bad">Send /rate and the amount, for example /rate 2500</string>
-    <string name="sync_rate_parts_ask">The document total is $%1$s.\nLinehaul + fuel + accessorials add up to $%2$s.\nSave the document total? Or tap \"I\'ll type it\" and send the amount you want.</string>
     <string name="sync_teach_start">Send the rate confirmation text. Then send the load number and the total as they are printed. I will remember those labels.</string>
     <string name="sync_teach_ask_trip">Send the load number exactly as it appears.</string>
     <string name="sync_teach_ask_rate">Send the total rate exactly as it appears, for example 2500.00.</string>

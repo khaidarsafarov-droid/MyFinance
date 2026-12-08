@@ -1320,7 +1320,6 @@
     <string name="sync_status">📊 Estado de TruckoRig:\n• Cargas: %1$d\n• Pagos: %2$d\n• Diésel: %3$d\n\nBot conectado. Responde en segundos con la app abierta, unos 2–3 min en segundo plano. Reenvía datos nuevos: los agregaré a la app.</string>
     <string name="sync_help_load">📦 Carga:\nCopia una confirmación de tarifa desde cualquier app — WhatsApp, correo, Amazon Relay — o envía una foto, PDF o DOCX.\nUna carga clara se guarda al momento. Si falta la tarifa o una ciudad, el bot pide solo eso.</string>
     <string name="sync_help_pay">💰 Pago / diésel / DEF:\nEnvía una foto o archivo. El bot muestra el monto y otros totales del documento. Si eligió el incorrecto, toca otro o escribe el tuyo, p. ej. 4040.30.</string>
-    <string name="sync_doc_not_supported">📎 Para importar cargas, envía archivos HTML de exportación de Telegram (messages.html) o /import.\nPDF/DOCX aún no se admiten: copia el texto o fotografía la página.</string>
     <string name="sync_no_new_data">🔄 Conexión establecida, pero no se encontraron datos nuevos para sincronizar.</string>
     <string name="sync_paycheck_not_found">🔄 Sincronización correcta. No se encontraron datos nuevos de pago (monto vacío).</string>
     <string name="sync_paycheck_exists">El pago de la semana %1$d ya está en el diario. Envía uno nuevo para agregar otro.</string>
@@ -1356,17 +1355,14 @@
     <string name="sync_receipt_load_parse_failed">No se pudo armar una carga con este archivo. Envía una confirmación de tarifa o texto con Rate / Miles / direcciones.</string>
     <string name="sync_load_missing_fields">📦 Parece una carga, pero falta esto: %1$s.\nEnvía un archivo con esos campos o agrega la carga en la app, donde puedes completarlos.</string>
     <string name="sync_load_found_ask">📦 Encontré: %1$s\nTodavía falta: %2$s\nResponde con el dato que falta o agrega la carga en la app.</string>
-    <string name="sync_load_needs_review">⚠️ Carga reconocida, pero revisa:\n%1$s\nGuárdala ahora (Sí) o edita los campos rellenados en la app (Editar).</string>
     <string name="sync_load_review_yes">Sí</string>
     <string name="sync_load_review_edit">Editar</string>
-    <string name="sync_load_review_edit_hint">Los campos ya están rellenados en Añadir carga en la app. También puedes responder aquí con el dato que falta.</string>
     <string name="sync_load_typo_again">No lo entendí. Envía de nuevo el dato que falta (%1$s) o /cancel.</string>
     <string name="sync_parse_unrecognized">❓ No se pudo leer esto como una carga. Envía una captura nítida o el texto de la carga, o introdúcela a mano en la app.</string>
     <string name="sync_load_undo_done">Quité la última carga que guardó este chat: %1$s</string>
     <string name="sync_load_undo_none">Este chat no tiene una carga para quitar.</string>
     <string name="sync_load_rate_updated">Tarifa actualizada para %1$s\n%2$s</string>
     <string name="sync_load_rate_bad">Envía /rate y el monto, por ejemplo /rate 2500</string>
-    <string name="sync_rate_parts_ask">El total del documento es $%1$s.\nLinehaul + fuel + accessorials suman $%2$s.\n¿Guardar el total del documento? O toca \"Lo escribo yo\" y envía el monto que quieres.</string>
     <string name="sync_teach_start">Envía el texto de la confirmación de tarifa. Después envía el número de carga y el total tal como están impresos. Recordaré esas etiquetas.</string>
     <string name="sync_teach_ask_trip">Envía el número de carga exactamente como aparece.</string>
     <string name="sync_teach_ask_rate">Envía la tarifa total exactamente como aparece, por ejemplo 2500.00.</string>
