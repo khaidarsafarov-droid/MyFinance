@@ -275,6 +275,7 @@ object BackupService {
         )
     }
 
+    @Suppress("TooGenericExceptionCaught")
     suspend fun restoreFromUri(
         context: Context,
         uri: Uri,
@@ -321,7 +322,9 @@ object BackupService {
         } catch (e: IllegalStateException) {
             Log.e(TAG, "restoreFromUri failed: ${e.javaClass.simpleName}")
             Result.failure(e)
-        
+        } catch (e: NullPointerException) {
+            Log.e(TAG, "restoreFromUri failed: ${e.javaClass.simpleName}")
+            Result.failure(BackupRestoreException.Corrupted())
         }
         }
     }
@@ -464,7 +467,8 @@ object BackupService {
             return Result.failure(BackupRestoreException.ReadFailed())
         
         }
-        return try {
+        return catchingNullPointer(app, db, snapshot) {
+            try {
             BackupRoomApplier.applyFullReplace(db, backup)
             backup.loads.forEach { load ->
                 DeletedLoadLedger.allowAgain(app, load.id, load.tripId)
@@ -513,16 +517,34 @@ object BackupService {
         
         } catch (e: IllegalStateException) {
             Log.e(TAG, "restore failed, rolling back journal: ${e.javaClass.simpleName}")
-            runCatching {
-                BackupRoomApplier.applyFullReplace(db, snapshot)
-                BackupPrefsApplier.apply(app, snapshot.appSettings)
-                MaintenanceReminderCoordinator.syncBlocking(app)
-            }.onFailure { rollback ->
-                if (rollback is CancellationException) throw rollback
-                Log.e(TAG, "restore rollback failed: ${rollback.javaClass.simpleName}")
-            }
+            rollbackJournal(app, db, snapshot)
             Result.failure(e)
-        
+            }
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun catchingNullPointer(
+        app: Context,
+        db: AppDatabase,
+        snapshot: BackupData,
+        block: suspend () -> Result<BackupData>,
+    ): Result<BackupData> = try {
+        block()
+    } catch (e: NullPointerException) {
+        Log.e(TAG, "restore failed, rolling back journal: ${e.javaClass.simpleName}")
+        rollbackJournal(app, db, snapshot)
+        Result.failure(BackupRestoreException.Corrupted())
+    }
+
+    private suspend fun rollbackJournal(app: Context, db: AppDatabase, snapshot: BackupData) {
+        runCatching {
+            BackupRoomApplier.applyFullReplace(db, snapshot)
+            BackupPrefsApplier.apply(app, snapshot.appSettings)
+            MaintenanceReminderCoordinator.syncBlocking(app)
+        }.onFailure { rollback ->
+            if (rollback is CancellationException) throw rollback
+            Log.e(TAG, "restore rollback failed: ${rollback.javaClass.simpleName}")
         }
     }
 
