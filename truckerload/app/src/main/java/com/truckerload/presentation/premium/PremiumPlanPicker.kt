@@ -78,6 +78,7 @@ fun PremiumPlanPicker(quote: PremiumOfferQuote?, selected: PremiumPlan, onSelect
                 selected = selected == PremiumPlan.YEARLY,
                 badge = badge,
                 perMonth = perMonth,
+                priceText = PaywallPlanMath.charged(yearly, locale),
                 onClick = { onSelect(PremiumPlan.YEARLY) },
             )
             PlanCard(
@@ -85,6 +86,7 @@ fun PremiumPlanPicker(quote: PremiumOfferQuote?, selected: PremiumPlan, onSelect
                 selected = selected == PremiumPlan.MONTHLY,
                 badge = null,
                 perMonth = null,
+                priceText = PaywallPlanMath.charged(monthly, locale),
                 onClick = { onSelect(PremiumPlan.MONTHLY) },
             )
         }
@@ -97,6 +99,7 @@ private fun RowScope.PlanCard(
     selected: Boolean,
     badge: String?,
     perMonth: String?,
+    priceText: String?,
     onClick: () -> Unit,
 ) {
     val brand = LocalBrandPalette.current
@@ -123,7 +126,7 @@ private fun RowScope.PlanCard(
         PlanCardCopy(
             yearly = yearly,
             priceRes = priceRes,
-            price = plan.formattedPrice,
+            price = priceText,
             perMonth = perMonth,
             trial = plan.freeTrialPeriod,
             badge = badge,

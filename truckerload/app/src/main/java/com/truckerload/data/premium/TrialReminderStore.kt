@@ -1,10 +1,21 @@
 package com.truckerload.data.premium
 
 import android.content.Context
+import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.TrialOfferSignals
 import com.truckerload.domain.premium.TrialReminderState
 
 data class TrialReminderSnapshot(val signals: TrialOfferSignals, val state: TrialReminderState)
+
+/** One base plan's free phase, kept apart from the other plan's reminder. */
+data class PlanOfferNote(
+    val plan: PremiumPlan,
+    val atMillis: Long,
+    val billingPeriod: String?,
+    val formattedPrice: String?,
+    val offerTag: String?,
+    val launched: Boolean,
+)
 
 /**
  * Local prefs for the free-month reminder.
@@ -17,12 +28,14 @@ class TrialReminderStore(context: Context) {
 
     fun read(): TrialReminderSnapshot {
         val token = prefs.getString(KEY_TOKEN, "").orEmpty()
+        val launchedId = prefs.getString(KEY_LAUNCHED_PLAN, null)?.takeIf { it.isNotBlank() }
         return TrialReminderSnapshot(
             signals = TrialOfferSignals(
                 offerEligibleAtMillis = prefs.getLong(KEY_ELIGIBLE_AT, 0L),
                 launchedWithFreeMonthAtMillis = prefs.getLong(KEY_LAUNCHED_AT, 0L),
-                billingPeriod = prefs.getString(KEY_PERIOD, null)?.takeIf { it.isNotBlank() },
-                formattedPrice = prefs.getString(KEY_PRICE, null)?.takeIf { it.isNotBlank() },
+                billingPeriod = planValue(launchedId, SUFFIX_PERIOD) ?: legacy(KEY_PERIOD),
+                formattedPrice = planValue(launchedId, SUFFIX_PRICE) ?: legacy(KEY_PRICE),
+                offerTag = planValue(launchedId, SUFFIX_TAG),
             ),
             state = TrialReminderState(
                 purchaseToken = token,
@@ -34,6 +47,24 @@ class TrialReminderStore(context: Context) {
                 scheduledTriggerAtMillis = prefs.getLong(KEY_SCHEDULED, 0L),
             ),
         )
+    }
+
+    /**
+     * Writes only [PlanOfferNote.plan]. A monthly catalog refresh does not replace the
+     * yearly period and price stored when the driver launched the yearly sheet.
+     */
+    fun rememberPlan(note: PlanOfferNote) {
+        val id = note.plan.basePlanId
+        val editor = prefs.edit().putLong(KEY_ELIGIBLE_AT, note.atMillis)
+        editor.putLong(planKey(id, SUFFIX_ELIGIBLE), note.atMillis)
+        note.billingPeriod?.takeIf { it.isNotBlank() }?.let { editor.putString(planKey(id, SUFFIX_PERIOD), it) }
+        note.formattedPrice?.takeIf { it.isNotBlank() }?.let { editor.putString(planKey(id, SUFFIX_PRICE), it) }
+        note.offerTag?.takeIf { it.isNotBlank() }?.let { editor.putString(planKey(id, SUFFIX_TAG), it) }
+        if (note.launched) {
+            editor.putString(KEY_LAUNCHED_PLAN, id)
+            editor.putLong(KEY_LAUNCHED_AT, note.atMillis)
+        }
+        editor.apply()
     }
 
     fun markOfferEligible(atMillis: Long, billingPeriod: String?, formattedPrice: String?) {
@@ -97,6 +128,13 @@ class TrialReminderStore(context: Context) {
             .apply()
     }
 
+    private fun planValue(planId: String?, suffix: String): String? =
+        planId?.let { prefs.getString(planKey(it, suffix), null) }?.takeIf { it.isNotBlank() }
+
+    private fun legacy(key: String): String? = prefs.getString(key, null)?.takeIf { it.isNotBlank() }
+
+    private fun planKey(planId: String, suffix: String): String = "plan_${planId}_$suffix"
+
     private fun putToken(key: String, token: String) {
         val next = stringSet(key).toMutableSet()
         next.add(token)
@@ -111,6 +149,11 @@ class TrialReminderStore(context: Context) {
         const val KEY_LAUNCHED_AT = "launched_with_free_month_at"
         const val KEY_PERIOD = "billing_period"
         const val KEY_PRICE = "formatted_price"
+        const val KEY_LAUNCHED_PLAN = "launched_plan"
+        const val SUFFIX_ELIGIBLE = "eligible"
+        const val SUFFIX_PERIOD = "period"
+        const val SUFFIX_PRICE = "price"
+        const val SUFFIX_TAG = "tag"
         const val KEY_TOKEN = "purchase_token"
         const val KEY_PURCHASE_TIME = "purchase_time"
         const val KEY_TRIAL_END = "trial_end"

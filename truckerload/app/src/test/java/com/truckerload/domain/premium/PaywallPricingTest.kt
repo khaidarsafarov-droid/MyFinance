@@ -2,6 +2,7 @@ package com.truckerload.domain.premium
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.ZoneOffset
@@ -47,6 +48,22 @@ class PaywallPricingTest {
         assertEquals(4_170_000L, PremiumOfferPrice.perMonthMicros(49_990_000L, 2))
         assertEquals("$4.17", PaywallPlanMath.perMonth(quote, Locale.US))
         assertEquals("$0", PaywallPlanMath.zero(yearly, Locale.US))
+        assertEquals("$49.99", PaywallPlanMath.charged(yearly, Locale.US))
+    }
+
+    @Test
+    fun chargedPrice_usesTheCurrencyCodeSoItMatchesDerivedAmounts() {
+        val locale = Locale("ru", "RU")
+        val card = PaywallPlanMath.charged(yearly, locale)
+        val saved = PaywallPlanMath.savings(quote, locale)
+        val perMonth = PaywallPlanMath.perMonth(quote, locale)
+        val formatted = PremiumOfferPrice.formatMicros(yearly.priceAmountMicros, "USD", locale)
+        assertEquals(formatted, card)
+        assertEquals(card!!.first().isDigit(), saved!!.first().isDigit())
+        assertEquals(card.first().isDigit(), perMonth!!.first().isDigit())
+        if (formatted != yearly.formattedPrice) {
+            assertTrue(card != yearly.formattedPrice)
+        }
     }
 
     @Test

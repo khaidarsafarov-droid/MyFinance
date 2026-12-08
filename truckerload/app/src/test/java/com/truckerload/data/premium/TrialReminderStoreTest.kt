@@ -1,5 +1,6 @@
 package com.truckerload.data.premium
 
+import com.truckerload.domain.premium.PremiumPlan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -68,5 +69,34 @@ class TrialReminderStoreTest {
         assertEquals(60L, signals.launchedWithFreeMonthAtMillis)
         assertEquals("P1M", signals.billingPeriod)
         assertEquals("$2.99", signals.formattedPrice)
+    }
+
+    @Test
+    fun loadOfferForTheOtherPlan_doesNotReplaceTheLaunchedPeriodOrPrice() {
+        store.rememberPlan(
+            PlanOfferNote(
+                plan = PremiumPlan.YEARLY,
+                atMillis = 10L,
+                billingPeriod = "P14D",
+                formattedPrice = "$49.99",
+                offerTag = "free-2-weeks",
+                launched = true,
+            ),
+        )
+        store.rememberPlan(
+            PlanOfferNote(
+                plan = PremiumPlan.MONTHLY,
+                atMillis = 40L,
+                billingPeriod = "P7D",
+                formattedPrice = "$4.99",
+                offerTag = "free-week",
+                launched = false,
+            ),
+        )
+        val signals = store.read().signals
+        assertEquals("P14D", signals.billingPeriod)
+        assertEquals("$49.99", signals.formattedPrice)
+        assertEquals("free-2-weeks", signals.offerTag)
+        assertEquals(10L, signals.launchedWithFreeMonthAtMillis)
     }
 }

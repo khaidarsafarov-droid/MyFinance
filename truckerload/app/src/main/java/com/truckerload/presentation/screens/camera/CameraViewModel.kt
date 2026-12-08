@@ -161,7 +161,7 @@ class CameraViewModel @Inject constructor(
                 }
                 val timestamp = System.currentTimeMillis()
                 // Plain photos are free; the GPS + time proof stamp is Premium.
-                val proofStamp = PremiumAccess.get(app).isUnlocked()
+                val proofStamp = withContext(Dispatchers.IO) { PremiumAccess.get(app).isUnlocked() }
                 photoManager.proofStamp = proofStamp
                 val location = if (proofStamp) locationHelper.getCurrentLocation() ?: LocationData() else LocationData()
                 val decoded = bitmap

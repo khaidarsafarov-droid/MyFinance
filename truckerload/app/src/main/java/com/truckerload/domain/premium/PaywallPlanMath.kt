@@ -32,4 +32,18 @@ object PaywallPlanMath {
     /** Zero in the selected plan's currency, for "cancel for $0". */
     fun zero(plan: PremiumPlanQuote?, locale: Locale): String? =
         PremiumOfferPrice.formatMicros(0L, plan?.priceCurrencyCode, locale)
+
+    /**
+     * Recurring price in [locale] from Play's currency code.
+     * Falls back to Play's own formatted string only when the code or the micros are missing,
+     * so a card does not show "$49.99" next to a locale amount like "9,89 $".
+     */
+    fun charged(plan: PremiumPlanQuote, locale: Locale): String? {
+        val fromCode = if (plan.priceAmountMicros > 0L) {
+            PremiumOfferPrice.formatMicros(plan.priceAmountMicros, plan.priceCurrencyCode, locale)
+        } else {
+            null
+        }
+        return fromCode ?: PremiumOfferPrice.fromPlay(plan.formattedPrice)
+    }
 }

@@ -117,6 +117,9 @@ object PremiumPolicy {
         )
 }
 
+/** Google Play accepted the subscription, but the payment itself is not finished yet. */
+enum class PremiumPurchaseNotice { PENDING }
+
 /** Play's formatted price, or null. Screens show neutral copy without a number when null. */
 object PremiumOfferPrice {
     fun fromPlay(playFormattedPrice: String?): String? = playFormattedPrice?.trim()?.takeIf { it.isNotEmpty() }
