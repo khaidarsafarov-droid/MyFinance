@@ -842,7 +842,6 @@
     <string name="paywall_timeline_today_body">Full access</string>
     <string name="paywall_timeline_day">Day %1$d</string>
     <string name="paywall_timeline_remind_body">We remind you before the trial ends</string>
-    <string name="paywall_timeline_end_body">Your plan starts, or cancel for $0</string>
     <string name="paywall_cta_continue">Continue</string>
     <string name="paywall_cta_trial">Start %1$d-day free trial</string>
     <string name="paywall_legal_trial_year">No payment due now. Then %1$s/year, auto-renews. Cancel anytime in Google Play settings at least 24 hours before the trial ends.</string>
@@ -855,8 +854,6 @@
     <string name="paywall_plan_save_amount">Save %1$d%% · %2$s</string>
     <string name="paywall_terms_link">Terms</string>
     <string name="paywall_privacy_link">Privacy</string>
-    <string name="paywall_pill_trial">%1$s free · then %2$s</string>
-    <string name="paywall_pill_price">%1$s · cancel anytime</string>
     <string name="premium_subscribe">Start free trial</string>
     <string name="premium_subscribe_paid">Subscribe — %1$s/month</string>
     <string name="premium_price_loading">Loading the Play price…</string>
