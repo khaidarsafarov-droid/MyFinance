@@ -39,11 +39,11 @@ jobs:
           if sh ./gradlew "${args[@]}" 2>&1 | tee "$log"; then
             exit 0
           fi
-          if ! grep -q "MavenArtifactFetcher" "$log"; then
+          if ! grep -Eq "MavenArtifactFetcher|Too Many Requests|Could not download android-all" "$log"; then
             exit 1
           fi
           echo "Robolectric SDK jar download failed; retrying unit tests once."
-          sleep 20
+          sleep 60
           sh ./gradlew "${args[@]}"
       - name: Upload unit test reports
         if: always()
