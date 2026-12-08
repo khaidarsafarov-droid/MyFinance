@@ -10,25 +10,23 @@ import com.truckerload.data.backup.BackupRestorePreview
 import com.truckerload.utils.BackupService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.File
-import java.io.InputStream
-import java.io.OutputStream
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
+import javax.inject.Inject
 
 /**
  * Restore lives here so a screen rotation does not cancel the copy or drop the preview.
  * The picked file is copied into the cache before the preview is shown.
  */
 @HiltViewModel
-class BackupRestoreViewModel @Inject constructor(
-    @ApplicationContext private val appContext: Context,
-) : ViewModel() {
+class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val appContext: Context) : ViewModel() {
 
     sealed interface Prompt {
         data object Idle : Prompt
@@ -100,24 +98,25 @@ class BackupRestoreViewModel @Inject constructor(
                 File(current.path).delete()
                 _prompt.value = Prompt.Idle
             }
+
             is Prompt.Unbound -> {
                 File(current.path).delete()
                 _prompt.value = Prompt.Idle
             }
+
             is Prompt.Finished -> _prompt.value = Prompt.Idle
+
             else -> Unit
         }
     }
 
-    private fun readyOrFinished(file: File): Prompt {
-        return BackupService.peekFile(file).fold(
-            onSuccess = { preview -> Prompt.Ready(file.absolutePath, preview) },
-            onFailure = { error ->
-                file.delete()
-                Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
-            },
-        )
-    }
+    private fun readyOrFinished(file: File): Prompt = BackupService.peekFile(file).fold(
+        onSuccess = { preview -> Prompt.Ready(file.absolutePath, preview) },
+        onFailure = { error ->
+            file.delete()
+            Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
+        },
+    )
 
     private fun stage(uri: Uri): Result<File> = runCatching {
         val staged = File(appContext.cacheDir, "pending-restore.bin")

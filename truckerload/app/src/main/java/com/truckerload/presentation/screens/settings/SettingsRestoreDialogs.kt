@@ -10,11 +10,7 @@ import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 @Composable
-fun RestorePreviewDialog(
-    preview: BackupRestorePreview,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
+fun RestorePreviewDialog(preview: BackupRestorePreview, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_restore_confirm_title)) },
@@ -42,10 +38,7 @@ fun RestorePreviewDialog(
 }
 
 @Composable
-fun RestoreUnboundDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
+fun RestoreUnboundDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_restore_confirm_title)) },
