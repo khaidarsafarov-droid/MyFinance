@@ -4,8 +4,6 @@
     <string name="p0_01_premium_yearly">Год</string>
     <string name="p0_01_premium_price_month">%1$s/мес</string>
     <string name="p0_01_premium_price_year">%1$s/год</string>
-    <string name="p0_01_premium_price_month_catalog">$4.99/мес</string>
-    <string name="p0_01_premium_price_year_catalog">$49.99/год</string>
     <string name="p0_01_premium_save_badge">Выгода %1$d%%</string>
     <string name="p0_01_premium_price_failed">Не удалось загрузить цену из Google Play.</string>
     <string name="p0_01_premium_price_retry">Повторить</string>
