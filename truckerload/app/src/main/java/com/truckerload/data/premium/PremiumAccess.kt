@@ -194,11 +194,7 @@ class PremiumAccess private constructor(context: Context) {
         runBlocking { ready.await() }
     }
 
-    private data class OpenedStores(
-        val billing: BillingManager,
-        val subscribed: Boolean,
-        val autoRenews: Boolean,
-    )
+    private data class OpenedStores(val billing: BillingManager, val subscribed: Boolean, val autoRenews: Boolean)
 
     companion object {
         @Volatile
