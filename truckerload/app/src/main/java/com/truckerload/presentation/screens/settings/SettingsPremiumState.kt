@@ -3,6 +3,7 @@ package com.truckerload.presentation.screens.settings
 import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.premium.PremiumOfferQuote
+import com.truckerload.domain.premium.TrialPeriod
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -52,7 +53,9 @@ object SettingsPremiumState {
             SettingsPremiumPhase.UNKNOWN,
             null,
         )
-        val phase = if (quote.includesFreeMonth) SettingsPremiumPhase.FREE_MONTH else SettingsPremiumPhase.PAID
+        val trialPeriod = quote.monthly?.freeTrialPeriod ?: quote.plans.firstOrNull()?.freeTrialPeriod
+        val hasTrial = quote.includesFreeMonth || TrialPeriod.parse(trialPeriod) != null
+        val phase = if (hasTrial) SettingsPremiumPhase.FREE_MONTH else SettingsPremiumPhase.PAID
         return SettingsPremiumHeroModel(phase, price)
     }
 
