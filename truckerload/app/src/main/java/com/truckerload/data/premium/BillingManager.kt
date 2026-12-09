@@ -192,8 +192,8 @@ class BillingManager(context: Context) {
     private fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                // The callback list is not the full entitlement. An empty OK used to
-                // cache.save(false) and drop a driver who already had Pro.
+                // The callback list is not the full entitlement. An empty OK must not
+                // mark the driver unsubscribed. Re-query Play instead.
                 scope.launch { refresh() }
             }
 
@@ -300,23 +300,24 @@ class BillingManager(context: Context) {
         }
     }
 
-    private fun ProductDetails.toPlayOffers(): List<PlaySubscriptionOffer> =
-        subscriptionOfferDetails.orEmpty().map { offer ->
-        PlaySubscriptionOffer(
-            offerToken = offer.offerToken,
-            offerId = offer.offerId,
-            basePlanId = offer.basePlanId,
-            offerTags = offer.offerTags.toSet(),
-            phases = offer.pricingPhases.pricingPhaseList.map { phase ->
-                PlayPricingPhase(
-                    priceAmountMicros = phase.priceAmountMicros,
-                    billingPeriod = phase.billingPeriod,
-                    billingCycleCount = phase.billingCycleCount,
-                    formattedPrice = phase.formattedPrice,
-                    priceCurrencyCode = phase.priceCurrencyCode,
-                )
-            },
-        )
+    private fun ProductDetails.toPlayOffers(): List<PlaySubscriptionOffer> {
+        return subscriptionOfferDetails.orEmpty().map { offer ->
+            PlaySubscriptionOffer(
+                offerToken = offer.offerToken,
+                offerId = offer.offerId,
+                basePlanId = offer.basePlanId,
+                offerTags = offer.offerTags.toSet(),
+                phases = offer.pricingPhases.pricingPhaseList.map { phase ->
+                    PlayPricingPhase(
+                        priceAmountMicros = phase.priceAmountMicros,
+                        billingPeriod = phase.billingPeriod,
+                        billingCycleCount = phase.billingCycleCount,
+                        formattedPrice = phase.formattedPrice,
+                        priceCurrencyCode = phase.priceCurrencyCode,
+                    )
+                },
+            )
+        }
     }
 
     private suspend fun connect(): Boolean {

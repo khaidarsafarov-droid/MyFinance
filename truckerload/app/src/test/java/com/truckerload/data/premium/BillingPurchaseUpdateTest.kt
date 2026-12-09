@@ -16,8 +16,8 @@ class BillingPurchaseUpdateTest {
         assertTrue(start >= 0 && end > start)
         val listener = source.substring(start, end)
         assertTrue(listener.contains("scope.launch { refresh() }"))
-        assertFalse(listener.contains("cache.save"))
-        assertFalse(listener.contains("applyPurchases(purchases"))
+        assertFalse(listener.contains("cache.save("))
+        assertFalse(listener.contains("applyPurchases("))
     }
 
     private fun readBillingManager(): String {
