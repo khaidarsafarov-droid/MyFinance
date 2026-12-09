@@ -443,6 +443,17 @@
 
     <issue
         id="GradleDependency"
+        message="A newer version of com.android.billingclient:billing-ktx than 9.1.0 is available: 9.2.1"
+        errorLine1="billing = &quot;9.1.0&quot;"
+        errorLine2="          ~~~~~~~">
+        <location
+            file="../gradle/libs.versions.toml"
+            line="41"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
         message="A newer version of androidx.core:core-ktx than 1.16.0 is available: 1.19.1"
         errorLine1="coreKtx = &quot;1.16.0&quot;"
         errorLine2="          ~~~~~~~~">
