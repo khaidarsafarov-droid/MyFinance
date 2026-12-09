@@ -2,17 +2,23 @@ package com.truckerload.data.backup
 
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
-import com.google.gson.Strictness
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
+import com.truckerload.domain.money.Money
+import com.truckerload.domain.money.UnitPrice
 import java.io.StringReader
 import java.nio.charset.StandardCharsets
 
 /** Pure JSON codec for [BackupData] — unit-testable without Room/Android. */
 object BackupDataCodec {
-    val gson: Gson = GsonBuilder().disableHtmlEscaping().create()
+    val gson: Gson = GsonBuilder()
+        .disableHtmlEscaping()
+        .registerTypeAdapter(Money::class.java, MoneyBackupAdapter)
+        .registerTypeAdapter(UnitPrice::class.java, UnitPriceBackupAdapter)
+        .create()
 
     private val utf8Bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
 
@@ -24,11 +30,9 @@ object BackupDataCodec {
         return gson.toJson(normalized)
     }
 
-    fun toUtf8Bytes(data: BackupData): ByteArray =
-        toJson(data).toByteArray(StandardCharsets.UTF_8)
+    fun toUtf8Bytes(data: BackupData): ByteArray = toJson(data).toByteArray(StandardCharsets.UTF_8)
 
-    fun fromJson(json: String): BackupData? =
-        runCatching { decode(json) }.getOrNull()
+    fun fromJson(json: String): BackupData? = runCatching { decode(json) }.getOrNull()
 
     fun decode(json: String): BackupData {
         val stripped = stripBom(json).trim()

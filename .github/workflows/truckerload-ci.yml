@@ -167,3 +167,5 @@ jobs:
             exit 1
           fi
           python3 scripts/check_elf_alignment.py "${artifacts[@]}"
+      - name: Check R8 kept Money and UnitPrice field names
+        run: python3 scripts/check_money_r8_mapping.py app/build
