@@ -18,7 +18,14 @@ REQUIRED = (
 
 
 def mapping_files(root: Path) -> list[Path]:
-    return sorted(root.rglob("mapping.txt"))
+    found = [path for path in root.rglob("mapping.txt") if path.is_file()]
+
+    def rank(path: Path) -> tuple[int, int]:
+        text = str(path).replace("\\", "/")
+        preferred = 0 if "outputs/mapping" in text and "Compose" not in text else 1
+        return (preferred, -path.stat().st_size)
+
+    return sorted(found, key=rank)
 
 
 def class_block(lines: list[str], class_name: str) -> list[str]:
@@ -39,12 +46,15 @@ def class_block(lines: list[str], class_name: str) -> list[str]:
     return block
 
 
-def field_renamed_to(block: list[str], field: str) -> str | None:
-    needle = f" {field} -> "
+def renamed_field(block: list[str], field: str) -> str | None:
     for line in block:
-        if needle not in line:
+        if "->" not in line:
             continue
-        return line.split("->", 1)[1].strip()
+        left, right = line.split("->", 1)
+        token = left.strip().split()[-1].split(":")[0]
+        if token != field:
+            continue
+        return right.strip().split()[0].split(":")[0]
     return None
 
 
@@ -54,16 +64,20 @@ def main() -> int:
     if not maps:
         print(f"mapping.txt not found under {root}", file=sys.stderr)
         return 1
-    text = maps[0].read_text(encoding="utf-8", errors="replace")
-    lines = text.splitlines()
+    chosen = maps[0]
+    lines = chosen.read_text(encoding="utf-8", errors="replace").splitlines()
+    print(f"using {chosen}")
     for class_name, field in REQUIRED:
         block = class_block(lines, class_name)
         if not block:
-            print(f"{class_name} missing from {maps[0]}", file=sys.stderr)
+            print(f"{class_name} missing from {chosen}", file=sys.stderr)
             return 1
-        renamed = field_renamed_to(block, field)
+        renamed = renamed_field(block, field)
         if renamed is None:
-            print(f"{class_name}.{field} missing from {maps[0]}", file=sys.stderr)
+            print(f"{class_name}.{field} missing from {chosen}", file=sys.stderr)
+            print("nearby lines:", file=sys.stderr)
+            for line in block[:12]:
+                print(line, file=sys.stderr)
             return 1
         if renamed != field:
             print(f"{class_name}.{field} renamed to {renamed}", file=sys.stderr)
