@@ -10,10 +10,13 @@ import kotlin.math.roundToLong
 enum class SettingsPremiumPhase {
     /** Play reports an active subscription or free-month offer. */
     ACTIVE,
+
     /** Play returned a free-month offer and a recurring price. */
     FREE_MONTH,
+
     /** Play returned only a paid price. */
     PAID,
+
     /** Offer has not loaded, or Play sent no price. */
     UNKNOWN,
 }
@@ -21,7 +24,6 @@ enum class SettingsPremiumPhase {
 data class SettingsPremiumHeroModel(
     val phase: SettingsPremiumPhase,
     val price: String?,
-    /** False when Play says the active purchase will not renew. Ignored unless [phase] is ACTIVE. */
     val renews: Boolean = true,
 )
 
