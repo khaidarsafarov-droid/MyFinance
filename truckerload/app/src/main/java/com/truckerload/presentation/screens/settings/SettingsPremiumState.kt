@@ -43,7 +43,8 @@ enum class SettingsPremiumGroup {
 }
 
 object SettingsPremiumState {
-    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true) {
+    @Suppress("ktlint:standard:max-line-length")
+    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true): SettingsPremiumHeroModel {
         val price = quote?.formattedPrice?.takeIf { it.isNotBlank() }
         val phase = when {
             subscribed -> SettingsPremiumPhase.ACTIVE
