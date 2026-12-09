@@ -593,6 +593,7 @@
     <string name="add_diesel_scan_none">Не удалось прочитать галлоны и цену. Заполните поля вручную.</string>
     <string name="add_diesel_scan_failed">Не удалось обработать фото. Заполните поля вручную.</string>
     <string name="add_diesel_location_hint">Love\'s, Pilot, адрес…</string>
+    <string name="add_diesel_location_denied">Геолокация выключена. Введите место вручную.</string>
     <string name="add_diesel_location_resolving">Поиск остановки…</string>
     <string name="add_diesel_quick_add_title">Дизель</string>
     <string name="add_diesel_quick_add_hint">Сохранится на %1$s. Локация подставится сама, если доступен GPS.</string>

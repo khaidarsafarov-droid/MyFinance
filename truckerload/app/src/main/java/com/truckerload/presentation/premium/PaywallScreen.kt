@@ -344,6 +344,7 @@ internal fun PremiumPurchaseButton(
     val buyPlan = if (offer.quote?.plan(plan) != null) plan else PremiumPlan.MONTHLY
     val text = label ?: subscribeLabel(offer, buyPlan)
     fun startPurchase() {
+        if (buying) return
         val activity = context.findActivity() ?: return
         buying = true
         access.purchase(activity, buyPlan) { error ->

@@ -3,9 +3,12 @@ package com.truckerload.presentation.screens.settings
 import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.premium.PremiumOfferQuote
+import com.truckerload.domain.premium.PremiumPlan
+import com.truckerload.domain.premium.PremiumPlanQuote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsPremiumStateTest {
@@ -57,10 +60,35 @@ class SettingsPremiumStateTest {
     }
 
     @Test
+    fun restoreStaysAvailableUntilPremiumIsActive() {
+        assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.UNKNOWN))
+        assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.FREE_MONTH))
+        assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.PAID))
+        assertFalse(SettingsPremiumState.showsRestore(SettingsPremiumPhase.ACTIVE))
+    }
+
+    @Test
     fun hero_paidPlanWhenThereIsNoFreeMonth() {
         val model = SettingsPremiumState.hero(subscribed = false, offerLoaded = true, quote = paid)
         assertEquals(SettingsPremiumPhase.PAID, model.phase)
         assertEquals("$4.99", model.price)
+    }
+
+    @Test
+    fun hero_fourteenDayTrialUsesTheFreeTrialPhase() {
+        val trial = PremiumOfferQuote(
+            formattedPrice = "$4.99",
+            includesFreeMonth = false,
+            plans = listOf(
+                PremiumPlanQuote(
+                    plan = PremiumPlan.MONTHLY,
+                    formattedPrice = "$4.99",
+                    freeTrialPeriod = "P14D",
+                ),
+            ),
+        )
+        val model = SettingsPremiumState.hero(subscribed = false, offerLoaded = true, quote = trial)
+        assertEquals(SettingsPremiumPhase.FREE_MONTH, model.phase)
     }
 
     @Test

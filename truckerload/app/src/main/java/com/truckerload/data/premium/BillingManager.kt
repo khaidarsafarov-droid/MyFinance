@@ -196,14 +196,13 @@ class BillingManager(context: Context) {
         }
     }
 
+    @Suppress("UNUSED_PARAMETER") // Callback list is not the entitlement. refresh() re-queries Play.
     private fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                scope.launch {
-                    val active = applyPurchases(purchases.orEmpty())
-                    cache.save(active)
-                    _isSubscribed.value = active
-                }
+                // The callback list is not the full entitlement. An empty OK must not
+                // mark the driver unsubscribed. Re-query Play instead.
+                scope.launch { refresh() }
             }
 
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> start()

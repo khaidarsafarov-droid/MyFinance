@@ -28,6 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.share.ShareImportDestination
+import com.truckerload.presentation.components.CameraPermissionDeniedPanel
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.share.ShareHandoffEffect
@@ -69,10 +70,12 @@ fun MaintenanceScreen(onBack: () -> Unit) {
         }
     }
 
+    var cameraDenied by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (granted) {
+            cameraDenied = false
             val file = createTempReceiptFile(context.cacheDir)
             pendingCameraFile = file
             val uri = FileProvider.getUriForFile(
@@ -82,6 +85,8 @@ fun MaintenanceScreen(onBack: () -> Unit) {
             )
             pendingCameraUri = uri
             takePictureLauncher.launch(uri)
+        } else {
+            cameraDenied = true
         }
     }
 
@@ -124,6 +129,9 @@ fun MaintenanceScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (cameraDenied) {
+                CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
+            }
             MaintenanceReminderHost(taskSaved = viewModel.taskSaved)
             MaintenanceTasksSection(
                 activeProgress = uiState.activeProgress,

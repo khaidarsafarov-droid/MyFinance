@@ -106,7 +106,7 @@ Answer about what users can see or do **in the app**, including optional feature
 | Can users interact or exchange messages **with other TruckoRig users** inside the app? | **No** | There is no in-app chat, comments, friends list, or live map of other drivers. `SocialNavGraph` is the local Profile tab only. Crowd RPM publish is hard-denied. |
 | Can users share their location with other users? | **No** | Location is for the photo stamp and for prefilling the diesel place field, not for sharing with other users. The map does not use the driver’s GPS. |
 | Unrestricted internet / open web browser? | **No** | No in-app open web browser. Maps, Telegram, and Play billing are specific features. |
-| Digital goods or in-app purchases? | **Yes** | Auto-renewing subscription `premium_monthly_subscription`. First month free, then the store price ($2.99/month in the US). |
+| Digital goods or in-app purchases? | **Yes** | Auto-renewing subscription `premium_monthly_subscription`. 14-day free trial on monthly and yearly, then the Play price ($4.99/month or $49.99/year in the US). |
 | Users can purchase physical goods? | **No** | |
 | Age-restricted products (alcohol, tobacco, etc.)? | **No** | |
 
@@ -146,12 +146,11 @@ Play Console → Monetize → Products → Subscriptions. The app cannot set the
 | --- | --- |
 | Product ID | `premium_monthly_subscription` (cannot be changed later) |
 | Name | TruckoRig Premium |
-| Description | First month free, then monthly Premium: Telegram, analytics, weekly goal, map, taxes, scanner, camera, export. Loads, diesel, paychecks, and deadhead stay free. |
-| Base plan ID | `monthly` |
-| Type | Auto-renewing, billing period 1 month |
-| Price | **USD 2.99**; let Play convert other countries, or set them yourself |
-| Offer ID | `free-month` |
-| Offer | Free trial, 1 month, tag `free-month`, new subscribers, same regions as the base plan |
+| Description | 14-day free trial, then Premium: Telegram, analytics, weekly goal, map, taxes, scanner, camera, export. Loads, diesel, paychecks, and deadhead stay free. |
+| Base plan ID | `monthly` and `yearly` on the same product |
+| Type | Auto-renewing. `monthly` bills every month. `yearly` bills every year. |
+| Price | **USD 4.99 / month** and **USD 49.99 / year**. Let Play convert other countries, or set them yourself. The app shows Play’s localized price, not a hardcoded amount. |
+| Offer | Free trial, **14 days** (`P14D`), on both base plans, for new subscribers, same regions as the base plan. Do not use a one-month free offer or a $2.99 price. |
 
 Activate the offer, the base plan, and the subscription. License testers: add your Gmail under License testing; install the build **from Play**, not as a sideloaded APK.
 
@@ -193,7 +192,7 @@ WHAT YOU CAN DO
 
 SUBSCRIPTION
 The app is free to install. Loads, diesel, and paychecks stay free.
-TruckoRig Premium is optional: the first month is free, then Google Play charges $2.99 per month in the United States (the price can differ by country). Premium includes Telegram import, analytics, the weekly goal, the map, taxes, scanner, camera, and export. It renews every month until you cancel in Google Play → Payments and subscriptions.
+TruckoRig Premium is optional: a 14-day free trial on the monthly and yearly plans, then Google Play charges the price shown in the app — $4.99 per month or $49.99 per year in the United States (the price can differ by country). Premium includes Telegram import, analytics, the weekly goal, the map, taxes, scanner, camera, and export. Monthly renews every month and yearly renews every year until you cancel in Google Play → Payments and subscriptions at least 24 hours before the period ends.
 
 PRIVACY
 • Your data is only yours: the journal stays on your phone, we never see it and never share it
@@ -224,7 +223,7 @@ TruckoRig — локальный журнал для водителей. Лоу�
 
 ПОДПИСКА
 Приложение бесплатно в установке. Грузы, дизель и зарплаты остаются бесплатными.
-TruckoRig Premium — по желанию: первый месяц бесплатно, затем Google Play списывает 2,99 $ в месяц в США (в других странах цена может отличаться). В Premium входят импорт из Telegram, аналитика, недельная цель, карта, налоги, сканер, камера и экспорт. Подписка продлевается каждый месяц, пока вы не отмените её в Google Play → Платежи и подписки.
+TruckoRig Premium — по желанию: 14 дней бесплатно на месячном и годовом плане, затем Google Play списывает цену из приложения — 4,99 $ в месяц или 49,99 $ в год в США (в других странах цена может отличаться). В Premium входят импорт из Telegram, аналитика, недельная цель, карта, налоги, сканер, камера и экспорт. Месячный план продлевается каждый месяц, годовой — каждый год, пока вы не отмените подписку в Google Play → Платежи и подписки не позднее чем за 24 часа до конца периода.
 
 ПРИВАТНОСТЬ
 • Ваши данные — только ваши: журнал хранится на телефоне, мы его не видим и никому не передаём
@@ -253,7 +252,7 @@ User-facing notes for Play, covering work since 1.5.11 (versionCode 16) through 
 • Edit Load shows normal amounts (e.g. 2111.72) and does not overwrite untouched fields
 • New Gallery for photos and scans, plus a clearer load-detail summary
 • Maintenance reminders can ring on time
-• Premium paywall lists each paid feature; first month free, then the Play price
+• Premium paywall lists each paid feature; 14-day trial, then the Play price ($4.99/mo or $49.99/yr in the US)
 • Trial-end reminder and an optional weekly prompt if you are not on Premium
 • Miles/km stay selected after a language change; Canadian French added
 • Workbook numbers work in Excel; text fields stay above the keyboard
@@ -265,7 +264,7 @@ User-facing notes for Play, covering work since 1.5.11 (versionCode 16) through 
 • Редактирование груза: сумма видна нормально (2111.72), нетронутые поля не затираются
 • Галерея фото и сканов и более компактная карточка груза
 • Напоминания ТО могут сработать вовремя
-• В Premium каждый инструмент указан отдельно; первый месяц бесплатно, дальше цена Play
+• В Premium каждый инструмент указан отдельно; 14 дней бесплатно, дальше цена Play (в США 4,99 $/мес или 49,99 $/год)
 • Напоминание о конце пробного периода и необязательный вопрос без Premium
 • Мили/км сохраняются после смены языка; добавлен канадский французский
 • Числа в таблице открываются в Excel; поля не прячутся под клавиатурой
@@ -282,6 +281,6 @@ User-facing notes for Play, covering work since 1.5.11 (versionCode 16) through 
 - [ ] Review Maps / Billing / Auth / ML Kit / Location Data safety disclosures
 - [x] EN listing title: `TruckoRig: Driver Logbook`
 - [ ] Paste that title, the suggested RU title, and the corrected full descriptions
-- [ ] Create and activate the subscription product and free-month offer
+- [ ] Create and activate `monthly` ($4.99) and `yearly` ($49.99), each with a 14-day trial
 - [ ] Complete trader status when it applies to you
 - [ ] Start Closed testing (12 testers / 14 days) if your account requires it; internal testing is not enough

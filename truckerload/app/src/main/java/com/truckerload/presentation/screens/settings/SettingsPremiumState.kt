@@ -3,6 +3,7 @@ package com.truckerload.presentation.screens.settings
 import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.premium.PremiumOfferQuote
+import com.truckerload.domain.premium.TrialPeriod
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -44,29 +45,37 @@ enum class SettingsPremiumGroup {
 
 object SettingsPremiumState {
     fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true) = when {
-        subscribed -> heroModel(SettingsPremiumPhase.ACTIVE, priceText(quote), renews)
+        subscribed -> activeHero(quote, renews)
         else -> inactiveHero(offerLoaded, quote, renews)
     }
 
+    private fun activeHero(quote: PremiumOfferQuote?, renews: Boolean) =
+        SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, priceText(quote), renews)
+
     private fun inactiveHero(offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean) = run {
-        val price = quote?.formattedPrice?.takeIf { it.isNotBlank() }
+        val price = if (offerLoaded) priceText(quote) else null
         val phase = when {
-            !offerLoaded || price == null -> SettingsPremiumPhase.UNKNOWN
-            quote.includesFreeMonth -> SettingsPremiumPhase.FREE_MONTH
+            price == null -> SettingsPremiumPhase.UNKNOWN
+            hasStoreTrial(quote) -> SettingsPremiumPhase.FREE_MONTH
             else -> SettingsPremiumPhase.PAID
         }
-        heroModel(phase, price, renews)
+        SettingsPremiumHeroModel(phase, if (phase == SettingsPremiumPhase.UNKNOWN) null else price, renews)
+    }
+
+    private fun hasStoreTrial(quote: PremiumOfferQuote?): Boolean {
+        val period = quote?.monthly?.freeTrialPeriod ?: quote?.plans?.firstOrNull()?.freeTrialPeriod
+        return quote?.includesFreeMonth == true || TrialPeriod.parse(period) != null
     }
 
     private fun priceText(quote: PremiumOfferQuote?) = quote?.formattedPrice?.takeIf { it.isNotBlank() }
-
-    private fun heroModel(phase: SettingsPremiumPhase, price: String?, renews: Boolean) =
-        SettingsPremiumHeroModel(phase, if (phase == SettingsPremiumPhase.UNKNOWN) null else price, renews)
 
     fun renewLabelRes(renews: Boolean): Int = when {
         renews -> R.string.settings_premium_renews
         else -> R.string.settings_premium_lapses
     }
+
+    /** Restore must stay available when Play has not priced the offer yet. */
+    fun showsRestore(phase: SettingsPremiumPhase): Boolean = phase != SettingsPremiumPhase.ACTIVE
 
     fun mark(premiumRow: Boolean, unlocked: Boolean): SettingsPremiumMark = when {
         !premiumRow -> SettingsPremiumMark.NONE

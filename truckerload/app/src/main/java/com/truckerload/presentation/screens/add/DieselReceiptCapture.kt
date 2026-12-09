@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -35,17 +36,17 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import java.io.File
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
+internal val LocalDieselLocationDenied = staticCompositionLocalOf { false }
+
 @Composable
-fun DieselLocationPermissionEffect(onGranted: () -> Unit) {
+fun DieselLocationPermissionEffect(onGranted: () -> Unit, onDenied: () -> Unit = {}) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { grants ->
-        if (grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+        val allowed = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
             grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        ) {
-            onGranted()
-        }
+        if (allowed) onGranted() else onDenied()
     }
     LaunchedEffect(Unit) {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==

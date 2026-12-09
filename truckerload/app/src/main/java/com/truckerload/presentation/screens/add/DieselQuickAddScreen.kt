@@ -17,8 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLocale
@@ -41,7 +45,14 @@ fun DieselQuickAddScreen(onDone: () -> Unit, onCancel: () -> Unit, imeBottom: Dp
     val tc = LocalTruckColors.current
     val locale = LocalLocale.current.platformLocale
 
-    DieselLocationPermissionEffect(onGranted = viewModel::ensureLocation)
+    var locationDenied by remember { mutableStateOf(false) }
+    DieselLocationPermissionEffect(
+        onGranted = {
+            locationDenied = false
+            viewModel.ensureLocation()
+        },
+        onDenied = { locationDenied = true },
+    )
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {
@@ -84,16 +95,18 @@ fun DieselQuickAddScreen(onDone: () -> Unit, onCancel: () -> Unit, imeBottom: Dp
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
             )
-            DieselAmountFields(
-                uiState = uiState,
-                onGallonsChange = viewModel::setGallonsText,
-                onPriceChange = viewModel::setPricePerGallonText,
-                onDiscountChange = viewModel::setDiscountPriceText,
-                onLocationChange = viewModel::setLocationText,
-                onImagePicked = viewModel::scanReceipt,
-                compact = false,
-                onSubmit = viewModel::save,
-            )
+            CompositionLocalProvider(LocalDieselLocationDenied provides locationDenied) {
+                DieselAmountFields(
+                    uiState = uiState,
+                    onGallonsChange = viewModel::setGallonsText,
+                    onPriceChange = viewModel::setPricePerGallonText,
+                    onDiscountChange = viewModel::setDiscountPriceText,
+                    onLocationChange = viewModel::setLocationText,
+                    onImagePicked = viewModel::scanReceipt,
+                    compact = false,
+                    onSubmit = viewModel::save,
+                )
+            }
             uiState.error?.let { error ->
                 Text(
                     text = error,

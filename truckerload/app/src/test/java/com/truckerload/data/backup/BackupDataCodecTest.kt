@@ -111,6 +111,40 @@ class BackupDataCodecTest {
     }
 
     @Test
+    fun decode_rejectsEmptyObjectAndForeignJson() {
+        for (json in listOf("{}", "{\"foo\":\"bar\"}", "[]", "{\"loads\":null}", "{\"loads\":\"nope\"}")) {
+            try {
+                BackupDataCodec.decode(json)
+                throw AssertionError("expected InvalidFormat for $json")
+            } catch (e: BackupRestoreException.InvalidFormat) {
+                assertNotNull(e)
+            }
+            assertEquals(null, BackupDataCodec.fromJson(json))
+        }
+    }
+
+    @Test
+    fun decode_missingListsBecomeEmptyInsteadOfNull() {
+        val restored = BackupDataCodec.decode("""{"loads":[]}""")
+        assertEquals(emptyList<Any>(), restored.loads)
+        assertEquals(emptyList<Any>(), restored.paychecks)
+        assertEquals(emptyList<Any>(), restored.diesel)
+        assertEquals(emptyList<Any>(), restored.maintenanceTasks)
+        assertEquals(emptyList<Any>(), restored.maintenanceArchive)
+    }
+
+    @Test
+    fun decode_rejectsNullStopsInsideALoad() {
+        val json = """{"version":1,"loads":[{"id":"load-1","stops":null}],"paychecks":[],"diesel":[]}"""
+        try {
+            BackupDataCodec.decode(json)
+            throw AssertionError("expected InvalidFormat")
+        } catch (e: BackupRestoreException.InvalidFormat) {
+            assertNotNull(e)
+        }
+    }
+
+    @Test
     fun decode_rejectsGarbageAsCorrupted() {
         try {
             BackupDataCodec.decode("not-json")
