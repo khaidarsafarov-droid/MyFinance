@@ -4,8 +4,6 @@
     <string name="p0_01_premium_yearly">An</string>
     <string name="p0_01_premium_price_month">%1$s/mois</string>
     <string name="p0_01_premium_price_year">%1$s/an</string>
-    <string name="p0_01_premium_price_month_catalog">$4.99/mois</string>
-    <string name="p0_01_premium_price_year_catalog">$49.99/an</string>
     <string name="p0_01_premium_save_badge">Économisez %1$d%%</string>
     <string name="p0_01_premium_price_failed">Impossible de charger le prix Google Play.</string>
     <string name="p0_01_premium_price_retry">Réessayer</string>

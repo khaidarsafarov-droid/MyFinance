@@ -31,10 +31,9 @@ internal enum class TelegramPremiumLoad {
 /**
  * First-run bot wizard.
  *
- * US list prices, for iOS parity: $4.99/mo and $49.99/yr. The screen prints Play's formatted
- * price plus a period suffix (/mo, /yr, and the localized /мес, /год). A Play error or a timeout
- * shows those list prices and Retry. It does not stay on "Loading price from Google Play…".
- * Store trials are 7 days on monthly and 14 days on yearly when Play still offers them.
+ * The screen prints Play's formatted price plus a period suffix (/mo, /yr, and the localized
+ * /мес, /год). Until Play returns a price, the cards say the price is loading. They do not
+ * print a catalog amount. A Play error or a timeout offers Retry.
  */
 internal object TelegramOnboardingFlow {
     /** How long the first-run step waits for Play before it offers Retry. */
@@ -103,12 +102,6 @@ internal object TelegramOnboardingFlow {
     fun priceWithPeriodRes(plan: PremiumPlan): Int = when (plan) {
         PremiumPlan.MONTHLY -> R.string.p0_01_premium_price_month
         PremiumPlan.YEARLY -> R.string.p0_01_premium_price_year
-    }
-
-    @StringRes
-    fun catalogPriceRes(plan: PremiumPlan): Int = when (plan) {
-        PremiumPlan.MONTHLY -> R.string.p0_01_premium_price_month_catalog
-        PremiumPlan.YEARLY -> R.string.p0_01_premium_price_year_catalog
     }
 
     private fun catalogYearlySavingsPercent(): Int? = PremiumOfferQuote(

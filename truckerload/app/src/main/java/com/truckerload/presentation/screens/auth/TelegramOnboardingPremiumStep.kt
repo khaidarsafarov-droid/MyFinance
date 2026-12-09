@@ -121,10 +121,10 @@ private fun PremiumPlanCard(
     val price = if (playPrice != null) {
         stringResource(TelegramOnboardingFlow.priceWithPeriodRes(plan), playPrice)
     } else {
-        stringResource(TelegramOnboardingFlow.catalogPriceRes(plan))
+        stringResource(R.string.premium_price_loading)
     }
     val trial = TelegramOnboardingFlow.trialDays(quote?.plan(plan))
-    val savings = savingsLabel(plan, quote, playPrice == null)
+    val savings = savingsLabel(plan, quote, catalog = false)
     val card = modifier.heightIn(min = 52.dp)
     if (selected) {
         TlButton(onClick = onClick, modifier = card) {
