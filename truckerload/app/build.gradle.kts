@@ -202,6 +202,9 @@ android {
         warningsAsErrors = true
         baseline = file("lint-baseline.xml")
         checkDependencies = false
+        // Newer-version notices stay visible. warningsAsErrors would turn a
+        // warning back into a failure, so this one check is informational.
+        informational += "GradleDependency"
     }
     sourceSets {
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
