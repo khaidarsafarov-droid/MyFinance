@@ -476,6 +476,12 @@ tasks.register("verifyReleaseSecretsEmpty") {
         check(proguard.contains("implements com.google.firebase.components.ComponentRegistrar")) {
             "Release keep rules must keep Firebase/ML Kit ComponentRegistrar constructors"
         }
+        check(proguard.contains("com.truckerload.domain.money.Money")) {
+            "Release keep rules must keep Money fields for Gson backup"
+        }
+        check(proguard.contains("com.truckerload.domain.money.UnitPrice")) {
+            "Release keep rules must keep UnitPrice fields for Gson backup"
+        }
         check(!Regex("""AIza[0-9A-Za-z_\-]{10,}""").containsMatchIn(gradleSource)) {
             "build.gradle.kts must not hardcode a Google API key. " +
                 "Set MAPS_API_KEY in local.properties or the environment."
