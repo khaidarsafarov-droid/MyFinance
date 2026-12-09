@@ -22,9 +22,10 @@ class StartupWidgetBatteryTest {
 
     @Test
     fun widgetRepaint_skipsOnlyUnchangedNonForcedRefresh() {
-        val stats = WidgetStats(loadsCount = 3, netProfit = 1200.0)
+        val stats = WidgetStats(loadsCount = 3, netProfit = 1200.0, updatedAtMillis = 10L)
         val fp = WidgetRefresh.renderFingerprint(stats)
         assertEquals(fp, WidgetRefresh.renderFingerprint(stats.copy()))
+        assertEquals(fp, WidgetRefresh.renderFingerprint(stats.copy(updatedAtMillis = 99L)))
         assertNotEquals(fp, WidgetRefresh.renderFingerprint(stats.copy(loadsCount = 4)))
         assertFalse(WidgetRefresh.shouldRepaint(force = false, lastPainted = fp, fingerprint = fp))
         assertTrue(WidgetRefresh.shouldRepaint(force = true, lastPainted = fp, fingerprint = fp))
@@ -64,6 +65,7 @@ class StartupWidgetBatteryTest {
         assertTrue(src.contains("OneUiSquareGlanceReceiver::class.java"))
         assertTrue(src.contains("OneUiWideGlanceReceiver::class.java"))
         assertTrue(src.contains("WidgetRefresh.refreshAndUpdate(applicationContext, force = false)"))
+        assertTrue(src.contains("setRequiresBatteryNotLow(true)"))
         val app = readMain("TruckerLoadApp.kt")
         assertFalse(app.contains("WidgetUpdateWorker.schedule(this)"))
         assertTrue(app.contains("WidgetUpdateWorker.syncScheduling(this)"))

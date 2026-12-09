@@ -3915,6 +3915,10 @@
         <error line="132" column="55" source="standard:function-signature" />
         <error line="135" column="61" source="standard:function-signature" />
         <error line="150" column="62" source="standard:function-signature" />
+        <error line="163" column="61" source="standard:trailing-comma-on-call-site" />
+        <error line="167" column="55" source="standard:function-signature" />
+        <error line="170" column="61" source="standard:function-signature" />
+        <error line="185" column="62" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/widget/WidgetDayCaption.kt">
         <error line="8" column="9" source="standard:function-signature" />
@@ -4068,6 +4072,8 @@
         <error line="27" column="5" source="standard:class-signature" />
         <error line="27" column="40" source="standard:class-signature" />
         <error line="28" column="5" source="standard:class-signature" />
+        <error line="28" column="40" source="standard:class-signature" />
+        <error line="29" column="5" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/widget/WidgetWeekDayHelper.kt">
         <error line="32" column="9" source="standard:class-signature" />
@@ -4855,6 +4861,9 @@
     </file>
     <file name="src/main/java/com/truckerload/sync/GoalNudgeWorker.kt">
         <error line="67" column="41" source="standard:function-signature" />
+    </file>
+    <file name="src/main/java/com/truckerload/widget/WidgetRefresh.kt">
+        <error line="68" column="62" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/model/DieselCalendarYear.kt">
         <error line="12" column="78" source="standard:function-signature" />
