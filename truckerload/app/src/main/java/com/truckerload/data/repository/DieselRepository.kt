@@ -6,6 +6,7 @@ import com.truckerload.data.local.toDomain
 import com.truckerload.data.local.toEntity
 import com.truckerload.domain.importing.DieselImportIdentity
 import com.truckerload.domain.model.Diesel
+import com.truckerload.domain.model.DieselCalendarYear
 import com.truckerload.domain.model.JournalSyncClock
 import com.truckerload.domain.store.DieselStore
 import kotlinx.coroutines.Dispatchers
@@ -100,7 +101,8 @@ class DieselRepository(
         notifyWidgetDataChanged()
     }
 
-    suspend fun getDieselForYear(year: Int): List<Diesel> = getAllDiesel().first().filter { it.year == year }
+    suspend fun getDieselForYear(year: Int): List<Diesel> =
+        DieselCalendarYear.inYear(getAllDiesel().first(), year)
 
     override suspend fun getAllDieselOnce(): List<Diesel> = getAllDiesel().first()
 

@@ -30,7 +30,6 @@ import com.truckerload.presentation.components.navigateToMainRoute
 import com.truckerload.presentation.components.shouldShowPhoneBottomBar
 import com.truckerload.presentation.components.topLevelExitTransition
 import com.truckerload.presentation.components.topLevelPopEnterTransition
-import com.truckerload.presentation.premium.TrialTouchHost
 import com.truckerload.presentation.screens.auth.ProfileSetupScreen
 import com.truckerload.presentation.screens.home.HomeScreen
 import com.truckerload.presentation.theme.ProvideLoadSharedElementScopes
@@ -176,8 +175,6 @@ fun NavGraph(
     var showQuickActions by remember { mutableStateOf(false) }
 
     val reduceMotion = rememberReduceMotion()
-
-    TrialTouchHost(currentRoute)
 
     if (showQuickActions) {
         QuickActionsBottomSheet(

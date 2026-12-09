@@ -781,32 +781,8 @@
     <string name="load_detail_deadhead_miles_label">Miles à vide</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
-    <string name="premium_body">L\'essai gratuit ne coûte rien. Ensuite, Google Play facture le prix indiqué sur le bouton.</string>
+    <string name="premium_body">L\'essai gratuit Google Play commence seulement à l\'abonnement. Ensuite, Google Play facture le prix indiqué sur le bouton.</string>
     <string name="premium_price_pill_no_price">Paiement via Google Play · annulation en tout temps</string>
-    <plurals name="premium_trial_badge">
-        <item quantity="one">Premium : encore %d j</item>
-        <item quantity="other">Premium : encore %d j</item>
-    </plurals>
-    <string name="trial_touch1_title">Une semaine dans TruckoRig : premiers chiffres</string>
-    <string name="trial_touch1_body">En 7 jours, vous avez saisi %1$s pour %2$s et %3$s de diesel.</string>
-    <string name="trial_touch1_rpm">Votre RPM moyen est de %1$s ; après le diesel, il vous reste %2$s.</string>
-    <string name="trial_touch1_net">Après le diesel, il vous reste %1$s.</string>
-    <string name="trial_touch1_access">L\'accès complet aux analyses, à la carte RPM, au scanner et à l\'export reste ouvert encore %1$s, sans carte ni abonnement. Testez-le sur de vrais chargements.</string>
-    <string name="trial_touch1_ok">Compris, on continue</string>
-    <string name="trial_touch2_title">Les outils Premium se ferment dans %1$s</string>
-    <string name="trial_touch2_body">En deux semaines, TruckoRig a compté %1$s et %2$s brut, réparti le diesel et établi vos statistiques RPM.</string>
-    <string name="trial_touch2_warning">Dans %1$s, le journal, le diesel et la sauvegarde restent gratuits pour toujours ; l\'analyse après diesel, la carte RPM, le scanner PDF, les impôts et l\'export passent en Premium.</string>
-    <string name="trial_touch2_price_both">Ça coûte %1$s/mois (moins qu\'un café à la station) ou %2$s/an.</string>
-    <string name="trial_touch2_price_month">Ça coûte %1$s/mois (moins qu\'un café à la station).</string>
-    <string name="trial_touch2_honest">Aucun frais caché : gérez ou annulez l\'abonnement en 2 gestes dans Google Play.</string>
-    <string name="trial_touch2_keep">Garder Premium</string>
-    <string name="trial_touch2_later">Me le rappeler plus tard</string>
-    <string name="trial_touch3_title">Essai gratuit terminé : vos données sont là</string>
-    <string name="trial_touch3_body">Vos %1$s, reçus de diesel, paies et sauvegardes sont enregistrés et restent disponibles gratuitement pour toujours.</string>
-    <string name="trial_touch3_more">Si vous préférez voir vos gains réels après diesel, consulter la carte RPM, scanner en PDF et exporter les rapports fiscaux, retrouvez l\'accès complet à tout moment.</string>
-    <string name="trial_touch3_back_price">Retrouver Premium (%1$s/mois)</string>
-    <string name="trial_touch3_back">Retrouver Premium</string>
-    <string name="trial_touch3_stay">Rester sur la version gratuite</string>
     <string name="paywall_headline_full">Essayez TruckoRig Premium gratuitement</string>
     <string name="paywall_headline_full_paid">TruckoRig Premium</string>
     <string name="paywall_subhead_two_weeks">Testez-le sur 2 semaines complètes de règlement.</string>
@@ -932,10 +908,6 @@
     <string name="premium_locked_export">Les rapports CSV et PDF font partie de Premium. Le résumé texte reste gratuit.</string>
     <string name="premium_teaser_open">Ouvrir Premium</string>
     <string name="premium_locked_free_note">Chargements, diesel, paies, photos et sauvegarde restent gratuits pour toujours.</string>
-    <plurals name="trial_loads_count">
-        <item quantity="one">%d chargement</item>
-        <item quantity="other">%d chargements</item>
-    </plurals>
     <plurals name="premium_teaser_counted">
         <item quantity="one">Calculé sur votre %d chargement — ouvrir dans Premium</item>
         <item quantity="other">Calculé sur vos %d chargements — ouvrir dans Premium</item>

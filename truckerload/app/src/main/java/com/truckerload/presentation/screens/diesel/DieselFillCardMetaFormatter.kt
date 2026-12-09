@@ -30,8 +30,8 @@ internal object DieselFillCardMetaFormatter {
 
         val list = diesel.pricePerGallon?.takeIf { it.isPositive() }
         val discount = diesel.discountPricePerGallon?.takeIf { it.isPositive() }
-        val listLabel = list?.let { formatPumpPrice(it, metric, unit, locale) }
-        val discountLabel = discount?.let { formatPumpPrice(it, metric, unit, locale) }
+        val listLabel = list?.let { formatPumpPrice(it, metric, unit) }
+        val discountLabel = discount?.let { formatPumpPrice(it, metric, unit) }
         val cheaper = list != null && discount != null && discount < list
         val line = priceLine(
             gallonsLabel,
@@ -68,10 +68,11 @@ internal object DieselFillCardMetaFormatter {
         }
     }
 
-    private fun formatPumpPrice(price: UnitPrice, metric: Boolean, unit: String, locale: Locale): String {
+    private fun formatPumpPrice(price: UnitPrice, metric: Boolean, unit: String): String {
         val perGallon = price.thousandths / THOUSANDTHS_PER_DOLLAR
         val shown = if (metric) MeasurementUnits.displayPricePerVolume(perGallon, true) else perGallon
-        val currency = NumberFormat.getCurrencyInstance(locale)
+        // Pump prices are dollars. A ru/es phone locale must not print ₽ or another currency.
+        val currency = NumberFormat.getCurrencyInstance(Locale.US)
         currency.minimumFractionDigits = PUMP_PRICE_DECIMALS
         currency.maximumFractionDigits = PUMP_PRICE_DECIMALS
         currency.roundingMode = RoundingMode.HALF_UP

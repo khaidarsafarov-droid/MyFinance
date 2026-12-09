@@ -783,33 +783,8 @@
     <string name="load_detail_deadhead_miles_label">Millas en vacío</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
-    <string name="premium_body">La prueba gratis no cuesta nada. Después, Google Play cobra el precio que aparece en el botón.</string>
+    <string name="premium_body">La prueba gratis de Google Play empieza solo al suscribirte. Después, Google Play cobra el precio del botón.</string>
     <string name="premium_price_pill_no_price">Pago con Google Play · cancela cuando quieras</string>
-    <plurals name="premium_trial_badge">
-        <item quantity="one">Premium: queda %d día</item>
-        <item quantity="many">Premium: quedan %d días</item>
-        <item quantity="other">Premium: quedan %d días</item>
-    </plurals>
-    <string name="trial_touch1_title">Una semana en TruckoRig: primeras cifras</string>
-    <string name="trial_touch1_body">En 7 días ya registraste %1$s por %2$s y %3$s en diésel.</string>
-    <string name="trial_touch1_rpm">Tu RPM medio es %1$s; después del diésel te quedan %2$s.</string>
-    <string name="trial_touch1_net">Después del diésel te quedan %1$s.</string>
-    <string name="trial_touch1_access">El acceso completo a análisis, mapa de RPM, escáner y exportación sigue abierto %1$s más, sin tarjeta ni suscripción. Pruébalo con cargas reales.</string>
-    <string name="trial_touch1_ok">Entendido, a trabajar</string>
-    <string name="trial_touch2_title">Las herramientas Premium se cierran en %1$s</string>
-    <string name="trial_touch2_body">En dos semanas TruckoRig contó %1$s y %2$s brutos, separó el diésel y armó tus estadísticas de RPM.</string>
-    <string name="trial_touch2_warning">En %1$s el diario de cargas, el diésel y la copia de seguridad siguen gratis para siempre; el análisis después del diésel, el mapa de RPM, el escáner PDF, los impuestos y la exportación pasan a Premium.</string>
-    <string name="trial_touch2_price_both">Cuesta %1$s/mes (menos que un café en la parada) o %2$s/año.</string>
-    <string name="trial_touch2_price_month">Cuesta %1$s/mes (menos que un café en la parada).</string>
-    <string name="trial_touch2_honest">Sin cargos ocultos: gestiona o cancela la suscripción en 2 toques en Google Play.</string>
-    <string name="trial_touch2_keep">Mantener Premium</string>
-    <string name="trial_touch2_later">Recordármelo luego</string>
-    <string name="trial_touch3_title">Prueba gratis terminada: tus datos siguen ahí</string>
-    <string name="trial_touch3_body">Tus %1$s, recibos de diésel, pagos y copias de seguridad están guardados y siguen disponibles gratis para siempre.</string>
-    <string name="trial_touch3_more">Si prefieres ver tus ganancias reales después del diésel, revisar el mapa de RPM, escanear documentos en PDF y exportar informes de impuestos, recupera el acceso completo cuando quieras.</string>
-    <string name="trial_touch3_back_price">Recuperar Premium (%1$s/mes)</string>
-    <string name="trial_touch3_back">Recuperar Premium</string>
-    <string name="trial_touch3_stay">Seguir con la versión gratis</string>
     <string name="paywall_headline_full">Prueba TruckoRig Premium gratis</string>
     <string name="paywall_headline_full_paid">TruckoRig Premium</string>
     <string name="paywall_subhead_two_weeks">Pruébalo durante 2 semanas completas de liquidación.</string>
@@ -939,11 +914,6 @@
     <string name="premium_locked_export">Los informes CSV y PDF son parte de Premium. El resumen en texto sigue gratis.</string>
     <string name="premium_teaser_open">Abrir Premium</string>
     <string name="premium_locked_free_note">Cargas, diésel, pagos, fotos y copia de seguridad siguen gratis para siempre.</string>
-    <plurals name="trial_loads_count">
-        <item quantity="one">%d carga</item>
-        <item quantity="many">%d cargas</item>
-        <item quantity="other">%d cargas</item>
-    </plurals>
     <plurals name="premium_teaser_counted">
         <item quantity="one">Calculado con tu %d carga — ábrelo en Premium</item>
         <item quantity="many">Calculado con tus %d cargas — ábrelo en Premium</item>

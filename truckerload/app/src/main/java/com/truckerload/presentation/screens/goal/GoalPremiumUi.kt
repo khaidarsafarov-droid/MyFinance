@@ -34,8 +34,7 @@ import com.truckerload.presentation.theme.LocalBrandPalette
 /**
  * Free vs Premium on the goal tab (Gemini: "hook free, decisions in Premium").
  * Free: the goal, earned, %, remaining. Premium: pace verdict, per-day need, after-diesel,
- * breakeven, load helper, day plan, history. During the 14-day reverse trial the entitlement
- * check itself says "unlocked", so nothing here knows about trial dates or prompts.
+ * breakeven, load helper, day plan, history. The entitlement check is the store subscription.
  */
 internal data class GoalPremiumUi(val unlocked: Boolean = true, val onOpen: () -> Unit = {})
 

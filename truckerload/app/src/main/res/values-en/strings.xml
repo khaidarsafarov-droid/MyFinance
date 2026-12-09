@@ -780,32 +780,8 @@
     <string name="load_detail_deadhead_miles_label">Empty miles</string>
     <string name="premium_title">TruckoRig Premium</string>
     <string name="dashboard_premium_tag">Premium</string>
-    <string name="premium_body">The free trial costs nothing. After it, Google Play charges the price shown on the button.</string>
+    <string name="premium_body">The Google Play free trial starts when you subscribe. After it, Google Play charges the price on the button.</string>
     <string name="premium_price_pill_no_price">Billed through Google Play · cancel anytime</string>
-    <plurals name="premium_trial_badge">
-        <item quantity="one">Premium: %d day left</item>
-        <item quantity="other">Premium: %d days left</item>
-    </plurals>
-    <string name="trial_touch1_title">A week in TruckoRig: first numbers</string>
-    <string name="trial_touch1_body">In 7 days you have logged %1$s worth %2$s and %3$s on diesel.</string>
-    <string name="trial_touch1_rpm">Your average RPM is %1$s; after diesel you netted %2$s.</string>
-    <string name="trial_touch1_net">After diesel you netted %1$s.</string>
-    <string name="trial_touch1_access">Full access to analytics, the RPM map, the scanner and export stays open for %1$s more — no card, no subscription. Try it on real loads.</string>
-    <string name="trial_touch1_ok">Got it, back to work</string>
-    <string name="trial_touch2_title">Premium tools close in %1$s</string>
-    <string name="trial_touch2_body">In two weeks TruckoRig counted %1$s and %2$s gross for you, split out your diesel and built your RPM stats.</string>
-    <string name="trial_touch2_warning">In %1$s the loads journal, diesel and backup stay free forever, while after-diesel analytics, the RPM map, the PDF scanner, taxes and export move to Premium.</string>
-    <string name="trial_touch2_price_both">It costs %1$s/month (less than a truck-stop coffee) or %2$s/year.</string>
-    <string name="trial_touch2_price_month">It costs %1$s/month (less than a truck-stop coffee).</string>
-    <string name="trial_touch2_honest">No hidden charges: manage or cancel the subscription in 2 taps in Google Play.</string>
-    <string name="trial_touch2_keep">Keep Premium</string>
-    <string name="trial_touch2_later">Remind me later</string>
-    <string name="trial_touch3_title">Free trial over — your data is safe</string>
-    <string name="trial_touch3_body">All your %1$s, diesel receipts, paychecks and backups are saved and stay available free forever.</string>
-    <string name="trial_touch3_more">If you would rather see real after-diesel earnings, check the RPM map, scan documents to PDF and export tax reports, bring full access back any time.</string>
-    <string name="trial_touch3_back_price">Bring back Premium (%1$s/month)</string>
-    <string name="trial_touch3_back">Bring back Premium</string>
-    <string name="trial_touch3_stay">Stay on the free version</string>
     <string name="paywall_headline_full">Try TruckoRig Premium free</string>
     <string name="paywall_headline_full_paid">TruckoRig Premium</string>
     <string name="paywall_subhead_two_weeks">Test it on 2 full settlement weeks.</string>
@@ -931,10 +907,6 @@
     <string name="premium_locked_export">CSV and PDF reports are part of Premium. The text summary stays free.</string>
     <string name="premium_teaser_open">Open Premium</string>
     <string name="premium_locked_free_note">Loads, diesel, paychecks, photos and backup stay free forever.</string>
-    <plurals name="trial_loads_count">
-        <item quantity="one">%d load</item>
-        <item quantity="other">%d loads</item>
-    </plurals>
     <plurals name="premium_teaser_counted">
         <item quantity="one">Calculated from your %d load — open in Premium</item>
         <item quantity="other">Calculated from your %d loads — open in Premium</item>
