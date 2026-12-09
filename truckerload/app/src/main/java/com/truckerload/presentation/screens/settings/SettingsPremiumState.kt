@@ -43,7 +43,7 @@ enum class SettingsPremiumGroup {
 }
 
 object SettingsPremiumState {
-    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true): SettingsPremiumHeroModel {
+    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true) {
         val price = quote?.formattedPrice?.takeIf { it.isNotBlank() }
         val phase = when {
             subscribed -> SettingsPremiumPhase.ACTIVE
@@ -55,7 +55,10 @@ object SettingsPremiumState {
         return SettingsPremiumHeroModel(phase, shown, renews = renews)
     }
 
-    fun renewLabelRes(renews: Boolean): Int = if (renews) R.string.settings_premium_renews else R.string.settings_premium_lapses
+    fun renewLabelRes(renews: Boolean): Int = when {
+        renews -> R.string.settings_premium_renews
+        else -> R.string.settings_premium_lapses
+    }
 
     fun mark(premiumRow: Boolean, unlocked: Boolean): SettingsPremiumMark = when {
         !premiumRow -> SettingsPremiumMark.NONE
