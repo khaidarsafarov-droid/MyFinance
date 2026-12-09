@@ -188,14 +188,13 @@ class BillingManager(context: Context) {
         }
     }
 
+    @Suppress("UNUSED_PARAMETER") // Callback list is not the entitlement. refresh() re-queries Play.
     private fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                scope.launch {
-                    val active = applyPurchases(purchases.orEmpty())
-                    cache.save(active)
-                    _isSubscribed.value = active
-                }
+                // The callback list is not the full entitlement. An empty OK must not
+                // mark the driver unsubscribed. Re-query Play instead.
+                scope.launch { refresh() }
             }
 
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> start()
@@ -301,24 +300,7 @@ class BillingManager(context: Context) {
         }
     }
 
-    private fun ProductDetails.toPlayOffers(): List<PlaySubscriptionOffer> =
-        subscriptionOfferDetails.orEmpty().map { offer ->
-        PlaySubscriptionOffer(
-            offerToken = offer.offerToken,
-            offerId = offer.offerId,
-            basePlanId = offer.basePlanId,
-            offerTags = offer.offerTags.toSet(),
-            phases = offer.pricingPhases.pricingPhaseList.map { phase ->
-                PlayPricingPhase(
-                    priceAmountMicros = phase.priceAmountMicros,
-                    billingPeriod = phase.billingPeriod,
-                    billingCycleCount = phase.billingCycleCount,
-                    formattedPrice = phase.formattedPrice,
-                    priceCurrencyCode = phase.priceCurrencyCode,
-                )
-            },
-        )
-    }
+    private fun ProductDetails.toPlayOffers() = subscriptionOfferDetails.orEmpty().map(::toPlayOffer)
 
     private suspend fun connect(): Boolean {
         if (client.isReady) return true
@@ -335,6 +317,22 @@ class BillingManager(context: Context) {
         if (connected == null && pending.complete(false)) connectingRef.compareAndSet(pending, null)
         return connected == true
     }
+
+    private fun toPlayOffer(offer: ProductDetails.SubscriptionOfferDetails) = PlaySubscriptionOffer(
+        offerToken = offer.offerToken,
+        offerId = offer.offerId,
+        basePlanId = offer.basePlanId,
+        offerTags = offer.offerTags.toSet(),
+        phases = offer.pricingPhases.pricingPhaseList.map { phase ->
+            PlayPricingPhase(
+                priceAmountMicros = phase.priceAmountMicros,
+                billingPeriod = phase.billingPeriod,
+                billingCycleCount = phase.billingCycleCount,
+                formattedPrice = phase.formattedPrice,
+                priceCurrencyCode = phase.priceCurrencyCode,
+            )
+        },
+    )
 
     private fun connectionListener(created: CompletableDeferred<Boolean>) = object : BillingClientStateListener {
         override fun onBillingSetupFinished(result: BillingResult) {
