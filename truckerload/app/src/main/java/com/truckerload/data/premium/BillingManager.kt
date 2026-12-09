@@ -208,7 +208,7 @@ class BillingManager(context: Context) {
      * Неподтверждённая покупка не открывает Premium: Google отзывает её через 3 дня.
      */
     private suspend fun applyPurchases(purchases: List<Purchase>): Boolean {
-        val ours = purchases.filter { it.products.contains(PremiumPolicy.PLAY_PRODUCT_ID) }
+        val ours = purchases.filter { it.productsList.any { it.productId == PremiumPolicy.PLAY_PRODUCT_ID } }
         val purchased = ours.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
         val justAcked = mutableSetOf<String>()
         var ackFailed = false
