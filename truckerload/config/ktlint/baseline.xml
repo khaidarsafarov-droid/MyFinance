@@ -2491,6 +2491,8 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/home/HomeRoomPagingPolicy.kt">
         <error line="22" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="18" column="77" source="standard:function-signature" />
+        <error line="30" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/home/HomeScopedLoadQuery.kt">
         <error line="33" column="1" source="standard:blank-line-between-when-conditions" />
