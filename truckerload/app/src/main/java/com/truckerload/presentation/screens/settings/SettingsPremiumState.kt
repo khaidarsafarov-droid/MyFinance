@@ -43,18 +43,25 @@ enum class SettingsPremiumGroup {
 }
 
 object SettingsPremiumState {
-    @Suppress("ktlint:standard:max-line-length")
-    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true): SettingsPremiumHeroModel {
+    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true) = when {
+        subscribed -> heroModel(SettingsPremiumPhase.ACTIVE, priceText(quote), renews)
+        else -> inactiveHero(offerLoaded, quote, renews)
+    }
+
+    private fun inactiveHero(offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean) = run {
         val price = quote?.formattedPrice?.takeIf { it.isNotBlank() }
         val phase = when {
-            subscribed -> SettingsPremiumPhase.ACTIVE
             !offerLoaded || price == null -> SettingsPremiumPhase.UNKNOWN
             quote.includesFreeMonth -> SettingsPremiumPhase.FREE_MONTH
             else -> SettingsPremiumPhase.PAID
         }
-        val shown = if (phase == SettingsPremiumPhase.UNKNOWN) null else price
-        return SettingsPremiumHeroModel(phase, shown, renews = renews)
+        heroModel(phase, price, renews)
     }
+
+    private fun priceText(quote: PremiumOfferQuote?) = quote?.formattedPrice?.takeIf { it.isNotBlank() }
+
+    private fun heroModel(phase: SettingsPremiumPhase, price: String?, renews: Boolean) =
+        SettingsPremiumHeroModel(phase, if (phase == SettingsPremiumPhase.UNKNOWN) null else price, renews)
 
     fun renewLabelRes(renews: Boolean): Int = when {
         renews -> R.string.settings_premium_renews
