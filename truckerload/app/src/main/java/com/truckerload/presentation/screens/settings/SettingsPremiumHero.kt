@@ -141,19 +141,23 @@ internal fun SettingsPremiumHero(
             onPurchase = onPurchase,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
         )
-        if (model.phase != SettingsPremiumPhase.ACTIVE && model.price != null) {
+        if (SettingsPremiumState.showsRestore(model.phase)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 20.dp, end = 12.dp, top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.settings_premium_then_price, model.price),
-                    color = muted,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                    modifier = Modifier.weight(1f),
-                )
+                if (model.price != null) {
+                    Text(
+                        text = stringResource(R.string.settings_premium_then_price, model.price),
+                        color = muted,
+                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
                 Text(
                     text = stringResource(R.string.settings_premium_restore_short),
                     color = onHero,

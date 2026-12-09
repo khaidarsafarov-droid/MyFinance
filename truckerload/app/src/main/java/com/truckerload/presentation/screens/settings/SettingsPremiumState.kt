@@ -56,6 +56,9 @@ object SettingsPremiumState {
         return SettingsPremiumHeroModel(phase, price)
     }
 
+    /** Restore must stay available when Play has not priced the offer yet. */
+    fun showsRestore(phase: SettingsPremiumPhase): Boolean = phase != SettingsPremiumPhase.ACTIVE
+
     fun mark(premiumRow: Boolean, unlocked: Boolean): SettingsPremiumMark = when {
         !premiumRow -> SettingsPremiumMark.NONE
         unlocked -> SettingsPremiumMark.CROWN

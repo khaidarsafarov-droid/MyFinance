@@ -4,7 +4,9 @@ import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.premium.PremiumOfferQuote
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsPremiumStateTest {
@@ -42,6 +44,14 @@ class SettingsPremiumStateTest {
         val trial = SettingsPremiumState.hero(subscribed = false, offerLoaded = true, quote = freeMonth)
         assertEquals(SettingsPremiumPhase.FREE_MONTH, trial.phase)
         assertEquals("$2.99", trial.price)
+    }
+
+    @Test
+    fun restoreStaysAvailableUntilPremiumIsActive() {
+        assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.UNKNOWN))
+        assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.FREE_MONTH))
+        assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.PAID))
+        assertFalse(SettingsPremiumState.showsRestore(SettingsPremiumPhase.ACTIVE))
     }
 
     @Test
