@@ -12,12 +12,7 @@ enum class PremiumFeature {
     EXPORT,
 }
 
-data class PremiumStatus(
-    val subscribed: Boolean,
-    val unlocked: Boolean,
-    /** Days left in the in-app trial ([PremiumTrialPolicy.TRIAL_DAYS]); 0 when over or subscribed. */
-    val trialDaysLeft: Int = 0,
-) {
+data class PremiumStatus(val subscribed: Boolean, val unlocked: Boolean) {
     fun allows(@Suppress("UNUSED_PARAMETER") feature: PremiumFeature): Boolean = unlocked
 
     companion object {
@@ -106,19 +101,15 @@ object PremiumPolicy {
         "https://play.google.com/store/account/subscriptions?sku=$PLAY_PRODUCT_ID&package=$packageName"
 
     /**
-     * An active Play purchase covers both the store trial offer and the paid plan. The
-     * in-app trial and the optional load rule ([PremiumTrialPolicy]) unlock too.
+     * An active store purchase covers both the store's introductory trial and the paid plan.
+     * A phone with no subscription stays Free, including one that still has the old on-device
+     * trial timestamp in preferences.
      */
-    fun status(subscribed: Boolean, trialDaysLeft: Int = 0, unlockedByLoads: Boolean = false): PremiumStatus =
-        PremiumStatus(
-            subscribed = subscribed,
-            unlocked = subscribed || trialDaysLeft > 0 || unlockedByLoads,
-            trialDaysLeft = if (subscribed) 0 else trialDaysLeft,
-        )
+    fun status(subscribed: Boolean): PremiumStatus = PremiumStatus(subscribed = subscribed, unlocked = subscribed)
 }
 
 /** Google Play accepted the subscription, but the payment itself is not finished yet. */
-enum class PremiumPurchaseNotice { PENDING }
+enum class PremiumPurchaseNotice { PENDING, }
 
 /** Play's formatted price, or null. Screens show neutral copy without a number when null. */
 object PremiumOfferPrice {

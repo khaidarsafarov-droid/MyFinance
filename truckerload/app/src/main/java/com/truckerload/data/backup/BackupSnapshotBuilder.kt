@@ -7,7 +7,6 @@ import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.RpmThresholdsStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
-import com.truckerload.data.premium.PremiumTrialStore
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PaycheckRepository
@@ -74,7 +73,6 @@ object BackupSnapshotBuilder {
             loadWeekStartDay = settings.getLoadWeekStartDayOnce().calendarDay,
             dieselWeekStartDay = settings.getDieselWeekStartDayOnce().calendarDay,
             distanceUnit = settings.getExplicitDistanceUnitOnce()?.storageTag,
-            trialStartedAt = PremiumTrialStore(context).startedAtOrNull(),
         )
         val goals = WeeklyProfitGoalStore(context, userId)
         val rpm = RpmThresholdsStore(context, userId).thresholds.value
@@ -98,7 +96,6 @@ object BackupSnapshotBuilder {
             loadWeekStartDay = settings.getLoadWeekStartDayOnce().calendarDay,
             dieselWeekStartDay = settings.getDieselWeekStartDayOnce().calendarDay,
             distanceUnit = settings.getExplicitDistanceUnitOnce()?.storageTag,
-            trialStartedAt = PremiumTrialStore(context).startedAtOrNull(),
         )
     }
 

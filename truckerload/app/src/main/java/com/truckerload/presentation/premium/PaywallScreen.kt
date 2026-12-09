@@ -70,8 +70,8 @@ fun PremiumGate(
     when {
         status.allows(feature) -> content()
 
-        // After the in-app trial: the driver's own numbers stay on screen, blurred and inert.
-        // As on iOS, an empty journal has nothing to blur and gets the plain paywall.
+        // Locked Premium with a journal: the driver's own numbers stay on screen, blurred and inert.
+        // An empty journal has nothing to blur and gets the plain paywall.
         blurTeaser && loads != 0 -> PremiumBlurTeaser(feature = feature, onBack = onBack, content = content)
 
         else -> PaywallScreen(feature = feature, onBack = onBack)
@@ -291,7 +291,6 @@ fun PremiumSettingsBanner() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.premium_title), style = MaterialTheme.typography.titleMedium, color = tc.TextPrimary)
         Text(label, style = MaterialTheme.typography.bodyMedium, color = tc.TextSecondary)
-        PremiumTrialBadge(status.trialDaysLeft)
         Text(stringResource(R.string.premium_body), style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
         if (status.subscribed) {
             ManageSubscriptionButton()
