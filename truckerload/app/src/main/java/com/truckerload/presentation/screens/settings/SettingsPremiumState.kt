@@ -11,18 +11,18 @@ import kotlin.math.roundToLong
 enum class SettingsPremiumPhase {
     /** Play reports an active subscription or free-month offer. */
     ACTIVE,
+
     /** Play returned a free-month offer and a recurring price. */
     FREE_MONTH,
+
     /** Play returned only a paid price. */
     PAID,
+
     /** Offer has not loaded, or Play sent no price. */
     UNKNOWN,
 }
 
-data class SettingsPremiumHeroModel(
-    val phase: SettingsPremiumPhase,
-    val price: String?,
-)
+data class SettingsPremiumHeroModel(val phase: SettingsPremiumPhase, val price: String?)
 
 enum class SettingsPremiumMark {
     NONE,
