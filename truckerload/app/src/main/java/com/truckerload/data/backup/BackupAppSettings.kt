@@ -31,8 +31,8 @@ data class BackupAppSettings(
     /** "mi" or "km" when the driver chose. Null means no explicit choice. */
     val distanceUnit: String? = null,
     /**
-     * Start of the in-app Premium trial. Restore keeps the earlier of this and the phone's
-     * own start, so backup → reinstall → restore does not reopen the trial.
+     * Leftover from the removed on-device trial. Old backups may still carry it.
+     * Restore ignores it. New backups leave it null. Premium comes only from the store.
      */
     val trialStartedAt: Long? = null,
 )
