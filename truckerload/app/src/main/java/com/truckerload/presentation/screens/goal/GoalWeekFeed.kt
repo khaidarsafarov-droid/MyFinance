@@ -17,6 +17,7 @@ import com.truckerload.domain.money.Money
 import com.truckerload.utils.AppTime
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getPreviousWeekNumberAndYear
+import com.truckerload.utils.getWeekNumberAndYearFromTimestamp
 import com.truckerload.utils.getWeekRange
 import com.truckerload.utils.isLoadInWeek
 import com.truckerload.utils.shiftWeekNumberAndYear
@@ -118,7 +119,12 @@ private fun dayPlan(inputs: GoalWeekInputs, weekStart: LocalDate, weekEnd: Local
     )
 
 private fun weekDiesel(diesel: List<Diesel>, progress: WeeklyGoalProgress): Money = diesel
-    .filter { it.weekNumber == progress.weekNumber && it.year == progress.year }
+    .filter { fill ->
+        // Goal weeks follow the loads calendar. A fill stored under the diesel
+        // card's own week (often Monday) must still land on the week of its date.
+        val (week, year) = getWeekNumberAndYearFromTimestamp(fill.addedAt)
+        week == progress.weekNumber && year == progress.year
+    }
     .fold(Money.ZERO) { acc, fill -> acc + fill.totalAmount }
 
 /** Last closed weeks before the week on screen, newest first, judged against the current goal. */

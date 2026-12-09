@@ -3,12 +3,13 @@ package com.truckerload.presentation.premium
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
-/** The reverse trial is wired where K S asked, and nothing sells through notifications. */
+/** Premium is the store subscription. The on-device 14-day trial is not wired. */
 class PremiumTrialWiringTest {
 
     @Test
-    fun dataScreens_becomeBlurredTeasersAfterTheTrial() {
+    fun dataScreens_stayBehindTheStoreSubscription() {
         val nav = readMain("presentation/navigation/ToolsNavGraph.kt")
         listOf("ANALYTICS", "MAP", "TAX").forEach { feature ->
             val gate = "PremiumGate(PremiumFeature.$feature, onBack = { navController.popBackStack() }, "
@@ -17,31 +18,40 @@ class PremiumTrialWiringTest {
     }
 
     @Test
-    fun touchesReplaceTheFirstRunOffer() {
+    fun onDeviceTrial_isNotShownOrGranted() {
         val graph = readMain("presentation/navigation/NavGraph.kt")
-        assertTrue(graph.contains("TrialTouchHost(currentRoute)"))
+        assertFalse(graph.contains("TrialTouchHost"))
         assertFalse(graph.contains("PremiumFirstRunOffer"))
-        listOf("TrialTouchHost.kt", "TrialTouchSheet.kt", "PremiumTrialTeaser.kt").forEach { file ->
-            val source = readMain("presentation/premium/$file")
-            assertFalse(file, source.contains("Notification"))
+        listOf(
+            "presentation/premium/TrialTouchHost.kt",
+            "presentation/premium/TrialTouchSheet.kt",
+            "domain/premium/PremiumTrialPolicy.kt",
+            "data/premium/PremiumTrialStore.kt",
+            "data/premium/TrialBlockStore.kt",
+        ).forEach { relative ->
+            assertFalse(relative, mainFile(relative).exists())
         }
-    }
-
-    @Test
-    fun backup_carriesTheTrialStartAndRestoreKeepsTheEarliest() {
-        val snapshot = readMain("data/backup/BackupSnapshotBuilder.kt")
-        assertTrue(snapshot.contains("trialStartedAt = PremiumTrialStore(context)"))
-        val applier = readMain("data/backup/BackupPrefsApplier.kt")
-        assertTrue(applier.contains("PremiumTrialStore(app).mergeEarliest(started)"))
         val access = readMain("data/premium/PremiumAccess.kt")
-        assertTrue(access.contains("trial.mergeEarliest(blockStore.read())"))
+        assertFalse(access.contains("PremiumTrialStore"))
+        assertFalse(access.contains("trialDaysLeft"))
+        assertFalse(access.contains("TrialBlockStore"))
+        val policy = readMain("domain/premium/PremiumPolicy.kt")
+        assertFalse(policy.contains("trialDaysLeft"))
+        assertTrue(policy.contains("unlocked = subscribed"))
+        val applier = readMain("data/backup/BackupPrefsApplier.kt")
+        assertFalse(applier.contains("PremiumTrialStore"))
+        assertFalse(applier.contains("restoreTrialStart"))
+        val snapshot = readMain("data/backup/BackupSnapshotBuilder.kt")
+        assertFalse(snapshot.contains("PremiumTrialStore"))
     }
 
-    private fun readMain(relativePath: String): String {
+    private fun readMain(relativePath: String): String = mainFile(relativePath).readText()
+
+    private fun mainFile(relativePath: String): File {
         val candidates = listOf(
-            java.io.File("src/main/java/com/truckerload/$relativePath"),
-            java.io.File("app/src/main/java/com/truckerload/$relativePath"),
+            File("src/main/java/com/truckerload/$relativePath"),
+            File("app/src/main/java/com/truckerload/$relativePath"),
         )
-        return candidates.first { it.exists() }.readText()
+        return candidates.firstOrNull { it.exists() } ?: candidates.last()
     }
 }
