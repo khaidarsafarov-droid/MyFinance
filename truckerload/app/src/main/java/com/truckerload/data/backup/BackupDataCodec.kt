@@ -2,10 +2,14 @@ package com.truckerload.data.backup
 
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
-import com.google.gson.JsonIOException
-import com.google.gson.JsonSyntaxException
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.google.gson.Strictness
+import com.google.gson.stream.JsonReader
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.UnitPrice
+import java.io.StringReader
 import java.nio.charset.StandardCharsets
 
 /** Pure JSON codec for [BackupData] — unit-testable without Room/Android. */
@@ -33,21 +37,84 @@ object BackupDataCodec {
     fun decode(json: String): BackupData {
         val stripped = stripBom(json).trim()
         if (stripped.isEmpty()) throw BackupRestoreException.InvalidFormat()
-        val parsed = try {
-            gson.fromJson(stripped, BackupData::class.java)
-        } catch (_: JsonSyntaxException) {
-            throw BackupRestoreException.Corrupted()
-        } catch (_: JsonIOException) {
-            throw BackupRestoreException.Corrupted()
-        } catch (_: IllegalStateException) {
-            throw BackupRestoreException.Corrupted()
-        } ?: throw BackupRestoreException.Corrupted()
-
+        val normalized = strictObject(stripped)
+        val parsed = readBackup(normalized)
+        ensureListsPresent(parsed)
         val schema = resolveSchemaVersion(parsed)
         if (schema > BackupSchema.CURRENT) {
             throw BackupRestoreException.SchemaTooNew(schema)
         }
         return parsed.copy(schemaVersion = schema, version = schema)
+    }
+
+    private fun strictObject(stripped: String): JsonObject {
+        val root = parseRoot(stripped)
+        if (!root.isJsonObject || FORMAT_KEYS.none { root.asJsonObject.has(it) }) {
+            throw BackupRestoreException.InvalidFormat()
+        }
+        val obj = root.asJsonObject
+        rejectNonArrays(obj, LIST_KEYS)
+        return fillMissingLists(obj)
+    }
+
+    private fun parseRoot(stripped: String) = runCatching {
+        val reader = JsonReader(StringReader(stripped))
+        // parseReader turns LEGACY_STRICT into lenient and would accept "not-json".
+        reader.setStrictness(Strictness.STRICT)
+        JsonParser.parseReader(reader)
+    }.getOrElse { throw BackupRestoreException.Corrupted() }
+
+    private fun readBackup(normalized: JsonObject): BackupData =
+        runCatching { gson.fromJson(normalized, BackupData::class.java) }
+            .getOrElse { throw BackupRestoreException.Corrupted() }
+            ?: throw BackupRestoreException.Corrupted()
+
+    /** Gson can leave a Kotlin list null. Fail here instead of crashing the restore screen. */
+    private fun ensureListsPresent(parsed: BackupData) {
+        try {
+            parsed.loads.forEach { load ->
+                load.id.length
+                load.stops.size
+                load.penalties.size
+            }
+            parsed.paychecks.size
+            parsed.diesel.size
+            parsed.maintenanceTasks.size
+            parsed.maintenanceArchive.size
+        } catch (_: NullPointerException) {
+            throw BackupRestoreException.Corrupted()
+        }
+    }
+
+    private fun rejectNonArrays(obj: JsonObject, keys: List<String>) {
+        for (key in keys) {
+            if (!obj.has(key)) continue
+            val value = obj.get(key)
+            if (value == null || value.isJsonNull || !value.isJsonArray) {
+                throw BackupRestoreException.InvalidFormat()
+            }
+        }
+    }
+
+    private fun fillMissingLists(obj: JsonObject): JsonObject {
+        val copy = obj.deepCopy()
+        for (key in LIST_KEYS) {
+            if (!copy.has(key) && key in REQUIRED_LISTS) copy.add(key, JsonArray())
+        }
+        val loads = copy.get("loads")
+        if (loads != null && loads.isJsonArray) fillLoadLists(loads.asJsonArray)
+        return copy
+    }
+
+    private fun fillLoadLists(loads: JsonArray) {
+        for (element in loads) {
+            if (!element.isJsonObject) throw BackupRestoreException.InvalidFormat()
+            val load = element.asJsonObject
+            rejectNonArrays(load, NESTED_LISTS)
+            for (key in NESTED_LISTS) {
+                if (!load.has(key)) load.add(key, JsonArray())
+            }
+        }
     }
 
     fun resolveSchemaVersion(data: BackupData): Int = when {
@@ -57,6 +124,27 @@ object BackupDataCodec {
     }
 
     fun stripBom(text: String): String = text.removePrefix("\uFEFF")
+
+    private val FORMAT_KEYS = listOf("schemaVersion", "version", "loads", "paychecks", "diesel")
+    private val LIST_KEYS = listOf(
+        "loads",
+        "paychecks",
+        "diesel",
+        "maintenanceTasks",
+        "maintenanceArchive",
+        "miscExpenses",
+        "perDiemOverrides",
+        "photos",
+        "scans",
+    )
+    private val REQUIRED_LISTS = listOf(
+        "loads",
+        "paychecks",
+        "diesel",
+        "maintenanceTasks",
+        "maintenanceArchive",
+    )
+    private val NESTED_LISTS = listOf("stops", "penalties")
 
     fun stripUtf8Bom(bytes: ByteArray): ByteArray {
         if (bytes.size >= 3 &&

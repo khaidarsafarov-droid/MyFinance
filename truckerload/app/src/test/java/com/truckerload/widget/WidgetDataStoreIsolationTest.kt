@@ -54,6 +54,21 @@ class WidgetDataStoreIsolationTest {
     }
 
     @Test
+    fun saveSkipsWhenOnlyTheClockMoved() {
+        val context = RuntimeEnvironment.getApplication()
+        AuthStore(context).logout()
+        val first = WidgetStats(loadsCount = 2, weekLabel = "W", updatedAtMillis = 10L)
+        WidgetDataStore.save(context, first)
+        WidgetDataStore.save(context, first.copy(updatedAtMillis = 99L))
+        assertEquals(10L, WidgetDataStore.load(context).updatedAtMillis)
+        assertEquals(2, WidgetDataStore.load(context).loadsCount)
+
+        WidgetDataStore.save(context, first.copy(loadsCount = 3, updatedAtMillis = 100L))
+        assertEquals(3, WidgetDataStore.load(context).loadsCount)
+        assertEquals(100L, WidgetDataStore.load(context).updatedAtMillis)
+    }
+
+    @Test
     fun legacyCacheIsHandedOverOnlyOnce() {
         val context = RuntimeEnvironment.getApplication()
         val legacy = context.getSharedPreferences("truckerload_widget", android.content.Context.MODE_PRIVATE)
