@@ -53,20 +53,15 @@ object SettingsPremiumState {
         quote: PremiumOfferQuote?,
         renews: Boolean = true,
     ): SettingsPremiumHeroModel {
-        if (subscribed) {
-            return SettingsPremiumHeroModel(
-                SettingsPremiumPhase.ACTIVE,
-                quote?.formattedPrice?.takeIf { it.isNotBlank() },
-                renews = renews,
-            )
+        val price = quote?.formattedPrice?.takeIf { it.isNotBlank() }
+        val phase = when {
+            subscribed -> SettingsPremiumPhase.ACTIVE
+            !offerLoaded || price == null -> SettingsPremiumPhase.UNKNOWN
+            quote.includesFreeMonth -> SettingsPremiumPhase.FREE_MONTH
+            else -> SettingsPremiumPhase.PAID
         }
-        if (!offerLoaded) return SettingsPremiumHeroModel(SettingsPremiumPhase.UNKNOWN, null)
-        val price = quote?.formattedPrice?.takeIf { it.isNotBlank() } ?: return SettingsPremiumHeroModel(
-            SettingsPremiumPhase.UNKNOWN,
-            null,
-        )
-        val phase = if (quote.includesFreeMonth) SettingsPremiumPhase.FREE_MONTH else SettingsPremiumPhase.PAID
-        return SettingsPremiumHeroModel(phase, price)
+        val shown = if (phase == SettingsPremiumPhase.UNKNOWN) null else price
+        return SettingsPremiumHeroModel(phase, shown, renews = renews)
     }
 
     fun renewLabelRes(renews: Boolean): Int =
