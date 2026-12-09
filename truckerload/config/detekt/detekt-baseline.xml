@@ -62,7 +62,7 @@
     <ID>CyclomaticComplexMethod:DieselReceiptExtractor.kt$DieselReceiptExtractor$private fun harvestAdjacent( lines: List&lt;String&gt;, sink: (Double?, Double?, Double?, Double?) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:DieselSpreadsheetParser.kt$DieselSpreadsheetParser$private fun parseDataRow(row: List&lt;String&gt;, columns: ColumnMap): ParsedDieselFill?</ID>
     <ID>CyclomaticComplexMethod:DrawerIcons.kt$internal fun drawerIcon(destination: DrawerDestination, selected: Boolean): ImageVector</ID>
-    <ID>CyclomaticComplexMethod:EditLoadForm.kt$EditLoadForm$fun apply( original: Load, form: EditLoadFormState, metric: Boolean = false, nowMillis: Long, ): Load?</ID>
+    <ID>CyclomaticComplexMethod:EditLoadForm.kt$EditLoadForm$fun apply( original: Load, form: EditLoadFormState, metric: Boolean = false, nowMillis: Long, focusFinish: Boolean = false, ): Load?</ID>
     <ID>CyclomaticComplexMethod:EditLoadViewModel.kt$EditLoadViewModel$private fun load()</ID>
     <ID>CyclomaticComplexMethod:ImportDocumentHandler.kt$ImportDocumentHandler$suspend fun handle( chatId: String, fileId: String, fileName: String?, mimeType: String?, fileSize: Long?, telegramApi: TelegramApi, ): String</ID>
     <ID>CyclomaticComplexMethod:ImportMessageHandler.kt$ImportMessageHandler$suspend fun handle( chatId: String, rawText: String, telegramApi: TelegramApi, ): String</ID>
@@ -1469,7 +1469,7 @@
     <ID>ReturnCount:DuplicateAuditUseCase.kt$DuplicateAuditUseCase$private fun areDuplicateLoads(keeper: Load, candidate: Load): Boolean</ID>
     <ID>ReturnCount:DuplicateChecker.kt$DuplicateChecker$internal fun isLikelySameLoad(existing: Load, incoming: Load): Boolean</ID>
     <ID>ReturnCount:DuplicateChecker.kt$DuplicateChecker$suspend fun checkDuplicate(parsedLoad: Load): DuplicateResult</ID>
-    <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$fun apply( original: Load, form: EditLoadFormState, metric: Boolean = false, nowMillis: Long, ): Load?</ID>
+    <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$fun apply( original: Load, form: EditLoadFormState, metric: Boolean = false, nowMillis: Long, focusFinish: Boolean = false, ): Load?</ID>
     <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$fun finishText(load: Load, focusFinish: Boolean, nowMillis: Long): String</ID>
     <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$private fun milesOk(original: Load, text: String, metric: Boolean): Boolean</ID>
     <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$private fun resolveMiles(original: Load, text: String, metric: Boolean): Double</ID>

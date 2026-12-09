@@ -1,6 +1,5 @@
 package com.truckerload.domain.premium
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,15 +15,13 @@ class PremiumPolicyTest {
     }
 
     @Test
-    fun inAppTrial_unlocksEverythingWithoutASubscription() {
-        val status = PremiumPolicy.status(subscribed = false, trialDaysLeft = 3)
-        assertTrue(status.unlocked)
+    fun freshInstall_withoutSubscription_isNotPremium() {
+        val status = PremiumPolicy.status(subscribed = false)
         assertFalse(status.subscribed)
-        assertTrue(status.allows(PremiumFeature.TELEGRAM))
-        assertEquals(3, status.trialDaysLeft)
-        assertEquals(0, PremiumPolicy.status(subscribed = true, trialDaysLeft = 3).trialDaysLeft)
-        assertTrue(PremiumPolicy.status(subscribed = false, unlockedByLoads = true).unlocked)
-        assertFalse(PremiumPolicy.status(subscribed = false, trialDaysLeft = 0).unlocked)
+        assertFalse(status.unlocked)
+        PremiumFeature.entries.forEach { feature ->
+            assertFalse(feature.name, status.allows(feature))
+        }
     }
 
     @Test
