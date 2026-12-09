@@ -44,8 +44,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import android.content.ComponentCallbacks2
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
@@ -62,7 +64,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.util.concurrent.atomic.AtomicBoolean
+import java.lang.ref.SoftReference
 import java.util.concurrent.atomic.AtomicReference
 
 private val STATE_NAME_TO_ABBR = mapOf(
@@ -141,6 +143,7 @@ fun GoogleMapsHeatmapCard(
     val onStateSelectedState = rememberUpdatedState(onStateSelected)
     val selectedStroke = LocalBrandPalette.current.goldEnd.toArgb()
     val darkMap = MaterialTheme.colorScheme.background.luminance() < DARK_MAP_LUMINANCE
+    val mapBackground = MaterialTheme.colorScheme.background.toArgb()
     var googleMapRef by remember { mutableStateOf<GoogleMap?>(null) }
 
     Card(
@@ -205,37 +208,15 @@ fun GoogleMapsHeatmapCard(
                     styledStroke = selectedStroke
                 }
 
-                DisposableEffect(lifecycleOwner) {
-                    val observer = LifecycleEventObserver { _, event ->
-                        when (event) {
-                            Lifecycle.Event.ON_START -> mapView?.onStart()
-                            Lifecycle.Event.ON_RESUME -> mapView?.onResume()
-                            Lifecycle.Event.ON_PAUSE -> mapView?.onPause()
-                            Lifecycle.Event.ON_STOP -> mapView?.onStop()
-                            Lifecycle.Event.ON_DESTROY -> mapView?.onDestroy()
-                            else -> {}
-                        }
-                    }
-                    lifecycleOwner.lifecycle.addObserver(observer)
-                    onDispose {
-                        lifecycleOwner.lifecycle.removeObserver(observer)
-                        // FIX: leaving the Map screen while Activity lives never fired ON_DESTROY
-                        geoJsonLayer?.removeLayerFromMap()
-                        geoJsonLayer = null
-                        mapView?.onPause()
-                        mapView?.onStop()
-                        mapView?.onDestroy()
-                        mapView = null
-                    }
-                }
-
                 LaunchedEffect(darkMap, googleMapRef) {
                     googleMapRef?.setMapStyle(mapStyleOptions(darkMap))
                 }
 
                 AndroidView(
                     factory = { ctx ->
-                        MapView(ctx).apply {
+                        val options = GoogleMapOptions().backgroundColor(mapBackground)
+                        MapView(ctx, options).apply {
+                            setBackgroundColor(mapBackground)
                             onCreate(null)
                             mapView = this
                             // Prefer map gestures over parent vertical scroll.
@@ -271,6 +252,60 @@ fun GoogleMapsHeatmapCard(
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
+
+                val boundMap = mapView
+                DisposableEffect(lifecycleOwner, boundMap) {
+                    val mv = boundMap ?: return@DisposableEffect onDispose {}
+                    // 0 idle, 1 started, 2 resumed. Avoid a second onDestroy from the activity.
+                    val phase = intArrayOf(0)
+                    fun sync(event: Lifecycle.Event) {
+                        when (event) {
+                            Lifecycle.Event.ON_START -> {
+                                mv.onStart()
+                                phase[0] = 1
+                            }
+                            Lifecycle.Event.ON_RESUME -> {
+                                mv.onResume()
+                                phase[0] = 2
+                            }
+                            Lifecycle.Event.ON_PAUSE -> {
+                                if (phase[0] == 2) mv.onPause()
+                                if (phase[0] > 0) phase[0] = 1
+                            }
+                            Lifecycle.Event.ON_STOP -> {
+                                if (phase[0] >= 1) mv.onStop()
+                                phase[0] = 0
+                            }
+                            else -> Unit
+                        }
+                    }
+                    val observer = LifecycleEventObserver { _, event -> sync(event) }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    mapViewCatchUp(lifecycleOwner.lifecycle.currentState).forEach { sync(it) }
+                    val lowMem = object : ComponentCallbacks2 {
+                        override fun onConfigurationChanged(newConfig: android.content.res.Configuration) = Unit
+                        override fun onLowMemory() {
+                            mv.onLowMemory()
+                        }
+                        override fun onTrimMemory(level: Int) {
+                            if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+                                mv.onLowMemory()
+                                cachedGeoJson.set(null)
+                            }
+                        }
+                    }
+                    appContext.registerComponentCallbacks(lowMem)
+                    onDispose {
+                        appContext.unregisterComponentCallbacks(lowMem)
+                        lifecycleOwner.lifecycle.removeObserver(observer)
+                        geoJsonLayer?.removeLayerFromMap()
+                        geoJsonLayer = null
+                        if (phase[0] == 2) mv.onPause()
+                        if (phase[0] >= 1) mv.onStop()
+                        mv.onDestroy()
+                        if (mapView === mv) mapView = null
+                    }
+                }
 
                 if (onExpandClick != null) {
                     IconButton(
@@ -351,10 +386,16 @@ private fun LegendSwatch(fill: Int, labelRes: Int) {
     }
 }
 
-private val cachedGeoJson = AtomicReference<JSONObject?>()
-private val geoJsonCacheReady = AtomicBoolean(false)
+private val cachedGeoJson = AtomicReference<SoftReference<JSONObject>?>()
 
-private fun peekCachedGeoJson(): JSONObject? = if (geoJsonCacheReady.get()) cachedGeoJson.get() else null
+private fun peekCachedGeoJson(): JSONObject? = cachedGeoJson.get()?.get()
+
+/** Events MapView missed because the observer is attached after the activity is already resumed. */
+internal fun mapViewCatchUp(state: Lifecycle.State): List<Lifecycle.Event> = when {
+    state.isAtLeast(Lifecycle.State.RESUMED) -> listOf(Lifecycle.Event.ON_START, Lifecycle.Event.ON_RESUME)
+    state.isAtLeast(Lifecycle.State.STARTED) -> listOf(Lifecycle.Event.ON_START)
+    else -> emptyList()
+}
 
 private fun loadGeoJsonFromRaw(context: Context): JSONObject? = peekCachedGeoJson() ?: synchronized(cachedGeoJson) {
     peekCachedGeoJson() ?: run {
@@ -368,8 +409,7 @@ private fun loadGeoJsonFromRaw(context: Context): JSONObject? = peekCachedGeoJso
             logFailure("GoogleMapsHeatmap", "state outlines failed", e)
             null
         }
-        cachedGeoJson.set(parsed)
-        geoJsonCacheReady.set(true)
+        if (parsed != null) cachedGeoJson.set(SoftReference(parsed))
         parsed
     }
 }
