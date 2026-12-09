@@ -19,6 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLocale
@@ -41,7 +44,14 @@ fun DieselQuickAddScreen(onDone: () -> Unit, onCancel: () -> Unit, imeBottom: Dp
     val tc = LocalTruckColors.current
     val locale = LocalLocale.current.platformLocale
 
-    DieselLocationPermissionEffect(onGranted = viewModel::ensureLocation)
+    var locationDenied by remember { mutableStateOf(false) }
+    DieselLocationPermissionEffect(
+        onGranted = {
+            locationDenied = false
+            viewModel.ensureLocation()
+        },
+        onDenied = { locationDenied = true },
+    )
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {
@@ -93,6 +103,7 @@ fun DieselQuickAddScreen(onDone: () -> Unit, onCancel: () -> Unit, imeBottom: Dp
                 onImagePicked = viewModel::scanReceipt,
                 compact = false,
                 onSubmit = viewModel::save,
+                locationDenied = locationDenied,
             )
             uiState.error?.let { error ->
                 Text(

@@ -36,16 +36,14 @@ import java.io.File
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 @Composable
-fun DieselLocationPermissionEffect(onGranted: () -> Unit) {
+fun DieselLocationPermissionEffect(onGranted: () -> Unit, onDenied: () -> Unit = {}) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { grants ->
-        if (grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+        val allowed = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
             grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        ) {
-            onGranted()
-        }
+        if (allowed) onGranted() else onDenied()
     }
     LaunchedEffect(Unit) {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==

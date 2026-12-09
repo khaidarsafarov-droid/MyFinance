@@ -72,7 +72,14 @@ fun AddDieselScreen(
     var datePickerThenTime by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
-    DieselLocationPermissionEffect(onGranted = viewModel::ensureLocation)
+    var locationDenied by remember { mutableStateOf(false) }
+    DieselLocationPermissionEffect(
+        onGranted = {
+            locationDenied = false
+            viewModel.ensureLocation()
+        },
+        onDenied = { locationDenied = true },
+    )
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {
@@ -200,6 +207,7 @@ fun AddDieselScreen(
                 onLocationChange = viewModel::setLocationText,
                 onImagePicked = viewModel::scanReceipt,
                 onSubmit = viewModel::openSaveDialog,
+                locationDenied = locationDenied,
             )
         }
     }
@@ -215,6 +223,7 @@ private fun DieselEntryForm(
     onLocationChange: (String) -> Unit,
     onImagePicked: (Uri) -> Unit,
     onSubmit: () -> Unit,
+    locationDenied: Boolean = false,
 ) {
     val tc = LocalTruckColors.current
     BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -255,6 +264,7 @@ private fun DieselEntryForm(
                 onLocationChange = onLocationChange,
                 onImagePicked = onImagePicked,
                 onSubmit = onSubmit,
+                locationDenied = locationDenied,
             )
         }
     }
