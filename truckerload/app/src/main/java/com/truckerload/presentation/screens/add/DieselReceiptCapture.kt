@@ -36,9 +36,9 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import java.io.File
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
-@Composable
 internal val LocalDieselLocationDenied = staticCompositionLocalOf { false }
 
+@Composable
 fun DieselLocationPermissionEffect(onGranted: () -> Unit, onDenied: () -> Unit = {}) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(
