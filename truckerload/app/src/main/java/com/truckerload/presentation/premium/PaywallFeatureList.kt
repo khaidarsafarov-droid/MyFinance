@@ -36,7 +36,7 @@ import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 
 private const val TERMS_URL = "https://khaidarsafarov-droid.github.io/MyFinance/release/terms/"
-private const val PRIVACY_URL = "https://khaidarsafarov-droid.github.io/MyFinance/privacy/"
+internal const val PRIVACY_URL = "https://khaidarsafarov-droid.github.io/MyFinance/privacy/"
 
 /** Gold price chip on the indigo hero. The number is always Play's formatted price. */
 @Composable
