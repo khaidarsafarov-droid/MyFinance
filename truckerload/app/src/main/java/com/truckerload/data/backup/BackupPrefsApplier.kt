@@ -9,8 +9,6 @@ import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.RpmThresholdsStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
-import com.truckerload.data.premium.PremiumAccess
-import com.truckerload.data.premium.PremiumTrialStore
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.DistanceUnit
@@ -22,12 +20,6 @@ import com.truckerload.utils.AppLanguageManager
 
 /** Restores portable prefs from [BackupAppSettings] into the active account. */
 object BackupPrefsApplier {
-
-    /** Keep the earlier trial start, so backup → reinstall → restore does not reopen the trial. */
-    private fun restoreTrialStart(app: Context, started: Long) {
-        PremiumTrialStore(app).mergeEarliest(started)
-        PremiumAccess.get(app).reevaluateTrial()
-    }
 
     suspend fun apply(context: Context, settings: BackupAppSettings?) {
         if (settings == null) return
@@ -69,7 +61,6 @@ object BackupPrefsApplier {
             DistanceUnitPolicy.resolve(explicitUnit, AppLanguageManager.getCurrentLanguageCode()),
         )
 
-        settings.trialStartedAt?.let { restoreTrialStart(app, it) }
         val userId = AuthStore(app).currentUserIdOrNull() ?: return
         settings.weeklyProfitGoal?.takeIf { it > 0 }?.let { goal ->
             WeeklyProfitGoalStore(app, userId).save(goal)

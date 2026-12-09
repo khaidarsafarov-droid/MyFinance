@@ -17,6 +17,7 @@ import com.truckerload.data.backup.BackupDataCodec
 import com.truckerload.data.backup.BackupPrefsApplier
 import com.truckerload.data.backup.BackupRestoreException
 import com.truckerload.data.backup.BackupRestoreParser
+import com.truckerload.data.backup.BackupRestorePreview
 import com.truckerload.data.backup.BackupRoomApplier
 import com.truckerload.data.backup.BackupSchema
 import com.truckerload.data.backup.BackupSnapshotBuilder
@@ -273,6 +274,20 @@ object BackupService {
             Intent.createChooser(intent, appContext.getString(R.string.settings_backup_share_title))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
+    }
+
+    /** Reads the file counts without writing the journal. */
+    fun peekFile(file: File): Result<BackupRestorePreview> = runCatching {
+        val head = ByteArray(BackupArchive.ZIP_MAGIC.size)
+        file.inputStream().use { input -> input.read(head) }
+        val archive = BackupArchive.isZip(head)
+        val json = if (archive) {
+            file.inputStream().use { input -> BackupArchive.readJson(input, MAX_RESTORE_BYTES) }
+        } else {
+            val bytes = file.inputStream().use { input -> input.readCapped(MAX_RESTORE_BYTES) }
+            BackupRestoreParser.parseToJson(bytes).getOrThrow()
+        }
+        BackupRestorePreview.from(BackupDataCodec.decode(json), archive)
     }
 
     suspend fun restoreFromUri(

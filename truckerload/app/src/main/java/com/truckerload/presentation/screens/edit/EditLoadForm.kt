@@ -91,6 +91,7 @@ object EditLoadForm {
         form: EditLoadFormState,
         metric: Boolean = false,
         nowMillis: Long,
+        focusFinish: Boolean = false,
     ): Load? {
         if (!rateOk(original, form.totalRate) || !milesOk(original, form.totalMiles, metric)) return null
         val dispute = form.disputeLoad
@@ -106,7 +107,7 @@ object EditLoadForm {
             pointA = form.pointA,
             pointB = form.pointB,
             equipmentType = form.equipmentType,
-            actualFinishDate = resolveFinish(original, form.finishDate),
+            actualFinishDate = resolveFinish(original, form.finishDate, focusFinish),
             isDispute = dispute.isDispute,
             disputeResponseDate = dispute.disputeResponseDate,
             disputeCompleted = dispute.disputeCompleted,
@@ -171,9 +172,11 @@ object EditLoadForm {
         return if (stored == original.totalMiles) original.totalMiles else stored
     }
 
-    private fun resolveFinish(original: Load, text: String): String? {
+    private fun resolveFinish(original: Load, text: String, focusFinish: Boolean): String? {
         val baseline = finishText(original, focusFinish = false, nowMillis = 0L)
-        if (text == baseline) return original.actualFinishDate
+        // The Finish chip prefills the stop time. That text matches the "untouched"
+        // baseline, but the driver just asked to save it as the actual finish.
+        if (!focusFinish && text == baseline) return original.actualFinishDate
         return ActualFinishDate.normalize(text)
     }
 

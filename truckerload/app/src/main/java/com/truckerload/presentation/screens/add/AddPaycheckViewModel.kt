@@ -19,7 +19,6 @@ import com.truckerload.utils.applyUtcDatePickerDay
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getMillisForWeek
 import com.truckerload.utils.getWeekNumberAndYearFromDate
-import com.truckerload.utils.getWeekNumberAndYearFromTimestamp
 import com.truckerload.utils.getWeekRange
 import com.truckerload.utils.shiftWeekNumberAndYear
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -74,6 +73,19 @@ data class AddPaycheckUiState(
 
 /** What the "Replace / Cancel" dialog shows: the week and both net amounts. */
 data class PaycheckReplacePrompt(val weekLabel: String, val existingNet: Money, val newNet: Double)
+
+/**
+ * The week the driver picked with the arrows, plus the deposit clock from the save dialog.
+ * Changing that clock must not move the paycheck into another reporting week.
+ */
+internal data class PaycheckDepositEdit(
+    val weekNumber: Int,
+    val year: Int,
+    val recordedAtMillis: Long,
+)
+
+internal fun PaycheckDepositEdit.withRecordedAt(millis: Long): PaycheckDepositEdit =
+    copy(recordedAtMillis = millis)
 
 @HiltViewModel
 class AddPaycheckViewModel @Inject constructor(
@@ -506,18 +518,13 @@ class AddPaycheckViewModel @Inject constructor(
     }
 
     private fun setRecordedAtMillis(value: Long) {
-        val (weekNumber, year) = getWeekNumberAndYearFromTimestamp(value)
-        savedStateHandle[KEY_RECORDED_AT_MILLIS] = value
-        savedStateHandle[KEY_WEEK_NUMBER] = weekNumber
-        savedStateHandle[KEY_YEAR] = year
-        _uiState.update {
-            it.copy(
-                recordedAtMillis = value,
-                weekNumber = weekNumber,
-                year = year,
-                error = null,
-            )
-        }
+        val kept = PaycheckDepositEdit(
+            weekNumber = _uiState.value.weekNumber,
+            year = _uiState.value.year,
+            recordedAtMillis = _uiState.value.recordedAtMillis,
+        ).withRecordedAt(value)
+        savedStateHandle[KEY_RECORDED_AT_MILLIS] = kept.recordedAtMillis
+        _uiState.update { it.copy(recordedAtMillis = kept.recordedAtMillis, error = null) }
     }
 
     companion object {
