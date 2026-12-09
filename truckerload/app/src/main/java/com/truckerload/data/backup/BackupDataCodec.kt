@@ -4,11 +4,17 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonIOException
 import com.google.gson.JsonSyntaxException
+import com.truckerload.domain.money.Money
+import com.truckerload.domain.money.UnitPrice
 import java.nio.charset.StandardCharsets
 
 /** Pure JSON codec for [BackupData] — unit-testable without Room/Android. */
 object BackupDataCodec {
-    val gson: Gson = GsonBuilder().disableHtmlEscaping().create()
+    val gson: Gson = GsonBuilder()
+        .disableHtmlEscaping()
+        .registerTypeAdapter(Money::class.java, MoneyBackupAdapter)
+        .registerTypeAdapter(UnitPrice::class.java, UnitPriceBackupAdapter)
+        .create()
 
     private val utf8Bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
 

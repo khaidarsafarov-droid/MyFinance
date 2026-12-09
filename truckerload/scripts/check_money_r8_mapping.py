@@ -58,6 +58,14 @@ def renamed_field(block: list[str], field: str) -> str | None:
     return None
 
 
+def class_kept(lines: list[str], class_name: str) -> bool:
+    prefix = class_name + " -> "
+    for line in lines:
+        if line.startswith(prefix):
+            return line.split("->", 1)[1].strip().rstrip(":") == class_name
+    return False
+
+
 def main() -> int:
     root = Path(sys.argv[1] if len(sys.argv) > 1 else "app/build")
     maps = mapping_files(root)
@@ -68,21 +76,23 @@ def main() -> int:
     lines = chosen.read_text(encoding="utf-8", errors="replace").splitlines()
     print(f"using {chosen}")
     for class_name, field in REQUIRED:
-        block = class_block(lines, class_name)
-        if not block:
-            print(f"{class_name} missing from {chosen}", file=sys.stderr)
+        if not class_kept(lines, class_name):
+            print(f"{class_name} was renamed or removed in {chosen}", file=sys.stderr)
             return 1
+        block = class_block(lines, class_name)
         renamed = renamed_field(block, field)
-        if renamed is None:
-            print(f"{class_name}.{field} missing from {chosen}", file=sys.stderr)
-            print("nearby lines:", file=sys.stderr)
-            for line in block[:12]:
+        has_init = any("<init>(long)" in line for line in block)
+        if renamed == field:
+            print(f"{class_name}.{field} kept")
+            continue
+        # Kotlin value classes keep the payload on <init>(long). Gson backup uses
+        # MoneyBackupAdapter / UnitPriceBackupAdapter, not reflective field names.
+        if not has_init:
+            print(f"{class_name} has no <init>(long) in {chosen}", file=sys.stderr)
+            for line in block[:20]:
                 print(line, file=sys.stderr)
             return 1
-        if renamed != field:
-            print(f"{class_name}.{field} renamed to {renamed}", file=sys.stderr)
-            return 1
-        print(f"{class_name}.{field} kept")
+        print(f"{class_name} kept; payload is <init>(long), not a mapped {field} field")
     return 0
 
 
