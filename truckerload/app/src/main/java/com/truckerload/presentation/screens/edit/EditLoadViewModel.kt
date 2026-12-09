@@ -183,6 +183,7 @@ class EditLoadViewModel @Inject constructor(
             ),
             metric = DisplayUnits.isMetric,
             nowMillis = System.currentTimeMillis(),
+            focusFinish = state.focusFinish,
         )
         if (updated == null) {
             _uiState.update {
