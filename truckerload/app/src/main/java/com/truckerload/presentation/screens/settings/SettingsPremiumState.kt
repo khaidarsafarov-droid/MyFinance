@@ -21,6 +21,8 @@ enum class SettingsPremiumPhase {
 data class SettingsPremiumHeroModel(
     val phase: SettingsPremiumPhase,
     val price: String?,
+    /** False when Play says the active purchase will not renew. Ignored unless [phase] is ACTIVE. */
+    val renews: Boolean = true,
 )
 
 enum class SettingsPremiumMark {
@@ -43,9 +45,18 @@ enum class SettingsPremiumGroup {
 }
 
 object SettingsPremiumState {
-    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?): SettingsPremiumHeroModel {
+    fun hero(
+        subscribed: Boolean,
+        offerLoaded: Boolean,
+        quote: PremiumOfferQuote?,
+        renews: Boolean = true,
+    ): SettingsPremiumHeroModel {
         if (subscribed) {
-            return SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, quote?.formattedPrice?.takeIf { it.isNotBlank() })
+            return SettingsPremiumHeroModel(
+                SettingsPremiumPhase.ACTIVE,
+                quote?.formattedPrice?.takeIf { it.isNotBlank() },
+                renews = renews,
+            )
         }
         if (!offerLoaded) return SettingsPremiumHeroModel(SettingsPremiumPhase.UNKNOWN, null)
         val price = quote?.formattedPrice?.takeIf { it.isNotBlank() } ?: return SettingsPremiumHeroModel(
@@ -55,6 +66,9 @@ object SettingsPremiumState {
         val phase = if (quote.includesFreeMonth) SettingsPremiumPhase.FREE_MONTH else SettingsPremiumPhase.PAID
         return SettingsPremiumHeroModel(phase, price)
     }
+
+    fun renewLabelRes(renews: Boolean): Int =
+        if (renews) R.string.settings_premium_renews else R.string.settings_premium_lapses
 
     fun mark(premiumRow: Boolean, unlocked: Boolean): SettingsPremiumMark = when {
         !premiumRow -> SettingsPremiumMark.NONE

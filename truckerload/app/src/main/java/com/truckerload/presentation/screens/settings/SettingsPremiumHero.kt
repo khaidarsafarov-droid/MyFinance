@@ -221,7 +221,7 @@ private fun StatusLine(model: SettingsPremiumHeroModel, muted: Color, modifier: 
         }
         if (active) {
             Text(
-                text = stringResource(R.string.settings_premium_renews),
+                text = stringResource(SettingsPremiumState.renewLabelRes(model.renews)),
                 color = muted,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(start = 8.dp),

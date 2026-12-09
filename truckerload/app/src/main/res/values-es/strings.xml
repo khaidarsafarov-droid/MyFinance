@@ -888,6 +888,7 @@
     <string name="settings_premium_active_chip">Activa</string>
     <string name="settings_premium_inactive_chip">No activa</string>
     <string name="settings_premium_renews">se renueva en Google Play</string>
+    <string name="settings_premium_lapses">acceso hasta el fin del periodo, no se renueva</string>
     <string name="settings_premium_manage_short">Gestionar suscripción</string>
     <string name="settings_premium_trial_title">Prueba gratis</string>
     <string name="settings_premium_try_free">Empezar prueba gratis</string>

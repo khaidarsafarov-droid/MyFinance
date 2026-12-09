@@ -51,6 +51,11 @@ class PremiumAccess private constructor(context: Context) {
     private val purchaseNoticeState = MutableStateFlow<PremiumPurchaseNotice?>(null)
     val purchaseNotice: StateFlow<PremiumPurchaseNotice?> = purchaseNoticeState
 
+    private val autoRenewsState = MutableStateFlow(true)
+
+    /** False only after Play reports an active purchase that will not renew. */
+    val autoRenews: StateFlow<Boolean> = autoRenewsState
+
     private val trialDaysLeft = MutableStateFlow(0)
     private val unlockedByLoads = MutableStateFlow(false)
 
@@ -242,15 +247,17 @@ class PremiumAccess private constructor(context: Context) {
         val billing = BillingManager(appContext)
         val trial = PremiumTrialStore(appContext)
         val days = trial.daysLeft(System.currentTimeMillis(), markSeen = false)
-        return OpenedStores(billing, trial, days, billing.isSubscribed.value)
+        return OpenedStores(billing, trial, days, billing.isSubscribed.value, billing.autoRenews.value)
     }
 
     private fun publish(opened: OpenedStores) {
         billing = opened.billing
         trial = opened.trial
         subscribedState.value = opened.subscribed
+        autoRenewsState.value = opened.autoRenews
         trialDaysLeft.value = opened.trialDays
         scope.launch { opened.billing.isSubscribed.collect { subscribedState.value = it } }
+        scope.launch { opened.billing.autoRenews.collect { autoRenewsState.value = it } }
         scope.launch { opened.billing.purchaseNotice.collect { purchaseNoticeState.value = it } }
     }
 
@@ -265,6 +272,7 @@ class PremiumAccess private constructor(context: Context) {
         val trial: PremiumTrialStore,
         val trialDays: Int,
         val subscribed: Boolean,
+        val autoRenews: Boolean,
     )
 
     companion object {

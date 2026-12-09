@@ -4,6 +4,7 @@ import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.premium.PremiumOfferQuote
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -42,6 +43,17 @@ class SettingsPremiumStateTest {
         val trial = SettingsPremiumState.hero(subscribed = false, offerLoaded = true, quote = freeMonth)
         assertEquals(SettingsPremiumPhase.FREE_MONTH, trial.phase)
         assertEquals("$2.99", trial.price)
+    }
+
+    @Test
+    fun hero_cancelledSubscriptionDoesNotClaimItRenews() {
+        val lapsed = SettingsPremiumState.hero(subscribed = true, offerLoaded = true, quote = paid, renews = false)
+        val renewing = SettingsPremiumState.hero(subscribed = true, offerLoaded = true, quote = paid, renews = true)
+        assertEquals(SettingsPremiumPhase.ACTIVE, lapsed.phase)
+        assertFalse(lapsed.renews)
+        assertEquals(true, renewing.renews)
+        assertEquals(R.string.settings_premium_lapses, SettingsPremiumState.renewLabelRes(false))
+        assertEquals(R.string.settings_premium_renews, SettingsPremiumState.renewLabelRes(true))
     }
 
     @Test
