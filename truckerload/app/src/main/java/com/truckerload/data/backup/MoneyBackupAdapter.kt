@@ -48,11 +48,19 @@ internal object UnitPriceBackupAdapter : TypeAdapter<UnitPrice>() {
 }
 
 private fun readLong(reader: JsonReader, name: String): Long? {
-    if (reader.peek() == JsonToken.NULL) {
-        reader.nextNull()
-        return null
+    val token = reader.peek()
+    val value = when (token) {
+        JsonToken.NULL -> {
+            reader.nextNull()
+            null
+        }
+        JsonToken.NUMBER -> reader.nextLong()
+        else -> readObjectLong(reader, name)
     }
-    if (reader.peek() == JsonToken.NUMBER) return reader.nextLong()
+    return value
+}
+
+private fun readObjectLong(reader: JsonReader, name: String): Long {
     reader.beginObject()
     var value = 0L
     while (reader.hasNext()) {
