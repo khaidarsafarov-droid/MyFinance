@@ -56,11 +56,11 @@ interface LoadDao {
     @Query("SELECT COUNT(*) FROM loads")
     suspend fun countLoads(): Int
 
-    /** Oldest save time; a restored journal does not reopen the in-app trial. */
+    /** Oldest save time in the journal. */
     @Query("SELECT MIN(parsedAt) FROM loads")
     suspend fun oldestParsedAt(): Long?
 
-    /** Count, gross (cents) and miles of the whole journal, for the trial recap and teasers. */
+    /** Count, gross (cents) and miles of the whole journal. */
     @Query(
         "SELECT COUNT(*) AS loads, COALESCE(SUM(totalRate), 0) AS grossCents, " +
             "COALESCE(SUM(totalMiles), 0) AS miles FROM loads WHERE isCancelled = 0",

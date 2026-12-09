@@ -305,6 +305,8 @@ class HomeViewModel @Inject constructor(
 
     /** Оптимистичное обновление: сразу отобразить изменения в UI до сохранения в БД. */
     fun applyOptimisticUpdate(load: Load) {
+        val state = _uiState.value
+        if (!HomeRoomPagingPolicy.acceptsOptimistic(state.filter, state.selectedYear)) return
         optimisticOverlay.update { it + (load.id to load) }
     }
 
