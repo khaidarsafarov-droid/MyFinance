@@ -25,7 +25,7 @@ class TelegramChatRestore(
         if (updateIds.isEmpty()) return emptyList()
         return inboxDao.getAllForChat(chatId)
             .filter { it.updateId in updateIds && isRestorableDataMessage(it.text) }
-            .map { RestorableChatMessage(it.text, it.messageDateSeconds, "inbox") }
+            .map { RestorableChatMessage(it.text, it.messageDateSeconds, "inbox", it.updateId) }
     }
 
     suspend fun persistIncoming(update: TelegramUpdate) {
@@ -142,7 +142,8 @@ class TelegramChatRestore(
     data class RestorableChatMessage(
         val text: String,
         val messageDateSeconds: Long?,
-        val source: String
+        val source: String,
+        val updateId: Long? = null,
     )
 
     companion object {
