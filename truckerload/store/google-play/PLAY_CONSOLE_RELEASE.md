@@ -74,7 +74,7 @@ Confirm:
 3. Promote to **Closed** → **Open** → **Production** when green  
 4. Countries / pricing: the **app download stays free**. Paid access is the in-app subscription below, not a paid app price.
 
-## 4b) Subscription — first month free, then $2.99
+## 4b) Subscription — 14-day trial, then $4.99/month or $49.99/year
 
 The app cannot set this price. Play Console is the only place the charge exists. Create it **before** you expect the Subscribe button to open a payment sheet. Billing also needs the app uploaded to at least internal testing, with the same package `com.truckorig`.
 
@@ -84,30 +84,38 @@ Play Console → **Monetize** → **Products** → **Subscriptions** → **Creat
 | --- | --- |
 | Product ID | `premium_monthly_subscription` (cannot be changed later) |
 | Name | TruckoRig Premium |
-| Description | First month free, then monthly Premium: Telegram, analytics, weekly goal, map, taxes, scanner, camera, export. Deadhead stays free. |
+| Description | 14-day free trial, then Premium: Telegram, analytics, weekly goal, map, taxes, scanner, camera, export. Deadhead stays free. |
 
-**Base plan** (Add base plan):
+**Base plan** `monthly` (Add base plan):
 
 | Field | Value |
 | --- | --- |
 | Base plan ID | `monthly` |
 | Type | Auto-renewing |
 | Billing period | Monthly (1 month) |
-| Price | **USD 2.99**. Use Play’s price conversion for other countries, or set them yourself. |
+| Price | **USD 4.99**. Use Play’s price conversion for other countries, or set them yourself. |
 | Activation | Activate the base plan |
 
-**Offer** on that base plan (Add offer):
+**Base plan** `yearly` (Add base plan on the same product):
 
 | Field | Value |
 | --- | --- |
-| Offer ID | `free-month` |
-| Phase | Free trial, duration **1 month** |
-| Tag | `free-month` |
+| Base plan ID | `yearly` |
+| Type | Auto-renewing |
+| Billing period | Yearly (1 year) |
+| Price | **USD 49.99**. Use Play’s price conversion for other countries, or set them yourself. |
+| Activation | Activate the base plan |
+
+**Offer** on each base plan (Add offer):
+
+| Field | Value |
+| --- | --- |
+| Phase | Free trial, duration **14 days** (`P14D`) on both `monthly` and `yearly` |
 | Eligibility | New subscribers (people who have not already used this offer) |
 | Regions | Same countries as the base plan |
 | Activation | Activate the offer, then activate the subscription |
 
-The app asks Play for this product, prefers the offer tagged `free-month`, and shows Play’s own price on the button (`$2.99` in the US). After the free month, Play renews the `monthly` base plan until the user cancels. The manifest already has `com.android.vending.BILLING`.
+Do not create a one-month free offer or a $2.99 price. The app shows only the localized price Play returns. It prefers a free-trial pricing phase (14 days on both plans). After the trial, `monthly` renews every month and `yearly` renews every year until the user cancels in Google Play → Payments and subscriptions at least 24 hours before the period ends. The manifest already has `com.android.vending.BILLING`.
 
 **Try a purchase:** Play Console → **Settings** → **License testing** → add your Gmail. Install the app **from Play** (internal testing is enough), not as a sideloaded APK. License testers are not charged; test renewals are accelerated (a month can renew in minutes).
 
