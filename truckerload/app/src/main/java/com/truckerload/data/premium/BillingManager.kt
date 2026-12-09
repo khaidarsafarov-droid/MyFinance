@@ -300,8 +300,7 @@ class BillingManager(context: Context) {
         }
     }
 
-    private fun ProductDetails.toPlayOffers(): List<PlaySubscriptionOffer> =
-        subscriptionOfferDetails.orEmpty().map(::toPlayOffer)
+    private fun ProductDetails.toPlayOffers() = subscriptionOfferDetails.orEmpty().map(::toPlayOffer)
 
     private suspend fun connect(): Boolean {
         if (client.isReady) return true
@@ -319,8 +318,7 @@ class BillingManager(context: Context) {
         return connected == true
     }
 
-    private fun toPlayOffer(offer: ProductDetails.SubscriptionOfferDetails): PlaySubscriptionOffer =
-        PlaySubscriptionOffer(
+    private fun toPlayOffer(offer: ProductDetails.SubscriptionOfferDetails) = PlaySubscriptionOffer(
             offerToken = offer.offerToken,
             offerId = offer.offerId,
             basePlanId = offer.basePlanId,
