@@ -33,11 +33,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import android.net.Uri
-import com.truckerload.data.backup.BackupRestoreException
-import com.truckerload.data.backup.BackupRestoreErrors
 import com.truckerload.data.backup.BackupSchema
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
@@ -64,39 +62,23 @@ fun SettingsDataSection(settingsViewModel: SettingsViewModel) {
     val scope = rememberCoroutineScope()
     var exportedFile by remember { mutableStateOf<File?>(null) }
     var showExportActions by remember { mutableStateOf(false) }
-    var showRestoreConfirm by remember { mutableStateOf(false) }
     var backupBusy by remember { mutableStateOf(false) }
-    var restoreBusy by remember { mutableStateOf(false) }
-    var pendingUnboundUri by remember { mutableStateOf<Uri?>(null) }
     var showExportPaywall by remember { mutableStateOf(false) }
+    val restoreViewModel: BackupRestoreViewModel = hiltViewModel()
+    val restorePrompt by restoreViewModel.prompt.collectAsStateWithLifecycle()
+    val restoreBusy = restorePrompt is BackupRestoreViewModel.Prompt.Reading ||
+        restorePrompt is BackupRestoreViewModel.Prompt.Running
 
     val restoreLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
-        scope.launch {
-            restoreBusy = true
-            val result = withContext(Dispatchers.IO) {
-                BackupService.restoreFromUri(context, uri)
-            }
-            restoreBusy = false
-            result.fold(
-                onSuccess = { message ->
-                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                },
-                onFailure = { error ->
-                    if (error is BackupRestoreException.UnboundAccount) {
-                        pendingUnboundUri = uri
-                    } else {
-                        Toast.makeText(
-                            context,
-                            BackupRestoreErrors.userMessage(context, error),
-                            Toast.LENGTH_LONG,
-                        ).show()
-                    }
-                },
-            )
-        }
+        if (uri != null) restoreViewModel.preview(uri)
+    }
+
+    LaunchedEffect(restorePrompt) {
+        val finished = restorePrompt as? BackupRestoreViewModel.Prompt.Finished ?: return@LaunchedEffect
+        Toast.makeText(context, finished.message, Toast.LENGTH_LONG).show()
+        restoreViewModel.dismiss()
     }
 
     LaunchedEffect(exportState) {
@@ -238,7 +220,7 @@ fun SettingsDataSection(settingsViewModel: SettingsViewModel) {
             }
         }
         OutlinedButton(
-            onClick = { showRestoreConfirm = true },
+            onClick = { restoreLauncher.launch(BackupSchema.RESTORE_OPEN_MIME_TYPES) },
             enabled = !backupBusy && !restoreBusy,
             modifier = Modifier.fillMaxWidth().height(48.dp),
         ) {
@@ -251,64 +233,18 @@ fun SettingsDataSection(settingsViewModel: SettingsViewModel) {
         )
     }
 
-    pendingUnboundUri?.let { unboundUri ->
-        AlertDialog(
-            onDismissRequest = { pendingUnboundUri = null },
-            title = { Text(stringResource(R.string.backup_restore_confirm_title)) },
-            text = { Text(stringResource(R.string.backup_restore_unbound_account)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        pendingUnboundUri = null
-                        scope.launch {
-                            restoreBusy = true
-                            val confirmed = withContext(Dispatchers.IO) {
-                                BackupService.restoreFromUri(
-                                    context,
-                                    unboundUri,
-                                    allowUnboundAccount = true,
-                                )
-                            }
-                            restoreBusy = false
-                            val message = confirmed.fold(
-                                onSuccess = { it },
-                                onFailure = { BackupRestoreErrors.userMessage(context, it) },
-                            )
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                        }
-                    },
-                ) {
-                    Text(stringResource(R.string.backup_restore_unbound_confirm))
-                }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = { pendingUnboundUri = null }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            },
+    val ready = restorePrompt as? BackupRestoreViewModel.Prompt.Ready
+    if (ready != null) {
+        RestorePreviewDialog(
+            preview = ready.preview,
+            onConfirm = { restoreViewModel.confirm() },
+            onDismiss = { restoreViewModel.dismiss() },
         )
     }
-
-    if (showRestoreConfirm) {
-        AlertDialog(
-            onDismissRequest = { showRestoreConfirm = false },
-            title = { Text(stringResource(R.string.backup_restore_confirm_title)) },
-            text = { Text(stringResource(R.string.backup_restore_confirm_body)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showRestoreConfirm = false
-                        restoreLauncher.launch(BackupSchema.RESTORE_OPEN_MIME_TYPES)
-                    },
-                ) {
-                    Text(stringResource(R.string.backup_restore_confirm_action))
-                }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = { showRestoreConfirm = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            },
+    if (restorePrompt is BackupRestoreViewModel.Prompt.Unbound) {
+        RestoreUnboundDialog(
+            onConfirm = { restoreViewModel.confirm(allowUnbound = true) },
+            onDismiss = { restoreViewModel.dismiss() },
         )
     }
 

@@ -132,6 +132,25 @@ object BackupArchive {
         return Contents(text, reader.photos, reader.scans, reader.maintenancePhotos, reader.expensePhotos)
     }
 
+    /**
+     * Reads only `backup.json`. Media entries are skipped, so a preview does not
+     * unpack photos onto disk.
+     */
+    fun readJson(input: InputStream, maxJsonBytes: Int): String {
+        var json: String? = null
+        ZipInputStream(BufferedInputStream(input, BUFFER)).use { zip ->
+            var entry = zip.nextEntry
+            while (entry != null) {
+                if (!entry.isDirectory && entry.name == JSON_ENTRY) {
+                    json = String(readCapped(zip, maxJsonBytes), Charsets.UTF_8)
+                }
+                zip.closeEntry()
+                entry = zip.nextEntry
+            }
+        }
+        return json ?: throw BackupRestoreException.InvalidFormat()
+    }
+
     private class EntryReader(val staging: File, val maxJsonBytes: Int, val minFreeBytes: Long) {
         var json: String? = null
         val photos = HashMap<String, File>()
