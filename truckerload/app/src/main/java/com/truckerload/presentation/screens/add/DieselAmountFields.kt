@@ -118,6 +118,11 @@ fun DieselAmountFields(
             keyboardActions = formKeyboardActions(),
             colors = AppTextFieldDefaults.outlined(),
             singleLine = true,
+            supportingText = if (LocalDieselLocationDenied.current && uiState.locationText.isBlank()) {
+                { Text(stringResource(R.string.add_diesel_location_denied)) }
+            } else {
+                null
+            },
         )
         OutlinedTextField(
             value = uiState.gallonsText,

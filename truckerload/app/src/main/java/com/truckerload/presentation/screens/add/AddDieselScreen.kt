@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +73,14 @@ fun AddDieselScreen(
     var datePickerThenTime by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
-    DieselLocationPermissionEffect(onGranted = viewModel::ensureLocation)
+    var locationDenied by remember { mutableStateOf(false) }
+    DieselLocationPermissionEffect(
+        onGranted = {
+            locationDenied = false
+            viewModel.ensureLocation()
+        },
+        onDenied = { locationDenied = true },
+    )
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {
@@ -169,6 +177,7 @@ fun AddDieselScreen(
         )
     }
 
+    CompositionLocalProvider(LocalDieselLocationDenied provides locationDenied) {
     JournalEntryScaffold(
         title = stringResource(
             if (uiState.editingId != null) R.string.edit_diesel_title else R.string.add_diesel_title,
@@ -202,6 +211,7 @@ fun AddDieselScreen(
                 onSubmit = viewModel::openSaveDialog,
             )
         }
+    }
     }
 }
 

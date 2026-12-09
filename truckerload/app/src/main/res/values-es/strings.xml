@@ -590,6 +590,7 @@
     <string name="add_diesel_scan_none">No se pudieron leer galones y precio. Llena los campos tú.</string>
     <string name="add_diesel_scan_failed">No se pudo procesar la foto. Llena los campos tú.</string>
     <string name="add_diesel_location_hint">Love\'s, Pilot, dirección…</string>
+    <string name="add_diesel_location_denied">La ubicación está desactivada. Escribe la parada a mano.</string>
     <string name="add_diesel_location_resolving">Buscando la parada de camiones…</string>
     <string name="add_diesel_quick_add_title">Diésel</string>
     <string name="add_diesel_quick_add_hint">Se guarda para %1$s. La ubicación se llena con GPS cuando esté disponible.</string>

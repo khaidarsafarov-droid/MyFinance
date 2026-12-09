@@ -588,6 +588,7 @@
     <string name="add_diesel_scan_none">Impossible de lire les gallons et le prix. Remplissez les champs vous-même.</string>
     <string name="add_diesel_scan_failed">Impossible de traiter la photo. Remplissez les champs vous-même.</string>
     <string name="add_diesel_location_hint">Love\'s, Pilot, adresse…</string>
+    <string name="add_diesel_location_denied">La localisation est coupée. Saisissez l\'arrêt vous-même.</string>
     <string name="add_diesel_location_resolving">Recherche du relais routier…</string>
     <string name="add_diesel_quick_add_title">Diesel</string>
     <string name="add_diesel_quick_add_hint">Enregistre pour %1$s. Le lieu est rempli par le GPS lorsqu\'il est disponible.</string>
