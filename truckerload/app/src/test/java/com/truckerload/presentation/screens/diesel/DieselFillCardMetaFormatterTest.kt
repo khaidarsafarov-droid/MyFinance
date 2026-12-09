@@ -88,4 +88,20 @@ class DieselFillCardMetaFormatterTest {
         assertTrue(!line.contains("\$3.90"))
         assertTrue(!line.contains("\$3.65/"))
     }
+
+    @Test
+    fun format_russianLocale_keepsDollarPumpPrice() {
+        val line = DieselFillCardMetaFormatter.format(
+            diesel = diesel(gallons = 86.4, pricePerGallon = 3.899, discountPricePerGallon = 3.649),
+            withDiscountFormat = "%1\$s · %2\$s → %3\$s",
+            listOnlyFormat = "%1\$s · %2\$s",
+            savedSuffixFormat = "",
+            formatSavedAmount = { it.toString() },
+            locale = java.util.Locale("ru", "RU"),
+        )
+        assertTrue(line, line.contains("\$3.899"))
+        assertTrue(line, line.contains("\$3.649"))
+        assertTrue(!line.contains("₽"))
+        assertTrue(!line.contains("руб"))
+    }
 }

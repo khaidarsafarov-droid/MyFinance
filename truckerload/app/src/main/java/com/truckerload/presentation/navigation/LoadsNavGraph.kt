@@ -47,6 +47,10 @@ fun NavGraphBuilder.loadsNavGraph(
         popExitTransition = { navSharedElementExit(reduceMotion) },
     ) { backStackEntry ->
         val loadId = Uri.decode(backStackEntry.arguments?.getString("loadId").orEmpty())
+        val homeEntry = remember(backStackEntry) {
+            runCatching { navController.getBackStackEntry(Routes.HOME) }.getOrNull()
+        }
+        val homeViewModel: HomeViewModel? = homeEntry?.let { hiltViewModel(it) }
         ProvideLoadSharedElementScopes(
             sharedTransitionScope = sharedTransitionScope,
             animatedVisibilityScope = this,
@@ -58,7 +62,10 @@ fun NavGraphBuilder.loadsNavGraph(
                     onEdit = { navController.navigate(Routes.editLoad(loadId)) },
                     onEditMiles = { navController.navigate(Routes.editLoad(loadId, focusMiles = true)) },
                     onEditFinish = { navController.navigate(Routes.editLoad(loadId, focusFinish = true)) },
-                    onDelete = { navController.popBackStack() },
+                    onDelete = {
+                        homeViewModel?.revertOptimisticUpdate(loadId)
+                        navController.popBackStack()
+                    },
                     onPhotoClick = { navController.navigate(Routes.photoDetail(it)) },
                     onScanClick = { navController.navigate(Routes.scanDetail(it)) },
                     onCamera = { id, tripId, loadDate ->
