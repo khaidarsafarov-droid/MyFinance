@@ -44,7 +44,6 @@ fun DieselAmountFields(
     onImagePicked: (android.net.Uri) -> Unit,
     compact: Boolean = false,
     onSubmit: () -> Unit = {},
-    locationDenied: Boolean = false,
 ) {
     val tc = LocalTruckColors.current
     val gallonsGate = rememberBlurGate()
@@ -119,7 +118,7 @@ fun DieselAmountFields(
             keyboardActions = formKeyboardActions(),
             colors = AppTextFieldDefaults.outlined(),
             singleLine = true,
-            supportingText = if (locationDenied && uiState.locationText.isBlank()) {
+            supportingText = if (LocalDieselLocationDenied.current && uiState.locationText.isBlank()) {
                 { Text(stringResource(R.string.add_diesel_location_denied)) }
             } else {
                 null

@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,8 @@ import java.io.File
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 @Composable
+internal val LocalDieselLocationDenied = staticCompositionLocalOf { false }
+
 fun DieselLocationPermissionEffect(onGranted: () -> Unit, onDenied: () -> Unit = {}) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(

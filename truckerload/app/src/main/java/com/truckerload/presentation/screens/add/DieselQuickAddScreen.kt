@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -94,17 +95,18 @@ fun DieselQuickAddScreen(onDone: () -> Unit, onCancel: () -> Unit, imeBottom: Dp
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
             )
-            DieselAmountFields(
-                uiState = uiState,
-                onGallonsChange = viewModel::setGallonsText,
-                onPriceChange = viewModel::setPricePerGallonText,
-                onDiscountChange = viewModel::setDiscountPriceText,
-                onLocationChange = viewModel::setLocationText,
-                onImagePicked = viewModel::scanReceipt,
-                compact = false,
-                onSubmit = viewModel::save,
-                locationDenied = locationDenied,
-            )
+            CompositionLocalProvider(LocalDieselLocationDenied provides locationDenied) {
+                DieselAmountFields(
+                    uiState = uiState,
+                    onGallonsChange = viewModel::setGallonsText,
+                    onPriceChange = viewModel::setPricePerGallonText,
+                    onDiscountChange = viewModel::setDiscountPriceText,
+                    onLocationChange = viewModel::setLocationText,
+                    onImagePicked = viewModel::scanReceipt,
+                    compact = false,
+                    onSubmit = viewModel::save,
+                )
+            }
             uiState.error?.let { error ->
                 Text(
                     text = error,

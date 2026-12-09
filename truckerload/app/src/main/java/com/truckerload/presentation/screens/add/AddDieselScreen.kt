@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -176,6 +177,7 @@ fun AddDieselScreen(
         )
     }
 
+    CompositionLocalProvider(LocalDieselLocationDenied provides locationDenied) {
     JournalEntryScaffold(
         title = stringResource(
             if (uiState.editingId != null) R.string.edit_diesel_title else R.string.add_diesel_title,
@@ -207,9 +209,9 @@ fun AddDieselScreen(
                 onLocationChange = viewModel::setLocationText,
                 onImagePicked = viewModel::scanReceipt,
                 onSubmit = viewModel::openSaveDialog,
-                locationDenied = locationDenied,
             )
         }
+    }
     }
 }
 
@@ -223,7 +225,6 @@ private fun DieselEntryForm(
     onLocationChange: (String) -> Unit,
     onImagePicked: (Uri) -> Unit,
     onSubmit: () -> Unit,
-    locationDenied: Boolean = false,
 ) {
     val tc = LocalTruckColors.current
     BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -264,7 +265,6 @@ private fun DieselEntryForm(
                 onLocationChange = onLocationChange,
                 onImagePicked = onImagePicked,
                 onSubmit = onSubmit,
-                locationDenied = locationDenied,
             )
         }
     }
