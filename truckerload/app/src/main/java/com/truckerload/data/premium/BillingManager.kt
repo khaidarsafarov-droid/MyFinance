@@ -333,20 +333,20 @@ class BillingManager(context: Context) {
     }
 
     private fun toPlayOffer(offer: ProductDetails.SubscriptionOfferDetails) = PlaySubscriptionOffer(
-            offerToken = offer.offerToken,
-            offerId = offer.offerId,
-            basePlanId = offer.basePlanId,
-            offerTags = offer.offerTags.toSet(),
-            phases = offer.pricingPhases.pricingPhaseList.map { phase ->
-                PlayPricingPhase(
-                    priceAmountMicros = phase.priceAmountMicros,
-                    billingPeriod = phase.billingPeriod,
-                    billingCycleCount = phase.billingCycleCount,
-                    formattedPrice = phase.formattedPrice,
-                    priceCurrencyCode = phase.priceCurrencyCode,
-                )
-            },
-        )
+        offerToken = offer.offerToken,
+        offerId = offer.offerId,
+        basePlanId = offer.basePlanId,
+        offerTags = offer.offerTags.toSet(),
+        phases = offer.pricingPhases.pricingPhaseList.map { phase ->
+            PlayPricingPhase(
+                priceAmountMicros = phase.priceAmountMicros,
+                billingPeriod = phase.billingPeriod,
+                billingCycleCount = phase.billingCycleCount,
+                formattedPrice = phase.formattedPrice,
+                priceCurrencyCode = phase.priceCurrencyCode,
+            )
+        },
+    )
 
     private fun connectionListener(created: CompletableDeferred<Boolean>) = object : BillingClientStateListener {
         override fun onBillingSetupFinished(result: BillingResult) {
