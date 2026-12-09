@@ -41,8 +41,7 @@ internal object UnitPriceBackupAdapter : TypeAdapter<UnitPrice>() {
         out.endObject()
     }
 
-    override fun read(reader: JsonReader): UnitPrice? =
-        readLong(reader, THOUSANDTHS)?.let(UnitPrice::fromThousandths)
+    override fun read(reader: JsonReader): UnitPrice? = readLong(reader, THOUSANDTHS)?.let(UnitPrice::fromThousandths)
 
     private const val THOUSANDTHS = "thousandths"
 }
@@ -54,7 +53,9 @@ private fun readLong(reader: JsonReader, name: String): Long? {
             reader.nextNull()
             null
         }
+
         JsonToken.NUMBER -> reader.nextLong()
+
         else -> readObjectLong(reader, name)
     }
     return value

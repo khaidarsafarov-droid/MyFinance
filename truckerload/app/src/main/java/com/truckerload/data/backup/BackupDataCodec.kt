@@ -26,11 +26,9 @@ object BackupDataCodec {
         return gson.toJson(normalized)
     }
 
-    fun toUtf8Bytes(data: BackupData): ByteArray =
-        toJson(data).toByteArray(StandardCharsets.UTF_8)
+    fun toUtf8Bytes(data: BackupData): ByteArray = toJson(data).toByteArray(StandardCharsets.UTF_8)
 
-    fun fromJson(json: String): BackupData? =
-        runCatching { decode(json) }.getOrNull()
+    fun fromJson(json: String): BackupData? = runCatching { decode(json) }.getOrNull()
 
     fun decode(json: String): BackupData {
         val stripped = stripBom(json).trim()
