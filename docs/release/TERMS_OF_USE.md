@@ -51,9 +51,9 @@ TruckoRig — локальный журнал для водителей: гру�
 
 По желанию можно оформить автопродлеваемую подписку TruckoRig Premium (идентификатор `premium_monthly_subscription`):
 
-- Первый месяц бесплатный. Он начинается после оформления подписки, не при открытии приложения.
-- Далее магазин списывает ежемесячную плату. В США это 2,99 $ в месяц; в других странах цену показывает Google Play или App Store.
-- Подписка продлевается каждый месяц, пока вы её не отмените в магазине.
+- 14-дневный пробный период на месячном и годовом плане. Он начинается после оформления подписки, не при открытии приложения.
+- Затем магазин списывает цену, которую показывает приложение. В США это 4,99 $ в месяц или 49,99 $ в год.
+- Месячный план продлевается каждый месяц, годовой — каждый год, пока подписку не отменят не позднее чем за 24 часа до конца периода.
 - Android: Google Play → Платежи и подписки.
 - iOS: Настройки iPhone → Подписки, либо App Store.
 - Оплату обрабатывает Google или Apple. Возвраты регулируются правилами соответствующего магазина.
@@ -137,9 +137,9 @@ The app is free to install. Loads, diesel, paychecks, and deadhead miles stay fr
 
 An optional auto-renewing subscription, TruckoRig Premium (product ID `premium_monthly_subscription`), is sold by the store:
 
-- The first month is free. It starts when you subscribe, not when you open the app.
-- After that, the store charges the monthly price — $2.99 per month in the United States; other countries use the local Google Play or App Store price.
-- The plan renews every month until you cancel it in the store.
+- A 14-day free trial on the monthly and yearly plans. It starts when you subscribe, not when you open the app.
+- Then the store charges the price shown in the app. In the United States that is $4.99 per month or $49.99 per year.
+- The monthly plan renews every month and the yearly plan renews every year, until you cancel at least 24 hours before the period ends.
 - Android: Google Play → Payments and subscriptions.
 - iOS: iPhone Settings → Subscriptions, or the App Store.
 - Google or Apple processes the payment. Refunds follow that store’s rules.

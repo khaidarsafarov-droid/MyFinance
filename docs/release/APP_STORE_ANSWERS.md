@@ -129,19 +129,19 @@ The local StoreKit file is `TruckoRig/Resources/Premium.storekit`. Create a matc
 | Product ID | `premium_monthly_subscription` (same ID as Android) |
 | Reference name | Premium Monthly |
 | Family Share | **No** (`familyShareable` is false in the StoreKit file) |
-| Duration | 1 month |
-| US price | **$2.99** |
-| Introductory offer | Free for 1 month, offer / internal ID `free-month`, new subscribers |
+| Duration | 1 month, plus a yearly plan (1 year) in the same group |
+| US price | **$4.99 / month** and **$49.99 / year** |
+| Introductory offer | 14-day free trial on both the monthly and yearly plans, new subscribers |
 | Display name (EN) | TruckoRig Premium |
-| Description (EN) | First month free, then the monthly price. Telegram import, analytics, the weekly goal, scanner, map, and export. |
+| Description (EN) | 14-day free trial, then the monthly or yearly price. Telegram import, analytics, the weekly goal, scanner, map, and export. |
 | Display name (RU) | TruckoRig Premium |
-| Description (RU) | Первый месяц бесплатно, дальше цена за месяц. |
+| Description (RU) | 14 дней бесплатно, дальше цена за месяц или за год. |
 | Display name (ES) | TruckoRig Premium |
-| Description (ES) | Primer mes gratis y después el precio mensual. |
+| Description (ES) | 14 días gratis y después el precio mensual o anual. |
 
 Paid Premium features in the iOS paywall: Telegram, analytics, weekly goal, map, taxes, scanner, camera, export, and file backup (iCloud / file restore — iOS does **not** offer Google Drive). Free forever: loads, diesel, paychecks, deadhead.
 
-Reviewers should use a sandbox Apple ID. Opening the app does not start the free month; subscribing does.
+Reviewers should use a sandbox Apple ID. Opening the app does not start the 14-day trial; subscribing does.
 
 ---
 
@@ -162,10 +162,10 @@ Alternates: `On-device truck logbook` (23), `Loads, diesel & paychecks` (25).
 ### Promotional text (170)
 
 ```
-Local-first truck logbook. Loads, diesel, and paychecks stay on your iPhone. Optional Premium: first month free, then $2.99/month in the US. Cancel anytime in Settings.
+Local-first truck logbook. Loads, diesel, and paychecks stay on your iPhone. Optional Premium: 14-day trial, then $4.99/month or $49.99/year in the US.
 ```
 
-Length: 168.
+Length: 151.
 
 ### Description (EN)
 
@@ -183,7 +183,7 @@ WHAT YOU CAN DO
 
 SUBSCRIPTION
 The app is free to download. Loads, diesel, paychecks, and deadhead miles stay free.
-TruckoRig Premium is optional: the first month is free, then $2.99 per month in the United States (the price can differ by country). Premium includes Telegram import, analytics, the weekly goal, the map, taxes, scanner, camera, export, and file / iCloud backup. It renews every month until you cancel in iPhone Settings → Subscriptions, or in the App Store.
+TruckoRig Premium is optional: a 14-day free trial on the monthly and yearly plans, then $4.99 per month or $49.99 per year in the United States (the price can differ by country). Premium includes Telegram import, analytics, the weekly goal, the map, taxes, scanner, camera, export, and file / iCloud backup. Monthly renews every month and yearly renews every year until you cancel in iPhone Settings → Subscriptions, or in the App Store, at least 24 hours before the period ends.
 
 PRIVACY BY DESIGN
 • Journal data lives in an on-device encrypted database
@@ -227,7 +227,7 @@ Paste into the Review Notes field (and attach a note that no demo account is req
 ```
 TruckoRig is a local-first trucking journal. There is no cloud account and no sign-in. The reviewer can skip any first-run name prompt and use the journal immediately.
 
-Core features (loads, diesel, paychecks, deadhead) are free and work offline. Optional Premium is an auto-renewing subscription, product ID premium_monthly_subscription, with a one-month free introductory offer (free-month), then $2.99/month in the US. Opening the app does not start the free month; only a sandbox or production subscribe does. Please use a sandbox Apple ID to review Premium.
+Core features (loads, diesel, paychecks, deadhead) are free and work offline. Optional Premium is an auto-renewing subscription, product ID premium_monthly_subscription, with a 14-day free trial on the monthly ($4.99) and yearly ($49.99) plans in the US. Opening the app does not start the trial; only a sandbox or production subscribe does. Please use a sandbox Apple ID to review Premium.
 
 Telegram and iCloud backup are optional. Please do not treat them as required. The journal does not need a bot token or iCloud to function.
 
@@ -251,7 +251,7 @@ If iCloud or the widget is disabled in the uploaded build, add one sentence sayi
 - [ ] App Privacy form matches `PrivacyInfo.xcprivacy` (and the Maps SDK review)
 - [ ] Age rating submitted
 - [ ] Export compliance left as exempt / `ITSAppUsesNonExemptEncryption` = false
-- [ ] Subscription and free-month offer created and cleared for sale in the countries you ship
+- [ ] Monthly ($4.99) and yearly ($49.99) plans created, each with a 14-day trial, and cleared for sale in the countries you ship
 - [ ] At least 3 screenshots on each required iPhone size
 - [ ] Support URL live
 - [ ] Review notes pasted
