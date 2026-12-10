@@ -50,17 +50,17 @@ Tests: `ReleaseControlCatalogUiTest` (Robolectric, unit CI) and `ReleaseControlC
 | Map | Back | Leaves the map | yes | pass |
 | Map | State chips, fullscreen, real tiles | Need the map SDK | no | not run |
 | Gallery | Photos / Scans, Take photo, Back | Switch tab, start capture, leave | yes | pass |
-| Camera permission | Open settings, Continue without a photo | Settings intent, or leave | yes | pass |
+| Camera permission | Open settings is shown; Continue without a photo | Continue leaves; opening system Settings stays manual | yes | pass |
 | Camera shutter | Take a photo | Needs the camera | no | not run |
 | Language | English, Русский, Español, Français, Back | Selects the language | yes | pass |
 | Distance units | Miles, Kilometers, Back | Selects the unit | yes | pass |
 | Settings rows | Backup, CSV, Language, Units, Week start, RPM, Telegram, Quiet hours, Privacy, Delete all data | Each row opens its sheet; Cancel closes it | yes | pass |
-| Settings / privacy sheet | Privacy page link | Opens the policy | yes | pass |
+| Settings / privacy sheet | Privacy page link is shown | Opening the browser stays manual | yes | pass |
 | Settings / backup | Restore preview: Cancel, then Restore | Cancel keeps the journal; Restore applies the file counts | yes | pass |
 | Settings / backup | Pick an export or import file | System file picker | no | not run |
 | Settings switch | Theme switch off, on, off | The switch follows the tap | yes | pass |
 | Settings sheets | Week chips, RPM save, quiet-hours times, sounds | Those editors read a Hilt model as soon as they open | no | not run |
-| Improve | Topic chips, Send empty, Send with text, Back | Topic, stay, handoff, leave | yes | pass |
+| Improve | Topic chips, Send empty, type a note, Back | Empty send stays; the note is kept; mail handoff stays manual | yes | pass |
 | About | What to improve, Back | Opens feedback, leaves | yes | pass |
 | Paywall | Monthly, Yearly | Selects the plan | yes | pass |
 | Paywall | Start 14-day free trial | Starts the Play purchase | yes | pass |

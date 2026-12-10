@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -111,7 +114,8 @@ object JournalControlCatalog {
             }
             val open = sheet
             if (open != null) {
-                ModalBottomSheet(onDismissRequest = { sheet = null }) {
+                val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                ModalBottomSheet(onDismissRequest = { sheet = null }, sheetState = sheetState) {
                     Text(str(settingsRows.first { it.id == open }.title))
                     if (open == "privacy") {
                         PrivacySettingsSection()
@@ -194,7 +198,11 @@ object JournalControlCatalog {
             var fields by remember { mutableStateOf(ManualLoadFields(date = "2026-10-20")) }
             var saved by remember { mutableStateOf<Load?>(null) }
             var confirm by remember { mutableStateOf(false) }
-            Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
                 AddLoadManualForm(
                     fields = fields,
                     onTripId = { fields = fields.copy(tripId = it) },

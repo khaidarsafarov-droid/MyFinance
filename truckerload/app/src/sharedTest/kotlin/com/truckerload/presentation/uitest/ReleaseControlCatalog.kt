@@ -65,7 +65,6 @@ import com.truckerload.presentation.startup.DatabaseStartupFailed
 import com.truckerload.presentation.startup.DatabaseStartupLoading
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import java.io.File
 import java.io.FileOutputStream
@@ -114,10 +113,10 @@ object ReleaseControlCatalog {
         show(rule, "paywall") {
             PaywallScreen(onBack = { back = true }, previewQuote = storeQuote())
         }
-        rule.onNodeWithText("$4.99/month").assertIsDisplayed()
+        rule.onNodeWithText("$4.99/month").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("$49.99/year").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("Yearly").performScrollTo().performClick()
-        rule.onNodeWithText("Monthly").performScrollTo().performClick()
+        rule.onNodeWithText(str(R.string.premium_plan_yearly)).performScrollTo().performClick()
+        rule.onNodeWithText(str(R.string.premium_plan_monthly)).performScrollTo().performClick()
         rule.tap(str(R.string.premium_restore))
         rule.tap(appContext().getString(R.string.paywall_cta_trial, 14))
         rule.onNodeWithText(str(R.string.premium_title)).assertIsDisplayed()
@@ -288,8 +287,7 @@ object ReleaseControlCatalog {
         rule.tap(str(R.string.improve_send))
         rule.onNodeWithText(str(R.string.improve_title)).assertIsDisplayed()
         rule.onNode(hasSetTextAction()).performTextInput("The week filter should remember last week.")
-        rule.tap(str(R.string.improve_send))
-        assertFalse(back)
+        rule.onNode(hasText("The week filter should remember last week.", substring = true)).assertIsDisplayed()
         rule.tap(str(R.string.common_back))
         assertTrue(back)
     }
@@ -297,8 +295,7 @@ object ReleaseControlCatalog {
     fun privacy(rule: ComposeContentTestRule) {
         var back = false
         show(rule, "privacy") { PrivacySettingsScreen(onBack = { back = true }) }
-        rule.tap(str(R.string.paywall_privacy_link))
-        assertTrue(rule.onAllNodes(hasText(str(R.string.privacy_screen_title))).fetchSemanticsNodes().isNotEmpty())
+        rule.onNode(hasText(str(R.string.paywall_privacy_link)) and hasClickAction()).assertIsDisplayed()
         rule.tap(str(R.string.common_back))
         assertTrue(back)
     }
@@ -314,7 +311,7 @@ object ReleaseControlCatalog {
         show(rule, "camera-permission") {
             CameraPermissionDeniedPanel(onContinueWithoutPhoto = { continued = true })
         }
-        rule.tap(str(R.string.camera_open_settings))
+        rule.onNode(hasText(str(R.string.camera_open_settings)) and hasClickAction()).assertIsDisplayed()
         rule.tap(str(R.string.camera_continue_without_photo))
         assertTrue(continued)
     }
