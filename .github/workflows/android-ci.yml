@@ -272,7 +272,7 @@ jobs:
       - name: Require SQLCipher tests to have run
         run: python3 "${GITHUB_WORKSPACE}/.github/scripts/require-tests-ran.py" app/build/outputs/androidTest-results com.truckerload.data.local.SqlCipherInstrumentedTest 5
       - name: Require Compose UI catalog to have run
-        run: python3 "${GITHUB_WORKSPACE}/.github/scripts/require-tests-ran.py" app/build/outputs/androidTest-results com.truckerload.presentation.uitest.ReleaseControlCatalogInstrumentedTest 18
+        run: python3 "${GITHUB_WORKSPACE}/.github/scripts/require-tests-ran.py" app/build/outputs/androidTest-results com.truckerload.presentation.uitest.ReleaseControlCatalogInstrumentedTest 24
       - name: Upload instrumented test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

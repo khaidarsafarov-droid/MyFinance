@@ -54,4 +54,16 @@ class ReleaseControlCatalogUiTest {
     @Test fun gallery() = ReleaseControlCatalog.gallery(composeRule)
 
     @Test fun weeklyGoal() = ReleaseControlCatalog.weeklyGoal(composeRule)
+
+    @Test fun bottomTabs() = JournalControlCatalog.bottomTabs(composeRule)
+
+    @Test fun settingsSheets() = JournalControlCatalog.settingsSheets(composeRule)
+
+    @Test fun expenseJournal() = JournalControlCatalog.expenseJournal(composeRule)
+
+    @Test fun loadSaveEditDelete() = JournalControlCatalog.loadSaveEditDelete(composeRule)
+
+    @Test fun dieselAndPaycheckRows() = JournalControlCatalog.dieselAndPaycheckRows(composeRule)
+
+    @Test fun mapLoading() = JournalControlCatalog.mapLoading(composeRule)
 }

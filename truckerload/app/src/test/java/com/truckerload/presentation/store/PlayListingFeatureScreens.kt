@@ -26,6 +26,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +59,7 @@ import com.truckerload.domain.money.Money
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
 import com.truckerload.presentation.components.LoadCard
 import com.truckerload.presentation.components.SoftAppPageScaffold
-import com.truckerload.presentation.components.SoftBottomBar
+import com.truckerload.presentation.components.SoftBottomBarTabs
 import com.truckerload.presentation.di.MaintenanceBadgeViewModel
 import com.truckerload.presentation.navigation.Routes
 import com.truckerload.presentation.screens.home.HomeQuickActionRow
@@ -102,6 +104,7 @@ internal fun playMaintenanceRepository(context: Context): Pair<AppDatabase, Main
 internal fun PlayDashboard(loads: List<Load>, maintenance: MaintenanceRepository) {
     val shown = loads.take(2)
     val badge = remember(maintenance) { MaintenanceBadgeViewModel(maintenance) }
+    val overdue by badge.overdueCount.collectAsState()
     BentoGlassScreenBackground {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -163,11 +166,11 @@ internal fun PlayDashboard(loads: List<Load>, maintenance: MaintenanceRepository
                     )
                 }
             }
-            SoftBottomBar(
+            SoftBottomBarTabs(
                 currentRoute = Routes.HOME,
                 onNavigate = {},
                 modifier = Modifier.align(Alignment.BottomCenter),
-                viewModel = badge,
+                overdueCount = overdue,
             )
         }
     }
