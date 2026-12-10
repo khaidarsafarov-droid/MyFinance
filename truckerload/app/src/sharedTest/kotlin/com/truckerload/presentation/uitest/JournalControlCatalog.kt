@@ -59,12 +59,12 @@ import com.truckerload.presentation.screens.settings.PrivacySettingsSection
 import com.truckerload.presentation.screens.settings.SettingsNavRow
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import com.truckerload.presentation.utils.MoneyFormat
-import java.io.File
-import java.io.FileOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import java.io.File
+import java.io.FileOutputStream
 
 /**
  * Journals, tabs, settings rows, and the load form. No Play map tiles and no camera hardware.
@@ -281,6 +281,7 @@ object JournalControlCatalog {
                     },
                     onDismiss = { which = null },
                 )
+
                 "paycheck" -> ConfirmDeleteDialog(
                     title = str(R.string.common_delete),
                     message = "Alex",
@@ -328,7 +329,12 @@ object JournalControlCatalog {
         assertTrue(back)
     }
 
-    private data class SettingsRow(val id: String, val title: Int, val subtitle: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+    private data class SettingsRow(
+        val id: String,
+        val title: Int,
+        val subtitle: Int,
+        val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    )
 
     private val settingsRows = listOf(
         SettingsRow("backup", R.string.settings_row_backup, R.string.settings_row_backup_subtitle, AppIcons.Backup),
@@ -428,13 +434,10 @@ object JournalControlCatalog {
     }
 
     private fun saveShot(rule: ComposeContentTestRule, name: String) {
-        val onHost = File("src/main/AndroidManifest.xml").isFile
-        val bitmap = runCatching { rule.onRoot().captureToImage().asAndroidBitmap() }.getOrElse { error ->
-            if (onHost) throw error
-            return
-        }
+        if (!File("src/main/AndroidManifest.xml").isFile) return
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         writePng(bitmap, File("build/reports/qa-screens"), name)
-        if (onHost) writePng(bitmap, File("../docs/qa/screens"), name)
+        writePng(bitmap, File("../docs/qa/screens"), name)
     }
 
     private fun writePng(bitmap: Bitmap, dir: File, name: String) {

@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
@@ -19,6 +18,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -64,11 +64,11 @@ import com.truckerload.presentation.screens.settings.LanguageSelectionContent
 import com.truckerload.presentation.startup.DatabaseStartupFailed
 import com.truckerload.presentation.startup.DatabaseStartupLoading
 import com.truckerload.presentation.theme.TruckerLoadTheme
-import java.io.File
-import java.io.FileOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import java.io.File
+import java.io.FileOutputStream
 
 /**
  * Light Midnight & Gold screens, tapped without Play Billing, a camera, or GPS.
@@ -254,8 +254,9 @@ object ReleaseControlCatalog {
     fun firstRunSkip(rule: ComposeContentTestRule) {
         val auth = AuthStore(appContext())
         auth.logout()
+        val viewModel = FirstRunViewModel(auth, UserProfileStore(appContext()))
         show(rule, "first-run") {
-            FirstRunNameScreen(FirstRunViewModel(auth, UserProfileStore(appContext())))
+            FirstRunNameScreen(viewModel)
         }
         rule.onNode(hasText(str(R.string.common_save)) and hasClickAction()).assertIsNotEnabled()
         rule.tap(str(R.string.first_run_skip))
@@ -267,8 +268,9 @@ object ReleaseControlCatalog {
         val auth = AuthStore(appContext())
         auth.logout()
         val profile = UserProfileStore(appContext())
+        val viewModel = FirstRunViewModel(auth, profile)
         show(rule, "first-run-named") {
-            FirstRunNameScreen(FirstRunViewModel(auth, profile))
+            FirstRunNameScreen(viewModel)
         }
         rule.onNode(hasSetTextAction() and hasText(str(R.string.analytics_share_given_name), substring = true))
             .performTextInput("Alex")
@@ -456,13 +458,12 @@ object ReleaseControlCatalog {
     }
 
     private fun saveLightShot(rule: ComposeContentTestRule, name: String) {
-        val onHost = File("src/main/AndroidManifest.xml").isFile
-        val bitmap = runCatching { rule.onRoot().captureToImage().asAndroidBitmap() }.getOrElse { error ->
-            if (onHost) throw error
-            return
-        }
+        // Screenshots are written on the JVM only. The emulator process cannot
+        // create build/reports, and a failed write must not fail the test.
+        if (!File("src/main/AndroidManifest.xml").isFile) return
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         writePng(bitmap, File("build/reports/qa-screens"), name)
-        if (onHost) writePng(bitmap, File("../docs/qa/screens"), name)
+        writePng(bitmap, File("../docs/qa/screens"), name)
     }
 
     private fun writePng(bitmap: Bitmap, dir: File, name: String) {

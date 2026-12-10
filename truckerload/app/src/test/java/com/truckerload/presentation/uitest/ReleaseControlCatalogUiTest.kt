@@ -66,4 +66,16 @@ class ReleaseControlCatalogUiTest {
     @Test fun dieselAndPaycheckRows() = JournalControlCatalog.dieselAndPaycheckRows(composeRule)
 
     @Test fun mapLoading() = JournalControlCatalog.mapLoading(composeRule)
+
+    @Test fun maintenanceTasks() = RemainingScreenCatalog.maintenanceTasks(composeRule)
+
+    @Test fun taxSend() = RemainingScreenCatalog.taxSend(composeRule)
+
+    @Test fun profileName() = RemainingScreenCatalog.profileName(composeRule)
+
+    @Test fun backupRestore() = RemainingScreenCatalog.backupRestore(composeRule)
+
+    @Test fun homeChrome() = RemainingScreenCatalog.homeChrome(composeRule)
+
+    @Test fun settingsSwitch() = RemainingScreenCatalog.settingsSwitch(composeRule)
 }

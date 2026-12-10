@@ -20,7 +20,8 @@ Tests: `ReleaseControlCatalogUiTest` (Robolectric, unit CI) and `ReleaseControlC
 | Home | Diesel, Paycheck, Expense, Scanner tiles | Opens that journal | yes | pass |
 | Home | Load row | Opens the load | yes | pass |
 | Home | Period This week → Last week | Filter changes | yes | pass |
-| Home | Search, menu, Add load FAB | Search, drawer, add-load | no | not run |
+| Home | Search, menu, Share, Profile avatar | Toggles search, opens the drawer, share, profile | yes | pass |
+| Home | Add load FAB | Opens add-load | no | not run |
 | Add load | Paste / Manual / Photo or PDF | Switches mode | yes | pass |
 | Add load | Rate, Stop A, Save load | Saves when rate and a stop exist; card shows #T-100 | yes | pass |
 | Add load | Delete, then Cancel, then Delete | Confirm dialog; cancel keeps the card; delete removes it | yes | pass |
@@ -39,9 +40,12 @@ Tests: `ReleaseControlCatalogUiTest` (Robolectric, unit CI) and `ReleaseControlC
 | Other expenses | Save of a validated amount and description | Row appears; total becomes $12.50 | yes | pass |
 | Other expenses | Delete, Cancel, Delete | Cancel keeps the row; confirm removes it | yes | pass |
 | Other expenses | Share CSV, receipt photo | Share or attach a file | no | not run |
-| Maintenance / ТО | Add task, done, history, PDF | Those maintenance actions | no | not run |
-| Taxes | Quarter, export | Change quarter or export | no | not run |
-| Reports | Period, share | Change period or share numbers | no | not run |
+| Maintenance / ТО | Done, Delete then Cancel, Delete, Add reminder | Completes the reminder, confirm keeps or removes it, Add adds Tires | yes | pass |
+| Maintenance / ТО | Reminder dialog fields, history PDF, receipt photo | The reminder dialog never goes idle in the test runner; PDF and the photo picker need the system UI | no | not run |
+| Taxes | Send data: uncheck Loads, Send | File includes diesel, per diem, and maintenance | yes | pass |
+| Taxes | Quarter arrows, year chips | Change the tax period | no | not run |
+| Reports | Share on the home bar | Starts the share action | yes | pass |
+| Reports | PDF or text dialog | Needs the report model; the system share sheet stays manual | no | not run |
 | Map | Add load while the map is loading | Add-load action; tiles stay manual | yes | pass |
 | Map | Back | Leaves the map | yes | pass |
 | Map | State chips, fullscreen, real tiles | Need the map SDK | no | not run |
@@ -52,10 +56,14 @@ Tests: `ReleaseControlCatalogUiTest` (Robolectric, unit CI) and `ReleaseControlC
 | Distance units | Miles, Kilometers, Back | Selects the unit | yes | pass |
 | Settings rows | Backup, CSV, Language, Units, Week start, RPM, Telegram, Quiet hours, Privacy, Delete all data | Each row opens its sheet; Cancel closes it | yes | pass |
 | Settings / privacy sheet | Privacy page link | Opens the policy | yes | pass |
-| Settings sheets | Export file, import file, week chips, RPM save, quiet-hours switch, theme, sounds | Inner controls of those sheets | no | not run |
+| Settings / backup | Restore preview: Cancel, then Restore | Cancel keeps the journal; Restore applies the file counts | yes | pass |
+| Settings / backup | Pick an export or import file | System file picker | no | not run |
+| Settings switch | Theme switch off, on, off | The switch follows the tap | yes | pass |
+| Settings sheets | Week chips, RPM save, quiet-hours times, sounds | Those editors read a Hilt model as soon as they open | no | not run |
 | Improve | Topic chips, Send empty, Send with text, Back | Topic, stay, handoff, leave | yes | pass |
 | About | What to improve, Back | Opens feedback, leaves | yes | pass |
 | Paywall | Monthly, Yearly | Selects the plan | yes | pass |
 | Paywall | Start 14-day free trial | Starts the Play purchase | yes | pass |
 | Paywall | Restore purchases, Back | Refresh Play, close | yes | pass |
-| Profile | Name, backup, Premium | Edit name, settings, paywall | no | not run |
+| Profile | Last name + Save | Saves Alex Driver and shows it | yes | pass |
+| Profile | Premium, backup row | Opens paywall or settings; the paywall itself is covered above | no | not run |
