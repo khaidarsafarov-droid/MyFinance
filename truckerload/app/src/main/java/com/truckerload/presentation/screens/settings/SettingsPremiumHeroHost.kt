@@ -20,6 +20,7 @@ internal fun SettingsPremiumHeroHost(showBack: Boolean, onBack: () -> Unit, modi
     val context = LocalContext.current
     val access = rememberPremiumAccess()
     val subscribed by access.isSubscribed.collectAsStateWithLifecycle()
+    val renews by access.autoRenews.collectAsStateWithLifecycle()
     var loaded by remember { mutableStateOf(false) }
     var quote by remember { mutableStateOf<PremiumOfferQuote?>(null) }
     var paywallOpen by remember { mutableStateOf(false) }
@@ -30,7 +31,7 @@ internal fun SettingsPremiumHeroHost(showBack: Boolean, onBack: () -> Unit, modi
         quote = loadedOffer.getOrNull()
         loaded = true
     }
-    val model = SettingsPremiumState.hero(subscribed, loaded, quote)
+    val model = SettingsPremiumState.hero(subscribed, loaded, quote, renews)
     SettingsPremiumHero(
         model = model,
         showBack = showBack,

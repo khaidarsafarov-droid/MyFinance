@@ -22,7 +22,7 @@ enum class SettingsPremiumPhase {
     UNKNOWN,
 }
 
-data class SettingsPremiumHeroModel(val phase: SettingsPremiumPhase, val price: String?)
+data class SettingsPremiumHeroModel(val phase: SettingsPremiumPhase, val price: String?, val renews: Boolean = true)
 
 enum class SettingsPremiumMark {
     NONE,
@@ -44,19 +44,34 @@ enum class SettingsPremiumGroup {
 }
 
 object SettingsPremiumState {
-    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?): SettingsPremiumHeroModel {
-        if (subscribed) {
-            return SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, quote?.formattedPrice?.takeIf { it.isNotBlank() })
+    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true) = when {
+        subscribed -> activeHero(quote, renews)
+        else -> inactiveHero(offerLoaded, quote, renews)
+    }
+
+    private fun activeHero(quote: PremiumOfferQuote?, renews: Boolean) =
+        SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, priceText(quote), renews)
+
+    private fun inactiveHero(offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean) = run {
+        val price = if (offerLoaded) priceText(quote) else null
+        val phase = when {
+            price == null -> SettingsPremiumPhase.UNKNOWN
+            hasStoreTrial(quote) -> SettingsPremiumPhase.FREE_MONTH
+            else -> SettingsPremiumPhase.PAID
         }
-        if (!offerLoaded) return SettingsPremiumHeroModel(SettingsPremiumPhase.UNKNOWN, null)
-        val price = quote?.formattedPrice?.takeIf { it.isNotBlank() } ?: return SettingsPremiumHeroModel(
-            SettingsPremiumPhase.UNKNOWN,
-            null,
-        )
-        val trialPeriod = quote.monthly?.freeTrialPeriod ?: quote.plans.firstOrNull()?.freeTrialPeriod
-        val hasTrial = quote.includesFreeMonth || TrialPeriod.parse(trialPeriod) != null
-        val phase = if (hasTrial) SettingsPremiumPhase.FREE_MONTH else SettingsPremiumPhase.PAID
-        return SettingsPremiumHeroModel(phase, price)
+        SettingsPremiumHeroModel(phase, if (phase == SettingsPremiumPhase.UNKNOWN) null else price, renews)
+    }
+
+    private fun hasStoreTrial(quote: PremiumOfferQuote?): Boolean {
+        val period = quote?.monthly?.freeTrialPeriod ?: quote?.plans?.firstOrNull()?.freeTrialPeriod
+        return quote?.includesFreeMonth == true || TrialPeriod.parse(period) != null
+    }
+
+    private fun priceText(quote: PremiumOfferQuote?) = quote?.formattedPrice?.takeIf { it.isNotBlank() }
+
+    fun renewLabelRes(renews: Boolean): Int = when {
+        renews -> R.string.settings_premium_renews
+        else -> R.string.settings_premium_lapses
     }
 
     /** Restore must stay available when Play has not priced the offer yet. */

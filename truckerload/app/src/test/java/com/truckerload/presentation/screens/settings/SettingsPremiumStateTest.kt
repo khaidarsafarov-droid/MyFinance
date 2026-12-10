@@ -49,6 +49,17 @@ class SettingsPremiumStateTest {
     }
 
     @Test
+    fun hero_cancelledSubscriptionDoesNotClaimItRenews() {
+        val lapsed = SettingsPremiumState.hero(subscribed = true, offerLoaded = true, quote = paid, renews = false)
+        val renewing = SettingsPremiumState.hero(subscribed = true, offerLoaded = true, quote = paid, renews = true)
+        assertEquals(SettingsPremiumPhase.ACTIVE, lapsed.phase)
+        assertFalse(lapsed.renews)
+        assertEquals(true, renewing.renews)
+        assertEquals(R.string.settings_premium_lapses, SettingsPremiumState.renewLabelRes(false))
+        assertEquals(R.string.settings_premium_renews, SettingsPremiumState.renewLabelRes(true))
+    }
+
+    @Test
     fun restoreStaysAvailableUntilPremiumIsActive() {
         assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.UNKNOWN))
         assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.FREE_MONTH))

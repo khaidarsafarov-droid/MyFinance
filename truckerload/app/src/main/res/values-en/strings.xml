@@ -857,6 +857,7 @@
     <string name="settings_premium_active_chip">Active</string>
     <string name="settings_premium_inactive_chip">Not active</string>
     <string name="settings_premium_renews">renews in Google Play</string>
+    <string name="settings_premium_lapses">access until the period ends, will not renew</string>
     <string name="settings_premium_manage_short">Manage subscription</string>
     <string name="settings_premium_trial_title">Free trial</string>
     <string name="settings_premium_try_free">Start free trial</string>

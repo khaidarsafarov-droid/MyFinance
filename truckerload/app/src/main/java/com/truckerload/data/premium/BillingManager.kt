@@ -71,6 +71,14 @@ class BillingManager(context: Context) {
     /** true — активная подписка или бесплатный месяц Play; false — нет или истекла. */
     val isSubscribed: StateFlow<Boolean> = _isSubscribed.asStateFlow()
 
+    private val _autoRenews = MutableStateFlow(cache.readAutoRenews())
+
+    /**
+     * True while Play says the active purchase will renew. False after the user cancels
+     * but access remains until the period ends. Unknown (no Play answer yet) stays true.
+     */
+    val autoRenews: StateFlow<Boolean> = _autoRenews.asStateFlow()
+
     private val _purchaseNotice = MutableStateFlow<PremiumPurchaseNotice?>(null)
 
     /** Set while Play reports [Purchase.PurchaseState.PENDING]. Cleared once Premium is active. */
@@ -223,6 +231,11 @@ class BillingManager(context: Context) {
         }
         val alreadyAcked = purchased.any { it.isAcknowledged }
         val active = alreadyAcked || (purchased.isNotEmpty() && !ackFailed)
+        if (active) {
+            val renews = purchased.any { it.isAutoRenewing }
+            cache.saveAutoRenews(renews)
+            _autoRenews.value = renews
+        }
         notePending(ours, active)
         trialReminders.onAcknowledgedSubscriptions(
             premiumActive = active,
@@ -373,8 +386,16 @@ class BillingManager(context: Context) {
 
         fun removePendingAck(token: String) = delegate.removePendingAck(token)
 
+        /** UI-only. Not part of the entitlement HMAC, so a flipped flag cannot grant Pro. */
+        fun readAutoRenews(): Boolean = prefs.getBoolean(KEY_AUTO_RENEWS, true)
+
+        fun saveAutoRenews(renews: Boolean) {
+            prefs.edit().putBoolean(KEY_AUTO_RENEWS, renews).apply()
+        }
+
         companion object {
             private const val PREFS = "truckorig_billing"
+            private const val KEY_AUTO_RENEWS = "auto_renews"
         }
     }
 

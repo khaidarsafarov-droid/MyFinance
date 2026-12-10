@@ -871,6 +871,7 @@
     <string name="settings_premium_active_chip">Активна</string>
     <string name="settings_premium_inactive_chip">Неактивна</string>
     <string name="settings_premium_renews">продление в Google Play</string>
+    <string name="settings_premium_lapses">доступ до конца периода, продления не будет</string>
     <string name="settings_premium_manage_short">Управлять подпиской</string>
     <string name="settings_premium_trial_title">Пробный период</string>
     <string name="settings_premium_try_free">Попробовать бесплатно</string>
