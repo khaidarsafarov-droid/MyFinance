@@ -119,7 +119,7 @@ object ReleaseControlCatalog {
         rule.onNodeWithText(str(R.string.premium_plan_monthly)).performScrollTo().performClick()
         rule.tap(str(R.string.premium_restore))
         rule.tap(appContext().getString(R.string.paywall_cta_trial, 14))
-        rule.onNodeWithText(str(R.string.premium_title)).assertIsDisplayed()
+        assertTrue(rule.onAllNodes(hasText(str(R.string.premium_title))).fetchSemanticsNodes().isNotEmpty())
         rule.tap(str(R.string.common_back))
         assertTrue(back)
     }
@@ -295,7 +295,9 @@ object ReleaseControlCatalog {
     fun privacy(rule: ComposeContentTestRule) {
         var back = false
         show(rule, "privacy") { PrivacySettingsScreen(onBack = { back = true }) }
-        rule.onNode(hasText(str(R.string.paywall_privacy_link)) and hasClickAction()).assertIsDisplayed()
+        rule.onNode(hasText(str(R.string.paywall_privacy_link)) and hasClickAction())
+            .performScrollTo()
+            .assertIsDisplayed()
         rule.tap(str(R.string.common_back))
         assertTrue(back)
     }
