@@ -209,7 +209,13 @@ android {
         informational += "NewerVersionAvailable"
     }
     sourceSets {
-        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+        getByName("androidTest") {
+            assets.srcDir("$projectDir/schemas")
+            kotlin.srcDir("src/sharedTest/kotlin")
+        }
+        getByName("test") {
+            kotlin.srcDir("src/sharedTest/kotlin")
+        }
     }
 }
 
@@ -383,6 +389,8 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    // Empty Compose host so createComposeRule() can run on the emulator without MainActivity.
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
