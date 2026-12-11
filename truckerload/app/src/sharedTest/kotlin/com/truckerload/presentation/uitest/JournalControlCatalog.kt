@@ -55,7 +55,6 @@ import com.truckerload.presentation.screens.add.AddLoadManualForm
 import com.truckerload.presentation.screens.add.ManualLoadFields
 import com.truckerload.presentation.screens.diesel.DieselFillCard
 import com.truckerload.presentation.screens.expenses.MiscExpenseDeleteConfirmDialog
-import com.truckerload.presentation.screens.expenses.MiscExpenseEditorDialog
 import com.truckerload.presentation.screens.expenses.MiscExpenseEditorState
 import com.truckerload.presentation.screens.paycheck.PaycheckCard
 import com.truckerload.presentation.screens.paycheck.PaycheckRow
@@ -232,7 +231,7 @@ object JournalControlCatalog {
             if (confirm) {
                 ConfirmDeleteDialog(
                     title = str(R.string.common_delete),
-                    message = str(R.string.misc_expense_delete_message),
+                    message = "Delete this load?",
                     onConfirm = {
                         saved = null
                         confirm = false
