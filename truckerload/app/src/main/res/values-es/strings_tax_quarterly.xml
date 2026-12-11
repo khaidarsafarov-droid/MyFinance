@@ -22,7 +22,7 @@
     <string name="tax_payment_amount">Monto, $</string>
     <string name="tax_payment_date">Pagado el (AAAA-MM-DD)</string>
     <string name="tax_payment_note">N.º de confirmación (opcional)</string>
-    <string name="tax_payment_invalid">Ingresa un monto y una fecha pasada, p. ej. 2026-04-15.</string>
+    <string name="tax_payment_invalid">Ingresa un monto y una fecha que no sea futura.</string>
     <string name="tax_payment_save">Guardar pago</string>
     <string name="tax_payment_delete">Eliminar</string>
     <string name="tax_payment_row">Q%1$d · %2$s · %3$s</string>

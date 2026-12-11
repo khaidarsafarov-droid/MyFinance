@@ -22,7 +22,7 @@
     <string name="tax_payment_amount">Сумма, $</string>
     <string name="tax_payment_date">Дата оплаты (ГГГГ-ММ-ДД)</string>
     <string name="tax_payment_note">Номер подтверждения (необязательно)</string>
-    <string name="tax_payment_invalid">Введите сумму и прошедшую дату, например 2026-04-15.</string>
+    <string name="tax_payment_invalid">Введите сумму и дату не позже сегодняшней.</string>
     <string name="tax_payment_save">Сохранить платёж</string>
     <string name="tax_payment_delete">Удалить</string>
     <string name="tax_payment_row">Q%1$d · %2$s · %3$s</string>
