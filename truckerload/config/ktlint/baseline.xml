@@ -22,10 +22,6 @@
         <error line="24" column="44" source="standard:function-signature" />
         <error line="25" column="28" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/truckerload/data/backup/BackupDataCodec.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="67" column="65" source="standard:function-signature" />
-    </file>
     <file name="src/main/java/com/truckerload/data/backup/BackupMaintenanceModels.kt">
         <error line="94" column="5" source="standard:class-signature" />
         <error line="95" column="5" source="standard:class-signature" />
@@ -37,29 +33,29 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/main/java/com/truckerload/data/backup/BackupRoomApplier.kt">
-        <error line="73" column="9" source="standard:function-signature" />
         <error line="74" column="9" source="standard:function-signature" />
         <error line="75" column="9" source="standard:function-signature" />
-        <error line="75" column="38" source="standard:function-signature" />
-        <error line="126" column="58" source="standard:function-signature" />
-        <error line="135" column="43" source="standard:wrapping" />
-        <error line="137" column="13" source="standard:wrapping" />
-        <error line="147" column="57" source="standard:function-signature" />
+        <error line="76" column="9" source="standard:function-signature" />
+        <error line="76" column="38" source="standard:function-signature" />
+        <error line="140" column="58" source="standard:function-signature" />
+        <error line="149" column="43" source="standard:wrapping" />
+        <error line="151" column="13" source="standard:wrapping" />
+        <error line="161" column="57" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/backup/BackupSnapshotBuilder.kt">
-        <error line="58" column="60" source="standard:function-signature" />
-        <error line="60" column="1" source="standard:indent" />
+        <error line="59" column="60" source="standard:function-signature" />
         <error line="61" column="1" source="standard:indent" />
         <error line="62" column="1" source="standard:indent" />
         <error line="63" column="1" source="standard:indent" />
         <error line="64" column="1" source="standard:indent" />
         <error line="65" column="1" source="standard:indent" />
         <error line="66" column="1" source="standard:indent" />
+        <error line="67" column="1" source="standard:indent" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/AppDatabase.kt">
-        <error line="99" column="21" source="standard:property-naming" />
-        <error line="177" column="68" source="standard:function-expression-body" />
-        <error line="210" column="54" source="standard:function-signature" />
+        <error line="103" column="21" source="standard:property-naming" />
+        <error line="181" column="68" source="standard:function-expression-body" />
+        <error line="214" column="54" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/CrowdRateMapper.kt">
         <error line="22" column="99" source="standard:function-signature" />
@@ -155,7 +151,7 @@
     </file>
     <file name="src/main/java/com/truckerload/data/local/PaycheckMapper.kt">
         <error line="7" column="42" source="standard:function-signature" />
-        <error line="24" column="42" source="standard:function-signature" />
+        <error line="30" column="42" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/PlaintextDatabaseEncryptor.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -200,14 +196,15 @@
         <error line="332" column="12" source="standard:trailing-comma-on-call-site" />
         <error line="351" column="12" source="standard:trailing-comma-on-call-site" />
         <error line="368" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="388" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="401" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="412" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="424" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="433" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="445" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="457" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="383" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="403" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="416" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="427" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="439" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="448" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="460" column="12" source="standard:trailing-comma-on-call-site" />
         <error line="472" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="487" column="12" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/dao/MediaSyncQueueDao.kt">
         <error line="42" column="9" source="standard:function-signature" />
@@ -610,51 +607,52 @@
     </file>
     <file name="src/main/java/com/truckerload/data/repository/LoadRepository.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="53" column="5" source="standard:class-signature" />
         <error line="54" column="5" source="standard:class-signature" />
-        <error line="54" column="78" source="standard:class-signature" />
-        <error line="65" column="42" source="standard:function-signature" />
-        <error line="68" column="52" source="standard:function-signature" />
-        <error line="72" column="81" source="standard:function-signature" />
-        <error line="91" column="52" source="standard:function-signature" />
-        <error line="99" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="100" column="57" source="standard:function-signature" />
-        <error line="103" column="60" source="standard:function-signature" />
-        <error line="106" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="107" column="89" source="standard:function-signature" />
-        <error line="114" column="67" source="standard:function-signature" />
-        <error line="121" column="93" source="standard:function-signature" />
-        <error line="163" column="65" source="standard:function-signature" />
-        <error line="166" column="55" source="standard:function-signature" />
-        <error line="173" column="61" source="standard:function-signature" />
-        <error line="184" column="68" source="standard:function-signature" />
-        <error line="222" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="223" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="224" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="225" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="226" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="55" column="5" source="standard:class-signature" />
+        <error line="55" column="78" source="standard:class-signature" />
+        <error line="66" column="42" source="standard:function-signature" />
+        <error line="69" column="52" source="standard:function-signature" />
+        <error line="73" column="81" source="standard:function-signature" />
+        <error line="92" column="52" source="standard:function-signature" />
+        <error line="100" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="102" column="64" source="standard:function-signature" />
+        <error line="105" column="57" source="standard:function-signature" />
+        <error line="108" column="60" source="standard:function-signature" />
+        <error line="111" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="112" column="89" source="standard:function-signature" />
+        <error line="119" column="67" source="standard:function-signature" />
+        <error line="126" column="93" source="standard:function-signature" />
+        <error line="168" column="65" source="standard:function-signature" />
+        <error line="171" column="55" source="standard:function-signature" />
+        <error line="178" column="61" source="standard:function-signature" />
+        <error line="189" column="68" source="standard:function-signature" />
+        <error line="227" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="228" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="236" column="56" source="standard:function-signature" />
-        <error line="239" column="90" source="standard:function-signature" />
-        <error line="242" column="48" source="standard:function-signature" />
-        <error line="266" column="9" source="standard:function-signature" />
-        <error line="267" column="9" source="standard:function-signature" />
-        <error line="267" column="26" source="standard:function-signature" />
-        <error line="308" column="9" source="standard:function-signature" />
-        <error line="309" column="9" source="standard:function-signature" />
-        <error line="310" column="9" source="standard:function-signature" />
-        <error line="311" column="9" source="standard:function-signature" />
-        <error line="311" column="21" source="standard:function-signature" />
-        <error line="337" column="70" source="standard:function-signature" />
-        <error line="344" column="9" source="standard:function-signature" />
-        <error line="345" column="9" source="standard:function-signature" />
-        <error line="346" column="9" source="standard:function-signature" />
-        <error line="346" column="40" source="standard:function-signature" />
-        <error line="523" column="9" source="standard:function-signature" />
-        <error line="524" column="9" source="standard:function-signature" />
-        <error line="525" column="9" source="standard:function-signature" />
-        <error line="525" column="38" source="standard:function-signature" />
-        <error line="526" column="26" source="standard:function-signature" />
+        <error line="229" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="230" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="231" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="233" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="241" column="56" source="standard:function-signature" />
+        <error line="244" column="90" source="standard:function-signature" />
+        <error line="247" column="48" source="standard:function-signature" />
+        <error line="271" column="9" source="standard:function-signature" />
+        <error line="272" column="9" source="standard:function-signature" />
+        <error line="272" column="26" source="standard:function-signature" />
+        <error line="313" column="9" source="standard:function-signature" />
+        <error line="314" column="9" source="standard:function-signature" />
+        <error line="315" column="9" source="standard:function-signature" />
+        <error line="316" column="9" source="standard:function-signature" />
+        <error line="316" column="21" source="standard:function-signature" />
+        <error line="342" column="70" source="standard:function-signature" />
+        <error line="349" column="9" source="standard:function-signature" />
+        <error line="350" column="9" source="standard:function-signature" />
+        <error line="351" column="9" source="standard:function-signature" />
+        <error line="351" column="40" source="standard:function-signature" />
+        <error line="528" column="9" source="standard:function-signature" />
+        <error line="529" column="9" source="standard:function-signature" />
+        <error line="530" column="9" source="standard:function-signature" />
+        <error line="530" column="38" source="standard:function-signature" />
+        <error line="531" column="26" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/LoadRepositorySync.kt">
         <error line="17" column="5" source="standard:class-signature" />
@@ -675,14 +673,16 @@
         <error line="45" column="84" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/PaycheckRepository.kt">
-        <error line="17" column="5" source="standard:class-signature" />
         <error line="18" column="5" source="standard:class-signature" />
-        <error line="18" column="78" source="standard:class-signature" />
         <error line="19" column="5" source="standard:class-signature" />
-        <error line="23" column="50" source="standard:function-signature" />
-        <error line="26" column="76" source="standard:function-signature" />
-        <error line="46" column="57" source="standard:function-signature" />
-        <error line="66" column="65" source="standard:function-signature" />
+        <error line="19" column="78" source="standard:class-signature" />
+        <error line="20" column="5" source="standard:class-signature" />
+        <error line="25" column="50" source="standard:function-signature" />
+        <error line="28" column="76" source="standard:function-signature" />
+        <error line="37" column="50" source="standard:function-signature" />
+        <error line="40" column="54" source="standard:function-signature" />
+        <error line="82" column="57" source="standard:function-signature" />
+        <error line="115" column="65" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/PerDiemOverrideRepository.kt">
         <error line="11" column="5" source="standard:class-signature" />
@@ -1406,12 +1406,6 @@
         <error line="180" column="61" source="standard:function-signature" />
         <error line="206" column="53" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/truckerload/domain/parser/PaycheckTextParser.kt">
-        <error line="140" column="68" source="standard:function-signature" />
-        <error line="167" column="68" source="standard:function-signature" />
-        <error line="180" column="70" source="standard:function-signature" />
-        <error line="205" column="53" source="standard:function-signature" />
-    </file>
     <file name="src/main/java/com/truckerload/domain/parser/RateConTextExtractor.kt">
         <error line="53" column="141" source="standard:max-line-length" />
         <error line="54" column="141" source="standard:max-line-length" />
@@ -1984,10 +1978,11 @@
         <error line="15" column="32" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/navigation/LoadsNavGraph.kt">
-        <error line="37" column="5" source="standard:function-signature" />
+        <error line="3" column="1" source="standard:import-ordering" />
         <error line="38" column="5" source="standard:function-signature" />
         <error line="39" column="5" source="standard:function-signature" />
-        <error line="39" column="50" source="standard:function-signature" />
+        <error line="40" column="5" source="standard:function-signature" />
+        <error line="40" column="50" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/premium/Day7SurveyBanner.kt">
         <error line="49" column="5" source="standard:function-signature" />
@@ -2125,20 +2120,11 @@
         <error line="155" column="27" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddPaycheckViewModel.kt">
-        <error line="2" column="1" source="standard:import-ordering" />
-        <error line="7" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="117" column="43" source="standard:multiline-if-else" />
-        <error line="118" column="14" source="standard:multiline-if-else" />
-        <error line="453" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="455" column="64" source="standard:function-signature" />
-        <error line="456" column="38" source="standard:multiline-if-else" />
-        <error line="457" column="18" source="standard:multiline-if-else" />
-        <error line="459" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="82" column="5" source="standard:class-signature" />
         <error line="83" column="5" source="standard:class-signature" />
         <error line="84" column="5" source="standard:class-signature" />
-        <error line="84" column="32" source="standard:class-signature" />
-        <error line="87" column="85" source="standard:function-signature" />
+        <error line="85" column="5" source="standard:class-signature" />
+        <error line="86" column="5" source="standard:class-signature" />
+        <error line="86" column="28" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/DieselAmountFields.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2554,20 +2540,6 @@
         <error line="37" column="5" source="standard:class-signature" />
         <error line="113" column="50" source="standard:function-signature" />
         <error line="115" column="1" source="standard:no-blank-line-before-rbrace" />
-    </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/paycheck/PaycheckCard.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="32" column="5" source="standard:function-signature" />
-        <error line="33" column="5" source="standard:function-signature" />
-        <error line="34" column="5" source="standard:function-signature" />
-        <error line="35" column="5" source="standard:function-signature" />
-        <error line="35" column="38" source="standard:function-signature" />
-    </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/paycheck/PaycheckEditorDialog.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/paycheck/PaycheckJournalViewModel.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/privacy/PrivacyTrustBadge.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -3141,17 +3113,17 @@
     </file>
     <file name="src/main/java/com/truckerload/sync/telegram/TelegramJournalIngest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="21" column="5" source="standard:class-signature" />
-        <error line="22" column="5" source="standard:class-signature" />
-        <error line="22" column="52" source="standard:class-signature" />
-        <error line="118" column="9" source="standard:function-signature" />
-        <error line="119" column="9" source="standard:function-signature" />
-        <error line="120" column="9" source="standard:function-signature" />
-        <error line="120" column="32" source="standard:function-signature" />
-        <error line="136" column="5" source="standard:function-signature" />
-        <error line="137" column="5" source="standard:function-signature" />
-        <error line="138" column="5" source="standard:function-signature" />
-        <error line="138" column="26" source="standard:function-signature" />
+        <error line="23" column="5" source="standard:class-signature" />
+        <error line="24" column="5" source="standard:class-signature" />
+        <error line="24" column="52" source="standard:class-signature" />
+        <error line="126" column="9" source="standard:function-signature" />
+        <error line="127" column="9" source="standard:function-signature" />
+        <error line="128" column="9" source="standard:function-signature" />
+        <error line="128" column="32" source="standard:function-signature" />
+        <error line="144" column="5" source="standard:function-signature" />
+        <error line="145" column="5" source="standard:function-signature" />
+        <error line="146" column="5" source="standard:function-signature" />
+        <error line="146" column="26" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/telegram/TelegramLoadEdits.kt">
         <error line="14" column="5" source="standard:class-signature" />
@@ -4675,9 +4647,6 @@
     </file>
     <file name="src/test/java/com/truckerload/presentation/uitest/DocumentScanUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/test/java/com/truckerload/presentation/uitest/ImeFieldVisibilityUiTest.kt">
-        <error line="159" column="42" source="standard:function-signature" />
     </file>
     <file name="src/test/java/com/truckerload/presentation/uitest/LocationPhotoUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />

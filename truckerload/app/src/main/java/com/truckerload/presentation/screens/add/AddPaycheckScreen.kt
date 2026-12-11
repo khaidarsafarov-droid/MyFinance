@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +47,7 @@ import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.components.rememberBlurGate
 import com.truckerload.presentation.components.rememberFormBack
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.paycheck.PaycheckDetailInputs
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.BentoGlassCard
@@ -119,9 +121,10 @@ fun AddPaycheckScreen(onSaved: () -> Unit, onBack: () -> Unit) {
             onConfirm = viewModel::setRecordedTime,
         )
     }
-    uiState.pendingReplace?.let { prompt ->
-        PaycheckReplaceDialog(
+    uiState.pendingDuplicate?.let { prompt ->
+        PaycheckDuplicateDialog(
             prompt = prompt,
+            onAddAnyway = viewModel::confirmAddAnyway,
             onReplace = viewModel::confirmReplace,
             onCancel = viewModel::cancelReplace,
         )
@@ -240,16 +243,11 @@ fun AddPaycheckScreen(onSaved: () -> Unit, onBack: () -> Unit) {
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
-                Text(
-                    stringResource(R.string.add_paycheck_telegram_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tc.TextSecondary,
-                    modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
-                )
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = uiState.amountText,
                     onValueChange = viewModel::setAmountText,
-                    label = { Text(stringResource(R.string.common_enter_amount)) },
+                    label = { Text(stringResource(R.string.paycheck_net_amount)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = UiDimens.InputMinHeight)
@@ -272,6 +270,17 @@ fun AddPaycheckScreen(onSaved: () -> Unit, onBack: () -> Unit) {
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
+                Text(
+                    stringResource(R.string.paycheck_statement_details),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = tc.TextPrimary,
+                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                )
+                PaycheckDetailInputs(
+                    details = uiState.details,
+                    error = uiState.detailError,
+                    onChange = viewModel::updateDetails,
+                )
                 val last = uiState.lastAmount
                 if (last != null && uiState.amountText.isBlank()) {
                     TextButton(

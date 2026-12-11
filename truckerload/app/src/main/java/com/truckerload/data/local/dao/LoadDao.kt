@@ -369,6 +369,21 @@ interface LoadDao {
     )
     suspend fun getWeeklyRevenue(minDate: String, maxDate: String): List<WeeklyRevenueAgg>
 
+    /** Loads per reporting week (count and gross) for the Paycheck screen's loads check. */
+    @Query(
+        """
+        SELECT
+            weekNumber,
+            year,
+            COALESCE(SUM(totalRate), 0) AS gross,
+            COALESCE(SUM(totalMiles + deadheadMiles), 0.0) AS miles,
+            COUNT(*) AS loadCount
+        FROM loads
+        GROUP BY year, weekNumber
+        """
+    )
+    fun watchWeeklyRevenue(): Flow<List<WeeklyRevenueAgg>>
+
     @Query("SELECT * FROM loads WHERE weekNumber = :weekNumber AND year = :year ORDER BY parsedAt DESC")
     suspend fun getLoadsByWeekOnce(weekNumber: Int, year: Int): List<LoadEntity>
 

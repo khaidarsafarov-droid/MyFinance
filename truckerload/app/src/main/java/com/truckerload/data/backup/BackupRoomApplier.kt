@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.truckerload.data.backup.BackupRoomApplier.applyFullReplace
 import com.truckerload.data.backup.BackupRoomApplier.pruneOrphanMedia
 import com.truckerload.data.local.AppDatabase
+import com.truckerload.data.local.entities.PaycheckOffDutyWeekEntity
 import com.truckerload.data.local.toEntity
 import com.truckerload.data.repository.LoadRepository
 
@@ -78,6 +79,7 @@ object BackupRoomApplier {
             db.miscExpenseDao().deleteAll()
             rows.forEach { db.miscExpenseDao().upsert(it.toEntity()) }
         }
+        backup.paycheckOffDutyWeeks?.let { replaceOffDutyWeeks(db, it) }
         backup.perDiemOverrides?.let { rows ->
             db.perDiemDayOverrideDao().deleteAll()
             rows.forEach { db.perDiemDayOverrideDao().upsert(it.toEntity()) }
@@ -107,6 +109,18 @@ object BackupRoomApplier {
             val link = scan.loadId?.takeIf { it in restoredLoadIds }
             db.scanDao().insert(scan.toEntity(link))
         }
+    }
+
+    /** A null list means "not in this file": the local off-duty weeks stay. */
+    private suspend fun replaceOffDutyWeeks(db: AppDatabase, weeks: List<String>) {
+        val offDuty = db.paycheckOffDutyDao()
+        offDuty.deleteAll()
+        val now = System.currentTimeMillis()
+        weeks.filterIsInstance<String>()
+            .map { it.trim().take(ISO_DAY_LENGTH) }
+            .filter { it.length == ISO_DAY_LENGTH }
+            .distinct()
+            .forEach { offDuty.upsert(PaycheckOffDutyWeekEntity(weekStartDate = it, addedAt = now)) }
     }
 
     private fun repairsPath(localPath: String, restoredPath: String): Boolean =
@@ -147,3 +161,5 @@ object BackupRoomApplier {
     suspend fun pruneOrphanMedia(db: AppDatabase): Int =
         LoadRepository(db).cleanupOrphanAttachments()
 }
+
+private const val ISO_DAY_LENGTH = 10

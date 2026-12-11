@@ -23,6 +23,8 @@ object PaycheckJournalFilter {
                 paycheck.year.toString().contains(q) ||
                 paycheck.driverName.orEmpty().lowercase().contains(q) ||
                 paycheck.sourceFileName.orEmpty().lowercase().contains(q) ||
+                paycheck.company.orEmpty().lowercase().contains(q) ||
+                paycheck.notes.orEmpty().lowercase().contains(q) ||
                 paycheck.netAmount.formatPlain().contains(q) ||
                 paycheck.grossAmount?.formatPlain()?.contains(q) == true
         }
