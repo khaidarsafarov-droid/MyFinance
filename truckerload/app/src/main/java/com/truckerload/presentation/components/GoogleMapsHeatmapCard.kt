@@ -5,8 +5,6 @@ import android.content.Context
 import android.view.MotionEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +14,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -50,6 +50,7 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.maps.android.data.geojson.GeoJsonFeature
 import com.google.maps.android.data.geojson.GeoJsonLayer
@@ -86,9 +87,9 @@ private val STATE_NAME_TO_ABBR = mapOf(
 private val COLOR_GOOD = 0xFF4ADE80.toInt()
 private val COLOR_BAD = 0xFFF87171.toInt()
 private val COLOR_NEUTRAL = 0xFFFDE047.toInt()
-private val COLOR_NO_DATA = 0xFF64748B.toInt()
+private val COLOR_LOW_DATA = 0xFF94A3B8.toInt()
+private val COLOR_NO_DATA = 0xFF475569.toInt()
 private val COLOR_BORDER = 0xFF000000.toInt()
-private val LEGEND_ON_BRIGHT = 0xFF1D1708.toInt()
 private val STROKE_WIDTH_NORMAL = 2f
 private val STROKE_WIDTH_SELECTED = 5f
 
@@ -116,7 +117,6 @@ private const val DARK_MAP_LUMINANCE = 0.5f
 private fun mapStyleOptions(dark: Boolean): MapStyleOptions = MapStyleOptions(if (dark) MAP_STYLE_DARK else MAP_STYLE)
 
 @Suppress("LongMethod")
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GoogleMapsHeatmapCard(
     metrics: List<USStateMetric>,
@@ -137,9 +137,8 @@ fun GoogleMapsHeatmapCard(
         value = withContext(Dispatchers.Default) { loadGeoJsonFromRaw(appContext) }
     }
     val byCode = remember(metrics) { metrics.associateBy { it.code } }
-    val topStateCodes = remember(metrics) {
-        metrics.filter { it.trips > 0 }.sortedByDescending { it.revenue }.take(6).map { it.code }
-    }
+    // Every state with trips, in the caller's order (most trips first); the chip rail scrolls.
+    val chipStateCodes = remember(metrics) { metrics.filter { it.trips > 0 }.map { it.code } }
     val onStateSelectedState = rememberUpdatedState(onStateSelected)
     val selectedStroke = LocalBrandPalette.current.goldEnd.toArgb()
     val darkMap = MaterialTheme.colorScheme.background.luminance() < DARK_MAP_LUMINANCE
@@ -245,6 +244,8 @@ fun GoogleMapsHeatmapCard(
                                 googleMap.moveCamera(
                                     CameraUpdateFactory.newLatLngZoom(LatLng(39.5, -98.35), initialZoom),
                                 )
+                                // Frame the lower 48 once the view has a size (bounds need a laid-out map).
+                                googleMap.setOnMapLoadedCallback { googleMap.frameConus(context) }
                                 googleMapRef = googleMap
                                 googleMap.setMapStyle(mapStyleOptions(darkMap))
                             }
@@ -327,32 +328,28 @@ fun GoogleMapsHeatmapCard(
                 }
             }
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                ) {
-                    LegendSwatch(COLOR_GOOD, R.string.map_rating_good)
-                    LegendSwatch(COLOR_BAD, R.string.map_rating_bad)
-                    LegendSwatch(COLOR_NEUTRAL, R.string.map_rating_neutral)
-                    LegendSwatch(COLOR_NO_DATA, R.string.map_rating_no_data)
-                }
+                LegendDot(COLOR_GOOD, R.string.rate_map_legend_above)
+                LegendDot(COLOR_NEUTRAL, R.string.rate_map_legend_average)
+                LegendDot(COLOR_BAD, R.string.rate_map_legend_below)
+                LegendDot(COLOR_LOW_DATA, R.string.rate_map_legend_low_data)
+                LegendDot(COLOR_NO_DATA, R.string.map_rating_no_data)
             }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 AppFilterChip(
                     selected = selectedCode.isBlank(),
                     onClick = { onStateSelected("") },
                     label = { Text(stringResource(R.string.map_all_states)) },
                 )
-                topStateCodes.forEach { code ->
+                chipStateCodes.forEach { code ->
                     AppFilterChip(
                         selected = code == selectedCode,
                         onClick = { onStateSelected(code) },
@@ -365,24 +362,29 @@ fun GoogleMapsHeatmapCard(
 }
 
 @Composable
-private fun LegendSwatch(fill: Int, labelRes: Int) {
-    val background = Color(fill)
-    val onSwatch = if (background.luminance() > DARK_MAP_LUMINANCE) {
-        Color(LEGEND_ON_BRIGHT)
-    } else {
-        Color.White
-    }
-    Box(
-        modifier = Modifier
-            .padding(4.dp)
-            .background(background, RoundedCornerShape(4.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-    ) {
+private fun LegendDot(fill: Int, labelRes: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(modifier = Modifier.size(10.dp).background(Color(fill), CircleShape))
         Text(
             text = stringResource(labelRes),
             style = MaterialTheme.typography.labelSmall,
-            color = onSwatch,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
         )
+    }
+}
+
+/** Continental US (lower 48): SW 24.4,-125.0 / NE 49.5,-66.5; shared with iOS. */
+@Suppress("MagicNumber")
+internal val CONUS_BOUNDS = LatLngBounds(LatLng(24.4, -125.0), LatLng(49.5, -66.5))
+private const val CONUS_PADDING_DP = 16
+
+private fun GoogleMap.frameConus(context: Context) {
+    val padding = (CONUS_PADDING_DP * context.resources.displayMetrics.density).toInt()
+    try {
+        moveCamera(CameraUpdateFactory.newLatLngBounds(CONUS_BOUNDS, padding))
+    } catch (e: IllegalStateException) {
+        logFailure("GoogleMapsHeatmap", "CONUS framing skipped", e)
     }
 }
 
@@ -449,6 +451,7 @@ private fun applyStateStyles(
     }
 }
 
+@Suppress("CyclomaticComplexMethod")
 private fun applyFeatureStyle(
     feature: GeoJsonFeature,
     byCode: Map<String, USStateMetric>,
@@ -466,6 +469,7 @@ private fun applyFeatureStyle(
         StateRating.GOOD -> COLOR_GOOD
         StateRating.BAD -> COLOR_BAD
         StateRating.NEUTRAL -> COLOR_NEUTRAL
+        StateRating.LOW_DATA -> COLOR_LOW_DATA
         StateRating.NO_DATA -> COLOR_NO_DATA
     }
     feature.polygonStyle = GeoJsonPolygonStyle().apply {

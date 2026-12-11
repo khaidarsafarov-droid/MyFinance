@@ -206,7 +206,7 @@
     <string name="nav_weekly_goal">Цель</string>
     <string name="nav_logbook">Грузы</string>
     <string name="drawer_reports">Мои цифры</string>
-    <string name="drawer_map">Карта</string>
+    <string name="drawer_map">Карта ставок</string>
     
 <string name="drawer_documents">Галерея</string>
     <string name="drawer_about">О приложении</string>
@@ -230,8 +230,8 @@
     <string name="about_guide_tax_body">Меню → «Налоги»: оценка квартала по гроссу грузов, вычет дизеля и per diem ($80/день, вычет 80%). Это ориентир, а не налоговая консультация.</string>
     <string name="about_guide_reports_title">8. Мои цифры</string>
     <string name="about_guide_reports_body">Меню → «Мои цифры»: примерная чистая прибыль (гросс минус топливо, свои расходы и ТО), MPG и расход на милю, доход по неделям и маршрутам, зарплата для сравнения и экспорт CSV.</string>
-    <string name="about_guide_map_title">9. Карта</string>
-    <string name="about_guide_map_body">Меню → «Карта»: ваши RPM по штатам за неделю, месяц или год (откуда уехал груз). Нажмите штат — свежие ставки и топ-направления.</string>
+    <string name="about_guide_map_title">9. Карта ставок</string>
+    <string name="about_guide_map_body">Меню → «Карта ставок»: ваш $/миля по штату погрузки (Отправления) или выгрузки (Прибытия) за неделю, месяц, квартал, с начала года или всё время. Цвет сравнивает штат с вашим средним. Нажмите штат — итоги и последние грузы.</string>
     <string name="about_guide_docs_title">10. Галерея, камера и сканер</string>
     <string name="about_guide_docs_body">«Галерея» хранит фото и сканы по каждому грузу: открыть, поделиться или удалить. С карточки груза или виджета можно сразу сфотографировать или отсканировать документ и привязать его к грузу этой недели.</string>
     <string name="about_guide_tools_title">11. ТО</string>
@@ -496,25 +496,6 @@
     <string name="map_expand_fullscreen">Открыть карту на весь экран</string>
     <string name="map_period_week">Неделя</string>
     <string name="map_period_month">Месяц</string>
-    <string name="map_period_year">Год</string>
-    <string name="map_subtitle_period_week">Мои RPM · неделя · %1$s</string>
-    <string name="map_subtitle_period_month">Мои RPM · месяц · %1$s</string>
-    <string name="map_subtitle_period_year">Мои RPM · год · %1$s</string>
-    <string name="map_my_rates_hint">Карта: средний $/миля из штата. Нажмите штат — свежие ставки.</string>
-    <string name="map_crowd_state_header">%1$s (%2$s) — ваши отправления</string>
-    <string name="map_crowd_state_avg">Средний RPM: $%1$s/миля · %2$s</string>
-    <string name="map_crowd_recent_title">Недавние ставки из штата</string>
-    <string name="map_crowd_recent_empty_week">За неделю из этого штата грузов нет.</string>
-    <string name="map_crowd_recent_empty_month">За месяц из этого штата грузов нет.</string>
-    <string name="map_crowd_recent_empty_year">За год из этого штата грузов нет.</string>
-    <string name="map_my_recent_row">%1$s → %2$s · $%3$s/миля · %4$s</string>
-    <string name="map_crowd_age_minutes">%1$d мин назад</string>
-    <string name="map_crowd_age_hours">%1$d ч назад</string>
-    <string name="map_crowd_age_days">%1$d дн. назад</string>
-    <string name="map_crowd_top_lanes_week">Топ-направления · неделя</string>
-    <string name="map_crowd_top_lanes_month">Топ-направления · месяц</string>
-    <string name="map_crowd_top_lanes_year">Топ-направления · год</string>
-    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/миля · %4$s</string>
 
     
 
@@ -1460,7 +1441,6 @@
     <string name="social_phone">Телефон</string>
     <string name="goal_error_enter_amount">Введите сумму цели</string>
     <string name="per_day_suffix">/день</string>
-    <string name="map_rating_good">Хорошо</string>
     <string name="edit_load_invalid_number">Введите корректное число</string>
     <string name="home_delete_failed">Не удалось удалить груз</string>
     <string name="ocr_image_disabled">OCR отключён: отправьте текст груза или чека</string>
@@ -1488,8 +1468,6 @@
     <string name="tax_send_chooser_title">Отправить через…</string>
     <string name="tax_send_empty">Нечего отправлять за этот год</string>
     <string name="tax_send_nothing_selected">Выберите хотя бы один раздел, чтобы отправить.</string>
-    <string name="map_rating_bad">Плохо</string>
-    <string name="map_rating_neutral">Нейтрально</string>
     <string name="map_rating_no_data">Нет данных</string>
     <string name="equipment_type_label">Тип оборудования (необязательно)</string>
     <string name="equipment_filter_all">Все</string>
@@ -1502,7 +1480,6 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Другое</string>
-    <string name="map_rating_format">Рейтинг: %1$s</string>
     <string name="notification_permission_rationale">TruckerLoad может присылать уведомления о зарплате, дизеле и ТО. На следующем шаге разрешите уведомления.</string>
     <string name="notification_permission_not_now">Не сейчас</string>
     <string name="notification_permission_continue">Продолжить</string>
@@ -1618,10 +1595,6 @@
     <string name="finance_fuel_analytics_price_per_liter">$%1$s/л</string>
     <string name="finance_fuel_analytics_per_100_km">За 100 км: $%1$s</string>
     <string name="home_stats_header_km">%1$d грузов всего  •  $%2$.0f  •  %3$.0f км  •  %4$s средн. RPM</string>
-    <string name="map_my_rates_hint_km">Карта: средняя $/км из штата. Нажмите штат, чтобы увидеть недавние ставки.</string>
-    <string name="map_crowd_state_avg_km">Средний RPM: $%1$s/км · %2$s</string>
-    <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/км · %4$s</string>
-    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/км · %4$s</string>
     <string name="settings_red_threshold_short_km">Красный $/км</string>
     <string name="settings_green_threshold_short_km">Зелёный $/км</string>
     <string name="rpm_legend_red_km">Низкий: меньше \$%1$.2f за километр</string>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_map_period_quarter">Trimestre</string>
+    <string name="rate_map_period_ytd">Año a la fecha</string>
+    <string name="rate_map_period_all">Todo</string>
+    <string name="rate_map_outbound">Salidas</string>
+    <string name="rate_map_inbound">Llegadas</string>
+    <string name="rate_map_basis_all">Todas las millas</string>
+    <string name="rate_map_basis_loaded">Solo cargadas</string>
+    <string name="rate_map_kpi_all_miles">Todas las millas</string>
+    <string name="rate_map_kpi_loaded">Cargadas</string>
+    <string name="rate_map_kpi_trips">Viajes</string>
+    <string name="rate_map_widened">Aún no hay nada en “%1$s”. Se muestra “%2$s”.</string>
+    <string name="rate_map_hint_outbound" formatted="false">Color: tu tarifa por estado de carga frente a tu propio promedio (±7%). Toca un estado.</string>
+    <string name="rate_map_hint_inbound" formatted="false">Color: tu tarifa por estado de entrega frente a tu propio promedio (±7%). Toca un estado.</string>
+    <string name="rate_map_cross_border">Fuera del mapa (fuera de EE. UU. o sin estado): %1$d</string>
+    <string name="rate_map_legend_above">Sobre el promedio</string>
+    <string name="rate_map_legend_average">En el promedio</string>
+    <string name="rate_map_legend_below">Bajo el promedio</string>
+    <string name="rate_map_legend_low_data">Pocos datos</string>
+    <string name="rate_map_state_outbound">%1$s (%2$s) · cargas</string>
+    <string name="rate_map_state_inbound">%1$s (%2$s) · entregas</string>
+    <string name="rate_map_state_totals">Bruto %1$s · cargadas %2$s · en vacío %3$s</string>
+    <string name="rate_map_vs_avg">%1$s frente a tu promedio</string>
+    <string name="rate_map_low_data_note">Pocos datos: el color requiere al menos 3 viajes</string>
+    <string name="rate_map_recent_title">Cargas recientes</string>
+</resources>

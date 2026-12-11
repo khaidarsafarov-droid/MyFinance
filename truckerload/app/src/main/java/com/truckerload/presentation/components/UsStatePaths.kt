@@ -5,7 +5,7 @@ import java.util.Locale
 enum class USHeatLevel { HIGH, MEDIUM, LOW }
 
 /** Рейтинг штата: хорошо / плохо / нейтрально / нет данных */
-enum class StateRating { GOOD, BAD, NEUTRAL, NO_DATA }
+enum class StateRating { GOOD, BAD, NEUTRAL, LOW_DATA, NO_DATA }
 
 data class USStateMetric(
     val code: String,
