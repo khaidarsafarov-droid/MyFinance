@@ -221,4 +221,10 @@ class DieselReceiptExtractorTest {
         assertEquals(120.0, fields.gallons!!, 0.001)
         assertEquals(3.899, fields.pricePerGallon!!, 0.0001)
     }
+
+    @Test
+    fun smallReeferFillIsNotRebuiltFromTheTotal() {
+        val fields = DieselReceiptExtractor.extract("DIESEL #2\nGALLONS 6.000\nPRICE/GAL 4.000\nTOTAL ${'$'}28.00")
+        assertEquals(6.0, fields.gallons!!, 0.001)
+    }
 }

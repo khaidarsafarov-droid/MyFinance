@@ -406,7 +406,8 @@ object DieselReceiptExtractor {
             .firstOrNull { match -> match.groupValues[2] in StateCodes.all }
             ?.value
 
-    private const val GRADE_GALLONS_MAX = 9.0
+    /** Only #1 and #2 are diesel grades, so only a 1 or 2 "gallon" reading can be the grade. */
+    private const val GRADE_GALLONS_MAX = 2.0
     private const val GALLONS_MIN = 0.1
     private const val GALLONS_MAX = 600.0
     private const val LARGE_FILL_GALLONS = 350.0
