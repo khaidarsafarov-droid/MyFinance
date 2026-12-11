@@ -491,12 +491,15 @@ interface LoadDao {
 
     /**
      * ТО miles in SQL, so reminders and the ТО screen do not read every load.
-     * Mirrors [com.truckerload.domain.maintenance.MaintenanceMileageUseCase.calculate]:
+     * Mirrors [com.truckerload.domain.maintenance.MaintenanceMileageUseCase.countsAfterService]:
      * - miles per load are rounded, loads under half a mile skipped, each load capped at [maxLoadMiles];
-     * - end date is actualFinishDate, else lastDelMillis, else date;
-     * - the load counts when that end is in [serviceDate]..[endCap] (inclusive).
-     * The lastDelMillis day is resolved by the caller into [startMillis]..[endMillisExclusive],
-     * so the device time zone stays in Kotlin. tripId is unique, so no dedup is needed here.
+     * - a load counts only when it was **completed after the service moment** and already by [nowMillis]:
+     *   - actualFinishDate set: its day is after [serviceDay] and not after [today]; on the service day
+     *     only when lastDelMillis is in ([serviceAtMillis], [serviceDayEndMillis]);
+     *   - else lastDelMillis in ([serviceAtMillis], [nowMillis]];
+     *   - else the filing date is after [serviceDay] and not after [today].
+     * The device time zone stays in Kotlin: the day bounds arrive as strings and millis.
+     * tripId is unique, so no dedup is needed here.
      */
     @Query(
         """
@@ -509,27 +512,33 @@ interface LoadDao {
                 CASE
                     WHEN actualFinishDate IS NOT NULL
                         AND length(trim(actualFinishDate, ' ' || char(9, 10, 13))) >= 10
-                        THEN substr(trim(actualFinishDate, ' ' || char(9, 10, 13)), 1, 10)
-                    WHEN lastDelMillis IS NOT NULL AND lastDelMillis > 0
                         THEN CASE
-                            WHEN lastDelMillis >= :startMillis AND lastDelMillis < :endMillisExclusive
-                                THEN :serviceDate
-                            ELSE NULL
+                            WHEN substr(trim(actualFinishDate, ' ' || char(9, 10, 13)), 1, 10) > :serviceDay
+                                THEN substr(trim(actualFinishDate, ' ' || char(9, 10, 13)), 1, 10) <= :today
+                            WHEN substr(trim(actualFinishDate, ' ' || char(9, 10, 13)), 1, 10) = :serviceDay
+                                THEN lastDelMillis IS NOT NULL
+                                    AND lastDelMillis > :serviceAtMillis
+                                    AND lastDelMillis < :serviceDayEndMillis
+                            ELSE 0
                         END
-                    WHEN length(date) >= 10 THEN substr(date, 1, 10)
-                    ELSE NULL
-                END AS endDate
+                    WHEN lastDelMillis IS NOT NULL AND lastDelMillis > 0
+                        THEN lastDelMillis > :serviceAtMillis AND lastDelMillis <= :nowMillis
+                    WHEN length(date) >= 10
+                        THEN substr(date, 1, 10) > :serviceDay AND substr(date, 1, 10) <= :today
+                    ELSE 0
+                END AS counted
             FROM loads
             WHERE totalMiles > 0 AND totalMiles < 9.0e15
         )
-        WHERE m > 0 AND endDate IS NOT NULL AND endDate >= :serviceDate AND endDate <= :endCap
+        WHERE m > 0 AND counted = 1
         """,
     )
     suspend fun sumServiceMiles(
-        serviceDate: String,
-        endCap: String,
-        startMillis: Long,
-        endMillisExclusive: Long,
+        serviceAtMillis: Long,
+        serviceDay: String,
+        serviceDayEndMillis: Long,
+        today: String,
+        nowMillis: Long,
         maxLoadMiles: Long,
     ): ServiceMilesAgg
 

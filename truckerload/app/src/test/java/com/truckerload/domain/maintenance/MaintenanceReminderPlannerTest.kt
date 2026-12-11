@@ -201,6 +201,8 @@ class MaintenanceReminderPlannerTest {
         )
         assertEquals(today.toString(), rolled.startDate)
         assertEquals(110_000.0, rolled.odometerAtStart)
+        // "Done" stamps the exact service moment, so only loads finished after it count.
+        assertEquals(now, rolled.createdAt)
         assertFalse(rolled.isCompleted)
         val after = MaintenanceReminderPlanner.evaluate(
             tasks = listOf(rolled),

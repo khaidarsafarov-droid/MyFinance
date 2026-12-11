@@ -6,7 +6,7 @@ import com.truckerload.domain.maintenance.MaintenanceMileageUseCase.ServiceMiles
 import com.truckerload.domain.model.MaintenanceProgress
 import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
-import java.time.LocalDate
+import java.time.Instant
 import java.time.ZoneId
 
 /**
@@ -17,16 +17,17 @@ internal object MaintenanceMileageQuery {
 
     suspend fun serviceMiles(
         loadDao: LoadDao,
-        serviceDate: String,
-        today: LocalDate,
+        service: MaintenanceMileageUseCase.ServiceMoment,
+        nowMillis: Long = System.currentTimeMillis(),
         zoneId: ZoneId = ZoneId.systemDefault(),
     ): ServiceMiles {
-        val window = MaintenanceMileageUseCase.serviceWindow(serviceDate, today, zoneId)
+        val window = MaintenanceMileageUseCase.serviceWindow(service, nowMillis, zoneId)
         val agg = loadDao.sumServiceMiles(
-            serviceDate = window.serviceDate,
-            endCap = window.endCapIso,
-            startMillis = window.startMillis,
-            endMillisExclusive = window.endMillisExclusive,
+            serviceAtMillis = window.serviceAtMillis,
+            serviceDay = window.serviceDay,
+            serviceDayEndMillis = window.serviceDayEndMillis,
+            today = window.today,
+            nowMillis = window.nowMillis,
             maxLoadMiles = window.maxLoadMiles,
         )
         return ServiceMiles(agg.miles, agg.loadCount)
@@ -35,10 +36,12 @@ internal object MaintenanceMileageQuery {
     suspend fun progress(
         loadDao: LoadDao,
         task: MaintenanceTask,
-        today: LocalDate = LocalDate.now(),
+        nowMillis: Long = System.currentTimeMillis(),
+        zoneId: ZoneId = ZoneId.systemDefault(),
     ): MaintenanceProgress {
+        val today = Instant.ofEpochMilli(nowMillis).atZone(zoneId).toLocalDate()
         val counted = if (task.reminderType == MaintenanceReminderType.MILES) {
-            serviceMiles(loadDao, task.startDate, today)
+            serviceMiles(loadDao, MaintenanceMileageUseCase.serviceMoment(task, zoneId), nowMillis, zoneId)
         } else {
             ServiceMiles(0L, 0)
         }

@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import java.time.LocalDate
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class MaintenanceRepository(
@@ -33,10 +32,10 @@ class MaintenanceRepository(
         // The load count is only a change trigger. Miles are summed per task in SQL.
         combine(dao.watchTasks(), loadDao.watchLoadCount()) { taskEntities, _ -> taskEntities }
             .mapLatest { taskEntities ->
-                val today = LocalDate.now()
+                val now = System.currentTimeMillis()
                 taskEntities.map { it.toDomain() }
                     .filter { !it.isCompleted }
-                    .map { task -> MaintenanceMileageQuery.progress(loadDao, task, today) }
+                    .map { task -> MaintenanceMileageQuery.progress(loadDao, task, now) }
             }
             .flowOn(Dispatchers.IO)
 
@@ -108,10 +107,10 @@ class MaintenanceRepository(
             .sortedBy { it.serviceDate }
     }
 
-    suspend fun getDueProgressForNotifications(today: LocalDate = LocalDate.now()): List<MaintenanceProgress> {
+    suspend fun getDueProgressForNotifications(nowMillis: Long = System.currentTimeMillis()): List<MaintenanceProgress> {
         val active = dao.getActiveTasksOnce().map { it.toDomain() }
         return active.map { task ->
-            MaintenanceMileageQuery.progress(loadDao, task, today)
+            MaintenanceMileageQuery.progress(loadDao, task, nowMillis)
         }.filter { MaintenanceProgressCalculator.shouldNotify(it) }
     }
 
