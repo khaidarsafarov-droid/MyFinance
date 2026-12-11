@@ -1951,4 +1951,18 @@
     <string name="scan_create_diesel">Добавить заправку</string>
     <string name="scan_create_paycheck">Добавить зарплату</string>
     <string name="scan_save_document_only">Сохранить только документ</string>
+    <string name="scan_review_title">Распознано на странице</string>
+    <string name="scan_review_fill_date">Дата заправки (идёт в Отчёты и Налоги)</string>
+    <string name="scan_review_delivery_date">Дата доставки (идёт в Отчёты и Налоги)</string>
+    <string name="scan_review_week_ending">Конец недели (идёт в Отчёты и Налоги)</string>
+    <string name="scan_review_total">Итог на чеке</string>
+    <string name="scan_review_gallons">Галлоны</string>
+    <string name="scan_review_ppg">Цена за галлон</string>
+    <string name="scan_review_gross">Брутто</string>
+    <string name="scan_review_net">Нетто</string>
+    <string name="scan_badge_confirmed">Из документа</string>
+    <string name="scan_badge_check">Проверьте</string>
+    <string name="scan_badge_missing">Не найдено</string>
+    <string name="scan_review_confirm_delivery">Найдена только дата погрузки. Проверьте дату доставки.</string>
+    <string name="scan_retake">Переснять</string>
 </resources>

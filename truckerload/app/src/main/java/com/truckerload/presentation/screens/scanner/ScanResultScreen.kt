@@ -30,12 +30,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.domain.ingest.ReceiptKind
+import com.truckerload.domain.ingest.ReceiptParsingEngine
+import com.truckerload.domain.ingest.ScanReview
 import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.presentation.components.DashboardHero
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
-import com.truckerload.utils.PDFGenerator
 import com.truckerload.utils.PhotoManager
 import com.truckerload.utils.ocr.LanguageDetector
 import com.truckerload.presentation.components.TlButton as Button
@@ -55,6 +57,7 @@ fun ScanResultScreen(
     onCategoryChange: (ScanDocumentCategory) -> Unit = {},
     onBack: () -> Unit,
     onCreateEntry: ((ScanEntryHandoff.Target) -> Unit)? = null,
+    onRetake: (() -> Unit)? = null,
 ) {
     val tc = LocalTruckColors.current
     val scroll = rememberScrollState()
@@ -97,34 +100,11 @@ fun ScanResultScreen(
                 path = pending.file.absolutePath,
                 fallbackPageCount = pending.pageCount,
             )
+            // Stage 3 polish: no raw file name, byte size or session counter; pages and time only.
             Text(
-                text = pending.file.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = tc.TextPrimary,
-            )
-            Text(
-                text = stringResource(R.string.scan_pages, pending.pageCount),
+                text = stringResource(R.string.scan_pages, pending.pageCount) + " · " +
+                    PhotoManager.formatDateTime(pending.timestamp),
                 style = MaterialTheme.typography.bodyMedium,
-                color = tc.TextSecondary,
-            )
-            if (sessionCount > 1) {
-                Text(
-                    text = stringResource(R.string.scan_session_count, sessionCount),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = tc.AccentPrimary,
-                )
-            }
-            Text(
-                text = stringResource(
-                    R.string.scan_size,
-                    PDFGenerator.formatFileSize(pending.file.length()),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = tc.TextSecondary,
-            )
-            Text(
-                text = PhotoManager.formatDateTime(pending.timestamp),
-                style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
             )
 
@@ -139,6 +119,16 @@ fun ScanResultScreen(
                 enabled = !pending.savedToDb,
             )
 
+            val review = remember(pending.ocrText, pending.category) {
+                val kind = ScanReview.kindFor(pending.category)
+                if (!hasOcr || kind == ReceiptKind.UNKNOWN) {
+                    null
+                } else {
+                    ScanReview.of(ReceiptParsingEngine.read(pending.ocrText, kind))
+                }
+            }
+            review?.let { ScanReviewCard(it) }
+
             Text(
                 text = stringResource(R.string.ocr_text),
                 style = MaterialTheme.typography.titleSmall,
@@ -150,6 +140,14 @@ fun ScanResultScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = tc.TextSecondary,
                 )
+                if (onRetake != null && !pending.savedToDb) {
+                    OutlinedButton(
+                        onClick = onRetake,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("scan_retake"),
+                    ) {
+                        Text(stringResource(R.string.scan_retake))
+                    }
+                }
             } else {
                 ScanOcrBlock(
                     pending = pending,
@@ -165,7 +163,11 @@ fun ScanResultScreen(
                     onClick = { onCreateEntry(entry) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("scan_create_entry"),
                 ) {
-                    Text(stringResource(entry.labelRes))
+                    val amount = review?.fields
+                        ?.firstOrNull { it.key == "totalCents" || it.key == "netCents" }
+                        ?.value?.toLongOrNull()?.let(ScanReviewFormat::money)
+                    val label = stringResource(entry.labelRes)
+                    Text(if (amount != null) "$label · $amount" else label)
                 }
                 OutlinedButton(
                     onClick = onSaveToApp,

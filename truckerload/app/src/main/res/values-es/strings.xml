@@ -1930,4 +1930,18 @@
     <string name="scan_create_diesel">Añadir carga de diésel</string>
     <string name="scan_create_paycheck">Añadir nómina</string>
     <string name="scan_save_document_only">Guardar solo como documento</string>
+    <string name="scan_review_title">Reconocido en la página</string>
+    <string name="scan_review_fill_date">Fecha de carga (cuenta en Informes e Impuestos)</string>
+    <string name="scan_review_delivery_date">Fecha de entrega (cuenta en Informes e Impuestos)</string>
+    <string name="scan_review_week_ending">Fin de semana (cuenta en Informes e Impuestos)</string>
+    <string name="scan_review_total">Total impreso</string>
+    <string name="scan_review_gallons">Galones</string>
+    <string name="scan_review_ppg">Precio por galón</string>
+    <string name="scan_review_gross">Bruto</string>
+    <string name="scan_review_net">Neto</string>
+    <string name="scan_badge_confirmed">Del documento</string>
+    <string name="scan_badge_check">Revisar</string>
+    <string name="scan_badge_missing">No encontrado</string>
+    <string name="scan_review_confirm_delivery">Solo se encontró la fecha de recogida. Revise la fecha de entrega.</string>
+    <string name="scan_retake">Repetir</string>
 </resources>

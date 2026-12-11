@@ -189,6 +189,7 @@ fun ScannerFlowScreen(
                                 viewModel.saveThenOpenGallery(onOpenGallery)
                             },
                             onCategoryChange = viewModel::setScanCategory,
+                            onRetake = viewModel::retakeLast,
                             onCreateEntry = onCreateEntry?.let { open ->
                                 { target: ScanEntryHandoff.Target ->
                                     viewModel.saveThenOpenGallery {

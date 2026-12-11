@@ -169,6 +169,23 @@ class ScannerViewModel @Inject constructor(
         }
     }
 
+    /** "No text found" → drop that last scan and open the scanner again. */
+    fun retakeLast() {
+        val state = _uiState.value
+        val last = state.sessionScans.lastOrNull() ?: return
+        if (state.isProcessing || last.savedToDb) return
+        viewModelScope.launch {
+            val session = state.sessionScans.dropLast(1)
+            val display = withContext(Dispatchers.IO) {
+                last.file.delete()
+                state.pendingScan?.takeIf { it.isMerged && !it.savedToDb }?.file?.delete()
+                session.takeIf { it.isNotEmpty() }?.let { buildMergedPending(it, System.currentTimeMillis()) }
+            }
+            _uiState.update { it.copy(sessionScans = session, pendingScan = display) }
+            requestAnotherScan()
+        }
+    }
+
     fun requestAnotherScan() {
         _uiState.update { it.copy(scanLaunchKey = it.scanLaunchKey + 1, statusMessage = null, errorKey = null) }
     }

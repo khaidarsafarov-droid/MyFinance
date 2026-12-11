@@ -1923,4 +1923,18 @@
     <string name="scan_create_diesel">Ajouter un plein de diesel</string>
     <string name="scan_create_paycheck">Ajouter une paie</string>
     <string name="scan_save_document_only">Enregistrer seulement le document</string>
+    <string name="scan_review_title">Reconnu sur la page</string>
+    <string name="scan_review_fill_date">Date du plein (compte dans Rapports et Impôts)</string>
+    <string name="scan_review_delivery_date">Date de livraison (compte dans Rapports et Impôts)</string>
+    <string name="scan_review_week_ending">Fin de semaine (compte dans Rapports et Impôts)</string>
+    <string name="scan_review_total">Total imprimé</string>
+    <string name="scan_review_gallons">Gallons</string>
+    <string name="scan_review_ppg">Prix par gallon</string>
+    <string name="scan_review_gross">Brut</string>
+    <string name="scan_review_net">Net</string>
+    <string name="scan_badge_confirmed">Du document</string>
+    <string name="scan_badge_check">Vérifier</string>
+    <string name="scan_badge_missing">Introuvable</string>
+    <string name="scan_review_confirm_delivery">Seule la date d’enlèvement a été trouvée. Vérifiez la date de livraison.</string>
+    <string name="scan_retake">Reprendre</string>
 </resources>
