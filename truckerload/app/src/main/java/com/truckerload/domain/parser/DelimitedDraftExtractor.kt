@@ -55,9 +55,15 @@ internal object DelimitedDraftExtractor {
         val idColumn = idHeaders.firstNotNullOfOrNull { col(it) }
         val tripId = cell(first, idColumn)
         val totalColumn = col(totalHeader)
-        val sameTrip = idColumn != null && rows.all { cell(it, idColumn) == tripId }
+        // Lines of the first trip add up (a Relay tour plus its fuel line). Other trips, a blank-id
+        // footer such as "Total", and a sheet with no id column keep only the first row.
+        val tripRows = if (idColumn != null && tripId.isNotBlank()) {
+            rows.filter { cell(it, idColumn).equals(tripId, ignoreCase = true) }
+        } else {
+            listOf(first)
+        }
         val total = totalColumn?.let { c ->
-            val values = (if (sameTrip) rows else listOf(first)).mapNotNull { money(cell(it, c)) }
+            val values = tripRows.mapNotNull { money(cell(it, c)) }
             values.sum().takeIf { values.isNotEmpty() && it > 0.0 }
         }
         val rate = total ?: money(cell(first, col(rateHeader)))
