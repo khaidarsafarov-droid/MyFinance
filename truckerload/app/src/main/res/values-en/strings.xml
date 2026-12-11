@@ -408,8 +408,6 @@
     <string name="scan_category_other">Other</string>
     <string name="scan_category_pick">What kind of paper is this?</string>
     <string name="scan_pages">Pages: %1$d</string>
-    <string name="scan_size">Size: %1$s</string>
-    <string name="scan_session_count">In session: %1$d</string>
     <string name="scan_add_another">Add another</string>
     <string name="scan_already_saved">Saved to app</string>
     <string name="scan_share_failed">Could not share the file</string>
@@ -1878,4 +1876,18 @@
     <string name="scan_create_diesel">Add diesel entry</string>
     <string name="scan_create_paycheck">Add paycheck</string>
     <string name="scan_save_document_only">Save as document only</string>
+    <string name="scan_review_title">Recognized on the page</string>
+    <string name="scan_review_fill_date">Fill date (drives Reports and Taxes)</string>
+    <string name="scan_review_delivery_date">Delivery date (drives Reports and Taxes)</string>
+    <string name="scan_review_week_ending">Week ending (drives Reports and Taxes)</string>
+    <string name="scan_review_total">Printed total</string>
+    <string name="scan_review_gallons">Gallons</string>
+    <string name="scan_review_ppg">Price per gallon</string>
+    <string name="scan_review_gross">Gross</string>
+    <string name="scan_review_net">Net</string>
+    <string name="scan_badge_confirmed">From document</string>
+    <string name="scan_badge_check">Check</string>
+    <string name="scan_badge_missing">Not found</string>
+    <string name="scan_review_confirm_delivery">Only a pickup date was found. Check the delivery date.</string>
+    <string name="scan_retake">Retake</string>
 </resources>

@@ -22,11 +22,29 @@ object ScanDocumentFinder {
         val hay = "$fileName\n$ocrText".lowercase()
         val scores = ScanDocumentCategory.entries
             .filter { it != ScanDocumentCategory.OTHER }
-            .associateWith { category -> keywords[category].orEmpty().count { hay.contains(it) } }
+            .associateWith { category -> keywords[category].orEmpty().count { hasKeyword(hay, it) } }
         val best = scores.maxByOrNull { it.value } ?: return ScanDocumentCategory.OTHER
         if (best.value <= 0) return ScanDocumentCategory.OTHER
         val tied = scores.filterValues { it == best.value }.keys
         return preferOrder.first { it in tied }
+    }
+
+    /**
+     * A keyword starts a word; a Latin keyword must also end one ("bol" is not in "symbol" or
+     * "bolt"). Cyrillic keywords are stems ("накладн" matches "накладная"). Same rule as iOS.
+     */
+    internal fun hasKeyword(hay: String, keyword: String): Boolean {
+        val stem = keyword.any { it in '\u0400'..'\u04FF' }
+        var from = 0
+        while (true) {
+            val at = hay.indexOf(keyword, from)
+            if (at < 0) return false
+            val startOk = at == 0 || !hay[at - 1].isLetterOrDigit()
+            val end = at + keyword.length
+            val endOk = stem || end >= hay.length || !hay[end].isLetterOrDigit()
+            if (startOk && endOk) return true
+            from = at + 1
+        }
     }
 
     fun matches(

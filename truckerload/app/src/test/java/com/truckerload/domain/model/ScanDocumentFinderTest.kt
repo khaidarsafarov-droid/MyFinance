@@ -93,4 +93,12 @@ class ScanDocumentFinderTest {
         assertEquals(ScanDocumentCategory.OTHER, ScanDocumentCategory.fromStored("NOPE"))
         assertEquals(ScanDocumentCategory.LOAD, ScanDocumentCategory.fromStored("load"))
     }
+
+    @Test
+    fun infer_keywordsMatchWholeWordsOnly() {
+        assertEquals(ScanDocumentCategory.OTHER, ScanDocumentFinder.infer(null, "a.pdf", "Hazmat symbol chart"))
+        assertEquals(ScanDocumentCategory.OTHER, ScanDocumentFinder.infer(null, "a.pdf", "Wheel bolt torque"))
+        assertEquals(ScanDocumentCategory.LOAD, ScanDocumentFinder.infer(null, "a.pdf", "BOL #4471 signed"))
+        assertEquals(ScanDocumentCategory.LOAD, ScanDocumentFinder.infer(null, "a.pdf", "Товарная накладная"))
+    }
 }

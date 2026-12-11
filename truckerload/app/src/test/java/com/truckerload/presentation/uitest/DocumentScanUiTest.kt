@@ -93,8 +93,9 @@ class DocumentScanUiTest {
         }
 
         composeRule.onNodeWithText("Scan results").assertIsDisplayed()
-        composeRule.onNodeWithText("demo-rate-con.pdf").assertIsDisplayed()
-        composeRule.onNodeWithText("Pages: 2").assertIsDisplayed()
+        // Stage 3: the raw file name is gone; pages and scan time share one line.
+        composeRule.onNodeWithText("demo-rate-con.pdf").assertDoesNotExist()
+        composeRule.onNodeWithText("Pages: 2", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Show recognized text").performScrollTo().performClick()
         composeRule.onNodeWithText("DEMO BOL 1001").assertIsDisplayed()
         composeRule.onNodeWithText("Save").performScrollTo().performClick()
