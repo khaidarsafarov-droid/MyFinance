@@ -519,24 +519,23 @@
     <string name="calendar_next_month_cd">Mes siguiente</string>
 
     <string name="tax_title">Impuestos</string>
-    <string name="tax_disclaimer">Solo un estimado: impuesto federal, declarante soltero (sin deducción QBI, créditos ni impuesto estatal). No sustituye asesoría fiscal profesional.</string>
+    <string name="tax_disclaimer">Solo un estimado: impuesto federal sobre la renta y de autoempleo según tu estado civil tributario (sin deducción QBI, créditos, otros ingresos ni impuesto estatal). No sustituye asesoría fiscal profesional.</string>
     <string name="tax_next_quarter">Próximo trimestre: %1$s</string>
     <string name="tax_in_days">En %1$d días</string>
     <string name="tax_income">Ingresos</string>
-    <string name="tax_income_from_net">La estimación de impuestos usa el pago neto (en mano) cuando el cheque no incluye el importe bruto.</string>
     <string name="tax_deductions">Deducciones</string>
-    <string name="tax_diesel_deduction">Diésel: -$%1$.2f</string>
-    <string name="tax_per_diem">Per Diem (%1$d días × $80 × 80%%): -$%2$.2f</string>
-    <string name="tax_total_deductions">Deducciones totales: -$%1$.2f</string>
+    <string name="tax_diesel_deduction">Diésel: -%1$s</string>
+    <string name="tax_per_diem">Per diem (%1$d días · 80%% de la tarifa IRS): -%2$s</string>
+    <string name="tax_total_deductions">Total de deducciones: -%1$s</string>
     <string name="taxable_income">Ingreso gravable</string>
-    <string name="tax_total_owed">Impuesto estimado: $%1$.2f</string>
-    <string name="tax_se_tax">Impuesto de autoempleo (15.3%% del 92.35%%): $%1$.2f</string>
-    <string name="tax_federal_tax">Impuesto federal sobre la renta: $%1$.2f</string>
-    <string name="tax_maintenance_deduction">Mantenimiento: -$%1$.2f</string>
-    <string name="tax_misc_deduction">Otros gastos: -$%1$.2f</string>
-    <string name="tax_net_profit">Ganancia neta: $%1$.2f</string>
-    <string name="tax_half_se_deduction">Mitad del impuesto de autoempleo: -$%1$.2f</string>
-    <string name="tax_standard_deduction">Deducción estándar (soltero, %1$d): -$%2$.2f</string>
+    <string name="tax_total_owed">Impuesto estimado: %1$s</string>
+    <string name="tax_se_tax">Impuesto de autoempleo (Schedule SE): %1$s</string>
+    <string name="tax_federal_tax">Impuesto federal sobre la renta: %1$s</string>
+    <string name="tax_maintenance_deduction">Mantenimiento: -%1$s</string>
+    <string name="tax_misc_deduction">Otros gastos: -%1$s</string>
+    <string name="tax_net_profit">Ganancia est. Schedule C: %1$s</string>
+    <string name="tax_half_se_deduction">Mitad del impuesto de autoempleo: -%1$s</string>
+    <string name="tax_standard_deduction">Deducción estándar (%1$s, %2$d): -%3$s</string>
     <string name="tax_table_year_note">Las cifras del IRS para %1$d aún no salen, se usa %2$d.</string>
     <string name="tax_due_today">Vence hoy</string>
 
@@ -1462,7 +1461,7 @@
     <string name="settings_cd_export_csv_locked">Exportar CSV, requiere Premium</string>
     <string name="tax_per_diem_hint">Los días de per diem siguen tus cargas. Toca un día en el calendario para agregarlo o quitarlo.</string>
     <string name="tax_per_diem_calendar_title">Calendario de per diem</string>
-    <string name="tax_per_diem_calendar_subtitle">Días en servicio: %1$d × $%2$d</string>
+    <string name="tax_per_diem_calendar_subtitle">Días en ruta: %1$d · %2$s deducible</string>
     <string name="tax_per_diem_calendar_hint">Toca un día para activar o desactivar el per diem</string>
     <string name="tax_export_share_title">Compartir informe de per diem</string>
     <string name="tax_export_success">Informe listo: %1$s</string>

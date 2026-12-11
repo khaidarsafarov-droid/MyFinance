@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taxes: driver type, filing status, gross-missing warning (shared spec with iOS). -->
+<resources>
+    <string name="tax_profile_title">Perfil fiscal</string>
+    <string name="tax_profile_chip">%1$s · %2$s</string>
+    <string name="tax_profile_driver_type">Cómo te pagan</string>
+    <string name="tax_profile_filing_status">Estado civil tributario</string>
+    <string name="tax_profile_inferred">Deducido de tus datos. Elige uno para confirmar.</string>
+    <string name="tax_profile_done">Listo</string>
+    <string name="tax_driver_leased_short">1099 arrendado</string>
+    <string name="tax_driver_authority_short">Autoridad propia</string>
+    <string name="tax_driver_w2_short">W-2</string>
+    <string name="tax_driver_leased">Propietario-operador arrendado (1099)</string>
+    <string name="tax_driver_authority">Propietario-operador con autoridad propia</string>
+    <string name="tax_driver_w2">Conductor de empresa (W-2)</string>
+    <string name="tax_driver_leased_hint">Ingreso = bruto de los pagos</string>
+    <string name="tax_driver_authority_hint">Ingreso = bruto de cargas menos penalizaciones, por fecha de entrega</string>
+    <string name="tax_driver_w2_hint">Solo resumen. Tu empleador retiene el impuesto.</string>
+    <string name="tax_filing_single">Soltero</string>
+    <string name="tax_filing_mfj">Casado, declaración conjunta</string>
+    <string name="tax_filing_hoh">Cabeza de familia</string>
+    <string name="tax_missing_gross_title">Pagos sin bruto: %1$d (%2$s neto)</string>
+    <string name="tax_missing_gross_body">Agrega el bruto en esos pagos. El neto ya tiene descuentos y subestima el ingreso.</string>
+    <string name="tax_missing_gross_toggle">Usar neto si falta el bruto</string>
+    <string name="tax_missing_gross_excluded">No se cuenta como ingreso hasta que agregues el bruto o actives esto.</string>
+    <string name="tax_income_source_paychecks">Pagos: %1$d · bruto, por fecha de fin de semana</string>
+    <string name="tax_income_source_loads">Cargas %1$s menos penalizaciones %2$s, por fecha de entrega</string>
+    <string name="tax_w2_note">W-2 de empresa: tu empleador retiene el impuesto federal. Es un resumen para tus registros.</string>
+    <string name="tax_w2_gross">Pago bruto: %1$s</string>
+    <string name="tax_w2_net">Neto recibido: %1$s</string>
+    <string name="tax_w2_oop">Gastos de tu bolsillo: %1$s</string>
+    <string name="tax_w2_oop_hint">Solo para revisión estatal con tu contador. No deducible en la declaración federal W-2.</string>
+    <string name="tax_latest_table_banner">Usando tarifas IRS de %1$d para %2$d hasta que se publiquen nuevas.</string>
+</resources>
