@@ -83,4 +83,30 @@ class DelimitedRowSumTest {
         assertEquals("LD-500", draft.tripId)
         assertEquals(1100.5, draft.rate!!, 0.01)
     }
+
+    @Test
+    fun blankIdSubRowsBelongToTheTripAbove() {
+        val table = "Trip ID\tPU City\tGross Pay\n" +
+            "T-1\tGary\t1000\n" +
+            "\tGary\t335\n" +
+            "T-2\tDallas\t2000\n" +
+            "\tDallas\t400\n"
+        assertEquals(1335.0, DelimitedDraftExtractor.extract(table)!!.rate!!, 0.01)
+    }
+
+    @Test
+    fun russianTotalRowsAreSkippedAndIdsAreTrimmed() {
+        val table = "Trip ID\tPU City\tGross Pay\n" +
+            " T-7 \tGary\t1000\n" +
+            "t-7\tGary\t200\n" +
+            "Итого\t\t1200\n" +
+            "Всего\t\t1200\n"
+        assertEquals(1200.0, DelimitedDraftExtractor.extract(table)!!.rate!!, 0.01)
+    }
+
+    @Test
+    fun idWithoutADigitIsNotATripId() {
+        val table = "Trip ID\tPU City\tGross Pay\nn/a\tGary\t1000\nn/a\tDallas\t2000\n"
+        assertEquals(1000.0, DelimitedDraftExtractor.extract(table)!!.rate!!, 0.01)
+    }
 }
