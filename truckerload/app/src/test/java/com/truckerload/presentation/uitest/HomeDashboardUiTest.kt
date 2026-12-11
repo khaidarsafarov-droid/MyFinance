@@ -55,6 +55,11 @@ class HomeDashboardUiTest {
         val viewModel = HomeViewModel(loads, app, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined))
         val demo = demoLoad()
         var scannerOpened = false
+        var dieselOpened = false
+        var paycheckOpened = false
+        var expenseOpened = false
+        var loadOpened = false
+        var calendarOpened = false
 
         composeRule.setContent {
             TruckerLoadTheme(darkTheme = true, dynamicColor = false) {
@@ -77,9 +82,12 @@ class HomeDashboardUiTest {
                             filteredLoads = listOf(demo),
                             useRoomPaging = false,
                             pagedLoads = null,
-                            onLoadClick = {},
+                            onLoadClick = { loadOpened = true },
                             context = app,
-                            onOpenCalendar = {},
+                            onOpenCalendar = { calendarOpened = true },
+                            onOpenDiesel = { dieselOpened = true },
+                            onOpenPaycheck = { paycheckOpened = true },
+                            onOpenExpense = { expenseOpened = true },
                             onLoadCamera = { _, _, _ -> },
                             onLoadScan = { _, _, _ -> },
                             onOpenScanner = { scannerOpened = true },
@@ -95,11 +103,19 @@ class HomeDashboardUiTest {
         composeRule.onNodeWithText("Demo Driver", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Recent loads").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("#T-DEMO1", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Diesel").performScrollTo().performClick()
+        composeRule.onNodeWithText("Paycheck").performScrollTo().performClick()
+        composeRule.onNodeWithText("Expense").performScrollTo().performClick()
         composeRule.onNodeWithText("Scanner")
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()
-        assertTrue(scannerOpened)
+        composeRule.onNodeWithText("#T-DEMO1", substring = true).performScrollTo().performClick()
+        composeRule.onNodeWithText("This week").performScrollTo().performClick()
+        composeRule.onNodeWithText("Last week").performClick()
+        assertTrue(scannerOpened && dieselOpened && paycheckOpened && expenseOpened && loadOpened)
+        assertTrue(viewModel.uiState.value.filter == com.truckerload.domain.filter.LoadFilter.LAST_WEEK)
+        assertTrue(!calendarOpened)
     }
 
     private fun demoLoad() = Load(

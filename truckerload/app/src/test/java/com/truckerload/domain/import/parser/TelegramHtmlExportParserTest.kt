@@ -52,6 +52,19 @@ class TelegramHtmlExportParserTest {
     }
 
     @Test
+    fun parse_senderNamedPilotGroupIsKept() {
+        val html = sampleTelegramExport(
+            listOf(
+                messageFrom("Pilot Group", "T-KEEP1"),
+                messageFrom("Group", "T-DROP1"),
+            ),
+        )
+        val loads = parser.parse(html)
+        assertEquals(1, loads.size)
+        assertEquals("T-KEEP1", loads.single().tripId)
+    }
+
+    @Test
     fun parse_skipsSystemMessages() {
         val html = sampleTelegramExport(
             listOf(
@@ -163,11 +176,14 @@ class TelegramHtmlExportParserTest {
         """.trimIndent()
     }
 
+    private fun messageFrom(sender: String, tripId: String): String = loadBlock(tripId, sender = sender)
+
     private fun loadBlock(
         tripId: String,
         rate: String = "2,945.56",
         miles: String = "1,198.03",
         includeTitle: Boolean = true,
+        sender: String = "Amazon Relay Bot",
     ): String {
         val relayText = """
             Trip ID: $tripId
@@ -190,7 +206,7 @@ class TelegramHtmlExportParserTest {
         <div class="message default clearfix" id="message-${tripId.hashCode()}">
           <div class="body">
             $dateDiv
-            <div class="from_name">Amazon Relay Bot</div>
+            <div class="from_name">$sender</div>
             <div class="text">
               $relayText
             </div>
