@@ -1,7 +1,11 @@
+@file:Suppress("ktlint", "MaxLineLength")
+
 package com.truckerload.presentation.screens.add
 
 import com.truckerload.domain.parser.DieselReceiptExtractor
 import com.truckerload.domain.parser.DieselReceiptFields
+import com.truckerload.domain.parser.ParseConfidence
+import com.truckerload.domain.parser.ReviewDecision
 
 data class DieselScanLabels(
     val gallons: String,
@@ -20,16 +24,29 @@ object DieselFormFill {
         rawText: String,
         labels: DieselScanLabels,
     ): AddDieselUiState {
+        if (fields.decision == ReviewDecision.REJECT) {
+            return state.copy(
+                rawExtractedText = rawText,
+                isScanning = false,
+                scanMessage = labels.noneMessage,
+                error = null,
+            )
+        }
         val found = buildList {
             if (fields.gallons != null) add(labels.gallons)
             if (fields.pricePerGallon != null) add(labels.price)
             if (fields.discountPricePerGallon != null) add(labels.discount)
             if (!fields.location.isNullOrBlank()) add(labels.location)
         }
-        val message = if (found.isEmpty()) {
+        val foundMessage = if (found.isEmpty()) {
             labels.noneMessage
         } else {
             labels.foundTemplate.format(found.joinToString(", "))
+        }
+        val message = if (fields.decision == ReviewDecision.NEEDS_REVIEW && found.isNotEmpty()) {
+            "$foundMessage ${ParseConfidence.PLEASE_CHECK}"
+        } else {
+            foundMessage
         }
         return state.copy(
             gallonsText = fields.gallons?.let(DieselReceiptExtractor::formatField) ?: state.gallonsText,

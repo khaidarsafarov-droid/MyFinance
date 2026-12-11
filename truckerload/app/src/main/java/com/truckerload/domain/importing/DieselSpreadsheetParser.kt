@@ -175,17 +175,25 @@ object DieselSpreadsheetParser {
         val gallons = pickGallons(normalized)
         val listPrice = pickListPrice(normalized)
         val volumeMetric = volumeLooksMetric(gallons?.let { normalized[it] })
+        val date = pick(normalized, DATE_HEADERS)
+        val discountPrice = pick(normalized, DISCOUNT_PRICE_HEADERS)
+        val amount = pickAmount(normalized)
+        val location = pick(normalized, LOCATION_HEADERS)
+        val city = pick(normalized, CITY_HEADERS)
+        val state = pick(normalized, STATE_HEADERS)
+        val driver = pick(normalized, DRIVER_HEADERS)
+        val claimed = setOfNotNull(date, gallons, listPrice, discountPrice, amount, location, city, state, driver)
         return ColumnMap(
-            date = pick(normalized, DATE_HEADERS),
+            date = date,
             gallons = gallons,
             listPrice = listPrice,
-            discountPrice = pick(normalized, DISCOUNT_PRICE_HEADERS),
-            amount = pickAmount(normalized),
-            location = pick(normalized, LOCATION_HEADERS),
-            city = pick(normalized, CITY_HEADERS),
-            state = pick(normalized, STATE_HEADERS),
-            product = pick(normalized, PRODUCT_HEADERS),
-            driver = pick(normalized, DRIVER_HEADERS),
+            discountPrice = discountPrice,
+            amount = amount,
+            location = location,
+            city = city,
+            state = state,
+            product = pickProduct(normalized, claimed),
+            driver = driver,
             volumeMetric = volumeMetric,
             priceMetric = priceLooksMetric(listPrice?.let { normalized[it] }, volumeMetric),
         )
@@ -218,6 +226,45 @@ object DieselSpreadsheetParser {
         normalized.indexOfFirst { cell ->
             headerHit(cell, LIST_PRICE_HEADERS) && !cell.contains("disc")
         }.takeIf { it >= 0 }
+
+    /**
+     * Product is the fuel name. "Fuel Qty" and "Fuel Cost" contain the word fuel, but they are
+     * the volume and the amount. An exact product header wins over a looser one.
+     */
+    private fun pickProduct(normalized: List<String>, claimed: Set<Int>): Int? {
+        val exact = normalized.indices.firstOrNull { index ->
+            val cell = normalized[index]
+            index !in claimed && cell in PRODUCT_HEADERS && !isQuantityOrMoneyHeader(cell)
+        }
+        if (exact != null) return exact
+        // "Fuel Card", "Fuel Date" or "Fuel Discount" hold a card number, a day or money, not the fuel name.
+        return normalized.indices.firstOrNull { index ->
+            val cell = normalized[index]
+            index !in claimed && headerHit(cell, PRODUCT_HEADERS) &&
+                !isQuantityOrMoneyHeader(cell) && !isNonProductHeader(cell)
+        }
+    }
+
+    private fun isNonProductHeader(cell: String): Boolean =
+        cell.split(Regex("[^\\p{L}0-9#]+")).any { it in NON_PRODUCT_WORDS }
+
+    private val NON_PRODUCT_WORDS = setOf(
+        "card", "date", "stop", "station", "site", "location", "merchant", "city", "state", "discount", "disc",
+        "adjustment", "adj", "tax", "taxes", "surcharge", "fsc", "rebate", "fee", "fees", "advance", "deduction",
+        "quantity", "volume", "gallons", "gal", "liters", "litres", "number", "no", "id", "#", "driver", "unit",
+        "truck", "total", "payment", "paid", "account",
+    )
+
+    private fun isQuantityOrMoneyHeader(cell: String): Boolean =
+        headerHit(cell, GALLONS_HEADERS) ||
+            headerHit(cell, LIST_PRICE_HEADERS) ||
+            headerHit(cell, DISCOUNT_PRICE_HEADERS) ||
+            cell in AMOUNT_EXACT ||
+            headerHit(cell, AMOUNT_LOOSE) ||
+            cell.contains("qty") ||
+            cell.contains("price") ||
+            cell.contains("cost") ||
+            cell.contains("amount")
 
     private fun pick(normalized: List<String>, candidates: Set<String>): Int? =
         normalized.indexOfFirst { cell -> headerHit(cell, candidates) }.takeIf { it >= 0 }

@@ -5,7 +5,10 @@ package com.truckerload.presentation.screens.maintenance
 import com.truckerload.presentation.icons.AppIcons
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +38,7 @@ import com.truckerload.R
 import com.truckerload.domain.maintenance.MaintenanceVisit
 import com.truckerload.domain.maintenance.MaintenanceVisits
 import com.truckerload.domain.model.MaintenanceArchiveEntry
+import com.truckerload.domain.model.MaintenanceVisitPhoto
 import com.truckerload.domain.money.Money
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalSemantics
@@ -47,13 +50,15 @@ import java.util.Locale
 @Composable
 fun MaintenanceArchiveSection(
     archive: List<MaintenanceArchiveEntry>,
-    isProcessingPhoto: Boolean,
+    photos: List<MaintenanceVisitPhoto>,
     onAddArchive: () -> Unit,
+    onEditVisit: (List<Long>) -> Unit,
     onDeleteVisit: (List<Long>) -> Unit,
-    onOpenPhoto: (String) -> Unit,
+    onAddPhoto: (Long) -> Unit,
+    onOpenPhoto: (Long, String) -> Unit,
 ) {
     val tc = LocalTruckColors.current
-    val visits = remember(archive) { MaintenanceVisits.group(archive) }
+    val visits = remember(archive, photos) { MaintenanceVisits.group(archive, photos) }
 
     SectionHeader(
         title = stringResource(R.string.maintenance_archive_section),
@@ -64,22 +69,16 @@ fun MaintenanceArchiveSection(
         style = MaterialTheme.typography.bodySmall,
         color = tc.TextSecondary,
     )
-    if (isProcessingPhoto) {
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        Text(
-            text = stringResource(R.string.maintenance_ocr_processing),
-            style = MaterialTheme.typography.bodySmall,
-            color = tc.TextSecondary,
-        )
-    }
     if (visits.isEmpty()) {
         EmptyHint(stringResource(R.string.maintenance_empty_archive))
     } else {
         visits.forEach { visit ->
             VisitCard(
                 visit = visit,
+                onEdit = { onEditVisit(visit.ids) },
                 onDelete = { onDeleteVisit(visit.ids) },
-                onOpenPhoto = onOpenPhoto,
+                onAddPhoto = { onAddPhoto(visit.createdAt) },
+                onOpenPhoto = { path -> onOpenPhoto(visit.createdAt, path) },
             )
         }
     }
@@ -88,11 +87,12 @@ fun MaintenanceArchiveSection(
 @Composable
 private fun VisitCard(
     visit: MaintenanceVisit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onAddPhoto: () -> Unit,
     onOpenPhoto: (String) -> Unit,
 ) {
     val tc = LocalTruckColors.current
-    val receiptPath = visit.photoPath?.takeIf { it.isNotBlank() }
     BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -100,31 +100,6 @@ private fun VisitCard(
                 .padding(14.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            if (receiptPath != null) {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable { onOpenPhoto(receiptPath) },
-                ) {
-                    AsyncImage(
-                        model = File(receiptPath),
-                        contentDescription = stringResource(R.string.maintenance_receipt_photo),
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                    Icon(
-                        imageVector = AppIcons.AttachFile,
-                        contentDescription = null,
-                        tint = LocalSemantics.current.onMedia,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(4.dp)
-                            .size(16.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-            }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -141,29 +116,12 @@ private fun VisitCard(
                             modifier = Modifier.weight(1f, fill = false),
                         )
                     }
-                    if (receiptPath != null) {
+                    if (visit.photos.isNotEmpty()) {
                         ReceiptAttachedBadge()
                     }
                 }
                 Text(visit.serviceDate, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
-                val showLineBreakdown = visit.lines.size > 1 || visit.shopName.isNotBlank()
-                if (showLineBreakdown) {
-                    visit.lines.forEach { line ->
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = line.description.ifBlank { stringResource(R.string.maintenance_line_name) },
-                                color = tc.TextSecondary,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                text = formatArchiveLineAmount(line.amount),
-                                color = tc.TextSecondary,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
-                }
+                VisitLines(visit)
                 Text(
                     stringResource(
                         R.string.maintenance_lines_total,
@@ -172,9 +130,85 @@ private fun VisitCard(
                     color = tc.AccentExpense,
                     style = MaterialTheme.typography.titleMedium,
                 )
+                VisitPhotoStrip(photos = visit.photos, onAddPhoto = onAddPhoto, onOpenPhoto = onOpenPhoto)
             }
-            IconButton(onClick = onDelete) {
-                Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
+            Column {
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        AppIcons.Edit,
+                        contentDescription = stringResource(R.string.common_edit),
+                        tint = tc.TextSecondary,
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
+                }
+            }
+        }
+    }
+}
+
+/** Item rows of a visit, shown when there is more than one item or a shop name. */
+@Composable
+private fun VisitLines(visit: MaintenanceVisit) {
+    val tc = LocalTruckColors.current
+    val showLineBreakdown = visit.lines.size > 1 || visit.shopName.isNotBlank()
+    if (!showLineBreakdown) return
+    visit.lines.forEach { line ->
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = line.description.ifBlank { stringResource(R.string.maintenance_line_name) },
+                color = tc.TextSecondary,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = formatArchiveLineAmount(line.amount),
+                color = tc.TextSecondary,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+/** Thumbnails of every photo on the visit plus a button to add more. */
+@Composable
+private fun VisitPhotoStrip(
+    photos: List<MaintenanceVisitPhoto>,
+    onAddPhoto: () -> Unit,
+    onOpenPhoto: (String) -> Unit,
+) {
+    val tc = LocalTruckColors.current
+    LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        itemsIndexed(photos, key = { _, photo -> photo.path }) { index, photo ->
+            AsyncImage(
+                model = File(photo.path),
+                contentDescription = stringResource(R.string.maintenance_photo_thumb, index + 1),
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .clickable { onOpenPhoto(photo.path) },
+                contentScale = ContentScale.Crop,
+            )
+        }
+        item(key = "add") {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .border(1.dp, tc.AccentPrimary, MaterialTheme.shapes.medium)
+                    .clickable(onClick = onAddPhoto),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    AppIcons.CameraAlt,
+                    contentDescription = stringResource(R.string.maintenance_add_photos),
+                    tint = tc.AccentPrimary,
+                )
             }
         }
     }

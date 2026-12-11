@@ -210,8 +210,10 @@ object MaintenanceReminderPlanner {
             MaintenanceReminderType.MILES -> {
                 val rolledBase = estimatedOdometer
                     ?: ((task.odometerAtStart ?: 0.0) + (task.intervalMiles ?: 0.0))
+                // createdAt is the exact service moment: miles count only from loads finished after it.
                 val rolled = task.copy(
                     startDate = today.format(iso),
+                    createdAt = nowMillis,
                     odometerAtStart = rolledBase,
                     notifiedAt = null,
                     isCompleted = false,

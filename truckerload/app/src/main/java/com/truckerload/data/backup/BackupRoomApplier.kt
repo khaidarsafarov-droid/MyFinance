@@ -39,6 +39,7 @@ object BackupRoomApplier {
             if (replaceMaintenance) {
                 maintenanceDao.deleteAllTasks()
                 maintenanceDao.deleteAllArchive()
+                maintenanceDao.deleteAllPhotos()
             }
 
             backup.loads.forEach { load ->
@@ -116,6 +117,7 @@ object BackupRoomApplier {
         db.withTransaction {
             db.maintenanceDao().deleteAllTasks()
             db.maintenanceDao().deleteAllArchive()
+            db.maintenanceDao().deleteAllPhotos()
             applyMaintenanceInsideTransaction(db, backup)
         }
     }
@@ -133,6 +135,9 @@ object BackupRoomApplier {
             maintenanceDao.insertArchives(backup.maintenanceArchive.map {
                 it.toDomain().toEntity()
             })
+        }
+        backup.maintenancePhotos?.takeIf { it.isNotEmpty() }?.let { photos ->
+            maintenanceDao.insertPhotos(photos.map { it.toEntity() })
         }
     }
 

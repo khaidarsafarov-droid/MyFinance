@@ -1,6 +1,7 @@
 package com.truckerload.data.backup
 
 import androidx.annotation.Keep
+import com.truckerload.data.local.entities.MaintenancePhotoEntity
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.MaintenanceReminderType
@@ -61,4 +62,25 @@ data class BackupMaintenanceArchive(
         ocrText = ocrText,
         createdAt = createdAt,
     )
+}
+
+/** A photo attached to a service visit. The file travels in the zip as `media/maintphotos/mp<id>`. */
+@Keep
+data class BackupMaintenancePhoto(
+    val id: Long = 0,
+    val visitCreatedAt: Long = 0,
+    val path: String = "",
+    val addedAt: Long = 0,
+) {
+    fun toEntity(): MaintenancePhotoEntity =
+        MaintenancePhotoEntity(id = id, visitCreatedAt = visitCreatedAt, path = path, addedAt = addedAt)
+
+    companion object {
+        fun from(entity: MaintenancePhotoEntity) = BackupMaintenancePhoto(
+            id = entity.id,
+            visitCreatedAt = entity.visitCreatedAt,
+            path = entity.path,
+            addedAt = entity.addedAt,
+        )
+    }
 }

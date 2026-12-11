@@ -172,7 +172,6 @@ object MaintenanceReminderCoordinator {
         }
         val zone = ZoneId.systemDefault()
         val now = System.currentTimeMillis()
-        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         var tasks = runBlocking { db.maintenanceDao().getAllTasksOnce() }.map { it.toDomain() }
         var states = saved.states.toMutableMap()
         for (action in saved.pending) {
@@ -185,7 +184,7 @@ object MaintenanceReminderCoordinator {
                 states[task.id] = MaintenanceReminderPlanner.afterSnooze(state, action.atMillis, zone, quiet)
             } else {
                 val estimated = runBlocking {
-                    MaintenanceMileageQuery.progress(db.loadDao(), task, today)
+                    MaintenanceMileageQuery.progress(db.loadDao(), task, action.atMillis, zone)
                 }.estimatedOdometer
                 val (updated, nextState) = MaintenanceReminderPlanner.afterDone(
                     task = task,
@@ -203,7 +202,7 @@ object MaintenanceReminderCoordinator {
         val milesDue = runBlocking {
             tasks.filter { it.reminderType == MaintenanceReminderType.MILES }
                 .associate { task ->
-                    task.id to MaintenanceMileageQuery.progress(db.loadDao(), task, today).isDue
+                    task.id to MaintenanceMileageQuery.progress(db.loadDao(), task, now, zone).isDue
                 }
         }
         val evaluation = MaintenanceReminderPlanner.evaluate(

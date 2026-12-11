@@ -16,7 +16,7 @@ import java.io.IOException
 
 /**
  * MigrationTestHelper coverage for Room forward path.
- * Exported schemas (28–45) are mounted as androidTest assets and used with
+ * Exported schemas (28–46) are mounted as androidTest assets and used with
  * [MigrationTestHelper.runMigrationsAndValidate].
  * Older start versions have no historical schema JSON, so those tests build a
  * fixture and apply migrations directly. The helper's boolean flag only
@@ -319,6 +319,28 @@ class RoomMigrationInstrumentedTest {
         }
     }
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate45To46_addsVisitPhotosAndKeepsVisits() {
+        val db = helper.createDatabase(testDb, 45)
+        db.execSQL(
+            "INSERT INTO maintenance_archive (serviceName, serviceDate, description, amount, photoPath, ocrText, createdAt) " +
+                "VALUES ('Shop', '2026-11-01', 'Oil change', 25050, '/files/receipts/r1.jpg', NULL, 1700000000000)",
+        )
+        db.close()
+        val migrated = helper.runMigrationsAndValidate(testDb, 46, true, MIGRATION_45_46)
+        migrated.query("SELECT amount, photoPath FROM maintenance_archive").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(25050L, c.getLong(0))
+            assertEquals("/files/receipts/r1.jpg", c.getString(1))
+            assertEquals(1, c.count)
+        }
+        migrated.query("SELECT COUNT(*) FROM maintenance_photos").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(0, c.getInt(0))
+        }
+    }
+
     /** Every exported schema from 28 up to the current one is reached by the registered chain. */
     @Test
     @Throws(IOException::class)
@@ -326,7 +348,7 @@ class RoomMigrationInstrumentedTest {
         helper.createDatabase(testDb, 28).close()
         helper.runMigrationsAndValidate(
             testDb,
-            45,
+            46,
             true,
             *ALL_ROOM_MIGRATIONS.filter { it.startVersion >= 28 }.toTypedArray(),
         ).close()

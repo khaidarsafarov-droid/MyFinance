@@ -1,6 +1,8 @@
 package com.truckerload.data.local
 
 import com.truckerload.data.local.entities.MaintenanceArchiveEntity
+import com.truckerload.data.local.entities.MaintenancePhotoEntity
+import com.truckerload.domain.model.MaintenanceVisitPhoto
 import com.truckerload.data.local.entities.MaintenanceTaskEntity
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.MaintenanceArchiveEntry
@@ -65,3 +67,6 @@ fun MaintenanceArchiveEntry.toEntity(): MaintenanceArchiveEntity =
         ocrText = ocrText,
         createdAt = createdAt,
     )
+
+fun MaintenancePhotoEntity.toDomain(): MaintenanceVisitPhoto =
+    MaintenanceVisitPhoto(id = id, visitCreatedAt = visitCreatedAt, path = path, addedAt = addedAt)

@@ -1,3 +1,5 @@
+@file:Suppress("ktlint", "MaxLineLength")
+
 package com.truckerload.data.backup
 
 import org.junit.Assert.assertEquals
@@ -112,7 +114,15 @@ class BackupDataCodecTest {
 
     @Test
     fun decode_rejectsEmptyObjectAndForeignJson() {
-        for (json in listOf("{}", "{\"foo\":\"bar\"}", "[]", "{\"loads\":null}", "{\"loads\":\"nope\"}")) {
+        for (json in listOf(
+            "{}",
+            "{\"foo\":\"bar\"}",
+            "[]",
+            "{\"loads\":null}",
+            "{\"loads\":\"nope\"}",
+            "{\"version\":1,\"app\":\"other-tool\"}",
+            "{\"schemaVersion\":2}",
+        )) {
             try {
                 BackupDataCodec.decode(json)
                 throw AssertionError("expected InvalidFormat for $json")
@@ -145,6 +155,23 @@ class BackupDataCodecTest {
     }
 
     @Test
+    fun decode_rejectsTrailingJsonAndMoneyWithoutCents() {
+        try {
+            BackupDataCodec.decode("""{"loads":[]}{"loads":[{"id":"real"}]}""")
+            throw AssertionError("expected Corrupted")
+        } catch (e: BackupRestoreException.Corrupted) {
+            assertNotNull(e)
+        }
+        val missingCents = """{"schemaVersion":2,"loads":[{"id":"L1","totalRate":{}}]}"""
+        try {
+            BackupDataCodec.decode(missingCents)
+            throw AssertionError("expected Corrupted")
+        } catch (e: BackupRestoreException.Corrupted) {
+            assertNotNull(e)
+        }
+    }
+
+    @Test
     fun decode_rejectsGarbageAsCorrupted() {
         try {
             BackupDataCodec.decode("not-json")
@@ -164,6 +191,32 @@ class BackupDataCodecTest {
             throw AssertionError("expected SchemaTooNew")
         } catch (e: BackupRestoreException.SchemaTooNew) {
             assertEquals(99, e.fileVersion)
+        }
+    }
+
+    @Test
+    fun decode_futureSchemaWithoutListsIsTooNew() {
+        for (json in listOf(
+            """{"schemaVersion":99}""",
+            """{"schemaVersion":99,"loads":{"items":[]}}""",
+        )) {
+            try {
+                BackupDataCodec.decode(json)
+                throw AssertionError("expected SchemaTooNew for $json")
+            } catch (e: BackupRestoreException.SchemaTooNew) {
+                assertEquals(99, e.fileVersion)
+            }
+        }
+    }
+
+    @Test
+    fun decode_rejectsPhotosOnlyJson() {
+        val json = """{"version":1,"photos":[],"scans":[]}"""
+        try {
+            BackupDataCodec.decode(json)
+            throw AssertionError("expected InvalidFormat")
+        } catch (e: BackupRestoreException.InvalidFormat) {
+            assertNotNull(e)
         }
     }
 
@@ -201,5 +254,27 @@ class BackupDataCodecTest {
         // Legacy version-only field still resolves via codec rules
         assertTrue(!BackupRoomApplier.carriesMaintenance(BackupData(version = BackupSchema.V1)))
         assertTrue(!BackupRoomApplier.carriesMaintenance(BackupData()))
+    }
+
+    @Test
+    fun decode_nullOptionalTablesAreTreatedAsAbsent() {
+        val json = """{"schemaVersion":1,"loads":[],"paychecks":[],"diesel":[],"miscExpenses":null,"perDiemOverrides":null}"""
+        assertNotNull(BackupDataCodec.decode(json))
+    }
+
+    @Test
+    fun decode_nullOnlyTablesOrNonObjectSettingsAreRejected() {
+        for (json in listOf(
+            """{"version":1,"miscExpenses":null,"perDiemOverrides":null}""",
+            """{"version":1,"loads":null}""",
+            """{"version":1,"loads":[],"appSettings":[]}""",
+        )) {
+            try {
+                BackupDataCodec.decode(json)
+                throw AssertionError("expected InvalidFormat for $json")
+            } catch (e: BackupRestoreException.InvalidFormat) {
+                assertNotNull(e)
+            }
+        }
     }
 }

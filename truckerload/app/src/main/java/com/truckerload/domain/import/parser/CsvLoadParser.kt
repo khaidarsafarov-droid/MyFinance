@@ -1,3 +1,5 @@
+@file:Suppress("ktlint", "MagicNumber")
+
 package com.truckerload.domain.import.parser
 
 import com.truckerload.domain.money.Money
@@ -16,27 +18,59 @@ class CsvLoadParser : LoadParser {
         if (lines.size < 2) return emptyList()
 
         // FIX: quote-aware split so "SWF2, Garner, NC" stays one column
-        val headers = splitCsvLine(lines.first()).map { it.trim().lowercase(Locale.US) }
-        val tripIdx = indexOfHeader(headers, "trip", "tripid")
-        val rateIdx = indexOfHeader(headers, "rate")
-        val milesIdx = indexOfHeader(headers, "mile", "miles", "mileage")
-        val originIdx = indexOfHeader(headers, "origin", "from").let { idx ->
-            if (idx != -1) idx
-            else headers.indexOfFirst {
-                headerHasToken(it, setOf("pickup")) && !headerHasToken(it, setOf("date"))
+        val headers = splitCsvLine(lines.first()).map { it.trim().trim('\uFEFF').lowercase(Locale.US) }
+        val tripIdx = bestHeader(headers) { header, rank ->
+            if (!headerHasToken(header, setOf("trip", "tripid")) || headerHasToken(header, TRIP_BLOCKED)) {
+                -1
+            } else {
+                rank(compactHeader(header) in setOf("tripid", "trip", "tripno", "tripnumber"))
             }
         }
-        val destIdx = indexOfHeader(headers, "dest", "destination", "to").let { idx ->
-            if (idx != -1) idx
-            else headers.indexOfFirst {
-                headerHasToken(it, setOf("delivery")) && !headerHasToken(it, setOf("date"))
+        val rateIdx = bestHeader(headers) { header, rank ->
+            val blocked = headerHasToken(header, RATE_BLOCKED)
+            val compact = compactHeader(header)
+            val isRate = headerHasToken(header, setOf("rate", "linehaul")) || compact.contains("linehaul")
+            if (!isRate || blocked) {
+                -1
+            } else {
+                when {
+                    compact in setOf("totalrate", "linehaul") -> 0
+                    compact.contains("total") -> 1
+                    compact == "rate" -> 2
+                    else -> 3
+                }
             }
         }
-        val dateIdx = headers.indexOfFirst {
-            it == "date" ||
-                it.contains("pickup_date") ||
-                it == "pickup date" ||
-                (it.contains("pu") && it.contains("date"))
+        val milesIdx = bestHeader(headers) { header, rank ->
+            val isMiles = headerHasToken(header, setOf("mile", "miles", "mileage"))
+            if (!isMiles || headerHasToken(header, MILES_BLOCKED)) {
+                -1
+            } else {
+                val compact = compactHeader(header)
+                when {
+                    compact.contains("total") -> 0
+                    compact in setOf("miles", "mileage", "mile") -> 1
+                    else -> 2
+                }
+            }
+        }
+        val originIdx = bestHeader(headers) { header, rank ->
+            val place = headerHasToken(header, setOf("origin", "from", "pickup", "pointa"))
+            val preferred = headerHasToken(header, setOf("origin", "pointa"))
+            if (!place || headerHasToken(header, setOf("date"))) -1 else rank(preferred)
+        }
+        val destIdx = bestHeader(headers) { header, rank ->
+            val place = headerHasToken(header, setOf("dest", "destination", "to", "delivery", "pointb"))
+            val preferred = headerHasToken(header, setOf("destination", "pointb"))
+            if (!place || headerHasToken(header, setOf("date"))) -1 else rank(preferred)
+        }
+        val dateIdx = bestHeader(headers) { header, _ ->
+            when {
+                header == "date" || header == "pickup date" || header.contains("pickup_date") -> 0
+                header.contains("pu") && header.contains("date") -> 1
+                headerHasToken(header, setOf("date")) -> 2
+                else -> -1
+            }
         }
 
         if (tripIdx == -1 || rateIdx == -1) return emptyList()
@@ -118,8 +152,35 @@ class CsvLoadParser : LoadParser {
     }
 
     companion object {
+        private val TRIP_BLOCKED = setOf(
+            "date", "rate", "mile", "miles", "mileage", "status", "type", "notes", "cost", "pay", "total",
+        )
+        private val RATE_BLOCKED = setOf(
+            "per", "rpm", "hour", "hourly", "deadhead", "empty", "date", "mi", "mile", "miles", "km",
+            "tax", "gst", "hst", "fuel", "fsc", "detention", "layover", "commission", "discount",
+        )
+        private val MILES_BLOCKED = setOf(
+            "deadhead", "empty", "per", "rate", "rpm", "cpm", "cost", "pay", "price", "dollar", "dh", "mt",
+            "unloaded",
+        )
+
+        private fun compactHeader(header: String): String = header.replace(Regex("[^a-z0-9]"), "")
+
         fun indexOfHeader(headers: List<String>, vararg tokens: String): Int =
             headers.indexOfFirst { headerHasToken(it, tokens.toSet()) }
+
+        /** Lower score wins. [preferred] is 0, anything else is 1. -1 means the column does not match. */
+        private fun bestHeader(
+            headers: List<String>,
+            score: (header: String, preferred: (Boolean) -> Int) -> Int,
+        ): Int {
+            val prefer: (Boolean) -> Int = { if (it) 0 else 1 }
+            return headers.indices
+                .map { index -> index to score(headers[index], prefer) }
+                .filter { it.second >= 0 }
+                .minByOrNull { it.second }
+                ?.first ?: -1
+        }
 
         fun headerHasToken(header: String, tokens: Set<String>): Boolean {
             val parts = header.lowercase(Locale.US)

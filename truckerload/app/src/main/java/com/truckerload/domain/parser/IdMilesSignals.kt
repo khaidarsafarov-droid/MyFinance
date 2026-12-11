@@ -27,6 +27,10 @@ internal object IdMilesSignals {
     private val labeledMiles = Regex(
         """(?imu)(?<![\p{L}])(?:miles?|millas|mil|мили|милі|миль|mi)[\t ]*[:\-][\t ]*(\d[\d,]*(?:\.\d+)?)""",
     )
+
+    /** "MI-59", "mi - 59" or "MI–59" is a Michigan highway, not 59 miles. */
+    private val michiganHighway = Regex("""^mi[\t ]*[-–—]""", RegexOption.IGNORE_CASE)
+
     private val fscPerMile = Regex("""(?iu)fuel\s*surcharge\s*\|\s*(\d[\d,]*)\s*\|\s*miles?\b""")
 
     private val homoglyphs = mapOf(
@@ -70,7 +74,9 @@ internal object IdMilesSignals {
     fun miles(raw: String): Pair<Double, Boolean>? {
         val text = foldMixedScript(raw)
         loadedMiles.find(text)?.let { m -> parse(m.groupValues[1])?.let { return it to true } }
-        labeledMiles.findAll(text).firstNotNullOfOrNull { parse(it.groupValues[1]) }?.let { return it to false }
+        labeledMiles.findAll(text).firstNotNullOfOrNull { match ->
+            if (michiganHighway.containsMatchIn(match.value)) null else parse(match.groupValues[1])
+        }?.let { return it to false }
         return fscPerMile.find(text)?.let { parse(it.groupValues[1]) }?.let { it to false }
     }
 
