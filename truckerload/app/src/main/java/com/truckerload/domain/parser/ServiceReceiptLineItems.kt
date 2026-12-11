@@ -82,8 +82,14 @@ object ServiceReceiptLineItems {
         return ParseUtils.parseMoney(tokens.last()).takeIf { it > 0 }
     }
 
-    private fun isNumericToken(token: String): Boolean =
-        numericTokenPattern.matches(token.trim())
+    private fun isNumericToken(token: String): Boolean {
+        val raw = token.trim()
+        val bareInteger = !raw.contains('$') && !raw.contains('.') && !raw.contains(',')
+        val shortEnough = raw.count(Char::isDigit) < ZIP_DIGITS
+        return numericTokenPattern.matches(raw) && (!bareInteger || shortEnough)
+    }
+
+    private const val ZIP_DIGITS = 5
 
     private fun looksLikeDescription(text: String): Boolean {
         if (text.length !in 2..80) return false

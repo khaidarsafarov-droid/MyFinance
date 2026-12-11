@@ -146,6 +146,21 @@ class ServiceReceiptTextParserTest {
     }
 
     @Test
+    fun parse_zipIsNotALineAmount() {
+        val text = """
+            Speedco
+            Philadelphia PA 19104
+            Brake pads 350.50
+            TOTAL 350.50
+        """.trimIndent()
+        val result = ServiceReceiptTextParser.parse(text)
+        assertEquals(1, result.lineItems.size)
+        assertEquals("Brake pads", result.lineItems[0].description)
+        assertEquals(350.50, result.lineItems[0].amount, 0.01)
+        assertTrue(result.lineItems.none { it.amount > 10_000 })
+    }
+
+    @Test
     fun parse_lineItemOnFollowingLine() {
         val text = """
             Speedco
