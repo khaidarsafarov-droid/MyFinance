@@ -112,7 +112,15 @@ class BackupDataCodecTest {
 
     @Test
     fun decode_rejectsEmptyObjectAndForeignJson() {
-        for (json in listOf("{}", "{\"foo\":\"bar\"}", "[]", "{\"loads\":null}", "{\"loads\":\"nope\"}")) {
+        for (json in listOf(
+            "{}",
+            "{\"foo\":\"bar\"}",
+            "[]",
+            "{\"loads\":null}",
+            "{\"loads\":\"nope\"}",
+            "{\"version\":1,\"app\":\"other-tool\"}",
+            "{\"schemaVersion\":2}",
+        )) {
             try {
                 BackupDataCodec.decode(json)
                 throw AssertionError("expected InvalidFormat for $json")
@@ -140,6 +148,23 @@ class BackupDataCodecTest {
             BackupDataCodec.decode(json)
             throw AssertionError("expected InvalidFormat")
         } catch (e: BackupRestoreException.InvalidFormat) {
+            assertNotNull(e)
+        }
+    }
+
+    @Test
+    fun decode_rejectsTrailingJsonAndMoneyWithoutCents() {
+        try {
+            BackupDataCodec.decode("""{"loads":[]}{"loads":[{"id":"real"}]}""")
+            throw AssertionError("expected Corrupted")
+        } catch (e: BackupRestoreException.Corrupted) {
+            assertNotNull(e)
+        }
+        val missingCents = """{"schemaVersion":2,"loads":[{"id":"L1","totalRate":{}}]}"""
+        try {
+            BackupDataCodec.decode(missingCents)
+            throw AssertionError("expected Corrupted")
+        } catch (e: BackupRestoreException.Corrupted) {
             assertNotNull(e)
         }
     }

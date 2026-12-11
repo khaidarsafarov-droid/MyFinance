@@ -63,7 +63,7 @@ private fun readLong(reader: JsonReader, name: String): Long? {
 
 private fun readObjectLong(reader: JsonReader, name: String): Long {
     reader.beginObject()
-    var value = 0L
+    var value: Long? = null
     while (reader.hasNext()) {
         if (reader.nextName() == name) {
             value = reader.nextLong()
@@ -72,5 +72,5 @@ private fun readObjectLong(reader: JsonReader, name: String): Long {
         }
     }
     reader.endObject()
-    return value
+    return value ?: throw BackupRestoreException.Corrupted()
 }
