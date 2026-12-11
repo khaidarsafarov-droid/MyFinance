@@ -14,11 +14,17 @@ import java.util.Locale
 /** Minimal CSV: TripId,Rate,Miles,Origin,Destination,Date,... */
 class CsvLoadParser : LoadParser {
     override fun parse(input: String): List<Load> {
-        val lines = input.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.toList()
+        val text = input.removePrefix("\uFEFF")
+        val delimiter = delimiterOf(text)
+        // A tab export can start with an empty column, so tabs are not trimmed off a TSV row.
+        val lines = text.lineSequence()
+            .map { line -> if (delimiter == '\t') line.trim { it == ' ' || it == '\r' } else line.trim() }
+            .filter { it.isNotBlank() }
+            .toList()
         if (lines.size < 2) return emptyList()
 
         // FIX: quote-aware split so "SWF2, Garner, NC" stays one column
-        val headers = splitCsvLine(lines.first()).map { it.trim().trim('\uFEFF').lowercase(Locale.US) }
+        val headers = splitCsvLine(lines.first(), delimiter).map { it.trim().trim('\uFEFF').lowercase(Locale.US) }
         val tripIdx = bestHeader(headers) { header, rank ->
             if (!headerHasToken(header, setOf("trip", "tripid")) || headerHasToken(header, TRIP_BLOCKED)) {
                 -1
@@ -77,7 +83,7 @@ class CsvLoadParser : LoadParser {
 
         val now = System.currentTimeMillis()
         return lines.drop(1).mapNotNull { line ->
-            val cols = splitCsvLine(line)
+            val cols = splitCsvLine(line, delimiter)
             if (cols.size <= maxOf(tripIdx, rateIdx)) return@mapNotNull null
 
             val tripId = cols[tripIdx].uppercase(Locale.US)
@@ -192,10 +198,26 @@ class CsvLoadParser : LoadParser {
         }
 
         /**
-         * RFC 4180-ish field split: commas inside `"..."` do not delimit columns;
+         * The delimiter used most often outside quotes on the first non-blank line.
+         * A tie or no delimiter stays a comma.
+         */
+        fun delimiterOf(text: String): Char {
+            val head = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim('\uFEFF').orEmpty()
+            val counts = mutableMapOf(',' to 0, ';' to 0, '\t' to 0)
+            var inQuotes = false
+            for (c in head) {
+                if (c == '"') inQuotes = !inQuotes
+                if (!inQuotes && c in counts) counts[c] = counts.getValue(c) + 1
+            }
+            val best = counts.maxByOrNull { it.value } ?: return ','
+            return if (best.value == 0 || best.value == counts.getValue(',')) ',' else best.key
+        }
+
+        /**
+         * RFC 4180-ish field split: delimiters inside `"..."` do not delimit columns;
          * `""` inside quotes is an escaped quote.
          */
-        fun splitCsvLine(line: String): List<String> {
+        fun splitCsvLine(line: String, delimiter: Char = ','): List<String> {
             val result = ArrayList<String>()
             val current = StringBuilder()
             var inQuotes = false
@@ -211,7 +233,7 @@ class CsvLoadParser : LoadParser {
                             inQuotes = !inQuotes
                         }
                     }
-                    c == ',' && !inQuotes -> {
+                    c == delimiter && !inQuotes -> {
                         result.add(current.toString().trim())
                         current.setLength(0)
                     }
