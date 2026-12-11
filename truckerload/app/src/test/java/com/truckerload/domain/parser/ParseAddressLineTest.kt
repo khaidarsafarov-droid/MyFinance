@@ -20,4 +20,34 @@ class ParseAddressLineTest {
         assertEquals("NC", parts.state)
         assertEquals("27529", parts.zip)
     }
+
+    private fun assertCanadian(line: String, city: String, province: String, postal: String) {
+        val parts = ParseUtils.parseAddressLine(line)
+        assertEquals(line, city, parts.city)
+        assertEquals(line, province, parts.state)
+        assertEquals(line, postal, parts.zip)
+    }
+
+    @Test
+    fun canadianPostalCodeFormatsFromRatecons() {
+        assertCanadian("Brampton, ON L6T-5M3", "Brampton", "ON", "L6T 5M3")
+        assertCanadian("Toronto, ON  M5H  2N2", "Toronto", "ON", "M5H 2N2")
+        assertCanadian("Toronto, ON, M5H 2N2", "Toronto", "ON", "M5H 2N2")
+        assertCanadian("Toronto, ON M5H 2N2, Canada", "Toronto", "ON", "M5H 2N2")
+        assertCanadian("Toronto, ON M5H 2N2, CA", "Toronto", "ON", "M5H 2N2")
+        assertCanadian("Toronto, ON M5H2N2", "Toronto", "ON", "M5H 2N2")
+        assertCanadian("toronto, on m5h 2n2", "toronto", "ON", "M5H 2N2")
+        assertCanadian("Montréal, QC H3B 4W8", "Montréal", "QC", "H3B 4W8")
+    }
+
+    @Test
+    fun usZipPlusFourAndCaliforniaAreUnchanged() {
+        val zip4 = ParseUtils.parseAddressLine("Garner, NC 27529-1234")
+        assertEquals("NC", zip4.state)
+        assertEquals("27529-1234", zip4.zip)
+        val ca = ParseUtils.parseAddressLine("Fontana, CA 92335")
+        assertEquals("Fontana", ca.city)
+        assertEquals("CA", ca.state)
+        assertEquals("92335", ca.zip)
+    }
 }

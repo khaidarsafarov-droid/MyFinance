@@ -238,6 +238,12 @@ internal object ParseUtils {
             return AddressParts(facility, full, city, state, zip)
         }
 
+        // "Toronto, ON M5H 2N2, CA" is Canada. The trailing CA is the country, not California.
+        if (CITY_PROVINCE_POSTAL.matches(line)) {
+            val (city, state, zip) = parseCityStateZip(line)
+            return AddressParts(null, line, city, state, zip)
+        }
+
         // Relay one-liner: "SWF2, Garner, NC" / "TOL3, Perrysburg, OH 43551"
         parseFacilityCityState(line)?.let { return it }
 
@@ -272,6 +278,13 @@ internal object ParseUtils {
         )
     }
 
+    /**
+     * `City, ON M5H 2N2`, also `ON, M5H 2N2`, `L6T-5M3`, `M5H2N2` and a trailing `, Canada` / `, CA`.
+     */
+    private val CITY_PROVINCE_POSTAL = Regex(
+        """^(.+),\s*((?i:AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT))(?:,\s*|\s+)([A-Za-z]\d[A-Za-z])[\s-]*(\d[A-Za-z]\d)(?:(?:,\s*|\s+)(?i:Canada|CAN|CA))?\s*$""",
+    )
+
     private fun parseCityStateZip(part: String): Triple<String, String, String> {
         val trimmed = part.trim()
         if (trimmed.isBlank()) return Triple("", "", "")
@@ -284,7 +297,7 @@ internal object ParseUtils {
                 m.groupValues[3],
             )
         }
-        Regex("""^(.+),\s*([A-Za-z]{2})\s+([A-Za-z]\d[A-Za-z])\s?(\d[A-Za-z]\d)\s*$""").find(trimmed)?.let { m ->
+        CITY_PROVINCE_POSTAL.find(trimmed)?.let { m ->
             val postal = (m.groupValues[3] + " " + m.groupValues[4]).uppercase(Locale.US)
             return Triple(
                 cityFromLeft(m.groupValues[1]),
