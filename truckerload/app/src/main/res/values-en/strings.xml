@@ -48,7 +48,7 @@
     <string name="common_undo">Undo</string>
     <string name="common_loading">Loading…</string>
     <string name="analytics_title">My numbers</string>
-    <string name="analytics_subtitle">Paycheck, diesel, and routes — side by side, no subtraction</string>
+    <string name="analytics_subtitle">Est. Operating Net, cost per mile, routes and paychecks</string>
     <string name="analytics_finance_title">Money for this period</string>
     <string name="analytics_finance_empty">Add a paycheck or diesel — the report will show here.</string>
     <string name="analytics_finance_paycheck">Paycheck</string>
@@ -208,7 +208,7 @@
     <string name="nav_profile_due_badge">Profile, %1$d maintenance tasks due</string>
     <string name="nav_weekly_goal">Goal</string>
     <string name="nav_logbook">Loads</string>
-    <string name="drawer_reports">Reports</string>
+    <string name="drawer_reports">My numbers</string>
     <string name="drawer_map">Map</string>
     
 <string name="drawer_documents">Gallery</string>
@@ -231,8 +231,8 @@
     <string name="about_guide_paycheck_body">Menu → Paycheck opens the payout journal. You see every previous paycheck; pick a week or search by amount and file. Tap a card to edit the amount; tap the file name to open the original. Plus (+) opens the form: file/photo, Telegram, or enter the amount. In My numbers, paycheck and diesel sit side by side in color — no subtraction.</string>
     <string name="about_guide_tax_title">7. Taxes</string>
     <string name="about_guide_tax_body">Menu → Taxes: a quarterly estimate from load gross, diesel deduction, and per diem ($80/day, deductible at 80%). It is a guide, not tax advice.</string>
-    <string name="about_guide_reports_title">8. Reports</string>
-    <string name="about_guide_reports_body">Menu → Reports: weekly and route income, paycheck and diesel side by side in color (no subtraction), and CSV export.</string>
+    <string name="about_guide_reports_title">8. My numbers</string>
+    <string name="about_guide_reports_body">Menu → My numbers: Est. Operating Net (gross minus fuel, out-of-pocket expenses and maintenance), MPG and cost per mile, weekly and route income, paychecks for comparison, and CSV export.</string>
     <string name="about_guide_map_title">9. Map</string>
     <string name="about_guide_map_body">Menu → Map: your RPM by origin state for the week, month, or year. Tap a state for recent rates and top lanes.</string>
     <string name="about_guide_docs_title">10. Gallery, camera, and scanner</string>

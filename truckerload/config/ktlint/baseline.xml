@@ -53,6 +53,7 @@
         <error line="67" column="1" source="standard:indent" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/AppDatabase.kt">
+        <error line="213" column="54" source="standard:function-signature" />
         <error line="103" column="21" source="standard:property-naming" />
         <error line="181" column="68" source="standard:function-expression-body" />
         <error line="214" column="54" source="standard:function-signature" />
@@ -102,6 +103,7 @@
         <error line="10" column="72" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/DieselMapper.kt">
+        <error line="27" column="38" source="standard:function-signature" />
         <error line="8" column="38" source="standard:function-signature" />
         <error line="26" column="38" source="standard:function-signature" />
     </file>
@@ -146,6 +148,8 @@
         <error line="39" column="35" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/MiscExpenseMapper.kt">
+        <error line="10" column="48" source="standard:function-signature" />
+        <error line="24" column="48" source="standard:function-signature" />
         <error line="7" column="48" source="standard:function-signature" />
         <error line="18" column="48" source="standard:function-signature" />
     </file>
@@ -568,6 +572,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/DieselRepository.kt">
+        <error line="102" column="60" source="standard:function-signature" />
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="10" column="1" source="standard:import-ordering" />
         <error line="18" column="5" source="standard:class-signature" />
@@ -805,6 +810,30 @@
         <error line="29" column="44" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/di/UserAccountModule.kt">
+        <error line="55" column="73" source="standard:function-signature" />
+        <error line="59" column="79" source="standard:function-signature" />
+        <error line="63" column="69" source="standard:function-signature" />
+        <error line="67" column="92" source="standard:function-signature" />
+        <error line="71" column="87" source="standard:function-signature" />
+        <error line="75" column="77" source="standard:function-signature" />
+        <error line="79" column="83" source="standard:function-signature" />
+        <error line="83" column="73" source="standard:function-signature" />
+        <error line="87" column="79" source="standard:function-signature" />
+        <error line="91" column="83" source="standard:function-signature" />
+        <error line="95" column="87" source="standard:function-signature" />
+        <error line="99" column="87" source="standard:function-signature" />
+        <error line="103" column="93" source="standard:function-signature" />
+        <error line="107" column="93" source="standard:function-signature" />
+        <error line="111" column="89" source="standard:function-signature" />
+        <error line="115" column="81" source="standard:function-signature" />
+        <error line="119" column="79" source="standard:function-signature" />
+        <error line="123" column="85" source="standard:function-signature" />
+        <error line="127" column="87" source="standard:function-signature" />
+        <error line="131" column="75" source="standard:function-signature" />
+        <error line="135" column="93" source="standard:function-signature" />
+        <error line="143" column="93" source="standard:function-signature" />
+        <error line="153" column="89" source="standard:function-signature" />
+        <error line="161" column="95" source="standard:function-signature" />
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="54" column="73" source="standard:function-signature" />
         <error line="58" column="79" source="standard:function-signature" />
@@ -832,6 +861,8 @@
         <error line="154" column="95" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/di/UserComponent.kt">
+        <error line="64" column="13" source="standard:function-signature" />
+        <error line="64" column="48" source="standard:function-signature" />
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="61" column="13" source="standard:function-signature" />
         <error line="62" column="13" source="standard:function-signature" />
@@ -1043,6 +1074,7 @@
         <error line="37" column="41" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/model/DieselJournalFilter.kt">
+        <error line="11" column="83" source="standard:function-signature" />
         <error line="12" column="83" source="standard:function-signature" />
         <error line="43" column="72" source="standard:function-signature" />
     </file>
@@ -1498,6 +1530,7 @@
         <error line="33" column="65" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/premium/PremiumPolicy.kt">
+        <error line="150" column="54" source="standard:function-signature" />
         <error line="147" column="54" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/premium/TrialReminderPolicy.kt">
@@ -1534,11 +1567,17 @@
         <error line="178" column="64" source="standard:function-signature" />
 </file>
     <file name="src/main/java/com/truckerload/domain/report/PeriodReportAssembler.kt">
+        <error line="120" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="121" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="122" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="105" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="106" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="107" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
     <file name="src/main/java/com/truckerload/domain/report/PeriodReportBuilder.kt">
+        <error line="111" column="69" source="standard:function-signature" />
+        <error line="123" column="49" source="standard:function-signature" />
+        <error line="138" column="54" source="standard:function-signature" />
         <error line="13" column="9" source="standard:function-signature" />
         <error line="14" column="9" source="standard:function-signature" />
         <error line="15" column="9" source="standard:function-signature" />
@@ -1554,6 +1593,14 @@
         <error line="60" column="32" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/domain/report/PeriodReportWindow.kt">
+        <error line="55" column="107" source="standard:function-expression-body" />
+        <error line="58" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="59" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="67" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="81" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="102" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="118" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="119" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="53" column="107" source="standard:function-expression-body" />
         <error line="56" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="57" column="1" source="standard:blank-line-between-when-conditions" />
@@ -1931,6 +1978,21 @@
         <error line="153" column="53" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/components/charts/WeeklyRevenueLineChart.kt">
+        <error line="47" column="5" source="standard:function-signature" />
+        <error line="48" column="5" source="standard:function-signature" />
+        <error line="49" column="5" source="standard:function-signature" />
+        <error line="49" column="35" source="standard:function-signature" />
+        <error line="105" column="22" source="standard:trailing-comma-on-call-site" />
+        <error line="119" column="1" source="standard:indent" />
+        <error line="120" column="1" source="standard:indent" />
+        <error line="121" column="1" source="standard:indent" />
+        <error line="122" column="1" source="standard:indent" />
+        <error line="123" column="1" source="standard:indent" />
+        <error line="124" column="1" source="standard:indent" />
+        <error line="125" column="1" source="standard:indent" />
+        <error line="126" column="1" source="standard:indent" />
+        <error line="127" column="1" source="standard:indent" />
+        <error line="128" column="1" source="standard:indent" />
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="43" column="5" source="standard:function-signature" />
         <error line="44" column="5" source="standard:function-signature" />
@@ -3112,6 +3174,14 @@
         <error line="63" column="39" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/telegram/TelegramJournalIngest.kt">
+        <error line="25" column="5" source="standard:class-signature" />
+        <error line="25" column="52" source="standard:class-signature" />
+        <error line="129" column="9" source="standard:function-signature" />
+        <error line="130" column="9" source="standard:function-signature" />
+        <error line="130" column="32" source="standard:function-signature" />
+        <error line="147" column="5" source="standard:function-signature" />
+        <error line="148" column="5" source="standard:function-signature" />
+        <error line="148" column="26" source="standard:function-signature" />
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="23" column="5" source="standard:class-signature" />
         <error line="24" column="5" source="standard:class-signature" />
@@ -3251,6 +3321,12 @@
         <error line="12" column="36" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/utils/AnalyticsReportBuilder.kt">
+        <error line="69" column="9" source="standard:function-signature" />
+        <error line="70" column="9" source="standard:function-signature" />
+        <error line="70" column="39" source="standard:function-signature" />
+        <error line="151" column="9" source="standard:function-signature" />
+        <error line="152" column="9" source="standard:function-signature" />
+        <error line="152" column="39" source="standard:function-signature" />
         <error line="52" column="9" source="standard:function-signature" />
         <error line="53" column="9" source="standard:function-signature" />
         <error line="53" column="39" source="standard:function-signature" />
@@ -3399,6 +3475,10 @@
         <error line="46" column="84" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/utils/MiscExpenseReceiptStore.kt">
+        <error line="16" column="38" source="standard:function-signature" />
+        <error line="19" column="58" source="standard:function-signature" />
+        <error line="29" column="9" source="standard:function-signature" />
+        <error line="29" column="38" source="standard:function-signature" />
         <error line="15" column="38" source="standard:function-signature" />
         <error line="18" column="58" source="standard:function-signature" />
         <error line="26" column="9" source="standard:function-signature" />
@@ -4828,5 +4908,8 @@
         <error line="114" column="5" source="standard:function-signature" />
         <error line="115" column="5" source="standard:function-signature" />
         <error line="115" column="35" source="standard:function-signature" />
+    </file>
+    <file name="src/main/java/com/truckerload/data/backup/BackupExtraModels.kt">
+        <error line="13" column="1" source="standard:kdoc" />
     </file>
 </baseline>

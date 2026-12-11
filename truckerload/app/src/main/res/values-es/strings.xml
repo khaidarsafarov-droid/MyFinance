@@ -48,7 +48,7 @@
     <string name="common_undo">Deshacer</string>
     <string name="common_loading">Cargando…</string>
     <string name="analytics_title">Mis números</string>
-    <string name="analytics_subtitle">Pago, diésel y rutas — lado a lado, sin restar</string>
+    <string name="analytics_subtitle">Neto operativo estimado, costo por milla, rutas y pagos</string>
     <string name="analytics_finance_title">Dinero de este período</string>
     <string name="analytics_finance_empty">Agrega un pago o diésel: el informe aparecerá aquí.</string>
     <string name="analytics_finance_paycheck">Pago</string>
@@ -208,7 +208,7 @@
     <string name="nav_profile_due_badge">Perfil, %1$d mantenimientos vencidos</string>
     <string name="nav_weekly_goal">Meta</string>
     <string name="nav_logbook">Cargas</string>
-    <string name="drawer_reports">Informes</string>
+    <string name="drawer_reports">Mis números</string>
     <string name="drawer_map">Mapa</string>
     
 <string name="drawer_documents">Galería</string>
@@ -231,8 +231,8 @@
     <string name="about_guide_paycheck_body">Menú → Pago abre el diario de pagos. Ves cada pago anterior; elige una semana o busca por monto y archivo. Toca una tarjeta para editar el monto; toca el nombre del archivo para abrir el original. El más (+) abre el formulario: archivo/foto, Telegram o ingresa el monto. En Mis números, pago y diésel van lado a lado a color, sin restar.</string>
     <string name="about_guide_tax_title">7. Impuestos</string>
     <string name="about_guide_tax_body">Menú → Impuestos: un estimado trimestral a partir del bruto de las cargas, deducción de diésel y per diem ($80/día, deducible al 80%). Es una guía, no asesoría fiscal.</string>
-    <string name="about_guide_reports_title">8. Informes</string>
-    <string name="about_guide_reports_body">Menú → Informes: ingresos por semana y ruta, pago y diésel lado a lado a color (sin restar) y exportación CSV.</string>
+    <string name="about_guide_reports_title">8. Mis números</string>
+    <string name="about_guide_reports_body">Menú → Mis números: neto operativo estimado (bruto menos combustible, gastos propios y mantenimiento), MPG y costo por milla, ingresos por semana y ruta, pagos para comparar y exportación CSV.</string>
     <string name="about_guide_map_title">9. Mapa</string>
     <string name="about_guide_map_body">Menú → Mapa: tu RPM por estado de origen de la semana, mes o año. Toca un estado para ver tarifas recientes y las mejores lanes.</string>
     <string name="about_guide_docs_title">10. Galería, cámara y escáner</string>
