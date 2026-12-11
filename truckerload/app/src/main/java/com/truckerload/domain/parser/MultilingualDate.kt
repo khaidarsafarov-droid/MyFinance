@@ -1,4 +1,4 @@
-@file:Suppress("MagicNumber", "ReturnCount", "MaxLineLength")
+@file:Suppress("MagicNumber", "ReturnCount", "MaxLineLength", "CyclomaticComplexMethod")
 
 package com.truckerload.domain.parser
 
@@ -137,6 +137,9 @@ internal object MultilingualDate {
             LocalDate.of(today.year, month, day)
         } catch (_: DateTimeException) {
             return null
+        }
+        if (today.monthValue == 1 && month == 12 && thisYear.isAfter(today)) {
+            return LocalDate.of(today.year - 1, month, day)
         }
         if (!thisYear.isBefore(today.minusDays(STALE_DAYS))) return thisYear
         val rolled = thisYear.plusYears(1)
