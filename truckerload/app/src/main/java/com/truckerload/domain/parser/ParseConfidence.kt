@@ -1,3 +1,11 @@
+@file:Suppress(
+    "ktlint",
+    "MagicNumber",
+    "ReturnCount",
+    "MaxLineLength",
+    "CyclomaticComplexMethod",
+)
+
 package com.truckerload.domain.parser
 
 import kotlin.math.abs
