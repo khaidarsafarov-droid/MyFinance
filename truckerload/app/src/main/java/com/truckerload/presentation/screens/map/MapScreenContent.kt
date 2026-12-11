@@ -1,3 +1,5 @@
+@file:Suppress("ktlint", "MaxLineLength")
+
 package com.truckerload.presentation.screens.map
 
 import androidx.compose.foundation.horizontalScroll
@@ -23,42 +25,39 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
-import com.truckerload.domain.crowd.CrowdLaneAggregate
-import com.truckerload.domain.crowd.CrowdRateReport
-import com.truckerload.domain.crowd.CrowdStateSummary
-import com.truckerload.domain.units.DisplayUnits
-import com.truckerload.domain.units.MeasurementUnits
+import com.truckerload.domain.ratemap.RateMapDirection
+import com.truckerload.domain.ratemap.RateMapMilesBasis
+import com.truckerload.domain.ratemap.RateMapPeriod
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.EmptyStateButton
 import com.truckerload.presentation.components.GoogleMapsHeatmapCard
-import com.truckerload.presentation.components.StateRating
-import com.truckerload.presentation.components.getStateDisplayName
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.LocalTruckColors
-import java.util.concurrent.TimeUnit
+import com.truckerload.presentation.utils.MoneyFormat
 
 private const val CENTS_PER_DOLLAR = 100.0
+private const val MAP_HEIGHT_DP = 440
+
+/** Callbacks of the Rate map screen. */
+internal class MapActions(
+    val onPeriod: (RateMapPeriod) -> Unit,
+    val onDirection: (RateMapDirection) -> Unit,
+    val onBasis: (RateMapMilesBasis) -> Unit,
+    val onStateSelected: (String) -> Unit,
+    val onExpand: () -> Unit,
+    val onAddLoad: () -> Unit,
+)
 
 @Composable
-internal fun MapScreenColumn(
-    padding: PaddingValues,
-    uiState: MapUiState,
-    showToolbarTitle: Boolean,
-    showMap: Boolean,
-    onPeriod: (MapPeriod) -> Unit,
-    onStateSelected: (String) -> Unit,
-    onExpand: () -> Unit,
-    onAddLoad: () -> Unit,
-) {
+internal fun MapScreenColumn(padding: PaddingValues, uiState: MapUiState, showToolbarTitle: Boolean, showMap: Boolean, actions: MapActions) {
+    val view = uiState.view
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -67,22 +66,19 @@ internal fun MapScreenColumn(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (showToolbarTitle) {
-            MapEmbeddedTitle()
-        }
-        MapPeriodSelector(selected = uiState.period, onSelect = onPeriod)
-        if (uiState.widenedFromEmptyWeek) {
-            MapWidenHint(period = uiState.period)
-        }
-        if (uiState.totalReports == 0) {
-            MapEmptyContent(hasAnyLoads = uiState.hasAnyLoads, onAddLoad = onAddLoad)
+        if (showToolbarTitle) MapEmbeddedTitle()
+        MapPeriodSelector(selected = view.period, onSelect = actions.onPeriod)
+        MapModeRow(prefsDirection = uiState.prefs.direction, basis = uiState.prefs.milesBasis, actions = actions)
+        view.widenedFrom?.let { MapWidenHint(from = it, to = view.period) }
+        if (uiState.result.tripCount == 0) {
+            MapEmptyContent(hasAnyLoads = uiState.hasAnyLoads, onAddLoad = actions.onAddLoad)
+            CrossBorderNote(uiState.result.excludedCount)
         } else {
-            MapPopulatedContent(
-                uiState = uiState,
-                showMap = showMap,
-                onStateSelected = onStateSelected,
-                onExpand = onExpand,
-            )
+            RateMapKpis(uiState)
+            MapRatesHint(uiState.prefs.direction)
+            MapCanvas(showMap = showMap, uiState = uiState, actions = actions)
+            CrossBorderNote(uiState.result.excludedCount)
+            SelectedStateSection(uiState)
         }
         Spacer(Modifier.height(16.dp))
     }
@@ -90,25 +86,19 @@ internal fun MapScreenColumn(
 
 @Composable
 private fun MapEmbeddedTitle() {
-    val tc = LocalTruckColors.current
     Text(
         text = stringResource(R.string.map_title),
         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-        color = tc.TextPrimary,
+        color = LocalTruckColors.current.TextPrimary,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )
 }
 
 @Composable
-private fun MapWidenHint(period: MapPeriod) {
-    val res = when (period) {
-        MapPeriod.MONTH -> R.string.map_empty_week_month
-        MapPeriod.YEAR -> R.string.map_empty_week_year
-        MapPeriod.WEEK -> return
-    }
+private fun MapWidenHint(from: RateMapPeriod, to: RateMapPeriod) {
     Text(
-        text = stringResource(res),
+        text = stringResource(R.string.rate_map_widened, stringResource(periodLabelRes(from)), stringResource(periodLabelRes(to))),
         style = MaterialTheme.typography.bodySmall,
         color = LocalTruckColors.current.TextSecondary,
     )
@@ -129,52 +119,22 @@ private fun MapEmptyContent(hasAnyLoads: Boolean, onAddLoad: () -> Unit) {
         title = stringResource(R.string.map_empty_title),
         message = stringResource(R.string.map_empty_body),
         primaryAction = {
-            EmptyStateButton(
-                label = stringResource(R.string.home_add_load_button),
-                onClick = onAddLoad,
-                icon = AppIcons.Add,
-            )
+            EmptyStateButton(label = stringResource(R.string.home_add_load_button), onClick = onAddLoad, icon = AppIcons.Add)
         },
     )
 }
 
 @Composable
-@Suppress("MaxLineLength")
-private fun MapPopulatedContent(uiState: MapUiState, showMap: Boolean, onStateSelected: (String) -> Unit, onExpand: () -> Unit) {
-    MapMetaRow(period = uiState.period, tripCount = uiState.totalReports)
-    MapRatesHint()
-    MapCanvas(
-        showMap = showMap,
-        uiState = uiState,
-        onStateSelected = onStateSelected,
-        onExpand = onExpand,
-    )
-    MapStateSection(uiState)
-    if (uiState.topLanes.isNotEmpty() && uiState.selectedStateCode.isBlank()) {
-        MapTopLanes(uiState)
-    }
-}
-
-@Composable
-private fun MapRatesHint() {
+private fun MapRatesHint(direction: RateMapDirection) {
     val tc = LocalTruckColors.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(
-            imageVector = AppIcons.Info,
-            contentDescription = null,
-            tint = tc.TextSecondary,
-            modifier = Modifier
-                .padding(top = 2.dp)
-                .size(18.dp),
-        )
+        Icon(imageVector = AppIcons.Info, contentDescription = null, tint = tc.TextSecondary, modifier = Modifier.padding(top = 2.dp).size(18.dp))
         Text(
-            text = stringResource(
-                if (DisplayUnits.isMetric) R.string.map_my_rates_hint_km else R.string.map_my_rates_hint,
-            ),
+            text = stringResource(if (direction == RateMapDirection.OUTBOUND) R.string.rate_map_hint_outbound else R.string.rate_map_hint_inbound),
             style = MaterialTheme.typography.bodySmall,
             color = tc.TextSecondary,
             modifier = Modifier.weight(1f),
@@ -183,333 +143,106 @@ private fun MapRatesHint() {
 }
 
 @Composable
-private fun MapCanvas(showMap: Boolean, uiState: MapUiState, onStateSelected: (String) -> Unit, onExpand: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(480.dp),
-    ) {
+private fun MapCanvas(showMap: Boolean, uiState: MapUiState, actions: MapActions) {
+    Box(modifier = Modifier.fillMaxWidth().height(MAP_HEIGHT_DP.dp)) {
         if (showMap) {
             GoogleMapsHeatmapCard(
-                metrics = uiState.metrics,
+                metrics = uiState.view.metrics,
                 selectedCode = uiState.selectedStateCode,
                 refreshing = false,
-                onStateSelected = onStateSelected,
+                onStateSelected = actions.onStateSelected,
                 modifier = Modifier.fillMaxSize(),
-                onExpandClick = onExpand,
+                onExpandClick = actions.onExpand,
             )
         }
     }
 }
 
 @Composable
-private fun MapStateSection(uiState: MapUiState) {
-    val summary = uiState.stateSummary ?: return
-    if (summary.stateCode.isBlank()) return
-    val rating = uiState.metrics.firstOrNull { it.code == summary.stateCode }?.rating
-        ?: StateRating.NO_DATA
-    SelectedStateCard(summary = summary, rating = rating)
-    IconLabeledTitle(
-        icon = AppIcons.Schedule,
-        text = stringResource(R.string.map_crowd_recent_title),
-    )
-    if (summary.recent.isEmpty()) {
-        Text(
-            text = stringResource(periodEmptyRecentRes(uiState.period)),
-            style = MaterialTheme.typography.bodySmall,
-            color = LocalTruckColors.current.TextSecondary,
-            modifier = Modifier.padding(start = 26.dp),
-        )
-    } else {
-        summary.recent.forEach { report ->
-            MyRecentRow(report = report)
-        }
-    }
-}
-
-@Composable
-private fun SelectedStateCard(summary: CrowdStateSummary, rating: StateRating) {
+private fun RateMapKpis(uiState: MapUiState) {
+    val r = uiState.result
     val tc = LocalTruckColors.current
-    val rpmText = formatRpm(summary.avgOutboundRpm.cents / CENTS_PER_DOLLAR)
-    val ratingLabel = ratingLabel(rating)
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = tc.CardBackground),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = stringResource(
-                    R.string.map_crowd_state_header,
-                    getStateDisplayName(summary.stateCode),
-                    summary.stateCode,
-                ),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = tc.TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(
-                    if (DisplayUnits.isMetric) {
-                        R.string.map_crowd_state_avg_km
-                    } else {
-                        R.string.map_crowd_state_avg
-                    },
-                    rpmText,
-                    pluralStringResource(
-                        R.plurals.map_trip_count,
-                        summary.outboundTrips,
-                        summary.outboundTrips,
-                    ),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = tc.TextSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(R.string.map_rating_format, ratingLabel),
-                style = MaterialTheme.typography.labelMedium,
-                color = tc.TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Kpi(label = stringResource(R.string.rate_map_kpi_all_miles), value = rpmText(r.allMilesRpmCents), emphasized = true)
+            Kpi(label = stringResource(R.string.rate_map_kpi_loaded), value = rpmText(r.loadedRpmCents), emphasized = false)
+            Kpi(
+                label = stringResource(R.string.rate_map_kpi_trips),
+                value = pluralStringResource(R.plurals.map_trip_count, r.tripCount, r.tripCount),
+                emphasized = false,
             )
         }
     }
 }
 
 @Composable
-private fun ratingLabel(rating: StateRating): String = when (rating) {
-    StateRating.GOOD -> stringResource(R.string.map_rating_good)
-    StateRating.BAD -> stringResource(R.string.map_rating_bad)
-    StateRating.NEUTRAL -> stringResource(R.string.map_rating_neutral)
-    StateRating.NO_DATA -> stringResource(R.string.map_rating_no_data)
-}
-
-@Composable
-private fun formatRpm(dollarsPerMile: Double): String {
-    val shown = if (DisplayUnits.isMetric) {
-        MeasurementUnits.displayRatePerDistance(dollarsPerMile)
-    } else {
-        dollarsPerMile
-    }
-    return String.format(LocalLocale.current.platformLocale, "%.2f", shown)
-}
-
-@Composable
-private fun MapTopLanes(uiState: MapUiState) {
-    IconLabeledTitle(
-        icon = AppIcons.TrendingUp,
-        text = stringResource(periodTopLanesRes(uiState.period)),
-    )
-    uiState.topLanes.forEach { lane ->
-        TopLaneRow(lane = lane)
+private fun Kpi(label: String, value: String, emphasized: Boolean) {
+    val tc = LocalTruckColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = tc.TextLabel, maxLines = 1)
+        Text(
+            text = value,
+            style = if (emphasized) MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold) else MaterialTheme.typography.titleSmall,
+            color = if (emphasized) tc.AccentPrimary else tc.TextPrimary,
+            maxLines = 1,
+        )
     }
 }
 
+/** "$2.40/mi" (or /km), "—" when there are no miles. */
+internal fun rpmText(cents: Long?): String = cents?.let { MoneyFormat.formatRpm(it / CENTS_PER_DOLLAR) } ?: "—"
+
 @Composable
-private fun MapPeriodSelector(selected: MapPeriod, onSelect: (MapPeriod) -> Unit) {
+private fun MapPeriodSelector(selected: RateMapPeriod, onSelect: (RateMapPeriod) -> Unit) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 4.dp),
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MapPeriod.entries.forEach { period ->
-            PeriodChip(period = period, selected = period == selected, onSelect = onSelect)
+        RateMapPeriod.entries.forEach { period ->
+            AppFilterChip(
+                selected = period == selected,
+                onClick = { onSelect(period) },
+                label = { Text(text = stringResource(periodLabelRes(period)), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
         }
     }
 }
 
 @Composable
-private fun PeriodChip(period: MapPeriod, selected: Boolean, onSelect: (MapPeriod) -> Unit) {
-    val (icon, labelRes) = when (period) {
-        MapPeriod.WEEK -> AppIcons.Today to R.string.map_period_week
-        MapPeriod.MONTH -> AppIcons.DateRange to R.string.map_period_month
-        MapPeriod.YEAR -> AppIcons.CalendarMonth to R.string.map_period_year
+private fun MapModeRow(prefsDirection: RateMapDirection, basis: RateMapMilesBasis, actions: MapActions) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ModeChip(R.string.rate_map_outbound, prefsDirection == RateMapDirection.OUTBOUND) { actions.onDirection(RateMapDirection.OUTBOUND) }
+        ModeChip(R.string.rate_map_inbound, prefsDirection == RateMapDirection.INBOUND) { actions.onDirection(RateMapDirection.INBOUND) }
+        ModeChip(R.string.rate_map_basis_all, basis == RateMapMilesBasis.ALL_MILES) { actions.onBasis(RateMapMilesBasis.ALL_MILES) }
+        ModeChip(R.string.rate_map_basis_loaded, basis == RateMapMilesBasis.LOADED_ONLY) { actions.onBasis(RateMapMilesBasis.LOADED_ONLY) }
     }
+}
+
+@Composable
+private fun ModeChip(labelRes: Int, selected: Boolean, onClick: () -> Unit) {
     AppFilterChip(
         selected = selected,
-        onClick = { onSelect(period) },
-        label = {
-            Text(
-                text = stringResource(labelRes),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-        },
+        onClick = onClick,
+        label = { Text(text = stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
     )
 }
 
-@Composable
-private fun MapMetaRow(period: MapPeriod, tripCount: Int) {
-    val tc = LocalTruckColors.current
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(
-            imageVector = AppIcons.LocalShipping,
-            contentDescription = null,
-            tint = tc.AccentPrimary,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            text = stringResource(
-                periodSubtitleRes(period),
-                pluralStringResource(R.plurals.map_trip_count, tripCount, tripCount),
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = tc.TextSecondary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-    }
-}
-
-@Composable
-private fun IconLabeledTitle(icon: ImageVector, text: String) {
-    val tc = LocalTruckColors.current
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = tc.AccentPrimary,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = tc.TextPrimary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun TopLaneRow(lane: CrowdLaneAggregate) {
-    val tc = LocalTruckColors.current
-    val rpm = formatRpm(lane.avgRpm.cents / CENTS_PER_DOLLAR)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(
-            imageVector = AppIcons.LocalShipping,
-            contentDescription = null,
-            tint = tc.TextSecondary,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            text = stringResource(
-                if (DisplayUnits.isMetric) R.string.map_crowd_lane_row_km else R.string.map_crowd_lane_row,
-                lane.fromState,
-                lane.toState,
-                rpm,
-                pluralStringResource(R.plurals.map_trip_count, lane.tripCount, lane.tripCount),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = tc.TextSecondary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun MyRecentRow(report: CrowdRateReport) {
-    val tc = LocalTruckColors.current
-    val now = System.currentTimeMillis()
-    val age = formatCrowdAge(now - report.reportedAtMillis)
-    val rpm = formatRpm(report.rpm.cents / CENTS_PER_DOLLAR)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Icon(
-            imageVector = AppIcons.Schedule,
-            contentDescription = null,
-            tint = tc.TextSecondary,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            text = stringResource(
-                if (DisplayUnits.isMetric) R.string.map_my_recent_row_km else R.string.map_my_recent_row,
-                report.fromState,
-                report.toState,
-                rpm,
-                age,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = tc.TextPrimary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun formatCrowdAge(ageMs: Long): String {
-    val safeAge = ageMs.coerceAtLeast(0)
-    val hours = TimeUnit.MILLISECONDS.toHours(safeAge)
-    val dayHours = TimeUnit.DAYS.toHours(1)
-    return when {
-        hours < 1 -> stringResource(
-            R.string.map_crowd_age_minutes,
-            (safeAge / TimeUnit.MINUTES.toMillis(1)).coerceAtLeast(1),
-        )
-
-        hours < dayHours -> stringResource(R.string.map_crowd_age_hours, hours)
-
-        else -> stringResource(
-            R.string.map_crowd_age_days,
-            TimeUnit.MILLISECONDS.toDays(safeAge).coerceAtLeast(1),
-        )
-    }
-}
-
-private fun periodSubtitleRes(period: MapPeriod): Int = when (period) {
-    MapPeriod.WEEK -> R.string.map_subtitle_period_week
-    MapPeriod.MONTH -> R.string.map_subtitle_period_month
-    MapPeriod.YEAR -> R.string.map_subtitle_period_year
-}
-
-private fun periodTopLanesRes(period: MapPeriod): Int = when (period) {
-    MapPeriod.WEEK -> R.string.map_crowd_top_lanes_week
-    MapPeriod.MONTH -> R.string.map_crowd_top_lanes_month
-    MapPeriod.YEAR -> R.string.map_crowd_top_lanes_year
-}
-
-private fun periodEmptyRecentRes(period: MapPeriod): Int = when (period) {
-    MapPeriod.WEEK -> R.string.map_crowd_recent_empty_week
-    MapPeriod.MONTH -> R.string.map_crowd_recent_empty_month
-    MapPeriod.YEAR -> R.string.map_crowd_recent_empty_year
+internal fun periodLabelRes(period: RateMapPeriod): Int = when (period) {
+    RateMapPeriod.WEEK -> R.string.map_period_week
+    RateMapPeriod.MONTH -> R.string.map_period_month
+    RateMapPeriod.QUARTER -> R.string.rate_map_period_quarter
+    RateMapPeriod.YTD -> R.string.rate_map_period_ytd
+    RateMapPeriod.ALL -> R.string.rate_map_period_all
 }

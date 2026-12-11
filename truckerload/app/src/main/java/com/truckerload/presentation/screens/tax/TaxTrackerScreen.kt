@@ -3,7 +3,6 @@
 package com.truckerload.presentation.screens.tax
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,10 +37,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.domain.tax.PerDiemCalculator
+import com.truckerload.domain.tax.DriverType
 import com.truckerload.presentation.components.DashboardHero
-import com.truckerload.presentation.components.LoadCalendarWithDots
 import com.truckerload.presentation.components.TlButton
+import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.BentoGlassCard
@@ -53,7 +51,6 @@ import com.truckerload.utils.AccountantExportShare
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,6 +61,9 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var showSendSheet by remember { mutableStateOf(false) }
+    var showProfileSheet by remember { mutableStateOf(false) }
+    var showPaymentSheet by remember { mutableStateOf(false) }
+    var showPerDiemSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.shareReady) {
         val file = uiState.shareReady ?: return@LaunchedEffect
@@ -122,181 +122,43 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
                     year = uiState.year,
                     onYearChange = viewModel::setYear,
                 )
+                TaxProfileChip(uiState.driverType, uiState.filingStatus) { showProfileSheet = true }
+                uiState.result?.takeIf { it.usesLatestTable }?.let { r ->
+                    Text(
+                        stringResource(R.string.tax_latest_table_banner, r.tableYear, uiState.year),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FinanceCockpitColors.SalaryAccent,
+                    )
+                }
                 if (uiState.isLoading) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
 
-                if (uiState.nextQuarterlyDate.isNotBlank()) {
-                    BentoGlassCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        borderColor = FinanceCockpitColors.SalaryAccent.copy(alpha = 0.35f),
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                stringResource(R.string.tax_next_quarter, uiState.nextQuarterlyDate),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = tc.TextPrimary,
-                            )
-                            Text(
-                                if (uiState.daysUntilNextQuarterly == 0) {
-                                    stringResource(R.string.tax_due_today)
-                                } else {
-                                    stringResource(R.string.tax_in_days, uiState.daysUntilNextQuarterly)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = tc.TextSecondary,
-                            )
-                        }
-                    }
+                if (uiState.income.missingGrossCount > 0) {
+                    MissingGrossBanner(
+                        count = uiState.income.missingGrossCount,
+                        netCents = uiState.income.missingGrossNetCents,
+                        allowNet = uiState.allowNetFallback,
+                        onAllowNet = viewModel::setAllowNetFallback,
+                    )
                 }
 
-                BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            stringResource(R.string.tax_income),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = tc.TextPrimary,
-                        )
-                        Text(
-                            "$${String.format(Locale.US, "%,.2f", uiState.totalGrossIncome)}",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = FinanceCockpitColors.SalaryAccent,
-                        )
-                        if (uiState.incomeUsesNet) {
-                            Text(
-                                stringResource(R.string.tax_income_from_net),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = tc.TextSecondary,
-                                modifier = Modifier.padding(top = 6.dp),
-                            )
-                        }
-                    }
-                }
-
-                BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.tax_deductions),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = tc.TextPrimary,
-                        )
-                        Text(
-                            stringResource(R.string.tax_diesel_deduction, uiState.dieselDeductions),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = tc.AccentExpense,
-                        )
-                        TaxDeductionLine(
-                            stringResource(R.string.tax_maintenance_deduction, uiState.maintenanceDeductions),
-                        )
-                        TaxDeductionLine(stringResource(R.string.tax_misc_deduction, uiState.miscDeductions))
-                        Text(
-                            stringResource(
-                                R.string.tax_per_diem,
-                                uiState.perDiemDays,
-                                uiState.perDiemAmount,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = tc.AccentExpense,
-                        )
-                        Text(
-                            stringResource(R.string.tax_per_diem_hint),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = tc.TextLabel,
-                        )
-                        Text(
-                            stringResource(
-                                R.string.tax_total_deductions,
-                                uiState.totalDeductions + uiState.perDiemAmount,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = tc.TextSecondary,
+                if (uiState.summaryOnly) {
+                    W2SummaryCard(
+                        grossCents = uiState.income.paychecksGrossCents,
+                        netCents = uiState.income.paychecksNetCents,
+                        outOfPocketCents = uiState.deductions.otherExpensesCents,
+                    )
+                } else {
+                    uiState.plan?.let { plan ->
+                        QuarterlyPlanCard(
+                            plan = plan,
+                            onMode = viewModel::setQuarterlyMode,
+                            onRecord = { showPaymentSheet = true },
+                            onSetPrior = { showProfileSheet = true },
                         )
                     }
-                }
-
-                BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.tax_per_diem_calendar_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = tc.TextPrimary,
-                        )
-                        Text(
-                            stringResource(
-                                R.string.tax_per_diem_calendar_subtitle,
-                                uiState.perDiemDays,
-                                PerDiemCalculator.DAILY_RATE.toInt(),
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = tc.TextSecondary,
-                        )
-                        Text(
-                            stringResource(R.string.tax_per_diem_calendar_hint),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = tc.TextLabel,
-                        )
-                        if (uiState.isLoading && uiState.perDiemDates.isEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(180.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                CircularProgressIndicator()
-                            }
-                        } else {
-                            LoadCalendarWithDots(
-                                year = uiState.year,
-                                month = uiState.calendarMonth,
-                                datesWithLoads = uiState.perDiemDates,
-                                selectedDate = null,
-                                onDateSelect = viewModel::togglePerDiemDate,
-                                onMonthChange = { y, m -> viewModel.setCalendarMonth(y, m) },
-                            )
-                        }
-                    }
-                }
-
-                BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        TaxableIncomeSteps(uiState)
-                        Text(
-                            stringResource(R.string.taxable_income),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = tc.TextPrimary,
-                        )
-                        Text(
-                            "$${String.format(Locale.US, "%,.2f", uiState.taxableIncome)}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = tc.TextPrimary,
-                        )
-                    }
-                }
-
-                BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            stringResource(R.string.tax_se_tax, uiState.selfEmploymentTax),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = tc.TextSecondary,
-                        )
-                        Text(
-                            stringResource(R.string.tax_federal_tax, uiState.federalTax),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = tc.TextSecondary,
-                        )
-                        Text(
-                            stringResource(R.string.tax_total_owed, uiState.totalTaxOwed),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = tc.AccentExpense,
-                        )
-                    }
+                    TaxEstimateCards(uiState, onEditPerDiem = { showPerDiemSheet = true })
                 }
 
                 TlButton(
@@ -306,32 +168,50 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
                 ) {
                     Text(stringResource(R.string.tax_send_title))
                 }
-
-                uiState.exportMessage?.let { msg ->
-                    Text(
-                        msg,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = tc.TextSecondary,
-                    )
-                }
-                uiState.errorMessage?.let { msg ->
-                    Text(
-                        msg,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = tc.AccentExpense,
-                    )
-                }
-
-                Text(
-                    stringResource(R.string.tax_disclaimer),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = tc.TextLabel,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+                TaxScreenFooter(uiState)
             }
         }
     }
 
+    if (showProfileSheet) {
+        TaxProfileSheet(
+            driverType = uiState.driverType,
+            inferred = uiState.driverTypeInferred,
+            filingStatus = uiState.filingStatus,
+            onDriverType = viewModel::setDriverType,
+            onFilingStatus = viewModel::setFilingStatus,
+            onDismiss = { showProfileSheet = false },
+        ) {
+            if (!uiState.summaryOnly) {
+                QuarterlyProfileSection(
+                    taxYear = uiState.year,
+                    mode = uiState.settings.quarterlyMode,
+                    priorYearTaxCents = uiState.settings.priorYearTaxFor(uiState.year),
+                    priorYearHighAgi = uiState.settings.priorYearHighAgiFor(uiState.year),
+                    onMode = viewModel::setQuarterlyMode,
+                    onPriorYear = { cents, highAgi -> viewModel.setPriorYear(uiState.year, cents, highAgi) },
+                )
+            }
+        }
+    }
+    if (showPaymentSheet) {
+        RecordPaymentSheet(
+            taxYear = uiState.year,
+            plan = uiState.plan,
+            payments = uiState.payments,
+            onSave = viewModel::recordPayment,
+            onDelete = viewModel::deletePayment,
+            onDismiss = { showPaymentSheet = false },
+        )
+    }
+    if (showPerDiemSheet) {
+        PerDiemCalendarSheet(
+            uiState = uiState,
+            onToggle = viewModel::togglePerDiemDate,
+            onMonthChange = viewModel::setCalendarMonth,
+            onDismiss = { showPerDiemSheet = false },
+        )
+    }
     if (showSendSheet) {
         TaxSendDataSheet(
             year = uiState.year,
@@ -340,6 +220,152 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
             onSend = viewModel::sendWorkbook,
         )
     }
+}
+
+// One scrolling column of glass cards, same layout the screen always had.
+@Suppress("LongMethod")
+@Composable
+private fun TaxEstimateCards(uiState: TaxTrackerUiState, onEditPerDiem: () -> Unit) {
+    val tc = LocalTruckColors.current
+    val result = uiState.result
+    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                stringResource(R.string.tax_income),
+                style = MaterialTheme.typography.titleSmall,
+                color = tc.TextPrimary,
+            )
+            Text(
+                money(uiState.income.incomeCents),
+                style = MaterialTheme.typography.headlineMedium,
+                color = FinanceCockpitColors.SalaryAccent,
+            )
+            Text(
+                if (uiState.driverType == DriverType.OWNER_OPERATOR_AUTHORITY) {
+                    stringResource(
+                        R.string.tax_income_source_loads,
+                        money(uiState.income.loadGrossCents),
+                        money(uiState.income.loadPenaltiesCents),
+                    )
+                } else {
+                    stringResource(R.string.tax_income_source_paychecks, uiState.income.paycheckCount)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = tc.TextSecondary,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            if (uiState.driverType != DriverType.OWNER_OPERATOR_AUTHORITY) {
+                YearShiftNote(uiState.yearShifts, uiState.year)
+            }
+        }
+    }
+
+    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                stringResource(R.string.tax_deductions),
+                style = MaterialTheme.typography.titleSmall,
+                color = tc.TextPrimary,
+            )
+            Text(
+                stringResource(R.string.tax_diesel_deduction, money(uiState.deductions.fuelCents)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = tc.AccentExpense,
+            )
+            TaxDeductionLine(
+                stringResource(R.string.tax_maintenance_deduction, money(uiState.deductions.maintenanceCents)),
+            )
+            TaxDeductionLine(stringResource(R.string.tax_misc_deduction, money(uiState.deductions.otherExpensesCents)))
+            Text(
+                stringResource(
+                    R.string.tax_per_diem,
+                    uiState.perDiemDays,
+                    money(uiState.perDiemCents),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = tc.AccentExpense,
+            )
+            Text(
+                stringResource(R.string.tax_per_diem_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = tc.TextLabel,
+            )
+            TlTextButton(onClick = onEditPerDiem) { Text(stringResource(R.string.tax_per_diem_edit)) }
+            Text(
+                stringResource(
+                    R.string.tax_total_deductions,
+                    money(uiState.deductions.totalCents + uiState.perDiemCents),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = tc.TextSecondary,
+            )
+        }
+    }
+
+    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            TaxableIncomeSteps(uiState)
+            Text(
+                stringResource(R.string.taxable_income),
+                style = MaterialTheme.typography.titleSmall,
+                color = tc.TextPrimary,
+            )
+            Text(
+                money(result?.taxableIncomeCents ?: 0L),
+                style = MaterialTheme.typography.titleMedium,
+                color = tc.TextPrimary,
+            )
+        }
+    }
+
+    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                stringResource(R.string.tax_se_tax, money(result?.seTaxCents ?: 0L)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = tc.TextSecondary,
+            )
+            Text(
+                stringResource(R.string.tax_federal_tax, money(result?.federalIncomeTaxCents ?: 0L)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = tc.TextSecondary,
+            )
+            Text(
+                stringResource(R.string.tax_total_owed, money(result?.totalEstimatedTaxCents ?: 0L)),
+                style = MaterialTheme.typography.headlineSmall,
+                color = tc.AccentExpense,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TaxScreenFooter(uiState: TaxTrackerUiState) {
+    val tc = LocalTruckColors.current
+    uiState.exportMessage?.let { msg ->
+        Text(
+            msg,
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.TextSecondary,
+        )
+    }
+    uiState.errorMessage?.let { msg ->
+        Text(
+            msg,
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.AccentExpense,
+        )
+    }
+
+    Text(
+        stringResource(R.string.tax_disclaimer),
+        style = MaterialTheme.typography.labelSmall,
+        color = tc.TextLabel,
+        modifier = Modifier.padding(top = 8.dp),
+    )
 }
 
 @Composable
@@ -376,20 +402,28 @@ private fun TaxDeductionLine(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = LocalTruckColors.current.AccentExpense)
 }
 
-/** Net profit → minus half SE tax and the standard deduction → taxable income (audit G3-17). */
+/** Schedule C profit → minus half SE tax and the standard deduction → taxable income (audit G3-17). */
 @Composable
 private fun TaxableIncomeSteps(uiState: TaxTrackerUiState) {
     val tc = LocalTruckColors.current
+    val r = uiState.result ?: return
     Text(
-        stringResource(R.string.tax_net_profit, uiState.netProfit),
+        stringResource(R.string.tax_net_profit, money(r.scheduleCProfitCents)),
         style = MaterialTheme.typography.bodyMedium,
         color = tc.TextSecondary,
     )
-    TaxDeductionLine(stringResource(R.string.tax_half_se_deduction, uiState.halfSeDeduction))
-    TaxDeductionLine(stringResource(R.string.tax_standard_deduction, uiState.taxTableYear, uiState.standardDeduction))
-    if (uiState.taxTableYear != 0 && uiState.taxTableYear != uiState.year) {
+    TaxDeductionLine(stringResource(R.string.tax_half_se_deduction, money(r.halfSeDeductionCents)))
+    TaxDeductionLine(
+        stringResource(
+            R.string.tax_standard_deduction,
+            stringResource(uiState.filingStatus.label()),
+            r.tableYear,
+            money(r.standardDeductionCents),
+        ),
+    )
+    if (r.tableYear != uiState.year && !r.usesLatestTable) {
         Text(
-            stringResource(R.string.tax_table_year_note, uiState.year, uiState.taxTableYear),
+            stringResource(R.string.tax_table_year_note, uiState.year, r.tableYear),
             style = MaterialTheme.typography.labelSmall,
             color = tc.TextLabel,
         )

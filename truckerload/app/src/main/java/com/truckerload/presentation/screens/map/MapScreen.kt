@@ -79,7 +79,7 @@ private fun MapScreenBody(
     }
     if (mapFullscreen) {
         FullscreenHeatmapDialog(
-            metrics = uiState.metrics,
+            metrics = uiState.view.metrics,
             selectedCode = uiState.selectedStateCode,
             onStateSelected = viewModel::setSelectedState,
             onDismiss = { mapFullscreen = false },
@@ -90,9 +90,13 @@ private fun MapScreenBody(
         uiState = uiState,
         showToolbarTitle = showToolbarTitle,
         showMap = !mapFullscreen,
-        onPeriod = viewModel::setPeriod,
-        onStateSelected = viewModel::setSelectedState,
-        onExpand = { mapFullscreen = true },
-        onAddLoad = onAddLoad,
+        actions = MapActions(
+            onPeriod = viewModel::setPeriod,
+            onDirection = viewModel::setDirection,
+            onBasis = viewModel::setMilesBasis,
+            onStateSelected = viewModel::setSelectedState,
+            onExpand = { mapFullscreen = true },
+            onAddLoad = onAddLoad,
+        ),
     )
 }

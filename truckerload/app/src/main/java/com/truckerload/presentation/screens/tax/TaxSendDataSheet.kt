@@ -49,6 +49,7 @@ fun TaxSendDataSheet(
     var diesel by remember { mutableStateOf(true) }
     var perDiem by remember { mutableStateOf(true) }
     var maintenance by remember { mutableStateOf(true) }
+    var other by remember { mutableStateOf(true) }
 
     fun syncFromAll(checked: Boolean) {
         allTogether = checked
@@ -56,10 +57,11 @@ fun TaxSendDataSheet(
         diesel = checked
         perDiem = checked
         maintenance = checked
+        other = checked
     }
 
     fun syncIndividual() {
-        allTogether = loads && diesel && perDiem && maintenance
+        allTogether = loads && diesel && perDiem && maintenance && other
     }
 
     val selection: Set<AccountantExportSection> = when {
@@ -69,6 +71,7 @@ fun TaxSendDataSheet(
             if (diesel) add(AccountantExportSection.DIESEL)
             if (perDiem) add(AccountantExportSection.PER_DIEM)
             if (maintenance) add(AccountantExportSection.MAINTENANCE)
+            if (other) add(AccountantExportSection.OTHER_EXPENSES)
         }
     }
     val canSend = allTogether || selection.isNotEmpty()
@@ -148,6 +151,16 @@ fun TaxSendDataSheet(
                 onCheckedChange = {
                     allTogether = false
                     maintenance = it
+                    syncIndividual()
+                },
+            )
+            SectionCheckRow(
+                label = stringResource(R.string.tax_send_section_other),
+                checked = other,
+                enabled = !exporting,
+                onCheckedChange = {
+                    allTogether = false
+                    other = it
                     syncIndividual()
                 },
             )

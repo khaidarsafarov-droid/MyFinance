@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taxes stage 2: quarterly plan, payments, cash-basis note, export (shared spec with iOS). -->
+<resources>
+    <string name="tax_plan_title">Acomptes trimestriels %1$d (1040-ES)</string>
+    <string name="tax_plan_mode_actual">Cette année à date</string>
+    <string name="tax_plan_mode_safe">Safe harbor (année dernière)</string>
+    <string name="tax_plan_status_paid">Payé</string>
+    <string name="tax_plan_status_due">À payer</string>
+    <string name="tax_plan_status_past_due">En retard</string>
+    <string name="tax_plan_status_upcoming">À venir</string>
+    <string name="tax_plan_status_not_required">Non requis</string>
+    <string name="tax_plan_next">Prochain : Q%1$d · %2$s avant le %3$s</string>
+    <string name="tax_plan_all_paid">Tout est réglé : rien à payer pour l\'instant.</string>
+    <string name="tax_plan_paid_of">Payé %1$s sur %2$s</string>
+    <string name="tax_plan_not_required">L\'impôt prévu est inférieur à 1 000 $ : aucun acompte trimestriel requis.</string>
+    <string name="tax_plan_missing_prior">Saisissez votre impôt total %1$d pour utiliser le safe harbor.</string>
+    <string name="tax_plan_set_prior">Saisir l\'impôt de l\'an dernier</string>
+    <string name="tax_plan_safe_hint">Safe harbor : payer %1$d %% de l\'impôt de l\'an dernier (%2$d %% si l\'AGI dépassait 150 000 $) évite la pénalité de sous-paiement.</string>
+    <string name="tax_plan_record">Enregistrer un paiement</string>
+    <string name="tax_payment_title">Enregistrer un paiement · %1$d</string>
+    <string name="tax_payment_quarter">Trimestre</string>
+    <string name="tax_payment_amount">Montant, $</string>
+    <string name="tax_payment_date">Payé le (AAAA-MM-JJ)</string>
+    <string name="tax_payment_note">N° de confirmation (facultatif)</string>
+    <string name="tax_payment_invalid">Saisissez un montant et une date qui n\'est pas dans le futur.</string>
+    <string name="tax_payment_save">Enregistrer</string>
+    <string name="tax_payment_delete">Supprimer</string>
+    <string name="tax_payment_row">Q%1$d · %2$s · %3$s</string>
+    <string name="tax_payments_recorded">Paiements %1$d</string>
+    <string name="tax_profile_quarterly">Acomptes trimestriels</string>
+    <string name="tax_profile_prior_tax">Impôt total %1$d, $</string>
+    <string name="tax_profile_high_agi">L\'AGI %1$d dépassait 150 000 $</string>
+    <string name="tax_shift_out">Comptabilité de caisse vs Salaire · paies comptées après %3$d : %1$d (%2$s)</string>
+    <string name="tax_shift_in">Comptabilité de caisse vs Salaire · paies comptées en %3$d : %1$d (%2$s)</string>
+    <string name="tax_per_diem_edit">Modifier les jours</string>
+    <string name="tax_send_section_other">Autres dépenses</string>
+    <string name="workbook_sheet_paychecks">Paies</string>
+    <string name="workbook_col_deposit">Date de dépôt</string>
+    <string name="workbook_col_settlement">Date de règlement</string>
+    <string name="workbook_col_tax_date">Date fiscale</string>
+    <string name="workbook_col_gross">Brut, USD</string>
+    <string name="workbook_col_net">Net, USD</string>
+    <string name="workbook_paycheck_count">Paies</string>
+    <string name="workbook_paycheck_gross_total">Brut total des paies, USD</string>
+    <string name="workbook_col_source">Source</string>
+    <string name="workbook_source_load">Chargement</string>
+    <string name="workbook_source_manual">Manuel</string>
+    <string name="workbook_misc_deductible_total">TOTAL déductible (mes frais seulement)</string>
+    <string name="workbook_estimated_tax">Impôt estimé de l\'année, USD</string>
+    <string name="workbook_payments_header">Acomptes trimestriels (1040-ES)</string>
+    <string name="workbook_col_quarter">Trimestre</string>
+    <string name="workbook_col_paid_date">Payé le</string>
+    <string name="workbook_col_confirmation">Confirmation</string>
+    <string name="workbook_payments_total">Total payé, USD</string>
+    <string name="workbook_reconciliation">Rapprochement avec Salaire</string>
+</resources>

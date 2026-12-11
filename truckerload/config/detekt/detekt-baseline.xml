@@ -171,7 +171,7 @@
     <ID>LongMethod:ImprovementFeedbackScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ImprovementFeedbackScreen( onBack: () -&gt; Unit, )</ID>
     <ID>LongMethod:JournalListDetailHost.kt$@Composable fun JournalListDetailHost(navController: NavHostController)</ID>
     <ID>LongMethod:LegacyAbsorbDialog.kt$@Composable fun LegacyAbsorbDialog(onSessionRebuilt: (UserComponent) -&gt; Unit)</ID>
-    <ID>LongMethod:LoadCalendarWithDots.kt$@Composable fun LoadCalendarWithDots( year: Int, month: Int, datesWithLoads: Set&lt;String&gt;, selectedDate: String?, onDateSelect: (String) -&gt; Unit, onMonthChange: (year: Int, month: Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:LoadCalendarWithDots.kt$@Composable fun LoadCalendarWithDots( year: Int, month: Int, datesWithLoads: Set&lt;String&gt;, selectedDate: String?, onDateSelect: (String) -&gt; Unit, onMonthChange: (year: Int, month: Int) -&gt; Unit, modifier: Modifier = Modifier, showWeekSpills: Boolean = true, )</ID>
     <ID>LongMethod:LoadCardOptionC.kt$@Composable internal fun LoadCardOptionC( card: LoadCardModel, onCameraClick: (() -&gt; Unit)?, onScanClick: (() -&gt; Unit)?, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:LoadDetailMediaSection.kt$@Composable internal fun LoadDetailMediaSection( photos: List&lt;PhotoEntity&gt;, scans: List&lt;ScanEntity&gt;, onPhotoClick: (String) -&gt; Unit, onCamera: () -&gt; Unit, onScanner: () -&gt; Unit, onScanClick: (ScanEntity) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:LoadDetailScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun LoadDetailScreen( loadId: String, onBack: () -&gt; Unit, onEdit: () -&gt; Unit, onEditMiles: () -&gt; Unit = onEdit, onEditFinish: () -&gt; Unit, onDelete: () -&gt; Unit, onPhotoClick: (String) -&gt; Unit = {}, onScanClick: (String) -&gt; Unit = {}, onCamera: (loadId: String, tripId: String, loadDate: String) -&gt; Unit = { _, _, _ -&gt; }, onScanner: (loadId: String, tripId: String, loadDate: String) -&gt; Unit = { _, _, _ -&gt; }, onOpenPrivacy: () -&gt; Unit = {}, )</ID>
@@ -1392,8 +1392,8 @@
     <ID>NestedBlockDepth:LoadMessageParser.kt$LoadMessageParser$private fun parseLabelPairStops(block: String, tripId: String): List&lt;Stop&gt;</ID>
     <ID>NestedBlockDepth:LoadMessageParser.kt$LoadMessageParser$private fun parseRelaySections(segment: String): Map&lt;String, List&lt;String&gt;&gt;</ID>
     <ID>NestedBlockDepth:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context, dbWaitMs: Long)</ID>
-    <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$private fun dateCell(iso: String): Cell</ID>
-    <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$private fun optionalUnitPrice(value: UnitPrice?, metric: Boolean): Cell</ID>
+    <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$internal fun dateCell(iso: String): WorkbookCell</ID>
+    <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$private fun optionalUnitPrice(value: UnitPrice?, metric: Boolean): WorkbookCell</ID>
     <ID>ReturnCount:ActualFinishDate.kt$ActualFinishDate$fun normalize(raw: String?): String?</ID>
     <ID>ReturnCount:ActualFinishDate.kt$ActualFinishDate$fun timeParts(raw: String?): Pair&lt;Int, Int&gt;?</ID>
     <ID>ReturnCount:ActualFinishDate.kt$ActualFinishDate$fun toMillis(raw: String?): Long?</ID>
