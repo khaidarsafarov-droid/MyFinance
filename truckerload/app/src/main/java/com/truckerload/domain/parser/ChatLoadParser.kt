@@ -144,8 +144,18 @@ internal object ChatLoadParser {
     )
     private val arrow = Regex("\\s*(?:->|→|—>|=>|➡️?)\\s*")
 
+    private val labelWords = setOf(
+        "load", "trip", "rate", "order", "ref", "reply", "pickup", "delivery",
+        "cargo", "total", "per", "net", "gross", "pay", "miles", "eta", "apt",
+        "bol", "pod", "id",
+    )
+
     private fun placesIn(segment: String): List<String> = place.findAll(segment)
         .filter { it.groupValues[2] in StateCodes.all }
+        .filter { match ->
+            val words = match.groupValues[1].lowercase(Locale.US).split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
+            words.isNotEmpty() && words.none { it in labelWords }
+        }
         .map { "${it.groupValues[1].trim()}, ${it.groupValues[2]}" }.toList()
 
     private fun stops(text: String): Pair<String?, String?> {

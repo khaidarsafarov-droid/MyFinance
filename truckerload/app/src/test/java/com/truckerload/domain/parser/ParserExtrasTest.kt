@@ -9,6 +9,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 /** Remaining Gemini parser items: Mexican codes, km fallbacks, Cyrillic cities, diacritics, broker header (share). */
 class ParserExtrasTest {
@@ -71,6 +72,17 @@ class ParserExtrasTest {
         val labelsOnly = ChatLoadParser.extract("Погрузка: Laredo TX Выгрузка: Memphis TN 2400$")
         assertEquals("Laredo, TX", labelsOnly!!.pickup)
         assertEquals("Memphis, TN", labelsOnly.delivery)
+    }
+
+    @Test
+    fun chat_labelWordsAreNotCities() {
+        val parsed = ChatLoadParser.extract(
+            "Load ID: 99812. Trip OK. Rate IN. PU: Dallas TX DEL: Denver CO. Rate: \$2100",
+            LocalDate.of(2026, 11, 18),
+        )
+        assertEquals("Dallas, TX", parsed!!.pickup)
+        assertEquals("Denver, CO", parsed.delivery)
+        assertEquals(2100.0, parsed.rate!!, 0.01)
     }
 
     @Test
