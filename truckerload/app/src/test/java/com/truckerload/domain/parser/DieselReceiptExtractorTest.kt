@@ -189,4 +189,36 @@ class DieselReceiptExtractorTest {
         assertEquals("4", DieselReceiptExtractor.formatField(4.0))
         assertEquals("3.899", DieselReceiptExtractor.formatField(3.899))
     }
+
+    @Test
+    fun multiLineDefBlockDoesNotLeakIntoDiesel() {
+        val fields = DieselReceiptExtractor.extract(
+            """
+            PILOT
+            DEF
+            GALLONS
+            8.500
+            PRICE/GAL
+            3.499
+            DIESEL #2
+            GALLONS
+            100.000
+            PRICE/GAL
+            3.899
+            TOTAL
+            ${'$'}389.90
+            """.trimIndent(),
+        )
+        assertEquals(100.0, fields.gallons!!, 0.001)
+        assertEquals(3.899, fields.pricePerGallon!!, 0.0001)
+    }
+
+    @Test
+    fun blueDefLineIsNotDiesel() {
+        val fields = DieselReceiptExtractor.extract(
+            "BLUEDEF 8.500 GAL @ ${'$'}3.499\nULSD #2 120.000 GAL @ ${'$'}3.899\nTOTAL ${'$'}467.88",
+        )
+        assertEquals(120.0, fields.gallons!!, 0.001)
+        assertEquals(3.899, fields.pricePerGallon!!, 0.0001)
+    }
 }

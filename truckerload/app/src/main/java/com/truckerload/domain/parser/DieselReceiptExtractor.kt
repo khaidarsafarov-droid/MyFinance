@@ -252,8 +252,18 @@ object DieselReceiptExtractor {
         var ppg: Double? = null
         var discount: Double? = null
         var total: Double? = null
+        // A DEF block ("DEF / GALLONS / 8.500 / PRICE/GAL / 3.499") runs until a fuel line or the total.
+        var inDefBlock = false
         for (i in lines.indices) {
             val line = lines[i]
+            if (isDefItem(line)) {
+                inDefBlock = true
+                continue
+            }
+            if (inDefBlock) {
+                if (!fuelProduct.containsMatchIn(line) && !isTotalLine(line)) continue
+                inDefBlock = false
+            }
             val next = lines.getOrNull(i + 1).orEmpty()
             val hereGallons = firstNumber(line, NumberKind.GALLONS)
             val belowGallons = firstNumber(next, NumberKind.GALLONS)
@@ -301,15 +311,35 @@ object DieselReceiptExtractor {
         patterns: List<Regex>,
         convert: (String) -> Double?,
     ): Double? {
+        val defLines = defBlockLines(text)
         for (pattern in patterns) {
             for (match in pattern.findAll(text)) {
                 val line = lineAt(text, match.range.first)
                 if (isDefItem(line)) continue
+                val start = match.range.first + match.value.indexOfFirst { !it.isWhitespace() }.coerceAtLeast(0)
+                if (text.substring(0, start).count { it == '\n' } in defLines) continue
                 val raw = match.groupValues.getOrNull(1) ?: continue
                 convert(raw)?.let { return it }
             }
         }
         return null
+    }
+
+    /** Line numbers inside a multi-line DEF block, from the DEF line to the next fuel line or total. */
+    private fun defBlockLines(text: String): Set<Int> {
+        val result = mutableSetOf<Int>()
+        var inBlock = false
+        text.lines().forEachIndexed { index, line ->
+            when {
+                isDefItem(line) -> {
+                    inBlock = true
+                    result += index
+                }
+                inBlock && (fuelProduct.containsMatchIn(line) || isTotalLine(line)) -> inBlock = false
+                inBlock -> result += index
+            }
+        }
+        return result
     }
 
     private fun firstNumber(line: String, kind: NumberKind): Double? {
@@ -354,7 +384,7 @@ object DieselReceiptExtractor {
         """(?i)(?:diesel|ulsd)\s*#\s*[12]|#\s*[12]\s*(?:diesel|ulsd)|\bgrade\b""",
     )
     private val metaLine = Regex("""(?i)\b(?:pump|lane|store|card|auth|tran|invoice)\b""")
-    private val defItem = Regex("""(?i)\b(?:def|adblue|ad[\s-]?blue)\b|diesel\s*exhaust""")
+    private val defItem = Regex("""(?i)\b(?:def|adblue|ad[\s-]?blue|blue[\s-]?def)\b|diesel\s*exhaust|мочевин""")
     private val cityStateLoose = Regex(
         """^\s*([A-Z][A-Za-z]+(?:[ \t\-'][A-Z][A-Za-z]+)*)[ \t]+([A-Z]{2})[ \t]+(\d{5}(?:-\d{4})?|[A-Z]\d[A-Z][ \t]?\d[A-Z]\d)\s*$""",
     )
