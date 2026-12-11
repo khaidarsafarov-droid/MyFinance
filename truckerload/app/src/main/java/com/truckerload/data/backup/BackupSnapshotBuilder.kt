@@ -50,6 +50,7 @@ object BackupSnapshotBuilder {
             perDiemOverrides = db.perDiemDayOverrideDao().getAll().map(BackupPerDiemOverride::from),
             photos = db.photoDao().getAllPhotosOnce().map(BackupPhoto::from),
             scans = db.scanDao().getAllScansOnce().map(BackupScan::from),
+            paycheckOffDutyWeeks = PaycheckRepository(db).getOffDutyWeeksOnce(),
         )
     }
 

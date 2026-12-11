@@ -128,6 +128,7 @@ object PaycheckTextParser {
             ),
             settlementDate = PaycheckStatementFields.settlementDate(text),
             miles = PaycheckStatementFields.miles(text),
+            company = PaycheckCarrierName.find(text),
             deductionsAmount = deductions,
             loadsNetAmount = PaycheckStatementFields.closingLoadsNet(netAmount, loadsNets, deductions),
         )

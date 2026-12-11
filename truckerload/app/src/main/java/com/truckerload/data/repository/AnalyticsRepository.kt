@@ -70,15 +70,13 @@ class AnalyticsRepository(private val db: AppDatabase) {
     }
 
     /**
-     * Paycheck follows the week rule used elsewhere in the journal: one settlement
-     * per week, so extra rows for the same week are ignored instead of double-counted.
+     * Every paycheck in the period counts. Soft duplicates are a deliberate choice
+     * (several settlements in one week), so they are not collapsed here.
      */
     private suspend fun loadFinance(minDate: String, maxDate: String): PeriodFinance {
-        val paycheckTotal = paycheckDao.getPaychecksSince(minDate, maxDate)
-            .groupBy { it.weekNumber to it.year }
-            .values
-            .map { rows -> Money.fromCents(rows.maxBy { it.addedAt }.netAmount) }
-            .sum()
+        val paycheckTotal = Money.fromCents(
+            paycheckDao.getPaychecksSince(minDate, maxDate).sumOf { it.netAmount },
+        )
         val diesel = dieselDao.getAllDiesel().first().filter { row ->
             val iso = formatIsoDate(row.addedAt)
             (minDate.isEmpty() || iso >= minDate) && (maxDate.isEmpty() || iso <= maxDate)

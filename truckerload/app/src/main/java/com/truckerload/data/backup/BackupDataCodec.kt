@@ -215,6 +215,7 @@ object BackupDataCodec {
         "perDiemOverrides",
         "photos",
         "scans",
+        "paycheckOffDutyWeeks",
     )
     private val REQUIRED_LISTS = listOf(
         "loads",

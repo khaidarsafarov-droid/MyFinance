@@ -38,4 +38,6 @@ data class BackupData(
     /** Photo and scan records (GPS, date and time). File bytes stay on the phone. */
     val photos: List<BackupPhoto>? = null,
     val scans: List<BackupScan>? = null,
+    /** Week starts (`yyyy-MM-dd`) marked "Off duty" on the Paycheck screen. Null = file predates the field. */
+    val paycheckOffDutyWeeks: List<String>? = null,
 )

@@ -14,6 +14,7 @@ import com.truckerload.data.local.dao.MaintenanceDao
 import com.truckerload.data.local.dao.MediaSyncQueueDao
 import com.truckerload.data.local.dao.MiscExpenseDao
 import com.truckerload.data.local.dao.PaycheckDao
+import com.truckerload.data.local.dao.PaycheckOffDutyDao
 import com.truckerload.data.local.dao.PenaltyDao
 import com.truckerload.data.local.dao.PerDiemDayOverrideDao
 import com.truckerload.data.local.dao.PhotoDao
@@ -34,6 +35,7 @@ import com.truckerload.data.local.entities.MaintenanceTaskEntity
 import com.truckerload.data.local.entities.MediaSyncQueueEntity
 import com.truckerload.data.local.entities.MiscExpenseEntity
 import com.truckerload.data.local.entities.PaycheckEntity
+import com.truckerload.data.local.entities.PaycheckOffDutyWeekEntity
 import com.truckerload.data.local.entities.PenaltyEntity
 import com.truckerload.data.local.entities.PerDiemDayOverrideEntity
 import com.truckerload.data.local.entities.PhotoEntity
@@ -68,6 +70,7 @@ import com.truckerload.data.local.entities.UserAccountEntity
         DriverProfessionalEntity::class,
         PerDiemDayOverrideEntity::class,
         MiscExpenseEntity::class,
+        PaycheckOffDutyWeekEntity::class,
     ],
     version = 46,
     exportSchema = true,
@@ -78,6 +81,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun stopDao(): StopDao
     abstract fun penaltyDao(): PenaltyDao
     abstract fun paycheckDao(): PaycheckDao
+    abstract fun paycheckOffDutyDao(): PaycheckOffDutyDao
     abstract fun dieselDao(): DieselDao
     abstract fun telegramInboxDao(): TelegramInboxDao
     abstract fun photoDao(): PhotoDao

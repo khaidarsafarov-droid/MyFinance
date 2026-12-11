@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.truckerload.data.backup.BackupRoomApplier.applyFullReplace
 import com.truckerload.data.backup.BackupRoomApplier.pruneOrphanMedia
 import com.truckerload.data.local.AppDatabase
+import com.truckerload.data.local.entities.PaycheckOffDutyWeekEntity
 import com.truckerload.data.local.toEntity
 import com.truckerload.data.repository.LoadRepository
 
@@ -78,6 +79,16 @@ object BackupRoomApplier {
             db.miscExpenseDao().deleteAll()
             rows.forEach { db.miscExpenseDao().upsert(it.toEntity()) }
         }
+        backup.paycheckOffDutyWeeks?.let { weeks ->
+            val offDuty = db.paycheckOffDutyDao()
+            offDuty.deleteAll()
+            val now = System.currentTimeMillis()
+            weeks.filterIsInstance<String>()
+                .map { it.trim().take(ISO_DAY_LENGTH) }
+                .filter { it.length == ISO_DAY_LENGTH }
+                .distinct()
+                .forEach { offDuty.upsert(PaycheckOffDutyWeekEntity(weekStartDate = it, addedAt = now)) }
+        }
         backup.perDiemOverrides?.let { rows ->
             db.perDiemDayOverrideDao().deleteAll()
             rows.forEach { db.perDiemDayOverrideDao().upsert(it.toEntity()) }
@@ -145,3 +156,5 @@ object BackupRoomApplier {
     suspend fun pruneOrphanMedia(db: AppDatabase): Int =
         LoadRepository(db).cleanupOrphanAttachments()
 }
+
+private const val ISO_DAY_LENGTH = 10
