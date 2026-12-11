@@ -33,6 +33,7 @@ import com.truckerload.data.local.entities.MaintenancePhotoEntity
 import com.truckerload.data.local.entities.MaintenanceTaskEntity
 import com.truckerload.data.local.entities.MediaSyncQueueEntity
 import com.truckerload.data.local.entities.MiscExpenseEntity
+import com.truckerload.data.local.entities.OdometerCalibrationEntity
 import com.truckerload.data.local.entities.PaycheckEntity
 import com.truckerload.data.local.entities.PenaltyEntity
 import com.truckerload.data.local.entities.PerDiemDayOverrideEntity
@@ -63,13 +64,14 @@ import com.truckerload.data.local.entities.UserAccountEntity
         MaintenanceTaskEntity::class,
         MaintenanceArchiveEntity::class,
         MaintenancePhotoEntity::class,
+        OdometerCalibrationEntity::class,
         CrowdRateEntity::class,
         UserAccountEntity::class,
         DriverProfessionalEntity::class,
         PerDiemDayOverrideEntity::class,
         MiscExpenseEntity::class,
     ],
-    version = 46,
+    version = 47,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

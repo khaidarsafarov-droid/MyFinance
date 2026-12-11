@@ -51,6 +51,11 @@ fun MaintenanceScreen(onBack: () -> Unit) {
         viewModel.attachSharedPhotos(uris)
     }
 
+    // "Done" tapped on a reminder notification opens this screen with the service sheet.
+    val doneRequest by MaintenanceDoneRequests.requests.collectAsStateWithLifecycle()
+    LaunchedEffect(doneRequest) { doneRequest?.let(viewModel::openDone) }
+    val quickTitles = QuickReminder.entries.associateWith { quickTitle(it) }
+
     var pendingCameraPath by rememberSaveable { mutableStateOf<String?>(null) }
     val takePictureLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture(),
@@ -114,21 +119,30 @@ fun MaintenanceScreen(onBack: () -> Unit) {
                 CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
             }
             MaintenanceReminderHost(taskSaved = viewModel.taskSaved)
+            MaintenanceSummaryRow(
+                activeProgress = uiState.activeProgress,
+                archive = uiState.archive,
+                photos = uiState.visitPhotos,
+                onUpdateOdometer = viewModel::openOdometer,
+            )
             MaintenanceTasksSection(
                 activeProgress = uiState.activeProgress,
-                completedTasks = uiState.completedTasks,
-                onAddTask = viewModel::openAddTask,
-                onCompleteTask = viewModel::completeTask,
+                onAddTask = { viewModel.openAddTask() },
+                onQuickAdd = { quick -> viewModel.openAddTask(quick, quickTitles.getValue(quick)) },
+                onCompleteTask = viewModel::openDone,
+                onEditTask = viewModel::openEditTask,
+                onSnoozeTask = viewModel::snoozeTask,
                 onDeleteTask = viewModel::requestDeleteTask,
             )
             MaintenanceArchiveSection(
                 archive = uiState.archive,
                 photos = uiState.visitPhotos,
+                filter = uiState.historyFilter,
+                onFilter = viewModel::setHistoryFilter,
                 onAddArchive = viewModel::openAddArchive,
+                onOpenVisit = viewModel::openVisitDetail,
                 onEditVisit = viewModel::openEditVisit,
                 onDeleteVisit = viewModel::requestDeleteVisit,
-                onAddPhoto = { createdAt -> viewModel.openPhotoSource(createdAt) },
-                onOpenPhoto = viewModel::openPhotoViewer,
             )
             if (uiState.photoFailed) {
                 Text(
@@ -148,29 +162,7 @@ fun MaintenanceScreen(onBack: () -> Unit) {
         )
     }
 
-    if (uiState.showAddTask) {
-        AddTaskDialog(
-            draft = uiState.taskDraft,
-            isSaving = uiState.isSaving,
-            errorKey = uiState.errorMessage,
-            onDismiss = viewModel::dismissAddTask,
-            onChange = viewModel::updateTaskDraft,
-            onSave = viewModel::saveTask,
-        )
-    }
-
-    if (uiState.showAddArchive) {
-        AddArchiveDialog(
-            draft = uiState.archiveDraft,
-            isSaving = uiState.isSaving,
-            errorKey = uiState.errorMessage,
-            onDismiss = viewModel::dismissAddArchive,
-            onChange = viewModel::updateArchiveDraft,
-            onSave = viewModel::saveArchive,
-            onAddPhoto = { viewModel.openPhotoSource(null) },
-            onRemovePhoto = viewModel::removeDraftPhoto,
-        )
-    }
+    MaintenanceSheets(uiState = uiState, viewModel = viewModel)
 
     uiState.viewer?.let { viewer ->
         val photos = remember(uiState.archive, uiState.visitPhotos, viewer.visitCreatedAt) {
@@ -195,6 +187,74 @@ fun MaintenanceScreen(onBack: () -> Unit) {
             pending = pending,
             onConfirm = viewModel::confirmPendingDelete,
             onDismiss = viewModel::dismissPendingDelete,
+        )
+    }
+}
+
+@Suppress("LongMethod")
+@Composable
+private fun MaintenanceSheets(uiState: MaintenanceUiState, viewModel: MaintenanceViewModel) {
+    uiState.detailVisit?.let { createdAt ->
+        val visits = remember(uiState.archive, uiState.visitPhotos) {
+            MaintenanceVisits.group(uiState.archive, uiState.visitPhotos)
+        }
+        val visit = visits.firstOrNull { it.createdAt == createdAt }
+        if (visit == null) {
+            LaunchedEffect(createdAt) { viewModel.dismissVisitDetail() }
+        } else {
+            VisitDetailScreen(
+                visit = visit,
+                allVisits = visits,
+                onDismiss = viewModel::dismissVisitDetail,
+                onEdit = { viewModel.openEditVisit(visit.ids) },
+                onDelete = { viewModel.requestDeleteVisit(visit.ids) },
+                onAddPhoto = { viewModel.openPhotoSource(PhotoTarget.Visit(visit.createdAt)) },
+                onOpenPhoto = { path -> viewModel.openPhotoViewer(visit.createdAt, path) },
+            )
+        }
+    }
+    if (uiState.showAddTask) {
+        TaskSheet(
+            draft = uiState.taskDraft,
+            isSaving = uiState.isSaving,
+            errorKey = uiState.errorMessage,
+            onDismiss = viewModel::dismissAddTask,
+            onChange = viewModel::updateTaskDraft,
+            onSave = viewModel::saveTask,
+        )
+    }
+    if (uiState.showAddArchive) {
+        VisitSheet(
+            draft = uiState.archiveDraft,
+            isSaving = uiState.isSaving,
+            errorKey = uiState.errorMessage,
+            onDismiss = viewModel::dismissAddArchive,
+            onChange = viewModel::updateArchiveDraft,
+            onSave = viewModel::saveArchive,
+            onAddPhoto = { viewModel.openPhotoSource(PhotoTarget.NewVisitForm) },
+            onRemovePhoto = viewModel::removeDraftPhoto,
+        )
+    }
+    uiState.doneDraft?.let { draft ->
+        DoneSheet(
+            draft = draft,
+            isSaving = uiState.isSaving,
+            errorKey = uiState.errorMessage,
+            onDismiss = viewModel::dismissDone,
+            onChange = viewModel::updateDoneDraft,
+            onSave = viewModel::saveDone,
+            onAddPhoto = { viewModel.openPhotoSource(PhotoTarget.DoneForm) },
+            onRemovePhoto = viewModel::removeDraftPhoto,
+        )
+    }
+    uiState.odometerDraft?.let { draft ->
+        OdometerSheet(
+            draft = draft,
+            isSaving = uiState.isSaving,
+            errorKey = uiState.errorMessage,
+            onDismiss = viewModel::dismissOdometer,
+            onChange = viewModel::updateOdometerDraft,
+            onSave = viewModel::saveOdometer,
         )
     }
 }

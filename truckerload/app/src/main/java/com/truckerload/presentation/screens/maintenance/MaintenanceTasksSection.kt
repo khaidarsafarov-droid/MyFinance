@@ -1,10 +1,8 @@
-@file:Suppress("ktlint")
-
 package com.truckerload.presentation.screens.maintenance
 
-import com.truckerload.presentation.icons.AppIcons
-
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,82 +10,64 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.domain.maintenance.MaintenanceDueRules
+import com.truckerload.domain.model.MaintenanceDueState
 import com.truckerload.domain.model.MaintenanceProgress
-import com.truckerload.domain.model.MaintenanceReminderType
-import com.truckerload.domain.model.MaintenanceTask
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
+import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
-import java.util.Locale
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
+/** Active reminders, most urgent first. Completed reminders are kept but not listed (history replaces them). */
 @Composable
 fun MaintenanceTasksSection(
     activeProgress: List<MaintenanceProgress>,
-    completedTasks: List<MaintenanceTask>,
     onAddTask: () -> Unit,
+    onQuickAdd: (QuickReminder) -> Unit,
     onCompleteTask: (Long) -> Unit,
+    onEditTask: (Long) -> Unit,
+    onSnoozeTask: (Long) -> Unit,
     onDeleteTask: (Long) -> Unit,
 ) {
-    val tc = LocalTruckColors.current
-
-    SectionHeader(
-        title = stringResource(R.string.maintenance_active_section),
-        onAdd = onAddTask,
-    )
+    SectionHeader(title = stringResource(R.string.maintenance_active_section), onAdd = onAddTask)
     if (activeProgress.isEmpty()) {
-        EmptyHint(stringResource(R.string.maintenance_empty_tasks))
-    } else {
-        activeProgress.forEach { progress ->
-            ActiveTaskCard(
-                progress = progress,
-                onComplete = { onCompleteTask(progress.task.id) },
-                onDelete = { onDeleteTask(progress.task.id) },
-            )
-        }
+        EmptyReminders(onAddTask = onAddTask, onQuickAdd = onQuickAdd)
+        return
     }
-
-    if (completedTasks.isNotEmpty()) {
-        Text(
-            text = stringResource(R.string.maintenance_completed_section),
-            style = MaterialTheme.typography.titleMedium,
-            color = tc.TextSecondary,
-            modifier = Modifier.padding(top = 8.dp),
+    activeProgress.sortedWith(MaintenanceDueRules.urgencyOrder).forEach { progress ->
+        val id = progress.task.id
+        ActiveTaskCard(
+            progress = progress,
+            onComplete = { onCompleteTask(id) },
+            onEdit = { onEditTask(id) },
+            onSnooze = { onSnoozeTask(id) },
+            onDelete = { onDeleteTask(id) },
         )
-        completedTasks.take(10).forEach { task ->
-            BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(AppIcons.CheckCircle, contentDescription = null, tint = tc.AccentPrimary)
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(task.title, color = tc.TextPrimary)
-                        Text(task.startDate, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
-                    }
-                    IconButton(onClick = { onDeleteTask(task.id) }) {
-                        Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -129,54 +109,85 @@ internal fun EmptyHint(text: String) {
 }
 
 @Composable
+private fun EmptyReminders(onAddTask: () -> Unit, onQuickAdd: (QuickReminder) -> Unit) {
+    val tc = LocalTruckColors.current
+    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                stringResource(R.string.maintenance_empty_tasks),
+                color = tc.TextSecondary,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                QuickReminder.entries.forEach { quick ->
+                    AppFilterChip(
+                        selected = false,
+                        onClick = { onQuickAdd(quick) },
+                        label = { Text(quickLabel(quick)) },
+                    )
+                }
+            }
+            OutlinedButton(onClick = onAddTask, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.maintenance_add_reminder))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun quickLabel(quick: QuickReminder): String {
+    val parts = listOfNotNull(
+        quickTitle(quick),
+        quick.miles?.let { distanceText(it) },
+        quick.days?.let { pluralStringResource(R.plurals.maintenance_n_days, it, it) },
+    )
+    return parts.joinToString(" · ")
+}
+
+@Composable
+internal fun quickTitle(quick: QuickReminder): String = when (quick) {
+    QuickReminder.OIL -> stringResource(R.string.maintenance_quick_oil)
+    QuickReminder.DOT -> stringResource(R.string.maintenance_quick_dot)
+    QuickReminder.TIRES -> stringResource(R.string.maintenance_quick_tires)
+}
+
+@Suppress("LongMethod")
+@Composable
 private fun ActiveTaskCard(
     progress: MaintenanceProgress,
     onComplete: () -> Unit,
+    onEdit: () -> Unit,
+    onSnooze: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val tc = LocalTruckColors.current
     val task = progress.task
-    val urgent = progress.isDue
+    val state = progress.dueState
+    val accent = dueColor(state)
+    val caption = dueCaption(progress)
     val statusLabel = stringResource(
-        when {
-            urgent -> R.string.maintenance_urgent_badge
-            progress.isDue -> R.string.maintenance_due_badge
-            else -> R.string.maintenance_ok_status
+        when (state) {
+            MaintenanceDueState.OVERDUE -> R.string.maintenance_overdue_badge
+            MaintenanceDueState.DUE_SOON -> R.string.maintenance_due_soon_badge
+            MaintenanceDueState.OK -> R.string.maintenance_ok_status
         },
     )
-    val dueLabel = when (task.reminderType) {
-        MaintenanceReminderType.MILES -> {
-            val remaining = progress.milesRemaining ?: 0.0
-            String.format(Locale.US, "%,.0f", remaining)
-        }
-        MaintenanceReminderType.DATE -> {
-            val days = progress.daysRemaining
-            when {
-                days == null -> task.dueDate.orEmpty()
-                days < 0 -> stringResource(R.string.maintenance_overdue_days, -days)
-                days == 0L -> stringResource(R.string.maintenance_due_today)
-                else -> stringResource(R.string.maintenance_days_left, days)
-            }
-        }
-    }
-    val taskDescription = stringResource(
-        R.string.maintenance_task_content_description,
-        task.title,
-        dueLabel,
-        statusLabel,
-    )
+    val description = stringResource(R.string.maintenance_task_content_description, task.title, caption, statusLabel)
     BentoGlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = taskDescription },
-        borderColor = if (urgent) tc.AccentExpense.copy(alpha = 0.55f) else null,
+            .dueBorder(state)
+            .semantics { contentDescription = description },
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     AppIcons.Build,
                     contentDescription = null,
-                    tint = if (urgent) tc.AccentExpense else tc.AccentPrimary,
+                    tint = if (state == MaintenanceDueState.OK) tc.AccentPrimary else accent,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -185,96 +196,95 @@ private fun ActiveTaskCard(
                     color = tc.TextPrimary,
                     modifier = Modifier.weight(1f),
                 )
-                if (progress.isDue) {
-                    Text(
-                        text = stringResource(
-                            if (urgent) R.string.maintenance_urgent_badge else R.string.maintenance_due_badge,
-                        ),
-                        color = tc.AccentExpense,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+                if (state != MaintenanceDueState.OK) {
+                    Text(text = statusLabel, color = accent, style = MaterialTheme.typography.labelLarge)
                 }
             }
-            Text(
-                text = stringResource(R.string.maintenance_service_date, task.startDate),
-                style = MaterialTheme.typography.bodySmall,
-                color = tc.TextSecondary,
+            Text(caption, color = accent, style = MaterialTheme.typography.bodyLarge)
+            TaskDetails(progress)
+            LinearProgressIndicator(
+                progress = { progress.progressFraction },
+                modifier = Modifier.fillMaxWidth(),
+                color = if (state == MaintenanceDueState.OK) tc.AccentPrimary else accent,
             )
-            when (task.reminderType) {
-                MaintenanceReminderType.MILES -> {
-                    val metric = com.truckerload.domain.units.DisplayUnits.isMetric
-                    fun shown(miles: Double) = String.format(
-                        Locale.US,
-                        "%,.0f",
-                        com.truckerload.domain.units.MeasurementUnits.displayDistance(miles),
-                    )
-                    val driven = shown(progress.milesDrivenSinceStart)
-                    val remaining = shown(progress.milesRemaining ?: 0.0)
-                    val estimated = shown(progress.estimatedOdometer ?: 0.0)
-                    val target = shown(progress.targetOdometer ?: 0.0)
-                    Text(
-                        stringResource(
-                            if (metric) R.string.maintenance_km_progress else R.string.maintenance_miles_progress,
-                            driven,
-                            remaining,
-                            progress.loadsCounted,
-                        ),
-                        color = if (urgent) tc.AccentExpense else tc.TextPrimary,
-                    )
-                    if (urgent) {
-                        Text(
-                            stringResource(R.string.maintenance_urgent_message),
-                            color = tc.AccentExpense,
-                            style = MaterialTheme.typography.titleSmall,
-                        )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (state == MaintenanceDueState.OVERDUE) {
+                    Button(onClick = onComplete, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.maintenance_mark_done))
                     }
-                    Text(
-                        stringResource(
-                            if (metric) {
-                                R.string.maintenance_odometer_estimate_km
-                            } else {
-                                R.string.maintenance_odometer_estimate
-                            },
-                            estimated,
-                            target,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = tc.TextSecondary,
-                    )
-                    LinearProgressIndicator(
-                        progress = { progress.progressFraction },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = if (urgent) tc.AccentExpense else tc.AccentPrimary,
-                    )
-                }
-                MaintenanceReminderType.DATE -> {
-                    val days = progress.daysRemaining
-                    Text(
-                        text = when {
-                            days == null -> task.dueDate.orEmpty()
-                            days < 0 -> stringResource(R.string.maintenance_overdue_days, -days)
-                            days == 0L -> stringResource(R.string.maintenance_due_today)
-                            else -> stringResource(R.string.maintenance_days_left, days)
-                        },
-                        color = if (progress.isDue) tc.AccentExpense else tc.TextPrimary,
-                    )
-                    if (urgent) {
-                        Text(
-                            stringResource(R.string.maintenance_urgent_message),
-                            color = tc.AccentExpense,
-                            style = MaterialTheme.typography.titleSmall,
-                        )
+                } else {
+                    OutlinedButton(onClick = onComplete, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.maintenance_mark_done))
                     }
                 }
+                ReminderMenu(onEdit = onEdit, onSnooze = onSnooze, onDelete = onDelete)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onComplete, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.maintenance_mark_done))
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
-                }
+        }
+    }
+}
+
+@Composable
+private fun TaskDetails(progress: MaintenanceProgress) {
+    val tc = LocalTruckColors.current
+    val task = progress.task
+    val lines = buildList {
+        add(stringResource(R.string.maintenance_service_date, task.startDate))
+        val target = progress.targetOdometer
+        if (task.hasMileTarget && target != null) {
+            add(
+                stringResource(
+                    R.string.maintenance_odometer_line,
+                    distanceText(progress.estimatedOdometer ?: 0.0),
+                    distanceText(target),
+                ),
+            )
+            add(stringResource(R.string.maintenance_driven_since, distanceText(progress.milesDrivenSinceStart)))
+        }
+        progress.targetDate?.let { add(stringResource(R.string.maintenance_target_date, it)) }
+    }
+    lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary) }
+}
+
+/** "⋯" overflow: Edit, Snooze (+7 days / +500 mi), Delete (asks first). */
+@Composable
+internal fun ReminderMenu(onEdit: () -> Unit, onSnooze: (() -> Unit)?, onDelete: () -> Unit) {
+    val tc = LocalTruckColors.current
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp)) {
+            Icon(
+                AppIcons.MoreHoriz,
+                contentDescription = stringResource(R.string.maintenance_more_actions),
+                tint = tc.TextSecondary,
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.common_edit)) },
+                leadingIcon = { Icon(AppIcons.Edit, contentDescription = null) },
+                onClick = {
+                    open = false
+                    onEdit()
+                },
+            )
+            if (onSnooze != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.maintenance_snooze_action)) },
+                    leadingIcon = { Icon(AppIcons.CalendarMonth, contentDescription = null) },
+                    onClick = {
+                        open = false
+                        onSnooze()
+                    },
+                )
             }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.common_delete), color = tc.AccentExpense) },
+                leadingIcon = { Icon(AppIcons.Delete, contentDescription = null, tint = tc.AccentExpense) },
+                onClick = {
+                    open = false
+                    onDelete()
+                },
+            )
         }
     }
 }

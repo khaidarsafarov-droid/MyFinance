@@ -16,11 +16,11 @@ import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import com.truckerload.R
-import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.Paycheck
+import com.truckerload.domain.money.Money
 import com.truckerload.presentation.screens.analytics.AnalyticsShareDialog
-import com.truckerload.presentation.screens.maintenance.AddTaskDialog
 import com.truckerload.presentation.screens.maintenance.TaskDraft
+import com.truckerload.presentation.screens.maintenance.TaskSheet
 import com.truckerload.presentation.screens.paycheck.PaycheckEditorDialog
 import com.truckerload.presentation.screens.paycheck.PaycheckEditorState
 import com.truckerload.presentation.theme.TruckerLoadTheme
@@ -67,29 +67,32 @@ class ImeFieldVisibilityUiTest {
         assertAboveIme(node, ime.value, label)
     }
 
+    /**
+     * The reminder form is a ModalBottomSheet now. Robolectric's inset override does not reach the
+     * sheet's own window (its IME inset reads 0), so this checks the part we can: on a short phone at
+     * 1.3x font the odometer field scrolls fully onto the screen inside the sheet. On a device the
+     * sheet pads for the keyboard (safeDrawing insets + imePadding on the body).
+     */
     @Test
-    fun addTaskDialog_odometerStaysAboveIme() {
-        val ime = 280.dp
+    fun taskSheet_odometerScrollsFullyIntoView() {
         val label = string(R.string.maintenance_current_odometer)
         composeRule.setContent {
-            DeviceConfigurationOverride(insets(ime.value)) {
-                TruckerLoadTheme(darkTheme = true, dynamicColor = false) {
-                    AddTaskDialog(
-                        draft = TaskDraft(),
-                        isSaving = false,
-                        errorKey = null,
-                        onDismiss = {},
-                        onChange = {},
-                        onSave = {},
-                    )
-                }
+            TruckerLoadTheme(darkTheme = true, dynamicColor = false) {
+                TaskSheet(
+                    draft = TaskDraft(),
+                    isSaving = false,
+                    errorKey = null,
+                    onDismiss = {},
+                    onChange = {},
+                    onSave = {},
+                )
             }
         }
         composeRule.waitForIdle()
         val node = composeRule.onNodeWithText(label)
             .performScrollTo()
             .fetchSemanticsNode()
-        assertAboveIme(node, ime.value, label)
+        assertAboveIme(node, 0f, label)
     }
 
     @Test
