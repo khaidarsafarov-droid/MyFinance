@@ -139,6 +139,8 @@ object BackupRoomApplier {
         backup.maintenancePhotos?.takeIf { it.isNotEmpty() }?.let { photos ->
             maintenanceDao.insertPhotos(photos.map { it.toEntity() })
         }
+        // Null = the file has no reading (or predates the field): the local one stays.
+        backup.odometerCalibration?.toDomain()?.let { maintenanceDao.upsertCalibration(it.toEntity()) }
     }
 
     /** Unlinks photo/scan rows tied to load ids removed by [applyFullReplace]. Rows and files stay. */

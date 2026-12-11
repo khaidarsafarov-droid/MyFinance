@@ -11,6 +11,7 @@ import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceProgress
 import com.truckerload.domain.model.MaintenanceTask
 import com.truckerload.domain.model.MaintenanceVisitPhoto
+import com.truckerload.domain.model.OdometerCalibration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -30,16 +31,53 @@ class MaintenanceRepository(private val db: AppDatabase, private val effects: Jo
     fun watchArchive(): Flow<List<MaintenanceArchiveEntry>> =
         dao.watchArchive().map { list -> list.map { it.toDomain() } }.flowOn(Dispatchers.IO)
 
-    fun watchActiveProgress(): Flow<List<MaintenanceProgress>> =
-        // The load count is only a change trigger. Miles are summed per task in SQL.
-        combine(dao.watchTasks(), loadDao.watchLoadCount()) { taskEntities, _ -> taskEntities }
+    fun watchActiveProgress(): Flow<List<MaintenanceProgress>> = // The other flows are only change triggers. Miles are summed in SQL.
+        combine(dao.watchTasks(), loadDao.watchLoadCount(), dao.watchArchive(), dao.watchCalibration()) { taskEntities, _, _, _ ->
+            taskEntities
+        }
             .mapLatest { taskEntities ->
                 val now = System.currentTimeMillis()
-                taskEntities.map { it.toDomain() }
-                    .filter { !it.isCompleted }
-                    .map { task -> MaintenanceMileageQuery.progress(loadDao, task, now) }
+                val active = taskEntities.map { it.toDomain() }.filter { !it.isCompleted }
+                MaintenanceMileageQuery.progressAll(db, active, now)
             }
             .flowOn(Dispatchers.IO)
+
+    /** The truck's estimated odometer now (null until any real reading exists). */
+    internal fun watchOdometerEstimate(): Flow<MaintenanceMileageQuery.OdometerEstimate?> =
+        combine(dao.watchTasks(), loadDao.watchLoadCount(), dao.watchArchive(), dao.watchCalibration()) { _, _, _, _ -> Unit }
+            .mapLatest { MaintenanceMileageQuery.odometerEstimate(db) }
+            .flowOn(Dispatchers.IO)
+
+    fun watchCalibration(): Flow<OdometerCalibration?> = dao.watchCalibration().map { it?.toDomain() }.flowOn(Dispatchers.IO)
+
+    /** "Update odometer": stores the real reading; later estimates start from it. */
+    suspend fun setCalibration(value: Long, at: Long = System.currentTimeMillis()) {
+        dao.upsertCalibration(OdometerCalibration(value, at).toEntity())
+        scheduleAutoBackup()
+    }
+
+    /**
+     * "Done": saves the service visit and rolls the reminder over (or completes it) in one
+     * transaction, so history and the next cycle never disagree.
+     */
+    suspend fun completeWithService(updatedTask: MaintenanceTask, entries: List<MaintenanceArchiveEntry>, photoPaths: List<String>) {
+        val now = System.currentTimeMillis()
+        db.withTransaction {
+            dao.updateTask(updatedTask.copy(updatedAt = now).toEntity())
+            if (entries.isNotEmpty()) {
+                val createdAt = entries.first().createdAt
+                dao.insertArchives(entries.map { it.copy(id = 0).toEntity() })
+                if (photoPaths.isNotEmpty()) {
+                    dao.insertPhotos(
+                        photoPaths.map { MaintenancePhotoEntity(visitCreatedAt = createdAt, path = it, addedAt = now) },
+                    )
+                }
+            }
+        }
+        scheduleAutoBackup()
+    }
+
+    suspend fun getTask(id: Long): MaintenanceTask? = dao.getTaskById(id)?.toDomain()
 
     suspend fun insertTask(task: MaintenanceTask): Long {
         val id = dao.insertTask(task.copy(id = 0).toEntity())
@@ -185,9 +223,8 @@ class MaintenanceRepository(private val db: AppDatabase, private val effects: Jo
     @Suppress("MaxLineLength")
     suspend fun getDueProgressForNotifications(nowMillis: Long = System.currentTimeMillis()): List<MaintenanceProgress> {
         val active = dao.getActiveTasksOnce().map { it.toDomain() }
-        return active.map { task ->
-            MaintenanceMileageQuery.progress(loadDao, task, nowMillis)
-        }.filter { MaintenanceProgressCalculator.shouldNotify(it) }
+        return MaintenanceMileageQuery.progressAll(db, active, nowMillis)
+            .filter { MaintenanceProgressCalculator.shouldNotify(it) }
     }
 
     private fun scheduleAutoBackup() {
