@@ -195,6 +195,32 @@ class BackupDataCodecTest {
     }
 
     @Test
+    fun decode_futureSchemaWithoutListsIsTooNew() {
+        for (json in listOf(
+            """{"schemaVersion":99}""",
+            """{"schemaVersion":99,"loads":{"items":[]}}""",
+        )) {
+            try {
+                BackupDataCodec.decode(json)
+                throw AssertionError("expected SchemaTooNew for $json")
+            } catch (e: BackupRestoreException.SchemaTooNew) {
+                assertEquals(99, e.fileVersion)
+            }
+        }
+    }
+
+    @Test
+    fun decode_rejectsPhotosOnlyJson() {
+        val json = """{"version":1,"photos":[],"scans":[]}"""
+        try {
+            BackupDataCodec.decode(json)
+            throw AssertionError("expected InvalidFormat")
+        } catch (e: BackupRestoreException.InvalidFormat) {
+            assertNotNull(e)
+        }
+    }
+
+    @Test
     fun roundTrip_preservesAccountId() {
         val original = BackupData(
             exportedAt = 1L,

@@ -1,4 +1,4 @@
-@file:Suppress("ktlint", "ReturnCount", "LoopWithTooManyJumpStatements", "MagicNumber")
+@file:Suppress("ktlint", "ReturnCount", "LoopWithTooManyJumpStatements", "MagicNumber", "ThrowsCount")
 
 package com.truckerload.data.backup
 
@@ -61,6 +61,10 @@ object BackupDataCodec {
             throw BackupRestoreException.InvalidFormat()
         }
         val obj = root.asJsonObject
+        val hinted = schemaHint(obj)
+        if (hinted != null && hinted > BackupSchema.CURRENT) {
+            throw BackupRestoreException.SchemaTooNew(hinted)
+        }
         // A foreign file that only has "version" must not become an empty journal.
         if (DOMAIN_LIST_KEYS.none { obj.has(it) }) {
             throw BackupRestoreException.InvalidFormat()
@@ -190,8 +194,6 @@ object BackupDataCodec {
         "maintenanceArchive",
         "miscExpenses",
         "perDiemOverrides",
-        "photos",
-        "scans",
     )
     private const val MAX_JSON_DEPTH = 32
     private val LIST_KEYS = listOf(
