@@ -17,23 +17,16 @@ object MaintenanceProgressCalculator {
         today: LocalDate = LocalDate.now(),
         loadsCounted: Int = 0,
     ): MaintenanceProgress {
-        // Legacy path: treat pre-summed miles as if they came from endDate >= serviceDate.
-        val loads = if (milesDrivenSinceStart > 0 && task.reminderType == MaintenanceReminderType.MILES) {
-            listOf(
-                MaintenanceMileageUseCase.LoadInput(
-                    tripId = "SUM",
-                    id = "SUM",
-                    miles = milesDrivenSinceStart,
-                    date = task.startDate,
-                    actualFinishDate = task.startDate,
-                ),
+        // Legacy path: the caller already summed the miles driven since the service.
+        val counted = if (task.reminderType == MaintenanceReminderType.MILES) {
+            MaintenanceMileageUseCase.ServiceMiles(
+                MaintenanceMileageUseCase.milesAsLong(milesDrivenSinceStart),
+                loadsCounted,
             )
         } else {
-            emptyList()
+            MaintenanceMileageUseCase.ServiceMiles(0L, 0)
         }
-        return MaintenanceMileageUseCase.progressForTask(task, loads, today).let { p ->
-            if (loadsCounted > 0) p.copy(loadsCounted = loadsCounted) else p
-        }
+        return MaintenanceMileageUseCase.progressForTask(task, counted, today)
     }
 
     fun shouldNotify(progress: MaintenanceProgress): Boolean {

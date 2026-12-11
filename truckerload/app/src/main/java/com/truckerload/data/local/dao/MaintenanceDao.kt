@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.truckerload.data.local.entities.MaintenanceArchiveEntity
+import com.truckerload.data.local.entities.MaintenancePhotoEntity
 import com.truckerload.data.local.entities.MaintenanceTaskEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -59,4 +60,40 @@ interface MaintenanceDao {
 
     @Query("DELETE FROM maintenance_archive")
     suspend fun deleteAllArchive()
+
+    @Query("SELECT COUNT(*) FROM maintenance_archive WHERE createdAt = :createdAt")
+    suspend fun countArchiveByCreatedAt(createdAt: Long): Int
+
+    @Query("UPDATE maintenance_archive SET photoPath = :photoPath WHERE id = :id")
+    suspend fun updateArchivePhotoPath(id: Long, photoPath: String?)
+
+    @Query("SELECT * FROM maintenance_archive WHERE createdAt = :createdAt")
+    suspend fun getArchiveByCreatedAt(createdAt: Long): List<MaintenanceArchiveEntity>
+
+    @Query("SELECT * FROM maintenance_photos ORDER BY addedAt ASC, id ASC")
+    fun watchPhotos(): Flow<List<MaintenancePhotoEntity>>
+
+    @Query("SELECT * FROM maintenance_photos ORDER BY addedAt ASC, id ASC")
+    suspend fun getAllPhotosOnce(): List<MaintenancePhotoEntity>
+
+    @Query("SELECT * FROM maintenance_photos WHERE id = :id LIMIT 1")
+    suspend fun getPhotoById(id: Long): MaintenancePhotoEntity?
+
+    @Query("SELECT * FROM maintenance_photos WHERE visitCreatedAt = :createdAt")
+    suspend fun getPhotosForVisit(createdAt: Long): List<MaintenancePhotoEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPhoto(photo: MaintenancePhotoEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPhotos(photos: List<MaintenancePhotoEntity>)
+
+    @Query("DELETE FROM maintenance_photos WHERE id = :id")
+    suspend fun deletePhoto(id: Long)
+
+    @Query("DELETE FROM maintenance_photos WHERE visitCreatedAt = :createdAt")
+    suspend fun deletePhotosForVisit(createdAt: Long)
+
+    @Query("DELETE FROM maintenance_photos")
+    suspend fun deleteAllPhotos()
 }

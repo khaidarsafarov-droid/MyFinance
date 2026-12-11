@@ -76,7 +76,7 @@ object DecimalInput {
         val magnitude = normalized.toDoubleOrNull() ?: return null
         if (!magnitude.isFinite()) return null
         val canonical = if (negative && magnitude != 0.0) "-$normalized" else normalized
-        val value = if (negative) -magnitude else magnitude
+        val value = if (negative && magnitude != 0.0) -magnitude else magnitude
         return ParsedNumber(
             value = value,
             canonical = canonical,
