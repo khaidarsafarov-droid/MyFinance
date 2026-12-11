@@ -303,7 +303,8 @@ object JournalControlCatalog {
         rule.tap("Pilot Garner")
         rule.tap(str(R.string.common_delete))
         assertTrue(dieselGone)
-        rule.tap("Alex")
+        // The redesigned card shows the week, company and net, not the driver, so tap by net amount.
+        rule.tap(MoneyFormat.formatCurrency(samplePaycheck().netAmount, decimals = 2))
         rule.tap(str(R.string.common_delete))
         assertTrue(paycheckGone)
         assertNull(null)
