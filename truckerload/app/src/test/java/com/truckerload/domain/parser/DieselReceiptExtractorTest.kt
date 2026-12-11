@@ -106,6 +106,65 @@ class DieselReceiptExtractorTest {
     }
 
     @Test
+    fun pumpNumberAboveTheLabelIsNotGallons() {
+        val fields = DieselReceiptExtractor.extract(
+            """
+            PUMP 07
+            GALLONS
+            120,543
+            PRICE/GAL
+            3,899
+            """.trimIndent(),
+        )
+        assertEquals(120.543, fields.gallons!!, 0.001)
+        assertEquals(3.899, fields.pricePerGallon!!, 0.001)
+        assertEquals(ReviewDecision.NEEDS_REVIEW, fields.decision)
+    }
+
+    @Test
+    fun discountTotalDoesNotReplaceListPrice() {
+        val fields = DieselReceiptExtractor.extract(
+            """
+            DIESEL
+            Gallons 100
+            Price ${'$'}4.20 / gal
+            Discount price ${'$'}3.80
+            Total Amount ${'$'}380.00
+            """.trimIndent(),
+        )
+        assertEquals(4.20, fields.pricePerGallon!!, 0.001)
+        assertEquals(3.80, fields.discountPricePerGallon!!, 0.001)
+        assertEquals(380.00, fields.totalAmount!!, 0.01)
+        assertEquals(ReviewDecision.AUTO_ACCEPT, fields.decision)
+    }
+
+    @Test
+    fun defLineDoesNotSupplyDieselGallons() {
+        val fields = DieselReceiptExtractor.extract(
+            """
+            PILOT
+            DEF (DIESEL EXHAUST FLUID) 8.500 GAL @ ${'$'}3.499
+            ULSD #2 120.543 GAL @ ${'$'}3.899
+            TOTAL AMOUNT ${'$'}469.99
+            """.trimIndent(),
+        )
+        assertEquals(120.543, fields.gallons!!, 0.001)
+        assertEquals(3.899, fields.pricePerGallon!!, 0.001)
+    }
+
+    @Test
+    fun cityWithoutCommaIsKept() {
+        val fields = DieselReceiptExtractor.extract("PILOT\nKNOXVILLE TN 37918\nGALLONS 10\nPRICE/GAL 4.00")
+        assertTrue(fields.location!!.contains("KNOXVILLE TN"))
+    }
+
+    @Test
+    fun quartOfOilIsNotQuikTrip() {
+        val fields = DieselReceiptExtractor.extract("1 QT ROTELLA T6\nGALLONS 10\nPRICE/GAL 4.00")
+        assertNull(fields.vendor)
+    }
+
+    @Test
     fun formatField_trimsTrailingZeros() {
         assertEquals("45.23", DieselReceiptExtractor.formatField(45.230))
         assertEquals("4", DieselReceiptExtractor.formatField(4.0))

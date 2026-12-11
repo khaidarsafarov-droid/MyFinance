@@ -10,6 +10,9 @@ data class DieselReceiptFields(
     val totalAmount: Double? = null,
     val location: String? = null,
     val vendor: String? = null,
+    val confidence: Double = 1.0,
+    val decision: ReviewDecision = ReviewDecision.AUTO_ACCEPT,
+    val uncertainFields: List<String> = emptyList(),
 ) {
     val hasAnyField: Boolean
         get() = gallons != null ||
@@ -102,7 +105,7 @@ object DieselReceiptExtractor {
         Regex("""\bpetro\b""", RegexOption.IGNORE_CASE) to "Petro",
         Regex("""speedway""", RegexOption.IGNORE_CASE) to "Speedway",
         Regex("""maverik""", RegexOption.IGNORE_CASE) to "Maverik",
-        Regex("""quik\s*trip|\bqt\b""", RegexOption.IGNORE_CASE) to "QuikTrip",
+        Regex("""quik\s*trip|(?<!\d\s)\bqt\b""", RegexOption.IGNORE_CASE) to "QuikTrip",
         Regex("""race\s*trac""", RegexOption.IGNORE_CASE) to "RaceTrac",
         Regex("""circle\s*k""", RegexOption.IGNORE_CASE) to "Circle K",
         Regex("""sheetz""", RegexOption.IGNORE_CASE) to "Sheetz",
@@ -147,18 +150,45 @@ object DieselReceiptExtractor {
         val vendor = findVendor(raw)
         val labeledLocation = ParseUtils.firstMatch(raw, locationInline)?.trim()?.takeIf { it.isNotBlank() }
         val cityStateLine = cityState.find(raw)?.value?.trim()
-        val location = buildLocation(labeledLocation, vendor, cityStateLine)
+        val location = buildLocation(labeledLocation, vendor, cityStateLine ?: cityStateWithoutComma(raw))
 
-        return reconcile(
-            DieselReceiptFields(
-                gallons = gallons,
-                pricePerGallon = ppg,
-                discountPricePerGallon = discount,
-                totalAmount = total,
-                location = location,
-                vendor = vendor,
+        return assess(
+            reconcile(
+                DieselReceiptFields(
+                    gallons = gallons,
+                    pricePerGallon = ppg,
+                    discountPricePerGallon = discount,
+                    totalAmount = total,
+                    location = location,
+                    vendor = vendor,
+                ),
+                raw,
             ),
-            raw,
+        )
+    }
+
+    /** List price stays the pump price. A discounted total does not replace it. */
+    private fun assess(fields: DieselReceiptFields): DieselReceiptFields {
+        if (!fields.hasAnyField) return fields
+        val effective = fields.discountPricePerGallon ?: fields.pricePerGallon
+        val score = when {
+            fields.gallons != null && effective != null && fields.totalAmount != null ->
+                AmountCrossCheck.productConfidence(fields.gallons, effective, fields.totalAmount)
+            fields.gallons != null && fields.pricePerGallon != null -> 0.80
+            else -> 0.70
+        }
+        val uncertain = buildList {
+            if (score < ParseConfidence.AUTO_ACCEPT_MIN) {
+                if (fields.gallons != null) add("gallons")
+                if (fields.pricePerGallon != null) add("pricePerGallon")
+                if (fields.totalAmount != null) add("totalAmount")
+            }
+            if (fields.gallons != null && fields.gallons > LARGE_FILL_GALLONS) add("gallons")
+        }
+        return fields.copy(
+            confidence = score,
+            decision = ParseConfidence.decide(score, hasParsedValue = true),
+            uncertainFields = uncertain.distinct(),
         )
     }
 
@@ -167,6 +197,9 @@ object DieselReceiptExtractor {
      * when it disagrees with the receipt, the gallons are rebuilt from total ÷ price.
      */
     internal fun reconcile(fields: DieselReceiptFields, text: String): DieselReceiptFields {
+        val list = fields.pricePerGallon
+        val saneDiscount = fields.discountPricePerGallon?.takeUnless { list != null && it > list }
+        val fields = if (saneDiscount == fields.discountPricePerGallon) fields else fields.copy(discountPricePerGallon = saneDiscount)
         val gallons = fields.gallons ?: return fields
         val price = fields.pricePerGallon ?: fields.discountPricePerGallon ?: return fields
         val total = fields.totalAmount ?: return fields
@@ -175,7 +208,7 @@ object DieselReceiptExtractor {
         }
         val discount = fields.discountPricePerGallon
         if (discount != null && fields.pricePerGallon != null && close(gallons * discount, total)) {
-            return fields.copy(pricePerGallon = discount)
+            return fields
         }
         val grade = gallons <= GRADE_GALLONS_MAX && fuelGrade.containsMatchIn(text)
         if (!grade) return fields
@@ -199,17 +232,25 @@ object DieselReceiptExtractor {
         for (i in lines.indices) {
             val line = lines[i]
             val next = lines.getOrNull(i + 1).orEmpty()
-            val here = firstNumber(line)
-            val below = firstNumber(next)
+            val hereGallons = firstNumber(line, NumberKind.GALLONS)
+            val belowGallons = firstNumber(next, NumberKind.GALLONS)
+            val herePrice = firstNumber(line, NumberKind.UNIT_PRICE)
+            val belowPrice = firstNumber(next, NumberKind.UNIT_PRICE)
+            val belowMoney = firstNumber(next, NumberKind.MONEY)
             val prev = lines.getOrNull(i - 1).orEmpty()
+            val meta = metaLine.containsMatchIn(line)
             when {
-                isGallonsLine(line, prev, next) && below != null -> gallons = gallons ?: asGallons(below)
-                isGallonsLine(next, line, lines.getOrNull(i + 2).orEmpty()) && here != null ->
-                    gallons = gallons ?: asGallons(here)
-                isPpgLine(line) && below != null -> ppg = ppg ?: asPpg(below)
-                isPpgLine(next) && here != null -> ppg = ppg ?: asPpg(here)
-                isDiscountLine(line) && below != null -> discount = discount ?: asPpg(below)
-                isTotalLine(line) && below != null -> total = total ?: asTotal(below)
+                isDefItem(line) -> Unit
+                isGallonsLine(line, prev, next) && belowGallons != null && !isDefItem(next) ->
+                    gallons = gallons ?: asGallons(belowGallons)
+                isGallonsLine(next, line, lines.getOrNull(i + 2).orEmpty()) && hereGallons != null && !meta ->
+                    gallons = gallons ?: asGallons(hereGallons)
+                isPpgLine(line) && belowPrice != null -> ppg = ppg ?: asPpg(belowPrice)
+                isPpgLine(next) && herePrice != null && !meta -> ppg = ppg ?: asPpg(herePrice)
+                isDiscountLine(line) && belowPrice != null && belowPrice < (ppg ?: Double.MAX_VALUE) ->
+                    discount = discount ?: asPpg(belowPrice)
+                isTotalLine(line) && belowMoney != null && !line.trimStart().startsWith("-") ->
+                    total = total ?: asTotal(belowMoney)
             }
         }
         sink(gallons, ppg, discount, total)
@@ -237,13 +278,22 @@ object DieselReceiptExtractor {
         patterns: List<Regex>,
         convert: (String) -> Double?,
     ): Double? {
-        val raw = ParseUtils.firstMatch(text, patterns) ?: return null
-        return convert(raw)
+        for (pattern in patterns) {
+            for (match in pattern.findAll(text)) {
+                val line = lineAt(text, match.range.first)
+                if (isDefItem(line)) continue
+                val raw = match.groupValues.getOrNull(1) ?: continue
+                convert(raw)?.let { return it }
+            }
+        }
+        return null
     }
 
-    private fun firstNumber(line: String): Double? {
-        val raw = numberToken.find(line)?.groupValues?.getOrNull(1) ?: return null
-        return parseNumber(raw)
+    private fun firstNumber(line: String, kind: NumberKind): Double? {
+        val match = numberToken.find(line) ?: return null
+        if (match.value.trimStart().startsWith("-")) return null
+        val raw = match.groupValues.getOrNull(1) ?: return null
+        return DecimalInput.parse(raw, kind)?.takeIf { it > 0.0 }
     }
 
     private fun isGallonsLine(line: String, previous: String = "", next: String = ""): Boolean {
@@ -263,12 +313,12 @@ object DieselReceiptExtractor {
     private fun isTotalLine(line: String): Boolean =
         totalCue.containsMatchIn(line) && !explicitGallonsCue.containsMatchIn(line) && !isPpgLine(line)
 
-    private fun parseNumber(raw: String): Double? = DecimalInput.parse(raw)?.takeIf { it > 0.0 }
-
     private fun asGallons(value: Double): Double? = value.takeIf { it in GALLONS_MIN..GALLONS_MAX }
-    private fun asGallons(raw: String): Double? = parseNumber(raw)?.let(::asGallons)
+    private fun asGallons(raw: String): Double? =
+        DecimalInput.parse(raw, NumberKind.GALLONS)?.takeIf { it > 0.0 }?.let(::asGallons)
     private fun asPpg(value: Double): Double? = value.takeIf { it in PPG_MIN..PPG_MAX }
-    private fun asPpg(raw: String): Double? = parseNumber(raw)?.let(::asPpg)
+    private fun asPpg(raw: String): Double? =
+        DecimalInput.parse(raw, NumberKind.UNIT_PRICE)?.takeIf { it > 0.0 }?.let(::asPpg)
     private fun asTotal(value: Double): Double? = value.takeIf(::isTotal)
     private fun isTotal(value: Double): Boolean = value in TOTAL_MIN..TOTAL_MAX
 
@@ -277,10 +327,32 @@ object DieselReceiptExtractor {
         return text.trimEnd('0').trimEnd('.')
     }
 
-    private val fuelGrade = Regex("""#\s*\d|\bgrade\b""", RegexOption.IGNORE_CASE)
+    private val fuelGrade = Regex(
+        """(?i)(?:diesel|ulsd)\s*#\s*[12]|#\s*[12]\s*(?:diesel|ulsd)|\bgrade\b""",
+    )
+    private val metaLine = Regex("""(?i)\b(?:pump|lane|store|card|auth|tran|invoice)\b""")
+    private val defItem = Regex("""(?i)\b(?:def|adblue|ad[\s-]?blue)\b|diesel\s*exhaust""")
+    private val cityStateLoose = Regex(
+        """\b([A-Z][A-Za-z]+(?:[\s\-'][A-Z][A-Za-z]+)*)\s+([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?\b""",
+    )
+
+    private fun isDefItem(line: String): Boolean = defItem.containsMatchIn(line)
+
+    private fun lineAt(text: String, index: Int): String {
+        val start = text.lastIndexOf('\n', (index - 1).coerceAtLeast(0)).let { if (it < 0) 0 else it + 1 }
+        val end = text.indexOf('\n', index).let { if (it < 0) text.length else it }
+        return text.substring(start, end)
+    }
+
+    private fun cityStateWithoutComma(text: String): String? =
+        cityStateLoose.findAll(text).firstOrNull { match ->
+            match.groupValues[2] in StateCodes.all
+        }?.value
+
     private const val GRADE_GALLONS_MAX = 9.0
     private const val GALLONS_MIN = 0.1
-    private const val GALLONS_MAX = 400.0
+    private const val GALLONS_MAX = 600.0
+    private const val LARGE_FILL_GALLONS = 350.0
     private const val PPG_MIN = 0.5
     private const val PPG_MAX = 12.0
     private const val TOTAL_MIN = 1.0
