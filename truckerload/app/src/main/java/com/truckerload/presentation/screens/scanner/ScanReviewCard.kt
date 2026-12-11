@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.ingest.ReviewBadge
 import com.truckerload.domain.ingest.ReviewField
+import com.truckerload.domain.ingest.SavedAmount
 import com.truckerload.domain.ingest.ScanReview
 import com.truckerload.presentation.theme.LocalTruckColors
 import java.time.LocalDate
@@ -58,6 +59,29 @@ fun ScanReviewCard(review: ScanReview, modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+}
+
+/** Amber warning: the same amount is already saved on that day or the day next to it. */
+@Composable
+fun ScanDuplicateBanner(match: SavedAmount, modifier: Modifier = Modifier) {
+    val tc = LocalTruckColors.current
+    Surface(
+        modifier = modifier.fillMaxWidth().testTag("scan_duplicate_banner"),
+        shape = RoundedCornerShape(16.dp),
+        color = tc.AccentWarning.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, tc.AccentWarning.copy(alpha = 0.6f)),
+    ) {
+        Text(
+            text = stringResource(
+                R.string.scan_duplicate_warning,
+                ScanReviewFormat.money(match.totalCents),
+                ScanReviewFormat.value("date", match.date),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = tc.TextPrimary,
+            modifier = Modifier.padding(14.dp),
+        )
     }
 }
 

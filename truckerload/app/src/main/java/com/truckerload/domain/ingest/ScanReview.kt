@@ -32,6 +32,13 @@ data class ScanReview(
     /** A pill: the date came only from the pickup line, so the driver should confirm the delivery date. */
     val needsDeliveryConfirm: Boolean get() = fields.any { it.key == "pickupOnly" && it.value == "true" }
 
+    /** The business day the entry would be saved under (fill date, delivery date or week ending). */
+    val businessDate: String? get() = fields.firstOrNull { it.key == "date" || it.key == "weekEndDate" }?.value
+
+    /** The amount the duplicate guard compares: diesel total or paycheck net, in cents. */
+    val amountCents: Long?
+        get() = fields.firstOrNull { it.key == "totalCents" || it.key == "netCents" }?.value?.toLongOrNull()
+
     companion object {
         private val layout: Map<ReceiptKind, List<Pair<String, Boolean>>> = mapOf(
             ReceiptKind.DIESEL to listOf(

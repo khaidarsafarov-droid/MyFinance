@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.ingest.ReceiptKind
 import com.truckerload.domain.ingest.ReceiptParsingEngine
+import com.truckerload.domain.ingest.SavedAmount
+import com.truckerload.domain.ingest.ScanDuplicateGuard
 import com.truckerload.domain.ingest.ScanReview
 import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.presentation.components.DashboardHero
@@ -58,6 +60,7 @@ fun ScanResultScreen(
     onBack: () -> Unit,
     onCreateEntry: ((ScanEntryHandoff.Target) -> Unit)? = null,
     onRetake: (() -> Unit)? = null,
+    savedAmounts: Map<ReceiptKind, List<SavedAmount>> = emptyMap(),
 ) {
     val tc = LocalTruckColors.current
     val scroll = rememberScrollState()
@@ -128,6 +131,12 @@ fun ScanResultScreen(
                 }
             }
             review?.let { ScanReviewCard(it) }
+            val duplicate = remember(review, savedAmounts, pending.savedToDb) {
+                review?.takeUnless { pending.savedToDb }?.let {
+                    ScanDuplicateGuard.find(it.businessDate, it.amountCents, savedAmounts[it.kind].orEmpty())
+                }
+            }
+            duplicate?.let { ScanDuplicateBanner(it) }
 
             Text(
                 text = stringResource(R.string.ocr_text),

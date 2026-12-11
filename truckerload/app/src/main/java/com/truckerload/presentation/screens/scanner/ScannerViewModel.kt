@@ -7,7 +7,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import com.truckerload.data.repository.DieselRepository
+import com.truckerload.data.repository.PaycheckRepository
 import com.truckerload.data.repository.ScanRepository
+import com.truckerload.domain.ingest.ReceiptKind
+import com.truckerload.domain.ingest.SavedAmount
 import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.domain.model.ScanDocumentFinder
 import com.truckerload.utils.OCRService
@@ -19,8 +23,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -55,6 +63,8 @@ data class ScannerUiState(
 class ScannerViewModel @Inject constructor(
     private val app: Application,
     private val scanRepository: ScanRepository,
+    dieselRepository: DieselRepository,
+    paycheckRepository: PaycheckRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -75,6 +85,18 @@ class ScannerViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(ScannerUiState())
     val uiState: StateFlow<ScannerUiState> = _uiState.asStateFlow()
+
+    /** Saved diesel totals and paycheck nets for the duplicate warning on the review card. */
+    val savedAmounts: StateFlow<Map<ReceiptKind, List<SavedAmount>>> = combine(
+        dieselRepository.getAllDiesel(),
+        paycheckRepository.getAllPaychecks(),
+    ) { diesel, paychecks ->
+        mapOf(
+            ReceiptKind.DIESEL to diesel.map { SavedAmount(it.id.toString(), it.businessDate, it.totalAmount.cents) },
+            ReceiptKind.PAYCHECK to paychecks.map { SavedAmount(it.id.toString(), it.weekEndDate, it.netAmount.cents) },
+        )
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
     private val saveMutex = Mutex()
 
     fun onScanResult(intent: Intent?) {
@@ -437,3 +459,5 @@ class ScannerViewModel @Inject constructor(
         }
     }
 }
+
+private const val STOP_TIMEOUT_MS = 5_000L

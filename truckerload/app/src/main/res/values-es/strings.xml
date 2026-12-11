@@ -1911,4 +1911,5 @@
     <string name="scan_badge_missing">No encontrado</string>
     <string name="scan_review_confirm_delivery">Solo se encontró la fecha de recogida. Revise la fecha de entrega.</string>
     <string name="scan_retake">Repetir</string>
+    <string name="scan_duplicate_warning">Posible duplicado: %1$s del %2$s ya está guardado. Revísalo antes de guardarlo otra vez.</string>
 </resources>
