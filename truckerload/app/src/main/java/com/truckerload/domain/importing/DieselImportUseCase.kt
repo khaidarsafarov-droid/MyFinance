@@ -1,24 +1,28 @@
 package com.truckerload.domain.importing
 
+import com.truckerload.domain.finance.FinanceDates
+import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.money.Money
-import com.truckerload.domain.store.DieselStore
 import com.truckerload.domain.money.UnitPrice
 import com.truckerload.domain.money.sum
-import com.truckerload.domain.model.Diesel
+import com.truckerload.domain.store.DieselStore
 import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.utils.getMillisForWeek
+import com.truckerload.utils.getWeekNumberAndYearFromDate
 import com.truckerload.utils.getWeekRange
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 
-class DieselImportUseCase @Inject constructor(
-    private val diesel: DieselStore,
-) {
+class DieselImportUseCase @Inject constructor(private val diesel: DieselStore) {
 
     suspend fun buildReview(import: DieselSpreadsheetImport): DieselImportReview {
         val preview = import.fills.map { fill -> toDiesel(import, fill, id = 0) }
-        val existing = diesel.getDieselForWeekOnce(import.weekNumber, import.year)
+        val existing = preview
+            .map { it.weekNumber to it.year }
+            .distinct()
+            .flatMap { (week, year) -> diesel.getDieselForWeekOnce(week, year) }
+            .distinctBy { it.id }
         val comparison = DieselImportComparison(
             existingCount = existing.size,
             importedCount = preview.size,
@@ -38,27 +42,20 @@ class DieselImportUseCase @Inject constructor(
 
     suspend fun apply(review: DieselImportReview, action: DieselImportAction) {
         when (action) {
-            DieselImportAction.ADD_FROM_FILE -> {
-                review.importedPreview.forEach { diesel.insertDiesel(it) }
-            }
-            DieselImportAction.REPLACE_WEEK -> {
-                diesel.replaceWeekFills(
-                    weekNumber = review.import.weekNumber,
-                    year = review.import.year,
-                    fills = review.importedPreview,
-                )
-            }
+            DieselImportAction.ADD_FROM_FILE -> diesel.insertNewFills(review.importedPreview)
+            DieselImportAction.REPLACE_WEEK -> diesel.replaceImportedWeeks(review.importedPreview)
         }
     }
 
     fun toDiesel(import: DieselSpreadsheetImport, fill: ParsedDieselFill, id: Int): Diesel {
-        val (weekStart, weekEnd, weekLabel) = getWeekRange(import.weekNumber, import.year, WeekStartRuntime.diesel)
+        val (weekNumber, year) = weekOf(import, fill)
+        val (weekStart, weekEnd, weekLabel) = getWeekRange(weekNumber, year, WeekStartRuntime.diesel)
         val addedAt = fill.transactionDate?.let { dateToMillis(it) }
-            ?: getMillisForWeek(import.weekNumber, import.year, WeekStartRuntime.diesel)
+            ?: getMillisForWeek(weekNumber, year, WeekStartRuntime.diesel)
         return Diesel(
             id = id,
-            weekNumber = import.weekNumber,
-            year = import.year,
+            weekNumber = weekNumber,
+            year = year,
             weekLabel = weekLabel,
             weekStartDate = weekStart,
             weekEndDate = weekEnd,
@@ -70,7 +67,19 @@ class DieselImportUseCase @Inject constructor(
             rawExtractedText = fill.rawLine,
             sourceFileName = import.fileName,
             addedAt = addedAt,
+            fillDate = FinanceDates.localDateOf(addedAt),
         )
+    }
+
+    private fun weekOf(import: DieselSpreadsheetImport, fill: ParsedDieselFill): Pair<Int, Int> {
+        val stamped = fill.weekNumber?.let { week ->
+            fill.year?.takeIf { year -> year > 0 }?.let { year -> week to year }
+        }?.takeIf { (week, _) -> week > 0 }
+        val dated = fill.transactionDate?.takeIf { it.isNotBlank() }?.let { date ->
+            getWeekNumberAndYearFromDate(date, WeekStartRuntime.diesel)
+                .takeIf { (week, year) -> week > 0 && year > 0 }
+        }
+        return stamped ?: dated ?: (import.weekNumber to import.year)
     }
 
     private fun dateToMillis(isoDate: String): Long {

@@ -8,6 +8,15 @@ interface DieselStore {
 
     suspend fun insertDiesel(diesel: Diesel)
 
+    /**
+     * Inserts fills that are not already stored (same day, gallons, and amount)
+     * in one transaction.
+     */
+    suspend fun insertNewFills(fills: List<Diesel>)
+
+    /** Replaces every reporting week present in [fills], in one transaction. */
+    suspend fun replaceImportedWeeks(fills: List<Diesel>)
+
     suspend fun replaceWeekFills(weekNumber: Int, year: Int, fills: List<Diesel>)
 
     suspend fun getAllDieselOnce(): List<Diesel>

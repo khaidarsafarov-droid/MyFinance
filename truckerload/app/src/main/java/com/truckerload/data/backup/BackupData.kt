@@ -29,6 +29,10 @@ data class BackupData(
     val diesel: List<Diesel> = emptyList(),
     val maintenanceTasks: List<BackupMaintenanceTask> = emptyList(),
     val maintenanceArchive: List<BackupMaintenanceArchive> = emptyList(),
+    /** Photos attached to service visits. Null = file predates the field. */
+    val maintenancePhotos: List<BackupMaintenancePhoto>? = null,
+    /** Last "Update odometer" reading `{ value, at }`. Null = not set or the file predates it. */
+    val odometerCalibration: BackupOdometerCalibration? = null,
     val appSettings: BackupAppSettings? = null,
     /** Null = this file predates the field; restore keeps the local rows. */
     val miscExpenses: List<BackupMiscExpense>? = null,
@@ -36,4 +40,6 @@ data class BackupData(
     /** Photo and scan records (GPS, date and time). File bytes stay on the phone. */
     val photos: List<BackupPhoto>? = null,
     val scans: List<BackupScan>? = null,
+    /** Week starts (`yyyy-MM-dd`) marked "Off duty" on the Paycheck screen. Null = file predates the field. */
+    val paycheckOffDutyWeeks: List<String>? = null,
 )

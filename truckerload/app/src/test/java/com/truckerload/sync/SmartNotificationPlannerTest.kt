@@ -52,4 +52,15 @@ class SmartNotificationPlannerTest {
         assertEquals("Oil change, Tires", plan.maintenanceSummaryBody())
         assertTrue(plan.hasAny)
     }
+
+    @Test
+    fun offDutyWeek_skipsPaycheckReminderButNotDiesel() {
+        val plan = SmartNotificationPlanner.plan(
+            hasPaycheckForLastWeek = false,
+            dieselEntriesLastWeek = 0,
+            lastWeekOffDuty = true,
+        )
+        assertFalse(plan.notifyMissingPaycheck)
+        assertTrue(plan.notifyMissingDiesel)
+    }
 }

@@ -30,7 +30,6 @@ import com.truckerload.presentation.components.navigateToMainRoute
 import com.truckerload.presentation.components.shouldShowPhoneBottomBar
 import com.truckerload.presentation.components.topLevelExitTransition
 import com.truckerload.presentation.components.topLevelPopEnterTransition
-import com.truckerload.presentation.premium.TrialTouchHost
 import com.truckerload.presentation.screens.auth.ProfileSetupScreen
 import com.truckerload.presentation.screens.home.HomeScreen
 import com.truckerload.presentation.theme.ProvideLoadSharedElementScopes
@@ -140,13 +139,29 @@ fun NavGraph(
                 onDeepLinkHandled()
             }
 
+            Routes.DIESEL -> {
+                navController.navigate(Routes.DIESEL) { launchSingleTop = true }
+                onDeepLinkHandled()
+            }
+
+            Routes.MISC_EXPENSES -> {
+                navController.navigate(Routes.MISC_EXPENSES) { launchSingleTop = true }
+                onDeepLinkHandled()
+            }
+
+            Routes.MAINTENANCE -> {
+                navController.navigate(Routes.MAINTENANCE) { launchSingleTop = true }
+                onDeepLinkHandled()
+            }
+
             Routes.PAYWALL -> {
                 navController.navigate(Routes.PAYWALL) { launchSingleTop = true }
                 onDeepLinkHandled()
             }
 
             else -> {
-                if (destination.startsWith("attach_pick/")) {
+                val gallery = destination.startsWith("gallery/")
+                if (destination.startsWith("attach_pick/") || gallery) {
                     navController.navigate(destination) { launchSingleTop = true }
                     onDeepLinkHandled()
                 }
@@ -160,8 +175,6 @@ fun NavGraph(
     var showQuickActions by remember { mutableStateOf(false) }
 
     val reduceMotion = rememberReduceMotion()
-
-    TrialTouchHost(currentRoute)
 
     if (showQuickActions) {
         QuickActionsBottomSheet(

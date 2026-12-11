@@ -53,7 +53,7 @@ fun DieselAmountFields(
     val priceFocus = remember { FocusRequester() }
     val discountFocus = remember { FocusRequester() }
     val gallonsError = FieldErrors.gallonsRes(uiState.gallonsText)
-    val priceError = FieldErrors.amountRes(uiState.pricePerGallonText)
+    val priceError = FieldErrors.unitPriceRes(uiState.pricePerGallonText)
     val discountError = FieldErrors.discountRes(uiState.discountPriceText, uiState.pricePerGallonText)
     val showGallons = gallonsGate.visibleRes(gallonsError, uiState.showFieldErrors)
     val showPrice = priceGate.visibleRes(priceError, uiState.showFieldErrors)
@@ -118,6 +118,11 @@ fun DieselAmountFields(
             keyboardActions = formKeyboardActions(),
             colors = AppTextFieldDefaults.outlined(),
             singleLine = true,
+            supportingText = if (LocalDieselLocationDenied.current && uiState.locationText.isBlank()) {
+                { Text(stringResource(R.string.add_diesel_location_denied)) }
+            } else {
+                null
+            },
         )
         OutlinedTextField(
             value = uiState.gallonsText,
@@ -192,16 +197,13 @@ fun DieselAmountFields(
                 singleLine = true,
             )
         }
-        val hasDiscount = uiState.savings?.isPositive() == true
-        if (hasDiscount) {
-            uiState.paidTotal?.let { total ->
-                Text(
-                    text = stringResource(R.string.add_diesel_paid_total, MoneyFormat.formatCurrency(total)),
-                    style = if (compact) MaterialTheme.typography.titleMedium else AppTypography.HeroNumber,
-                    color = tc.TextPrimary,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
+        uiState.paidTotal?.let { total ->
+            Text(
+                text = stringResource(R.string.p0_05_diesel_paid_total, MoneyFormat.formatCurrency(total)),
+                style = if (compact) MaterialTheme.typography.titleMedium else AppTypography.HeroNumber,
+                color = tc.TextPrimary,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
         uiState.savings?.takeIf { it.isPositive() }?.let { saved ->
             Text(

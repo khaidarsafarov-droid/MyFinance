@@ -1,3 +1,5 @@
+@file:Suppress("ktlint", "MagicNumber", "MaxLineLength")
+
 package com.truckerload.domain.parser
 
 import java.time.LocalDate
@@ -39,18 +41,24 @@ object ServiceReceiptTextParser {
         "Truck Service",
     )
 
-    /** Higher score = more likely to be the final amount due. */
+    /** Higher score = more likely to be the final amount due. Amount Paid loses to a grand total. */
+    private const val AMOUNT_TAIL = """\s*[:\s]*\$?\s*([\d\s,]+\.?\d*)"""
+    private const val NOT_A_COUNT = """(?!\s*(?:miles|hours|items|weight|wt)\b)"""
     private val labeledTotalPatterns = listOf(
-        100 to Regex(
-            """(?:Grand\s*Total|Amount\s*Due|Balance\s*Due|Total\s*Due|Total\s*Amount|Amount\s*Paid|Итого\s*к\s*оплате|Всего\s*к\s*оплате)\s*[:\s]*\$?\s*([\d\s,]+\.?\d*)""",
+        110 to Regex(
+            """(?:Grand\s*Total|Amount\s*Due|Balance\s*Due|Total\s*Due|Total\s*Amount|Итого\s*к\s*оплате|Всего\s*к\s*оплате)$AMOUNT_TAIL""",
+            RegexOption.IGNORE_CASE,
+        ),
+        90 to Regex(
+            """(?:Amount\s*Paid|Amt\s*Paid)$AMOUNT_TAIL""",
             RegexOption.IGNORE_CASE,
         ),
         80 to Regex(
-            """(?:^|\n)\s*(?:TOTAL|ИТОГО|ВСЕГО|СУММА)\s*[:\s]*\$?\s*([\d\s,]+\.?\d*)""",
+            """(?:^|\n)\s*(?:TOTAL|ИТОГО|ВСЕГО|СУММА)$NOT_A_COUNT$AMOUNT_TAIL""",
             setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
         ),
         60 to Regex(
-            """(?:Total|Итого|Всего|Сумма)\s*[:\s]*\$?\s*([\d\s,]+\.?\d*)""",
+            """(?:Total|Итого|Всего|Сумма)$NOT_A_COUNT$AMOUNT_TAIL""",
             RegexOption.IGNORE_CASE,
         ),
     )
@@ -70,7 +78,7 @@ object ServiceReceiptTextParser {
     private val dateIsoPattern = Regex("""\b(\d{4}-\d{2}-\d{2})\b""")
     private val dateNumericPattern = Regex("""\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\b""")
     private val dateTextMonthPattern = Regex(
-        """\b((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{1,2}(?:,)?\s+\d{2,4})\b""",
+        """\b((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{1,2}(?:,)?(?:\s+(?:\d{4}|\d{2}(?!\d|:)))?)\b""",
         RegexOption.IGNORE_CASE,
     )
 

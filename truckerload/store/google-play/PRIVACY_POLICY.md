@@ -87,7 +87,7 @@ A CSV, PDF, backup file, or feedback email leaves the phone when you save it or 
 
 ### Google Play billing
 
-TruckoRig is free to install. An optional subscription, TruckoRig Premium (`premium_monthly_subscription`), is sold by Google Play. The first month can be free (`free-month`). After that, Google Play charges the monthly price — **$2.99 in the United States**; other countries use the local Play price. It renews until you cancel in Google Play → Payments and subscriptions. Uninstalling the app does not cancel it.
+TruckoRig is free to install. An optional subscription, TruckoRig Premium (`premium_monthly_subscription`), is sold by Google Play. Both the monthly and yearly plans include a 14-day free trial. After that, Google Play charges the price shown in the app — **$4.99 per month or $49.99 per year in the United States**; other countries use the local Play price. The monthly plan renews every month and the yearly plan renews every year until you cancel in Google Play → Payments and subscriptions at least 24 hours before the period ends. Uninstalling the app does not cancel it.
 
 Google processes the payment. The app does not receive your card number and does not send the purchase token to a developer server.
 

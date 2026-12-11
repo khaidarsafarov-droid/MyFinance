@@ -100,7 +100,8 @@ fun NavGraphBuilder.toolsNavGraph(
         // Defer the goal ring, focus, and celebration until this fade-through
         // has settled. They were starting on the first frame, on top of Home's exit.
         val motionSettled = reduceMotion || transition.currentState == transition.targetState
-        // The weekly goal is free; only its pace / day plan is Premium (teaser inside).
+        // The goal itself is free. Pace, day plan, and after-diesel are a blurred
+        // teaser that opens the contextual paywall inside the screen.
         WeeklyGoalScreen(motionSettled = motionSettled)
     }
     composable(
@@ -111,7 +112,10 @@ fun NavGraphBuilder.toolsNavGraph(
         popExitTransition = { tabExitTransition(reduceMotion) },
     ) {
         PremiumGate(PremiumFeature.MAP, onBack = { navController.popBackStack() }, blurTeaser = true) {
-            MapScreen(onBack = { navController.popBackStack() })
+            MapScreen(
+                onBack = { navController.popBackStack() },
+                onAddLoad = { navController.navigate(Routes.ADD_LOAD) { launchSingleTop = true } },
+            )
         }
     }
     composable(
@@ -463,6 +467,6 @@ fun NavGraphBuilder.toolsNavGraph(
         popEnterTransition = { navPopEnter(reduceMotion) },
         popExitTransition = { navPopExit(reduceMotion) },
     ) {
-        PaywallScreen(onBack = { navController.popBackStack() })
+        PaywallScreen(onBack = { navController.popBackStack() }, closeWhenSubscribed = true)
     }
 }

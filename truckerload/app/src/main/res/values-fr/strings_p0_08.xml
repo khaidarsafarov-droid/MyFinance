@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_all_states">Tous les États</string>
+    <string name="map_empty_week_month">Aucun chargement cette semaine. Affichage du mois.</string>
+    <string name="map_empty_week_year">Aucun chargement cette semaine. Affichage de l\'année.</string>
+    <string name="map_period_empty">Aucun chargement sur cette période.</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.truckerload.utils
 
 import com.truckerload.domain.model.Diesel
+import com.truckerload.domain.model.Paycheck
 import com.truckerload.domain.week.WeekStartDay
 import com.truckerload.domain.week.WeekStartRebinder
 import com.truckerload.domain.week.WeekStartRuntime
@@ -104,6 +105,43 @@ class WeekStartMathTest {
         assertEquals("2025-06-30", mondayWeek.weekStartDate)
         assertEquals(sundayFill, mondayWeek.addedAt)
         assertTrue(mondayWeek.weekNumber != sundayWeek.weekNumber || mondayWeek.year != sundayWeek.year)
+    }
+
+    @Test
+    fun paycheckRebind_keepsEventDateWhenWeekStartChanges() {
+        val recordedLater = millis(2025, Calendar.AUGUST, 1)
+        val original = Paycheck(
+            id = 7,
+            weekNumber = 27,
+            year = 2025,
+            weekLabel = "slid",
+            weekStartDate = "2025-06-30",
+            weekEndDate = "2025-07-06",
+            driverName = null,
+            grossAmount = null,
+            netAmount = Money.fromDollars(100.0),
+            rawExtractedText = "Settlement Date: 07/09/2025",
+            sourceFileName = null,
+            addedAt = recordedLater,
+        )
+        WeekStartRuntime.installLoads(WeekStartDay.MONDAY)
+        val monday = WeekStartRebinder.recomputePaychecks(listOf(original)).single()
+        assertEquals("2025-07-07", monday.weekStartDate)
+        assertEquals("2025-07-13", monday.weekEndDate)
+        assertEquals(recordedLater, monday.addedAt)
+        assertEquals(original.rawExtractedText, monday.rawExtractedText)
+        assertTrue(WeekStartRebinder.recomputePaychecks(listOf(monday)).isEmpty())
+
+        WeekStartRuntime.installLoads(WeekStartDay.SUNDAY)
+        val sunday = WeekStartRebinder.recomputePaychecks(listOf(monday)).single()
+        assertEquals("2025-07-06", sunday.weekStartDate)
+        assertEquals("2025-07-12", sunday.weekEndDate)
+        assertTrue(sunday.weekStartDate <= "2025-07-09" && "2025-07-09" <= sunday.weekEndDate)
+        assertEquals(original.rawExtractedText, sunday.rawExtractedText)
+
+        WeekStartRuntime.installLoads(WeekStartDay.MONDAY)
+        val mondayAgain = WeekStartRebinder.recomputePaychecks(listOf(sunday)).single()
+        assertEquals("2025-07-07", mondayAgain.weekStartDate)
     }
 
     @Test

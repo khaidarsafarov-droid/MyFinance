@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_back_save_title">Enregistrer ce scan ?</string>
+    <string name="scan_back_save_body">Enregistrez-le dans l\'application, ou quittez sans enregistrer.</string>
+    <string name="scan_back_save_action">Enregistrer</string>
+    <string name="scan_back_exit">Quitter sans enregistrer</string>
+    <string name="scan_send_and_save">Envoyer et enregistrer</string>
+    <string name="scan_send_all_and_save">Tout envoyer et enregistrer</string>
+    <string name="scan_save_downloads">Enregistrer dans Téléchargements</string>
+    <string name="scan_copy_ocr">Copier l\'OCR</string>
+    <string name="scan_more_actions">Plus d\'actions</string>
+    <string name="scan_preview_cd">Aperçu de la page numérisée</string>
+    <string name="scan_open_gallery">Galerie</string>
+    <string name="gallery_clear_search">Effacer la recherche</string>
+    <string name="gallery_clear_search_filter">Effacer la recherche/le filtre</string>
+</resources>

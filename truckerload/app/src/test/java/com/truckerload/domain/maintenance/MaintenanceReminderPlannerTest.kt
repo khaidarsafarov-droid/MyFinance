@@ -2,15 +2,15 @@ package com.truckerload.domain.maintenance
 
 import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
 
 class MaintenanceReminderPlannerTest {
 
@@ -201,6 +201,8 @@ class MaintenanceReminderPlannerTest {
         )
         assertEquals(today.toString(), rolled.startDate)
         assertEquals(110_000.0, rolled.odometerAtStart)
+        // "Done" stamps the exact service moment, so only loads finished after it count.
+        assertEquals(now, rolled.createdAt)
         assertFalse(rolled.isCompleted)
         val after = MaintenanceReminderPlanner.evaluate(
             tasks = listOf(rolled),
@@ -315,13 +317,12 @@ class MaintenanceReminderPlannerTest {
         odometerAtStart = 100_000.0,
     )
 
-    private fun occurrence(id: Long, trigger: Long, cycle: String) =
-        MaintenanceReminderPlanner.Occurrence(
-            alarmId = id,
-            taskId = id,
-            triggerAtMillis = trigger,
-            cycleKey = cycle,
-            title = "Oil change",
-            alerts = true,
-        )
+    private fun occurrence(id: Long, trigger: Long, cycle: String) = MaintenanceReminderPlanner.Occurrence(
+        alarmId = id,
+        taskId = id,
+        triggerAtMillis = trigger,
+        cycleKey = cycle,
+        title = "Oil change",
+        alerts = true,
+    )
 }

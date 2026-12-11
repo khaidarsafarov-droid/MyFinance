@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -28,6 +29,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.truckerload.R
+import com.truckerload.data.local.KeystoreLockedException
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.TelegramTokenStore
@@ -65,7 +67,8 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
     val settings = remember { SettingsDataStore(context) }
     val pairedChatId by remember { settings.observeTelegramChatId() }
         .collectAsStateWithLifecycle(initialValue = null)
-    var hasToken by remember { mutableStateOf(tokenStore.hasToken()) }
+    var hasToken by remember { mutableStateOf(false) }
+    var tokenRevision by remember { mutableIntStateOf(0) }
     var testing by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var showTokenDialog by remember { mutableStateOf(false) }
@@ -79,7 +82,11 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
-                hasToken = tokenStore.hasToken()
+                hasToken = withContext(Dispatchers.IO) {
+                    runCatching { tokenStore.hasToken() }.getOrElse { error ->
+                        if (error is KeystoreLockedException) false else throw error
+                    }
+                }
                 online = TelegramBotPoller.hasNetwork(context)
                 lastCheckMs = withContext(Dispatchers.IO) { lastPollSuccessMs(context) }
                 delay(STATUS_REFRESH_MS)
@@ -98,6 +105,7 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
             onDismiss = { showTokenDialog = false },
             onSaved = {
                 hasToken = true
+                tokenRevision += 1
                 showTokenDialog = false
                 statusMessage = context.getString(R.string.settings_telegram_saved)
             },
@@ -127,7 +135,11 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
                         scope.launch {
                             testing = true
                             statusMessage = context.getString(R.string.settings_telegram_checking)
-                            val token = tokenStore.getToken()
+                            val token = withContext(Dispatchers.IO) {
+                                runCatching { tokenStore.getToken() }.getOrElse { error ->
+                                    if (error is KeystoreLockedException) "" else throw error
+                                }
+                            }
                             if (token.isBlank()) {
                                 testing = false
                                 hasToken = false
@@ -165,7 +177,7 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
                     Text(stringResource(R.string.settings_telegram_change_token))
                 }
             }
-            TelegramPairingBlock(onStatus = { statusMessage = it })
+            TelegramPairingBlock(onStatus = { statusMessage = it }, tokenRevision = tokenRevision)
         } else {
             Button(
                 onClick = { showTokenDialog = true },

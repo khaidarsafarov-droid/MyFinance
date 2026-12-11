@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weekly Goal screen v2 strings (Gemini Goal review). Kept apart from strings.xml to avoid merge noise. -->
+<resources>
+    <string name="goal_verdict_ahead">Впереди графика на +%1$s</string>
+    <string name="goal_verdict_behind">Отстаёте от графика на %1$s</string>
+    <string name="goal_verdict_on_pace">Точно по графику</string>
+    <string name="goal_met_badge">Цель выполнена</string>
+    <string name="goal_tile_over_goal">Сверх цели</string>
+    <string name="goal_tile_avg_pace">Средний темп/день</string>
+    <string name="goal_empty_earned">За неделю уже</string>
+    <string name="goal_empty_cta">Задайте цель в 1 тап</string>
+    <string name="goal_empty_source_last_week">На основе прошлой недели: %1$s</string>
+    <string name="goal_empty_source_default">Частые цели по гроссу</string>
+    <string name="goal_custom_amount">Своя сумма</string>
+    <string name="goal_quick_set_cd">Поставить цель %1$s</string>
+    <string name="goal_day_fact_plain">факт</string>
+    <string name="goal_day_goal_closed">цель закрыта</string>
+    <string name="goal_day_neutral_cd">День без плана</string>
+    <string name="goal_basis_gross">Гросс</string>
+    <string name="goal_basis_after_diesel">После дизеля</string>
+    <string name="goal_earned_after_diesel_label">Заработано за неделю · после дизеля</string>
+    <string name="goal_gross_minus_diesel">Гросс %1$s − дизель %2$s</string>
+    <string name="goal_breakeven_reached">Окупаемость %1$s — пройдена</string>
+    <string name="goal_breakeven_left">До окупаемости %1$s (из %2$s)</string>
+    <string name="goal_breakeven_setup">Укажите фикс-расходы — покажем окупаемость</string>
+    <string name="goal_fixed_costs_label">Фикс-расходы в неделю (необязательно)</string>
+    <string name="goal_fixed_costs_hint">Трак, прицеп, страховка — для отметки окупаемости</string>
+    <string name="goal_day_plan_norm_workdays">Дневная норма (цель ÷ рабочих дней: %1$d)</string>
+    <string name="goal_day_off">выходной / reset</string>
+    <string name="goal_day_off_cd">Выходной или 34-часовой reset</string>
+    <string name="goal_day_mark_off">Отметить выходной / 34h reset</string>
+    <string name="goal_day_mark_work">Сделать рабочим днём</string>
+    <string name="goal_day_no_loads">В этот день грузов нет</string>
+    <string name="goal_day_load_share">%1$s из %2$s</string>
+    <string name="goal_tonu_tag">TONU</string>
+    <string name="goal_day_expand_cd">Показать грузы за %1$s</string>
+    <string name="goal_need_title">Какой груз нужен?</string>
+    <string name="goal_need_summary">Осталось %1$s · раб. дней: %2$d</string>
+    <string name="goal_need_one_load">1 груз на ~%1$s по %2$s</string>
+    <string name="goal_need_two_loads">или 2 рейса по %1$s</string>
+    <string name="goal_need_rate_label">Ставка: %1$s</string>
+    <string name="goal_need_offer_label">Предложение брокера</string>
+    <string name="goal_need_offer_closes">Этот груз закроет неделю</string>
+    <string name="goal_need_offer_left">После него останется %1$s</string>
+    <string name="goal_history_title">Прошлые недели</string>
+    <string name="goal_history_vs_last">%1$s к прошлой неделе</string>
+    <string name="goal_nudge_channel_name">Цель недели</string>
+    <string name="goal_nudge_toggle">Напоминания о цели в чт и сб</string>
+    <string name="goal_nudge_toggle_hint">Два раза в неделю, не ночью</string>
+    <string name="goal_nudge_push_title">До цели %1$s</string>
+    <string name="goal_nudge_push_body">Раб. дней осталось: %1$d — хватит рейса ~%2$s по %3$s.</string>
+    <string name="goal_nudge_met_title">Неделя закрыта: %1$s (+%2$s)</string>
+    <string name="goal_nudge_met_body">Поднять планку на следующую неделю?</string>
+    <string name="goal_nudge_short_title">%1$s из %2$s за неделю</string>
+    <string name="goal_nudge_short_body">Не хватило %1$s. Задайте цель на следующую неделю.</string>
+    <string name="widget_goal_remaining_ahead">Осталось %1$s · с опережением</string>
+    <string name="widget_goal_remaining_behind">Осталось %1$s · %2$s/день</string>
+    <string name="goal_premium_teaser_title">Темп, план по дням и подбор груза</string>
+    <string name="goal_premium_teaser_body">Опережаете или отстаёте, сколько нужно в каждый день, деньги после дизеля и груз, который закроет неделю.</string>
+    <string name="goal_premium_teaser_action">Открыть Premium</string>
+    <string name="goal_premium_value">Premium</string>
+    <string name="goal_back_to_current_week">К текущей неделе</string>
+    <string name="goal_value_none">—</string>
+    <plurals name="goal_loads_count">
+        <item quantity="one">%d груз</item>
+        <item quantity="few">%d груза</item>
+        <item quantity="many">%d грузов</item>
+        <item quantity="other">%d груза</item>
+    </plurals>
+    <plurals name="goal_streak_weeks">
+        <item quantity="one">%d неделя подряд</item>
+        <item quantity="few">%d недели подряд</item>
+        <item quantity="many">%d недель подряд</item>
+        <item quantity="other">%d недели подряд</item>
+    </plurals>
+</resources>

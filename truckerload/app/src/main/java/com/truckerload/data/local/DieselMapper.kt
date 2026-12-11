@@ -21,6 +21,7 @@ fun DieselEntity.toDomain(): Diesel =
         rawExtractedText = rawExtractedText,
         sourceFileName = sourceFileName,
         addedAt = addedAt,
+        fillDate = fillDate,
     )
 
 fun Diesel.toEntity(): DieselEntity =
@@ -39,4 +40,5 @@ fun Diesel.toEntity(): DieselEntity =
         rawExtractedText = rawExtractedText,
         sourceFileName = sourceFileName,
         addedAt = addedAt,
+        fillDate = fillDate,
     )

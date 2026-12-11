@@ -21,6 +21,9 @@ import com.truckerload.widget.WidgetUpdateWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -34,6 +37,10 @@ class SettingsPreferencesViewModel @Inject constructor(
     private val settings: SettingsDataStore,
     @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
+
+    private val _weekRebindInProgress = MutableStateFlow(false)
+    val weekRebindInProgress: StateFlow<Boolean> = _weekRebindInProgress.asStateFlow()
+    private var rebindDepth = 0
 
     fun setNotifyMissingWeek(enabled: Boolean) {
         viewModelScope.launch { settings.saveNotifyMissingWeek(enabled) }
@@ -98,11 +105,18 @@ class SettingsPreferencesViewModel @Inject constructor(
     }
 
     private suspend fun rebindAfterWeekStartChange() {
-        withContext(Dispatchers.IO) {
-            WeekStartRebind.rebindIfPossible(appContext)
-            BackupService.scheduleCreateAutoBackup(appContext)
+        rebindDepth += 1
+        _weekRebindInProgress.value = true
+        try {
+            withContext(Dispatchers.IO) {
+                WeekStartRebind.rebindIfPossible(appContext)
+                BackupService.scheduleCreateAutoBackup(appContext)
+            }
+            WidgetUpdateWorker.refreshNow(appContext)
+        } finally {
+            rebindDepth -= 1
+            _weekRebindInProgress.value = rebindDepth > 0
         }
-        WidgetUpdateWorker.refreshNow(appContext)
     }
 
     fun setLanguage(code: String) {
@@ -115,12 +129,16 @@ class SettingsPreferencesViewModel @Inject constructor(
         }
     }
 
-    /** Persists [unit] unless it is already the explicit choice; calls [onApplied] either way. */
+    /**
+     * Persists [unit] unless it is already the explicit choice; calls [onApplied] either way.
+     * [DisplayUnits.install] runs before the DataStore write so collectors of settings
+     * cannot recompose against the previous unit.
+     */
     fun setDistanceUnit(unit: DistanceUnit, onApplied: () -> Unit) {
         viewModelScope.launch {
             if (settings.getExplicitDistanceUnitOnce() != unit) {
-                settings.saveDistanceUnit(unit)
                 DisplayUnits.install(unit)
+                settings.saveDistanceUnit(unit)
                 WidgetRefresh.refreshAndUpdateAsync(appContext)
             }
             onApplied()

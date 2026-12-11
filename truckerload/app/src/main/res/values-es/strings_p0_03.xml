@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="load_detail_p0_cancel_body">La carga queda en tu registro. La tarifa pasa a ser el pago TONU, las millas cargadas quedan en 0 y las millas en vacío se mantienen. Puedes restaurarla después.</string>
+    <string name="load_detail_p0_tonu_error">Introduce un importe válido</string>
+    <string name="load_detail_p0_deadhead_error">Introduce una distancia válida</string>
+    <string name="load_detail_p0_more_actions">Más acciones</string>
+</resources>

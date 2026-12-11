@@ -14,11 +14,15 @@ import kotlin.math.sin
 
 /**
  * The HUD gauge: Glance has no Canvas, so the 230° dial is one small bitmap.
- * Width is capped at [MAX_GAUGE_PX] so the RemoteViews payload stays far below the 1 MB limit
- * (400 × 302 ARGB_8888 ≈ 483 KB worst case); the launcher scales it to the gauge box.
+ * Width is capped at [MAX_GAUGE_PX] (240) so one bitmap stays near 100 KB.
+ * [RESPONSIVE_GAUGE_PX] is tighter: API 30 and below ship every responsive size in one Binder
+ * transaction, and 6×400px bitmaps used to blow the 1 MB limit.
  */
 internal object WidgetHudBitmaps {
-    const val MAX_GAUGE_PX = 400
+    const val MAX_GAUGE_PX = 240
+
+    /** Cap used when Glance is in [androidx.glance.appwidget.SizeMode.Responsive] (about 160–180px). */
+    const val RESPONSIVE_GAUGE_PX = 168
     private const val MIN_GAUGE_PX = 48
     private const val TICKS = 30
     private const val MAJOR_EVERY = 5
@@ -26,9 +30,10 @@ internal object WidgetHudBitmaps {
     private const val GLOW_INNER_ALPHA = 0x33
 
     /** Pixel size for a gauge drawn at [widthDp] × [heightDp] on a [density] screen. */
-    fun gaugePx(widthDp: Float, heightDp: Float, density: Float): Pair<Int, Int> {
+    fun gaugePx(widthDp: Float, heightDp: Float, density: Float, maxPx: Int = MAX_GAUGE_PX): Pair<Int, Int> {
+        val cap = maxPx.coerceAtLeast(MIN_GAUGE_PX)
         val wantW = (widthDp * density).roundToInt().coerceAtLeast(MIN_GAUGE_PX)
-        val w = wantW.coerceAtMost(MAX_GAUGE_PX)
+        val w = wantW.coerceAtMost(cap)
         val h = (w * heightDp / widthDp.coerceAtLeast(1f)).roundToInt().coerceAtLeast(MIN_GAUGE_PX / 2)
         return w to h
     }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="load_alarm_exact_denied_title">Las alarmas exactas están desactivadas</string>
+    <string name="load_alarm_exact_denied_body">TruckoRig no puso esta alarma de pickup. Sin alarmas exactas, Android puede retrasarla una hora mientras el teléfono duerme, así que no se puso ninguna alarma.</string>
+    <string name="load_alarm_exact_denied_settings">Permitir alarmas exactas</string>
+    <string name="load_alarm_exact_settings_failed">No se pudieron abrir los ajustes de alarmas exactas</string>
+    <string name="load_alarm_at_time">Alarma: %1$s</string>
+    <string name="load_alarm_option_with_time">%1$s (%2$s)</string>
+    <string name="load_alarm_missed_title">El pickup ya se acerca</string>
+    <string name="load_alarm_missed_body">La hora del aviso ya pasó. Carga %1$s — empieza %2$s.</string>
+    <string name="load_alarm_missed_body_no_trip">La hora del aviso ya pasó. Pickup: %1$s.</string>
+</resources>

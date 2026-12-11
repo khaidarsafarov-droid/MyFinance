@@ -38,6 +38,23 @@ data class AnalyticsExportLabels(
     val empty: String,
     val ownerLabel: String,
     val ownerName: String,
+    val netSection: String = "",
+    val netLabels: NetExportLabels = NetExportLabels(),
+)
+
+/** Est. Operating Net and KPI line names for the export. */
+data class NetExportLabels(
+    val gross: String = "Gross",
+    val penalties: String = "Penalties",
+    val fuel: String = "Fuel",
+    val other: String = "Other expenses",
+    val maintenance: String = "Maintenance",
+    val net: String = "Est. Operating Net",
+    val pending: String = "Excl. pending",
+    val netPerMile: String = "Net per mile",
+    val costPerMile: String = "Cost per mile",
+    val fuelPerMile: String = "Fuel per mile",
+    val mpg: String = "MPG",
 )
 
 enum class AnalyticsShareFormat {
@@ -71,6 +88,9 @@ object AnalyticsReportBuilder {
             )
         }
         appendLine()
+
+        netLines(dashboard, labels).forEach { (name, value) -> appendLine("• $name: $value") }
+        if (dashboard.net != null) appendLine()
 
         val f = dashboard.finance
         appendLine(labels.financeSection)
@@ -149,6 +169,13 @@ object AnalyticsReportBuilder {
         }
         appendLine()
 
+        val netRows = netLines(dashboard, labels)
+        if (netRows.isNotEmpty()) {
+            appendLine(csv(labels.netSection))
+            netRows.forEach { (name, value) -> appendLine("${csv(name)},${csv(value)}") }
+            appendLine()
+        }
+
         val f = dashboard.finance
         appendLine(labels.financeSection)
         appendLine("${csv(labels.paycheck)},${money(f.paycheckTotal)}")
@@ -218,6 +245,31 @@ object AnalyticsReportBuilder {
             )
         }
     }
+
+    /** Net breakdown and KPIs; "—" where a value is not available (never 0). */
+    private fun netLines(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels): List<Pair<String, String>> {
+        val t = dashboard.net ?: return emptyList()
+        val k = dashboard.kpis
+        val n = labels.netLabels
+        fun cents(v: Long?) = v?.let { String.format(Locale.US, "%.2f", it / CENTS) } ?: DASH
+        return listOfNotNull(
+            n.gross to cents(t.grossCents),
+            n.penalties to cents(t.penaltiesCents),
+            n.fuel to cents(t.fuelCents),
+            n.other to cents(t.otherExpensesCents),
+            n.maintenance to cents(t.maintenanceCents),
+            n.net to cents(t.estOperatingNetCents),
+            (n.pending to cents(t.pendingExcludedCents)).takeIf { t.pendingExcludedCents > 0L },
+            n.netPerMile to cents(k?.netPerMileCents),
+            n.costPerMile to cents(k?.costPerMileCents),
+            n.fuelPerMile to cents(k?.fuelPerMileCents),
+            n.mpg to (k?.mpgTenths?.let { String.format(Locale.US, "%.1f", it / TENTHS) } ?: DASH),
+        )
+    }
+
+    private const val CENTS = 100.0
+    private const val TENTHS = 10.0
+    private const val DASH = "—"
 
     private fun ownerLine(labels: AnalyticsExportLabels): String? {
         val name = labels.ownerName.trim()

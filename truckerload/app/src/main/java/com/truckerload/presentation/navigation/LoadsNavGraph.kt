@@ -10,6 +10,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.truckerload.presentation.screens.add.AddPaycheckViewModel
 import com.truckerload.presentation.screens.add.AddDieselScreen
 import com.truckerload.presentation.screens.add.AddLoadScreen
 import com.truckerload.presentation.screens.add.AddPaycheckScreen
@@ -47,6 +48,10 @@ fun NavGraphBuilder.loadsNavGraph(
         popExitTransition = { navSharedElementExit(reduceMotion) },
     ) { backStackEntry ->
         val loadId = Uri.decode(backStackEntry.arguments?.getString("loadId").orEmpty())
+        val homeEntry = remember(backStackEntry) {
+            runCatching { navController.getBackStackEntry(Routes.HOME) }.getOrNull()
+        }
+        val homeViewModel: HomeViewModel? = homeEntry?.let { hiltViewModel(it) }
         ProvideLoadSharedElementScopes(
             sharedTransitionScope = sharedTransitionScope,
             animatedVisibilityScope = this,
@@ -58,7 +63,10 @@ fun NavGraphBuilder.loadsNavGraph(
                     onEdit = { navController.navigate(Routes.editLoad(loadId)) },
                     onEditMiles = { navController.navigate(Routes.editLoad(loadId, focusMiles = true)) },
                     onEditFinish = { navController.navigate(Routes.editLoad(loadId, focusFinish = true)) },
-                    onDelete = { navController.popBackStack() },
+                    onDelete = {
+                        homeViewModel?.revertOptimisticUpdate(loadId)
+                        navController.popBackStack()
+                    },
                     onPhotoClick = { navController.navigate(Routes.photoDetail(it)) },
                     onScanClick = { navController.navigate(Routes.scanDetail(it)) },
                     onCamera = { id, tripId, loadDate ->
@@ -148,6 +156,12 @@ fun NavGraphBuilder.loadsNavGraph(
         PaycheckJournalScreen(
             onBack = { navController.popBackStack() },
             onAdd = { navController.navigate(Routes.ADD_PAYCHECK) { launchSingleTop = true } },
+            onAddForWeek = { week, year ->
+                navController.navigate(Routes.ADD_PAYCHECK) { launchSingleTop = true }
+                navController.currentBackStackEntry?.savedStateHandle?.let {
+                    AddPaycheckViewModel.prefillWeek(it, week, year)
+                }
+            },
         )
     }
     composable(

@@ -51,6 +51,7 @@ internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): ()
     val error by viewModel.error.collectAsStateWithLifecycle()
     val preparing by viewModel.preparing.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
+    var includeMaintenance by remember { mutableStateOf(true) }
     // Text summary is free; the PDF report is part of Premium export.
     val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
     val pdfUnlocked = premium.allows(PremiumFeature.EXPORT)
@@ -76,13 +77,15 @@ internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): ()
     if (open) {
         PeriodReportFormatDialog(
             preparing = preparing,
+            includeMaintenance = includeMaintenance,
+            onIncludeMaintenance = { includeMaintenance = it },
             onDismiss = { if (!preparing) open = false },
             onPick = { format ->
                 if (format == PeriodReportFormat.PDF && !pdfUnlocked) {
                     open = false
                     paywallOpen = true
                 } else {
-                    viewModel.share(state, driverName, format)
+                    viewModel.share(state, driverName, format, includeMaintenance)
                 }
             },
         )
@@ -138,8 +141,15 @@ internal fun HomeRecentHeader(
     }
 }
 
+@Suppress("LongMethod")
 @Composable
-private fun PeriodReportFormatDialog(preparing: Boolean, onDismiss: () -> Unit, onPick: (PeriodReportFormat) -> Unit) {
+private fun PeriodReportFormatDialog(
+    preparing: Boolean,
+    includeMaintenance: Boolean,
+    onIncludeMaintenance: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+    onPick: (PeriodReportFormat) -> Unit,
+) {
     // Text summary is free; the PDF button names Premium until export is unlocked.
     val pdfOpen = rememberPremiumAccess().status.collectAsStateWithLifecycle().value.allows(PremiumFeature.EXPORT)
     val tc = LocalTruckColors.current
@@ -159,6 +169,21 @@ private fun PeriodReportFormatDialog(preparing: Boolean, onDismiss: () -> Unit, 
                     Text(
                         text = stringResource(R.string.period_report_preparing),
                         color = tc.TextSecondary,
+                    )
+                }
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.period_report_include_maintenance),
+                        color = tc.TextPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    androidx.compose.material3.Switch(
+                        checked = includeMaintenance,
+                        onCheckedChange = onIncludeMaintenance,
+                        enabled = !preparing,
                     )
                 }
                 TextButton(

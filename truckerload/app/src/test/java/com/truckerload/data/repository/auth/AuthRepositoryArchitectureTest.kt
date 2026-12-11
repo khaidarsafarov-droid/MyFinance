@@ -47,7 +47,7 @@ class AuthRepositoryArchitectureTest {
         assertTrue(diesel.contains("applyUtcDatePickerDay"))
         val paycheck = readMainSource("com/truckerload/presentation/screens/add/AddPaycheckViewModel.kt")
         assertTrue(paycheck.contains("applyUtcDatePickerDay"))
-        assertTrue(paycheck.contains("getPaycheckForWeek"))
+        assertTrue(paycheck.contains("getPaychecksForWeekOnce"))
     }
 
     private fun readMainSource(relativePath: String): String {

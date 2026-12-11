@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_01_premium_monthly">Mes</string>
+    <string name="p0_01_premium_yearly">Año</string>
+    <string name="p0_01_premium_price_month">%1$s/mes</string>
+    <string name="p0_01_premium_price_year">%1$s/año</string>
+    <string name="p0_01_premium_save_badge">Ahorra %1$d%%</string>
+    <string name="p0_01_premium_price_failed">No se pudo cargar el precio de Google Play.</string>
+    <string name="p0_01_premium_price_retry">Reintentar</string>
+    <string name="p0_01_premium_subscribe">Suscribirse</string>
+    <plurals name="p0_01_premium_trial_badge">
+        <item quantity="one">%d día de prueba</item>
+        <item quantity="many">%d días de prueba</item>
+        <item quantity="other">%d días de prueba</item>
+    </plurals>
+    <string name="p0_01_db_startup_failed_body_recoverable">TruckoRig no pudo abrir el diario en este teléfono. Tus cargas siguen aquí. Reintentar vuelve a abrir el mismo diario. Recuperar busca otro diario ya guardado en este teléfono. No se descarga de la nube. Si hay una copia, puede reemplazar la que no se pudo abrir.</string>
+    <string name="p0_01_db_startup_failed_body_blocked">TruckoRig no pudo abrir el diario en este teléfono. Tus cargas siguen aquí. Recuperar busca otro diario ya guardado en este teléfono. No se descarga de la nube. Si hay una copia, puede reemplazar la que no se pudo abrir.</string>
+</resources>

@@ -26,6 +26,9 @@ object MaintenanceReminderNotifier {
     const val CHANNEL_ID = "truckerload_maintenance_alarm"
     private const val NOTIFY_BASE = 8_000
 
+    /** PendingIntent slot for the "Done" action that opens the app (1–4 are the scheduler's). */
+    private const val DONE_OPEN_SLOT = 5
+
     fun canPost(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return ContextCompat.checkSelfPermission(
@@ -75,11 +78,18 @@ object MaintenanceReminderNotifier {
             open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val done = MaintenanceAlarmScheduler.actionIntent(
+        // "Done" opens the Maintenance screen with the service sheet (odometer, cost, photos),
+        // so the notification records a service the same way the in-app button does.
+        val doneOpen = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_ROUTE, Routes.MAINTENANCE)
+            putExtra(MainActivity.EXTRA_MAINTENANCE_DONE_TASK, taskId)
+        }
+        val done = PendingIntent.getActivity(
             context,
-            MaintenanceAlarmScheduler.ACTION_DONE,
-            userId,
-            taskId,
+            MaintenanceAlarmScheduler.requestCode(userId, taskId, DONE_OPEN_SLOT),
+            doneOpen,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val snooze = MaintenanceAlarmScheduler.actionIntent(
             context,

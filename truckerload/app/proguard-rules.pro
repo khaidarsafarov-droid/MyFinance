@@ -28,6 +28,12 @@
 -keepclassmembers class com.truckerload.data.backup.** { <fields>; }
 -keepclassmembers class com.truckerload.domain.model.** { <fields>; }
 
+# BackupDataCodec serializes these Kotlin value classes by field name (cents,
+# thousandths). They are the only @JvmInline types on that JSON path. Room stores
+# the same amounts as Long and does not need this keep.
+-keep class com.truckerload.domain.money.Money { <fields>; }
+-keep class com.truckerload.domain.money.UnitPrice { <fields>; }
+
 # Compose / Kotlin metadata
 -dontwarn kotlinx.coroutines.**
 -keep class kotlin.Metadata { *; }

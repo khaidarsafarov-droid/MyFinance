@@ -1,10 +1,13 @@
 package com.truckerload.data.backup
 
 import androidx.annotation.Keep
+import com.truckerload.data.local.entities.MaintenancePhotoEntity
+import com.truckerload.domain.maintenance.MaintenanceCategory
 import com.truckerload.domain.model.MaintenanceArchiveEntry
-import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
+import com.truckerload.domain.model.OdometerCalibration
+import com.truckerload.domain.money.Money
 
 @Keep
 data class BackupMaintenanceTask(
@@ -15,7 +18,12 @@ data class BackupMaintenanceTask(
     val intervalMiles: Double? = null,
     val odometerAtStart: Double? = null,
     val dueDate: String? = null,
+    /** Legacy Android name of [intervalDays]; still written so older builds keep the repeat. */
     val repeatIntervalDays: Int? = null,
+    /** Repeat in days (shared name with iOS). Read first; [repeatIntervalDays] is the fallback. */
+    val intervalDays: Int? = null,
+    /** Miles snoozed onto the mileage target in the current cycle. */
+    val snoozeMiles: Long? = null,
     val isCompleted: Boolean = false,
     val completedAt: Long? = null,
     val notifiedAt: Long? = null,
@@ -31,7 +39,8 @@ data class BackupMaintenanceTask(
         intervalMiles = intervalMiles,
         odometerAtStart = odometerAtStart,
         dueDate = dueDate,
-        repeatIntervalDays = repeatIntervalDays,
+        repeatIntervalDays = (intervalDays ?: repeatIntervalDays)?.takeIf { it > 0 },
+        snoozeMiles = snoozeMiles?.coerceAtLeast(0L) ?: 0L,
         isCompleted = isCompleted,
         completedAt = completedAt,
         notifiedAt = notifiedAt,
@@ -50,6 +59,10 @@ data class BackupMaintenanceArchive(
     val photoPath: String? = null,
     val ocrText: String? = null,
     val createdAt: Long = 0,
+    /** Truck odometer (miles) at the visit. Null = not recorded or an older file. */
+    val odometer: Long? = null,
+    /** oil, tires, inspection, repair, other. Null = older file ("other"). */
+    val category: String? = null,
 ) {
     fun toDomain(): MaintenanceArchiveEntry = MaintenanceArchiveEntry(
         id = id,
@@ -60,5 +73,38 @@ data class BackupMaintenanceArchive(
         photoPath = photoPath,
         ocrText = ocrText,
         createdAt = createdAt,
+        odometer = odometer?.takeIf { it > 0L },
+        category = MaintenanceCategory.fromKey(category).key,
     )
+}
+
+/** Last "Update odometer" reading: miles and epoch millis. Backup key `odometerCalibration`. */
+@Keep
+data class BackupOdometerCalibration(val value: Long = 0, val at: Long = 0) {
+    fun toDomain(): OdometerCalibration? = if (value > 0L && at > 0L) OdometerCalibration(value, at) else null
+
+    companion object {
+        fun from(calibration: OdometerCalibration) = BackupOdometerCalibration(calibration.value, calibration.at)
+    }
+}
+
+/** A photo attached to a service visit. The file travels in the zip as `media/maintphotos/mp<id>`. */
+@Keep
+data class BackupMaintenancePhoto(
+    val id: Long = 0,
+    val visitCreatedAt: Long = 0,
+    val path: String = "",
+    val addedAt: Long = 0,
+) {
+    fun toEntity(): MaintenancePhotoEntity =
+        MaintenancePhotoEntity(id = id, visitCreatedAt = visitCreatedAt, path = path, addedAt = addedAt)
+
+    companion object {
+        fun from(entity: MaintenancePhotoEntity) = BackupMaintenancePhoto(
+            id = entity.id,
+            visitCreatedAt = entity.visitCreatedAt,
+            path = entity.path,
+            addedAt = entity.addedAt,
+        )
+    }
 }
