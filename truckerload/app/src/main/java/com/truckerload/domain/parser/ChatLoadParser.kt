@@ -144,9 +144,36 @@ internal object ChatLoadParser {
     )
     private val arrow = Regex("\\s*(?:->|→|—>|=>|➡️?)\\s*")
 
+    private val labelWords = setOf(
+        "load", "trip", "rate", "order", "ref", "reply", "pickup", "delivery",
+        "cargo", "total", "per", "net", "gross", "pay", "miles", "eta", "apt",
+        "bol", "pod", "id", "tour", "block", "stop", "driver", "truck", "trailer", "unit",
+        "all", "check", "status", "docs", "weight", "deliver", "arrive", "drop", "call",
+        "text", "send", "pu", "del",
+    )
+
+    /** "Miles City, MT" is a city, so "miles" is only a label at the end of the name. */
+    private val leadingLabelWords = labelWords - "miles"
+    private val letterWord = Regex("\\p{L}+")
+
     private fun placesIn(segment: String): List<String> = place.findAll(segment)
         .filter { it.groupValues[2] in StateCodes.all }
-        .map { "${it.groupValues[1].trim()}, ${it.groupValues[2]}" }.toList()
+        .mapNotNull { match -> cityWithoutLabels(match.groupValues[1])?.let { "$it, ${match.groupValues[2]}" } }
+        .toList()
+
+    /**
+     * "Pickup Dallas" is the city Dallas. "Tour ID", "Flat Rate" or "Total Miles" are labels in
+     * front of a state-like code, not a city.
+     */
+    private fun cityWithoutLabels(raw: String): String? {
+        val parts = raw.trim().split(' ').filter { it.isNotEmpty() }.toMutableList()
+        while (parts.size > 1 && wordsOf(parts.first()).all { it in leadingLabelWords }) parts.removeAt(0)
+        val words = parts.flatMap { wordsOf(it) }
+        if (words.isEmpty() || words.last() in labelWords || words.all { it in labelWords }) return null
+        return parts.joinToString(" ")
+    }
+
+    private fun wordsOf(text: String): List<String> = letterWord.findAll(text.lowercase(Locale.ROOT)).map { it.value }.toList()
 
     private fun stops(text: String): Pair<String?, String?> {
         val keys = anyKey.findAll(text).toList()
