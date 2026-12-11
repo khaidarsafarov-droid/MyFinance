@@ -106,8 +106,8 @@ class TelegramHtmlExportParser(
     }
 
     private fun isSystemMessage(sender: String, text: String): Boolean {
-        val systemSenders = listOf("Telegram", "System", "Channel", "Group")
-        if (systemSenders.any { sender.contains(it, ignoreCase = true) }) return true
+        val systemSenders = listOf("telegram", "system", "channel", "group")
+        if (sender.trim().lowercase(Locale.US) in systemSenders) return true
         return text.contains("joined the group", ignoreCase = true) ||
             text.contains("pinned a message", ignoreCase = true) ||
             text.contains("changed the group photo", ignoreCase = true)
