@@ -40,6 +40,13 @@ class BrokerRateTemplateEngineTest {
     }
 
     @Test
+    fun weightAndAShortDecimalOnTheTotalLineStayTheDollarAmount() {
+        val text = TQL.replace("Total: \$1,850.00", "Total Weight: 42000 lbs, \$1,850.5")
+        val load = BrokerRateTemplateEngine.parseOne(text, nowMillis = REF_MILLIS)
+        assertEquals(Money.fromDollars(1850.5), load!!.totalRate)
+    }
+
+    @Test
     fun unknownBrokerFallsThrough() {
         assertNull(
             BrokerRateTemplateEngine.parseOne(

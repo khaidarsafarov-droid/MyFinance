@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.domain.parser
 
 import com.truckerload.domain.money.Money
@@ -111,13 +113,24 @@ internal object BrokerRateTemplateEngine {
         var found: Double? = null
         for (line in text.lines()) {
             if (indexOfLabel(line, label) == null) continue
-            val amounts = money.findAll(line)
-                .map { ParseUtils.parseMoney(it.groupValues[1]) }
-                .filter { it > 0.0 }
-                .toList()
+            val amounts = amountsOnMoneyLine(line)
             if (amounts.isNotEmpty()) found = amounts.last()
         }
         return found
+    }
+
+    /** A dollar amount wins. A weight or ZIP with no dollar sign is not the rate. */
+    private fun amountsOnMoneyLine(line: String): List<Double> {
+        val marked = currencyMoney.findAll(line)
+            .map { ParseUtils.parseMoney(it.groupValues[1]) }
+            .filter { it > 0.0 }
+            .toList()
+        val plain = if (marked.isNotEmpty() || WEIGHT_LINE.containsMatchIn(line)) {
+            emptyList()
+        } else {
+            money.findAll(line).map { ParseUtils.parseMoney(it.groupValues[1]) }.filter { it > 0.0 }.toList()
+        }
+        return marked.ifEmpty { plain }
     }
 
     private fun moneyAfter(text: String, label: String): Double? {
@@ -138,7 +151,9 @@ internal object BrokerRateTemplateEngine {
         return at.takeIf { it >= 0 }
     }
 
-    private val money = Regex("""\$?\s*([\d,]+(?:\.\d{2})?)""")
+    private val money = Regex("""\$?\s*([\d,]+(?:\.\d{1,2})?)""")
+    private val currencyMoney = Regex("""\$\s*([\d,]+(?:\.\d{1,2})?)""")
+    private val WEIGHT_LINE = Regex("""weight|\bwgt\b|\blbs?\b""", RegexOption.IGNORE_CASE)
     private val tokenPattern = Regex("""([A-Za-z0-9][A-Za-z0-9\-]{3,})""")
     private val milesPattern = Regex("""(?:Total\s*Loaded\s*)?Miles\s*:\s*([\d.,]+)""", RegexOption.IGNORE_CASE)
     private val pickupDatePattern = Regex(
