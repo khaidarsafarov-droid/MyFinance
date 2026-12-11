@@ -326,4 +326,30 @@ class DieselSpreadsheetParserTest {
         assertEquals("", rows[0].getOrElse(1) { "" })
         assertEquals("Pilot", rows[1][0])
     }
+
+    @Test
+    fun parse_fuelCardAndFuelCostAreNotTheProductWithoutFuelType() {
+        val csv = """
+            Fuel Date,Fuel Card,Fuel Qty,Fuel Cost,Fuel Discount,Product Description
+            2026-08-18,7083 1234 5678,120.50,469.99,12.05,ULSD Diesel
+            2026-08-18,7083 1234 5678,5.00,20.00,0.00,DEF
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-card.csv")
+        assertEquals(1, result.fills.size)
+        assertEquals(120.50, result.fills[0].gallons!!, 0.01)
+        assertEquals(469.99, result.fills[0].totalAmount, 0.01)
+        assertEquals("ULSD Diesel", result.fills[0].productLabel)
+    }
+
+    @Test
+    fun parse_fuelCardAloneDoesNotDropDieselRows() {
+        val csv = """
+            Date,Fuel Card,Gallons,Amount
+            2026-08-18,7083 1234 5678,100.00,389.00
+            2026-08-19,7083 1234 5678,90.00,350.10
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-card-only.csv")
+        assertEquals(2, result.fills.size)
+        assertNull(result.fills[0].productLabel)
+    }
 }
