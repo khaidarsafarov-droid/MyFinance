@@ -61,9 +61,6 @@
     <string name="analytics_daily_distribution">Which days earn you more</string>
     <string name="analytics_weekly_revenue_hint">This line shows how much your loads paid each week. Tap a week to see those loads.</string>
     <string name="analytics_top_routes_hint">Routes that paid you the most in this period.</string>
-    <string name="analytics_daily_distribution_hint">Which weekdays usually bring more money — handy for planning days off.</string>
-    <string name="analytics_rpm_legend_hint">Load color = how much you get paid per mile.</string>
-    <string name="analytics_rpm_legend_hint_km">Load color = how much you get paid per kilometer.</string>
     <string name="map_empty_title">No trips on the map yet</string>
     <string name="map_empty_body">Loads with a pickup or delivery in a US state will show up here.</string>
 
@@ -643,7 +640,6 @@
     <string name="misc_expense_title">Other expenses</string>
     <string name="misc_expense_add">Add expense</string>
     <string name="misc_expense_edit_title">Edit expense</string>
-    <string name="misc_expense_hint">Tap an expense to edit or delete it. You can attach a receipt photo (camera or gallery) and send it to your company. Share sends the list as CSV.</string>
     <string name="misc_expense_amount">Amount</string>
     <string name="misc_expense_description">Description</string>
     <string name="misc_expense_description_hint">Parking, scales, wash…</string>
@@ -654,17 +650,13 @@
     <string name="misc_expense_receipt_attached">Receipt attached</string>
     <string name="misc_expense_receipt_share">Share photo</string>
     <string name="misc_expense_receipt_remove">Remove</string>
-    <string name="misc_expense_total">Total: %1$s</string>
-    <string name="misc_expense_empty">No expenses yet. Tap + to add one.</string>
     <string name="misc_expense_error_description">Add a description</string>
     <string name="misc_expense_error_date">Pick a date</string>
     <string name="misc_expense_delete_title">Delete expense?</string>
-    <string name="misc_expense_delete_message">This entry will be permanently deleted.</string>
     <string name="misc_expense_send_title">Send data</string>
     <string name="misc_expense_send_empty">Nothing to send yet</string>
     <string name="misc_expense_send_error">Could not prepare the file</string>
     <string name="misc_expense_save_failed">Couldn\'t save this expense. Try again.</string>
-    <string name="misc_expense_delete_failed">Couldn\'t delete this expense. Try again.</string>
     <string name="add_load_title">Add load</string>
     <string name="add_or_edit_week_format">Week %1$d • %2$s</string>
     <string name="add_select_week">📅 Select week</string>

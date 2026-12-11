@@ -35,7 +35,6 @@ import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.MyNumbersExport
 import java.time.format.TextStyle
-import java.util.Locale
 
 private const val CENTS = 100.0
 private const val TOP_ROUTES = 5
@@ -163,8 +162,8 @@ fun MyNumbersRoutesCard(view: MyNumbersView, loads: List<Load>, sort: RouteSort,
 /** Weekday chart by delivery date: average per active day (default) or total. */
 @Composable
 fun MyNumbersWeekdayCard(view: MyNumbersView, mode: WeekdayMode, onMode: (WeekdayMode) -> Unit) {
-    val locale = Locale.getDefault()
-    val daily = remember(view, mode) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val daily = remember(view, mode, locale) {
         if (view.weekdays.all { it.loadCount == 0 }) {
             emptyList()
         } else {

@@ -61,9 +61,6 @@
     <string name="analytics_daily_distribution">Qué días ganas más</string>
     <string name="analytics_weekly_revenue_hint">Esta línea muestra cuánto pagaron tus cargas cada semana. Toca una semana para ver esas cargas.</string>
     <string name="analytics_top_routes_hint">Rutas que más te pagaron en este período.</string>
-    <string name="analytics_daily_distribution_hint">Qué días de la semana suelen traer más dinero: útil para planear días libres.</string>
-    <string name="analytics_rpm_legend_hint">Color de la carga = cuánto te pagan por milla.</string>
-    <string name="analytics_rpm_legend_hint_km">El color de la carga = cuánto te pagan por kilómetro.</string>
     <string name="map_empty_title">Aún no hay viajes en el mapa</string>
     <string name="map_empty_body">Los viajes con recogida o entrega en un estado de EE. UU. aparecerán aquí.</string>
 
@@ -646,7 +643,6 @@
     <string name="misc_expense_title">Otros gastos</string>
     <string name="misc_expense_add">Agregar gasto</string>
     <string name="misc_expense_edit_title">Editar gasto</string>
-    <string name="misc_expense_hint">Toca un gasto para editarlo o eliminarlo. Puedes adjuntar una foto del recibo (cámara o galería) y enviarla a tu compañía. Compartir envía la lista como CSV.</string>
     <string name="misc_expense_amount">Monto</string>
     <string name="misc_expense_description">Descripción</string>
     <string name="misc_expense_description_hint">Estacionamiento, báscula, lavado…</string>
@@ -657,17 +653,13 @@
     <string name="misc_expense_receipt_attached">Recibo adjunto</string>
     <string name="misc_expense_receipt_share">Compartir foto</string>
     <string name="misc_expense_receipt_remove">Quitar</string>
-    <string name="misc_expense_total">Total: %1$s</string>
-    <string name="misc_expense_empty">Aún no hay gastos. Toca + para agregar uno.</string>
     <string name="misc_expense_error_description">Agrega una descripción</string>
     <string name="misc_expense_error_date">Elige una fecha</string>
     <string name="misc_expense_delete_title">¿Eliminar gasto?</string>
-    <string name="misc_expense_delete_message">Este registro se eliminará de forma permanente.</string>
     <string name="misc_expense_send_title">Enviar datos</string>
     <string name="misc_expense_send_empty">Aún no hay nada que enviar</string>
     <string name="misc_expense_send_error">No se pudo preparar el archivo</string>
     <string name="misc_expense_save_failed">No se pudo guardar este gasto. Inténtalo de nuevo.</string>
-    <string name="misc_expense_delete_failed">No se pudo eliminar este gasto. Inténtalo de nuevo.</string>
     <string name="add_load_title">Agregar carga</string>
     <string name="add_or_edit_week_format">Semana %1$d • %2$s</string>
     <string name="add_select_week">📅 Elegir semana</string>
