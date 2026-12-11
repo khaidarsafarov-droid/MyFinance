@@ -77,6 +77,24 @@ class DieselPaycheckTextParserTest {
     }
 
     @Test
+    fun paycheck_statementWithNetPayIsNotDropped() {
+        val parsed = PaycheckTextParser.parse(
+            """
+            Pay Statement
+            Pay Period: 07/14/2026 - 07/20/2026
+            Gross Pay: ${'$'}3,400.00
+            Deductions: ${'$'}649.75
+            Net Pay: ${'$'}2,750.25
+            """.trimIndent(),
+        )
+        assertEquals(2750.25, parsed!!.netAmount, 0.01)
+        assertEquals(3400.0, parsed.grossAmount!!, 0.01)
+        assertTrue(PaycheckTextParser.looksLikePaycheck(
+            "Pay Statement\nPay Period: 07/14/2026 - 07/20/2026\nGross Pay: \$3,400.00\nNet Pay: \$2,750.25",
+        ))
+    }
+
+    @Test
     fun paycheck_prefersNetPayOverGrandTotal() {
         val parsed = PaycheckTextParser.parse(
             """

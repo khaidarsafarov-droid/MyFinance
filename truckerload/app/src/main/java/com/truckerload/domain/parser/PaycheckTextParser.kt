@@ -84,6 +84,7 @@ object PaycheckTextParser {
         val netAmount = when {
             statement && takeHome != null -> takeHome
             !statement && netPays.isNotEmpty() -> netPays.first()
+            statement && netPays.isNotEmpty() -> netPays.last()
             takeHome != null -> takeHome
             statement -> computed ?: return null
             else -> return null
