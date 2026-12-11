@@ -9,11 +9,11 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.truckerload.data.premium.PremiumAccess
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PhotoRepository
 import com.truckerload.domain.model.effectiveFinishDate
 import com.truckerload.presentation.utils.decodeSampledBitmap
-import com.truckerload.data.premium.PremiumAccess
 import com.truckerload.utils.LocationData
 import com.truckerload.utils.LocationHelper
 import com.truckerload.utils.PhotoManager
@@ -22,6 +22,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -50,6 +52,8 @@ data class CameraUiState(
     /** Trip ID used for watermark / filenames (from load card or latest load). */
     val watermarkTripId: String? = null,
     val confirmDiscardAttached: Boolean = false,
+    /** "Discard N unsaved photos?" is showing; Cancel never drops shots silently. */
+    val confirmDiscardUnsaved: Boolean = false,
     /** Photo waiting for "Delete / Cancel" in batch review (audit G2-12); survives rotation. */
     val pendingRemovePhoto: CapturedPhoto? = null,
 )
@@ -163,7 +167,7 @@ class CameraViewModel @Inject constructor(
                 // Plain photos are free; the GPS + time proof stamp is Premium.
                 val proofStamp = withContext(Dispatchers.IO) { PremiumAccess.get(app).isUnlocked() }
                 photoManager.proofStamp = proofStamp
-                val location = if (proofStamp) locationHelper.getCurrentLocation() ?: LocationData() else LocationData()
+                val location = if (proofStamp) proofLocation() else LocationData()
                 val decoded = bitmap
                 val savedFile = withContext(Dispatchers.IO) {
                     photoManager.savePhoto(
@@ -287,15 +291,21 @@ class CameraViewModel @Inject constructor(
 
     fun requestDiscardSession() {
         val hasAttached = _uiState.value.sessionPhotos.any { it.savedToDb }
-        if (hasAttached && isAttachedToLoad) {
-            _uiState.update { it.copy(confirmDiscardAttached = true) }
-        } else {
-            discardSession()
+        val hasUnsaved = _uiState.value.sessionPhotos.any { !it.savedToDb }
+        when {
+            hasAttached && isAttachedToLoad -> _uiState.update { it.copy(confirmDiscardAttached = true) }
+            hasUnsaved -> _uiState.update { it.copy(confirmDiscardUnsaved = true) }
+            else -> discardSession()
         }
     }
 
     fun dismissDiscardConfirm() {
-        _uiState.update { it.copy(confirmDiscardAttached = false) }
+        _uiState.update { it.copy(confirmDiscardAttached = false, confirmDiscardUnsaved = false) }
+    }
+
+    fun confirmDiscardUnsaved() {
+        _uiState.update { it.copy(confirmDiscardUnsaved = false) }
+        discardSession()
     }
 
     fun confirmDiscardSession() {
@@ -318,6 +328,24 @@ class CameraViewModel @Inject constructor(
             }
         }
         _uiState.update { CameraUiState(watermarkTripId = it.watermarkTripId) }
+    }
+
+    /** GPS for the proof stamp, but never more than [GPS_TIMEOUT_MS]: a dead zone must not freeze capture. */
+    private suspend fun proofLocation(): LocationData {
+        val fix = viewModelScope.async(Dispatchers.IO) { locationHelper.getCurrentLocation() }
+        val found = withTimeoutOrNull(GPS_TIMEOUT_MS) { fix.await() }
+        if (found == null) fix.cancel()
+        return found ?: LocationData()
+    }
+
+    private fun markSaved(file: java.io.File, dbId: String) {
+        _uiState.update { state ->
+            state.copy(
+                sessionPhotos = state.sessionPhotos.map {
+                    if (it.file == file) it.copy(savedToDb = true, dbId = dbId) else it
+                },
+            )
+        }
     }
 
     fun finishSession() {
@@ -369,8 +397,8 @@ class CameraViewModel @Inject constructor(
         val photos = previous.sessionPhotos
         if (photos.all { it.savedToDb }) return true
         try {
-            val updated = photos.map { photo ->
-                if (photo.savedToDb) return@map photo
+            photos.forEach { photo ->
+                if (photo.savedToDb) return@forEach
                 val entity = photoRepository.savePhoto(
                     fileName = photo.file.name,
                     filePath = photo.file.absolutePath,
@@ -382,15 +410,11 @@ class CameraViewModel @Inject constructor(
                     timestamp = photo.timestamp,
                     loadId = ctx.loadId,
                 )
-                photo.copy(savedToDb = true, dbId = entity.id)
+                // Mark each row the moment it is inserted: a failure on photo 3 of 5 must not
+                // leave photos 1-2 unmarked and insert them a second time on retry.
+                markSaved(photo.file, entity.id)
             }
-            val byFile = updated.associateBy { it.file }
-            _uiState.update { state ->
-                state.copy(
-                    sessionPhotos = state.sessionPhotos.map { byFile[it.file] ?: it },
-                    isProcessing = false,
-                )
-            }
+            _uiState.update { it.copy(isProcessing = false) }
         } catch (e: CancellationException) {
             _uiState.update { it.copy(isProcessing = false) }
             throw e
@@ -457,6 +481,7 @@ class CameraViewModel @Inject constructor(
     companion object {
         private const val TAG = "CameraViewModel"
         private const val MAX_CAPTURE_EDGE_PX = 2048
+        private const val GPS_TIMEOUT_MS = 2_500L
 
         /** Largest power of two that still keeps the long edge at or above [targetEdge]. */
         internal fun sampleSizeFor(longEdge: Int, targetEdge: Int): Int {

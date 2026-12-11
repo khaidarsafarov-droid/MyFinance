@@ -289,7 +289,10 @@ object DieselSpreadsheetParser {
         // that is itself a totals label ("Total", "Итого") rather than a calendar day.
         val dateCell = columns.date?.let { row.getOrNull(it) }
         if (isTotalsLabel(dateCell)) return null
-        val date = parseDateCell(dateCell) ?: return null
+        // iOS parity (#147): a sheet WITH a date column drops a row whose date is blank; a sheet
+        // with no date column keeps its rows and the import falls back to the chosen week.
+        val date = if (columns.date == null) null else parseDateCell(dateCell) ?: return null
+        if (date == null && isUndatedFooter(rawLine)) return null
         val location = joinLocation(
             name = columns.location?.let { cellAt(row, it) },
             city = columns.city?.let { cellAt(row, it) },
@@ -313,8 +316,8 @@ object DieselSpreadsheetParser {
             amount = gallons * paidPrice
         }
         if (amount == null || amount <= 0.0) return null
-        val (weekNumber, year) = getWeekNumberAndYearFromDate(date, WeekStartRuntime.diesel)
-        if (weekNumber <= 0 || year <= 0) return null
+        val week = date?.let { getWeekNumberAndYearFromDate(it, WeekStartRuntime.diesel) }
+        if (week != null && (week.first <= 0 || week.second <= 0)) return null
         return ParsedDieselFill(
             transactionDate = date,
             location = location,
@@ -324,9 +327,15 @@ object DieselSpreadsheetParser {
             totalAmount = amount,
             productLabel = product,
             rawLine = rawLine,
-            weekNumber = weekNumber,
-            year = year,
+            weekNumber = week?.first,
+            year = week?.second,
         )
+    }
+
+    /** With no date to tell rows apart, a line that says Total / Итого is the sheet footer. */
+    private fun isUndatedFooter(rawLine: String): Boolean {
+        val lower = rawLine.lowercase(Locale.US)
+        return lower.contains("total") || lower.startsWith("итого")
     }
 
     /** The date cell is a footer label, not a station name in another column. */

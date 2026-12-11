@@ -60,8 +60,6 @@ import com.truckerload.presentation.theme.addLoadSharedBounds
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.contentUri
 import com.truckerload.sync.LoadAlarmScheduleResult
-import com.truckerload.utils.getCurrentWeekNumberAndYear
-import com.truckerload.utils.getWeekRange
 import kotlinx.coroutines.delay
 import com.truckerload.presentation.components.TlButton as Button
 
@@ -121,11 +119,7 @@ fun AddLoadScreen(
     var sawAlarm by remember { mutableStateOf(false) }
     var pasteToken by remember { mutableIntStateOf(0) }
     val pasteEmpty = stringResource(R.string.add_load_paste_empty)
-    val weekChip = run {
-        val (week, year) = getCurrentWeekNumberAndYear()
-        val (_, _, label) = getWeekRange(week, year)
-        resources.getString(R.string.home_week_chip, week, label.substringBefore(",").trim())
-    }
+    val weekChip = addLoadWeekChip(resources, uiState)
     fun pasteFromClipboard() {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val text = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
@@ -260,7 +254,6 @@ fun AddLoadScreen(
                     isSaving = uiState.isSaving,
                     isExtractingDocument = uiState.isExtractingDocument,
                     rawText = uiState.rawText,
-                    documentName = uiState.documentName,
                 )
                 val confirmed = uiState.savedLoad != null
                 Button(
@@ -336,8 +329,13 @@ fun AddLoadScreen(
                         isExtracting = uiState.isExtractingDocument,
                         onDocumentPicked = viewModel::importDocument,
                     )
+                    AddLoadDocumentFailure(
+                        visible = uiState.rawText.isBlank() && !uiState.isExtractingDocument && uiState.error != null,
+                        onEnterManually = { viewModel.setMode(AddLoadInputMode.MANUAL) },
+                    )
                     if (uiState.rawText.isNotBlank() && !uiState.isExtractingDocument) {
                         uiState.completeness?.let { AddLoadReviewCard(completeness = it, review = uiState.review) }
+                        if (uiState.pickupOnlyDate) AddLoadPickupOnlyNotice()
                         AddLoadManualForm(
                             fields = uiState.manual,
                             onTripId = viewModel::setManualTripId,

@@ -44,6 +44,18 @@ object MiscExpenseReceiptStore {
         }.getOrNull()
     }
 
+    /**
+     * Persists [source] under a bare `<prefix>_<yyyyMMdd>_<HHmmss>_<6hex>.<ext>` name and returns
+     * that name (not a path), or null on failure. [resolve] finds it again.
+     */
+    fun persistBareName(context: Context, source: Uri, prefix: String): String? {
+        val path = persistFromUri(context, source) ?: return null
+        val file = File(path)
+        val name = MediaNames.bare(prefix, file.extension.ifBlank { "jpg" })
+        val target = File(file.parentFile, name)
+        return if (file.renameTo(target)) name else file.name
+    }
+
     /** Restored backup photos land here (see BackupMediaPlacer); the resolver also looks there. */
     private const val RESTORED_DIR = "photos"
 

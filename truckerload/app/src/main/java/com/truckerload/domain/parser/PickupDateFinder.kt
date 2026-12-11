@@ -37,7 +37,7 @@ internal object PickupDateFinder {
         return ""
     }
 
-    private fun dateOn(line: String, referenceMillis: Long, today: LocalDate, doc: String): String? {
+    internal fun dateOn(line: String, referenceMillis: Long, today: LocalDate, doc: String): String? {
         val year = today.year
         ParseUtils.normalizeTextMonthDate(line, year).takeIf { it.isNotBlank() }?.let { return it }
         MultilingualDate.extract(line, today, doc, explicitOnly = true)?.let { return it.toString() }

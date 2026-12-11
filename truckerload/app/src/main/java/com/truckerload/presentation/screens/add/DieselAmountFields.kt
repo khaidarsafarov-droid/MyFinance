@@ -19,19 +19,19 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.truckerload.R
 import com.truckerload.presentation.components.blurGate
 import com.truckerload.presentation.components.errorSupport
 import com.truckerload.presentation.components.formKeyboard
 import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.components.rememberBlurGate
-import com.truckerload.utils.FieldErrors
-import androidx.compose.ui.unit.dp
-import com.truckerload.R
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.MoneyFormat
+import com.truckerload.utils.FieldErrors
 import java.util.Locale
 
 @Composable
@@ -43,6 +43,7 @@ fun DieselAmountFields(
     onLocationChange: (String) -> Unit,
     onImagePicked: (android.net.Uri) -> Unit,
     compact: Boolean = false,
+    onPrintedTotalChange: ((String) -> Unit)? = null,
     onSubmit: () -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
@@ -196,6 +197,9 @@ fun DieselAmountFields(
                 colors = AppTextFieldDefaults.outlined(),
                 singleLine = true,
             )
+        }
+        if (!compact && onPrintedTotalChange != null) {
+            DieselPrintedTotalField(uiState = uiState, onChange = onPrintedTotalChange)
         }
         uiState.paidTotal?.let { total ->
             Text(

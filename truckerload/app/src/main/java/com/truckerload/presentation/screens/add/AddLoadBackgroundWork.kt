@@ -2,14 +2,22 @@ package com.truckerload.presentation.screens.add
 
 import com.truckerload.data.repository.AiRepository
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.parser.LoadBusinessDate
 import com.truckerload.domain.parser.LoadDraftFields
 import com.truckerload.domain.parser.LoadReview
 import com.truckerload.domain.parser.LoadReviewAnalyzer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
-internal data class PreparedLoadText(val text: String, val draft: LoadDraftFields, val review: LoadReview)
+internal data class PreparedLoadText(
+    val text: String,
+    val draft: LoadDraftFields,
+    val review: LoadReview,
+    /** The date is the pickup date because the document names no delivery date. */
+    val pickupOnlyDate: Boolean = false,
+)
 
 /**
  * Parsing and review run off the main thread. Callers wait until broker templates
@@ -35,7 +43,15 @@ internal class AddLoadBackgroundWork(private val aiRepository: AiRepository) {
     suspend fun extract(text: String, fileName: String? = null): PreparedLoadText? = withContext(Dispatchers.Default) {
         templatesReady.await()
         val clean = AddLoadInputPrep.cleanOrNull(text) ?: return@withContext null
-        val draft = aiRepository.extractLoadFields(clean, fileName)
-        PreparedLoadText(text = clean, draft = draft, review = LoadReviewAnalyzer.analyze(clean, draft))
+        val parsed = aiRepository.extractLoadFields(clean, fileName)
+        // Section 0: a load counts on its delivery (finish) date, not the pickup date.
+        val business = LoadBusinessDate.resolve(clean, parsed.date, System.currentTimeMillis(), LocalDate.now())
+        val draft = if (business.date.isBlank()) parsed else parsed.copy(date = business.date)
+        PreparedLoadText(
+            text = clean,
+            draft = draft,
+            review = LoadReviewAnalyzer.analyze(clean, draft),
+            pickupOnlyDate = business.pickupOnly,
+        )
     }
 }

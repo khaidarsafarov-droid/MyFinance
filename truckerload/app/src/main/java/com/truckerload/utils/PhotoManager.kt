@@ -137,9 +137,9 @@ class PhotoManager(private val context: Context) {
         const val MAX_EDGE_PX = 2048
 
         private val timestampPattern = "yyyyMMdd_HHmmss"
-        private val dateTimePattern = "dd.MM.yyyy HH:mm"
+        const val DATE_TIME_PATTERN = "MM/dd/yyyy h:mm a" // US proof stamp: brokers read month first.
         private val timestampFormatRef = AtomicReference(SimpleDateFormat(timestampPattern, Locale.US))
-        private val dateTimeFormatRef = AtomicReference(SimpleDateFormat(dateTimePattern, Locale.getDefault()))
+        private val dateTimeFormatRef = AtomicReference(SimpleDateFormat(DATE_TIME_PATTERN, Locale.US))
 
         private fun formatTimestampFile(timestamp: Long): String =
             synchronized(timestampFormatRef) {

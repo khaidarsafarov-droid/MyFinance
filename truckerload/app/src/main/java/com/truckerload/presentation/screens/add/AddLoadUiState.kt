@@ -40,6 +40,8 @@ data class AddLoadUiState(
     /** Set when save would overwrite a load that already uses this Trip ID. */
     val existingTripId: String? = null,
     val replaceExistingTrip: Boolean = false,
+    /** The imported date is the pickup date; the review asks for the delivery date. */
+    val pickupOnlyDate: Boolean = false,
     val showFieldErrors: Boolean = false,
     val fieldErrorNonce: Int = 0,
     val draftBaseline: String? = null,
