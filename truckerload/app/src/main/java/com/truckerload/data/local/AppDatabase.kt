@@ -74,7 +74,7 @@ import com.truckerload.data.local.entities.UserAccountEntity
         MiscExpenseEntity::class,
         PaycheckOffDutyWeekEntity::class,
     ],
-    version = 48,
+    version = 49,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -178,9 +178,8 @@ abstract class AppDatabase : RoomDatabase() {
          * On the main thread an unknown session returns null immediately. The SQLCipher
          * file itself is never opened here, and never on the main thread.
          */
-        private fun resolveActiveUserId(context: Context): String? {
-            return com.truckerload.data.preferences.AuthStore(context).currentUserIdOrNull()
-        }
+        private fun resolveActiveUserId(context: Context): String? =
+            com.truckerload.data.preferences.AuthStore(context).currentUserIdOrNull()
 
         private fun reusable(existing: AppDatabase, userId: String): Boolean {
             if (currentUserId != userId) return false

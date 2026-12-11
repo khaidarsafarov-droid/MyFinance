@@ -312,7 +312,7 @@ private fun ImportFillRow(diesel: Diesel, editable: Boolean, onClick: () -> Unit
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = formatDateForDisplay(diesel.addedAt, LocalLocale.current.platformLocale),
+                    text = formatDateForDisplay(diesel.fillMillis, LocalLocale.current.platformLocale),
                     style = MaterialTheme.typography.titleSmall,
                     color = tc.TextPrimary,
                 )

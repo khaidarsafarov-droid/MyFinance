@@ -33,7 +33,7 @@ object WeekStartRebinder {
         val anchors = DieselJournalFilter.reportingAnchors(entries)
         return entries.mapIndexedNotNull { index, diesel ->
             val anchor = anchors.getOrNull(index) ?: diesel
-            val (weekNumber, year) = getWeekNumberAndYearFromTimestamp(anchor.addedAt, firstDay)
+            val (weekNumber, year) = getWeekNumberAndYearFromTimestamp(anchor.fillMillis, firstDay)
             val (start, end, label) = getWeekRange(weekNumber, year, firstDay)
             if (
                 diesel.weekNumber == weekNumber &&
@@ -80,8 +80,8 @@ object WeekStartRebinder {
         }
     }
 
-    fun dieselIsoInRange(addedAt: Long, startIso: String, endIso: String): Boolean {
-        val iso = formatIsoDate(addedAt)
+    fun dieselIsoInRange(fill: Diesel, startIso: String, endIso: String): Boolean {
+        val iso = fill.businessDate
         return iso >= startIso && iso <= endIso
     }
 
