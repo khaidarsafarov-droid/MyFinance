@@ -95,4 +95,52 @@ class CsvLoadParserTest {
         """.trimIndent()
         assertTrue(CsvLoadParser().parse(csv).isEmpty())
     }
+
+    @Test
+    fun parse_readsLinehaulAsTheRate() {
+        for (header in listOf("linehaul", "line_haul", "Line Haul")) {
+            val csv = """
+                trip_id,$header,fuel_rate,date
+                T-LH1,1800.00,0.45,2026-03-01
+            """.trimIndent()
+            val load = CsvLoadParser().parse(csv).single()
+            assertEquals("header $header", 180_000L, load.totalRate.cents)
+        }
+    }
+
+    @Test
+    fun parse_ratePerMileIsNotMiles() {
+        val csv = """
+            trip_id,rate_per_mile,loaded_miles,total_rate,date
+            T-RPM1,2.50,1000,2500.00,2026-03-01
+        """.trimIndent()
+        val load = CsvLoadParser().parse(csv).single()
+        assertEquals(1000.0, load.totalMiles, 0.01)
+
+        val noMiles = """
+            trip_id,total_rate_per_mile,total_rate,date
+            T-RPM2,2.50,2500.00,2026-03-01
+        """.trimIndent()
+        assertEquals(0.0, CsvLoadParser().parse(noMiles).single().totalMiles, 0.01)
+    }
+
+    @Test
+    fun parse_tripIdBeatsTripStatus() {
+        val csv = """
+            Trip Status,Trip Miles,Trip ID,Total Rate,Date
+            Completed,850,T-ID9,2100.00,2026-03-01
+        """.trimIndent()
+        val load = CsvLoadParser().parse(csv).single()
+        assertEquals("T-ID9", load.tripId)
+        assertEquals(850.0, load.totalMiles, 0.01)
+    }
+
+    @Test
+    fun parse_secondaryRatesDoNotBecomeTheTotal() {
+        val csv = """
+            trip_id,hourly_rate,tax_rate,rate/mi,rate,date
+            T-SEC,25.00,0.13,2.10,1950.00,2026-03-01
+        """.trimIndent()
+        assertEquals(195_000L, CsvLoadParser().parse(csv).single().totalRate.cents)
+    }
 }

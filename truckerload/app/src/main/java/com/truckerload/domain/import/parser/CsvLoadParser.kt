@@ -20,18 +20,19 @@ class CsvLoadParser : LoadParser {
         // FIX: quote-aware split so "SWF2, Garner, NC" stays one column
         val headers = splitCsvLine(lines.first()).map { it.trim().trim('\uFEFF').lowercase(Locale.US) }
         val tripIdx = bestHeader(headers) { header, rank ->
-            if (!headerHasToken(header, setOf("trip", "tripid")) || headerHasToken(header, setOf("date"))) {
+            if (!headerHasToken(header, setOf("trip", "tripid")) || headerHasToken(header, TRIP_BLOCKED)) {
                 -1
             } else {
-                rank(header.replace("_", "") in setOf("tripid", "trip"))
+                rank(compactHeader(header) in setOf("tripid", "trip", "tripno", "tripnumber"))
             }
         }
         val rateIdx = bestHeader(headers) { header, rank ->
-            val blocked = headerHasToken(header, setOf("per", "rpm", "hour", "deadhead", "empty", "date"))
-            if (!headerHasToken(header, setOf("rate")) || blocked) {
+            val blocked = headerHasToken(header, RATE_BLOCKED)
+            val compact = compactHeader(header)
+            val isRate = headerHasToken(header, setOf("rate", "linehaul")) || compact.contains("linehaul")
+            if (!isRate || blocked) {
                 -1
             } else {
-                val compact = header.replace("_", "").replace(" ", "")
                 when {
                     compact in setOf("totalrate", "linehaul") -> 0
                     compact.contains("total") -> 1
@@ -42,10 +43,10 @@ class CsvLoadParser : LoadParser {
         }
         val milesIdx = bestHeader(headers) { header, rank ->
             val isMiles = headerHasToken(header, setOf("mile", "miles", "mileage"))
-            if (!isMiles || headerHasToken(header, setOf("deadhead", "empty"))) {
+            if (!isMiles || headerHasToken(header, MILES_BLOCKED)) {
                 -1
             } else {
-                val compact = header.replace("_", "").replace(" ", "")
+                val compact = compactHeader(header)
                 when {
                     compact.contains("total") -> 0
                     compact in setOf("miles", "mileage", "mile") -> 1
@@ -151,6 +152,20 @@ class CsvLoadParser : LoadParser {
     }
 
     companion object {
+        private val TRIP_BLOCKED = setOf(
+            "date", "rate", "mile", "miles", "mileage", "status", "type", "notes", "cost", "pay", "total",
+        )
+        private val RATE_BLOCKED = setOf(
+            "per", "rpm", "hour", "hourly", "deadhead", "empty", "date", "mi", "mile", "miles", "km",
+            "tax", "gst", "hst", "fuel", "fsc", "detention", "layover", "commission", "discount",
+        )
+        private val MILES_BLOCKED = setOf(
+            "deadhead", "empty", "per", "rate", "rpm", "cpm", "cost", "pay", "price", "dollar", "dh", "mt",
+            "unloaded",
+        )
+
+        private fun compactHeader(header: String): String = header.replace(Regex("[^a-z0-9]"), "")
+
         fun indexOfHeader(headers: List<String>, vararg tokens: String): Int =
             headers.indexOfFirst { headerHasToken(it, tokens.toSet()) }
 
