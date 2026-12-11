@@ -207,6 +207,8 @@ android {
         // Lint reports the same notice as NewerVersionAvailable.
         informational += "GradleDependency"
         informational += "NewerVersionAvailable"
+        // Gradle 9.9.4 is out: the wrapper notice must not fail the build either.
+        informational += "AndroidGradlePluginVersion"
     }
     sourceSets {
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
