@@ -89,9 +89,11 @@ class DieselPaycheckTextParserTest {
         )
         assertEquals(2750.25, parsed!!.netAmount, 0.01)
         assertEquals(3400.0, parsed.grossAmount!!, 0.01)
-        assertTrue(PaycheckTextParser.looksLikePaycheck(
-            "Pay Statement\nPay Period: 07/14/2026 - 07/20/2026\nGross Pay: \$3,400.00\nNet Pay: \$2,750.25",
-        ))
+        assertTrue(
+            PaycheckTextParser.looksLikePaycheck(
+                "Pay Statement\nNet Pay: \$2,750.25\nPay Period: 07/14/2026 - 07/20/2026",
+            ),
+        )
     }
 
     @Test
