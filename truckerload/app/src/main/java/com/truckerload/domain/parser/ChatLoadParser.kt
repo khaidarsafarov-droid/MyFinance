@@ -97,12 +97,12 @@ internal object ChatLoadParser {
     // ---- miles -------------------------------------------------------------------------------
 
     private val milesRegex = Regex(
-        "(\\d[\\d,]*(?:\\.\\d+)?)\\s*(?:mill?as|miles?|mil|mi|миль|мили|мил)(?![\\p{L}])",
+        "(\\d[\\d,]*(?:\\.\\d+)?)[\\t ]*(?:mill?as|miles?|mil|mi(?![\\t ]*[-–—][\\t ]*\\d)|миль|мили|мил)(?![\\p{L}])",
         flags,
     )
     private val deadheadRegex = keyword(LoadSynonyms.deadhead)
 
-    private fun findMiles(text: String): Double? = milesRegex.findAll(text).firstNotNullOfOrNull { m ->
+    internal fun findMiles(text: String): Double? = milesRegex.findAll(text).firstNotNullOfOrNull { m ->
         val before = text.substring(maxOf(0, m.range.first - DEADHEAD_LOOKBACK), m.range.first)
         val miles = m.groupValues[1].replace(",", "").toDoubleOrNull()
         miles?.takeIf { it in MIN_MILES..MAX_MILES && !deadheadRegex.containsMatchIn(before) }

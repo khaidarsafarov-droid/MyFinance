@@ -32,7 +32,7 @@ internal object LoadMessageParser {
             """\s*[:\-]\s*([\d][\d.,]*)(?![\d.,])(?!\s*(?:km|км|kilomet))""",
     )
     private val inlineRatePattern = Regex("""Rate\s+([\d.,]+)""", RegexOption.IGNORE_CASE)
-    private val inlineMilesPattern = Regex("""([\d.,]+)\s*mi\b""", RegexOption.IGNORE_CASE)
+    internal val inlineMilesPattern = Regex("""([\d.,]+)[\t ]*mi\b(?![\t ]*[-–—][\t ]*\d)""", RegexOption.IGNORE_CASE)
 
     private val puBlockPattern = Regex(
         """PU\s+([A-Z0-9\-]+)\s*\|\s*(.+?)\s*\|\s*([^\n|]+)\s*\|\s*(?:Note:\s*)?([^\n]*)""",
