@@ -47,6 +47,7 @@ class MaintenanceRedesignRulesTest {
         assertEquals(0L, next.snoozeMiles)
         assertNull(next.notifiedAt)
         assertEquals(now, next.createdAt)
+        assertNull(next.completedAt)
         assertEquals(429_200L, MaintenanceActions.nextTargetOdometer(next, 414_200L))
     }
 
@@ -236,6 +237,14 @@ class MaintenanceRedesignRulesTest {
         assertEquals(MaintenanceCategory.TIRES, MaintenanceCategory.infer("Tires rotation"))
         assertEquals(MaintenanceCategory.INSPECTION, MaintenanceCategory.infer("Annual DOT inspection"))
         assertEquals(MaintenanceCategory.OTHER, MaintenanceCategory.infer("Wash"))
+        assertEquals(MaintenanceCategory.OIL, MaintenanceCategory.infer("ТО"))
+        assertEquals(MaintenanceCategory.OIL, MaintenanceCategory.infer("ТО-1"))
+        assertEquals(MaintenanceCategory.OIL, MaintenanceCategory.infer("то-2 плановое"))
+        // "то" inside other words is not oil.
+        assertEquals(MaintenanceCategory.TIRES, MaintenanceCategory.infer("авто-шины"))
+        assertEquals(MaintenanceCategory.OTHER, MaintenanceCategory.infer("автоэлектрика"))
+        assertEquals(MaintenanceCategory.REPAIR, MaintenanceCategory.infer("Тормозные колодки"))
+        assertEquals(MaintenanceCategory.REPAIR, MaintenanceCategory.infer("Тормоза"))
         assertEquals(MaintenanceCategory.OTHER, MaintenanceCategory.fromKey(null))
         val visits = MaintenanceVisits.group(listOf(entry(1, "2026-01-01", 1L, 1, cat = "tires"), entry(2, "2026-01-02", 2L, 1)))
         assertEquals(1, MaintenanceVisits.filter(visits, MaintenanceCategory.TIRES).size)

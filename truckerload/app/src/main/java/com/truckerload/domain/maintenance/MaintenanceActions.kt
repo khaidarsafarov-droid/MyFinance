@@ -74,7 +74,7 @@ object MaintenanceActions {
             snoozeMiles = 0L,
             reminderType = if (task.hasMileTarget) MaintenanceReminderType.MILES else MaintenanceReminderType.DATE,
             isCompleted = false,
-            completedAt = nowMillis,
+            completedAt = null,
             notifiedAt = null,
             updatedAt = nowMillis,
         )

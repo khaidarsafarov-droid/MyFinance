@@ -196,23 +196,22 @@ data class DoneDraft(
         return null
     }
 
-    fun totalMoney(): Money {
+    fun totalMoney(): Money = savedRows().map { it.second }.sum()
+
+    /** Rows to save: "reminder title — cost" first (always when there are no items), then the items. */
+    private fun savedRows(): List<Pair<String, Money>> {
         val filled = filledLines()
-        if (filled.isNotEmpty()) {
-            return filled.map { Money.fromDollars(it.parsedAmount()?.takeIf { v -> v >= 0 } ?: 0.0) }.sum()
-        }
-        return Money.fromDollars(DecimalInput.parse(cost)?.takeIf { it >= 0 } ?: 0.0)
+        val items = filled.map { it.description.trim() to Money.fromDollars(it.parsedAmount() ?: 0.0) }
+        val costTyped = cost.isNotBlank()
+        if (filled.isNotEmpty() && !costTyped) return items
+        val costRow = title.trim() to Money.fromDollars(DecimalInput.parse(cost)?.takeIf { it >= 0 } ?: 0.0)
+        return listOf(costRow) + items
     }
 
-    /** History rows for the visit: the line items, or one row "reminder title — cost". */
+    /** History rows for the visit (see [savedRows]). */
     fun toEntries(now: Long, metric: Boolean): List<MaintenanceArchiveEntry> {
         val odo = DistanceInput.toMiles(odometer, metric)?.takeIf { it > 0L }
-        val filled = filledLines()
-        val rows = if (filled.isNotEmpty()) {
-            filled.map { it.description.trim() to Money.fromDollars(it.parsedAmount() ?: 0.0) }
-        } else {
-            listOf(title.trim() to Money.fromDollars(DecimalInput.parse(cost)?.takeIf { it >= 0 } ?: 0.0))
-        }
+        val rows = savedRows()
         return rows.map { (description, amount) ->
             MaintenanceArchiveEntry(
                 serviceName = shop.trim(),

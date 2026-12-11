@@ -67,7 +67,8 @@ internal fun DoneSheet(
         if (MaintenanceActions.OdometerWarning.FAR_FROM_ESTIMATE in warnings) {
             WarningText(stringResource(R.string.maintenance_warn_far_from_estimate))
         }
-        if (draft.filledLines().isEmpty()) {
+        // Always shown, like iOS: with line items the typed cost becomes the visit's first line.
+        run {
             MaintenanceTextField(
                 value = draft.cost,
                 onValueChange = { value -> onChange { it.copy(cost = value.filter(::isAmountChar)) } },
