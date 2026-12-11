@@ -414,8 +414,6 @@
     <string name="scan_category_other">Другое</string>
     <string name="scan_category_pick">Что это за бумага?</string>
     <string name="scan_pages">Страниц: %1$d</string>
-    <string name="scan_size">Размер: %1$s</string>
-    <string name="scan_session_count">В сессии: %1$d</string>
     <string name="scan_add_another">Добавить ещё</string>
     <string name="scan_already_saved">Сохранено в приложение</string>
     <string name="scan_share_failed">Не удалось поделиться файлом</string>
