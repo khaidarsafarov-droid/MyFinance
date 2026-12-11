@@ -43,6 +43,7 @@ class DocumentScanUiTest {
         val viewModel = mock<ScannerViewModel>()
         whenever(viewModel.uiState).thenReturn(MutableStateFlow(ScannerUiState()))
         whenever(viewModel.isAttachedToLoad).thenReturn(false)
+        whenever(viewModel.savedAmounts).thenReturn(MutableStateFlow(emptyMap()))
         var finished = false
 
         composeRule.setContent {
