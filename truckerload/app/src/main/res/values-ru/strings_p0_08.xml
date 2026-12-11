@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="map_all_states">Все штаты</string>
-    <string name="map_empty_week_month">На этой неделе грузов нет. Показан месяц.</string>
-    <string name="map_empty_week_year">На этой неделе грузов нет. Показан год.</string>
     <string name="map_period_empty">В этом периоде грузов нет.</string>
 </resources>

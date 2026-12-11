@@ -207,7 +207,7 @@
     <string name="nav_weekly_goal">Objectif</string>
     <string name="nav_logbook">Chargements</string>
     <string name="drawer_reports">Mes chiffres</string>
-    <string name="drawer_map">Carte</string>
+    <string name="drawer_map">Carte des tarifs</string>
     <string name="drawer_documents">Galerie</string>
     <string name="drawer_about">À propos</string>
     <string name="drawer_improve">Quoi améliorer</string>
@@ -230,8 +230,8 @@
     <string name="about_guide_tax_body">Menu → Impôts : une estimation trimestrielle à partir du brut des chargements, de la déduction diesel et du per diem (80 $/jour, déductible à 80 %). C\'est un guide, pas un avis fiscal.</string>
     <string name="about_guide_reports_title">8. Mes chiffres</string>
     <string name="about_guide_reports_body">Menu → Mes chiffres : net d\'exploitation estimé (brut moins carburant, dépenses personnelles et entretien), MPG et coût par mile, revenu hebdomadaire et par trajet, paies pour comparaison, et exportation CSV.</string>
-    <string name="about_guide_map_title">9. Carte</string>
-    <string name="about_guide_map_body">Menu → Carte : votre RPM par État d\'origine pour la semaine, le mois ou l\'année. Appuyez sur un État pour les tarifs récents et les meilleures liaisons.</string>
+    <string name="about_guide_map_title">9. Carte des tarifs</string>
+    <string name="about_guide_map_body">Menu → Carte des tarifs : votre $/mi par État de chargement (Départs) ou de livraison (Arrivées) pour la semaine, le mois, le trimestre, depuis janvier ou tout. Les couleurs comparent chaque État à votre propre moyenne. Touchez un État pour ses totaux et ses chargements récents.</string>
     <string name="about_guide_docs_title">10. Galerie, caméra et numériseur</string>
     <string name="about_guide_docs_body">Galerie regroupe les photos et les numérisations de chaque chargement — ouvrir, partager ou supprimer. Depuis une fiche de chargement ou le widget, vous pouvez prendre une photo ou numériser un document et le joindre à un chargement de cette semaine.</string>
     <string name="about_guide_tools_title">11. Entretien</string>
@@ -493,25 +493,6 @@
     <string name="map_expand_fullscreen">Ouvrir la carte en plein écran</string>
     <string name="map_period_week">Semaine</string>
     <string name="map_period_month">Mois</string>
-    <string name="map_period_year">Année</string>
-    <string name="map_subtitle_period_week">Mon RPM · semaine · %1$s</string>
-    <string name="map_subtitle_period_month">Mon RPM · mois · %1$s</string>
-    <string name="map_subtitle_period_year">Mon RPM · année · %1$s</string>
-    <string name="map_my_rates_hint">Carte : RPM moy. $/mi au départ, par État. Appuyez sur un État pour les tarifs récents.</string>
-    <string name="map_crowd_state_header">%1$s (%2$s) — vos départs</string>
-    <string name="map_crowd_state_avg">RPM moy. : $%1$s/mi · %2$s</string>
-    <string name="map_crowd_recent_title">Tarifs récents depuis cet État</string>
-    <string name="map_crowd_recent_empty_week">Aucun chargement depuis cet État cette semaine.</string>
-    <string name="map_crowd_recent_empty_month">Aucun chargement depuis cet État ce mois-ci.</string>
-    <string name="map_crowd_recent_empty_year">Aucun chargement depuis cet État cette année.</string>
-    <string name="map_my_recent_row">%1$s → %2$s · $%3$s/mi · %4$s</string>
-    <string name="map_crowd_age_minutes">il y a %1$d min</string>
-    <string name="map_crowd_age_hours">il y a %1$d h</string>
-    <string name="map_crowd_age_days">il y a %1$d j</string>
-    <string name="map_crowd_top_lanes_week">Meilleures liaisons · semaine</string>
-    <string name="map_crowd_top_lanes_month">Meilleures liaisons · mois</string>
-    <string name="map_crowd_top_lanes_year">Meilleures liaisons · année</string>
-    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/mi · %4$s</string>
 
     <string name="calendar_prev_month_cd">Mois précédent</string>
     <string name="calendar_next_month_cd">Mois suivant</string>
@@ -1443,7 +1424,6 @@
     <string name="social_phone">Téléphone</string>
     <string name="goal_error_enter_amount">Entrez un montant d\'objectif</string>
     <string name="per_day_suffix">/jour</string>
-    <string name="map_rating_good">Bon</string>
     <string name="edit_load_invalid_number">Entrez un nombre valide</string>
     <string name="home_delete_failed">Impossible de supprimer le chargement</string>
     <string name="ocr_image_disabled">OCR désactivé — envoyez le texte du chargement ou du reçu</string>
@@ -1471,8 +1451,6 @@
     <string name="tax_send_chooser_title">Envoyer via…</string>
     <string name="tax_send_empty">Rien à envoyer pour cette année</string>
     <string name="tax_send_nothing_selected">Sélectionnez au moins une section à envoyer.</string>
-    <string name="map_rating_bad">Médiocre</string>
-    <string name="map_rating_neutral">Neutre</string>
     <string name="map_rating_no_data">Aucune donnée</string>
     <string name="equipment_type_label">Type d\'équipement (facultatif)</string>
     <string name="equipment_filter_all">Tout</string>
@@ -1485,7 +1463,6 @@
     <string name="equipment_cargo_van">Fourgonnette</string>
     <string name="equipment_car_hauler">Porte-autos</string>
     <string name="equipment_other">Autre</string>
-    <string name="map_rating_format">Cote : %1$s</string>
     <string name="notification_permission_rationale">TruckerLoad peut vous prévenir pour la paie, le diesel et l\'entretien. Autorisez les notifications à l\'étape suivante.</string>
     <string name="notification_permission_not_now">Pas maintenant</string>
     <string name="notification_permission_continue">Continuer</string>
@@ -1601,10 +1578,6 @@
     <string name="finance_fuel_analytics_price_per_liter">$%1$s/L</string>
     <string name="finance_fuel_analytics_per_100_km">Par 100 km : $%1$s</string>
     <string name="home_stats_header_km">%1$d chargements au total  •  $%2$.0f  •  %3$.0f km  •  %4$s RPM moy.</string>
-    <string name="map_my_rates_hint_km">Carte : RPM moy. $/km au départ, par État. Appuyez sur un État pour les tarifs récents.</string>
-    <string name="map_crowd_state_avg_km">RPM moy. : $%1$s/km · %2$s</string>
-    <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
-    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
     <string name="settings_red_threshold_short_km">Rouge $/km</string>
     <string name="settings_green_threshold_short_km">Vert $/km</string>
     <string name="rpm_legend_red_km">Faible : sous \$%1$.2f par kilomètre</string>
