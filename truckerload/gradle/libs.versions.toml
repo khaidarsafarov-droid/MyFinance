@@ -51,7 +51,7 @@ ksoup = "0.2.4"
 json = "20260814"
 mockito = "5.14.2"
 mockitoKotlin = "5.4.0"
-robolectric = "4.14.1"
+robolectric = "4.18.1"
 # Baseline profiles. 1.5.0 supports AGP 8 through 9.x. profileinstaller 1.4.1
 # minCompileSdk is 34, which stays under this project's compileSdk 37.
 baselineprofile = "1.5.0"
