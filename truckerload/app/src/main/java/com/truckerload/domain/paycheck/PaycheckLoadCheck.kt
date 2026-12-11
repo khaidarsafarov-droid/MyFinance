@@ -16,7 +16,7 @@ data class PaycheckLoadCheck(
 ) {
     val status: Status get() = when {
         difference == null -> Status.NO_GROSS
-        abs(difference.cents) < MATCH_TOLERANCE_CENTS -> Status.MATCHES
+        abs(difference.cents) <= toleranceCents(loadsGross) -> Status.MATCHES
         difference.cents > 0 -> Status.ABOVE
         else -> Status.BELOW
     }
@@ -24,13 +24,20 @@ data class PaycheckLoadCheck(
     enum class Status { MATCHES, ABOVE, BELOW, NO_GROSS }
 
     companion object {
-        /** Under one dollar apart counts as a match (rounding on statements). */
-        const val MATCH_TOLERANCE_CENTS = 100L
+        /** A match when |gross − loads| ≤ max($25, 2% of the loads gross); same rule as iOS. */
+        const val MIN_TOLERANCE_CENTS = 2_500L
+        const val TOLERANCE_PERCENT = 2L
+        private const val PERCENT = 100L
+
+        fun toleranceCents(loadsGross: Money): Long {
+            val percentOfLoads = abs(loadsGross.cents) * TOLERANCE_PERCENT / PERCENT
+            return maxOf(MIN_TOLERANCE_CENTS, percentOfLoads)
+        }
 
         /** Null when the week has no loads: there is nothing to compare. */
         fun of(paycheck: Paycheck, loads: Map<PaycheckWeekKey, WeekLoads>): PaycheckLoadCheck? {
-            val week = loads[PaycheckWeekKey(paycheck.weekNumber, paycheck.year)] ?: return null
-            if (week.count <= 0) return null
+            val key = PaycheckWeekKey(paycheck.weekNumber, paycheck.year)
+            val week = loads[key]?.takeIf { it.count > 0 } ?: return null
             return PaycheckLoadCheck(
                 loadCount = week.count,
                 loadsGross = week.gross,
@@ -42,12 +49,12 @@ data class PaycheckLoadCheck(
 
 /**
  * Completed reporting weeks with no paycheck: from the week of the earliest paycheck up to the
- * week before [current], newest first, at most [maxWeeksBack] weeks back, skipping weeks
+ * week before [current], newest first, at most [MAX_WEEKS_BACK] weeks back, skipping weeks
  * marked off duty (keyed by week start `yyyy-MM-dd`).
  */
 object PaycheckMissingWeeks {
 
-    const val MAX_WEEKS_BACK = 52
+    const val MAX_WEEKS_BACK = 260
 
     fun find(
         paychecks: List<Paycheck>,
@@ -55,7 +62,6 @@ object PaycheckMissingWeeks {
         current: PaycheckWeekKey,
         previous: (PaycheckWeekKey) -> PaycheckWeekKey,
         weekStart: (PaycheckWeekKey) -> String,
-        maxWeeksBack: Int = MAX_WEEKS_BACK,
     ): List<PaycheckWeekKey> {
         if (paychecks.isEmpty()) return emptyList()
         val paid = paychecks.map { PaycheckWeekKey(it.weekNumber, it.year) }.toSet()
@@ -63,7 +69,7 @@ object PaycheckMissingWeeks {
         val missing = ArrayList<PaycheckWeekKey>()
         var week = previous(current)
         var steps = 0
-        while (week >= earliest && steps < maxWeeksBack) {
+        while (week >= earliest && steps < MAX_WEEKS_BACK) {
             if (week !in paid && weekStart(week) !in offDutyWeekStarts) missing += week
             week = previous(week)
             steps += 1

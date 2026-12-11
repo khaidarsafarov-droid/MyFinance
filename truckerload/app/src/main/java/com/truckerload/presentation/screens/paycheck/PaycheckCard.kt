@@ -34,11 +34,7 @@ import com.truckerload.utils.formatUsOrderWeekRange
 
 /** W50 · week range · net / company · paid date · loads badge / gross · deductions · miles · $/mi / file. */
 @Composable
-fun PaycheckCard(
-    row: PaycheckRow,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
+fun PaycheckCard(row: PaycheckRow, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val tc = LocalTruckColors.current
     val paycheck = row.paycheck
     BentoGlassCard(
@@ -48,41 +44,8 @@ fun PaycheckCard(
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(R.string.paycheck_week_badge, paycheck.weekNumber),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = tc.OnAccent,
-                    modifier = Modifier
-                        .background(tc.AccentPrimary, RoundedCornerShape(6.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-                Text(
-                    text = paycheckWeekTitle(paycheck),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = tc.TextPrimary,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = MoneyFormat.formatCurrency(paycheck.netAmount, decimals = 2),
-                    style = AppTypography.NumbersSmall,
-                    color = tc.TextPrimary,
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = listOfNotNull(
-                        paycheck.company?.takeIf { it.isNotBlank() },
-                        stringResource(R.string.paycheck_paid_on, formatDateForDisplay(paycheck.payDateMillis)),
-                    ).joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tc.TextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                row.loadCheck?.let { LoadCheckBadge(it) }
-            }
+            CardTitleRow(paycheck)
+            CardSubtitleRow(row)
             statLine(paycheck)?.let { line ->
                 Text(
                     text = line,
@@ -112,12 +75,57 @@ fun PaycheckCard(
 }
 
 @Composable
-fun paycheckWeekTitle(paycheck: Paycheck): String =
-    formatUsOrderWeekRange(paycheck.weekStartDate, paycheck.weekEndDate).ifBlank {
-        paycheck.weekLabel.ifBlank {
-            stringResource(R.string.paycheck_week_fallback, paycheck.weekNumber, paycheck.year)
-        }
+private fun CardTitleRow(paycheck: Paycheck) {
+    val tc = LocalTruckColors.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.paycheck_week_badge, paycheck.weekNumber),
+            style = MaterialTheme.typography.labelMedium,
+            color = tc.OnAccent,
+            modifier = Modifier
+                .background(tc.AccentPrimary, RoundedCornerShape(6.dp))
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+        Text(
+            text = paycheckWeekTitle(paycheck),
+            style = MaterialTheme.typography.titleSmall,
+            color = tc.TextPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = MoneyFormat.formatCurrency(paycheck.netAmount, decimals = 2),
+            style = AppTypography.NumbersSmall,
+            color = tc.TextPrimary,
+        )
     }
+}
+
+@Composable
+private fun CardSubtitleRow(row: PaycheckRow) {
+    val tc = LocalTruckColors.current
+    val paycheck = row.paycheck
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = listOfNotNull(
+                paycheck.company?.takeIf { it.isNotBlank() },
+                stringResource(R.string.paycheck_paid_on, formatDateForDisplay(paycheck.payDateMillis)),
+            ).joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.TextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        row.loadCheck?.let { LoadCheckBadge(it) }
+    }
+}
+
+@Composable
+fun paycheckWeekTitle(paycheck: Paycheck): String {
+    val fallback = stringResource(R.string.paycheck_week_fallback, paycheck.weekNumber, paycheck.year)
+    val range = formatUsOrderWeekRange(paycheck.weekStartDate, paycheck.weekEndDate)
+    return range.ifBlank { paycheck.weekLabel.ifBlank { fallback } }
+}
 
 /** "Gross $5,320 · Ded −$1,139 · 2,640 mi · $1.58/mi"; null when the paycheck has none of them. */
 @Composable
@@ -126,7 +134,7 @@ private fun statLine(paycheck: Paycheck): String? {
         paycheck.grossAmount?.let {
             add(stringResource(R.string.paycheck_gross_line, MoneyFormat.formatCurrency(it, decimals = 0)))
         }
-        paycheck.deductions?.let {
+        PaycheckMath.deductions(paycheck)?.let {
             add(stringResource(R.string.paycheck_deductions_short, MoneyFormat.formatCurrency(it, decimals = 0)))
         }
         paycheck.miles?.let { add(stringResource(R.string.paycheck_miles_value, MoneyFormat.formatNumber(it))) }
@@ -141,12 +149,14 @@ fun LoadCheckBadge(check: PaycheckLoadCheck) {
     val tc = LocalTruckColors.current
     val (text, color) = when (check.status) {
         PaycheckLoadCheck.Status.MATCHES -> stringResource(R.string.paycheck_loads_match) to tc.Success
+
         PaycheckLoadCheck.Status.ABOVE, PaycheckLoadCheck.Status.BELOW -> {
             val diff = check.difference ?: return
             val sign = if (diff.cents > 0) "+" else "−"
             val amount = MoneyFormat.formatCurrency(com.truckerload.domain.money.Money(kotlin.math.abs(diff.cents)), 0)
             stringResource(R.string.paycheck_loads_diff, sign + amount) to tc.AccentWarning
         }
+
         PaycheckLoadCheck.Status.NO_GROSS ->
             pluralStringResource(R.plurals.paycheck_loads_count, check.loadCount, check.loadCount) to tc.TextSecondary
     }

@@ -22,44 +22,43 @@ object PaycheckExportShare {
     private const val EXPORTS_SUBDIR = "exports"
     private val dayStamp: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd", Locale.US)
 
-    suspend fun writeCsv(context: Context, rows: List<Paycheck>, periodLabel: String): File =
-        withContext(Dispatchers.IO) {
-            exportFile(context, "csv").apply { writeText(PaycheckCsv.build(rows, periodLabel), Charsets.UTF_8) }
-        }
+    suspend fun writeCsv(context: Context, rows: List<Paycheck>): File {
+        val csv = PaycheckCsv.build(rows)
+        return withContext(Dispatchers.IO) { exportFile(context, "csv").apply { writeText(csv, Charsets.UTF_8) } }
+    }
 
     /** A plain one-column text PDF: totals, then one line per paycheck. */
-    suspend fun writePdf(context: Context, periodLabel: String, lines: List<String>): File =
-        withContext(Dispatchers.IO) {
-            val file = exportFile(context, "pdf")
-            val document = PdfDocument()
-            try {
-                val paint = Paint().apply { textSize = BODY_TEXT }
-                val title = Paint().apply {
-                    textSize = TITLE_TEXT
-                    isFakeBoldText = true
-                }
-                var pageNumber = 1
-                var page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNumber).create())
-                var y = MARGIN + TITLE_TEXT
-                page.canvas.drawText("${BrandConstants.DISPLAY_NAME} · $periodLabel", MARGIN, y, title)
-                y += LINE * 2
-                for (line in lines) {
-                    if (y > PAGE_H - MARGIN) {
-                        document.finishPage(page)
-                        pageNumber += 1
-                        page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNumber).create())
-                        y = MARGIN + BODY_TEXT
-                    }
-                    page.canvas.drawText(line, MARGIN, y, paint)
-                    y += LINE
-                }
-                document.finishPage(page)
-                file.outputStream().use { document.writeTo(it) }
-            } finally {
-                document.close()
+    suspend fun writePdf(context: Context, title: String, lines: List<String>): File = withContext(Dispatchers.IO) {
+        val file = exportFile(context, "pdf")
+        val document = PdfDocument()
+        try {
+            val paint = Paint().apply { textSize = BODY_TEXT }
+            val titlePaint = Paint().apply {
+                textSize = TITLE_TEXT
+                isFakeBoldText = true
             }
-            file
+            var pageNumber = 1
+            var page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNumber).create())
+            var y = MARGIN + TITLE_TEXT
+            page.canvas.drawText("${BrandConstants.DISPLAY_NAME} · $title", MARGIN, y, titlePaint)
+            y += LINE * 2
+            for (line in lines) {
+                if (y > PAGE_H - MARGIN) {
+                    document.finishPage(page)
+                    pageNumber += 1
+                    page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNumber).create())
+                    y = MARGIN + BODY_TEXT
+                }
+                page.canvas.drawText(line, MARGIN, y, paint)
+                y += LINE
+            }
+            document.finishPage(page)
+            file.outputStream().use { document.writeTo(it) }
+        } finally {
+            document.close()
         }
+        file
+    }
 
     fun share(context: Context, file: File, mime: String) {
         if (!file.exists()) return

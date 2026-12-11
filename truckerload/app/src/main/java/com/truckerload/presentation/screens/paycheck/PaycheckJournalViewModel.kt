@@ -58,6 +58,7 @@ data class PaycheckMissingBanner(
 
 data class PaycheckJournalUiState(
     val selection: PaycheckPeriodSelection,
+    val canStepNext: Boolean = false,
     val searchOpen: Boolean = false,
     val searchQuery: String = "",
     val rows: List<PaycheckRow> = emptyList(),
@@ -74,6 +75,8 @@ sealed interface PaycheckJournalEvent {
     /** Show "Deleted" with Undo; the row is gone from the list but not yet from the database. */
     data class Deleted(val id: Int) : PaycheckJournalEvent
 }
+
+private typealias WeekLoadMap = Map<PaycheckWeekKey, WeekLoads>
 
 @HiltViewModel
 class PaycheckJournalViewModel @Inject constructor(
@@ -95,9 +98,11 @@ class PaycheckJournalViewModel @Inject constructor(
     private val isSaving = MutableStateFlow(false)
     private val reload = MutableStateFlow(0)
     private val paychecks = reload.reloadList { paycheckRepository.getAllPaychecks() }
-    private val weekLoads: Flow<Map<PaycheckWeekKey, WeekLoads>> = loadRepository.watchWeeklyLoadTotals()
+    private val weekLoads: Flow<WeekLoadMap> = loadRepository.watchWeeklyLoadTotals()
         .map { rows ->
-            rows.associate { PaycheckWeekKey(it.weekNumber, it.year) to WeekLoads(it.loadCount, Money.fromCents(it.gross)) }
+            rows.associate { row ->
+                PaycheckWeekKey(row.weekNumber, row.year) to WeekLoads(row.loadCount, Money.fromCents(row.gross))
+            }
         }
         .catch { emit(emptyMap()) }
     private val offDuty = paycheckRepository.watchOffDutyWeeks().map { it.toSet() }.catch { emit(emptySet()) }
@@ -114,10 +119,10 @@ class PaycheckJournalViewModel @Inject constructor(
         sources,
         selection,
         search,
-        combine(detailId, detailFileAvailable, ::Pair),
+        combine(detailId, detailFileAvailable, ::DetailState),
         isSaving,
-    ) { src, sel, query, (openId, fileOk), saving ->
-        build(src, sel, query, openId, fileOk, saving)
+    ) { src, sel, query, detailState, saving ->
+        build(src, sel, query, detailState, saving)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -128,47 +133,43 @@ class PaycheckJournalViewModel @Inject constructor(
         src: Sources,
         sel: PaycheckPeriodSelection,
         query: SearchState,
-        openId: Int?,
-        fileOk: Boolean,
+        detailState: DetailState,
         saving: Boolean,
     ): PaycheckJournalUiState {
         val all = src.paychecks.getOrDefault(emptyList())
         val scoped = PaycheckPeriodFilter.inPeriod(all, sel, today)
         val visible = PaycheckJournalFilter.matching(scoped, if (query.open) query.text else "")
         val rows = visible.map { PaycheckRow(it, PaycheckLoadCheck.of(it, src.loads)) }
-        val detail = openId?.let { id -> all.firstOrNull { it.id == id } }
+        val detail = detailState.id?.let { id -> all.firstOrNull { it.id == id } }
             ?.let { PaycheckRow(it, PaycheckLoadCheck.of(it, src.loads)) }
         return PaycheckJournalUiState(
             selection = sel,
+            canStepNext = canStepNext(sel),
             searchOpen = query.open,
             searchQuery = query.text,
             rows = if (src.paychecks.isSuccess) rows else emptyList(),
             summary = PaycheckSummary.of(visible),
-            missing = missingBanner(all, src.offDuty, src.loads),
+            missing = missingBanner(all, src),
             hasAnyPaycheck = all.isNotEmpty(),
             detail = detail,
-            detailFileAvailable = fileOk,
+            detailFileAvailable = detailState.fileAvailable,
             isSaving = saving,
             phase = src.paychecks.toPhase(visible.isEmpty()),
         )
     }
 
-    private fun missingBanner(
-        all: List<Paycheck>,
-        offDuty: Set<String>,
-        loads: Map<PaycheckWeekKey, WeekLoads>,
-    ): PaycheckMissingBanner? {
+    private fun missingBanner(all: List<Paycheck>, src: Sources): PaycheckMissingBanner? {
         val current = getCurrentWeekNumberAndYear().let { PaycheckWeekKey(it.first, it.second) }
         val missing = PaycheckMissingWeeks.find(
             paychecks = all,
-            offDutyWeekStarts = offDuty,
+            offDutyWeekStarts = src.offDuty,
             current = current,
             previous = { week -> shiftWeekNumberAndYear(week.weekNumber, week.year, -1).toWeekKey() },
             weekStart = { week -> getWeekRange(week.weekNumber, week.year).first },
         )
         val newest = missing.firstOrNull() ?: return null
         val (start, end, _) = getWeekRange(newest.weekNumber, newest.year)
-        return PaycheckMissingBanner(newest, start, end, loads[newest], missing.size - 1)
+        return PaycheckMissingBanner(newest, start, end, src.loads[newest], missing.size - 1)
     }
 
     fun retry() {
@@ -178,13 +179,18 @@ class PaycheckJournalViewModel @Inject constructor(
     fun selectPeriod(period: PaycheckPeriod) = selection.update { it.copy(period = period) }
 
     fun stepPeriod(delta: Int) = selection.update { sel ->
-        when (sel.period) {
-            PaycheckPeriod.WEEK -> sel.copy(
-                week = shiftWeekNumberAndYear(sel.week.weekNumber, sel.week.year, delta).toWeekKey(),
-            )
-            PaycheckPeriod.MONTH, PaycheckPeriod.QUARTER -> sel.shiftMonths(delta)
-            else -> sel
-        }
+        if (delta > 0 && !canStepNext(sel)) sel else sel.stepped(delta)
+    }
+
+    private fun canStepNext(sel: PaycheckPeriodSelection): Boolean {
+        val nowMonth = YearMonth.from(today)
+        return sel.canStepForward(nowMonth, initialWeek)
+    }
+
+    private fun PaycheckPeriodSelection.stepped(delta: Int): PaycheckPeriodSelection = when (period) {
+        PaycheckPeriod.WEEK -> copy(week = shiftWeekNumberAndYear(week.weekNumber, week.year, delta).toWeekKey())
+        PaycheckPeriod.MONTH, PaycheckPeriod.QUARTER -> shiftMonths(delta)
+        else -> this
     }
 
     fun toggleSearch() = search.update { SearchState(open = !it.open, text = if (it.open) "" else it.text) }
@@ -245,11 +251,9 @@ class PaycheckJournalViewModel @Inject constructor(
 
     private data class SearchState(val open: Boolean = false, val text: String = "")
 
-    private data class Sources(
-        val paychecks: Result<List<Paycheck>>,
-        val loads: Map<PaycheckWeekKey, WeekLoads>,
-        val offDuty: Set<String>,
-    )
+    private data class Sources(val paychecks: Result<List<Paycheck>>, val loads: WeekLoadMap, val offDuty: Set<String>)
+
+    private data class DetailState(val id: Int?, val fileAvailable: Boolean)
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

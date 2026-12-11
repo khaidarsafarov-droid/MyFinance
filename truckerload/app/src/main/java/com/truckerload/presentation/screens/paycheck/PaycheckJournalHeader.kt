@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -35,7 +36,6 @@ import com.truckerload.utils.formatUsOrderWeekRange
 import com.truckerload.utils.getWeekRange
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** YTD / Month / Quarter / Week / All. */
 @Composable
@@ -72,28 +72,33 @@ private fun periodTabLabel(period: PaycheckPeriod): Int = when (period) {
 
 /** Title of the selected period, e.g. "December 2026", "Q4 2026", "Week 50 · Dec 6 – Dec 12". */
 @Composable
-fun paycheckPeriodTitle(selection: PaycheckPeriodSelection, today: LocalDate = LocalDate.now()): String =
-    when (selection.period) {
-        PaycheckPeriod.YTD -> stringResource(R.string.paycheck_period_ytd_title, today.year)
-        PaycheckPeriod.ALL -> stringResource(R.string.paycheck_period_all_title)
-        PaycheckPeriod.MONTH ->
-            selection.month.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()))
-                .replaceFirstChar { it.titlecase(Locale.getDefault()) }
-        PaycheckPeriod.QUARTER ->
-            stringResource(R.string.paycheck_period_quarter_title, selection.quarter, selection.month.year)
-        PaycheckPeriod.WEEK -> {
-            val (start, end, _) = getWeekRange(selection.week.weekNumber, selection.week.year)
-            stringResource(
-                R.string.paycheck_period_week_title,
-                selection.week.weekNumber,
-                formatUsOrderWeekRange(start, end),
-            )
-        }
+fun paycheckPeriodTitle(selection: PaycheckPeriodSelection): String = when (selection.period) {
+    PaycheckPeriod.YTD -> stringResource(R.string.paycheck_period_ytd_title, LocalDate.now().year)
+
+    PaycheckPeriod.ALL -> stringResource(R.string.paycheck_period_all_title)
+
+    PaycheckPeriod.MONTH -> {
+        val locale = LocalLocale.current.platformLocale
+        val monthName = selection.month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+        monthName.replaceFirstChar { it.titlecase(locale) }
     }
+
+    PaycheckPeriod.QUARTER ->
+        stringResource(R.string.paycheck_period_quarter_title, selection.quarter, selection.month.year)
+
+    PaycheckPeriod.WEEK -> {
+        val (start, end, _) = getWeekRange(selection.week.weekNumber, selection.week.year)
+        stringResource(
+            R.string.paycheck_period_week_title,
+            selection.week.weekNumber,
+            formatUsOrderWeekRange(start, end),
+        )
+    }
+}
 
 /** ‹ period › — only for Month, Quarter and Week. */
 @Composable
-fun PaycheckPeriodStepper(title: String, onPrevious: () -> Unit, onNext: () -> Unit) {
+fun PaycheckPeriodStepper(title: String, onPrevious: () -> Unit, onNext: () -> Unit, nextEnabled: Boolean) {
     val tc = LocalTruckColors.current
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -109,8 +114,12 @@ fun PaycheckPeriodStepper(title: String, onPrevious: () -> Unit, onNext: () -> U
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onNext) {
-            Icon(AppIcons.ChevronRight, stringResource(R.string.paycheck_period_next), tint = tc.TextPrimary)
+        IconButton(onClick = onNext, enabled = nextEnabled) {
+            Icon(
+                AppIcons.ChevronRight,
+                stringResource(R.string.paycheck_period_next),
+                tint = if (nextEnabled) tc.TextPrimary else tc.TextSecondary.copy(alpha = 0.4f),
+            )
         }
     }
 }
@@ -174,7 +183,12 @@ fun PaycheckMissingWeekBanner(banner: PaycheckMissingBanner, onAdd: () -> Unit, 
     BentoGlassCard(modifier = Modifier.fillMaxWidth(), borderColor = tc.AccentWarning) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(AppIcons.Warning, contentDescription = null, tint = tc.AccentWarning, modifier = Modifier.size(20.dp))
+                Icon(
+                    AppIcons.Warning,
+                    contentDescription = null,
+                    tint = tc.AccentWarning,
+                    modifier = Modifier.size(20.dp),
+                )
                 Text(
                     text = stringResource(
                         R.string.paycheck_missing_week,

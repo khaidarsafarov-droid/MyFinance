@@ -93,14 +93,9 @@ internal enum class PaycheckSaveMode { ASK, ADD_ANYWAY, REPLACE }
  * The week the driver picked with the arrows, plus the deposit clock from the save dialog.
  * Changing that clock must not move the paycheck into another reporting week.
  */
-internal data class PaycheckDepositEdit(
-    val weekNumber: Int,
-    val year: Int,
-    val recordedAtMillis: Long,
-)
+internal data class PaycheckDepositEdit(val weekNumber: Int, val year: Int, val recordedAtMillis: Long)
 
-internal fun PaycheckDepositEdit.withRecordedAt(millis: Long): PaycheckDepositEdit =
-    copy(recordedAtMillis = millis)
+internal fun PaycheckDepositEdit.withRecordedAt(millis: Long): PaycheckDepositEdit = copy(recordedAtMillis = millis)
 
 @HiltViewModel
 class AddPaycheckViewModel @Inject constructor(
@@ -313,21 +308,16 @@ class AddPaycheckViewModel @Inject constructor(
     }
 
     fun openSaveDialog() {
-        if (_uiState.value.isSaving) return
-        if (AmountInputValidator.parsePositiveAmount(_uiState.value.amountText) == null) {
+        val state = _uiState.value
+        if (state.isSaving) return
+        val amountOk = AmountInputValidator.parsePositiveAmount(state.amountText) != null
+        val badField = state.details.invalidField()
+        if (!amountOk || badField != null) {
+            val amountError = getApplication<Application>().getString(R.string.field_error_amount_example)
             _uiState.update {
                 it.copy(
-                    error = getApplication<Application>().getString(R.string.field_error_amount_example),
-                    showFieldErrors = true,
-                    fieldErrorNonce = it.fieldErrorNonce + 1,
-                )
-            }
-            return
-        }
-        _uiState.value.details.invalidField()?.let { field ->
-            _uiState.update {
-                it.copy(
-                    detailError = field,
+                    error = if (amountOk) it.error else amountError,
+                    detailError = badField,
                     showFieldErrors = true,
                     fieldErrorNonce = it.fieldErrorNonce + 1,
                 )
@@ -371,7 +361,7 @@ class AddPaycheckViewModel @Inject constructor(
         save(PaycheckSaveMode.ADD_ANYWAY)
     }
 
-    /** "Replace": overwrite the week's latest paycheck with exactly what this form holds. */
+    /** "Replace": delete the week's existing paychecks and save exactly what this form holds. */
     fun confirmReplace() {
         if (_uiState.value.pendingDuplicate == null) return
         _uiState.update { it.copy(pendingDuplicate = null) }
@@ -465,25 +455,23 @@ class AddPaycheckViewModel @Inject constructor(
             }
             return
         }
-        val replaced = latest?.takeIf { mode == PaycheckSaveMode.REPLACE }
+        val replaced = if (mode == PaycheckSaveMode.REPLACE) sameWeek else emptyList()
         val paycheck = PaycheckFormBuilder.build(
             form = state,
             amount = amount,
-            replacedId = replaced?.id,
-            copiedPath = copiedPath,
+            path = copiedPath,
             week = Triple(weekStart, weekEnd, weekLabel),
         )
         withContext(Dispatchers.IO) {
-            if (replaced != null) {
-                paycheckRepository.updatePaycheck(paycheck.copy(addedAt = replaced.addedAt))
-                // Replace means the new form wins whole: the old original goes unless it is reused.
-                val oldPath = replaced.sourceFilePath
+            // Replace deletes the week's old entries (and their originals), then saves this form as new.
+            replaced.forEach { old ->
+                paycheckRepository.deletePaycheckRowOnly(old.id)
+                val oldPath = old.sourceFilePath
                 if (!oldPath.isNullOrBlank() && oldPath != copiedPath) {
                     PaycheckSourceFiles.delete(getApplication(), oldPath)
                 }
-            } else {
-                paycheckRepository.insertPaycheck(paycheck)
             }
+            paycheckRepository.insertPaycheck(paycheck)
         }
         onSaved(amount, weekNumber, year)
     }

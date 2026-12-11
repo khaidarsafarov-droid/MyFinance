@@ -41,10 +41,11 @@ val MIGRATION_47_48 = object : Migration(FROM_VERSION, TO_VERSION) {
     }
 }
 
-private fun paycheckColumns(db: SupportSQLiteDatabase): Set<String> =
+private fun paycheckColumns(db: SupportSQLiteDatabase): Set<String> {
+    val names = mutableSetOf<String>()
     db.query("PRAGMA table_info(`paychecks`)").use { cursor ->
         val nameIndex = cursor.getColumnIndex("name")
-        buildSet {
-            while (cursor.moveToNext()) add(cursor.getString(nameIndex))
-        }
+        while (cursor.moveToNext()) names += cursor.getString(nameIndex)
     }
+    return names
+}

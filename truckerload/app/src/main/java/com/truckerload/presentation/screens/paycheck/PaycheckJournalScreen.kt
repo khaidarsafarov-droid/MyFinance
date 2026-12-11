@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,6 +76,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** How long the "Deleted · Undo" snackbar waits before the delete is final (same on iOS). */
 private const val UNDO_WINDOW_MS = 5_000L
 
+/** Opens a stored paycheck file by path and display name. */
+private typealias FileOpener = (path: String?, name: String?) -> Unit
+
 @Composable
 fun PaycheckJournalScreen(
     onBack: () -> Unit,
@@ -85,69 +89,18 @@ fun PaycheckJournalScreen(
         val context = LocalContext.current
         val viewModel: PaycheckJournalViewModel = hiltViewModel()
         val ui by viewModel.uiState.collectAsStateWithLifecycle()
-        val editor by viewModel.editor.state.collectAsStateWithLifecycle()
         val snackbarHostState = remember { SnackbarHostState() }
         val scope = rememberCoroutineScope()
-        var confirmDelete by remember { mutableStateOf<Paycheck?>(null) }
         val fileOpenFailed = stringResource(R.string.paycheck_file_open_failed)
-        val deletedMessage = stringResource(R.string.paycheck_deleted)
-        val undoLabel = stringResource(R.string.common_undo)
-        val attachLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-            if (uri != null) viewModel.editor.attachOriginal(uri)
-        }
-        val openFile: (String?, String?) -> Unit = { path, name ->
+        val openFile: FileOpener = { path, name ->
             if (!PaycheckSourceFiles.open(context, path, name)) {
                 scope.launch { snackbarHostState.showSnackbar(fileOpenFailed) }
             }
         }
-
-        LaunchedEffect(viewModel) {
-            viewModel.journalEvents.collect { event ->
-                if (event is PaycheckJournalEvent.Deleted) {
-                    val result = try {
-                        withTimeoutOrNull(UNDO_WINDOW_MS) {
-                            snackbarHostState.showSnackbar(deletedMessage, undoLabel, duration = SnackbarDuration.Indefinite)
-                        }
-                    } catch (e: CancellationException) {
-                        viewModel.commitDelete(event.id)
-                        throw e
-                    }
-                    if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete(event.id) else viewModel.commitDelete(event.id)
-                }
-            }
-        }
-
-        ui.detail?.let { row ->
-            PaycheckDetailSheet(
-                row = row,
-                fileAvailable = ui.detailFileAvailable,
-                onDismiss = viewModel::closeDetail,
-                onEdit = viewModel::editFromDetail,
-                onDelete = { confirmDelete = row.paycheck },
-                onOpenFile = { openFile(row.paycheck.sourceFilePath, row.paycheck.sourceFileName) },
-            )
-        }
-        editor?.let { state ->
-            PaycheckEditorSheet(
-                editor = state,
-                isSaving = ui.isSaving,
-                controller = viewModel.editor,
-                onOpenFile = { openFile(state.sourceFilePath, state.sourceFileName) },
-                onAttachFile = { attachLauncher.launch(arrayOf("application/pdf", "image/*")) },
-            )
-        }
-        confirmDelete?.let { paycheck ->
-            DeleteConfirmDialog(
-                onConfirm = {
-                    confirmDelete = null
-                    viewModel.delete(paycheck)
-                },
-                onDismiss = { confirmDelete = null },
-            )
-        }
+        UndoDeleteSnackbarEffect(viewModel, snackbarHostState)
+        JournalSheets(ui, viewModel, openFile)
 
         val periodTitle = paycheckPeriodTitle(ui.selection)
-        val page = if (LocalOledDarkEnabled.current) SoftUiColors.BackgroundOled else LocalBrandPalette.current.page
         SoftAppPageScaffold(
             modifier = Modifier.fillMaxSize(),
             title = stringResource(R.string.paycheck_title),
@@ -165,38 +118,116 @@ fun PaycheckJournalScreen(
                 )
                 ExportAction(
                     enabled = ui.rows.isNotEmpty(),
-                    onCsv = { scope.launch { exportCsv(context, viewModel.exportRows(), periodTitle) } },
+                    onCsv = { scope.launch { exportCsv(context, viewModel.exportRows()) } },
                     onPdf = { scope.launch { exportPdf(context, viewModel.exportRows(), periodTitle) } },
                 )
             },
         ) { padding ->
-            val phase = rememberHeldScreenPhase(ui.phase)
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(page)
-                    .padding(padding)
-                    .imePadding(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                item(contentType = "header") {
-                    JournalHeader(ui, periodTitle, viewModel, onAddForWeek)
+            JournalList(ui, periodTitle, padding, viewModel, onAdd, onAddForWeek)
+        }
+    }
+}
+
+/** "Deleted · Undo" for [UNDO_WINDOW_MS]; the row leaves the database only when it ends without Undo. */
+@Composable
+private fun UndoDeleteSnackbarEffect(viewModel: PaycheckJournalViewModel, snackbarHostState: SnackbarHostState) {
+    val deletedMessage = stringResource(R.string.paycheck_deleted)
+    val undoLabel = stringResource(R.string.common_undo)
+    LaunchedEffect(viewModel) {
+        viewModel.journalEvents.collect { event ->
+            if (event !is PaycheckJournalEvent.Deleted) return@collect
+            val result = try {
+                withTimeoutOrNull(UNDO_WINDOW_MS) {
+                    snackbarHostState.showSnackbar(deletedMessage, undoLabel, duration = SnackbarDuration.Indefinite)
                 }
-                when (phase) {
-                    ScreenPhase.Loading -> item(contentType = "status") { ScreenLoading() }
-                    ScreenPhase.Error -> item(contentType = "status") { ScreenLoadError(onRetry = viewModel::retry) }
-                    ScreenPhase.Empty -> item(contentType = "empty") {
-                        JournalEmpty(ui, onAdd = onAdd, onClearSearch = { viewModel.setSearchQuery("") })
-                    }
-                    ScreenPhase.Content -> items(ui.rows, key = { it.paycheck.id }, contentType = { "paycheck" }) { row ->
-                        PaycheckCard(
-                            row = row,
-                            modifier = Modifier.animateItem(),
-                            onClick = { viewModel.openDetail(row.paycheck) },
-                        )
-                    }
-                }
+            } catch (e: CancellationException) {
+                viewModel.commitDelete(event.id)
+                throw e
+            }
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.undoDelete(event.id)
+            } else {
+                viewModel.commitDelete(event.id)
+            }
+        }
+    }
+}
+
+@Composable
+private fun JournalSheets(ui: PaycheckJournalUiState, viewModel: PaycheckJournalViewModel, openFile: FileOpener) {
+    val editor by viewModel.editor.state.collectAsStateWithLifecycle()
+    var confirmDelete by remember { mutableStateOf<Paycheck?>(null) }
+    val attachLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) viewModel.editor.attachOriginal(uri)
+    }
+    ui.detail?.let { row ->
+        PaycheckDetailSheet(
+            row = row,
+            fileAvailable = ui.detailFileAvailable,
+            onDismiss = viewModel::closeDetail,
+            onEdit = viewModel::editFromDetail,
+            onDelete = { confirmDelete = row.paycheck },
+            onOpenFile = { openFile(row.paycheck.sourceFilePath, row.paycheck.sourceFileName) },
+        )
+    }
+    editor?.let { state ->
+        PaycheckEditorSheet(
+            editor = state,
+            isSaving = ui.isSaving,
+            controller = viewModel.editor,
+            onOpenFile = { openFile(state.sourceFilePath, state.sourceFileName) },
+            onAttachFile = { attachLauncher.launch(arrayOf("application/pdf", "image/*")) },
+        )
+    }
+    confirmDelete?.let { paycheck ->
+        DeleteConfirmDialog(
+            onConfirm = {
+                confirmDelete = null
+                viewModel.delete(paycheck)
+            },
+            onDismiss = { confirmDelete = null },
+        )
+    }
+}
+
+@Composable
+private fun JournalList(
+    ui: PaycheckJournalUiState,
+    periodTitle: String,
+    padding: PaddingValues,
+    viewModel: PaycheckJournalViewModel,
+    onAdd: () -> Unit,
+    onAddForWeek: (Int, Int) -> Unit,
+) {
+    val page = if (LocalOledDarkEnabled.current) SoftUiColors.BackgroundOled else LocalBrandPalette.current.page
+    val phase = rememberHeldScreenPhase(ui.phase)
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(page)
+            .padding(padding)
+            .imePadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item(contentType = "header") {
+            JournalHeader(ui, periodTitle, viewModel, onAddForWeek)
+        }
+        when (phase) {
+            ScreenPhase.Loading -> item(contentType = "status") { ScreenLoading() }
+
+            ScreenPhase.Error -> item(contentType = "status") { ScreenLoadError(onRetry = viewModel::retry) }
+
+            ScreenPhase.Empty -> item(contentType = "empty") {
+                JournalEmpty(ui, onAdd = onAdd, onClearSearch = { viewModel.setSearchQuery("") })
+            }
+
+            ScreenPhase.Content -> items(ui.rows, key = { it.paycheck.id }, contentType = { "paycheck" }) { row ->
+                PaycheckCard(
+                    row = row,
+                    modifier = Modifier.animateItem(),
+                    onClick = { viewModel.openDetail(row.paycheck) },
+                )
             }
         }
     }
@@ -209,13 +240,14 @@ private fun JournalHeader(
     viewModel: PaycheckJournalViewModel,
     onAddForWeek: (Int, Int) -> Unit,
 ) {
-    androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PaycheckPeriodTabs(selected = ui.selection.period, onSelect = viewModel::selectPeriod)
         if (ui.selection.hasStepper) {
             PaycheckPeriodStepper(
                 title = periodTitle,
                 onPrevious = { viewModel.stepPeriod(-1) },
                 onNext = { viewModel.stepPeriod(1) },
+                nextEnabled = ui.canStepNext,
             )
         }
         if (ui.searchOpen) {
@@ -225,7 +257,9 @@ private fun JournalHeader(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = AppTextFieldDefaults.inputColor()),
-                label = { Text(stringResource(R.string.paycheck_search_hint), color = AppTextFieldDefaults.hintColor()) },
+                label = {
+                    Text(stringResource(R.string.paycheck_search_hint), color = AppTextFieldDefaults.hintColor())
+                },
                 shape = RoundedCornerShape(14.dp),
                 colors = AppTextFieldDefaults.outlined(),
             )
@@ -262,7 +296,10 @@ private fun JournalEmpty(ui: PaycheckJournalUiState, onAdd: () -> Unit, onClearS
         },
         secondaryAction = {
             if (searching) {
-                EmptyStateSecondaryButton(label = stringResource(R.string.p0_06_paycheck_clear_search), onClick = onClearSearch)
+                EmptyStateSecondaryButton(
+                    label = stringResource(R.string.p0_06_paycheck_clear_search),
+                    onClick = onClearSearch,
+                )
             }
         },
     )

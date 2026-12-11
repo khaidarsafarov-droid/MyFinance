@@ -10,17 +10,11 @@ import com.truckerload.domain.paycheck.PaycheckDates
  */
 internal object PaycheckFormBuilder {
 
-    fun build(
-        form: AddPaycheckUiState,
-        amount: Double,
-        replacedId: Int?,
-        copiedPath: String?,
-        week: Triple<String, String, String>,
-    ): Paycheck {
+    fun build(form: AddPaycheckUiState, amount: Double, path: String?, week: Triple<String, String, String>): Paycheck {
         val details = form.details
-        val hasFile = copiedPath != null
+        val hasFile = path != null
         return Paycheck(
-            id = replacedId ?: 0,
+            id = 0,
             weekNumber = form.weekNumber,
             year = form.year,
             weekLabel = week.third,
@@ -32,7 +26,7 @@ internal object PaycheckFormBuilder {
             rawExtractedText = form.rawExtractedText,
             sourceFileName = form.sourceFileName?.takeIf { hasFile },
             addedAt = form.recordedAtMillis,
-            sourceFilePath = copiedPath,
+            sourceFilePath = path,
             company = details.companyValue(),
             notes = details.notesValue(),
             depositDate = form.recordedAtMillis,

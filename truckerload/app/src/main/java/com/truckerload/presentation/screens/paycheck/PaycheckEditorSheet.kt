@@ -52,7 +52,8 @@ fun PaycheckEditorSheet(
     if (showDatePicker) {
         JournalDatePickerDialog(
             recordedAtMillis = editor.depositDate,
-            initialDateMillis = dateStringToUtcDatePickerMillis(formatIsoDate(editor.depositDate)) ?: editor.depositDate,
+            initialDateMillis = dateStringToUtcDatePickerMillis(formatIsoDate(editor.depositDate))
+                ?: editor.depositDate,
             onDismiss = { showDatePicker = false },
             onConfirm = controller::setDepositDay,
         )
@@ -70,72 +71,97 @@ fun PaycheckEditorSheet(
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(stringResource(R.string.paycheck_edit_title), style = MaterialTheme.typography.titleLarge, color = tc.TextPrimary)
-            Text(
-                text = stringResource(
-                    R.string.paycheck_edit_week,
-                    editor.paycheck.weekNumber,
-                    paycheckWeekTitle(editor.paycheck),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = tc.TextSecondary,
-            )
-            OutlinedTextField(
-                value = editor.netText,
-                onValueChange = { value -> controller.update { it.copy(netText = value) } },
-                label = { Text(stringResource(R.string.paycheck_net_amount)) },
-                keyboardOptions = formKeyboard(KeyboardType.Decimal),
+            EditorAmounts(editor, controller)
+            TlOutlinedButton(
+                onClick = { showDatePicker = true },
+                enabled = !isSaving,
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                isError = editor.error != null,
-                supportingText = errorSupport(if (editor.error != null) R.string.common_amount_must_be_positive else null),
-                colors = AppTextFieldDefaults.outlined(),
-            )
-            PaycheckDetailInputs(
-                details = editor.details,
-                error = editor.detailError,
-                onChange = controller::updateDetails,
-            )
-            TlOutlinedButton(onClick = { showDatePicker = true }, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
+            ) {
                 Text(stringResource(R.string.paycheck_pay_date_value, formatDateForDisplay(editor.depositDate)))
             }
-            editor.sourceFileName?.takeIf { it.isNotBlank() }?.let { name ->
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (editor.fileAvailable) tc.AccentPrimary else tc.TextSecondary,
-                )
-            }
-            if (editor.fileAvailable) {
-                TlOutlinedButton(onClick = onOpenFile, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.paycheck_open_file))
-                }
-            }
-            if (editor.showFileMissing) {
-                Text(
-                    text = stringResource(R.string.paycheck_file_missing),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tc.TextSecondary,
-                )
-            }
-            TlOutlinedButton(onClick = onAttachFile, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.paycheck_attach_file))
-            }
-            if (editor.attachFailed) {
-                Text(stringResource(R.string.paycheck_attach_failed), color = tc.AccentExpense, style = MaterialTheme.typography.bodySmall)
-            }
-            editor.actionErrorRes?.let { res ->
-                Text(stringResource(res), color = tc.AccentExpense, style = MaterialTheme.typography.bodySmall)
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TlTextButton(onClick = controller::dismiss, enabled = !isSaving, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-                TlButton(onClick = { controller.save() }, enabled = !isSaving, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.common_save))
-                }
-            }
+            EditorFile(editor, isSaving, onOpenFile, onAttachFile)
+            EditorButtons(isSaving, controller)
+        }
+    }
+}
+
+@Composable
+private fun EditorAmounts(editor: PaycheckEditorState, controller: PaycheckEditorActions) {
+    val tc = LocalTruckColors.current
+    Text(
+        text = stringResource(R.string.paycheck_edit_title),
+        style = MaterialTheme.typography.titleLarge,
+        color = tc.TextPrimary,
+    )
+    Text(
+        text = stringResource(
+            R.string.paycheck_edit_week,
+            editor.paycheck.weekNumber,
+            paycheckWeekTitle(editor.paycheck),
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = tc.TextSecondary,
+    )
+    OutlinedTextField(
+        value = editor.netText,
+        onValueChange = { value -> controller.update { it.copy(netText = value) } },
+        label = { Text(stringResource(R.string.paycheck_net_amount)) },
+        keyboardOptions = formKeyboard(KeyboardType.Decimal),
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        isError = editor.error != null,
+        supportingText = errorSupport(R.string.common_amount_must_be_positive.takeIf { editor.error != null }),
+        colors = AppTextFieldDefaults.outlined(),
+    )
+    PaycheckDetailInputs(details = editor.details, error = editor.detailError, onChange = controller::updateDetails)
+}
+
+@Composable
+private fun EditorFile(editor: PaycheckEditorState, isSaving: Boolean, onOpen: () -> Unit, onAttach: () -> Unit) {
+    val tc = LocalTruckColors.current
+    editor.sourceFileName?.takeIf { it.isNotBlank() }?.let { name ->
+        Text(
+            text = name,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (editor.fileAvailable) tc.AccentPrimary else tc.TextSecondary,
+        )
+    }
+    if (editor.fileAvailable) {
+        TlOutlinedButton(onClick = onOpen, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.paycheck_open_file))
+        }
+    }
+    if (editor.showFileMissing) {
+        Text(
+            text = stringResource(R.string.paycheck_file_missing),
+            style = MaterialTheme.typography.bodySmall,
+            color = tc.TextSecondary,
+        )
+    }
+    TlOutlinedButton(onClick = onAttach, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.paycheck_attach_file))
+    }
+    if (editor.attachFailed) {
+        Text(
+            text = stringResource(R.string.paycheck_attach_failed),
+            color = tc.AccentExpense,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    editor.actionErrorRes?.let { res ->
+        Text(stringResource(res), color = tc.AccentExpense, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun EditorButtons(isSaving: Boolean, controller: PaycheckEditorActions) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TlTextButton(onClick = controller::dismiss, enabled = !isSaving, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.common_cancel))
+        }
+        TlButton(onClick = { controller.save() }, enabled = !isSaving, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.common_save))
         }
     }
 }

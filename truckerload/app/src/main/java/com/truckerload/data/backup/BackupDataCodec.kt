@@ -21,6 +21,7 @@ object BackupDataCodec {
         .disableHtmlEscaping()
         .registerTypeAdapter(Money::class.java, MoneyBackupAdapter)
         .registerTypeAdapter(UnitPrice::class.java, UnitPriceBackupAdapter)
+        .registerTypeAdapterFactory(PaycheckBackupAdapterFactory)
         .create()
 
     private val utf8Bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())

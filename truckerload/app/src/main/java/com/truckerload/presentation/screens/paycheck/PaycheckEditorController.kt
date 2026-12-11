@@ -139,15 +139,12 @@ class PaycheckEditorController(
     fun save(onSaved: (Paycheck) -> Unit) {
         val current = _state.value ?: return
         val error = PaycheckSalaryFields.validate(current.netText)
-        if (error != null) {
-            _state.value = current.copy(error = error)
+        val badField = current.details.invalidField()
+        val net = PaycheckSalaryFields.parseAmount(current.netText)
+        if (error != null || badField != null || net == null) {
+            _state.value = current.copy(error = error, detailError = badField)
             return
         }
-        current.details.invalidField()?.let { field ->
-            _state.value = current.copy(detailError = field)
-            return
-        }
-        val net = PaycheckSalaryFields.parseAmount(current.netText) ?: return
         scope.launchExclusive(
             isSaving,
             TAG,

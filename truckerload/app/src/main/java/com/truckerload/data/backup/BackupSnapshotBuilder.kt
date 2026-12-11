@@ -45,6 +45,7 @@ object BackupSnapshotBuilder {
             diesel = diesel,
             maintenanceTasks = tasks.map { it.toBackup() },
             maintenanceArchive = archive.map { it.toBackup() },
+            odometerCalibration = maintenanceDao.getCalibration()?.toDomain()?.let(BackupOdometerCalibration::from),
             appSettings = settings,
             miscExpenses = db.miscExpenseDao().getAll().map(BackupMiscExpense::from),
             perDiemOverrides = db.perDiemDayOverrideDao().getAll().map(BackupPerDiemOverride::from),
@@ -119,6 +120,8 @@ object BackupSnapshotBuilder {
         odometerAtStart = odometerAtStart,
         dueDate = dueDate,
         repeatIntervalDays = repeatIntervalDays,
+        intervalDays = repeatIntervalDays,
+        snoozeMiles = snoozeMiles.takeIf { it > 0L },
         isCompleted = isCompleted,
         completedAt = completedAt,
         notifiedAt = notifiedAt,
@@ -135,5 +138,7 @@ object BackupSnapshotBuilder {
         photoPath = photoPath,
         ocrText = ocrText,
         createdAt = createdAt,
+        odometer = odometer,
+        category = category,
     )
 }

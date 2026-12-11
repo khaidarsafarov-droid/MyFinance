@@ -8,6 +8,7 @@ import androidx.room.Update
 import com.truckerload.data.local.entities.MaintenanceArchiveEntity
 import com.truckerload.data.local.entities.MaintenancePhotoEntity
 import com.truckerload.data.local.entities.MaintenanceTaskEntity
+import com.truckerload.data.local.entities.OdometerCalibrationEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -96,4 +97,16 @@ interface MaintenanceDao {
 
     @Query("DELETE FROM maintenance_photos")
     suspend fun deleteAllPhotos()
+
+    @Query("SELECT * FROM odometer_calibration WHERE id = 1 LIMIT 1")
+    fun watchCalibration(): Flow<OdometerCalibrationEntity?>
+
+    @Query("SELECT * FROM odometer_calibration WHERE id = 1 LIMIT 1")
+    suspend fun getCalibration(): OdometerCalibrationEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCalibration(calibration: OdometerCalibrationEntity)
+
+    @Query("DELETE FROM odometer_calibration")
+    suspend fun deleteCalibration()
 }

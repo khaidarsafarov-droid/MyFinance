@@ -7,7 +7,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import kotlin.math.roundToLong
 
 /**
@@ -217,43 +216,17 @@ object MaintenanceMileageUseCase {
 
     /**
      * Same result as the list overload when [counted] is the SQL sum over
-     * [serviceWindow] for this task. DATE tasks ignore [counted].
+     * [serviceWindow] for this task.
+     *
+     * [currentOdometer] is the truck's estimated odometer from the newest real reading
+     * ([MaintenanceOdometer.estimate]). When given it replaces `base + counted` for the mileage
+     * target. A reminder with both a mileage target and a date is due by whichever comes first.
      */
     @Suppress("MaxLineLength")
-    fun progressForTask(task: MaintenanceTask, counted: ServiceMiles, today: LocalDate = LocalDate.now()): MaintenanceProgress =
-        when (task.reminderType) {
-            MaintenanceReminderType.MILES -> {
-                val base = (task.odometerAtStart ?: 0.0).roundToLong().coerceAtLeast(0L)
-                val interval = (task.intervalMiles ?: 0.0).roundToLong().coerceAtLeast(0L)
-                val snap = snapshot(base, interval, counted)
-                MaintenanceProgress(
-                    task = task,
-                    milesDrivenSinceStart = snap.milesSinceService.toDouble(),
-                    estimatedOdometer = snap.currentOdometer.toDouble(),
-                    targetOdometer = snap.targetOdometer.toDouble(),
-                    milesRemaining = snap.remainingMiles.coerceAtLeast(0L).toDouble(),
-                    daysRemaining = null,
-                    isDue = snap.isUrgent,
-                    loadsCounted = snap.loadCount,
-                    progressFraction = snap.progressFraction,
-                )
-            }
-
-            MaintenanceReminderType.DATE -> {
-                val due = task.dueDate?.let { runCatching { LocalDate.parse(it.take(10), iso) }.getOrNull() }
-                val daysLeft = due?.let { ChronoUnit.DAYS.between(today, it) }
-                val isDue = due != null && !today.isBefore(due)
-                MaintenanceProgress(
-                    task = task,
-                    milesDrivenSinceStart = 0.0,
-                    estimatedOdometer = task.odometerAtStart,
-                    targetOdometer = null,
-                    milesRemaining = null,
-                    daysRemaining = daysLeft,
-                    isDue = isDue,
-                    loadsCounted = 0,
-                    progressFraction = 0f,
-                )
-            }
-        }
+    fun progressForTask(
+        task: MaintenanceTask,
+        counted: ServiceMiles,
+        today: LocalDate = LocalDate.now(),
+        currentOdometer: Long? = null,
+    ): MaintenanceProgress = MaintenanceDueRules.progress(task, counted, today, currentOdometer)
 }

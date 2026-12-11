@@ -31,6 +31,8 @@ data class BackupData(
     val maintenanceArchive: List<BackupMaintenanceArchive> = emptyList(),
     /** Photos attached to service visits. Null = file predates the field. */
     val maintenancePhotos: List<BackupMaintenancePhoto>? = null,
+    /** Last "Update odometer" reading `{ value, at }`. Null = not set or the file predates it. */
+    val odometerCalibration: BackupOdometerCalibration? = null,
     val appSettings: BackupAppSettings? = null,
     /** Null = this file predates the field; restore keeps the local rows. */
     val miscExpenses: List<BackupMiscExpense>? = null,

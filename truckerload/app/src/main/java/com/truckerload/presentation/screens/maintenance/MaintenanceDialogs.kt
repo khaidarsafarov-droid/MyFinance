@@ -1,23 +1,19 @@
 package com.truckerload.presentation.screens.maintenance
 
-import com.truckerload.presentation.components.OverlayCloseButton
-import com.truckerload.presentation.icons.AppIcons
-
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import com.truckerload.domain.model.MaintenanceVisitPhoto
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -29,8 +25,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,14 +34,17 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.truckerload.R
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
-import com.truckerload.presentation.components.TlTextButton as TextButton
+import com.truckerload.domain.model.MaintenanceVisitPhoto
+import com.truckerload.presentation.components.OverlayCloseButton
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalTruckColors
-import java.io.File
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
 import com.truckerload.utils.utcDatePickerMillisToDateString
+import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @Composable
 internal fun PhotoSourceDialog(
@@ -223,6 +222,8 @@ internal fun errorText(key: String): String = when (key) {
     "invalid_amount" -> stringResource(R.string.maintenance_error_amount)
 
     "empty_lines" -> stringResource(R.string.maintenance_error_empty_lines)
+
+    "no_target" -> stringResource(R.string.maintenance_error_no_target)
 
     else -> stringResource(R.string.common_save_failed)
 }

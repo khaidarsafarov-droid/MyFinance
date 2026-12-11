@@ -23,8 +23,10 @@ data class PaycheckDetailFields(
 
     fun deductionsMoney(): Money? = money(deductions)
 
-    fun milesValue(): Double? =
-        miles.takeIf { it.isNotBlank() }?.let { DecimalInput.parse(it, NumberKind.MILES) }?.takeIf { it > 0.0 }
+    fun milesValue(): Double? {
+        if (miles.isBlank()) return null
+        return DecimalInput.parse(miles, NumberKind.MILES)?.takeIf { it > 0.0 }
+    }
 
     fun companyValue(): String? = company.trim().takeIf { it.isNotEmpty() }
 
@@ -50,22 +52,20 @@ data class PaycheckDetailFields(
         )
 
         /** A parsed statement fills every field it found; [current] keeps notes (never on a statement). */
-        fun fromParse(result: PaycheckParseResult, current: PaycheckDetailFields): PaycheckDetailFields =
-            PaycheckDetailFields(
-                gross = result.grossAmount?.let(PaycheckSalaryFields::formatAmount).orEmpty(),
-                deductions = result.deductionsAmount?.let(PaycheckSalaryFields::formatAmount).orEmpty(),
-                miles = result.miles?.let(::formatMiles).orEmpty(),
-                company = result.company ?: current.company,
-                notes = current.notes,
-            )
+        fun fromParse(result: PaycheckParseResult, current: PaycheckDetailFields) = PaycheckDetailFields(
+            gross = result.grossAmount?.let(PaycheckSalaryFields::formatAmount).orEmpty(),
+            deductions = result.deductionsAmount?.let(PaycheckSalaryFields::formatAmount).orEmpty(),
+            miles = result.miles?.let(::formatMiles).orEmpty(),
+            company = result.company ?: current.company,
+            notes = current.notes,
+        )
 
         fun formatMiles(miles: Double): String =
             if (miles % 1.0 == 0.0) miles.toLong().toString() else "%.1f".format(java.util.Locale.US, miles)
 
         private fun money(raw: String): Money? {
-            if (raw.isBlank()) return null
-            val value = DecimalInput.parse(raw) ?: return null
-            return if (value < 0.0) null else Money.fromDollars(value)
+            val value = if (raw.isBlank()) null else DecimalInput.parse(raw)
+            return value?.takeIf { it >= 0.0 }?.let(Money::fromDollars)
         }
     }
 }

@@ -91,7 +91,7 @@ object MaintenanceReminderPlanner {
         task.intervalMiles?.toString().orEmpty(),
         task.repeatIntervalDays?.toString().orEmpty(),
         task.isCompleted.toString(),
-    ).joinToString("|")
+    ).joinToString("|") + if (task.snoozeMiles > 0L) "|s${task.snoozeMiles}" else ""
 
     /** Drop snooze / fired-cycle when the reminder itself was edited. */
     fun effectiveState(task: MaintenanceTask, state: FireState): FireState {

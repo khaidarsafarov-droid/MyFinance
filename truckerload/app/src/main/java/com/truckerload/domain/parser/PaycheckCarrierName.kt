@@ -33,9 +33,8 @@ internal object PaycheckCarrierName {
             ?.let(::clean)
     }
 
-    private fun clean(raw: String): String? =
-        raw.trim().trimEnd(',', ';', '.').replace(Regex("""\s+"""), " ")
-            .takeIf { it.length in MIN_LENGTH..MAX_LENGTH }
+    private fun clean(raw: String): String? = raw.trim().trimEnd(',', ';', '.').replace(Regex("""\s+"""), " ")
+        .takeIf { it.length in MIN_LENGTH..MAX_LENGTH }
 
     private const val HEADER_WINDOW = 8
     private const val MIN_LENGTH = 3

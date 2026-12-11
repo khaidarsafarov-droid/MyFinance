@@ -10,9 +10,9 @@ import com.truckerload.utils.PaycheckExportShare
 import com.truckerload.utils.formatDateForDisplay
 import com.truckerload.utils.formatUsOrderWeekRange
 
-internal suspend fun exportCsv(context: Context, rows: List<Paycheck>, periodTitle: String) {
+internal suspend fun exportCsv(context: Context, rows: List<Paycheck>) {
     if (rows.isEmpty()) return
-    val file = PaycheckExportShare.writeCsv(context, rows, periodTitle)
+    val file = PaycheckExportShare.writeCsv(context, rows)
     PaycheckExportShare.share(context, file, "text/csv")
 }
 
@@ -42,6 +42,9 @@ internal fun pdfLines(context: Context, rows: List<Paycheck>): List<String> {
             p.company?.takeIf { it.isNotBlank() },
             context.getString(R.string.paycheck_pdf_net, MoneyFormat.formatCurrency(p.netAmount, 2)),
             p.grossAmount?.let { context.getString(R.string.paycheck_gross_line, MoneyFormat.formatCurrency(it, 2)) },
+            PaycheckMath.deductions(p)?.let {
+                context.getString(R.string.paycheck_deductions_short, MoneyFormat.formatCurrency(it, 2))
+            },
             PaycheckMath.netPerMile(p)?.let { context.getString(R.string.paycheck_per_mile_value, it) },
         ).joinToString(" · ")
     }

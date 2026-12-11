@@ -14,8 +14,11 @@ interface PaycheckDao {
     @Query("SELECT * FROM paychecks ORDER BY addedAt DESC")
     fun getAllPaychecks(): Flow<List<PaycheckEntity>>
 
-    /** Latest paycheck of the week (several may exist since v47). */
-    @Query("SELECT * FROM paychecks WHERE weekNumber = :weekNumber AND year = :year ORDER BY addedAt DESC, id DESC LIMIT 1")
+    /** Latest paycheck of the week (several may exist since v48). */
+    @Query(
+        "SELECT * FROM paychecks WHERE weekNumber = :weekNumber AND year = :year " +
+            "ORDER BY addedAt DESC, id DESC LIMIT 1",
+    )
     suspend fun getPaycheckForWeek(weekNumber: Int, year: Int): PaycheckEntity?
 
     @Query("SELECT * FROM paychecks WHERE weekNumber = :weekNumber AND year = :year ORDER BY addedAt DESC, id DESC")
