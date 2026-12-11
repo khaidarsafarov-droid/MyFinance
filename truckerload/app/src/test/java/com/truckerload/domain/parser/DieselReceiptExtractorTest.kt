@@ -154,8 +154,27 @@ class DieselReceiptExtractorTest {
 
     @Test
     fun cityWithoutCommaIsKept() {
-        val fields = DieselReceiptExtractor.extract("PILOT\nKNOXVILLE TN 37918\nGALLONS 10\nPRICE/GAL 4.00")
-        assertTrue(fields.location!!.contains("KNOXVILLE TN"))
+        val fields = DieselReceiptExtractor.extract(
+            """
+            PILOT
+            DRIVER ID 12345
+            KNOXVILLE TN 37918
+            GALLONS 100
+            PRICE/GAL 3.80
+            TOTAL ${'$'}380.00
+            """.trimIndent(),
+        )
+        val location = fields.location!!
+        assertTrue(location.contains("KNOXVILLE TN"))
+        assertFalse(location.contains("\n"))
+        assertFalse(location.contains("DRIVER ID"))
+    }
+
+    @Test
+    fun largeFillNeedsReview() {
+        val fields = DieselReceiptExtractor.extract("GALLONS 450.000\nPRICE/GAL 4.000\nTOTAL ${'$'}1800.00")
+        assertEquals(ReviewDecision.NEEDS_REVIEW, fields.decision)
+        assertTrue(fields.uncertainFields.contains("gallons"))
     }
 
     @Test

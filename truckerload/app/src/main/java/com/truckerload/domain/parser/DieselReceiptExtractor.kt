@@ -179,24 +179,38 @@ object DieselReceiptExtractor {
     /** List price stays the pump price. A discounted total does not replace it. */
     private fun assess(fields: DieselReceiptFields): DieselReceiptFields {
         if (!fields.hasAnyField) return fields
-        val effective = fields.discountPricePerGallon ?: fields.pricePerGallon
         val score = when {
-            fields.gallons != null && effective != null && fields.totalAmount != null ->
-                AmountCrossCheck.productConfidence(fields.gallons, effective, fields.totalAmount)
+            fields.gallons != null && fields.totalAmount != null &&
+                (fields.pricePerGallon != null || fields.discountPricePerGallon != null) -> {
+                val listScore = fields.pricePerGallon?.let {
+                    AmountCrossCheck.productConfidence(fields.gallons, it, fields.totalAmount)
+                } ?: 0.0
+                val discScore = fields.discountPricePerGallon?.let {
+                    AmountCrossCheck.productConfidence(fields.gallons, it, fields.totalAmount)
+                } ?: 0.0
+                maxOf(listScore, discScore)
+            }
             fields.gallons != null && fields.pricePerGallon != null -> 0.80
             else -> 0.70
         }
+        val largeFill = fields.gallons != null && fields.gallons > LARGE_FILL_GALLONS
         val uncertain = buildList {
             if (score < ParseConfidence.AUTO_ACCEPT_MIN) {
                 if (fields.gallons != null) add("gallons")
                 if (fields.pricePerGallon != null) add("pricePerGallon")
                 if (fields.totalAmount != null) add("totalAmount")
             }
-            if (fields.gallons != null && fields.gallons > LARGE_FILL_GALLONS) add("gallons")
+            if (largeFill) add("gallons")
+        }
+        val scored = ParseConfidence.decide(score, hasParsedValue = true)
+        val decision = if (largeFill && scored == ReviewDecision.AUTO_ACCEPT) {
+            ReviewDecision.NEEDS_REVIEW
+        } else {
+            scored
         }
         return fields.copy(
             confidence = score,
-            decision = ParseConfidence.decide(score, hasParsedValue = true),
+            decision = decision,
             uncertainFields = uncertain.distinct(),
         )
     }
@@ -342,8 +356,9 @@ object DieselReceiptExtractor {
     private val metaLine = Regex("""(?i)\b(?:pump|lane|store|card|auth|tran|invoice)\b""")
     private val defItem = Regex("""(?i)\b(?:def|adblue|ad[\s-]?blue)\b|diesel\s*exhaust""")
     private val cityStateLoose = Regex(
-        """\b([A-Z][A-Za-z]+(?:[\s\-'][A-Z][A-Za-z]+)*)\s+([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?\b""",
+        """^\s*([A-Z][A-Za-z]+(?:[ \t\-'][A-Z][A-Za-z]+)*)[ \t]+([A-Z]{2})[ \t]+(\d{5}(?:-\d{4})?|[A-Z]\d[A-Z][ \t]?\d[A-Z]\d)\s*$""",
     )
+    private val nonLocationCue = Regex("""(?i)\b(?:id|driver|trans|auth|store|card|pump|lane|invoice|unit|truck)\b""")
 
     private fun isDefItem(line: String): Boolean = defItem.containsMatchIn(line)
 
@@ -354,9 +369,12 @@ object DieselReceiptExtractor {
     }
 
     private fun cityStateWithoutComma(text: String): String? =
-        cityStateLoose.findAll(text).firstOrNull { match ->
-            match.groupValues[2] in StateCodes.all
-        }?.value
+        text.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !nonLocationCue.containsMatchIn(it) }
+            .mapNotNull { line -> cityStateLoose.matchEntire(line) }
+            .firstOrNull { match -> match.groupValues[2] in StateCodes.all }
+            ?.value
 
     private const val GRADE_GALLONS_MAX = 9.0
     private const val GALLONS_MIN = 0.1

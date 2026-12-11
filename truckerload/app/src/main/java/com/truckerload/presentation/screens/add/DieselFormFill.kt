@@ -24,6 +24,14 @@ object DieselFormFill {
         rawText: String,
         labels: DieselScanLabels,
     ): AddDieselUiState {
+        if (fields.decision == ReviewDecision.REJECT) {
+            return state.copy(
+                rawExtractedText = rawText,
+                isScanning = false,
+                scanMessage = labels.noneMessage,
+                error = null,
+            )
+        }
         val found = buildList {
             if (fields.gallons != null) add(labels.gallons)
             if (fields.pricePerGallon != null) add(labels.price)
