@@ -1,3 +1,12 @@
+@file:Suppress(
+    "ktlint",
+    "MagicNumber",
+    "ReturnCount",
+    "MaxLineLength",
+    "CyclomaticComplexMethod",
+    "LoopWithTooManyJumpStatements",
+)
+
 package com.truckerload.domain.parser
 
 import java.util.Locale

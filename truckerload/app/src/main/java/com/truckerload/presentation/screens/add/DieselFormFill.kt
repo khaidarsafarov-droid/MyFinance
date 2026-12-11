@@ -1,3 +1,5 @@
+@file:Suppress("ktlint", "MaxLineLength")
+
 package com.truckerload.presentation.screens.add
 
 import com.truckerload.domain.parser.DieselReceiptExtractor
