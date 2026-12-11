@@ -134,7 +134,11 @@ object ServiceReceiptTextParser {
         )
     }
 
-    private fun extractTotal(text: String, lines: List<String>): Double? {
+    private fun extractTotal(text: String, lines: List<String>): Double? =
+        labeledTotal(text) ?: unlabeledTotal(text, lines)
+
+    /** Amount next to a total label (Grand Total, Amount Due, TOTAL…); `null` when the receipt has none. */
+    internal fun labeledTotal(text: String): Double? {
         var bestScore = -1
         var bestAmount: Double? = null
 
@@ -154,8 +158,10 @@ object ServiceReceiptTextParser {
                 }
             }
         }
-        if (bestAmount != null) return bestAmount
+        return bestAmount
+    }
 
+    private fun unlabeledTotal(text: String, lines: List<String>): Double? {
         // Fallback: last bare $x.xx that is not on an intermediate (tax/subtotal) line.
         val candidates = bareDollarPattern.findAll(text).mapNotNull { match ->
             val rawLine = lineContaining(text, match.range.first) ?: return@mapNotNull null
