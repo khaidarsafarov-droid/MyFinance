@@ -1,7 +1,8 @@
-@file:Suppress("MagicNumber", "ReturnCount", "MaxLineLength")
+@file:Suppress("MagicNumber", "ReturnCount", "MaxLineLength", "CyclomaticComplexMethod")
 
 package com.truckerload.domain.parser
 
+import java.time.DateTimeException
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -23,6 +24,7 @@ internal object MultilingualDate {
 
     private val relative = listOf(
         "послезавтра|pasado mañana|pasado manana|indinga" to 2L,
+        "вчера|yesterday|ayer|kecha" to -1L,
         "сегодня|today|hoy|bugun|bugün" to 0L,
         "завтра|tomorrow|mañana|manana|ertaga" to 1L,
     )
@@ -41,9 +43,17 @@ internal object MultilingualDate {
     private val dot = Regex("(?<![\\d$.,])(\\d{2})\\.(\\d{2})(?:\\.(\\d{4}|\\d{2}))?(?![\\d.])")
 
     private val monthNames = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
-    private const val MONTH_WORD = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?"
-    private val monthDay = Regex("$LETTERS$MONTH_WORD\\s+(\\d{1,2})(?![\\d:])", RegexOption.IGNORE_CASE)
-    private val dayMonth = Regex("(?<![\\d$.,])(\\d{1,2})\\s+$MONTH_WORD$END", RegexOption.IGNORE_CASE)
+    private const val MONTH_WORD =
+        "(january|february|march|april|may|june|july|august|september|sept|october|november|december|" +
+            "jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)"
+    private val monthDay = Regex(
+        "$LETTERS$MONTH_WORD\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,)?(?:\\s+(\\d{4}))?(?![\\d:])(?!\\s*[ap]\\.?m\\b)",
+        RegexOption.IGNORE_CASE,
+    )
+    private val dayMonth = Regex(
+        "(?<![\\d\$.,])(\\d{1,2})(?:st|nd|rd|th)?\\s+$MONTH_WORD\\.?(?:,?\\s+(\\d{4}))?$END",
+        RegexOption.IGNORE_CASE,
+    )
 
     /** [tier] 0 = an explicit date or a today/tomorrow word, 1 = a bare weekday name (only used when nothing else). */
     private class Hit(val position: Int, val date: LocalDate, val tier: Int = 0)
@@ -93,13 +103,18 @@ internal object MultilingualDate {
 
     private fun addMonthNameHits(text: String, today: LocalDate, hits: MutableList<Hit>) {
         monthDay.findAll(text).forEach { m ->
-            dateOf(today, monthNames.indexOf(m.groupValues[1].lowercase()) + 1, m.groupValues[2].toInt(), "")
+            dateOf(today, monthNumber(m.groupValues[1]), m.groupValues[2].toInt(), m.groupValues[3])
                 ?.let { hits += Hit(m.range.first, it) }
         }
         dayMonth.findAll(text).forEach { m ->
-            dateOf(today, monthNames.indexOf(m.groupValues[2].lowercase()) + 1, m.groupValues[1].toInt(), "")
+            dateOf(today, monthNumber(m.groupValues[2]), m.groupValues[1].toInt(), m.groupValues[3])
                 ?.let { hits += Hit(m.range.first, it) }
         }
+    }
+
+    private fun monthNumber(token: String): Int {
+        val key = token.lowercase().take(3)
+        return monthNames.indexOf(key) + 1
     }
 
     private fun nextWeekday(today: LocalDate, day: DayOfWeek): LocalDate =
@@ -109,9 +124,27 @@ internal object MultilingualDate {
         if (month !in 1..MAX_MONTH || day !in 1..MAX_DAY) return null
         if (yearText.isNotEmpty()) {
             val year = yearText.toInt().let { if (it < 100) it + TWO_DIGIT_YEAR_BASE else it }
-            return runCatching { LocalDate.of(year, month, day) }.getOrNull()
+            // "Nov 27 0800" is a time, not the year 800.
+            if (year !in CalendarDates.MIN_YEAR..CalendarDates.MAX_YEAR) return dateOf(today, month, day, "")
+            return try {
+                LocalDate.of(year, month, day)
+            } catch (_: DateTimeException) {
+                null
+            }
         }
-        val thisYear = runCatching { LocalDate.of(today.year, month, day) }.getOrNull() ?: return null
-        return if (thisYear.isBefore(today.minusDays(STALE_DAYS))) thisYear.plusYears(1) else thisYear
+        if (month == 2 && day == 29) {
+            return CalendarDates.resolveYear(month, day, today, maxFutureDays = 400)
+        }
+        val thisYear = try {
+            LocalDate.of(today.year, month, day)
+        } catch (_: DateTimeException) {
+            return null
+        }
+        if (today.monthValue == 1 && month == 12 && thisYear.isAfter(today)) {
+            return LocalDate.of(today.year - 1, month, day)
+        }
+        if (!thisYear.isBefore(today.minusDays(STALE_DAYS))) return thisYear
+        val rolled = thisYear.plusYears(1)
+        return if (rolled.monthValue == month && rolled.dayOfMonth == day) rolled else null
     }
 }

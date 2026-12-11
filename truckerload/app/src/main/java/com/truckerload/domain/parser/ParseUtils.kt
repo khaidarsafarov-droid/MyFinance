@@ -1,3 +1,5 @@
+@file:Suppress("ktlint", "MaxLineLength")
+
 package com.truckerload.domain.parser
 
 import java.util.Calendar
@@ -70,42 +72,63 @@ internal object ParseUtils {
     ): String {
         if (raw.isNullOrBlank()) return ""
         val trimmed = raw.trim()
-        val iso = Regex("""(\d{4})-(\d{2})-(\d{2})""")
-        iso.find(trimmed)?.let { return it.value }
-
-        val eu = Regex("""(\d{2})\.(\d{2})\.(\d{4})""")
-        eu.find(trimmed)?.let {
-            val (d, m, y) = it.destructured
-            return "$y-$m-$d"
+        val iso = Regex("""(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)""")
+        iso.findAll(trimmed).forEach {
+            val year = it.groupValues[1].toIntOrNull() ?: return@forEach
+            val month = it.groupValues[2].toIntOrNull() ?: return@forEach
+            val day = it.groupValues[3].toIntOrNull() ?: return@forEach
+            return CalendarDates.isoOrNull(year, month, day) ?: return@forEach
         }
 
-        // DD-MM-YY or DD-MM-YYYY with dashes/slashes (day-first when day > 12).
-        val dashed = Regex("""(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})""")
-        dashed.find(trimmed)?.let {
-            val a = it.groupValues[1].toIntOrNull() ?: return@let
-            val b = it.groupValues[2].toIntOrNull() ?: return@let
-            val yearRaw = it.groupValues[3]
+        // Dotted numeric dates. Both parts ≤ 12 stay day/month. A month above 12 is a US date
+        // whose slashes were read as dots (07.21.2026 → 21 July).
+        val dotted = Regex("""(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)""")
+        dotted.findAll(trimmed).forEach {
+            val a = it.groupValues[1].toIntOrNull() ?: return@forEach
+            val b = it.groupValues[2].toIntOrNull() ?: return@forEach
+            val year = it.groupValues[3].toIntOrNull() ?: return@forEach
+            val (month, day) = when {
+                b > 12 && a in 1..12 -> a to b
+                else -> b to a
+            }
+            CalendarDates.isoOrNull(year, month, day)?.let { isoDate -> return isoDate }
+        }
+
+        // Same separator twice. A 3-digit "year" (24/7/365) and mixed ./- are not dates.
+        val dashed = Regex("""(?<!\d)(\d{1,2})([./-])(\d{1,2})\2(\d{2}|\d{4})(?!\d)""")
+        dashed.findAll(trimmed).forEach {
+            val a = it.groupValues[1].toIntOrNull() ?: return@forEach
+            val separator = it.groupValues[2]
+            val b = it.groupValues[3].toIntOrNull() ?: return@forEach
+            val yearRaw = it.groupValues[4]
             val year = when (yearRaw.length) {
-                4 -> yearRaw.toIntOrNull() ?: defaultYear
-                2 -> 2000 + (yearRaw.toIntOrNull() ?: (defaultYear % 100))
-                else -> defaultYear
+                4 -> yearRaw.toIntOrNull() ?: return@forEach
+                2 -> 2000 + (yearRaw.toIntOrNull() ?: return@forEach)
+                else -> return@forEach
             }
             val (month, day) = when {
-                a > 12 && b in 1..12 -> b to a // DD/MM
-                b > 12 && a in 1..12 -> a to b // MM/DD
-                preferDayFirst -> b to a // the document writes dates day-first
-                else -> a to b // default US MM/DD
+                a > 12 && b in 1..12 -> b to a
+                b > 12 && a in 1..12 -> a to b
+                separator == "." -> b to a
+                preferDayFirst -> b to a
+                else -> a to b
             }
-            if (month !in 1..12 || day !in 1..31) return@let
-            return "%04d-%02d-%02d".format(year, month, day)
+            CalendarDates.isoOrNull(year, month, day)?.let { isoDate -> return isoDate }
         }
 
-        val us = Regex("""(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?""")
-        us.find(trimmed)?.let {
-            val monthNum = it.groupValues[1].toIntOrNull() ?: return@let
-            val dayNum = it.groupValues[2].toIntOrNull() ?: return@let
-            val month = it.groupValues[1].padStart(2, '0')
-            val day = it.groupValues[2].padStart(2, '0')
+        val us = Regex("""(?<![\d/])(\d{1,2})/(\d{1,2})(?:/(\d{2}|\d{4}))?(?![\d/])""")
+        us.findAll(trimmed).forEach {
+            val first = it.groupValues[1].toIntOrNull() ?: return@forEach
+            val second = it.groupValues[2].toIntOrNull() ?: return@forEach
+            if (first !in 1..31 || second !in 1..31) return@forEach
+            if (it.value == "24/7") return@forEach
+            val (monthNum, dayNum) = when {
+                first > 12 && second in 1..12 -> second to first
+                second > 12 && first in 1..12 -> first to second
+                preferDayFirst -> second to first
+                else -> first to second
+            }
+            if (monthNum !in 1..12 || dayNum !in 1..31) return@forEach
             val ref = referenceMillis?.takeIf { it > 0L }
                 ?: Calendar.getInstance().apply {
                     set(Calendar.YEAR, defaultYear)
@@ -128,7 +151,12 @@ internal object ParseUtils {
                     referenceMillis = ref,
                 )
             }
-            return "$year-$month-$day"
+            CalendarDates.isoOrNull(year, monthNum, dayNum)?.let { isoDate -> return isoDate }
+            // A yearless Feb 29 belongs to the nearest leap year, as in the text-month parser.
+            if (it.groupValues[3].isEmpty() && monthNum == FEBRUARY && dayNum == LEAP_DAY) {
+                val anchor = java.time.Instant.ofEpochMilli(ref).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                CalendarDates.resolveYear(FEBRUARY, LEAP_DAY, anchor, maxFutureDays = LEAP_SEARCH_DAYS)?.let { leap -> return leap.toString() }
+            }
         }
 
         normalizeTextMonthDate(trimmed, defaultYear, referenceMillis).takeIf { it.isNotBlank() }?.let { return it }
@@ -163,27 +191,25 @@ internal object ParseUtils {
         )
 
         val mdY = Regex(
-            """(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:,)?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)""",
+            """(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,)?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)""",
         ).find(trimmed)
         if (mdY != null) {
             val month = monthMap[mdY.groupValues[1].lowercase(Locale.US)] ?: return ""
             val day = mdY.groupValues[2].toIntOrNull() ?: return ""
             val yearRaw = mdY.groupValues[3]
             val year = if (yearRaw.length == 2) 2000 + yearRaw.toInt() else yearRaw.toInt()
-            if (day !in 1..31) return ""
-            return "%04d-%02d-%02d".format(year, month, day)
+            return CalendarDates.isoOrNull(year, month, day) ?: ""
         }
 
         val dMY = Regex(
-            """(?i)\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)""",
+            """(?i)\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)""",
         ).find(trimmed)
         if (dMY != null) {
             val day = dMY.groupValues[1].toIntOrNull() ?: return ""
             val month = monthMap[dMY.groupValues[2].lowercase(Locale.US)] ?: return ""
             val yearRaw = dMY.groupValues[3]
             val year = if (yearRaw.length == 2) 2000 + yearRaw.toInt() else yearRaw.toInt()
-            if (day !in 1..31) return ""
-            return "%04d-%02d-%02d".format(year, month, day)
+            return CalendarDates.isoOrNull(year, month, day) ?: ""
         }
         val ref = referenceMillis?.takeIf { it > 0L } ?: return ""
         return YearlessTextDate.resolve(trimmed, monthMap, ref)
@@ -359,4 +385,8 @@ internal object ParseUtils {
         }
         return null
     }
+
+    private const val FEBRUARY = 2
+    private const val LEAP_DAY = 29
+    private const val LEAP_SEARCH_DAYS = 400L
 }
