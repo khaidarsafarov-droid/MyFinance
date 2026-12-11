@@ -2,6 +2,8 @@
 
 package com.truckerload.domain.parser
 
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 
 /** Relay `Fri, Nov 27, 10:45 AM` / `Dec 23 07:30`: a month-name date without a year, resolved to the year closest to the reference time. */
@@ -19,6 +21,13 @@ internal object YearlessTextDate {
         val day = dayText.toIntOrNull() ?: return ""
         if (month == null || day !in 1..31) return ""
         val year = com.truckerload.utils.LoadDateRepair.resolveRelayYear(month, day, referenceMillis)
-        return "%04d-%02d-%02d".format(year, month, day)
+        CalendarDates.isoOrNull(year, month, day)?.let { return it }
+        if (month == 2 && day == 29) {
+            val anchor = Instant.ofEpochMilli(referenceMillis).atZone(ZoneId.of("UTC")).toLocalDate()
+            CalendarDates.resolveYear(month, day, anchor)?.let { leap ->
+                return CalendarDates.isoOrNull(leap.year, leap.monthValue, leap.dayOfMonth).orEmpty()
+            }
+        }
+        return ""
     }
 }

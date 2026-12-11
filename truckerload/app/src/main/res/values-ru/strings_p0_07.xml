@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_goal_error_save">Не удалось сохранить цель. Попробуйте ещё раз.</string>
+</resources>

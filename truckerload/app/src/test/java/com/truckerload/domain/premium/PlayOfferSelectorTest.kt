@@ -13,7 +13,7 @@ class PlayOfferSelectorTest {
         val selected = PlayOfferSelector.select(listOf(paidMonthly(), freeMonth(tag = true)))
         assertEquals("token-free", selected?.offerToken)
         assertTrue(selected!!.includesFreeMonth)
-        assertEquals("$2.99", selected.recurringFormattedPrice)
+        assertEquals("$4.99", selected.recurringFormattedPrice)
     }
 
     @Test
@@ -31,13 +31,13 @@ class PlayOfferSelectorTest {
 
     @Test
     fun liveFreeWeek_isPickedByItsFreePhaseNotItsId() {
-        // Live Play Console: `free-week` (P1W free) active, `free-month` inactive so Play omits it.
+        // Both plans trial for 14 days. `free-week` is the monthly offer id; `free-month` is inactive.
         val week = PlaySubscriptionOffer(
             offerToken = "token-week",
             offerId = "free-week",
             basePlanId = PremiumPolicy.PLAY_BASE_PLAN_ID,
             offerTags = emptySet(),
-            phases = listOf(PlayPricingPhase(0L, "P1W", 1, "Free"), paidPhase()),
+            phases = listOf(PlayPricingPhase(0L, "P14D", 1, "Free"), paidPhase()),
         )
         val selected = PlayOfferSelector.select(listOf(paidMonthly(), week))
         assertEquals("token-week", selected?.offerToken)
@@ -50,7 +50,7 @@ class PlayOfferSelectorTest {
         val selected = PlayOfferSelector.select(listOf(yearly(), paidMonthly()))
         assertEquals("token-paid", selected?.offerToken)
         assertFalse(selected!!.includesFreeMonth)
-        assertEquals("$2.99", selected.recurringFormattedPrice)
+        assertEquals("$4.99", selected.recurringFormattedPrice)
     }
 
     @Test
@@ -59,8 +59,9 @@ class PlayOfferSelectorTest {
     }
 
     @Test
-    fun usCatalogPrice_isTwoDollarsNinetyNine() {
-        assertEquals(2_990_000L, PremiumPolicy.US_MONTHLY_PRICE_MICROS)
+    fun usCatalogPrice_isThePlayConsoleTarget_neverShown() {
+        assertEquals(4_990_000L, PremiumPolicy.US_MONTHLY_PRICE_MICROS)
+        assertEquals(49_990_000L, PremiumPolicy.US_YEARLY_PRICE_MICROS)
         assertEquals(
             "https://play.google.com/store/account/subscriptions?sku=premium_monthly_subscription&package=com.truckorig",
             PremiumPolicy.subscriptionManagementUrl("com.truckorig"),
@@ -108,17 +109,18 @@ class PlayOfferSelectorTest {
     @Test
     fun yearlySavings_comeFromPlayMicros() {
         val quote = PremiumOfferQuote(
-            formattedPrice = "$2.99",
+            formattedPrice = "$4.99",
             includesFreeMonth = true,
             plans = listOf(
-                PremiumPlanQuote(PremiumPlan.MONTHLY, "$2.99", PremiumPolicy.US_MONTHLY_PRICE_MICROS),
-                PremiumPlanQuote(PremiumPlan.YEARLY, "$24.99", PremiumPolicy.US_YEARLY_PRICE_MICROS),
+                PremiumPlanQuote(PremiumPlan.MONTHLY, "$4.99", PremiumPolicy.US_MONTHLY_PRICE_MICROS, priceCurrencyCode = "USD"),
+                PremiumPlanQuote(PremiumPlan.YEARLY, "$49.99", PremiumPolicy.US_YEARLY_PRICE_MICROS, priceCurrencyCode = "USD"),
             ),
         )
-        // 12 x 2.99 = 35.88; 24.99 saves 30%.
-        assertEquals(30, quote.yearlySavingsPercent)
+        // 12 x 4.99 = 59.88; 49.99 saves 16%.
+        assertEquals(16, quote.yearlySavingsPercent)
+        assertEquals(9_890_000L, quote.yearlySavingsMicros)
         assertNull(quote.copy(plans = quote.plans.take(1)).yearlySavingsPercent)
-        val pricier = quote.plans.map { if (it.plan == PremiumPlan.YEARLY) it.copy(priceAmountMicros = 40_000_000L) else it }
+        val pricier = quote.plans.map { if (it.plan == PremiumPlan.YEARLY) it.copy(priceAmountMicros = 60_000_000L) else it }
         assertNull(quote.copy(plans = pricier).yearlySavingsPercent)
     }
 
@@ -148,7 +150,7 @@ class PlayOfferSelectorTest {
         offerTags = emptySet(),
         phases = listOf(
             paidPhase().copy(
-                formattedPrice = "$24.99",
+                formattedPrice = "$49.99",
                 billingPeriod = "P1Y",
                 priceAmountMicros = PremiumPolicy.US_YEARLY_PRICE_MICROS,
             ),
@@ -170,6 +172,6 @@ class PlayOfferSelectorTest {
         priceAmountMicros = PremiumPolicy.US_MONTHLY_PRICE_MICROS,
         billingPeriod = "P1M",
         billingCycleCount = 0,
-        formattedPrice = "$2.99",
+        formattedPrice = "$4.99",
     )
 }

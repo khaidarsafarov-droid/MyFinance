@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="load_detail_p0_cancel_body">Груз останется в журнале. Ставка станет суммой TONU, гружёные мили обнулятся, порожний пробег останется. Потом можно вернуть.</string>
+    <string name="load_detail_p0_tonu_error">Введите корректную сумму</string>
+    <string name="load_detail_p0_deadhead_error">Введите корректный порожний пробег</string>
+    <string name="load_detail_p0_more_actions">Ещё действия</string>
+</resources>

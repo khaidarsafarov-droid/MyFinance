@@ -106,6 +106,9 @@ class InstalledJournalRecoveryTest {
         check(external != null)
         File(external, "backups/$sourcePart").mkdirs()
         File(external, "backups/$sourcePart/journal.tlb").writeText("backup-body")
+        // Finish the legacy-to-internal move before recovery. App startup does the
+        // same move on a background thread and can delete the file mid-copy.
+        MediaStorageMigration.run(context, null)
         auth.logout()
         AuthStore.resetForTests()
 
@@ -126,7 +129,14 @@ class InstalledJournalRecoveryTest {
             context.getSharedPreferences("truckerload_widget_goals_$targetPart", Context.MODE_PRIVATE)
                 .getString("weekly_profit_goal", null),
         )
-        assertEquals("backup-body", File(external, "backups/$targetPart/journal.tlb").readText())
+        // Startup moves legacy external backups into filesDir. A fast Room open
+        // can finish that move before this assertion, so either location counts.
+        val backup = listOf(
+            File(context.filesDir, "backups/$targetPart/journal.tlb"),
+            File(external, "backups/$targetPart/journal.tlb"),
+        ).firstOrNull { it.isFile }
+        check(backup != null) { "target profile is missing journal.tlb" }
+        assertEquals("backup-body", backup.readText())
     }
 
     @Test

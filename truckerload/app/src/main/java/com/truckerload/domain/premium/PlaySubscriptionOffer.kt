@@ -6,6 +6,8 @@ data class PlayPricingPhase(
     val billingPeriod: String,
     val billingCycleCount: Int,
     val formattedPrice: String,
+    /** ISO 4217 code from Play, e.g. "USD". Empty when the phase did not carry one. */
+    val priceCurrencyCode: String = "",
 )
 
 /** Offer the billing sheet can launch. Mapped from Play [ProductDetails] at the edge. */
@@ -25,7 +27,7 @@ data class PlaySubscriptionOffer(
                 phases.any { it.priceAmountMicros > 0L }
         }
 
-    /** First phase is free (any length Play sends: P7D, P14D, P1M...) and a paid phase follows. */
+    /** First phase is free. Both live plans use P14D, then a paid phase. */
     val includesFreeTrial: Boolean
         get() {
             val first = phases.firstOrNull() ?: return false
@@ -43,6 +45,10 @@ data class PlaySubscriptionOffer(
     /** Recurring price in micros (0 when unknown). */
     val recurringPriceMicros: Long
         get() = recurringPhase?.priceAmountMicros ?: 0L
+
+    /** Currency of the recurring phase. Null when Play did not send a code. */
+    val priceCurrencyCode: String?
+        get() = recurringPhase?.priceCurrencyCode?.takeIf { it.isNotBlank() }
 
     private val recurringPhase: PlayPricingPhase?
         get() = phases.lastOrNull { it.priceAmountMicros > 0L }
@@ -64,6 +70,8 @@ data class PremiumPlanQuote(
     val formattedPrice: String?,
     val priceAmountMicros: Long = 0L,
     val freeTrialPeriod: String? = null,
+    /** ISO 4217 code from the recurring Play phase. Null when Play did not send one. */
+    val priceCurrencyCode: String? = null,
 )
 
 /** What the purchase button is allowed to show. Price text always comes from Play. */
@@ -92,6 +100,26 @@ data class PremiumOfferQuote(
             if (year >= full) return null
             return (((full - year) * PERCENT) / full).toInt().takeIf { it > 0 }
         }
+
+    /**
+     * Micros saved by paying yearly instead of 12 monthly charges, same currency as Play sent.
+     * Null when either price is missing, the codes disagree, or the yearly plan is not cheaper.
+     */
+    val yearlySavingsMicros: Long?
+        get() {
+            val month = monthly ?: return null
+            val year = yearly ?: return null
+            if (!sameCurrency(month, year)) return null
+            if (month.priceAmountMicros <= 0L || year.priceAmountMicros <= 0L) return null
+            val saved = month.priceAmountMicros * MONTHS_PER_YEAR - year.priceAmountMicros
+            return saved.takeIf { it > 0L }
+        }
+
+    private fun sameCurrency(month: PremiumPlanQuote, year: PremiumPlanQuote): Boolean {
+        val monthCode = month.priceCurrencyCode?.takeIf { it.isNotBlank() }
+        val yearCode = year.priceCurrencyCode?.takeIf { it.isNotBlank() }
+        return monthCode == null || yearCode == null || monthCode.equals(yearCode, ignoreCase = true)
+    }
 
     private companion object {
         const val MONTHS_PER_YEAR = 12L

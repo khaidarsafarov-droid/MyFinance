@@ -10,14 +10,12 @@ enum class PremiumFeature {
     SCANNER,
     CAMERA,
     EXPORT,
+
+    /** Other-expenses CSV / receipt ZIP; mapped to the existing [EXPORT] entitlement. */
+    EXPENSE_EXPORT,
 }
 
-data class PremiumStatus(
-    val subscribed: Boolean,
-    val unlocked: Boolean,
-    /** Days left in the in-app trial ([PremiumTrialPolicy.TRIAL_DAYS]); 0 when over or subscribed. */
-    val trialDaysLeft: Int = 0,
-) {
+data class PremiumStatus(val subscribed: Boolean, val unlocked: Boolean) {
     fun allows(@Suppress("UNUSED_PARAMETER") feature: PremiumFeature): Boolean = unlocked
 
     companion object {
@@ -32,10 +30,12 @@ object PremiumPolicy {
      * Product id: [PLAY_PRODUCT_ID]
      * Base plan id: [PLAY_BASE_PLAN_ID] — auto-renewing, every month
      * Base plan id: [PLAY_YEARLY_BASE_PLAN_ID] — auto-renewing, every year (optional)
-     * United States price on that base plan: [US_MONTHLY_PRICE_MICROS] ($2.99)
-     * Offer id: [FREE_MONTH_OFFER_ID] — free trial, one month, tag [FREE_MONTH_OFFER_TAG]
+     * The United States prices to enter in Play Console live in
+     * [US_MONTHLY_PRICE_MICROS] and [US_YEARLY_PRICE_MICROS]. Screens never print them.
+     * Offer id: [FREE_MONTH_OFFER_ID] — legacy free-month tag [FREE_MONTH_OFFER_TAG].
+     * Store trials are 14 days on both the monthly and yearly plans.
      *
-     * Play localizes the charge. The button must show the price Play returns.
+     * Play localizes the charge. The button and the plan cards show only Play's price.
      */
     const val PLAY_PRODUCT_ID = "premium_monthly_subscription"
 
@@ -47,8 +47,8 @@ object PremiumPolicy {
      */
     const val PLAY_YEARLY_BASE_PLAN_ID = "yearly"
 
-    /** $24.99 in micros: the US yearly price to enter in Play Console. Never printed. */
-    const val US_YEARLY_PRICE_MICROS = 24_990_000L
+    /** US yearly price in micros, for Play Console only. Never printed on a screen. */
+    const val US_YEARLY_PRICE_MICROS = 49_990_000L
 
     /** Tag this offer in Play Console. A zero price alone is not enough. */
     const val FREE_MONTH_OFFER_TAG = "free-month"
@@ -56,10 +56,10 @@ object PremiumPolicy {
     const val FREE_MONTH_OFFER_ID = "free-month"
 
     /**
-     * $2.99 in micros: the US catalog price to enter in Play Console. Documentation and
-     * tests only; screens never print it. The price text always comes from Play.
+     * US monthly price in micros, for Play Console only. Screens never print it.
+     * The price text always comes from Play.
      */
-    const val US_MONTHLY_PRICE_MICROS = 2_990_000L
+    const val US_MONTHLY_PRICE_MICROS = 4_990_000L
 
     /**
      * Offline grace for a positive Play answer. A driver without signal for days keeps
@@ -104,18 +104,57 @@ object PremiumPolicy {
         "https://play.google.com/store/account/subscriptions?sku=$PLAY_PRODUCT_ID&package=$packageName"
 
     /**
-     * An active Play purchase covers both the store trial offer and the paid plan. The
-     * in-app trial and the optional load rule ([PremiumTrialPolicy]) unlock too.
+     * An active store purchase covers both the store's introductory trial and the paid plan.
+     * A phone with no subscription stays Free, including one that still has the old on-device
+     * trial timestamp in preferences.
      */
-    fun status(subscribed: Boolean, trialDaysLeft: Int = 0, unlockedByLoads: Boolean = false): PremiumStatus =
-        PremiumStatus(
-            subscribed = subscribed,
-            unlocked = subscribed || trialDaysLeft > 0 || unlockedByLoads,
-            trialDaysLeft = if (subscribed) 0 else trialDaysLeft,
-        )
+    fun status(subscribed: Boolean): PremiumStatus = PremiumStatus(subscribed = subscribed, unlocked = subscribed)
 }
+
+/** Google Play accepted the subscription, but the payment itself is not finished yet. */
+enum class PremiumPurchaseNotice { PENDING, }
 
 /** Play's formatted price, or null. Screens show neutral copy without a number when null. */
 object PremiumOfferPrice {
     fun fromPlay(playFormattedPrice: String?): String? = playFormattedPrice?.trim()?.takeIf { it.isNotEmpty() }
+
+    /**
+     * Formats [micros] in [currencyCode] for [locale]. A zero amount drops the fraction
+     * ("$0") so the trial-end line can say cancel for nothing without inventing a price.
+     */
+    fun formatMicros(micros: Long, currencyCode: String?, locale: java.util.Locale): String? {
+        val currency = currencyOrNull(currencyCode)
+        if (micros < 0L || currency == null) return null
+        val digits = currency.defaultFractionDigits.coerceAtLeast(0)
+        val amount = java.math.BigDecimal.valueOf(micros, MICROS_SCALE)
+        val format = java.text.NumberFormat.getCurrencyInstance(locale)
+        format.currency = currency
+        val fraction = if (micros == 0L) 0 else digits
+        format.minimumFractionDigits = fraction
+        format.maximumFractionDigits = fraction
+        return format.format(amount)
+    }
+
+    /**
+     * Yearly price divided into 12 months, rounded half-up to the currency's minor unit.
+     * [fractionDigits] comes from the currency Play named, not from a hardcoded symbol.
+     */
+    fun perMonthMicros(yearlyMicros: Long, fractionDigits: Int): Long? {
+        if (yearlyMicros <= 0L) return null
+        val digits = fractionDigits.coerceIn(0, MICROS_SCALE)
+        val perMonth = java.math.BigDecimal.valueOf(yearlyMicros, MICROS_SCALE)
+            .divide(java.math.BigDecimal.valueOf(MONTHS_PER_YEAR), digits, java.math.RoundingMode.HALF_UP)
+        return perMonth.movePointRight(MICROS_SCALE).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact()
+    }
+
+    fun fractionDigits(currencyCode: String?): Int? =
+        currencyOrNull(currencyCode)?.defaultFractionDigits?.coerceAtLeast(0)
+
+    private fun currencyOrNull(currencyCode: String?): java.util.Currency? {
+        val code = currencyCode?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return runCatching { java.util.Currency.getInstance(code.uppercase(java.util.Locale.US)) }.getOrNull()
+    }
+
+    private const val MICROS_SCALE = 6
+    private const val MONTHS_PER_YEAR = 12L
 }

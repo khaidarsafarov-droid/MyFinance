@@ -7,6 +7,10 @@
 package com.truckerload.presentation.screens.diesel
 
 import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import com.truckerload.domain.share.ShareImportDestination
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.contentUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,6 +60,7 @@ import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.screens.add.JournalWeekSelectorRow
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.presentation.utils.buttonTap
 import com.truckerload.utils.formatIsoDateForDisplay
@@ -73,6 +79,10 @@ fun DieselJournalScreen(
     val viewModel: DieselJournalViewModel = hiltViewModel()
     val importViewModel: DieselImportViewModel = hiltViewModel()
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    ShareHandoffEffect(ShareImportDestination.DIESEL_SPREADSHEET) { files ->
+        files.firstNotNullOfOrNull { it.contentUri(context) }?.let { importViewModel.parseFile(it) }
+    }
     val importState by importViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showDatePicker by remember { mutableStateOf(false) }
@@ -138,13 +148,7 @@ fun DieselJournalScreen(
                 icon = AppIcons.FileDownload,
                 contentDescription = stringResource(R.string.diesel_import_action),
                 onClick = {
-                    fileLauncher.launch(
-                        arrayOf(
-                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                            "application/vnd.ms-excel",
-                            "application/octet-stream",
-                        ),
-                    )
+                    fileLauncher.launch(dieselImportMimeTypes)
                 },
             )
         },
@@ -154,12 +158,12 @@ fun DieselJournalScreen(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp),
-                modifier = Modifier.size(72.dp),
+                modifier = Modifier.size(UiDimens.FabSize),
             ) {
                 Icon(
                     imageVector = AppIcons.Add,
                     contentDescription = stringResource(R.string.add_diesel_title),
-                    modifier = Modifier.size(36.dp),
+                    modifier = Modifier.size(UiDimens.IconButton),
                 )
             }
         },
@@ -190,6 +194,7 @@ fun DieselJournalScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (ui.selectedDateIso == null) tc.AccentPrimary else tc.TextSecondary,
                             modifier = Modifier
+                                .heightIn(min = UiDimens.TouchTarget)
                                 .buttonTap(onClick = viewModel::clearDateFilter)
                                 .padding(vertical = 8.dp, horizontal = 4.dp),
                         )
@@ -201,6 +206,7 @@ fun DieselJournalScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (ui.selectedDateIso != null) tc.AccentPrimary else tc.TextSecondary,
                             modifier = Modifier
+                                .heightIn(min = UiDimens.TouchTarget)
                                 .buttonTap(onClick = { showDatePicker = true })
                                 .padding(vertical = 8.dp, horizontal = 4.dp),
                         )
@@ -258,15 +264,7 @@ fun DieselJournalScreen(
                         tertiaryAction = {
                             EmptyStateTextAction(
                                 label = stringResource(R.string.diesel_import_action),
-                                onClick = {
-                                    fileLauncher.launch(
-                                        arrayOf(
-                                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                                            "application/vnd.ms-excel",
-                                            "application/octet-stream",
-                                        ),
-                                    )
-                                },
+                                onClick = { fileLauncher.launch(dieselImportMimeTypes) },
                             )
                         },
                     )
@@ -282,3 +280,11 @@ fun DieselJournalScreen(
         }
     }
 }
+
+/** .xlsx and CSV only. BIFF .xls is not parsed, so it is not offered in the picker. */
+private val dieselImportMimeTypes = arrayOf(
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "text/csv",
+    "text/comma-separated-values",
+    "application/csv",
+)

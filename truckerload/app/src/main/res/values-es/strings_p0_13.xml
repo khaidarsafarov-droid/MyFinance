@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_sync_rate_parts_ask">El total del documento es %1$s.\nFlete + combustible + cargos adicionales suman %2$s.\n¿Guardar el total del documento? O toca \"Lo escribo yo\" y envía el monto que quieres.</string>
+    <string name="p0_sync_doc_not_supported">Envía una foto, un PDF o un DOCX. Este chat lee esos archivos. Para exportar un chat de Telegram, envía messages.html o usa /import.</string>
+    <string name="p0_sync_edit_by_reply">Responde en este chat para corregir la carga. Envía la tarifa, las millas o una ciudad. La corrección se queda en el chat y no abre Añadir carga.</string>
+    <string name="p0_sync_load_needs_review">⚠️ Carga reconocida, revísala:\n%1$s\nToca Sí para guardarla. Toca Editar y responde en este chat con la tarifa, las millas o la ciudad.</string>
+    <string name="p0_load_skip_deleted">Omitida porque esta carga se eliminó</string>
+    <string name="p0_load_skip_no_changes">Omitida porque no hubo cambios</string>
+    <string name="p0_load_skip_auto_off">Omitida porque las actualizaciones automáticas están desactivadas</string>
+    <string name="p0_load_replaced_reason">La carga guardada se reemplazó con este mensaje</string>
+    <string name="p0_reason_trip_replaced">ID del viaje: %1$s → %2$s</string>
+    <string name="p0_change_rate">Tarifa</string>
+    <string name="p0_change_miles">Millas</string>
+    <string name="p0_change_km">Kilómetros</string>
+    <string name="p0_change_stops">Paradas</string>
+    <string name="p0_change_address">Dirección</string>
+    <string name="p0_change_status">Estado de la parada</string>
+</resources>

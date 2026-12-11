@@ -107,14 +107,30 @@ class GalleryCatalogTest {
         val file = GalleryCatalog.buildCards(items, loads, GalleryFilter.BY_LOAD, "rate-confirmation", now, "Unlinked", locale)
         assertEquals(listOf("l2"), file.map { it.loadKey })
 
-        val unlinked = GalleryCatalog.buildCards(items, loads, GalleryFilter.BY_LOAD, "unlink", now, "Unlinked", locale)
-        assertEquals(listOf(GalleryCatalog.UNLINKED), unlinked.map { it.loadKey })
+        val unlinked = GalleryCatalog.buildCards(
+            items,
+            loads,
+            GalleryFilter.BY_LOAD,
+            "unlink",
+            now,
+            "Unlinked",
+            locale,
+        )
+        assertTrue(unlinked.isEmpty())
+        val allUnlinked = GalleryCatalog.buildCards(
+            items,
+            loads,
+            GalleryFilter.ALL,
+            "unlink",
+            now,
+            "Unlinked",
+            locale,
+        )
+        assertEquals(listOf(GalleryCatalog.UNLINKED), allUnlinked.map { it.loadKey })
 
         val blank = GalleryCatalog.buildCards(items, loads, GalleryFilter.BY_LOAD, "   ", now, "Unlinked", locale)
-        assertEquals(
-            GalleryCatalog.buildCards(items, loads, GalleryFilter.ALL, "", now, "Unlinked", locale).map { it.loadKey },
-            blank.map { it.loadKey },
-        )
+        assertEquals(listOf("l1", "l2"), blank.map { it.loadKey })
+        assertTrue(blank.none { it.loadKey == GalleryCatalog.UNLINKED })
         val none = GalleryCatalog.buildCards(items, loads, GalleryFilter.BY_LOAD, "zzzz", now, "Unlinked", locale)
         assertTrue(none.isEmpty())
     }

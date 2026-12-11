@@ -29,12 +29,16 @@ internal object TelegramPairingReplay {
         dieselRepository: DieselRepository,
         prefs: SharedPreferences,
     ): Int {
-        val ids = prefs.getStringSet(KEY, emptySet()).orEmpty()
+        val ids = prefs.getStringSet(KEY, emptySet()).orEmpty().toSet()
         if (ids.isEmpty()) return 0
-        prefs.edit { remove(KEY) }
         val wanted = ids.mapNotNull { it.toLongOrNull() }.toSet()
         val rows = chatRestore.pendingRows(chatId, wanted)
-        for (row in rows) {
+        val rowIds = rows.mapNotNull { it.updateId }.toSet()
+        // Ids with no saved message cannot be imported. Keep every row until it succeeds.
+        val pending = ids.filter { it.toLongOrNull() in rowIds }.toMutableSet()
+        publishPending(prefs, pending)
+        drainReplay(pending, rows.map { it.updateId }, publish = { publishPending(prefs, it) }) { index ->
+            val row = rows[index]
             messageParser.processMessage(
                 text = row.text,
                 messageDateSeconds = row.messageDateSeconds,
@@ -45,5 +49,28 @@ internal object TelegramPairingReplay {
             )
         }
         return rows.size
+    }
+
+    /**
+     * [process] runs before that id is removed. A throw or a killed process leaves the
+     * rest of the stash for the next `/start`.
+     */
+    internal suspend fun drainReplay(
+        pending: MutableSet<String>,
+        updateIds: List<Long?>,
+        publish: (Set<String>) -> Unit,
+        process: suspend (Int) -> Unit,
+    ) {
+        updateIds.forEachIndexed { index, updateId ->
+            process(index)
+            if (updateId != null) pending.remove(updateId.toString())
+            publish(pending.toSet())
+        }
+    }
+
+    private fun publishPending(prefs: SharedPreferences, pending: Set<String>) {
+        prefs.edit {
+            if (pending.isEmpty()) remove(KEY) else putStringSet(KEY, HashSet(pending))
+        }
     }
 }

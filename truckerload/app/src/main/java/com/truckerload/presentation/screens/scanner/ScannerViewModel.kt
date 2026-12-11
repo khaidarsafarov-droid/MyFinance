@@ -114,7 +114,7 @@ class ScannerViewModel @Inject constructor(
                 val display = withContext(Dispatchers.IO) {
                     buildMergedPending(session, timestamp).also { oldMerged?.file?.delete() }
                 }
-                // Attached-to-load: show result first (share, then save). Do not auto-persist.
+                // Show the result first. The share sheet opens only after the row is saved.
                 _uiState.update {
                     it.copy(
                         isProcessing = false,
@@ -172,10 +172,10 @@ class ScannerViewModel @Inject constructor(
 
     fun clearPendingScan() {
         val state = _uiState.value
-        state.sessionScans.forEach { scan ->
-            if (!scan.savedToDb) scan.file.delete()
-        }
-        state.pendingScan?.takeIf { it.isMerged && !it.savedToDb }?.file?.delete()
+        val loose = state.sessionScans.filter { !it.savedToDb }.map { it.file }
+        val merged = state.pendingScan?.takeIf { it.isMerged && !it.savedToDb }?.file
+        val doomed = if (merged == null) loose else loose + merged
+        if (doomed.isNotEmpty()) viewModelScope.launch(Dispatchers.IO) { doomed.forEach { it.delete() } }
         _uiState.update {
             it.copy(
                 pendingScan = null,
@@ -223,10 +223,10 @@ class ScannerViewModel @Inject constructor(
         }
     }
 
-    /** After the user returns from the share sheet, persist and leave the scanner. */
-    fun saveAfterShare() {
+    fun saveThenShare(onReady: (File) -> Unit) {
         viewModelScope.launch {
-            persistPendingToApp(showSuccess = true, finishAfter = isAttachedToLoad)
+            persistPendingToApp(showSuccess = false)
+            deliverSavedShare(onReady)
         }
     }
 
@@ -244,15 +244,15 @@ class ScannerViewModel @Inject constructor(
         val pending = _uiState.value.pendingScan ?: return
         viewModelScope.launch {
             try {
-                val storageHelper = StorageHelper(app)
-                val result = storageHelper.saveToPublicDownloads(
-                    fileName = pending.file.name,
-                    mimeType = "application/pdf",
-                ) { out ->
-                    pending.file.inputStream().use { it.copyTo(out) }
-                } ?: throw IllegalStateException("MediaStore save failed")
+                val displayPath = withContext(Dispatchers.IO) {
+                    val saved = StorageHelper(app).saveToPublicDownloads(
+                        fileName = pending.file.name,
+                        mimeType = "application/pdf",
+                    ) { out -> pending.file.inputStream().use { it.copyTo(out) } }
+                    saved?.displayPath ?: throw IllegalStateException("MediaStore save failed")
+                }
                 persistPendingToApp(showSuccess = false)
-                _uiState.update { it.copy(statusMessage = "scan_saved_phone:${result.displayPath}") }
+                _uiState.update { it.copy(statusMessage = "scan_saved_phone:$displayPath") }
             } catch (_: SQLiteException) {
                 _uiState.update {
                     it.copy(
@@ -401,5 +401,22 @@ class ScannerViewModel @Inject constructor(
     override fun onCleared() {
         ocrService.close()
         super.onCleared()
+    }
+
+    private fun deliverSavedShare(onReady: (File) -> Unit) {
+        val pending = _uiState.value.pendingScan
+        val file = pending?.file?.takeIf { pending.savedToDb && it.exists() }
+        if (file != null) {
+            onReady(file)
+        } else if (_uiState.value.errorKey == null) {
+            onShareUnavailable()
+        }
+    }
+
+    /** Saves the scan and leaves once the success message is shown. */
+    fun saveAndExit() {
+        viewModelScope.launch {
+            persistPendingToApp(showSuccess = true, finishAfter = true)
+        }
     }
 }

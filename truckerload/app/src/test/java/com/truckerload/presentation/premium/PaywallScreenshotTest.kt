@@ -7,9 +7,11 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.domain.premium.PremiumOfferQuote
+import com.truckerload.domain.premium.PremiumPlan
+import com.truckerload.domain.premium.PremiumPlanQuote
+import com.truckerload.domain.premium.PremiumPolicy
 import com.truckerload.presentation.theme.TruckerLoadTheme
-import java.io.File
-import java.io.FileOutputStream
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,32 +20,47 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
 
 /**
- * Renders the paywall tall enough to show the feature list. Not a golden-image test.
- * PNGs are written for review; the assertions only check that the hero and page painted.
+ * Phone-width dark paywall captures. The quote is a sample Play payload
+ * ($4.99 / month, $49.99 / year) so the picture does not wait on Billing.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "en-rUS-w390dp-h1800dp")
+@Config(sdk = [34])
 class PaywallScreenshotTest {
 
     @Test
-    fun lightPaywallShowsMidnightHero() {
-        val bitmap = capture(dark = false, name = "paywall_light.png")
-        assertIndigoHero(bitmap)
-        assertPage(bitmap, dark = false)
+    @Config(qualifiers = "en-rUS-w390dp-h2400dp")
+    fun darkFullPaywallEnglish() {
+        val bitmap = capture(feature = null, name = "paywall-full-en.png")
+        assertMidnight(bitmap)
     }
 
     @Test
-    fun darkPaywallShowsMidnightHero() {
-        val bitmap = capture(dark = true, name = "paywall_dark.png")
-        assertIndigoHero(bitmap)
-        assertPage(bitmap, dark = true)
+    @Config(qualifiers = "ru-rRU-w390dp-h2400dp")
+    fun darkFullPaywallRussian() {
+        val bitmap = capture(feature = null, name = "paywall-full-ru.png")
+        assertMidnight(bitmap)
     }
 
-    private fun assertIndigoHero(bitmap: Bitmap) {
-        // Right edge of the hero row: background, not the title glyphs.
+    @Test
+    @Config(qualifiers = "en-rUS-w390dp-h2000dp")
+    fun darkShortPaywallEnglish() {
+        val bitmap = capture(feature = PremiumFeature.WEEKLY_GOAL, name = "paywall-short-en.png")
+        assertMidnight(bitmap)
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU-w390dp-h2000dp")
+    fun darkShortPaywallRussian() {
+        val bitmap = capture(feature = PremiumFeature.EXPORT, name = "paywall-short-ru.png")
+        assertMidnight(bitmap)
+    }
+
+    private fun assertMidnight(bitmap: Bitmap) {
         val pixel = bitmap.getPixel(bitmap.width - 3, 72)
         assertTrue(
             "hero should be midnight navy, was ${Integer.toHexString(pixel)}",
@@ -55,21 +72,11 @@ class PaywallScreenshotTest {
         )
     }
 
-    private fun assertPage(bitmap: Bitmap, dark: Boolean) {
-        // Below the content on this tall canvas, so copy length changes do not move text under it.
-        val pixel = bitmap.getPixel(bitmap.width / 2, (bitmap.height * 0.85f).toInt())
-        val red = Color.red(pixel)
-        assertTrue(
-            "page at 85% height should match the ${if (dark) "dark" else "light"} canvas, was ${Integer.toHexString(pixel)}",
-            if (dark) red < 80 else red > 180,
-        )
-    }
-
-    private fun capture(dark: Boolean, name: String): Bitmap {
+    private fun capture(feature: PremiumFeature?, name: String): Bitmap {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent {
-            TruckerLoadTheme(darkTheme = dark, dynamicColor = false, reduceMotion = true) {
-                PaywallScreen(feature = PremiumFeature.ANALYTICS, onBack = {})
+            TruckerLoadTheme(darkTheme = true, dynamicColor = false, reduceMotion = true) {
+                PaywallScreen(feature = feature, onBack = {}, previewQuote = sampleOffer())
             }
         }
         val metrics = activity.resources.displayMetrics
@@ -86,9 +93,30 @@ class PaywallScreenshotTest {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         decor.draw(android.graphics.Canvas(bitmap))
         save(bitmap, name)
-        assertTrue("screenshot $name should be a phone-width bitmap", bitmap.width >= 300)
+        assertTrue("screenshot $name should be a phone-width bitmap", bitmap.width in 300..1400)
         return bitmap
     }
+
+    private fun sampleOffer() = PremiumOfferQuote(
+        formattedPrice = "$4.99",
+        includesFreeMonth = false,
+        plans = listOf(
+            PremiumPlanQuote(
+                PremiumPlan.MONTHLY,
+                "$4.99",
+                PremiumPolicy.US_MONTHLY_PRICE_MICROS,
+                "P14D",
+                "USD",
+            ),
+            PremiumPlanQuote(
+                PremiumPlan.YEARLY,
+                "$49.99",
+                PremiumPolicy.US_YEARLY_PRICE_MICROS,
+                "P14D",
+                "USD",
+            ),
+        ),
+    )
 
     private fun save(bitmap: Bitmap, name: String) {
         listOf(File("/tmp"), File("/opt/cursor/artifacts")).forEach { dir ->

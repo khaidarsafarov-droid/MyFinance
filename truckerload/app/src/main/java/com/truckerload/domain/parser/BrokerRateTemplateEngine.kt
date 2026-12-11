@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.domain.parser
 
 import com.truckerload.domain.money.Money
@@ -111,21 +113,48 @@ internal object BrokerRateTemplateEngine {
         var found: Double? = null
         for (line in text.lines()) {
             if (indexOfLabel(line, label) == null) continue
-            val amounts = money.findAll(line)
-                .map { ParseUtils.parseMoney(it.groupValues[1]) }
-                .filter { it > 0.0 }
-                .toList()
+            val amounts = amountsOnMoneyLine(line)
             if (amounts.isNotEmpty()) found = amounts.last()
         }
         return found
     }
 
+    /**
+     * A dollar amount wins. A line with no dollar sign that names a weight, miles, pieces,
+     * pallets or stops is not the rate. A negative or bracketed amount is a deduction, not the rate.
+     */
+    private fun amountsOnMoneyLine(line: String): List<Double> {
+        val marked = currencyMoney.findAll(line)
+            .map { ParseUtils.parseMoney(it.groupValues[1]) }
+            .filter { it > 0.0 }
+            .toList()
+        return when {
+            marked.isNotEmpty() -> marked
+            isNonMoneyLine(line) -> emptyList()
+            else -> plainAmounts(line)
+        }
+    }
+
+    private fun isNonMoneyLine(line: String): Boolean =
+        WEIGHT_LINE.containsMatchIn(line) || COUNT_LINE.containsMatchIn(line)
+
     private fun moneyAfter(text: String, label: String): Double? {
         val at = indexOfLabel(text, label) ?: return null
+        val lineStart = text.lastIndexOf('\n', at).let { if (it < 0) 0 else it + 1 }
         val rest = text.substring(at + label.length).lineSequence().firstOrNull().orEmpty()
-        val raw = money.find(rest)?.groupValues?.get(1) ?: return null
-        return ParseUtils.parseMoney(raw).takeIf { it > 0.0 }
+        currencyMoney.find(rest)?.let { match ->
+            return ParseUtils.parseMoney(match.groupValues[1]).takeIf { it > 0.0 }
+        }
+        val fullLine = text.substring(lineStart, at + label.length) + rest
+        if (isNonMoneyLine(fullLine)) return null
+        return plainAmounts(rest).firstOrNull()
     }
+
+    private fun plainAmounts(text: String): List<Double> =
+        plainMoney.findAll(text.replace(NOT_AMOUNTS, " "))
+            .map { ParseUtils.parseMoney(it.groupValues[1]) }
+            .filter { it > 0.0 }
+            .toList()
 
     private fun scope(text: String, section: String?): String {
         if (section.isNullOrBlank()) return text
@@ -138,7 +167,26 @@ internal object BrokerRateTemplateEngine {
         return at.takeIf { it >= 0 }
     }
 
-    private val money = Regex("""\$?\s*([\d,]+(?:\.\d{2})?)""")
+    /** "$1,850.5", also with a no-break space. Not "-$150", "($150)", a per-unit "$2.15/mi" or "1,850.505". */
+    private val currencyMoney = Regex(
+        """(?<![-(])\$[ \t\u00A0]*(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)(?!\d|\.\d|,\d|[ \t]*/[ \t]*[A-Za-z])""",
+    )
+
+    /** A bare number that is not part of a date, a negative, a 3-decimal number or a ratio. */
+    private val plainMoney = Regex(
+        """(?<![-(\d.,$/])(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)(?![\d/]|[.,]\d|-\d)""",
+    )
+
+    /** Dates and a ZIP after a state code are not the rate. */
+    private val NOT_AMOUNTS = Regex("""\d{1,4}[./-]\d{1,2}[./-]\d{1,4}|\b[A-Z]{2}[ \t]+\d{5}(?:-\d{4})?\b""")
+    private val WEIGHT_LINE = Regex(
+        """\bweight\b|\bwgt\b|\bwt\b|\bpounds\b|(?<![A-Za-z])(?:lbs?|kgs?)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val COUNT_LINE = Regex(
+        """\b(?:miles?|mi|km|pieces?|pcs|pallets?|plts?|cases?|qty|quantity|stops?)\b""",
+        RegexOption.IGNORE_CASE,
+    )
     private val tokenPattern = Regex("""([A-Za-z0-9][A-Za-z0-9\-]{3,})""")
     private val milesPattern = Regex("""(?:Total\s*Loaded\s*)?Miles\s*:\s*([\d.,]+)""", RegexOption.IGNORE_CASE)
     private val pickupDatePattern = Regex(

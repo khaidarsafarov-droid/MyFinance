@@ -46,6 +46,7 @@ object WeeklyGoalCalculator {
     /** Gross per active day (PU → DEL durations, ceil, min 1 day per load). */
     fun calculateDailyPace(weekLoads: List<Load>): Money = LoadYieldCalculator.actualDailyYield(weekLoads)
 
+    @Suppress("UnusedParameter")
     fun calculate(
         targetAmount: Money,
         weekLoads: List<Load>,
@@ -55,10 +56,8 @@ object WeeklyGoalCalculator {
     ): WeeklyGoalProgress {
         val today = AppTime.localDate()
         val totals = LoadFilterUseCase().calculateTotals(weekLoads)
-        val loadGross = totals.totalRate
-        val sqlGross = sqlYield?.totalGross ?: Money.ZERO
-        // Prefer the larger gross: SQL misses weekNumber=0 rows that isLoadInWeek still includes.
-        val currentGross = maxOf(sqlGross, loadGross)
+        // Loads are the only gross. A stale SQL yield must not keep a deleted or reduced load.
+        val currentGross = totals.totalRate
         val (weekStartIso, weekEndIso, weekLabel) = getWeekRange(weekNumber, year)
 
         val (currentWeek, currentYear) = getCurrentWeekNumberAndYear()

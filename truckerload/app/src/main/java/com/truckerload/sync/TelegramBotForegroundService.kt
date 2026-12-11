@@ -75,7 +75,12 @@ object TelegramBotForegroundService {
     }
 
     fun start(context: Context) {
-        if (!com.truckerload.data.premium.PremiumAccess.get(context).isUnlocked()) return
+        val access = com.truckerload.data.premium.PremiumAccess.get(context)
+        if (!access.isReady()) {
+            access.whenReady { start(context) }
+            return
+        }
+        if (!access.isUnlocked()) return
         if (!canStart(context)) return
         // A background process start must not hold a long-poll open: the worker polls instead.
         if (!isProcessForeground()) return

@@ -153,8 +153,14 @@ class RoomMigrationRobolectricTest {
                         "AND name = 'index_paychecks_weekNumber_year'",
                 ).use { c ->
                     assertTrue(c.moveToFirst())
-                    assertTrue(c.getString(0).uppercase().contains("UNIQUE"))
+                    // Unique 41–47; from 48 a week may hold more than one paycheck.
+                    assertEquals(version < 48, c.getString(0).uppercase().contains("UNIQUE"))
                 }
+            }
+            if (version >= 48) {
+                assertTrue(db.hasColumn("paychecks", "depositDate"))
+                assertTrue(db.hasColumn("paychecks", "deductions"))
+                assertTrue(db.hasTable("paycheck_off_duty_weeks"))
             }
         }
     }

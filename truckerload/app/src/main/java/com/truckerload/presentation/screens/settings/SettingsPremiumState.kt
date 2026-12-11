@@ -3,6 +3,7 @@ package com.truckerload.presentation.screens.settings
 import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.premium.PremiumOfferQuote
+import com.truckerload.domain.premium.TrialPeriod
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -10,18 +11,18 @@ import kotlin.math.roundToLong
 enum class SettingsPremiumPhase {
     /** Play reports an active subscription or free-month offer. */
     ACTIVE,
+
     /** Play returned a free-month offer and a recurring price. */
     FREE_MONTH,
+
     /** Play returned only a paid price. */
     PAID,
+
     /** Offer has not loaded, or Play sent no price. */
     UNKNOWN,
 }
 
-data class SettingsPremiumHeroModel(
-    val phase: SettingsPremiumPhase,
-    val price: String?,
-)
+data class SettingsPremiumHeroModel(val phase: SettingsPremiumPhase, val price: String?, val renews: Boolean = true)
 
 enum class SettingsPremiumMark {
     NONE,
@@ -43,18 +44,38 @@ enum class SettingsPremiumGroup {
 }
 
 object SettingsPremiumState {
-    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?): SettingsPremiumHeroModel {
-        if (subscribed) {
-            return SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, quote?.formattedPrice?.takeIf { it.isNotBlank() })
-        }
-        if (!offerLoaded) return SettingsPremiumHeroModel(SettingsPremiumPhase.UNKNOWN, null)
-        val price = quote?.formattedPrice?.takeIf { it.isNotBlank() } ?: return SettingsPremiumHeroModel(
-            SettingsPremiumPhase.UNKNOWN,
-            null,
-        )
-        val phase = if (quote.includesFreeMonth) SettingsPremiumPhase.FREE_MONTH else SettingsPremiumPhase.PAID
-        return SettingsPremiumHeroModel(phase, price)
+    fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true) = when {
+        subscribed -> activeHero(quote, renews)
+        else -> inactiveHero(offerLoaded, quote, renews)
     }
+
+    private fun activeHero(quote: PremiumOfferQuote?, renews: Boolean) =
+        SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, priceText(quote), renews)
+
+    private fun inactiveHero(offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean) = run {
+        val price = if (offerLoaded) priceText(quote) else null
+        val phase = when {
+            price == null -> SettingsPremiumPhase.UNKNOWN
+            hasStoreTrial(quote) -> SettingsPremiumPhase.FREE_MONTH
+            else -> SettingsPremiumPhase.PAID
+        }
+        SettingsPremiumHeroModel(phase, if (phase == SettingsPremiumPhase.UNKNOWN) null else price, renews)
+    }
+
+    private fun hasStoreTrial(quote: PremiumOfferQuote?): Boolean {
+        val period = quote?.monthly?.freeTrialPeriod ?: quote?.plans?.firstOrNull()?.freeTrialPeriod
+        return quote?.includesFreeMonth == true || TrialPeriod.parse(period) != null
+    }
+
+    private fun priceText(quote: PremiumOfferQuote?) = quote?.formattedPrice?.takeIf { it.isNotBlank() }
+
+    fun renewLabelRes(renews: Boolean): Int = when {
+        renews -> R.string.settings_premium_renews
+        else -> R.string.settings_premium_lapses
+    }
+
+    /** Restore must stay available when Play has not priced the offer yet. */
+    fun showsRestore(phase: SettingsPremiumPhase): Boolean = phase != SettingsPremiumPhase.ACTIVE
 
     fun mark(premiumRow: Boolean, unlocked: Boolean): SettingsPremiumMark = when {
         !premiumRow -> SettingsPremiumMark.NONE
@@ -68,7 +89,7 @@ object SettingsPremiumState {
         PremiumFeature.WEEKLY_GOAL -> SettingsPremiumGroup.GOAL
         PremiumFeature.MAP, PremiumFeature.TAX -> SettingsPremiumGroup.MAP_AND_TAX
         PremiumFeature.SCANNER, PremiumFeature.CAMERA -> SettingsPremiumGroup.SCANNER_AND_CAMERA
-        PremiumFeature.EXPORT -> SettingsPremiumGroup.EXPORT
+        PremiumFeature.EXPORT, PremiumFeature.EXPENSE_EXPORT -> SettingsPremiumGroup.EXPORT
     }
 
     /** String resource for one hero line. Declaration order of [SettingsPremiumGroup] is the grid order. */

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_10_billing_pending">Pago pendiente. Premium se activa cuando Google Play termine el cobro.</string>
+    <string name="p0_10_paywall_pill_trial_month">%1$s gratis · luego %2$s/mes</string>
+    <string name="p0_10_paywall_pill_trial_year">%1$s gratis · luego %2$s/año</string>
+    <string name="p0_10_paywall_pill_price_month">%1$s/mes · cancela cuando quieras</string>
+    <string name="p0_10_paywall_pill_price_year">%1$s/año · cancela cuando quieras</string>
+    <string name="p0_10_paywall_timeline_end_body">Empieza tu plan, o cancela por %1$s</string>
+    <string name="p0_10_paywall_timeline_end_no_amount">Empieza tu plan. Cancela antes y no se cobra nada.</string>
+</resources>

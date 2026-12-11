@@ -1,9 +1,6 @@
 package com.truckerload.data.repository
 
 import com.truckerload.data.local.AppDatabase
-import com.truckerload.domain.money.Money
-import com.truckerload.domain.money.UnitPrice
-import com.truckerload.domain.money.sum
 import com.truckerload.data.local.toDomain
 import com.truckerload.domain.analytics.RouteDisplayHelper
 import com.truckerload.domain.model.DieselPurchaseMath
@@ -14,10 +11,13 @@ import com.truckerload.domain.model.analytics.DailyData
 import com.truckerload.domain.model.analytics.PeriodFinance
 import com.truckerload.domain.model.analytics.RouteData
 import com.truckerload.domain.model.analytics.WeekData
+import com.truckerload.domain.money.Money
+import com.truckerload.domain.money.UnitPrice
+import com.truckerload.domain.money.sum
+import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.utils.dateBounds
 import com.truckerload.utils.formatIsoDate
 import com.truckerload.utils.weekSlots
-import com.truckerload.domain.week.WeekStartRuntime
 import kotlinx.coroutines.flow.first
 
 class AnalyticsRepository(private val db: AppDatabase) {
@@ -70,17 +70,15 @@ class AnalyticsRepository(private val db: AppDatabase) {
     }
 
     /**
-     * Paycheck follows the week rule used elsewhere in the journal: one settlement
-     * per week, so extra rows for the same week are ignored instead of double-counted.
+     * Every paycheck in the period counts. Soft duplicates are a deliberate choice
+     * (several settlements in one week), so they are not collapsed here.
      */
     private suspend fun loadFinance(minDate: String, maxDate: String): PeriodFinance {
-        val paycheckTotal = paycheckDao.getPaychecksSince(minDate, maxDate)
-            .groupBy { it.weekNumber to it.year }
-            .values
-            .map { rows -> Money.fromCents(rows.maxBy { it.addedAt }.netAmount) }
-            .sum()
+        val paycheckTotal = Money.fromCents(
+            paycheckDao.getPaychecksSince(minDate, maxDate).sumOf { it.netAmount },
+        )
         val diesel = dieselDao.getAllDiesel().first().filter { row ->
-            val iso = formatIsoDate(row.addedAt)
+            val iso = row.fillDate.ifBlank { formatIsoDate(row.addedAt) }
             (minDate.isEmpty() || iso >= minDate) && (maxDate.isEmpty() || iso <= maxDate)
         }
         val dieselSavings = diesel.map { row ->
@@ -155,4 +153,7 @@ data class AnalyticsDashboard(
     val daily: List<DailyData>,
     val summary: AnalyticsSummary,
     val finance: PeriodFinance = PeriodFinance(),
+    /** Est. Operating Net lines and KPIs (My numbers export). Null in older callers. */
+    val net: com.truckerload.domain.finance.PeriodTotals? = null,
+    val kpis: com.truckerload.domain.finance.PeriodKpis? = null,
 )

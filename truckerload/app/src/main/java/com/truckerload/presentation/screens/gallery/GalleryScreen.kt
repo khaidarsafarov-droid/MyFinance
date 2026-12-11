@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.gallery
 
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,9 +19,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -47,6 +51,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.model.ScanDocumentCategory
+import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.EmptyStateButton
@@ -61,9 +66,13 @@ import com.truckerload.presentation.theme.BentoGlassClickableCard
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.appFormField
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.ShareKeptFile
+import com.truckerload.share.contentUri
 import com.truckerload.utils.MediaStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Calendar
 
 @Composable
@@ -78,6 +87,7 @@ fun GalleryScreen(
     viewModel.ensureInitialTab(initialTab)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    GalleryShareEffects(context, viewModel)
     LaunchedEffect(Unit) {
         val scansDir = withContext(Dispatchers.IO) { MediaStorage.scansDir(context) }
         viewModel.cleanupOrphanScanFiles(scansDir)
@@ -165,52 +175,82 @@ internal fun GalleryScreenContent(
                 onValueChange = onQuery,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            when (phase) {
-                ScreenPhase.Loading -> ScreenLoading(modifier = Modifier.padding(horizontal = 16.dp))
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                when (phase) {
+                    ScreenPhase.Loading -> ScreenLoading(modifier = Modifier.padding(horizontal = 16.dp))
 
-                ScreenPhase.Error -> ScreenLoadError(onRetry = onRetry)
+                    ScreenPhase.Error -> ScreenLoadError(onRetry = onRetry)
 
-                ScreenPhase.Empty -> EmptyState(
-                    icon = if (tab == GalleryKind.PHOTOS) AppIcons.PhotoLibrary else AppIcons.DocumentScanner,
-                    title = stringResource(
-                        when {
-                            filteredEmpty -> R.string.gallery_empty_filter_title
-                            tab == GalleryKind.PHOTOS -> R.string.gallery_empty_photos
-                            else -> R.string.gallery_empty_scans
-                        },
-                    ),
-                    message = stringResource(
-                        when {
-                            filteredEmpty -> R.string.gallery_empty_filter_body
-                            tab == GalleryKind.PHOTOS -> R.string.empty_photos_message
-                            else -> R.string.gallery_empty_scans_body
-                        },
-                    ),
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    primaryAction = {
-                        if (!filteredEmpty) {
-                            EmptyStateButton(
-                                label = stringResource(
-                                    if (tab == GalleryKind.PHOTOS) R.string.empty_take_photo else R.string.scanner,
-                                ),
-                                onClick = onCapture,
-                                icon = if (tab == GalleryKind.PHOTOS) AppIcons.PhotoCamera else AppIcons.DocumentScanner,
+                    ScreenPhase.Empty -> Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        EmptyState(
+                            icon = if (tab == GalleryKind.PHOTOS) AppIcons.PhotoLibrary else AppIcons.DocumentScanner,
+                            title = stringResource(
+                                when {
+                                    filteredEmpty -> R.string.gallery_empty_filter_title
+                                    tab == GalleryKind.PHOTOS -> R.string.gallery_empty_photos
+                                    else -> R.string.gallery_empty_scans
+                                },
+                            ),
+                            message = stringResource(
+                                when {
+                                    filteredEmpty -> R.string.gallery_empty_filter_body
+                                    tab == GalleryKind.PHOTOS -> R.string.empty_photos_message
+                                    else -> R.string.gallery_empty_scans_body
+                                },
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            primaryAction = {
+                                if (filteredEmpty) {
+                                    EmptyStateButton(
+                                        label = stringResource(R.string.gallery_clear_search_filter),
+                                        onClick = {
+                                            onQuery("")
+                                            onFilter(GalleryFilter.ALL)
+                                        },
+                                    )
+                                } else {
+                                    EmptyStateButton(
+                                        label = stringResource(
+                                            if (tab == GalleryKind.PHOTOS) {
+                                                R.string.empty_take_photo
+                                            } else {
+                                                R.string.scanner
+                                            },
+                                        ),
+                                        onClick = onCapture,
+                                        icon = if (tab == GalleryKind.PHOTOS) {
+                                            AppIcons.PhotoCamera
+                                        } else {
+                                            AppIcons.DocumentScanner
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                    }
+
+                    ScreenPhase.Content -> LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(cards, key = { it.loadKey }, contentType = { "gallery-load" }) { card ->
+                            GalleryLoadCardRow(
+                                card = card,
+                                kind = tab,
+                                onClick = { onOpenLoad(card.loadKey) },
                             )
                         }
-                    },
-                )
-
-                ScreenPhase.Content -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(cards, key = { it.loadKey }, contentType = { "gallery-load" }) { card ->
-                        GalleryLoadCardRow(
-                            card = card,
-                            kind = tab,
-                            onClick = { onOpenLoad(card.loadKey) },
-                        )
                     }
                 }
             }
@@ -310,6 +350,19 @@ private fun GallerySearchField(value: String, onValueChange: (String) -> Unit, m
                 tint = AppTextFieldDefaults.iconColor(),
             )
         },
+        trailingIcon = if (value.isEmpty()) {
+            null
+        } else {
+            {
+                IconButton(onClick = { onValueChange("") }) {
+                    Icon(
+                        AppIcons.Close,
+                        contentDescription = stringResource(R.string.gallery_clear_search),
+                        tint = AppTextFieldDefaults.iconColor(),
+                    )
+                }
+            }
+        },
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(
             color = AppTextFieldDefaults.inputColor(),
@@ -401,4 +454,32 @@ internal fun GalleryThumb(path: String, kind: GalleryKind, maxEdgePx: Int, conte
             )
         }
     }
+}
+
+@Composable
+private fun GalleryShareEffects(context: Context, viewModel: GalleryViewModel) {
+    ShareHandoffEffect(ShareImportDestination.GALLERY_TRUCK) { files ->
+        storeSharedPaper(context, viewModel, files, ScanDocumentCategory.TRUCK)
+    }
+    ShareHandoffEffect(ShareImportDestination.GALLERY_OTHER) { files ->
+        storeSharedPaper(context, viewModel, files, ScanDocumentCategory.OTHER)
+    }
+}
+
+private suspend fun storeSharedPaper(
+    context: Context,
+    viewModel: GalleryViewModel,
+    files: List<ShareKeptFile>,
+    category: ScanDocumentCategory,
+) {
+    val file = files.firstOrNull() ?: return
+    val source = file.contentUri(context) ?: return
+    val stored = withContext(Dispatchers.IO) {
+        val dest = File(MediaStorage.scansDir(context), "share_${System.currentTimeMillis()}_${file.displayName}")
+        context.contentResolver.openInputStream(source)?.use { input ->
+            dest.outputStream().use { output -> input.copyTo(output) }
+        }
+        dest.takeIf { it.isFile && it.length() > 0L }
+    }
+    if (stored != null) viewModel.storeSharedScan(stored, file.displayName, category)
 }

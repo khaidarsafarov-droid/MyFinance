@@ -75,7 +75,9 @@ object WidgetDataStore {
     }
 
     fun save(context: Context, stats: WidgetStats) {
-        prefs(context).edit(commit = true) {
+        val store = prefs(context)
+        if (samePayload(store, stats)) return
+        store.edit {
             putInt(KEY_LOADS, stats.loadsCount)
             putFloat(KEY_CPM, stats.avgCpm.toFloat())
             putFloat(KEY_MILES, stats.totalMiles.toFloat())
@@ -100,6 +102,39 @@ object WidgetDataStore {
             putLong(KEY_UPDATED, stats.updatedAtMillis)
         }
     }
+
+    /** Ignore [WidgetStats.updatedAtMillis]. A fresh clock must not fsync an unchanged week. */
+    private fun samePayload(prefs: android.content.SharedPreferences, stats: WidgetStats): Boolean {
+        if (!prefs.contains(KEY_LOADS) && !prefs.contains(KEY_UPDATED)) return false
+        return sameTotals(prefs, stats) && sameGoal(prefs, stats) && sameDays(prefs, stats)
+    }
+
+    private fun sameTotals(prefs: android.content.SharedPreferences, stats: WidgetStats): Boolean =
+        prefs.getInt(KEY_LOADS, Int.MIN_VALUE) == stats.loadsCount &&
+            prefs.getFloat(KEY_CPM, Float.NaN) == stats.avgCpm.toFloat() &&
+            prefs.getFloat(KEY_MILES, Float.NaN) == stats.totalMiles.toFloat() &&
+            prefs.getFloat(KEY_TOTAL, Float.NaN) == stats.totalLoadRate.toFloat() &&
+            prefs.getFloat(KEY_NET, Float.NaN) == stats.netProfit.toFloat() &&
+            prefs.getFloat(KEY_DIESEL, Float.NaN) == stats.dieselAmount.toFloat() &&
+            prefs.getString(KEY_WEEK, null) == stats.weekLabel &&
+            prefs.getString(KEY_STATS_LINE, null) == stats.statsLine
+
+    private fun sameGoal(prefs: android.content.SharedPreferences, stats: WidgetStats): Boolean =
+        prefs.getFloat(KEY_CPM_TARGET, Float.NaN) == stats.cpmTarget.toFloat() &&
+            prefs.getFloat(KEY_PROFIT_GOAL, Float.NaN) == stats.weeklyProfitGoal.toFloat() &&
+            prefs.getFloat(KEY_GOAL_PROGRESS, Float.NaN) == stats.goalProgressPercent &&
+            prefs.getFloat(KEY_GOAL_REMAINING, Float.NaN) == stats.goalRemainingAmount.toFloat() &&
+            prefs.getFloat(KEY_GOAL_DAILY, Float.NaN) == stats.goalDailyNeeded.toFloat() &&
+            prefs.getFloat(KEY_GOAL_ACTUAL, Float.NaN) == stats.goalActualDailyYield.toFloat() &&
+            prefs.getInt(KEY_GOAL_DAYS, Int.MIN_VALUE) == stats.goalDaysRemaining &&
+            prefs.getString(KEY_GOAL_PACE, null) == stats.goalPaceStatus
+
+    private fun sameDays(prefs: android.content.SharedPreferences, stats: WidgetStats): Boolean =
+        prefs.getInt(KEY_WEEK_LOAD_MASK, Int.MIN_VALUE) == stats.weekLoadMask &&
+            prefs.getString(KEY_DAY_LOADS, null) == packInts(stats.dayLoads) &&
+            prefs.getString(KEY_DAY_GROSS, null) == packDoubles(stats.dayGross) &&
+            prefs.getString(KEY_DAY_MILES, null) == packDoubles(stats.dayMiles) &&
+            prefs.getFloat(KEY_ACTIVE_DAYS, Float.NaN) == stats.totalActiveDays.toFloat()
 
     fun load(context: Context): WidgetStats {
         val prefs = prefs(context)

@@ -9,6 +9,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 /** Remaining Gemini parser items: Mexican codes, km fallbacks, Cyrillic cities, diacritics, broker header (share). */
 class ParserExtrasTest {
@@ -71,6 +72,40 @@ class ParserExtrasTest {
         val labelsOnly = ChatLoadParser.extract("Погрузка: Laredo TX Выгрузка: Memphis TN 2400$")
         assertEquals("Laredo, TX", labelsOnly!!.pickup)
         assertEquals("Memphis, TN", labelsOnly.delivery)
+    }
+
+    @Test
+    fun chat_labelWordsAreNotCities() {
+        val parsed = ChatLoadParser.extract(
+            "Load ID: 99812. Trip OK. Rate IN. PU: Dallas TX DEL: Denver CO. Rate: \$2100",
+            LocalDate.of(2026, 11, 18),
+        )
+        assertEquals("Dallas, TX", parsed!!.pickup)
+        assertEquals("Denver, CO", parsed.delivery)
+        assertEquals(2100.0, parsed.rate!!, 0.01)
+    }
+
+    @Test
+    fun chat_labelPrefixIsStrippedAndRealCitiesWithLabelWordsStay() {
+        val day = LocalDate.of(2026, 11, 18)
+        val prefixed = ChatLoadParser.extract("Pickup Dallas TX -> Delivery Denver CO. Rate: \$2100", day)
+        assertEquals("Dallas, TX", prefixed!!.pickup)
+        assertEquals("Denver, CO", prefixed.delivery)
+        val miles = ChatLoadParser.extract("PU: Miles City MT DEL: Billings MT. Rate: \$1500", day)
+        assertEquals("Miles City, MT", miles!!.pickup)
+        val accented = ChatLoadParser.extract("PU: Perú IL DEL: Montréal QC. Rate: \$1900", day)
+        assertEquals("Perú, IL", accented!!.pickup)
+        assertEquals("Montréal, QC", accented.delivery)
+    }
+
+    @Test
+    fun chat_tourIdAndAllInAreNotCities() {
+        val parsed = ChatLoadParser.extract(
+            "Tour ID: 1182. All IN \$2400. Check IN 08:00. PU: Laredo TX DEL: Memphis TN",
+            LocalDate.of(2026, 11, 18),
+        )
+        assertEquals("Laredo, TX", parsed!!.pickup)
+        assertEquals("Memphis, TN", parsed.delivery)
     }
 
     @Test

@@ -29,6 +29,7 @@ import com.truckerload.presentation.navigation.Routes
 import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.domain.notifications.QuietHours
 import com.truckerload.utils.getCurrentWeekNumberAndYear
+import com.truckerload.utils.getWeekRange
 import com.truckerload.utils.logFailure
 import com.truckerload.utils.runReportedSuspending
 import dagger.assisted.Assisted
@@ -97,6 +98,7 @@ class SmartNotificationWorker @AssistedInject constructor(
         return runReportedSuspending(
             block = {
                 val paycheck = paycheckRepo.getPaycheckForWeek(lastWeek, lastYear)
+                val offDuty = getWeekRange(lastWeek, lastYear).first in paycheckRepo.getOffDutyWeeksOnce()
                 val diesel = dieselRepo.getDieselForWeek(lastDieselWeek, lastDieselYear).first()
                 // Maintenance rings on its own exact-alarm channel. This worker used to
                 // bundle it into a default-importance alert that Doze could delay and mute.
@@ -105,6 +107,7 @@ class SmartNotificationWorker @AssistedInject constructor(
                     dieselEntriesLastWeek = diesel.size,
                     maintenanceDueTitles = emptyList(),
                     alreadyNotifiedMissingWeek = alreadyNotifiedMissing || !allowMissingWeek,
+                    lastWeekOffDuty = offDuty,
                 )
                 if (allowMissingWeek && postMissingWeek(plan, lastWeek, lastDieselWeek)) {
                     prefs.edit { putString(KEY_MISSING_WEEK, weekKey) }

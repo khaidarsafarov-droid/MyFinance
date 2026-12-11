@@ -24,12 +24,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.domain.premium.PaywallPlanMath
 import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.PremiumPlanQuote
@@ -37,9 +39,9 @@ import com.truckerload.domain.premium.TrialPeriod
 import com.truckerload.domain.premium.TrialPeriodUnit
 import com.truckerload.presentation.theme.LocalBrandPalette
 
-/** Selected plan survives rotation. Monthly until the driver picks yearly. */
+/** Selected plan survives rotation. Yearly until the driver picks monthly. */
 @Composable
-fun rememberPremiumPlan(initial: PremiumPlan = PremiumPlan.MONTHLY): MutableState<PremiumPlan> =
+fun rememberPremiumPlan(initial: PremiumPlan = PremiumPlan.YEARLY): MutableState<PremiumPlan> =
     rememberSaveable { mutableStateOf(initial) }
 
 /**
@@ -51,6 +53,15 @@ fun PremiumPlanPicker(quote: PremiumOfferQuote?, selected: PremiumPlan, onSelect
     val yearly = quote?.yearly ?: return
     val monthly = quote.monthly ?: return
     val brand = LocalBrandPalette.current
+    val locale = LocalLocale.current.platformLocale
+    val percent = quote.yearlySavingsPercent
+    val saved = PaywallPlanMath.savings(quote, locale)
+    val perMonth = PaywallPlanMath.perMonth(quote, locale)
+    val badge = when {
+        percent != null && saved != null -> stringResource(R.string.paywall_plan_save_amount, percent, saved)
+        percent != null -> stringResource(R.string.premium_plan_save, percent)
+        else -> null
+    }
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.premium_plan_picker_title),
@@ -63,23 +74,34 @@ fun PremiumPlanPicker(quote: PremiumOfferQuote?, selected: PremiumPlan, onSelect
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             PlanCard(
+                plan = yearly,
+                selected = selected == PremiumPlan.YEARLY,
+                badge = badge,
+                perMonth = perMonth,
+                priceText = PaywallPlanMath.charged(yearly, locale),
+                onClick = { onSelect(PremiumPlan.YEARLY) },
+            )
+            PlanCard(
                 plan = monthly,
                 selected = selected == PremiumPlan.MONTHLY,
                 badge = null,
+                perMonth = null,
+                priceText = PaywallPlanMath.charged(monthly, locale),
                 onClick = { onSelect(PremiumPlan.MONTHLY) },
-            )
-            PlanCard(
-                plan = yearly,
-                selected = selected == PremiumPlan.YEARLY,
-                badge = quote.yearlySavingsPercent?.let { stringResource(R.string.premium_plan_save, it) },
-                onClick = { onSelect(PremiumPlan.YEARLY) },
             )
         }
     }
 }
 
 @Composable
-private fun RowScope.PlanCard(plan: PremiumPlanQuote, selected: Boolean, badge: String?, onClick: () -> Unit) {
+private fun RowScope.PlanCard(
+    plan: PremiumPlanQuote,
+    selected: Boolean,
+    badge: String?,
+    perMonth: String?,
+    priceText: String?,
+    onClick: () -> Unit,
+) {
     val brand = LocalBrandPalette.current
     val yearly = plan.plan == PremiumPlan.YEARLY
     val priceRes = if (yearly) R.string.premium_plan_price_year else R.string.premium_plan_price_month
@@ -101,38 +123,67 @@ private fun RowScope.PlanCard(plan: PremiumPlanQuote, selected: Boolean, badge: 
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        Text(
-            text = stringResource(if (yearly) R.string.premium_plan_yearly else R.string.premium_plan_monthly),
-            color = brand.textPrimary,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
+        PlanCardCopy(
+            yearly = yearly,
+            priceRes = priceRes,
+            price = priceText,
+            perMonth = perMonth,
+            trial = plan.freeTrialPeriod,
+            badge = badge,
         )
-        plan.formattedPrice?.let { price ->
+    }
+}
+
+@Composable
+private fun PlanCardCopy(
+    yearly: Boolean,
+    priceRes: Int,
+    price: String?,
+    perMonth: String?,
+    trial: String?,
+    badge: String?,
+) {
+    val brand = LocalBrandPalette.current
+    Text(
+        text = stringResource(if (yearly) R.string.premium_plan_yearly else R.string.premium_plan_monthly),
+        color = brand.textPrimary,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+    )
+    price?.let {
+        Text(
+            stringResource(priceRes, it),
+            color = brand.textPrimary,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+    if (yearly) {
+        perMonth?.let {
             Text(
-                text = stringResource(priceRes, price),
-                color = brand.textPrimary,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        trialLabel(plan.freeTrialPeriod)?.let { trial ->
-            Text(
-                text = stringResource(R.string.premium_plan_trial, trial),
+                stringResource(R.string.paywall_plan_per_month, it),
                 color = brand.textSecondary,
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        badge?.let {
-            Text(
-                text = it,
-                color = brand.goldOnGold,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd)))
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
-            )
-        }
+    }
+    trialLabel(trial)?.let {
+        Text(
+            stringResource(R.string.premium_plan_trial, it),
+            color = brand.textSecondary,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    badge?.let {
+        Text(
+            text = it,
+            color = brand.goldOnGold,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd)))
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+        )
     }
 }
 

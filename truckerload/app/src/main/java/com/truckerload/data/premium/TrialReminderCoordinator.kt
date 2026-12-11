@@ -2,6 +2,7 @@ package com.truckerload.data.premium
 
 import android.content.Context
 import com.truckerload.domain.premium.PlaySubscriptionOffer
+import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.PremiumPolicy
 import com.truckerload.domain.premium.TrialPurchaseObservation
 import com.truckerload.domain.premium.TrialReminderPolicy
@@ -16,18 +17,21 @@ class TrialReminderCoordinator(context: Context) {
     private val app = context.applicationContext
     private val store = TrialReminderStore(app)
 
-    fun noteOffer(
-        offer: PlaySubscriptionOffer,
-        launched: Boolean,
-        nowMillis: Long = System.currentTimeMillis(),
-    ) {
+    fun noteOffer(offer: PlaySubscriptionOffer, launched: Boolean, nowMillis: Long = System.currentTimeMillis()) {
         if (!isFreeMonthOffer(offer)) return
         val period = offer.phases.firstOrNull { it.priceAmountMicros == 0L }?.billingPeriod
-        // The reminder copy says "/month"; a yearly trial keeps the neutral no-price wording.
-        val yearly = offer.basePlanId == PremiumPolicy.PLAY_YEARLY_BASE_PLAN_ID
-        store.markOfferEligible(nowMillis, period, offer.recurringFormattedPrice.takeUnless { yearly })
-        if (yearly && launched) store.clearOfferPrice()
-        if (launched) store.markLaunchedWithFreeMonth(nowMillis)
+        // Period and price stay on this base plan. A later loadOffer for the other plan
+        // must not replace the trial the driver actually launched.
+        store.rememberPlan(
+            PlanOfferNote(
+                plan = planOf(offer),
+                atMillis = nowMillis,
+                billingPeriod = period,
+                formattedPrice = offer.recurringFormattedPrice,
+                offerTag = offerTag(offer),
+                launched = launched,
+            ),
+        )
     }
 
     fun onAcknowledgedSubscriptions(
@@ -59,9 +63,11 @@ class TrialReminderCoordinator(context: Context) {
             return
         }
         val end = TrialReminderPolicy.trialEndMillis(
-            trial.purchaseTimeMillis,
-            snap.signals.billingPeriod,
-            zone,
+            purchaseTimeMillis = trial.purchaseTimeMillis,
+            billingPeriod = snap.signals.billingPeriod,
+            zone = zone,
+            originalJson = trial.originalJson,
+            offerTag = snap.signals.offerTag,
         )
         store.recordTrial(
             purchaseToken = trial.purchaseToken,
@@ -80,9 +86,12 @@ class TrialReminderCoordinator(context: Context) {
         )
         when (decision.work) {
             TrialWorkAction.CANCEL -> TrialEndReminderWorker.cancel(app)
+
             TrialWorkAction.KEEP -> Unit
+
             TrialWorkAction.ENQUEUE -> {
-                if (!TrialEndReminderWorker.canPost(app)) return
+                // Schedule even before notification permission is granted. The worker
+                // posts only when permission is allowed at fire time.
                 TrialEndReminderWorker.enqueue(app, decision.triggerAtMillis, nowMillis)
                 store.markScheduled(decision.triggerAtMillis)
             }
@@ -96,8 +105,18 @@ class TrialReminderCoordinator(context: Context) {
         if (hadWork) TrialEndReminderWorker.cancel(app)
     }
 
-    private fun isFreeMonthOffer(offer: PlaySubscriptionOffer): Boolean =
-        offer.includesFreeTrial ||
-            offer.offerId == PremiumPolicy.FREE_MONTH_OFFER_ID ||
-            PremiumPolicy.FREE_MONTH_OFFER_TAG in offer.offerTags
+    private fun isFreeMonthOffer(offer: PlaySubscriptionOffer): Boolean = offer.includesFreeTrial ||
+        offer.offerId == PremiumPolicy.FREE_MONTH_OFFER_ID ||
+        PremiumPolicy.FREE_MONTH_OFFER_TAG in offer.offerTags ||
+        offerTag(offer) != null
+
+    private fun planOf(offer: PlaySubscriptionOffer): PremiumPlan = when (offer.basePlanId) {
+        PremiumPolicy.PLAY_YEARLY_BASE_PLAN_ID -> PremiumPlan.YEARLY
+        else -> PremiumPlan.MONTHLY
+    }
+
+    private fun offerTag(offer: PlaySubscriptionOffer): String? {
+        val tags = listOfNotNull(offer.offerId) + offer.offerTags
+        return tags.firstOrNull { TrialReminderPolicy.periodHintFromTag(it) != null }
+    }
 }
