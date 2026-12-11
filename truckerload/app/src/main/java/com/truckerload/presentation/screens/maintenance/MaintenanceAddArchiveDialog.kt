@@ -72,7 +72,11 @@ internal fun AddArchiveDialog(
         title = {
             Text(
                 stringResource(
-                    if (draft.isEditing) R.string.maintenance_edit_archive_title else R.string.maintenance_add_archive_title,
+                    if (draft.isEditing) {
+                        R.string.maintenance_edit_archive_title
+                    } else {
+                        R.string.maintenance_add_archive_title
+                    },
                 ),
                 color = tc.TextPrimary,
             )

@@ -97,7 +97,6 @@ internal fun MaintenancePhotoViewer(
     onDismiss: () -> Unit,
 ) {
     if (photos.isEmpty()) return
-    val tc = LocalTruckColors.current
     val start = photos.indexOfFirst { it.path == startPath }.coerceAtLeast(0)
     val pagerState = rememberPagerState(initialPage = start, pageCount = { photos.size })
     Dialog(
@@ -138,21 +137,29 @@ internal fun MaintenancePhotoViewer(
                     .statusBarsPadding()
                     .padding(12.dp),
             )
-            IconButton(
+            ViewerDeleteButton(
                 onClick = { photos.getOrNull(pagerState.currentPage)?.let(onDelete) },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(12.dp)
-                    .background(tc.CardBackground.copy(alpha = 0.85f), CircleShape),
-            ) {
-                Icon(
-                    AppIcons.Delete,
-                    contentDescription = stringResource(R.string.maintenance_remove_photo),
-                    tint = tc.AccentExpense,
-                )
-            }
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
+    }
+}
+
+@Composable
+private fun ViewerDeleteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val tc = LocalTruckColors.current
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(12.dp)
+            .background(tc.CardBackground.copy(alpha = 0.85f), CircleShape),
+    ) {
+        Icon(
+            AppIcons.Delete,
+            contentDescription = stringResource(R.string.maintenance_remove_photo),
+            tint = tc.AccentExpense,
+        )
     }
 }
 

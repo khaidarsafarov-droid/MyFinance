@@ -134,7 +134,14 @@ object BackupArchive {
             }
         }
         val text = reader.json ?: throw BackupRestoreException.InvalidFormat()
-        return Contents(text, reader.photos, reader.scans, reader.maintenancePhotos, reader.maintenanceVisitPhotos, reader.expensePhotos)
+        return Contents(
+            text,
+            reader.photos,
+            reader.scans,
+            reader.maintenancePhotos,
+            reader.maintenanceVisitPhotos,
+            reader.expensePhotos,
+        )
     }
 
     /**

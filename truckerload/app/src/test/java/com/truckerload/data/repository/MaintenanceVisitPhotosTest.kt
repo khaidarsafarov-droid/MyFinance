@@ -55,7 +55,8 @@ class MaintenanceVisitPhotosTest {
         db.close()
     }
 
-    private fun photoFile(name: String): File = tmp.newFile(name).apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+    private fun photoFile(name: String): File =
+        tmp.newFile(name).apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
 
     private fun entry(desc: String, cents: Long, created: Long, photo: String? = null) = MaintenanceArchiveEntry(
         serviceName = "Shop",
@@ -139,8 +140,12 @@ class MaintenanceVisitPhotosTest {
             schemaVersion = BackupSchema.CURRENT,
             maintenanceArchive = db.maintenanceDao().getAllArchiveOnce().map {
                 BackupMaintenanceArchive(
-                    id = it.id, serviceName = it.serviceName, serviceDate = it.serviceDate,
-                    description = it.description, amount = it.amount / 100.0, createdAt = it.createdAt,
+                    id = it.id,
+                    serviceName = it.serviceName,
+                    serviceDate = it.serviceDate,
+                    description = it.description,
+                    amount = it.amount / 100.0,
+                    createdAt = it.createdAt,
                 )
             },
             maintenancePhotos = rows.map(BackupMaintenancePhoto::from),

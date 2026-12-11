@@ -121,24 +121,7 @@ private fun VisitCard(
                     }
                 }
                 Text(visit.serviceDate, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
-                val showLineBreakdown = visit.lines.size > 1 || visit.shopName.isNotBlank()
-                if (showLineBreakdown) {
-                    visit.lines.forEach { line ->
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = line.description.ifBlank { stringResource(R.string.maintenance_line_name) },
-                                color = tc.TextSecondary,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                text = formatArchiveLineAmount(line.amount),
-                                color = tc.TextSecondary,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
-                }
+                VisitLines(visit)
                 Text(
                     stringResource(
                         R.string.maintenance_lines_total,
@@ -151,12 +134,39 @@ private fun VisitCard(
             }
             Column {
                 IconButton(onClick = onEdit) {
-                    Icon(AppIcons.Edit, contentDescription = stringResource(R.string.common_edit), tint = tc.TextSecondary)
+                    Icon(
+                        AppIcons.Edit,
+                        contentDescription = stringResource(R.string.common_edit),
+                        tint = tc.TextSecondary,
+                    )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = tc.TextSecondary)
                 }
             }
+        }
+    }
+}
+
+/** Item rows of a visit, shown when there is more than one item or a shop name. */
+@Composable
+private fun VisitLines(visit: MaintenanceVisit) {
+    val tc = LocalTruckColors.current
+    val showLineBreakdown = visit.lines.size > 1 || visit.shopName.isNotBlank()
+    if (!showLineBreakdown) return
+    visit.lines.forEach { line ->
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = line.description.ifBlank { stringResource(R.string.maintenance_line_name) },
+                color = tc.TextSecondary,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = formatArchiveLineAmount(line.amount),
+                color = tc.TextSecondary,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }

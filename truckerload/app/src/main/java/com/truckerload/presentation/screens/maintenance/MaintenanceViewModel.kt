@@ -300,7 +300,9 @@ class MaintenanceViewModel @Inject constructor(
 
     /** Removes a photo that is only in the open new-visit form (nothing saved yet). */
     fun removeDraftPhoto(path: String) {
-        _formState.update { it.copy(archiveDraft = it.archiveDraft.copy(photoPaths = it.archiveDraft.photoPaths - path)) }
+        _formState.update {
+            it.copy(archiveDraft = it.archiveDraft.copy(photoPaths = it.archiveDraft.photoPaths - path))
+        }
         deletePrivateFile(path)
     }
 

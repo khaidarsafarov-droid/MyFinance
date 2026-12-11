@@ -34,7 +34,10 @@ class Migration45To46MaintenancePhotosTest {
                 assertTrue(c.moveToFirst())
                 assertEquals(0, c.getInt(0))
             }
-            db.execSQL("INSERT INTO maintenance_photos (visitCreatedAt, path, addedAt) VALUES (1700000000000, '/p.jpg', 1)")
+            db.execSQL(
+                "INSERT INTO maintenance_photos (visitCreatedAt, path, addedAt) " +
+                    "VALUES (1700000000000, '/p.jpg', 1)",
+            )
             db.query("SELECT id, visitCreatedAt, path FROM maintenance_photos").use { c ->
                 assertTrue(c.moveToFirst())
                 assertEquals(1L, c.getLong(0))
@@ -65,11 +68,13 @@ class Migration45To46MaintenancePhotosTest {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         db.execSQL(ARCHIVE_V45)
                         db.execSQL(
-                            "INSERT INTO maintenance_archive (serviceName, serviceDate, description, amount, photoPath, ocrText, createdAt) " +
+                            "INSERT INTO maintenance_archive " +
+                                "(serviceName, serviceDate, description, amount, photoPath, ocrText, createdAt) " +
                                 "VALUES ('Shop', '2026-11-01', 'Oil change', 25050, '/files/receipts/r1.jpg', NULL, 1700000000000)",
                         )
                         db.execSQL(
-                            "INSERT INTO maintenance_archive (serviceName, serviceDate, description, amount, photoPath, ocrText, createdAt) " +
+                            "INSERT INTO maintenance_archive " +
+                                "(serviceName, serviceDate, description, amount, photoPath, ocrText, createdAt) " +
                                 "VALUES ('Shop', '2026-11-01', 'Filter', 4312, '/files/receipts/r1.jpg', NULL, 1700000000000)",
                         )
                     }

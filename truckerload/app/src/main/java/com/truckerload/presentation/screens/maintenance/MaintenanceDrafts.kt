@@ -10,6 +10,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.truckerload.domain.parser.DecimalInput
 
+private const val CENTS_PER_DOLLAR = 100.0
+
 data class TaskDraft(
     val title: String = "",
     val startDate: String = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
@@ -51,7 +53,7 @@ data class ArchiveDraft(
             .map { line -> Money.fromDollars(line.parsedAmount()?.takeIf { it >= 0 } ?: 0.0) }
             .sum()
 
-    fun lineTotal(): Double = totalMoney().cents / 100.0
+    fun lineTotal(): Double = totalMoney().cents / CENTS_PER_DOLLAR
 
     fun validationError(): String? {
         val filled = filledLines()
@@ -86,7 +88,7 @@ data class ArchiveDraft(
             lines = visit.lines.map { line ->
                 ArchiveLineDraft(
                     description = line.description,
-                    amount = formatAmount(line.amount.cents / 100.0),
+                    amount = formatAmount(line.amount.cents / CENTS_PER_DOLLAR),
                 )
             }.ifEmpty { listOf(ArchiveLineDraft()) },
             photoPath = visit.lines.firstNotNullOfOrNull { it.photoPath?.takeIf { path -> path.isNotBlank() } },
