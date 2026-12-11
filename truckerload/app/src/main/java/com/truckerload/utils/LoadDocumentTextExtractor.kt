@@ -9,10 +9,10 @@ import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import com.truckerload.domain.ingest.DocumentBytesDecoder
+import com.truckerload.domain.ocr.OcrImageRules
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import kotlin.math.max
 
 /**
  * Any picked file → plain text for [com.truckerload.domain.parser.MessageParseService].
@@ -123,16 +123,13 @@ class LoadDocumentTextExtractor(context: Context) {
         }
     }
 
-    /** Downscales huge PDF pages so ARGB bitmaps stay under [MAX_PDF_EDGE_PX]. */
+    /** 200 DPI, longest edge capped at 2048 px ([OcrImageRules], same as iOS). */
     private fun scaledPdfRender(pageWidth: Int, pageHeight: Int): Triple<Int, Int, Matrix?> {
-        val srcW = pageWidth.coerceAtLeast(1)
-        val srcH = pageHeight.coerceAtLeast(1)
-        val longest = max(srcW, srcH)
-        if (longest <= MAX_PDF_EDGE_PX) return Triple(srcW, srcH, null)
-        val scale = MAX_PDF_EDGE_PX.toFloat() / longest.toFloat()
-        val width = (srcW * scale).toInt().coerceAtLeast(1)
-        val height = (srcH * scale).toInt().coerceAtLeast(1)
-        return Triple(width, height, Matrix().apply { setScale(scale, scale) })
+        val srcW = pageWidth.coerceAtLeast(1).toDouble()
+        val srcH = pageHeight.coerceAtLeast(1).toDouble()
+        val size = OcrImageRules.ocrPixels(srcW, srcH)
+        val scale = OcrImageRules.ocrScale(srcW, srcH).toFloat()
+        return Triple(size.width, size.height, Matrix().apply { setScale(scale, scale) })
     }
 
     private fun openDescriptor(uri: Uri): ParcelFileDescriptor? {
@@ -163,8 +160,6 @@ class LoadDocumentTextExtractor(context: Context) {
             if (pageCount > MAX_PDF_PAGES) add(pageCount - 1)
         }
 
-        // FIX: full-page ARGB bitmaps on large PDFs can OOM on tablets
-        private const val MAX_PDF_EDGE_PX = 2048
         private const val MIN_PDF_TEXT = 40
         private const val READ_CHUNK = 64 * 1024
         private const val MAX_READ_BYTES = 32 * 1024 * 1024

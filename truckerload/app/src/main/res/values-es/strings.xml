@@ -381,6 +381,7 @@
     <string name="camera_permission_denied">Permiso de cámara denegado</string>
     <string name="camera_open_settings">Abrir ajustes</string>
     <string name="camera_continue_without_photo">Continuar sin foto</string>
+    <string name="camera_open_library">Abrir galería</string>
     <string name="camera_shutter_cd">Disparador</string>
     <string name="camera_leave_session_title">¿Salir sin las fotos?</string>
     <string name="camera_leave_session_body">Las fotos de esta sesión se conservan hasta que termines o las descartes. ¿Salir de la cámara?</string>
@@ -427,6 +428,7 @@
     <string name="scanner_unavailable_msg">Se necesita Google Play Services para el escáner de documentos. Asegúrate de que esté instalado y actualizado.</string>
     <string name="scanner_update">Actualizar</string>
     <string name="scanner_camera_fallback">📸 Escanear con la cámara</string>
+    <string name="scanner_pick_photos">Elegir fotos de las páginas</string>
     <string name="no_text_found">No se encontró texto</string>
     <string name="scan_saved_to_phone">Guardado en: %1$s</string>
     <string name="scan_delete_confirm">¿Eliminar este escaneo?</string>
