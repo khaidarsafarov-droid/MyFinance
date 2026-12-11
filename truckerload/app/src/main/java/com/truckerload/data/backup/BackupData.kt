@@ -42,4 +42,10 @@ data class BackupData(
     val scans: List<BackupScan>? = null,
     /** Week starts (`yyyy-MM-dd`) marked "Off duty" on the Paycheck screen. Null = file predates the field. */
     val paycheckOffDutyWeeks: List<String>? = null,
+    /** Driver type, filing status, quarterly mode. Null = file predates the field (driver type is then inferred). */
+    val taxProfile: BackupTaxProfile? = null,
+    /** Recorded 1040-ES payments. Null = file predates the field; local rows stay. */
+    val taxPayments: List<BackupTaxPayment>? = null,
+    /** Rate map direction, period, miles basis, selected state. Null = file predates the field. */
+    val rateMapPrefs: BackupRateMapPrefs? = null,
 )
