@@ -32,6 +32,19 @@ class DieselSpreadsheetParserTest {
     }
 
     @Test
+    fun parse_dropsARowWhoseDateCellIsBlank() {
+        val csv = """
+            Date,Location,Gallons,Amount
+            2026-08-18,Pilot,40.0,150.00
+            ,Love's,10.0,40.00
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-blank-date.csv")
+        assertEquals(1, result.fills.size)
+        assertEquals(150.00, result.fills[0].totalAmount, 0.01)
+        assertEquals("Pilot", result.fills[0].location)
+    }
+
+    @Test
     fun parse_readsFleetStyleWorkbook() {
         val bytes = MinimalXlsxBuilder.build(
             headers = listOf("Date", "Location", "Gallons", "Price / gal", "Amount"),
