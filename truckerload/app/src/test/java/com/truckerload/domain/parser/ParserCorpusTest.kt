@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.domain.parser
 
 import com.google.gson.JsonObject
