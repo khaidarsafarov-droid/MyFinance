@@ -2,9 +2,9 @@ package com.truckerload.presentation.screens.maintenance
 
 import com.truckerload.domain.maintenance.MaintenanceVisit
 import com.truckerload.domain.model.MaintenanceArchiveEntry
+import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.sum
-import com.truckerload.domain.model.MaintenanceReminderType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -48,10 +48,9 @@ data class ArchiveDraft(
         lines.filter { it.description.isNotBlank() || it.amount.isNotBlank() }
 
     /** Visit total in exact cents: invalid or negative prices count as zero until fixed. */
-    fun totalMoney(): Money =
-        filledLines()
-            .map { line -> Money.fromDollars(line.parsedAmount()?.takeIf { it >= 0 } ?: 0.0) }
-            .sum()
+    fun totalMoney(): Money = filledLines()
+        .map { line -> Money.fromDollars(line.parsedAmount()?.takeIf { it >= 0 } ?: 0.0) }
+        .sum()
 
     fun lineTotal(): Double = totalMoney().cents / CENTS_PER_DOLLAR
 
@@ -96,7 +95,6 @@ data class ArchiveDraft(
             createdAt = visit.createdAt,
         )
 
-        fun formatAmount(value: Double): String =
-            if (value > 0) String.format(Locale.US, "%.2f", value) else ""
+        fun formatAmount(value: Double): String = if (value > 0) String.format(Locale.US, "%.2f", value) else ""
     }
 }

@@ -12,11 +12,9 @@ import java.util.UUID
 object MaintenancePhotoStore {
     private const val DIR = "receipts"
 
-    fun dir(context: Context): File =
-        File(context.applicationContext.filesDir, DIR).also { it.mkdirs() }
+    fun dir(context: Context): File = File(context.applicationContext.filesDir, DIR).also { it.mkdirs() }
 
-    fun createCameraCaptureFile(context: Context): File =
-        File(dir(context), "capture_${UUID.randomUUID()}.jpg")
+    fun createCameraCaptureFile(context: Context): File = File(dir(context), "capture_${UUID.randomUUID()}.jpg")
 
     /** Copies [source] into [dir] and returns the new absolute path, or null if it cannot be read. */
     fun persistFromUri(context: Context, source: Uri): String? {
