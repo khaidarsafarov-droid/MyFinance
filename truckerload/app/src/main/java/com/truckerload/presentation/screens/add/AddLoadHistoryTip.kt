@@ -58,11 +58,8 @@ fun AddLoadHistoryTip(modifier: Modifier = Modifier) {
     }
 }
 
-fun shouldShowAddLoadHistoryTip(
-    mode: AddLoadInputMode,
-    rawText: String,
-    isExtractingDocument: Boolean,
-): Boolean {
+fun shouldShowAddLoadHistoryTip(mode: AddLoadInputMode, rawText: String, isExtractingDocument: Boolean): Boolean {
     if (rawText.isNotBlank() || isExtractingDocument) return false
-    return mode == AddLoadInputMode.PASTE || mode == AddLoadInputMode.DOCUMENT
+    // The paste card is about pasting; the Photo / PDF tab has its own hint.
+    return mode == AddLoadInputMode.PASTE
 }

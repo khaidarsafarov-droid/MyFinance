@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
@@ -53,6 +54,7 @@ fun ScanResultScreen(
     onOpenGallery: () -> Unit,
     onCategoryChange: (ScanDocumentCategory) -> Unit = {},
     onBack: () -> Unit,
+    onCreateEntry: ((ScanEntryHandoff.Target) -> Unit)? = null,
 ) {
     val tc = LocalTruckColors.current
     val scroll = rememberScrollState()
@@ -156,12 +158,31 @@ fun ScanResultScreen(
                 )
             }
 
-            Button(
-                onClick = if (isAttachedToLoad) onShare else onSaveToApp,
-                enabled = isAttachedToLoad || !pending.savedToDb,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(primaryActionLabel(isAttachedToLoad, sessionCount, pending.savedToDb)))
+            val entry = ScanEntryHandoff.target(pending.category).takeIf { onCreateEntry != null && !isAttachedToLoad }
+            if (entry != null && onCreateEntry != null) {
+                // One gold action: turn the scan into the record; saving the PDF alone is secondary.
+                Button(
+                    onClick = { onCreateEntry(entry) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("scan_create_entry"),
+                ) {
+                    Text(stringResource(entry.labelRes))
+                }
+                OutlinedButton(
+                    onClick = onSaveToApp,
+                    enabled = !pending.savedToDb,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    val label = if (pending.savedToDb) R.string.scan_already_saved else R.string.scan_save_document_only
+                    Text(stringResource(label))
+                }
+            } else {
+                Button(
+                    onClick = if (isAttachedToLoad) onShare else onSaveToApp,
+                    enabled = isAttachedToLoad || !pending.savedToDb,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(primaryActionLabel(isAttachedToLoad, sessionCount, pending.savedToDb)))
+                }
             }
             OutlinedButton(
                 onClick = onAddAnother,

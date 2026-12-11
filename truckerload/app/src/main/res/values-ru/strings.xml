@@ -667,7 +667,7 @@
     <string name="add_load_add_point">Добавить точку %1$s</string>
     <string name="add_load_remove_point">Убрать точку %1$s</string>
     <string name="add_load_manual_address_required">Укажите пункт погрузки или выгрузки</string>
-    <string name="add_load_document_hint">Сфотографируйте документ или выберите любой файл: PDF, фото, TXT, JSON, CSV, HTML, DOCX, XLSX.</string>
+    <string name="add_load_document_hint">Сфотографируйте документ или выберите PDF, скриншот или файл брокера.</string>
     <string name="add_load_field_rate">ставка</string>
     <string name="add_load_field_pickup">адрес погрузки</string>
     <string name="add_load_field_delivery">адрес выгрузки</string>
@@ -1904,4 +1904,18 @@
     <string name="maintenance_update_odometer_hint">Введите реальный пробег с приборной панели. Дальше приложение будет прибавлять к нему мили завершённых грузов.</string>
     <string name="maintenance_odometer_field">Одометр (мили)</string>
     <string name="maintenance_odometer_field_km">Одометр (км)</string>
+    <string name="add_diesel_printed_total">Сумма по чеку</string>
+    <string name="add_diesel_printed_total_hint">Необязательно: точная сумма из чека</string>
+    <string name="add_diesel_printed_delta">Отличается от галлоны × цена на %1$s (округление колонки). Сохраняется сумма по чеку.</string>
+    <string name="add_load_enter_manually">Ввести вручную</string>
+    <string name="add_load_pickup_only_date">Стоит дата погрузки. Проверьте дату доставки: груз считается в день доставки.</string>
+    <string name="add_load_counts_in_week">Считается в неделе %1$d · %2$s</string>
+    <string name="camera_discard_unsaved_title">Удалить несохранённые фото (%1$d)?</string>
+    <string name="camera_discard_unsaved_message">Они ещё не сохранены. Это нельзя отменить.</string>
+    <string name="camera_discard_action">Удалить</string>
+    <string name="camera_keep_editing">Продолжить</string>
+    <string name="scan_create_load">Создать груз из скана</string>
+    <string name="scan_create_diesel">Добавить заправку</string>
+    <string name="scan_create_paycheck">Добавить зарплату</string>
+    <string name="scan_save_document_only">Сохранить только документ</string>
 </resources>

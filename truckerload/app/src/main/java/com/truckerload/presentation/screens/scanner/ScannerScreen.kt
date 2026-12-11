@@ -41,6 +41,7 @@ fun ScannerFlowScreen(
     attachLoadId: String? = null,
     attachTripId: String? = null,
     attachLoadDate: String? = null,
+    onCreateEntry: ((String) -> Unit)? = null,
     viewModel: ScannerViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -182,6 +183,16 @@ fun ScannerFlowScreen(
                                 viewModel.saveThenOpenGallery(onOpenGallery)
                             },
                             onCategoryChange = viewModel::setScanCategory,
+                            onCreateEntry = onCreateEntry?.let { open ->
+                                { target: ScanEntryHandoff.Target ->
+                                    viewModel.saveThenOpenGallery {
+                                        val saved = viewModel.uiState.value.pendingScan ?: pending
+                                        val route = ScanEntryHandoff.handOff(context, saved, target)
+                                        viewModel.clearPendingScan()
+                                        open(route)
+                                    }
+                                }
+                            },
                             onBack = {
                                 val current = uiState.pendingScan
                                 if (current == null || current.savedToDb) {

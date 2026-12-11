@@ -19,6 +19,8 @@ data class DieselReceiptFields(
     val totalAmount: Double? = null,
     val location: String? = null,
     val vendor: String? = null,
+    /** Receipt transaction date (yyyy-MM-dd) or null when the receipt has none. */
+    val date: String? = null,
     val confidence: Double = 1.0,
     val decision: ReviewDecision = ReviewDecision.AUTO_ACCEPT,
     val uncertainFields: List<String> = emptyList(),
@@ -170,6 +172,7 @@ object DieselReceiptExtractor {
                     totalAmount = total,
                     location = location,
                     vendor = vendor,
+                    date = DieselTextParser.receiptDate(raw),
                 ),
                 raw,
             ),

@@ -22,16 +22,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.truckerload.R
 import com.truckerload.data.preferences.LastUsedDefaultsStore
-import com.truckerload.presentation.ScreenPhase
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.domain.model.Diesel
 import com.truckerload.utils.formatIsoDate
-import com.truckerload.domain.model.DieselPurchaseMath
 import com.truckerload.domain.money.Money
-import com.truckerload.domain.money.UnitPrice
 import com.truckerload.domain.parser.DieselReceiptExtractor
+import com.truckerload.domain.parser.ReviewDecision
 import com.truckerload.domain.share.ShareFuelLocation
-import com.truckerload.utils.AmountInputValidator
 import com.truckerload.utils.LocationHelper
 import com.truckerload.utils.OCRService
 import com.truckerload.utils.suspendRunCatching
@@ -52,64 +49,6 @@ import kotlinx.coroutines.withContext
 import java.util.Calendar
 import javax.inject.Inject
 
-data class AddDieselUiState(
-    val editingId: Int? = null,
-    val gallonsText: String = "",
-    val pricePerGallonText: String = "",
-    val discountPriceText: String = "",
-    val locationText: String = "",
-    val rawExtractedText: String = "",
-    val recordedAtMillis: Long = System.currentTimeMillis(),
-    /** Insert stamp of the row being edited; never changed by an edit. */
-    val originalAddedAt: Long? = null,
-    val weekNumber: Int = 1,
-    val year: Int = 1970,
-    val isSaving: Boolean = false,
-    val isScanning: Boolean = false,
-    val isResolvingLocation: Boolean = false,
-    val scanMessage: String? = null,
-    val error: String? = null,
-    val saved: Boolean = false,
-    val deleted: Boolean = false,
-    val showSaveDialog: Boolean = false,
-    val showFieldErrors: Boolean = false,
-    val fieldErrorNonce: Int = 0,
-    val draftBaseline: String? = null,
-    val isLoadingRecord: Boolean = false,
-    val loadFailed: Boolean = false,
-) {
-    fun draftSignature(): String = FormDraft.diesel(
-        gallons = gallonsText,
-        price = pricePerGallonText,
-        discount = discountPriceText,
-        location = locationText,
-        recordedAtMillis = recordedAtMillis,
-        weekNumber = weekNumber,
-        year = year,
-    )
-
-    val isDirty: Boolean get() = FormDraft.isDirty(draftBaseline, draftSignature())
-
-    val recordPhase: ScreenPhase
-        get() = when {
-            loadFailed -> ScreenPhase.Error
-            isLoadingRecord -> ScreenPhase.Loading
-            else -> ScreenPhase.Content
-        }
-
-    val gallons: Double? get() = AmountInputValidator.parsePositiveAmount(gallonsText)
-    val pricePerGallon: UnitPrice?
-        get() = AmountInputValidator.parsePositiveAmount(pricePerGallonText)?.let(UnitPrice::fromDollars)
-    val discountPricePerGallon: UnitPrice?
-        get() = AmountInputValidator.parsePositiveAmount(discountPriceText)?.let(UnitPrice::fromDollars)
-
-    val paidTotal: Money?
-        get() = DieselPurchaseMath.paidTotal(gallons, pricePerGallon, discountPricePerGallon)
-
-    val savings: Money?
-        get() = DieselPurchaseMath.savings(gallons, pricePerGallon, discountPricePerGallon)
-}
-
 @HiltViewModel
 class AddDieselViewModel @Inject constructor(
     application: Application,
@@ -128,6 +67,9 @@ class AddDieselViewModel @Inject constructor(
             discountPriceText = savedStateHandle[KEY_DISCOUNT_TEXT] ?: "",
             locationText = savedStateHandle[KEY_LOCATION_TEXT] ?: "",
             rawExtractedText = savedStateHandle[KEY_RAW_TEXT] ?: "",
+            printedTotalText = savedStateHandle[KEY_PRINTED_TOTAL] ?: "",
+            receiptUri = savedStateHandle[KEY_RECEIPT_URI],
+            sourceFileName = savedStateHandle[KEY_SOURCE_FILE],
             recordedAtMillis = savedStateHandle[KEY_RECORDED_AT_MILLIS] ?: System.currentTimeMillis(),
             originalAddedAt = savedStateHandle[KEY_ORIGINAL_ADDED_AT],
             weekNumber = savedStateHandle[KEY_WEEK_NUMBER] ?: initialWeekAndYear.first,
@@ -193,6 +135,11 @@ class AddDieselViewModel @Inject constructor(
         _uiState.update { it.copy(discountPriceText = value, error = null) }
     }
 
+    fun setPrintedTotalText(value: String) {
+        savedStateHandle[KEY_PRINTED_TOTAL] = value
+        _uiState.update { it.copy(printedTotalText = value, error = null) }
+    }
+
     fun setLocationText(value: String) {
         savedStateHandle[KEY_LOCATION_TEXT] = value
         _uiState.update { it.copy(locationText = value, error = null) }
@@ -228,7 +175,10 @@ class AddDieselViewModel @Inject constructor(
     fun scanReceipt(uri: Uri) {
         if (_uiState.value.isScanning) return
         viewModelScope.launch {
-            _uiState.update { it.copy(isScanning = true, scanMessage = null, error = null) }
+            savedStateHandle[KEY_RECEIPT_URI] = uri.toString()
+            _uiState.update {
+                it.copy(isScanning = true, scanMessage = null, error = null, receiptUri = uri.toString())
+            }
             val app = getApplication<Application>()
             val ocr = OCRService(app)
             val result = suspendRunCatching {
@@ -284,7 +234,18 @@ class AddDieselViewModel @Inject constructor(
             val location = ShareFuelLocation.text(defFill, next.locationText, fields.vendor)
             savedStateHandle[KEY_LOCATION_TEXT] = location
             savedStateHandle[KEY_RAW_TEXT] = next.rawExtractedText
-            next.copy(locationText = location)
+            val printed = fields.totalAmount
+                ?.takeIf { it > 0.0 && fields.decision != ReviewDecision.REJECT }
+                ?.let { Money.fromDollars(it).formatPlain() }
+                ?: next.printedTotalText
+            savedStateHandle[KEY_PRINTED_TOTAL] = printed
+            next.copy(locationText = location, printedTotalText = printed)
+        }
+        // The receipt date drives weeks, reports and taxes; never leave "today" when it is printed.
+        fields.date?.let { iso ->
+            val current = _uiState.value.recordedAtMillis
+            val moved = DieselReceiptScan.recordedAtFromReceipt(iso, current)
+            if (moved != current) setRecordedAtMillis(moved)
         }
     }
 
@@ -362,7 +323,7 @@ class AddDieselViewModel @Inject constructor(
             discountPricePerGallon = discount,
             location = state.locationText.trim().takeIf { it.isNotBlank() },
             rawExtractedText = state.rawExtractedText,
-            sourceFileName = state.rawExtractedText.takeIf { it.isNotBlank() }?.let { "diesel_scan.jpg" },
+            sourceFileName = state.sourceFileName,
             // addedAt is immutable once stored; the picker sets only the fill date.
             addedAt = state.originalAddedAt ?: System.currentTimeMillis(),
             fillDate = formatIsoDate(state.recordedAtMillis),
@@ -372,7 +333,9 @@ class AddDieselViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) {
-                    dieselRepository.insertDiesel(diesel)
+                    // The receipt photo is audit proof: copy it into app storage, keep only its bare name.
+                    val receipt = DieselReceiptScan.persistReceipt(getApplication(), state.receiptUri)
+                    dieselRepository.insertDiesel(diesel.copy(sourceFileName = receipt ?: state.sourceFileName))
                 }
                 lastUsedDefaultsStore.saveDieselAmount(paidTotal.cents / 100.0)
                 WidgetDataUpdater.updateWidgetData(getApplication())
@@ -381,6 +344,9 @@ class AddDieselViewModel @Inject constructor(
                 savedStateHandle[KEY_DISCOUNT_TEXT] = ""
                 savedStateHandle[KEY_LOCATION_TEXT] = ""
                 savedStateHandle[KEY_RAW_TEXT] = ""
+                savedStateHandle[KEY_PRINTED_TOTAL] = ""
+                savedStateHandle[KEY_RECEIPT_URI] = null
+                savedStateHandle[KEY_SOURCE_FILE] = null
                 savedStateHandle[KEY_WEEK_NUMBER] = weekNumber
                 savedStateHandle[KEY_YEAR] = year
                 savedStateHandle[KEY_SHOW_SAVE_DIALOG] = false
@@ -391,6 +357,9 @@ class AddDieselViewModel @Inject constructor(
                         discountPriceText = "",
                         locationText = "",
                         rawExtractedText = "",
+                        printedTotalText = "",
+                        receiptUri = null,
+                        sourceFileName = null,
                         scanMessage = null,
                         weekNumber = weekNumber,
                         year = year,
@@ -406,7 +375,6 @@ class AddDieselViewModel @Inject constructor(
                         error = e.message ?: getApplication<Application>().getString(R.string.common_save_failed),
                     )
                 }
-            
             } catch (e: IOException) {
                 _uiState.update {
                     it.copy(
@@ -414,7 +382,6 @@ class AddDieselViewModel @Inject constructor(
                         error = e.message ?: getApplication<Application>().getString(R.string.common_save_failed),
                     )
                 }
-            
             } catch (e: IllegalArgumentException) {
                 _uiState.update {
                     it.copy(
@@ -422,7 +389,6 @@ class AddDieselViewModel @Inject constructor(
                         error = e.message ?: getApplication<Application>().getString(R.string.common_save_failed),
                     )
                 }
-            
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IllegalStateException) {
@@ -432,7 +398,6 @@ class AddDieselViewModel @Inject constructor(
                         error = e.message ?: getApplication<Application>().getString(R.string.common_save_failed),
                     )
                 }
-            
             }
         }
     }
@@ -459,7 +424,6 @@ class AddDieselViewModel @Inject constructor(
                             ?: getApplication<Application>().getString(R.string.common_save_failed),
                     )
                 }
-            
             } catch (e: IOException) {
                 _uiState.update {
                     it.copy(
@@ -468,7 +432,6 @@ class AddDieselViewModel @Inject constructor(
                             ?: getApplication<Application>().getString(R.string.common_save_failed),
                     )
                 }
-            
             } catch (e: IllegalArgumentException) {
                 _uiState.update {
                     it.copy(
@@ -477,7 +440,6 @@ class AddDieselViewModel @Inject constructor(
                             ?: getApplication<Application>().getString(R.string.common_save_failed),
                     )
                 }
-            
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IllegalStateException) {
@@ -488,7 +450,6 @@ class AddDieselViewModel @Inject constructor(
                             ?: getApplication<Application>().getString(R.string.common_save_failed),
                     )
                 }
-            
             }
         }
     }
@@ -522,6 +483,9 @@ class AddDieselViewModel @Inject constructor(
         savedStateHandle[KEY_DISCOUNT_TEXT] = discount
         savedStateHandle[KEY_LOCATION_TEXT] = existing.location.orEmpty()
         savedStateHandle[KEY_RAW_TEXT] = existing.rawExtractedText
+        val printed = DieselReceiptScan.printedTextForEdit(existing)
+        savedStateHandle[KEY_PRINTED_TOTAL] = printed
+        savedStateHandle[KEY_SOURCE_FILE] = existing.sourceFileName
         savedStateHandle[KEY_RECORDED_AT_MILLIS] = existing.pickerMillis()
         savedStateHandle[KEY_ORIGINAL_ADDED_AT] = existing.addedAt
         savedStateHandle[KEY_WEEK_NUMBER] = existing.weekNumber
@@ -534,6 +498,8 @@ class AddDieselViewModel @Inject constructor(
                 discountPriceText = discount,
                 locationText = existing.location.orEmpty(),
                 rawExtractedText = existing.rawExtractedText,
+                printedTotalText = printed,
+                sourceFileName = existing.sourceFileName,
                 recordedAtMillis = existing.pickerMillis(),
                 originalAddedAt = existing.addedAt,
                 weekNumber = existing.weekNumber,
@@ -558,7 +524,7 @@ class AddDieselViewModel @Inject constructor(
         if (discount != null && discount > state.pricePerGallon!!) {
             return app.getString(R.string.add_diesel_discount_above_price)
         }
-        if (state.paidTotal == null) {
+        if (DieselReceiptScan.printedTotalInvalid(state.printedTotalText) || state.paidTotal == null) {
             return app.getString(R.string.common_amount_must_be_positive)
         }
         return null
@@ -585,6 +551,9 @@ class AddDieselViewModel @Inject constructor(
         private const val KEY_DISCOUNT_TEXT = "add_diesel_discount_text"
         private const val KEY_LOCATION_TEXT = "add_diesel_location_text"
         private const val KEY_RAW_TEXT = "add_diesel_raw_text"
+        private const val KEY_PRINTED_TOTAL = "add_diesel_printed_total"
+        private const val KEY_RECEIPT_URI = "add_diesel_receipt_uri"
+        private const val KEY_SOURCE_FILE = "add_diesel_source_file"
         private const val KEY_RECORDED_AT_MILLIS = "add_diesel_recorded_at_millis"
         private const val KEY_WEEK_NUMBER = "add_diesel_week_number"
         private const val KEY_YEAR = "add_diesel_year"

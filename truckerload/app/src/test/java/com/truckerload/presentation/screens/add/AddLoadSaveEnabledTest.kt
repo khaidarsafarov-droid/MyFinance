@@ -13,20 +13,30 @@ class AddLoadSaveEnabledTest {
                 isSaving = false,
                 isExtractingDocument = false,
                 rawText = "",
-                documentName = null,
             ),
         )
     }
 
     @Test
-    fun documentSaveTurnsOnWhenFilePicked() {
-        assertTrue(
+    fun documentSaveStaysOffWhenPickedFileWasUnreadable() {
+        assertFalse(
             addLoadSaveEnabled(
                 mode = AddLoadInputMode.DOCUMENT,
                 isSaving = false,
                 isExtractingDocument = false,
                 rawText = "",
-                documentName = "rate-con.pdf",
+            ),
+        )
+    }
+
+    @Test
+    fun documentSaveTurnsOnOnceTextWasRecognized() {
+        assertTrue(
+            addLoadSaveEnabled(
+                mode = AddLoadInputMode.DOCUMENT,
+                isSaving = false,
+                isExtractingDocument = false,
+                rawText = "Rate 1000 Dallas, TX",
             ),
         )
     }
@@ -39,7 +49,6 @@ class AddLoadSaveEnabledTest {
                 isSaving = false,
                 isExtractingDocument = true,
                 rawText = "rate 1000",
-                documentName = "rate-con.pdf",
             ),
         )
     }
@@ -52,7 +61,6 @@ class AddLoadSaveEnabledTest {
                 isSaving = false,
                 isExtractingDocument = false,
                 rawText = "  ",
-                documentName = null,
             ),
         )
         assertTrue(
@@ -61,7 +69,6 @@ class AddLoadSaveEnabledTest {
                 isSaving = false,
                 isExtractingDocument = false,
                 rawText = "RATE 1200",
-                documentName = null,
             ),
         )
     }

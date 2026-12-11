@@ -6,9 +6,9 @@ import org.junit.Test
 
 class AddLoadHistoryTipTest {
     @Test
-    fun showsOnEmptyPasteAndDocument() {
+    fun showsOnEmptyPasteOnly() {
         assertTrue(shouldShowAddLoadHistoryTip(AddLoadInputMode.PASTE, "", false))
-        assertTrue(shouldShowAddLoadHistoryTip(AddLoadInputMode.DOCUMENT, "", false))
+        assertFalse(shouldShowAddLoadHistoryTip(AddLoadInputMode.DOCUMENT, "", false))
     }
 
     @Test

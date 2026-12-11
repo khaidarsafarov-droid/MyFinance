@@ -88,6 +88,9 @@ object DieselTextParser {
         return gallons * ppg
     }
 
+    /** Labelled or bare receipt date as yyyy-MM-dd, or null. */
+    internal fun receiptDate(text: String): String? = findDate(text)
+
     private fun findDate(text: String): String? {
         datePattern.find(text)?.groupValues?.get(1)?.let { raw ->
             ParseUtils.normalizeDate(raw).takeIf { it.length >= 10 }?.let { return it }

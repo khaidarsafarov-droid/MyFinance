@@ -314,6 +314,10 @@ fun NavGraphBuilder.toolsNavGraph(
                     navController.popBackStack()
                     navController.navigate(Routes.CAMERA) { launchSingleTop = true }
                 },
+                onCreateEntry = { route ->
+                    navController.popBackStack()
+                    navController.navigate(route) { launchSingleTop = true }
+                },
             )
         }
     }

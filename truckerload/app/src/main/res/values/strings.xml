@@ -661,7 +661,7 @@
     <string name="add_load_add_point">Add point %1$s</string>
     <string name="add_load_remove_point">Remove point %1$s</string>
     <string name="add_load_manual_address_required">Enter a pickup or delivery location</string>
-    <string name="add_load_document_hint">Photograph the document or pick any file: PDF, photo, TXT, JSON, CSV, HTML, DOCX, XLSX.</string>
+    <string name="add_load_document_hint">Snap a photo or pick a PDF, screenshot, or broker file.</string>
     <string name="add_load_field_rate">rate</string>
     <string name="add_load_field_pickup">pickup address</string>
     <string name="add_load_field_delivery">delivery address</string>
@@ -1862,4 +1862,18 @@
     <string name="maintenance_update_odometer_hint">Enter the real odometer from the dash. From now on the app adds the miles of finished loads to it.</string>
     <string name="maintenance_odometer_field">Odometer (mi)</string>
     <string name="maintenance_odometer_field_km">Odometer (km)</string>
+    <string name="add_diesel_printed_total">Printed total (receipt)</string>
+    <string name="add_diesel_printed_total_hint">Optional: exact total from the receipt</string>
+    <string name="add_diesel_printed_delta">Differs from gallons × price by %1$s (pump rounding). The receipt total is saved.</string>
+    <string name="add_load_enter_manually">Enter manually</string>
+    <string name="add_load_pickup_only_date">Using the pickup date. Confirm the delivery date: the load counts on the day it is delivered.</string>
+    <string name="add_load_counts_in_week">Counts in week %1$d · %2$s</string>
+    <string name="camera_discard_unsaved_title">Discard unsaved photos (%1$d)?</string>
+    <string name="camera_discard_unsaved_message">They are not saved yet. Discarding cannot be undone.</string>
+    <string name="camera_discard_action">Discard</string>
+    <string name="camera_keep_editing">Keep editing</string>
+    <string name="scan_create_load">Create load from scan</string>
+    <string name="scan_create_diesel">Add diesel entry</string>
+    <string name="scan_create_paycheck">Add paycheck</string>
+    <string name="scan_save_document_only">Save as document only</string>
 </resources>

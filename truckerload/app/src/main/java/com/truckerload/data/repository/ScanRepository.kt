@@ -50,6 +50,13 @@ class ScanRepository(
         return entity
     }
 
+    /** Links an already saved scan (by its file name) to [loadId]; false when there is no such scan. */
+    suspend fun linkByFileName(fileName: String, loadId: String): Boolean {
+        val existing = scanDao.getByFileName(fileName) ?: return false
+        linkScanToLoad(existing.id, loadId)
+        return true
+    }
+
     suspend fun linkScanToLoad(scanId: String, loadId: String?) {
         val existing = scanDao.getById(scanId) ?: return
         val updated = existing.copy(

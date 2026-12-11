@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.truckerload.data.repository.AiRepository
 import com.truckerload.data.repository.LoadRepository
+import com.truckerload.data.repository.ScanRepository
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.normalizeTripId
@@ -45,7 +46,10 @@ class AddLoadViewModel @Inject constructor(
     private val loadRepository: LoadRepository,
     private val aiRepository: AiRepository,
     private val savedStateHandle: SavedStateHandle,
+    private val scanRepository: ScanRepository? = null,
 ) : AndroidViewModel(application) {
+
+    private val sourceDocument = LoadSourceDocument(application)
 
     private val rawDraft = AddLoadRawDraftStore(application.cacheDir, savedStateHandle)
     private val background = AddLoadBackgroundWork(aiRepository)
@@ -135,6 +139,7 @@ class AddLoadViewModel @Inject constructor(
         rawDraft.clear()
         val name = uri.lastPathSegment?.substringAfterLast('/') ?: mimeType
         val blank = ManualLoadFields(date = todayIso())
+        sourceDocument.stage(uri, mimeType, name)
         _uiState.update {
             it.copy(
                 isExtractingDocument = true,
@@ -256,6 +261,7 @@ class AddLoadViewModel @Inject constructor(
                 completeness = fields.completeness(),
                 review = prepared.review,
                 confirmIncomplete = null,
+                pickupOnlyDate = prepared.pickupOnlyDate,
             )
         }
     }
@@ -269,6 +275,7 @@ class AddLoadViewModel @Inject constructor(
                 completeness = if (state.completeness == null) null else manual.completeness(),
                 review = state.review?.afterEdit(state.manual, manual),
                 confirmIncomplete = null,
+                pickupOnlyDate = state.pickupOnlyDate && manual.date == state.manual.date,
             )
         }
     }
@@ -498,6 +505,12 @@ class AddLoadViewModel @Inject constructor(
     }
 
     private fun showSaved(persisted: Load) {
+        if (_uiState.value.mode == AddLoadInputMode.DOCUMENT) {
+            val text = _uiState.value.rawText
+            viewModelScope.launch(Dispatchers.IO) { sourceDocument.attach(persisted.id, text, scanRepository) }
+        } else {
+            sourceDocument.clear()
+        }
         pendingTripUpdate = null
         rawWriteJob?.cancel()
         rawDraft.clear()
@@ -529,6 +542,7 @@ class AddLoadViewModel @Inject constructor(
                 confirmIncomplete = null,
                 existingTripId = null,
                 replaceExistingTrip = false,
+                pickupOnlyDate = false,
             )
         }
     }

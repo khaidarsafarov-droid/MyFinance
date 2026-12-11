@@ -662,7 +662,7 @@
     <string name="add_load_add_point">Ajouter le point %1$s</string>
     <string name="add_load_remove_point">Retirer le point %1$s</string>
     <string name="add_load_manual_address_required">Entrez un lieu de cueillette ou de livraison</string>
-    <string name="add_load_document_hint">Photographiez le document ou choisissez un fichier : PDF, photo, TXT, JSON, CSV, HTML, DOCX, XLSX.</string>
+    <string name="add_load_document_hint">Prenez une photo ou choisissez un PDF, une capture ou un fichier du courtier.</string>
     <string name="add_load_field_rate">tarif</string>
     <string name="add_load_field_pickup">adresse de cueillette</string>
     <string name="add_load_field_delivery">adresse de livraison</string>
@@ -1876,4 +1876,18 @@
     <string name="maintenance_update_odometer_hint">Saisissez l\'odomètre réel du tableau de bord. L\'application y ajoutera ensuite les miles des chargements terminés.</string>
     <string name="maintenance_odometer_field">Odomètre (mi)</string>
     <string name="maintenance_odometer_field_km">Odomètre (km)</string>
+    <string name="add_diesel_printed_total">Total imprimé (reçu)</string>
+    <string name="add_diesel_printed_total_hint">Facultatif : total exact du reçu</string>
+    <string name="add_diesel_printed_delta">Diffère de gallons × prix de %1$s (arrondi de la pompe). Le total du reçu est enregistré.</string>
+    <string name="add_load_enter_manually">Saisir manuellement</string>
+    <string name="add_load_pickup_only_date">Date de chargement utilisée. Confirmez la date de livraison : la charge compte le jour de la livraison.</string>
+    <string name="add_load_counts_in_week">Compte en semaine %1$d · %2$s</string>
+    <string name="camera_discard_unsaved_title">Supprimer les photos non enregistrées (%1$d) ?</string>
+    <string name="camera_discard_unsaved_message">Elles ne sont pas encore enregistrées. Action irréversible.</string>
+    <string name="camera_discard_action">Supprimer</string>
+    <string name="camera_keep_editing">Continuer</string>
+    <string name="scan_create_load">Créer une charge depuis le scan</string>
+    <string name="scan_create_diesel">Ajouter un plein de diesel</string>
+    <string name="scan_create_paycheck">Ajouter une paie</string>
+    <string name="scan_save_document_only">Enregistrer seulement le document</string>
 </resources>

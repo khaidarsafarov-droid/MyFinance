@@ -664,7 +664,7 @@
     <string name="add_load_add_point">Agregar punto %1$s</string>
     <string name="add_load_remove_point">Quitar punto %1$s</string>
     <string name="add_load_manual_address_required">Ingresa un lugar de pickup o entrega</string>
-    <string name="add_load_document_hint">Fotografía el documento o elige cualquier archivo: PDF, foto, TXT, JSON, CSV, HTML, DOCX, XLSX.</string>
+    <string name="add_load_document_hint">Toma una foto o elige un PDF, una captura o un archivo del bróker.</string>
     <string name="add_load_field_rate">tarifa</string>
     <string name="add_load_field_pickup">dirección de pickup</string>
     <string name="add_load_field_delivery">dirección de entrega</string>
@@ -1883,4 +1883,18 @@
     <string name="maintenance_update_odometer_hint">Ingresa el odómetro real del tablero. Desde ahora la app le suma las millas de las cargas terminadas.</string>
     <string name="maintenance_odometer_field">Odómetro (mi)</string>
     <string name="maintenance_odometer_field_km">Odómetro (km)</string>
+    <string name="add_diesel_printed_total">Total impreso (recibo)</string>
+    <string name="add_diesel_printed_total_hint">Opcional: total exacto del recibo</string>
+    <string name="add_diesel_printed_delta">Difiere de galones × precio en %1$s (redondeo del surtidor). Se guarda el total del recibo.</string>
+    <string name="add_load_enter_manually">Introducir manualmente</string>
+    <string name="add_load_pickup_only_date">Se usa la fecha de recogida. Confirma la fecha de entrega: la carga cuenta el día que se entrega.</string>
+    <string name="add_load_counts_in_week">Cuenta en la semana %1$d · %2$s</string>
+    <string name="camera_discard_unsaved_title">¿Descartar fotos sin guardar (%1$d)?</string>
+    <string name="camera_discard_unsaved_message">Aún no se han guardado. No se puede deshacer.</string>
+    <string name="camera_discard_action">Descartar</string>
+    <string name="camera_keep_editing">Seguir editando</string>
+    <string name="scan_create_load">Crear carga desde el escaneo</string>
+    <string name="scan_create_diesel">Añadir carga de diésel</string>
+    <string name="scan_create_paycheck">Añadir nómina</string>
+    <string name="scan_save_document_only">Guardar solo como documento</string>
 </resources>
