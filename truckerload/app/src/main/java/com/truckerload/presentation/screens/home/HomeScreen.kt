@@ -87,6 +87,8 @@ fun HomeScreen(
     val journalStats: HomeJournalStatsViewModel = hiltViewModel()
     val totalLoadCount by journalStats.totalStats.collectAsStateWithLifecycle()
     val hasDiesel by journalStats.hasDiesel.collectAsStateWithLifecycle()
+    val weekNetVm: HomeWeekNetViewModel = hiltViewModel()
+    val weekNetCents by weekNetVm.weekNetCents.collectAsStateWithLifecycle()
     val defaultDriverName = stringResource(R.string.default_driver_name)
     val welcomeName = remember(socialProfile, userProfile, defaultDriverName) {
         socialProfile?.displayName
@@ -256,7 +258,10 @@ fun HomeScreen(
     val onSharePeriod = rememberHomePeriodShare(uiState, welcomeName)
     val highlightedLoadIds = shareNotice?.loads?.map { it.loadId }?.toSet().orEmpty()
 
-    CompositionLocalProvider(LocalShareHighlightLoadIds provides highlightedLoadIds) {
+    CompositionLocalProvider(
+        LocalShareHighlightLoadIds provides highlightedLoadIds,
+        LocalHomeWeekNetCents provides weekNetCents,
+    ) {
         Scaffold(
             containerColor = BentoGlassTheme.ScreenBackground,
             topBar = {

@@ -3,29 +3,27 @@ package com.truckerload.presentation.screens.analytics
 import android.app.Application
 import com.truckerload.data.preferences.AnalyticsShareNameStore
 import com.truckerload.data.preferences.UserProfileStore
-import com.truckerload.data.repository.AnalyticsDashboard
-import com.truckerload.data.repository.AnalyticsRepository
+import com.truckerload.data.repository.FinanceRecordsRepository
+import com.truckerload.data.repository.FinanceSnapshot
 import com.truckerload.data.repository.social.ProfileRepository
-import com.truckerload.domain.model.analytics.AnalyticsFilter
-import com.truckerload.domain.model.analytics.AnalyticsPeriod
-import com.truckerload.domain.model.analytics.AnalyticsSummary
-import com.truckerload.domain.model.analytics.WeekData
+import com.truckerload.domain.finance.FinFuel
+import com.truckerload.domain.finance.FinLoad
+import com.truckerload.domain.finance.FinanceRecords
+import com.truckerload.domain.finance.PeriodKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,21 +32,24 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class AnalyticsViewModelTest {
 
-    private lateinit var repository: AnalyticsRepository
+    private lateinit var finance: FinanceRecordsRepository
     private lateinit var profileRepository: ProfileRepository
     private lateinit var userProfileStore: UserProfileStore
     private lateinit var shareNameStore: AnalyticsShareNameStore
     private lateinit var app: Application
+    private val today = LocalDate.now()
+    private val snapshot = MutableStateFlow(FinanceSnapshot(records(), emptyList()))
 
     @Before
     fun setUp() {
-        repository = mock()
+        finance = mock()
         profileRepository = mock()
         userProfileStore = mock()
         shareNameStore = mock()
@@ -58,6 +59,7 @@ class AnalyticsViewModelTest {
         whenever(shareNameStore.family()).thenReturn("")
         whenever(userProfileStore.profile).thenReturn(MutableStateFlow(null))
         whenever(profileRepository.watchMyProfile()).thenReturn(emptyFlow())
+        whenever(finance.observeWithLoads()).thenReturn(snapshot)
     }
 
     @After
@@ -66,91 +68,49 @@ class AnalyticsViewModelTest {
     }
 
     @Test
-    fun refresh_staleSlowResponseDoesNotOverwriteNewerPeriod() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        Dispatchers.setMain(dispatcher)
-
-        val slowDashboard = dashboard(
-            periodLabel = "slow-period",
-            weekNumber = 1,
-        )
-        val fastDashboard = dashboard(
-            periodLabel = "fast-period",
-            weekNumber = 2,
-        )
-
-        whenever(repository.loadDashboard(any())).thenAnswer { invocation ->
-            val filter = invocation.getArgument<AnalyticsFilter>(0)
-            if (filter.preset == AnalyticsPeriod.LAST_12_WEEKS && !filter.isCalendar) {
-                runBlocking {
-                    delay(1_000)
-                    slowDashboard
-                }
-            } else {
-                fastDashboard
-            }
-        }
-        whenever(repository.getLoadsForWeek(any(), any())).thenReturn(emptyList())
-
-        val viewModel = AnalyticsViewModel(repository, profileRepository, userProfileStore, shareNameStore, app)
-        runCurrent()
-
-        viewModel.setPeriod(AnalyticsPeriod.ALL_TIME)
+    fun defaultsToTwelveWeeks_withNetOnceCostsExist() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val vm = AnalyticsViewModel(finance, profileRepository, userProfileStore, shareNameStore, app)
         advanceUntilIdle()
-
-        advanceTimeBy(2_000)
-        runCurrent()
-
-        assertEquals(AnalyticsPeriod.ALL_TIME, viewModel.uiState.value.filter.preset)
-        assertEquals("fast-period", viewModel.uiState.value.weeks.single().label)
-        assertFalse(viewModel.uiState.value.isLoading)
+        val view = assertNotNull(vm.uiState.value.view).let { vm.uiState.value.view!! }
+        assertEquals(PeriodKind.TWELVE_WEEKS, view.kind)
+        assertEquals(12, view.buckets.size)
+        assertEquals(200_000L, view.totals.grossCents)
+        assertEquals(150_000L, view.totals.estOperatingNetCents)
+        assertTrue(view.showNet)
+        assertFalse(vm.uiState.value.isLoading)
     }
 
     @Test
-    fun selectYear_loadsCalendarFilterInsteadOfPreset() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        Dispatchers.setMain(dispatcher)
-
-        whenever(repository.loadDashboard(any())).thenReturn(
-            dashboard(periodLabel = "year-2025", weekNumber = 10),
-        )
-        whenever(repository.getLoadsForWeek(any(), any())).thenReturn(emptyList())
-
-        val viewModel = AnalyticsViewModel(repository, profileRepository, userProfileStore, shareNameStore, app)
-        runCurrent()
-
-        viewModel.selectYear(2025)
-        viewModel.selectMonth(2)
+    fun periodPills_andStepperNeverGoForward() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val vm = AnalyticsViewModel(finance, profileRepository, userProfileStore, shareNameStore, app)
         advanceUntilIdle()
-
-        val filter = viewModel.uiState.value.filter
-        assertEquals(2025, filter.year)
-        assertEquals(2, filter.month)
-        assertEquals(null, filter.preset)
-        assertEquals("year-2025", viewModel.uiState.value.weeks.single().label)
+        vm.selectPeriod(PeriodKind.MONTH)
+        vm.stepPeriod(1)
+        assertEquals(0, vm.uiState.value.offset)
+        assertEquals(today.withDayOfMonth(1), vm.uiState.value.view!!.window.start)
+        vm.stepPeriod(-1)
+        assertEquals(today.minusMonths(1).withDayOfMonth(1), vm.uiState.value.view!!.window.start)
+        vm.jumpToYear(today.year - 1)
+        assertEquals(PeriodKind.YTD, vm.uiState.value.kind)
+        assertEquals(LocalDate.of(today.year - 1, 12, 31), vm.uiState.value.view!!.window.end)
     }
 
-    private fun dashboard(periodLabel: String, weekNumber: Int): AnalyticsDashboard {
-        val week = WeekData(
-            weekNumber = weekNumber,
-            year = 2026,
-            label = periodLabel,
-            gross = 100.0,
-            miles = 50.0,
-            loadCount = 1,
-        )
-        return AnalyticsDashboard(
-            weeks = listOf(week),
-            routes = emptyList(),
-            daily = emptyList(),
-            summary = AnalyticsSummary(
-                totalLoads = 1,
-                totalGross = 100.0,
-                totalMiles = 50.0,
-                avgRpm = 2.0,
-                avgGrossPerLoad = 100.0,
-                bestWeek = week,
-            ),
+    @Test
+    fun noRecords_showsEmptyCard() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        snapshot.value = FinanceSnapshot(FinanceRecords(), emptyList())
+        val vm = AnalyticsViewModel(finance, profileRepository, userProfileStore, shareNameStore, app)
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.view!!.isEmpty)
+    }
+
+    private fun records(): FinanceRecords {
+        val day = today.toString()
+        return FinanceRecords(
+            loads = listOf(FinLoad("L1", "T1", day, day, 200_000L, 800.0)),
+            fuel = listOf(FinFuel("F1", day, 0L, 50_000L, 100.0)),
         )
     }
 }
