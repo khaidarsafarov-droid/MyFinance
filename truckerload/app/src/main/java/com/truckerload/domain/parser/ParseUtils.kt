@@ -1,3 +1,5 @@
+@file:Suppress("ktlint", "MaxLineLength")
+
 package com.truckerload.domain.parser
 
 import java.util.Calendar
