@@ -284,6 +284,14 @@ internal object ParseUtils {
                 m.groupValues[3],
             )
         }
+        Regex("""^(.+),\s*([A-Za-z]{2})\s+([A-Za-z]\d[A-Za-z])\s?(\d[A-Za-z]\d)\s*$""").find(trimmed)?.let { m ->
+            val postal = (m.groupValues[3] + " " + m.groupValues[4]).uppercase(Locale.US)
+            return Triple(
+                cityFromLeft(m.groupValues[1]),
+                m.groupValues[2].uppercase(Locale.US),
+                postal,
+            )
+        }
         Regex("""^(.+),\s*([A-Za-z]{2})\s*$""").find(trimmed)?.let { m ->
             return Triple(
                 cityFromLeft(m.groupValues[1]),
