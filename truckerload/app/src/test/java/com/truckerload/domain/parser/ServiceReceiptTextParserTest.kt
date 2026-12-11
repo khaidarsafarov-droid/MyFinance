@@ -1,6 +1,7 @@
 package com.truckerload.domain.parser
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -30,6 +31,50 @@ class ServiceReceiptTextParserTest {
         assertNotNull(result.serviceName)
         assertTrue(result.serviceName!!.contains("Love", ignoreCase = true))
         assertEquals("Oil change + filters", result.descriptionHint)
+    }
+
+    @Test
+    fun parse_grandTotalBeatsAmountPaidAndIgnoresTotalMiles() {
+        val text = """
+            Love's
+            Oil change 45.00
+            Total Miles 800
+            Amount Paid $10.00
+            Grand Total $48.60
+            Date: 03/15/2026
+        """.trimIndent()
+        val result = ServiceReceiptTextParser.parse(text, defaultDate = "2026-01-01")
+        assertEquals(48.60, result.amount!!, 0.001)
+        assertEquals("2026-03-15", result.date)
+    }
+
+    @Test
+    fun parse_amountPaidIsUsedWhenItIsTheOnlyTotal() {
+        val text = """
+            Shop
+            Oil change 40.00
+            Amount Paid $40.00
+        """.trimIndent()
+        val result = ServiceReceiptTextParser.parse(text, defaultDate = "2026-01-01")
+        assertEquals(40.0, result.amount!!, 0.001)
+    }
+
+    @Test
+    fun parse_clockTimeIsNotTheYear() {
+        val text = """
+            Shop
+            Oil change 40.00
+            Amount Paid $40.00
+            Nov 27, 10:45 AM
+        """.trimIndent()
+        val result = ServiceReceiptTextParser.parse(text, defaultDate = "2026-01-01")
+        assertNotEquals("2010-11-27", result.date)
+        assertEquals("2026-01-01", result.date)
+        val impossible = ServiceReceiptTextParser.parse(
+            "Shop\nAmount Paid $12.00\nDate: 02/31/2026",
+            defaultDate = "2026-01-01",
+        )
+        assertEquals("2026-01-01", impossible.date)
     }
 
     @Test
