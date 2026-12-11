@@ -62,6 +62,32 @@ class CsvLoadParserTest {
     }
 
     @Test
+    fun parse_prefersTotalRateOverRatePerMileAndSkipsDeadhead() {
+        val csv = """
+            trip_date,trip_id,rate_per_mile,total_rate,deadhead_miles,total_miles,origin,destination
+            2026-03-01,T-116KYL6KW,2.50,2500.00,40,1000,"Garner, NC","Perrysburg, OH"
+        """.trimIndent()
+        val load = CsvLoadParser().parse(csv).single()
+        assertEquals("T-116KYL6KW", load.tripId)
+        assertEquals(250_000L, load.totalRate.cents)
+        assertEquals(1000.0, load.totalMiles, 0.01)
+        assertEquals("2026-03-01", load.date)
+    }
+
+    @Test
+    fun parse_readsPointAAndPointBFromIosExport() {
+        val csv = """
+            trip_id,date,point_a,point_b,total_rate,total_miles
+            T-116KYL6KW,2025-08-04,"Garner, NC","Perrysburg, OH",2500.00,850.00
+        """.trimIndent()
+        val load = CsvLoadParser().parse(csv).single()
+        assertEquals("Garner", load.stops.first().city)
+        assertEquals("NC", load.stops.first().state)
+        assertEquals("Perrysburg", load.stops.last().city)
+        assertEquals("OH", load.stops.last().state)
+    }
+
+    @Test
     fun parse_rejectsUndatedRows() {
         val csv = """
             tripId,rate,miles,origin,destination
