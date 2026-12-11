@@ -109,4 +109,16 @@ class CsvLoadParserTest {
         assertEquals("T-SEMI", load.tripId)
         assertEquals(210_000L, load.totalRate.cents)
     }
+
+    @Test
+    fun parse_windowsCrlfExportReadsEveryRowWithoutCarriageReturns() {
+        val csv = "Trip ID,Date,Total Rate,Miles\r\nT-CR1,2026-03-01,2100,700\r\nT-CR2,2026-03-02,1800,600\r\n"
+        assertEquals(ImportMessageType.CSV, MessageTypeDetector.detect(csv))
+        val loads = CsvLoadParser().parse(csv)
+        assertEquals(listOf("T-CR1", "T-CR2"), loads.map { it.tripId })
+        assertEquals(listOf(210_000L, 180_000L), loads.map { it.totalRate.cents })
+        assertTrue(loads.none { it.tripId.contains('\r') || it.date.contains('\r') })
+        val tabs = "trip_id\tdate\ttotal_rate\r\nT-CRT\t2026-03-02\t900\r\n"
+        assertEquals(90_000L, CsvLoadParser().parse(tabs).single().totalRate.cents)
+    }
 }
