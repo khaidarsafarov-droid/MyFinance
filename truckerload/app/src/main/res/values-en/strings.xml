@@ -1921,4 +1921,5 @@
     <string name="scan_badge_missing">Not found</string>
     <string name="scan_review_confirm_delivery">Only a pickup date was found. Check the delivery date.</string>
     <string name="scan_retake">Retake</string>
+    <string name="scan_duplicate_warning">Possible duplicate: %1$s on %2$s is already saved. Check before you save it again.</string>
 </resources>

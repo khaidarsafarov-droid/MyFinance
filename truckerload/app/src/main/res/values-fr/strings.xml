@@ -1935,4 +1935,5 @@
     <string name="scan_badge_missing">Introuvable</string>
     <string name="scan_review_confirm_delivery">Seule la date d’enlèvement a été trouvée. Vérifiez la date de livraison.</string>
     <string name="scan_retake">Reprendre</string>
+    <string name="scan_duplicate_warning">Doublon possible : %1$s du %2$s est déjà enregistré. Vérifiez avant de l\'enregistrer à nouveau.</string>
 </resources>

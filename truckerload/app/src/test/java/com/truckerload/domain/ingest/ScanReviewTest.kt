@@ -67,4 +67,13 @@ class ScanReviewTest {
         assertNull(r.dateRole)
         assertTrue(r.fields.isEmpty())
     }
+
+    @Test
+    fun duplicateKeysComeFromTheBusinessDateAndAmount() {
+        val diesel = review("PILOT\nDATE: 12/09/2026\nDIESEL 112.345 GAL @ \$3.899/GAL\nFUEL TOTAL \$438.02", ReceiptKind.DIESEL)
+        assertEquals("2026-12-09", diesel.businessDate)
+        assertEquals(43_802L, diesel.amountCents)
+        val load = review("Pickup: 12/10/2026 Dallas, TX", ReceiptKind.LOAD)
+        assertNull(load.amountCents)
+    }
 }

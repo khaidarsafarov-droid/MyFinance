@@ -49,6 +49,7 @@ fun ScannerFlowScreen(
     val context = LocalContext.current
     val activity = context as? ComponentActivity
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val savedAmounts by viewModel.savedAmounts.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var launchScannerPending by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
@@ -190,6 +191,7 @@ fun ScannerFlowScreen(
                             },
                             onCategoryChange = viewModel::setScanCategory,
                             onRetake = viewModel::retakeLast,
+                            savedAmounts = savedAmounts,
                             onCreateEntry = onCreateEntry?.let { open ->
                                 { target: ScanEntryHandoff.Target ->
                                     viewModel.saveThenOpenGallery {
