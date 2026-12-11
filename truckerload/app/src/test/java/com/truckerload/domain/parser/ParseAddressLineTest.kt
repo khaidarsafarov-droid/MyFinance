@@ -50,4 +50,14 @@ class ParseAddressLineTest {
         assertEquals("CA", ca.state)
         assertEquals("92335", ca.zip)
     }
+
+    @Test
+    fun canadianPostalCodeWithEnOrEmDashAndOnlyRealProvinces() {
+        assertCanadian("Brampton, ON L6T\u20135M3", "Brampton", "ON", "L6T 5M3")
+        assertCanadian("Brampton, ON L6T \u2014 5M3", "Brampton", "ON", "L6T 5M3")
+        val notProvince = ParseUtils.parseAddressLine("Springfield, ZZ L6T 5M3")
+        org.junit.Assert.assertNotEquals("ZZ", notProvince.state)
+        val ca = ParseUtils.parseAddressLine("Toronto, ON M5H 2N2, CA")
+        assertEquals("ON", ca.state)
+    }
 }

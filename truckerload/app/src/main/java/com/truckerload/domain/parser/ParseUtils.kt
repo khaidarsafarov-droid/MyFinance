@@ -282,7 +282,7 @@ internal object ParseUtils {
      * `City, ON M5H 2N2`, also `ON, M5H 2N2`, `L6T-5M3`, `M5H2N2` and a trailing `, Canada` / `, CA`.
      */
     private val CITY_PROVINCE_POSTAL = Regex(
-        """^(.+),\s*((?i:AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT))(?:,\s*|\s+)([A-Za-z]\d[A-Za-z])[\s-]*(\d[A-Za-z]\d)(?:(?:,\s*|\s+)(?i:Canada|CAN|CA))?\s*$""",
+        """^(.+),\s*((?i:AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT))(?:,\s*|\s+)([A-Za-z]\d[A-Za-z])[\s\-–—]*(\d[A-Za-z]\d)(?:(?:,\s*|\s+)(?i:Canada|CAN|CA))?\s*$""",
     )
 
     private fun parseCityStateZip(part: String): Triple<String, String, String> {
