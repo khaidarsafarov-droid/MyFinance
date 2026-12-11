@@ -91,6 +91,17 @@ class BrokerRateTemplateEngineTest {
     }
 
     @Test
+    fun zipDatesAndPerUnitAmountsAreNotTheRate() {
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: 1,850.50 Dallas TX 75001"))
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: 1,850.50 (12/31/2026)"))
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: 1,850.50 01/02/2027"))
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: 1,850.50 (2026.12.31)"))
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: \$1,850.50 (\$2.15/mi)"))
+        assertNull(tqlRate("Total: \$2.15/mi"))
+        assertNull(tqlRate("Total Stops: 2"))
+    }
+
+    @Test
     fun unknownBrokerFallsThrough() {
         assertNull(
             BrokerRateTemplateEngine.parseOne(

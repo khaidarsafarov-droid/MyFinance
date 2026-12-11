@@ -131,10 +131,7 @@ internal object BrokerRateTemplateEngine {
         return when {
             marked.isNotEmpty() -> marked
             isNonMoneyLine(line) -> emptyList()
-            else -> plainMoney.findAll(line)
-                .map { ParseUtils.parseMoney(it.groupValues[1]) }
-                .filter { it > 0.0 }
-                .toList()
+            else -> plainAmounts(line)
         }
     }
 
@@ -150,9 +147,14 @@ internal object BrokerRateTemplateEngine {
         }
         val fullLine = text.substring(lineStart, at + label.length) + rest
         if (isNonMoneyLine(fullLine)) return null
-        val raw = plainMoney.find(rest)?.groupValues?.get(1) ?: return null
-        return ParseUtils.parseMoney(raw).takeIf { it > 0.0 }
+        return plainAmounts(rest).firstOrNull()
     }
+
+    private fun plainAmounts(text: String): List<Double> =
+        plainMoney.findAll(text.replace(NOT_AMOUNTS, " "))
+            .map { ParseUtils.parseMoney(it.groupValues[1]) }
+            .filter { it > 0.0 }
+            .toList()
 
     private fun scope(text: String, section: String?): String {
         if (section.isNullOrBlank()) return text
@@ -165,19 +167,24 @@ internal object BrokerRateTemplateEngine {
         return at.takeIf { it >= 0 }
     }
 
-    /** "$1,850.5", also with a no-break space. Not "-$150" or "($150)", and not "1,850.505". */
+    /** "$1,850.5", also with a no-break space. Not "-$150", "($150)", a per-unit "$2.15/mi" or "1,850.505". */
     private val currencyMoney = Regex(
-        """(?<![-(])\$[ \t\u00A0]*(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)(?!\d|\.\d|,\d)""",
+        """(?<![-(])\$[ \t\u00A0]*(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)(?!\d|\.\d|,\d|[ \t]*/[ \t]*[A-Za-z])""",
     )
+
+    /** A bare number that is not part of a date, a negative, a 3-decimal number or a ratio. */
     private val plainMoney = Regex(
-        """(?<![-(\d.,$])(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)(?!\d|\.\d|,\d)""",
+        """(?<![-(\d.,$/])(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)(?![\d/]|[.,]\d|-\d)""",
     )
+
+    /** Dates and a ZIP after a state code are not the rate. */
+    private val NOT_AMOUNTS = Regex("""\d{1,4}[./-]\d{1,2}[./-]\d{1,4}|\b[A-Z]{2}[ \t]+\d{5}(?:-\d{4})?\b""")
     private val WEIGHT_LINE = Regex(
         """\bweight\b|\bwgt\b|\bwt\b|\bpounds\b|(?<![A-Za-z])(?:lbs?|kgs?)\b""",
         RegexOption.IGNORE_CASE,
     )
     private val COUNT_LINE = Regex(
-        """\b(?:miles?|km|pieces?|pcs|pallets?|plts?|cases?|qty|quantity|stops?)\b""",
+        """\b(?:miles?|mi|km|pieces?|pcs|pallets?|plts?|cases?|qty|quantity|stops?)\b""",
         RegexOption.IGNORE_CASE,
     )
     private val tokenPattern = Regex("""([A-Za-z0-9][A-Za-z0-9\-]{3,})""")
