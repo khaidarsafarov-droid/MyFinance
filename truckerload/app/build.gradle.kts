@@ -207,6 +207,7 @@ android {
         // Lint reports the same notice as NewerVersionAvailable.
         informational += "GradleDependency"
         informational += "NewerVersionAvailable"
+        informational += "AndroidGradlePluginVersion"
     }
     sourceSets {
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
