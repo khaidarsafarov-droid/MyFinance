@@ -25,13 +25,16 @@ import com.truckerload.data.preferences.LastUsedDefaultsStore
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.domain.model.Diesel
+import com.truckerload.utils.formatIsoDate
 import com.truckerload.domain.model.DieselPurchaseMath
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.UnitPrice
 import com.truckerload.domain.parser.DieselReceiptExtractor
+import com.truckerload.domain.share.ShareFuelLocation
 import com.truckerload.utils.AmountInputValidator
 import com.truckerload.utils.LocationHelper
 import com.truckerload.utils.OCRService
+import com.truckerload.utils.suspendRunCatching
 import com.truckerload.utils.applyUtcDatePickerDay
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekNumberAndYearFromTimestamp
@@ -57,6 +60,8 @@ data class AddDieselUiState(
     val locationText: String = "",
     val rawExtractedText: String = "",
     val recordedAtMillis: Long = System.currentTimeMillis(),
+    /** Insert stamp of the row being edited; never changed by an edit. */
+    val originalAddedAt: Long? = null,
     val weekNumber: Int = 1,
     val year: Int = 1970,
     val isSaving: Boolean = false,
@@ -124,6 +129,7 @@ class AddDieselViewModel @Inject constructor(
             locationText = savedStateHandle[KEY_LOCATION_TEXT] ?: "",
             rawExtractedText = savedStateHandle[KEY_RAW_TEXT] ?: "",
             recordedAtMillis = savedStateHandle[KEY_RECORDED_AT_MILLIS] ?: System.currentTimeMillis(),
+            originalAddedAt = savedStateHandle[KEY_ORIGINAL_ADDED_AT],
             weekNumber = savedStateHandle[KEY_WEEK_NUMBER] ?: initialWeekAndYear.first,
             year = savedStateHandle[KEY_YEAR] ?: initialWeekAndYear.second,
             showSaveDialog = savedStateHandle[KEY_SHOW_SAVE_DIALOG] ?: false,
@@ -158,7 +164,7 @@ class AddDieselViewModel @Inject constructor(
 
     private fun loadExistingRecord() {
         viewModelScope.launch {
-            runCatching { dieselRepository.getDieselById(editDieselId) }
+            suspendRunCatching { dieselRepository.getDieselById(editDieselId) }
                 .onSuccess { existing ->
                     if (existing != null) {
                         loadForEdit(existing)
@@ -225,7 +231,7 @@ class AddDieselViewModel @Inject constructor(
             _uiState.update { it.copy(isScanning = true, scanMessage = null, error = null) }
             val app = getApplication<Application>()
             val ocr = OCRService(app)
-            val result = runCatching {
+            val result = suspendRunCatching {
                 withContext(Dispatchers.IO) { ocr.recognizeFromUri(app, uri) }
             }
             ocr.close()
@@ -241,6 +247,13 @@ class AddDieselViewModel @Inject constructor(
             }
             applyExtractedText(text)
         }
+    }
+
+    private var defFill = false
+
+    /** Telegram stores DEF in the diesel journal by prefixing the location. There is no DEF column. */
+    fun expectDefFill() {
+        defFill = true
     }
 
     internal fun applyExtractedText(text: String) {
@@ -268,9 +281,10 @@ class AddDieselViewModel @Inject constructor(
             savedStateHandle[KEY_GALLONS_TEXT] = next.gallonsText
             savedStateHandle[KEY_PRICE_TEXT] = next.pricePerGallonText
             savedStateHandle[KEY_DISCOUNT_TEXT] = next.discountPriceText
-            savedStateHandle[KEY_LOCATION_TEXT] = next.locationText
+            val location = ShareFuelLocation.text(defFill, next.locationText, fields.vendor)
+            savedStateHandle[KEY_LOCATION_TEXT] = location
             savedStateHandle[KEY_RAW_TEXT] = next.rawExtractedText
-            next
+            next.copy(locationText = location)
         }
     }
 
@@ -311,6 +325,7 @@ class AddDieselViewModel @Inject constructor(
         setRecordedAtMillis(current.timeInMillis)
     }
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod")
     fun save() {
         val state = _uiState.value
         if (state.isSaving) return
@@ -348,7 +363,9 @@ class AddDieselViewModel @Inject constructor(
             location = state.locationText.trim().takeIf { it.isNotBlank() },
             rawExtractedText = state.rawExtractedText,
             sourceFileName = state.rawExtractedText.takeIf { it.isNotBlank() }?.let { "diesel_scan.jpg" },
-            addedAt = state.recordedAtMillis,
+            // addedAt is immutable once stored; the picker sets only the fill date.
+            addedAt = state.originalAddedAt ?: System.currentTimeMillis(),
+            fillDate = formatIsoDate(state.recordedAtMillis),
         )
 
         _uiState.update { it.copy(isSaving = true, error = null) }
@@ -505,7 +522,8 @@ class AddDieselViewModel @Inject constructor(
         savedStateHandle[KEY_DISCOUNT_TEXT] = discount
         savedStateHandle[KEY_LOCATION_TEXT] = existing.location.orEmpty()
         savedStateHandle[KEY_RAW_TEXT] = existing.rawExtractedText
-        savedStateHandle[KEY_RECORDED_AT_MILLIS] = existing.addedAt
+        savedStateHandle[KEY_RECORDED_AT_MILLIS] = existing.pickerMillis()
+        savedStateHandle[KEY_ORIGINAL_ADDED_AT] = existing.addedAt
         savedStateHandle[KEY_WEEK_NUMBER] = existing.weekNumber
         savedStateHandle[KEY_YEAR] = existing.year
         _uiState.update { state ->
@@ -516,7 +534,8 @@ class AddDieselViewModel @Inject constructor(
                 discountPriceText = discount,
                 locationText = existing.location.orEmpty(),
                 rawExtractedText = existing.rawExtractedText,
-                recordedAtMillis = existing.addedAt,
+                recordedAtMillis = existing.pickerMillis(),
+                originalAddedAt = existing.addedAt,
                 weekNumber = existing.weekNumber,
                 year = existing.year,
             )
@@ -526,18 +545,6 @@ class AddDieselViewModel @Inject constructor(
             loaded.copy(draftBaseline = baseline, isLoadingRecord = false, loadFailed = false)
         }
     }
-
-    private fun formatAmount(value: UnitPrice): String {
-        val text = value.formatPlain().trimEnd('0').trimEnd('.')
-        return text.ifEmpty { "0" }
-    }
-
-    private fun formatAmount(value: Double): String =
-        if (value % 1.0 == 0.0) {
-            value.toLong().toString()
-        } else {
-            String.format(java.util.Locale.US, "%.2f", value)
-        }
 
     private fun validateInputs(state: AddDieselUiState): String? {
         val app = getApplication<Application>()

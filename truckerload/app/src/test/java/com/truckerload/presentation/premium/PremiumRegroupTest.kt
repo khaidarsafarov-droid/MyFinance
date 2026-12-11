@@ -25,9 +25,11 @@ class PremiumRegroupTest {
     @Test
     fun goalScreen_teasesPaceInsteadOfBlocking() {
         val goal = readMain("presentation/screens/goal/WeeklyGoalScreen.kt")
-        assertTrue(goal.contains("premium.allows(PremiumFeature.WEEKLY_GOAL)"))
-        assertTrue(goal.contains("PremiumTeaserCard("))
+        val premiumUi = readMain("presentation/screens/goal/GoalPremiumUi.kt")
+        assertFalse(goal.contains("PremiumGate(PremiumFeature.WEEKLY_GOAL"))
+        assertTrue(goal.contains("GoalPremiumTeaser("))
         assertTrue(goal.contains("GoalHeroCard("))
+        assertTrue(premiumUi.contains("status.allows(PremiumFeature.WEEKLY_GOAL)"))
     }
 
     @Test

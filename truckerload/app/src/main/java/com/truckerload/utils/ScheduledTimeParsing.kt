@@ -47,6 +47,7 @@ fun parseScheduledTimeToMillis(
     defaultYear: Int? = null,
     referenceMillis: Long? = null,
     trustDefaultYear: Boolean = false,
+    zoneId: String? = null,
 ): Long? {
     if (scheduledTime.isBlank()) return null
     val t = scheduledTime.trim()
@@ -57,7 +58,7 @@ fun parseScheduledTimeToMillis(
         val d = m.groupValues[3]
         val h = m.groupValues[4]
         val mi = m.groupValues[5]
-        val cal = Calendar.getInstance(Locale.getDefault())
+        val cal = calendarIn(zoneId)
         cal.set(y.toInt(), mo.toInt() - 1, d.toInt(), h.toInt(), mi.toInt(), 0)
         cal.set(Calendar.MILLISECOND, 0)
         return cal.timeInMillis
@@ -70,7 +71,7 @@ fun parseScheduledTimeToMillis(
         val h = m.groupValues[4]
         val mi = m.groupValues[5]
         if (y in 0..99) y += 2000
-        val cal = Calendar.getInstance(Locale.getDefault())
+        val cal = calendarIn(zoneId)
         cal.set(y, mo.toInt() - 1, d.toInt(), h.toInt(), mi.toInt(), 0)
         cal.set(Calendar.MILLISECOND, 0)
         return cal.timeInMillis
@@ -82,7 +83,7 @@ fun parseScheduledTimeToMillis(
         val minute = m.groupValues[4].toInt()
         // FIX: align with parseDateFromScheduledTime — current-year alone skews PU→DEL by ~365d
         val year = resolveRelayParseYear(month, day, defaultYear, referenceMillis, trustDefaultYear)
-        val cal = Calendar.getInstance(Locale.getDefault())
+        val cal = calendarIn(zoneId)
         cal.set(year, month - 1, day, hour, minute, 0)
         cal.set(Calendar.MILLISECOND, 0)
         return cal.timeInMillis
@@ -150,15 +151,20 @@ fun stopDateForLoad(scheduledTime: String?, loadDate: String): String? {
 }
 
 /** Epoch millis of a stop on a load whose first day is [loadDate]; same year rule as [stopDateForLoad]. */
-fun stopMillisForLoad(scheduledTime: String, loadDate: String): Long? {
+fun stopMillisForLoad(scheduledTime: String, loadDate: String, timezone: String? = null): Long? {
     val yearHint = loadDate.take(4).toIntOrNull()
-    val ms = parseScheduledTimeToMillis(scheduledTime, yearHint, trustDefaultYear = yearHint != null)
+    val ms = parseScheduledTimeToMillis(
+        scheduledTime,
+        yearHint,
+        trustDefaultYear = yearHint != null,
+        zoneId = timezone,
+    )
     val shift = parseDateFromScheduledTime(scheduledTime, yearHint, trustDefaultYear = yearHint != null)
         ?.let { yearlessYearShift(scheduledTime, it, loadDate) } ?: 0
     return if (ms == null || shift == 0) {
         ms
     } else {
-        Calendar.getInstance(Locale.getDefault()).apply {
+        calendarIn(timezone).apply {
             timeInMillis = ms
             add(Calendar.YEAR, shift)
         }.timeInMillis
@@ -178,5 +184,15 @@ private fun yearlessYearShift(raw: String?, parsedDate: String, loadDate: String
         days < -MAX_DAYS_FROM_LOAD_DATE -> 1
         days > MAX_DAYS_FROM_LOAD_DATE -> -1
         else -> 0
+    }
+}
+
+/** Stop zone, or the device zone when the id is blank or not a real time zone. */
+internal fun calendarIn(zoneId: String?): Calendar {
+    val resolved = ianaUsZone(zoneId)
+    return if (resolved == null) {
+        Calendar.getInstance(Locale.getDefault())
+    } else {
+        Calendar.getInstance(java.util.TimeZone.getTimeZone(resolved), Locale.US)
     }
 }

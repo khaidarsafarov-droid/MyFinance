@@ -20,4 +20,14 @@ class HomeRoomPagingPolicyTest {
         assertFalse(HomeRoomPagingPolicy.usesRoomPaging(LoadFilter.YESTERDAY, null))
         assertFalse(HomeRoomPagingPolicy.usesRoomPaging(LoadFilter.THIS_WEEK, 2026))
     }
+
+    @Test
+    fun pagedJournalsDoNotKeepAnOptimisticRow() {
+        assertFalse(HomeRoomPagingPolicy.acceptsOptimistic(LoadFilter.ALL, null))
+        assertFalse(HomeRoomPagingPolicy.acceptsOptimistic(LoadFilter.THIS_WEEK, null))
+        assertFalse(HomeRoomPagingPolicy.acceptsOptimistic(LoadFilter.DISPUTE, null))
+        assertTrue(HomeRoomPagingPolicy.acceptsOptimistic(LoadFilter.CALENDAR_DATE, null))
+        assertTrue(HomeRoomPagingPolicy.acceptsOptimistic(LoadFilter.THIS_MONTH, null))
+        assertTrue(HomeRoomPagingPolicy.acceptsOptimistic(LoadFilter.THIS_WEEK, 2026))
+    }
 }

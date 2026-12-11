@@ -71,7 +71,7 @@ TruckoRig на Android — локальный журнал водителя. Г�
 
 **Экспорт и письмо.** CSV, PDF, файл копии или отзыв уходят, когда вы сами сохраняете их или выбираете приложение в меню «Поделиться» или в почте.
 
-**Оплата Google Play.** Установка бесплатна. Подписка TruckoRig Premium (`premium_monthly_subscription`) продаётся Google Play. Первый месяц может быть бесплатным (`free-month`). Дальше Play списывает месячную цену — **2,99 $ в США**, в других странах свою. Продлевается, пока не отмените в Google Play → Платежи и подписки. Удаление приложения подписку не отменяет.
+**Оплата Google Play.** Установка бесплатна. Подписка TruckoRig Premium (`premium_monthly_subscription`) продаётся Google Play. Пробный период и цена — те, что показывает Google Play в приложении. Продлевается, пока не отмените в Google Play → Платежи и подписки. Удаление приложения подписку не отменяет.
 
 Номер карты приложение не получает и токен покупки на сервер разработчика не отправляет.
 
@@ -192,7 +192,7 @@ The first time offline recognition needs language files, the app may download En
 
 **Export and feedback.** A CSV, PDF, backup file, or feedback email leaves the phone when you save it or pick an app in the share sheet or your mail app.
 
-**Google Play billing.** Install is free. TruckoRig Premium (`premium_monthly_subscription`) is sold by Google Play. The first month can be free (`free-month`). After that, Play charges the monthly price — **$2.99 in the United States**; other countries use the local price. It renews until you cancel in Google Play → Payments and subscriptions. Uninstalling does not cancel it.
+**Google Play billing.** Install is free. TruckoRig Premium (`premium_monthly_subscription`) is sold by Google Play. The free trial and the price are whatever Google Play shows in the app. It renews until you cancel in Google Play → Payments and subscriptions. Uninstalling does not cancel it.
 
 The app does not receive your card number and does not send the purchase token to a developer server.
 

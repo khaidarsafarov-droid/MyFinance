@@ -276,6 +276,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
+        val doneTask = intent.getLongExtra(EXTRA_MAINTENANCE_DONE_TASK, 0L)
+        if (doneTask > 0L) {
+            com.truckerload.presentation.screens.maintenance.MaintenanceDoneRequests.request(doneTask)
+            intent.removeExtra(EXTRA_MAINTENANCE_DONE_TASK)
+        }
         applySanitizedRoute(intent.getStringExtra(EXTRA_ROUTE))
         intent.dataString
             ?.takeIf { it.startsWith("truckerload://app/") }
@@ -342,6 +347,9 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_ROUTE = "truckerload.route"
+
+        /** Reminder id whose "Done" sheet opens on the Maintenance screen (notification action). */
+        const val EXTRA_MAINTENANCE_DONE_TASK = "truckerload.maintenance.done_task"
         const val ROUTE_ADD_LOAD = "add_load"
         const val ROUTE_JOURNAL_THIS_WEEK = WidgetDeepLink.ROUTE_JOURNAL_THIS_WEEK
         private const val REQ_POST_NOTIFICATIONS = 1001

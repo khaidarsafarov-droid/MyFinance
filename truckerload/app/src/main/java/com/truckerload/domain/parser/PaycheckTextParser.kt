@@ -79,11 +79,12 @@ object PaycheckTextParser {
             hay,
             if (statement) statementTakeHomeLabel else simpleTakeHomeLabel,
         )
-        val netPays = amountsAfter(hay, netPayLabel)
+        val netPays = currentNetPays(hay)
         val computed = if (statement) computedTakeHome(hay) else null
         val netAmount = when {
             statement && takeHome != null -> takeHome
             !statement && netPays.isNotEmpty() -> netPays.first()
+            statement && netPays.size == 1 -> netPays.first()
             takeHome != null -> takeHome
             statement -> computed ?: return null
             else -> return null
@@ -127,6 +128,7 @@ object PaycheckTextParser {
             ),
             settlementDate = PaycheckStatementFields.settlementDate(text),
             miles = PaycheckStatementFields.miles(text),
+            company = PaycheckCarrierName.find(text),
             deductionsAmount = deductions,
             loadsNetAmount = PaycheckStatementFields.closingLoadsNet(netAmount, loadsNets, deductions),
         )
@@ -137,8 +139,10 @@ object PaycheckTextParser {
         return amountsAfter(text, netPayLabel).size >= 2
     }
 
-    private fun haystack(text: String, fileName: String?): String =
-        listOfNotNull(fileName?.replace('-', ' '), text).joinToString("\n")
+    private fun haystack(text: String, fileName: String?): String = listOfNotNull(
+        fileName?.replace('-', ' '),
+        text,
+    ).joinToString("\n")
 
     private fun computedTakeHome(hay: String): Double? {
         val deductions = amountAfter(hay, """Total\s*Deductions""") ?: return null
@@ -164,8 +168,17 @@ object PaycheckTextParser {
         return (nets.sum() * 100.0).roundToInt() / 100.0
     }
 
-    private fun amountAfter(text: String, label: String): Double? =
-        amountsAfter(text, label).firstOrNull()
+    private fun amountAfter(text: String, label: String): Double? = amountsAfter(text, label).firstOrNull()
+
+    /** Current-period net pay. A YTD line is the year, not this settlement. */
+    private fun currentNetPays(text: String): List<Double> {
+        val current = text.lineSequence()
+            .filterNot { YTD_LINE.containsMatchIn(it) }
+            .joinToString("\n")
+        return amountsAfter(current, netPayLabel)
+    }
+
+    private val YTD_LINE = Regex("""(?i)\bytd\b|year\s+to\s+date""")
 
     private fun amountsAfter(text: String, label: String): List<Double> {
         val rx = Regex(
@@ -177,10 +190,9 @@ object PaycheckTextParser {
         }.toList()
     }
 
-    private fun labeledMoney(text: String, pattern: Regex): Double? =
-        pattern.find(text)?.groupValues?.getOrNull(1)
-            ?.let { parsePayMoney(it) }
-            ?.takeIf { it > 0 }
+    private fun labeledMoney(text: String, pattern: Regex): Double? = pattern.find(text)?.groupValues?.getOrNull(1)
+        ?.let { parsePayMoney(it) }
+        ?.takeIf { it > 0 }
 
     /**
      * `4040 30` / `4 040 30` → 4040.30. Otherwise [ParseUtils.parseMoney]
@@ -202,10 +214,9 @@ object PaycheckTextParser {
         return ParseUtils.parseMoney(trimmed)
     }
 
-    private fun datesIn(raw: String): List<String> =
-        periodDateToken.findAll(raw).mapNotNull { match ->
-            ParseUtils.normalizeDate(match.value).takeIf { it.length >= 10 }
-        }.toList()
+    private fun datesIn(raw: String): List<String> = periodDateToken.findAll(raw).mapNotNull { match ->
+        ParseUtils.normalizeDate(match.value).takeIf { it.length >= 10 }
+    }.toList()
 
     private fun weekFromFileName(fileName: String?): Pair<String, String>? {
         val match = fileWeekRange.find(fileName.orEmpty()) ?: return null

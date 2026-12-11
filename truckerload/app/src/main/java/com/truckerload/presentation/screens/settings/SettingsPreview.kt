@@ -1,7 +1,8 @@
 package com.truckerload.presentation.screens.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -10,18 +11,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.theme.LocalBrandPalette
+import com.truckerload.presentation.theme.LocalOledDarkEnabled
+import com.truckerload.presentation.theme.SoftUiColors
 import com.truckerload.presentation.theme.TruckerLoadTheme
 
 @Composable
-internal fun SettingsStylePreview(
-    model: SettingsPremiumHeroModel,
-    dark: Boolean,
-    modifier: Modifier = Modifier,
-) {
+internal fun SettingsStylePreview(model: SettingsPremiumHeroModel, dark: Boolean, modifier: Modifier = Modifier) {
     TruckerLoadTheme(darkTheme = dark, dynamicColor = false, reduceMotion = true) {
+        val page = if (LocalOledDarkEnabled.current) {
+            SoftUiColors.BackgroundOled
+        } else {
+            LocalBrandPalette.current.page
+        }
         Column(
             modifier = modifier
-                .fillMaxWidth()
+                .fillMaxSize()
+                .background(page)
                 .verticalScroll(rememberScrollState()),
         ) {
             SettingsPremiumHero(

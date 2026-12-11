@@ -89,6 +89,7 @@ class TelegramFileIngestHandler(
         val caption = update.text.trim()
         val combined = listOf(caption, fileText).filter { it.isNotBlank() }.joinToString("\n\n")
         if (MaintenanceReceiptHint.matches(combined, fileName)) {
+            PaycheckSourceFiles.delete(context, storedPath)
             apiClient.sendWithMenu(update.chatId, context.getString(R.string.sync_maintenance_receipt_in_app))
             return
         }
@@ -151,10 +152,13 @@ class TelegramFileIngestHandler(
             apiClient.sendWithMenu(chatId, context.getString(R.string.sync_receipt_cancelled))
             return
         }
-        val preview = store.load(chatId)
-        if (preview == null) {
-            apiClient.sendWithMenu(chatId, context.getString(R.string.sync_receipt_expired))
-            return
+        val preview = when (val found = store.lookup(chatId)) {
+            is ReceiptDraftLookup.Ready -> found.preview
+            is ReceiptDraftLookup.Expired -> {
+                announceExpiredReceipt(chatId, store, found.savedAtMillis)
+                return
+            }
+            ReceiptDraftLookup.Missing -> return
         }
         if (data == TelegramReceiptKeyboard.TYPE_AMOUNT) {
             store.save(chatId, preview.copy(awaitingTypedAmount = true))
@@ -230,6 +234,19 @@ class TelegramFileIngestHandler(
         val reply = writer.save(kind, preview, paycheckRepository, dieselRepository, prefs)
         store.clear(chatId)
         apiClient.sendWithMenu(chatId, reply)
+    }
+
+    /**
+     * One announcement per expired draft. Repeated taps, and a second sync pass
+     * that sees the same draft, do not send the line again.
+     */
+    private suspend fun announceExpiredReceipt(
+        chatId: String,
+        store: TelegramReceiptConfirmStore,
+        savedAtMillis: Long,
+    ) {
+        if (!store.claimExpiredNotice(chatId, savedAtMillis)) return
+        apiClient.sendWithMenu(chatId, context.getString(R.string.sync_receipt_expired))
     }
 
     private suspend fun saveLoads(
@@ -366,10 +383,18 @@ class TelegramFileIngestHandler(
             paycheck = context.getString(R.string.sync_receipt_btn_paycheck),
         ) ?: return false
         val store = TelegramReceiptConfirmStore(prefs, context)
-        if (store.load(chatId) == null) {
-            if (choice.kind == TelegramReceiptChoice.Kind.Amount) return false
-            apiClient.sendWithMenu(chatId, context.getString(R.string.sync_receipt_expired))
-            return true
+        when (val found = store.lookup(chatId)) {
+            is ReceiptDraftLookup.Ready -> Unit
+            is ReceiptDraftLookup.Expired -> {
+                if (choice.kind == TelegramReceiptChoice.Kind.Amount) return false
+                announceExpiredReceipt(chatId, store, found.savedAtMillis)
+                return true
+            }
+            ReceiptDraftLookup.Missing -> {
+                // A button label with no draft is not a new load and not an expiry.
+                if (choice.kind == TelegramReceiptChoice.Kind.Amount) return false
+                return true
+            }
         }
         val data = choice.toCallbackData() ?: return false
         handleCallback(

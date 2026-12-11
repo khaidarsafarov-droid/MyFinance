@@ -30,7 +30,7 @@ internal object FlexibleLoadParser {
             """(?:Loaded\s*Miles|Miles|Мил[иь]|Distance)\s*[:\s]*([\d.,]+)(?![\d.,])(?!\s*(?:km|км|kilomet))""",
             RegexOption.IGNORE_CASE,
         ),
-        Regex("""([\d.,]+)\s*mi\b""", RegexOption.IGNORE_CASE),
+        Regex("""([\d.,]+)[\t ]*mi\b(?![\t ]*[-–—][\t ]*\d)""", RegexOption.IGNORE_CASE),
     )
     private val pickupPatterns = listOf(
         // FIX: \b on From — otherwise "Platform:" / "Freeform:" can steal the pickup
@@ -199,7 +199,7 @@ internal object FlexibleLoadParser {
         return text.substring(start, end)
     }
 
-    private fun firstMiles(text: String): Double? =
+    internal fun firstMiles(text: String): Double? =
         milesPatterns.mapNotNull { pattern ->
             pattern.findAll(text).mapNotNull { match ->
                 ParseUtils.parseMiles(match.groupValues[1]).takeIf { it > 0.0 }

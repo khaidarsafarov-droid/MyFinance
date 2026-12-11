@@ -1,8 +1,6 @@
 package com.truckerload.presentation.screens.map
 
 import androidx.lifecycle.ViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.truckerload.data.preferences.SelectedStateStore
 import com.truckerload.data.repository.LoadRepository
@@ -11,6 +9,7 @@ import com.truckerload.domain.crowd.CrowdRateReport
 import com.truckerload.domain.crowd.CrowdStateSummary
 import com.truckerload.presentation.components.USStateMetric
 import com.truckerload.utils.runCatchingCancellable
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
 data class MapUiState(
     val metrics: List<USStateMetric> = emptyList(),
@@ -25,16 +25,17 @@ data class MapUiState(
     val period: MapPeriod = MapPeriod.WEEK,
     val isLoading: Boolean = true,
     val totalReports: Int = 0,
+    val hasAnyLoads: Boolean = false,
+    val widenedFromEmptyWeek: Boolean = false,
     val stateSummary: CrowdStateSummary? = null,
     val topLanes: List<CrowdLaneAggregate> = emptyList(),
     val errorMessage: String? = null,
 )
 
 @HiltViewModel
-class MapViewModel @Inject constructor(
-    private val loadRepository: LoadRepository,
-    private val selectedStateStore: SelectedStateStore,
-) : ViewModel() {
+@Suppress("MaxLineLength")
+class MapViewModel @Inject constructor(private val loadRepository: LoadRepository, private val selectedStateStore: SelectedStateStore) :
+    ViewModel() {
 
     private val _uiState = MutableStateFlow(
         MapUiState(selectedStateCode = selectedStateStore.current()),
@@ -42,8 +43,11 @@ class MapViewModel @Inject constructor(
     val uiState = _uiState.asStateFlow()
 
     private var allLoadsReports: List<CrowdRateReport> = emptyList()
+    private var knownLoadCount: Int = 0
     private var refreshJob: Job? = null
     private var refreshGeneration = 0
+    private var periodChosenByUser = false
+    private var requestedPeriod: MapPeriod = MapPeriod.WEEK
 
     init {
         refresh()
@@ -56,15 +60,16 @@ class MapViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             runCatchingCancellable {
                 val loads = withContext(Dispatchers.IO) { loadRepository.getAllLoadsOnce() }
-                // Keep a wide cache, then slice by the selected period in applySelection.
-                allLoadsReports = withContext(Dispatchers.Default) {
+                val reports = withContext(Dispatchers.Default) {
                     CrowdMapAggregator.reportsFromLoads(
                         loads,
                         windowMs = MapPeriod.YEAR.windowMs,
                     )
                 }
                 if (generation != refreshGeneration) return@runCatchingCancellable
-                applySelection(_uiState.value.selectedStateCode, _uiState.value.period)
+                allLoadsReports = reports
+                knownLoadCount = loads.size
+                applySelection(_uiState.value.selectedStateCode)
             }.onFailure { error ->
                 if (generation != refreshGeneration) return@onFailure
                 _uiState.update {
@@ -76,32 +81,47 @@ class MapViewModel @Inject constructor(
 
     fun setSelectedState(code: String) {
         selectedStateStore.save(code)
-        applySelection(code, _uiState.value.period)
+        applySelection(code)
     }
 
     fun setPeriod(period: MapPeriod) {
-        if (period == _uiState.value.period) return
+        periodChosenByUser = true
+        requestedPeriod = period
         if (refreshJob?.isActive == true) {
-            _uiState.update { it.copy(period = period) }
+            _uiState.update { it.copy(period = period, widenedFromEmptyWeek = false) }
             return
         }
-        applySelection(_uiState.value.selectedStateCode, period)
+        val current = _uiState.value
+        if (period == current.period && !current.widenedFromEmptyWeek) return
+        applySelection(current.selectedStateCode)
     }
 
-    private fun applySelection(selectedCode: String, period: MapPeriod) {
+    private fun applySelection(selectedCode: String) {
         val now = System.currentTimeMillis()
-        val cutoff = now - period.windowMs
+        val choice = chooseMapPeriod(
+            requested = if (periodChosenByUser) requestedPeriod else MapPeriod.WEEK,
+            userChosen = periodChosenByUser,
+            weekReports = countSince(now, MapPeriod.WEEK),
+            monthReports = countSince(now, MapPeriod.MONTH),
+            yearReports = countSince(now, MapPeriod.YEAR),
+        )
+        val cutoff = now - choice.period.windowMs
         val reports = allLoadsReports.filter { it.reportedAtMillis >= cutoff }
-        val metrics = CrowdMapAggregator.heatmapFromOutbound(reports)
+        publish(selectedCode, choice, reports)
+    }
+
+    private fun publish(selectedCode: String, choice: MapPeriodChoice, reports: List<CrowdRateReport>) {
         val summary = selectedCode.takeIf { it.isNotBlank() }?.let {
             CrowdMapAggregator.stateSummary(reports, it)
         }
         _uiState.update {
             it.copy(
-                metrics = metrics,
+                metrics = CrowdMapAggregator.heatmapFromOutbound(reports),
                 selectedStateCode = selectedCode,
-                period = period,
+                period = choice.period,
                 totalReports = reports.size,
+                hasAnyLoads = knownLoadCount > 0,
+                widenedFromEmptyWeek = choice.widenedFromEmptyWeek,
                 stateSummary = summary,
                 topLanes = CrowdMapAggregator.topLanes(reports),
                 isLoading = false,
@@ -110,7 +130,10 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    private fun Throwable.toUiMessage(): String =
-        localizedMessage ?: message ?: javaClass.simpleName
+    private fun countSince(now: Long, period: MapPeriod): Int {
+        val cutoff = now - period.windowMs
+        return allLoadsReports.count { it.reportedAtMillis >= cutoff }
+    }
 
+    private fun Throwable.toUiMessage(): String = localizedMessage ?: message ?: javaClass.simpleName
 }

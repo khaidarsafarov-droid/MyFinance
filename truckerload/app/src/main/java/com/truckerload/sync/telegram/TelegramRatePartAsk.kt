@@ -51,9 +51,9 @@ internal class TelegramRatePartAsk(
         apiClient.sendHtml(
             chatId = chatId,
             html = context.getString(
-                R.string.sync_rate_parts_ask,
-                String.format(Locale.US, "%,.2f", labeled),
-                String.format(Locale.US, "%,.2f", check.partsCents / 100.0),
+                R.string.p0_sync_rate_parts_ask,
+                money(labeled),
+                money(check.partsCents / 100.0),
             ),
             replyMarkup = TelegramReceiptKeyboard.amountPicker(
                 amounts = emptyList(),
@@ -63,4 +63,7 @@ internal class TelegramRatePartAsk(
             ),
         )
     }
+
+    /** Currency sign lives in the argument so the resource does not print "$$". */
+    private fun money(amount: Double): String = "$" + String.format(Locale.US, "%,.2f", amount)
 }

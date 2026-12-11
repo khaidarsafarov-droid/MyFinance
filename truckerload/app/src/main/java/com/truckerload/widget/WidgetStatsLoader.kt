@@ -7,14 +7,16 @@ import com.truckerload.data.preferences.DEFAULT_WEEKLY_GROSS_GOAL
 import com.truckerload.data.preferences.RpmThresholdsStore
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.DieselRepository
+import com.truckerload.data.repository.FinanceRecordsRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PaycheckRepository
 import com.truckerload.data.repository.WeekRepository
 import com.truckerload.domain.goal.WeekYieldSnapshot
+import com.truckerload.domain.goal.WeeklyGoalCalculator
+import com.truckerload.domain.money.Money
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.MeasurementUnits
-import com.truckerload.domain.money.Money
-import com.truckerload.domain.goal.WeeklyGoalCalculator
+import com.truckerload.utils.AppLocale
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +28,7 @@ import java.util.Locale
 object WidgetStatsLoader {
 
     suspend fun refresh(context: Context): WidgetStats = withContext(Dispatchers.IO) {
+        val localized = AppLocale.wrap(context)
         val appContext = context.applicationContext
         val db = AppDatabase.getInstanceForActiveUser(appContext)
             ?: runCatching { AppDatabase.getInstance(appContext) }.getOrNull()
@@ -35,10 +38,13 @@ object WidgetStatsLoader {
             return@withContext empty
         }
         val loadRepository = LoadRepository(db)
+        val paycheckRepository = PaycheckRepository(db)
+        val dieselRepository = DieselRepository(db)
         val weekRepository = WeekRepository(
             loadRepository,
-            PaycheckRepository(db),
-            DieselRepository(db),
+            paycheckRepository,
+            dieselRepository,
+            FinanceRecordsRepository(db, loadRepository, paycheckRepository, dieselRepository),
         )
         val (weekNumber, year) = getCurrentWeekNumberAndYear()
         val (weekStartIso, _, weekLabel) = getWeekRange(weekNumber, year)
@@ -63,7 +69,7 @@ object WidgetStatsLoader {
         val rpmTarget = RpmThresholdsStore(appContext).thresholds.value.targetProfit
         val weekRpm = if (goalProgress.totalMiles > 0) grossDollars / goalProgress.totalMiles else 0.0
         val statsLine = if (DisplayUnits.isMetric) {
-            appContext.getString(
+            localized.getString(
                 R.string.home_stats_header_km,
                 goalProgress.loadsCount,
                 grossDollars,
@@ -75,7 +81,7 @@ object WidgetStatsLoader {
                 },
             )
         } else {
-            appContext.getString(
+            localized.getString(
                 R.string.home_stats_header,
                 goalProgress.loadsCount,
                 grossDollars,
@@ -92,7 +98,8 @@ object WidgetStatsLoader {
             avgCpm = if (goalProgress.totalMiles > 0) grossDollars / goalProgress.totalMiles else 0.0,
             totalMiles = goalProgress.totalMiles,
             totalLoadRate = grossDollars,
-            netProfit = weekSummary.netProfit,
+            // Key kept: the widget "net" is now the week Est. Operating Net (FinanceMetrics).
+            netProfit = weekSummary.estOperatingNetCents / 100.0,
             dieselAmount = weekSummary.dieselAmount,
             weekLabel = weekLabel,
             statsLine = statsLine,
@@ -109,7 +116,7 @@ object WidgetStatsLoader {
             dayGross = dayTotals.map { it.gross },
             dayMiles = dayTotals.map { it.miles },
             totalActiveDays = goalProgress.totalActiveDays,
-            updatedAtMillis = System.currentTimeMillis()
+            updatedAtMillis = System.currentTimeMillis(),
         ).also { WidgetDataStore.save(appContext, it) }
     }
 }

@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.truckerload.R
 import com.patrykandpatrick.vico.compose.axis.horizontal.rememberBottomAxis
 import com.patrykandpatrick.vico.compose.axis.vertical.rememberStartAxis
 import com.patrykandpatrick.vico.compose.chart.Chart
@@ -27,12 +26,16 @@ import com.patrykandpatrick.vico.compose.chart.line.lineChart
 import com.patrykandpatrick.vico.compose.chart.scroll.rememberChartScrollState
 import com.patrykandpatrick.vico.compose.m3.style.m3ChartStyle
 import com.patrykandpatrick.vico.compose.style.ProvideChartStyle
+import com.patrykandpatrick.vico.core.axis.AxisItemPlacer
 import com.patrykandpatrick.vico.core.axis.AxisPosition
 import com.patrykandpatrick.vico.core.axis.formatter.AxisValueFormatter
 import com.patrykandpatrick.vico.core.chart.line.LineChart
+import com.patrykandpatrick.vico.core.chart.values.AxisValuesOverrider
 import com.patrykandpatrick.vico.core.component.shape.Shapes
 import com.patrykandpatrick.vico.core.component.shape.shader.DynamicShader
 import com.patrykandpatrick.vico.core.entry.entryModelOf
+import com.truckerload.R
+import com.truckerload.domain.finance.ChartScale
 import com.truckerload.domain.model.analytics.WeekData
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.MoneyFormat
@@ -54,6 +57,11 @@ fun WeeklyRevenueLineChart(
     val entries = remember(weeks) { weeks.map { it.gross.toFloat() } }
     val labels = remember(weeks) { weeks.map { it.label } }
     val model = remember(entries) { entryModelOf(*entries.toTypedArray()) }
+    // Round Y ticks; the axis starts at $0 unless a bucket is negative (Net mode).
+    val scale = remember(entries) { ChartScale.of(entries.map { it.toDouble() }) }
+    val overrider = remember(scale) {
+        AxisValuesOverrider.fixed(minY = scale.min.toFloat(), maxY = scale.max.toFloat())
+    }
     val cs = MaterialTheme.colorScheme
     val lineColor = cs.primary
     val lineArgb = lineColor.toArgb()
@@ -97,6 +105,7 @@ fun WeeklyRevenueLineChart(
                     )
                 ),
                 spacing = 24.dp,
+                axisValuesOverrider = overrider,
             ),
             model = model,
             modifier = modifier
@@ -108,6 +117,7 @@ fun WeeklyRevenueLineChart(
                     String.format(Locale.US, "$%,.0f", value)
                 },
                 guideline = null,
+                itemPlacer = remember { AxisItemPlacer.Vertical.default(maxItemCount = Y_TICKS) },
             ),
             bottomAxis = rememberBottomAxis(
                 valueFormatter = bottomFormatter,
@@ -122,12 +132,7 @@ fun WeeklyRevenueLineChart(
     selectedIndex?.let { index ->
         weeks.getOrNull(index)?.let { week ->
             Text(
-                text = stringResource(
-                    R.string.analytics_chart_week_detail,
-                    week.label,
-                    MoneyFormat.formatCurrency(week.gross),
-                    week.loadCount,
-                ),
+                text = chartWeekDetail(week),
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
                 modifier = Modifier.fillMaxWidth(),
@@ -135,6 +140,8 @@ fun WeeklyRevenueLineChart(
         }
     }
 }
+
+private const val Y_TICKS = 5
 
 @Composable
 fun ChartEmptyState(modifier: Modifier = Modifier) {
@@ -147,4 +154,3 @@ fun ChartEmptyState(modifier: Modifier = Modifier) {
         )
     }
 }
-

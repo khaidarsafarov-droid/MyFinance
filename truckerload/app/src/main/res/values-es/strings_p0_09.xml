@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_delete_backup_step_title">Haz una copia antes de borrar</string>
+    <string name="settings_delete_backup_step_message">Guarda una copia de las cargas, el combustible y los cheques de este teléfono antes de que se borren. Las copias que ya guardaste fuera de la app se quedan.</string>
+    <string name="settings_delete_backup_step_continue">Ya hice la copia</string>
+    <string name="settings_week_rebind_progress">Recalculando las semanas…</string>
+    <string name="settings_biometric_disable_title">¿Desactivar el bloqueo de la app?</string>
+    <string name="settings_biometric_disable_subtitle">Confirma que eres tú antes de desactivar el bloqueo de la app.</string>
+</resources>

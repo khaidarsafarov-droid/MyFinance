@@ -176,11 +176,11 @@ class PeriodReportBuilderTest {
     }
 
     @Test
-    fun fuelFollowsWeekId_expensesFollowDates_dayOmitsFuel() {
+    fun fuelFollowsFillDate_expensesFollowDates_dayOmitsFuel() {
         val week = weekWindow()
         val diesel = listOf(
             diesel(id = 1, week = 47, year = 2026, amount = 180.0, gallons = 40.0),
-            diesel(id = 2, week = 46, year = 2026, amount = 90.0, gallons = 20.0),
+            diesel(id = 2, week = 46, year = 2026, amount = 90.0, gallons = 20.0, start = "2026-11-08"),
         )
         val expenses = listOf(
             expense(1, "2026-11-15", 25.0),
@@ -228,7 +228,7 @@ class PeriodReportBuilderTest {
     }
 
     @Test
-    fun monthIncludesOverlappingDieselWeek() {
+    fun monthCountsFuelByFillDate() {
         val month = PeriodReportWindow(
             kind = PeriodReportKind.MONTH,
             start = LocalDate.of(2026, 11, 1),
@@ -237,8 +237,8 @@ class PeriodReportBuilderTest {
             includeExpenses = true,
         )
         val rows = listOf(
-            diesel(1, 44, 2026, 10.0, 1.0, start = "2026-10-26", end = "2026-11-01"),
-            diesel(2, 40, 2026, 10.0, 1.0, start = "2026-10-01", end = "2026-10-07"),
+            diesel(1, 44, 2026, 10.0, 1.0, start = "2026-10-26", end = "2026-11-01", fillDate = "2026-11-01"),
+            diesel(2, 44, 2026, 10.0, 1.0, start = "2026-10-26", end = "2026-11-01", fillDate = "2026-10-31"),
         )
         assertTrue(rows[0].belongsTo(month))
         assertFalse(rows[1].belongsTo(month))
@@ -272,7 +272,7 @@ class PeriodReportBuilderTest {
         )
         assertEquals(LocalDate.parse(monthStart), month.start)
         assertEquals(LocalDate.parse(monthEnd), month.end)
-        assertFalse(month.includeWeeklyGoal)
+        assertTrue(month.includeWeeklyGoal)
         assertTrue(month.includeFuel)
         val monthLabel = PeriodReportWindowResolver.label(
             month,
@@ -363,6 +363,7 @@ class PeriodReportBuilderTest {
         includeWeeklyGoal = true,
         includeFuel = true,
         includeExpenses = true,
+        includeMaintenance = true,
     )
 
     private fun sampleLoads(): List<Load> = listOf(
@@ -464,6 +465,7 @@ class PeriodReportBuilderTest {
         gallons: Double,
         start: String = "2026-11-15",
         end: String = "2026-11-21",
+        fillDate: String = start,
     ) = Diesel(
         id = id,
         weekNumber = week,
@@ -478,6 +480,7 @@ class PeriodReportBuilderTest {
         rawExtractedText = "",
         sourceFileName = null,
         addedAt = 1L,
+        fillDate = fillDate,
     )
 
     private fun expense(id: Int, date: String, amount: Double) = MiscExpense(

@@ -52,4 +52,4 @@ See also the marked TODOs inside `PLAY_CONSOLE_ANSWERS.md` and `APP_STORE_ANSWER
 6. **Play app category and trader status** (EU/UK, deadline 1 February 2027). IARC correspondence email is `truckorig@gmail.com`.
 7. **iOS marketing version** is still 1.5.7 (build 1). Bump it before submission. Confirm App Store category and whether a marketing URL is needed.
 8. **Export compliance.** `Info.plist` already sets `ITSAppUsesNonExemptEncryption` to `false`. Confirm that SQLCipher / Keychain local encryption is still treated as exempt.
-9. **Subscription products** must be created in Play Console and App Store Connect (`premium_monthly_subscription`, base plan / subscription period monthly, introductory offer `free-month`, US $2.99) before the Subscribe button can charge real users.
+9. **Subscription products** must be created in Play Console and App Store Connect (`premium_monthly_subscription`, monthly $4.99 and yearly $49.99 in the US, 14-day free trial on both plans) before the Subscribe button can charge real users.

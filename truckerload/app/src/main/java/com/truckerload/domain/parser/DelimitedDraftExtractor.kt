@@ -55,9 +55,9 @@ internal object DelimitedDraftExtractor {
         val idColumn = idHeaders.firstNotNullOfOrNull { col(it) }
         val tripId = cell(first, idColumn)
         val totalColumn = col(totalHeader)
-        val sameTrip = idColumn != null && rows.all { cell(it, idColumn) == tripId }
+        val tripRows = firstTripRows(rows, idColumn, first) { row, index -> cell(row, index) }
         val total = totalColumn?.let { c ->
-            val values = (if (sameTrip) rows else listOf(first)).mapNotNull { money(cell(it, c)) }
+            val values = tripRows.mapNotNull { money(cell(it, c)) }
             values.sum().takeIf { values.isNotEmpty() && it > 0.0 }
         }
         val rate = total ?: money(cell(first, col(rateHeader)))
@@ -70,6 +70,35 @@ internal object DelimitedDraftExtractor {
             pickup = place(cell(first, col(pickupCity)), cell(first, col(pickupState))),
             delivery = place(cell(first, col(deliveryCity)), cell(first, col(deliveryState))),
         ).takeIf { it.tripId.isNotBlank() || it.rate != null }
+    }
+
+    private val summaryWords = setOf("total", "subtotal", "grand total", "sum", "totals", "итого", "всего", "сумма")
+
+    private fun isSummaryRow(row: List<String>): Boolean = row.any { cell ->
+        cell.trim().trim { !it.isLetterOrDigit() && !it.isWhitespace() }.lowercase() in summaryWords
+    }
+
+    /**
+     * Lines of the first trip add up (a Relay tour plus its fuel line). A blank-id row belongs to the
+     * trip above it, a Total / Итого / Всего row is never added, and an id needs a digit. Without a
+     * usable id column only the first row counts.
+     */
+    private fun firstTripRows(
+        rows: List<List<String>>,
+        idColumn: Int?,
+        first: List<String>,
+        cell: (List<String>, Int?) -> String,
+    ): List<List<String>> {
+        val dataRows = rows.filterNot(::isSummaryRow)
+        fun idOf(row: List<String>) = cell(row, idColumn).trim().lowercase().takeIf { it.isNotEmpty() }
+        fun hasDigit(id: String?) = id?.any { it.isDigit() } == true
+        val firstId = idColumn?.let { dataRows.firstNotNullOfOrNull { row -> idOf(row)?.takeIf(::hasDigit) } }
+            ?: return listOf(first)
+        var activeId: String? = null
+        return dataRows.filter { row ->
+            idOf(row)?.let { activeId = it }
+            activeId == firstId
+        }
     }
 
     private fun place(city: String, state: String): String = when {

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_01_premium_monthly">Monthly</string>
+    <string name="p0_01_premium_yearly">Yearly</string>
+    <string name="p0_01_premium_price_month">%1$s/mo</string>
+    <string name="p0_01_premium_price_year">%1$s/yr</string>
+    <string name="p0_01_premium_save_badge">Save %1$d%%</string>
+    <string name="p0_01_premium_price_failed">Couldn\'t load the price from Google Play.</string>
+    <string name="p0_01_premium_price_retry">Retry</string>
+    <string name="p0_01_premium_subscribe">Subscribe</string>
+    <plurals name="p0_01_premium_trial_badge">
+        <item quantity="one">%d-day free trial</item>
+        <item quantity="other">%d-day free trial</item>
+    </plurals>
+    <string name="p0_01_db_startup_failed_body_recoverable">TruckoRig couldn\'t open the journal on this phone. Your loads are still here. Retry opens the same journal again. Recover looks for another journal already stored on this phone. It does not download from the cloud. If a copy is found, it can replace the one that failed to open.</string>
+    <string name="p0_01_db_startup_failed_body_blocked">TruckoRig couldn\'t open the journal on this phone. Your loads are still here. Recover looks for another journal already stored on this phone. It does not download from the cloud. If a copy is found, it can replace the one that failed to open.</string>
+</resources>

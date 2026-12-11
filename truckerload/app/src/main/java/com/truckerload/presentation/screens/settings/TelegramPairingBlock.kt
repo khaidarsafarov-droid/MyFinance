@@ -1,7 +1,9 @@
 package com.truckerload.presentation.screens.settings
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -27,11 +29,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.data.local.KeystoreLockedException
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.remote.TelegramBotHealth
+import com.truckerload.data.remote.TelegramBotTokenFingerprint
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.sync.telegram.TelegramPairWindow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
@@ -41,7 +48,11 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
  * shown instead of the button silently disappearing.
  */
 @Composable
-fun TelegramPairingBlock(onStatus: (String) -> Unit, @StringRes openLabel: Int = R.string.settings_telegram_open_bot) {
+fun TelegramPairingBlock(
+    onStatus: (String) -> Unit,
+    @StringRes openLabel: Int = R.string.settings_telegram_open_bot,
+    tokenRevision: Int = 0,
+) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val tc = LocalTruckColors.current
@@ -53,18 +64,18 @@ fun TelegramPairingBlock(onStatus: (String) -> Unit, @StringRes openLabel: Int =
     var botUsername by remember { mutableStateOf<String?>(null) }
     var lookup by remember { mutableStateOf(BotLookup.LOADING) }
     var attempt by remember { mutableIntStateOf(0) }
+    var tokenHash by remember { mutableStateOf("") }
 
-    LaunchedEffect(pairedChatId, attempt) {
+    LaunchedEffect(pairedChatId, attempt, tokenRevision, tokenHash) {
         if (pairedChatId != null) return@LaunchedEffect
-        code = settings.getOrCreateTelegramPairingCode()
-        if (botUsername == null) {
-            lookup = BotLookup.LOADING
-            val token = TelegramTokenStore(context).getToken()
-            if (token.isNotBlank()) {
-                botUsername = TelegramBotHealth.check(token).username?.takeIf { it.isNotBlank() }
-            }
+        val refreshed = refreshPairingLookup(context, settings, tokenHash)
+        if (refreshed.tokenHash != tokenHash) {
+            tokenHash = refreshed.tokenHash
+            return@LaunchedEffect
         }
-        lookup = if (botUsername != null) BotLookup.READY else BotLookup.FAILED
+        code = refreshed.code
+        botUsername = refreshed.username
+        lookup = refreshed.lookup
     }
 
     if (pairedChatId != null) {
@@ -117,6 +128,7 @@ internal fun TelegramPairingPrompt(
     when {
         lookup == BotLookup.READY && botUsername != null && code != null -> Button(
             onClick = {
+                TelegramPairWindow.open(context)
                 val link = Uri.parse("https://t.me/$botUsername?start=$code")
                 runCatching {
                     context.startActivity(
@@ -166,3 +178,42 @@ private fun BotLoadingRow() {
         )
     }
 }
+
+private data class PairingLookup(val tokenHash: String, val code: String?, val username: String?, val lookup: BotLookup)
+
+/**
+ * Reads the token off the main thread. [knownHash] short-circuits until the effect
+ * restarts with the new hash, so a replaced token loads that bot's @username.
+ */
+@Suppress("MaxLineLength")
+private suspend fun refreshPairingLookup(context: Context, settings: SettingsDataStore, knownHash: String): PairingLookup {
+    val token = readTelegramToken(context)
+    val identity = if (token.isBlank()) "" else TelegramBotTokenFingerprint.of(token)
+    val sameToken = identity == knownHash
+    val username = if (!sameToken || token.isBlank()) {
+        null
+    } else {
+        withContext(Dispatchers.IO) {
+            TelegramBotHealth.check(token).username?.takeIf { it.isNotBlank() }
+        }
+    }
+    val lookup = when {
+        !sameToken -> BotLookup.LOADING
+        username != null -> BotLookup.READY
+        else -> BotLookup.FAILED
+    }
+    val code = if (sameToken) settings.getOrCreateTelegramPairingCode() else null
+    return PairingLookup(identity, code, username, lookup)
+}
+
+/** Keystore reads stay off the main thread. A locked keystore is an empty token, not a crash. */
+private suspend fun readTelegramToken(context: Context): String = withContext(Dispatchers.IO) {
+    try {
+        TelegramTokenStore(context).getToken().trim()
+    } catch (locked: KeystoreLockedException) {
+        Log.w(TAG, "Bot token is unreadable while the keystore is locked", locked)
+        ""
+    }
+}
+
+private const val TAG = "TelegramPairing"

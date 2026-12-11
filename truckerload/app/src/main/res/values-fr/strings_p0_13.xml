@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_sync_rate_parts_ask">Le total du document est %1$s.\nFret de ligne + carburant + accessoires donnent %2$s.\nEnregistrer le total du document ? Ou appuyez sur « Je vais le saisir » et envoyez le montant voulu.</string>
+    <string name="p0_sync_doc_not_supported">Envoyez une photo, un PDF ou un DOCX. Ce chat lit ces fichiers. Pour un export de discussion Telegram, envoyez messages.html ou utilisez /import.</string>
+    <string name="p0_sync_edit_by_reply">Répondez dans ce chat pour corriger le chargement. Envoyez le tarif, les miles ou une ville. La correction reste dans le chat et n\'ouvre pas Ajouter un chargement.</string>
+    <string name="p0_sync_load_needs_review">⚠️ Chargement reconnu, vérifiez :\n%1$s\nAppuyez sur Oui pour l\'enregistrer. Appuyez sur Modifier, puis répondez dans ce chat avec le tarif, les miles ou la ville.</string>
+    <string name="p0_load_skip_deleted">Ignoré : ce chargement a été supprimé</string>
+    <string name="p0_load_skip_no_changes">Ignoré : rien n\'a changé</string>
+    <string name="p0_load_skip_auto_off">Ignoré : les mises à jour automatiques sont désactivées</string>
+    <string name="p0_load_replaced_reason">Le chargement enregistré a été remplacé par ce message</string>
+    <string name="p0_reason_trip_replaced">N° de trajet : %1$s → %2$s</string>
+    <string name="p0_change_rate">Tarif</string>
+    <string name="p0_change_miles">Miles</string>
+    <string name="p0_change_km">Kilomètres</string>
+    <string name="p0_change_stops">Arrêts</string>
+    <string name="p0_change_address">Adresse</string>
+    <string name="p0_change_status">Statut de l\'arrêt</string>
+</resources>

@@ -2,17 +2,21 @@ package com.truckerload.presentation.screens.home
 
 import android.app.Application
 import android.database.sqlite.SQLiteException
+import com.truckerload.data.local.DeletedLoadLedger
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.model.Load
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -55,7 +59,7 @@ class HomeViewModelPendingDeleteTest {
                 Unit
             }
         }
-        viewModel = HomeViewModel(loadRepository, app)
+        viewModel = HomeViewModel(loadRepository, app, CoroutineScope(dispatcher))
     }
 
     @After
@@ -75,7 +79,7 @@ class HomeViewModelPendingDeleteTest {
     fun requestDeleteLoad_blank_isIgnored() {
         viewModel.requestDeleteLoad("  ")
         assertNull(viewModel.undoDeleteLoadId.value)
-            }
+    }
 
     @Test
     fun undoDeleteLoad_clearsPendingAndBumpsSwipeGeneration() {
@@ -128,6 +132,40 @@ class HomeViewModelPendingDeleteTest {
 
         assertEquals("db locked", viewModel.deleteError.value)
         assertTrue(viewModel.swipeSettleGeneration.value >= 1)
+    }
+
+    @Test
+    fun requestDeleteLoad_recordsTripIdFromTheCard() {
+        viewModel.requestDeleteLoad("load-trip", "T-116KYL6KW")
+
+        assertEquals("load-trip", viewModel.undoDeleteLoadId.value)
+        assertTrue(DeletedLoadLedger.pendingHardDeleteIds(app).contains("load-trip"))
+        assertTrue(DeletedLoadLedger.blockedTripIds(app).contains("T-116KYL6KW"))
+        assertTrue(deletedIds.isEmpty())
+    }
+
+    @Test
+    fun undoDeleteLoad_clearsRecordedTripId() {
+        viewModel.requestDeleteLoad("load-undo-trip", "T-UNDO-116")
+
+        viewModel.undoDeleteLoad()
+
+        assertFalse(DeletedLoadLedger.pendingHardDeleteIds(app).contains("load-undo-trip"))
+        assertFalse(DeletedLoadLedger.blockedTripIds(app).contains("T-UNDO-116"))
+    }
+
+    @Test
+    fun emptyPagedSnapshot_doesNotFinishInitialLoadUntilPagingSettles() = runTest(dispatcher) {
+        val loading = mutableListOf<Boolean>()
+        val job = launch { viewModel.isInitialLoading.collect { loading += it } }
+
+        assertTrue(viewModel.isInitialLoading.value)
+
+        viewModel.onRoomPagingInitialSettled()
+
+        assertFalse(viewModel.isInitialLoading.value)
+        assertTrue(loading.contains(false))
+        job.cancel()
     }
 
     @Test

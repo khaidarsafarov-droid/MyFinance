@@ -1,11 +1,12 @@
 package com.truckerload.domain.store
 
-import com.truckerload.domain.money.Money
+import com.truckerload.domain.importing.DieselImportIdentity
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.Paycheck
 import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.WeekSummary
+import com.truckerload.domain.money.Money
 
 class FakeLoadStore : LoadStore {
     val saved = mutableListOf<Load>()
@@ -14,20 +15,15 @@ class FakeLoadStore : LoadStore {
     val deleted = mutableListOf<String>()
     var refreshCount = 0
 
-    override suspend fun getByTripId(tripId: String): Load? =
-        saved.find { it.tripId.equals(tripId, ignoreCase = true) }
+    override suspend fun getByTripId(tripId: String): Load? = saved.find { it.tripId.equals(tripId, ignoreCase = true) }
 
-    override suspend fun getByRouteAndDate(
-        origin: String,
-        destination: String,
-        date: String,
-        rate: Money,
-    ): Load? = saved.find { load ->
-        load.date == date &&
-            load.totalRate == rate &&
+    override suspend fun getByRouteAndDate(origin: String, destination: String, date: String, rate: Money): Load? =
+        saved.find { sameRoute(it, origin, destination, date, rate) }
+
+    private fun sameRoute(load: Load, origin: String, destination: String, date: String, rate: Money) =
+        load.date == date && load.totalRate == rate &&
             load.firstPuCityState.ifBlank { load.pointA } == origin &&
             load.lastDelCityState.ifBlank { load.pointB } == destination
-    }
 
     override suspend fun getByStops(stops: List<Stop>, date: String): Load? = null
 
@@ -75,6 +71,22 @@ class FakeDieselStore : DieselStore {
         inserted += diesel
     }
 
+    override suspend fun insertNewFills(fills: List<Diesel>) {
+        val seen = (all + inserted).map { DieselImportIdentity.key(it) }.toMutableSet()
+        fills.forEach { fill ->
+            if (seen.add(DieselImportIdentity.key(fill))) {
+                inserted += fill
+            }
+        }
+    }
+
+    override suspend fun replaceImportedWeeks(fills: List<Diesel>) {
+        replacedWeek = fills
+        fills.groupBy { it.weekNumber to it.year }.forEach { (week, rows) ->
+            byWeek[week] = rows
+        }
+    }
+
     override suspend fun replaceWeekFills(weekNumber: Int, year: Int, fills: List<Diesel>) {
         replacedWeek = fills
         byWeek[weekNumber to year] = fills
@@ -107,9 +119,7 @@ class FakePaycheckStore : PaycheckStore {
     }
 }
 
-class FakeWeekSummaryStore(
-    private val summaries: Map<Pair<Int, Int>, WeekSummary> = emptyMap(),
-) : WeekSummaryStore {
+class FakeWeekSummaryStore(private val summaries: Map<Pair<Int, Int>, WeekSummary> = emptyMap()) : WeekSummaryStore {
     override suspend fun getWeekSummaryOnce(weekNumber: Int, year: Int): WeekSummary =
         summaries[weekNumber to year] ?: emptySummary(weekNumber, year)
 
@@ -126,6 +136,6 @@ class FakeWeekSummaryStore(
         hasPaycheck = false,
         dieselAmount = 0.0,
         hasDiesel = false,
-        netProfit = 0.0,
+        estOperatingNetCents = 0L,
     )
 }

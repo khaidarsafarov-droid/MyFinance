@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_back_save_title">Save this scan?</string>
+    <string name="scan_back_save_body">Save it in the app, or exit without saving.</string>
+    <string name="scan_back_save_action">Save</string>
+    <string name="scan_back_exit">Exit without saving</string>
+    <string name="scan_send_and_save">Send and save</string>
+    <string name="scan_send_all_and_save">Send all and save</string>
+    <string name="scan_save_downloads">Save to Downloads</string>
+    <string name="scan_copy_ocr">Copy OCR</string>
+    <string name="scan_more_actions">More actions</string>
+    <string name="scan_preview_cd">Scanned page preview</string>
+    <string name="scan_open_gallery">Gallery</string>
+    <string name="gallery_clear_search">Clear search</string>
+    <string name="gallery_clear_search_filter">Clear search/filter</string>
+</resources>

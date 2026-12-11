@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,23 +24,25 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.geo.CountryCatalog
 import com.truckerload.domain.social.DriverStatus
 import com.truckerload.domain.social.EnhancedDriverProfile
 import com.truckerload.domain.social.TruckType
-import com.truckerload.presentation.icons.AppIcons
-import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.MeasurementUnits
+import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.utils.MoneyFormat
-import kotlin.math.roundToInt
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private val TileShape = RoundedCornerShape(20.dp)
 
 @Composable
 internal fun ProfileTotals(loads: Int, miles: Int) {
+    val distanceUnit by DisplayUnits.current.collectAsStateWithLifecycle()
     ProfileSectionHeader(stringResource(R.string.profile_totals_title))
     Row(
         modifier = Modifier
@@ -57,7 +60,7 @@ internal fun ProfileTotals(loads: Int, miles: Int) {
             icon = AppIcons.Route,
             value = MoneyFormat.formatDistanceNumber(miles.toDouble()),
             caption = stringResource(
-                if (DisplayUnits.isMetric) R.string.profile_miles_caption_km else R.string.profile_miles_caption,
+                if (distanceUnit.isMetric) R.string.profile_miles_caption_km else R.string.profile_miles_caption,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -65,12 +68,7 @@ internal fun ProfileTotals(loads: Int, miles: Int) {
 }
 
 @Composable
-private fun TotalTile(
-    icon: ImageVector,
-    value: String,
-    caption: String,
-    modifier: Modifier = Modifier,
-) {
+private fun TotalTile(icon: ImageVector, value: String, caption: String, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
     Row(
         modifier = modifier
@@ -165,6 +163,7 @@ private fun placeLine(profile: EnhancedDriverProfile): String {
 @Composable
 private fun TerritoryBody(profile: EnhancedDriverProfile) {
     val brand = LocalBrandPalette.current
+    val distanceUnit by DisplayUnits.current.collectAsStateWithLifecycle()
     val russian = LocalLocale.current.platformLocale.language.equals("ru", ignoreCase = true)
     val country = CountryCatalog.byIso2(profile.homeState)
         ?.let { "${it.displayName(russian)} (${it.iso2})" }
@@ -187,7 +186,7 @@ private fun TerritoryBody(profile: EnhancedDriverProfile) {
         }
         if (profile.maxRadius > 0 && profile.maxRadius != 500) {
             Text(
-                text = if (DisplayUnits.isMetric) {
+                text = if (distanceUnit.isMetric) {
                     val km = MeasurementUnits.displayDistance(profile.maxRadius.toDouble()).roundToInt()
                     "${stringResource(R.string.social_max_radius)}: $km km"
                 } else {

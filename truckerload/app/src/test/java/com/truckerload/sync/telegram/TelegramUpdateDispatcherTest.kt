@@ -42,6 +42,7 @@ class TelegramUpdateDispatcherTest {
         context = RuntimeEnvironment.getApplication()
         prefs = context.getSharedPreferences("dispatcher-test", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
+        TelegramPairWindow.close(context)
         runBlocking { SettingsDataStore(context).clearTelegramChatId() }
         apiClient = mock()
         dispatcher = TelegramUpdateDispatcher(context, apiClient, TelegramMessageParser(context))
@@ -77,6 +78,64 @@ class TelegramUpdateDispatcherTest {
         send(text("4242", "   "))
         runBlocking {
             verify(apiClient).sendMessage("4242", context.getString(R.string.sync_no_new_data))
+        }
+    }
+
+    @Test
+    fun wrongStartCodeDoesNotPairEvenInsideTheWindow() = runBlocking {
+        val store = SettingsDataStore(context)
+        val code = store.getOrCreateTelegramPairingCode()
+        TelegramPairWindow.open(context)
+        send(text("777", "/start NOT-THE-CODE"))
+        org.junit.Assert.assertNull(store.getTelegramChatIdOnce())
+        org.junit.Assert.assertTrue(store.consumeTelegramPairingCode(code))
+    }
+
+    @Test
+    fun matchingStartCodeBindsTheChat() = runBlocking {
+        val store = SettingsDataStore(context)
+        val code = store.getOrCreateTelegramPairingCode()
+        send(text("777", "/start $code"))
+        org.junit.Assert.assertEquals(777L, store.getTelegramChatIdOnce())
+        org.junit.Assert.assertFalse(store.consumeTelegramPairingCode(code))
+    }
+
+    @Test
+    fun bareStartOutsideTheWindowDoesNotBind() = runBlocking {
+        send(text("777", "/start"))
+        org.junit.Assert.assertNull(SettingsDataStore(context).getTelegramChatIdOnce())
+    }
+
+    @Test
+    fun bareStartInsideTheWindowBinds() = runBlocking {
+        TelegramPairWindow.open(context)
+        send(text("777", "/start"))
+        org.junit.Assert.assertEquals(777L, SettingsDataStore(context).getTelegramChatIdOnce())
+    }
+
+    @Test
+    fun groupStartWithTheRealCodeDoesNotBindOrConsumeIt() = runBlocking {
+        val store = SettingsDataStore(context)
+        val code = store.getOrCreateTelegramPairingCode()
+        send(
+            TelegramUpdate(
+                updateId = 8L,
+                chatId = "777",
+                chatType = "group",
+                text = "/start $code",
+            ),
+        )
+        org.junit.Assert.assertNull(store.getTelegramChatIdOnce())
+        org.junit.Assert.assertTrue(store.consumeTelegramPairingCode(code))
+    }
+
+    @Test
+    fun foreignChatIsToldOnce() {
+        bind(4242L)
+        send(text("999", "/help").copy(updateId = 11L))
+        send(text("999", "/help").copy(updateId = 12L))
+        runBlocking {
+            verify(apiClient).sendMessage("999", context.getString(R.string.sync_chat_not_authorized))
         }
     }
 

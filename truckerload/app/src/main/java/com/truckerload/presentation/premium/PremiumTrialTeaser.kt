@@ -1,5 +1,6 @@
 package com.truckerload.presentation.premium
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,14 +11,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -32,26 +35,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.data.local.AppDatabase
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.theme.LocalBrandPalette
-
-/** Quiet badge on the Premium screens while the in-app trial runs: «Premium: осталось N дн.». */
-@Composable
-fun PremiumTrialBadge(daysLeft: Int, modifier: Modifier = Modifier) {
-    if (daysLeft <= 0) return
-    val brand = LocalBrandPalette.current
-    Text(
-        text = pluralStringResource(R.plurals.premium_trial_badge, daysLeft, daysLeft),
-        color = brand.goldTagText,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        modifier = modifier
-            .clip(CircleShape)
-            .background(brand.goldTagBg)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-    )
-}
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * The real screen, blurred and untouchable, with one gold card on top: «Посчитано по вашим
@@ -85,7 +75,6 @@ fun PremiumBlurTeaser(feature: PremiumFeature, onBack: () -> Unit, content: @Com
                 },
         )
         TeaserCard(
-            feature = feature,
             loads = counts,
             onOpen = { paywall = true },
             onBack = onBack,
@@ -99,13 +88,7 @@ fun PremiumBlurTeaser(feature: PremiumFeature, onBack: () -> Unit, content: @Com
 }
 
 @Composable
-private fun TeaserCard(
-    feature: PremiumFeature,
-    loads: Int,
-    onOpen: () -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun TeaserCard(loads: Int, onOpen: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
     val shape = RoundedCornerShape(24.dp)
     Column(
@@ -124,7 +107,7 @@ private fun TeaserCard(
             text = if (loads > 0) {
                 pluralStringResource(R.plurals.premium_teaser_counted, loads, loads)
             } else {
-                stringResource(paywallHeadline(feature))
+                stringResource(R.string.paywall_headline_short)
             },
             color = brand.textPrimary,
             style = MaterialTheme.typography.titleMedium,
@@ -147,3 +130,23 @@ private fun TeaserCard(
 private val TEASER_BLUR = 14.dp
 private const val SCRIM_WITH_BLUR = 0.35f
 private const val SCRIM_NO_BLUR = 0.88f
+private const val JOURNAL_RETRY_MS = 15_000L
+
+/** Live number of saved loads in the active journal; waits while nobody is signed in. */
+@Composable
+fun rememberJournalLoadCount(initial: Int = 0): State<Int> {
+    val context = LocalContext.current
+    return produceState(initial) {
+        awaitJournal(context).loadDao().watchActiveLoadCount().collect { value = it }
+    }
+}
+
+private suspend fun awaitJournal(context: Context): AppDatabase {
+    while (true) {
+        val db = withContext(Dispatchers.IO) {
+            runCatching { AppDatabase.getInstanceForActiveUser(context) }.getOrNull()
+        }
+        if (db != null) return db
+        delay(JOURNAL_RETRY_MS)
+    }
+}

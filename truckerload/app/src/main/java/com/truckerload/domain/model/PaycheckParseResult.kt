@@ -12,4 +12,6 @@ data class PaycheckParseResult(
     val miles: Double? = null,
     val deductionsAmount: Double? = null,
     val loadsNetAmount: Double? = null,
+    /** Carrier / company name on the statement. */
+    val company: String? = null,
 )

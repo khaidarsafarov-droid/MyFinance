@@ -1,9 +1,31 @@
 package com.truckerload.utils
 
 import com.truckerload.domain.week.WeekStartDay
-import java.text.DateFormatSymbols
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Calendar
 import java.util.Locale
+
+/**
+ * "Oct 18 – Oct 24": month then day in [locale], even when that locale usually writes the day first.
+ * The year is omitted. A trailing period on the short month name is dropped.
+ */
+fun formatUsOrderWeekRange(startIso: String, endIso: String, locale: Locale = activeFormatLocale()): String {
+    val start = runCatching { LocalDate.parse(startIso) }.getOrNull()
+    val end = runCatching { LocalDate.parse(endIso) }.getOrNull()
+    if (start == null || end == null) return ""
+    val pattern = DateTimeFormatter.ofPattern("MMM d", locale)
+    return "${weekRangePart(start, pattern, locale)} – ${weekRangePart(end, pattern, locale)}"
+}
+
+private fun weekRangePart(date: LocalDate, pattern: DateTimeFormatter, locale: Locale): String {
+    val raw = date.format(pattern).replace(".", "").replace('\u00A0', ' ').replace('\u202F', ' ').trim()
+    return if (locale.language == "ru") raw.lowercase(locale) else raw
+}
+
+private fun activeFormatLocale(): Locale = runCatching {
+    Locale.forLanguageTag(AppLanguageManager.getCurrentLanguageCode())
+}.getOrDefault(Locale.getDefault())
 
 /** Calendar configured for one reporting-week start (US locale, week 1 contains Jan 1). */
 internal fun weekCalendar(firstDay: WeekStartDay): Calendar =
@@ -82,10 +104,7 @@ object WeekCalendarMath {
         val endMonth = cal.get(Calendar.MONTH) + 1
         val endDay = cal.get(Calendar.DAY_OF_MONTH)
         val endStr = String.format(Locale.US, "%04d-%02d-%02d", endYear, endMonth, endDay)
-        val shortMonths = DateFormatSymbols(Locale.getDefault()).shortMonths
-        val startMonthLabel = shortMonths.getOrNull((startMonth - 1).coerceIn(0, 11)).orEmpty().replace(".", "")
-        val endMonthLabel = shortMonths.getOrNull((endMonth - 1).coerceIn(0, 11)).orEmpty().replace(".", "")
-        val label = "$startMonthLabel $startDay – $endMonthLabel $endDay, $startYear"
+        val label = formatUsOrderWeekRange(startStr, endStr)
         return Triple(startStr, endStr, label)
     }
 

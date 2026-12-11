@@ -1,15 +1,12 @@
 package com.truckerload.presentation.screens.settings
-import kotlinx.coroutines.CancellationException
-
-import android.database.sqlite.SQLiteException
-import java.io.IOException
-
 
 import android.content.Context
+import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.SettingsScreenSnapshot
+import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.utils.CsvExporter
 import com.truckerload.utils.LoadExporter
@@ -17,8 +14,7 @@ import com.truckerload.utils.SoundManager
 import com.truckerload.utils.VibrationManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.File
-import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,6 +23,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -41,6 +40,22 @@ class SettingsViewModel @Inject constructor(
      */
     val settingsSnapshot: StateFlow<SettingsScreenSnapshot> = settingsDataStore.screenSnapshot
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsScreenSnapshot())
+
+    val telegramChatId: StateFlow<Long?> = settingsDataStore.observeTelegramChatId()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _telegramHasToken = MutableStateFlow(false)
+    val telegramHasToken: StateFlow<Boolean> = _telegramHasToken.asStateFlow()
+
+    init {
+        refreshTelegramToken()
+    }
+
+    fun refreshTelegramToken() {
+        viewModelScope.launch {
+            _telegramHasToken.value = readTelegramToken()
+        }
+    }
 
     sealed interface ExportState {
         data object Idle : ExportState
@@ -57,27 +72,25 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             _exportState.value = ExportState.Loading
             try {
-                val loads = withContext(Dispatchers.IO) { loadRepository.getAll() }
-                if (loads.isEmpty()) {
-                    _exportState.value = ExportState.Error(ERROR_NO_LOADS)
-                    return@launch
+                val file = withContext(Dispatchers.IO) {
+                    val loads = loadRepository.getAll()
+                    if (loads.isEmpty()) null else CsvExporter.exportAllLoads(appContext, loads)
                 }
-                val file = CsvExporter.exportAllLoads(appContext, loads)
-                _exportState.value = ExportState.Success(file)
+                _exportState.value = if (file == null) {
+                    ExportState.Error(ERROR_NO_LOADS)
+                } else {
+                    ExportState.Success(file)
+                }
             } catch (e: SQLiteException) {
                 _exportState.value = ExportState.Error(e.message.orEmpty().ifBlank { ERROR_GENERIC })
-            
             } catch (e: IOException) {
                 _exportState.value = ExportState.Error(e.message.orEmpty().ifBlank { ERROR_GENERIC })
-            
             } catch (e: IllegalArgumentException) {
                 _exportState.value = ExportState.Error(e.message.orEmpty().ifBlank { ERROR_GENERIC })
-            
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IllegalStateException) {
                 _exportState.value = ExportState.Error(e.message.orEmpty().ifBlank { ERROR_GENERIC })
-            
             }
         }
     }
@@ -106,6 +119,13 @@ class SettingsViewModel @Inject constructor(
 
     fun resetExportState() {
         _exportState.value = ExportState.Idle
+    }
+
+    private suspend fun readTelegramToken(): Boolean = withContext(Dispatchers.IO) {
+        val read = runCatching { TelegramTokenStore(appContext).hasToken() }
+        val error = read.exceptionOrNull()
+        if (error is CancellationException) throw error
+        read.getOrDefault(false)
     }
 
     companion object {

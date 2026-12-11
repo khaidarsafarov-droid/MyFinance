@@ -3,56 +3,96 @@ package com.truckerload.utils
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
-import com.truckerload.domain.expense.MiscExpenseFields
+import com.truckerload.domain.finance.DateWindow
+import com.truckerload.domain.finance.ExpenseCsv
+import com.truckerload.domain.finance.ExpenseCsvRow
+import com.truckerload.domain.finance.PeriodKind
 import com.truckerload.domain.model.MiscExpense
-import com.truckerload.domain.money.sum
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
-/** CSV of miscellaneous expenses for sharing with an accountant or chat. */
+/**
+ * Other expenses sharing: CSV and receipt ZIP (Premium, existing EXPORT entitlement) and a
+ * free plain-text summary. Built off the main thread.
+ */
 object MiscExpenseExporter {
 
     private const val EXPORTS_SUBDIR = "exports"
-    private val dayStamp: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd", Locale.US)
+    private const val RECEIPTS_DIR = "receipts"
 
-    const val CSV_HEADER = "date,description,amount_usd,receipt_attached"
-
-    fun buildCsv(expenses: List<MiscExpense>): String {
-        val sorted = expenses.sortedWith(compareBy<MiscExpense> { it.date }.thenBy { it.id })
-        val total = sorted.map { it.amount }.sum()
-        return buildString {
-            appendLine("# ${BrandConstants.DISPLAY_NAME} miscellaneous expenses")
-            appendLine("# count,${sorted.size}")
-            appendLine("# total_usd,${total.formatPlain()}")
-            appendLine(CSV_HEADER)
-            for (row in sorted) {
-                val hasReceipt = if (!row.receiptPhotoPath.isNullOrBlank()) "yes" else "no"
-                appendLine(
-                    listOf(
-                        row.date,
-                        MiscExpenseFields.csvQuote(row.description),
-                        row.amount.formatPlain(),
-                        hasReceipt,
-                    ).joinToString(","),
-                )
-            }
-        }
+    fun csvRows(expenses: List<MiscExpense>, loadRefs: Map<String, String>): List<ExpenseCsvRow> = expenses.map { row ->
+        ExpenseCsvRow(
+            date = row.date,
+            createdAtMs = row.createdAt,
+            category = row.category,
+            description = row.description,
+            amountCents = row.amount.cents,
+            reimbStatus = row.reimbStatus,
+            loadRef = row.loadId?.let { loadRefs[it] },
+            receiptFileName = row.receiptFileName,
+        )
     }
 
-    suspend fun writeCsvFile(context: Context, expenses: List<MiscExpense>): File =
-        withContext(Dispatchers.IO) {
-            val content = buildCsv(expenses)
-            val dir = File(context.getExternalFilesDir(null), EXPORTS_SUBDIR).apply { mkdirs() }
-            val fileName =
-                "${BrandConstants.FILE_PREFIX}_MiscExpenses_${LocalDate.now().format(dayStamp)}.csv"
-            File(dir, fileName).apply { writeText(content, Charsets.UTF_8) }
-        }
+    @Suppress("LongParameterList")
+    suspend fun writeCsvFile(
+        context: Context,
+        expenses: List<MiscExpense>,
+        loadRefs: Map<String, String>,
+        kind: PeriodKind,
+        window: DateWindow,
+        today: LocalDate = LocalDate.now(),
+    ): File = withContext(Dispatchers.IO) {
+        val file = File(exportDir(context), ExpenseCsv.fileName(kind, window, today))
+        file.writeBytes(ExpenseCsv.bytes(csvRows(expenses, loadRefs)))
+        file
+    }
 
-    fun shareCsv(context: Context, file: File) {
+    /** Zip entry name `receipts/<date>_<category>_<cents>_<n>.jpg` (n counts from 1 per name). */
+    fun receiptEntryNames(expenses: List<MiscExpense>): Map<Int, String> {
+        val seen = HashMap<String, Int>()
+        return expenses.filter { !it.receiptFileName.isNullOrBlank() }
+            .sortedWith(compareBy<MiscExpense> { it.date }.thenBy { it.createdAt })
+            .associate { row ->
+                val base = "${row.date}_${row.category.key}_${row.amount.cents}"
+                val n = (seen[base] ?: 0) + 1
+                seen[base] = n
+                row.id to "$RECEIPTS_DIR/${base}_$n.jpg"
+            }
+    }
+
+    @Suppress("LongParameterList")
+    suspend fun writeReceiptZip(
+        context: Context,
+        expenses: List<MiscExpense>,
+        loadRefs: Map<String, String>,
+        kind: PeriodKind,
+        window: DateWindow,
+        today: LocalDate = LocalDate.now(),
+    ): File = withContext(Dispatchers.IO) {
+        val csvName = ExpenseCsv.fileName(kind, window, today)
+        val zip = File(exportDir(context), csvName.removeSuffix(".csv") + ".zip")
+        val names = receiptEntryNames(expenses)
+        ZipOutputStream(zip.outputStream().buffered()).use { out ->
+            out.putNextEntry(ZipEntry(csvName))
+            out.write(ExpenseCsv.bytes(csvRows(expenses, loadRefs)))
+            out.closeEntry()
+            expenses.forEach { row ->
+                val entry = names[row.id] ?: return@forEach
+                val file = MiscExpenseReceiptStore.resolve(context, row.receiptFileName)?.takeIf { it.isFile }
+                    ?: return@forEach
+                out.putNextEntry(ZipEntry(entry))
+                file.inputStream().use { it.copyTo(out) }
+                out.closeEntry()
+            }
+        }
+        zip
+    }
+
+    fun shareFile(context: Context, file: File, mime: String) {
         if (!file.exists()) return
         val uri = FileProvider.getUriForFile(
             context,
@@ -60,11 +100,23 @@ object MiscExpenseExporter {
             file,
         )
         val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/csv"
+            type = mime
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_SUBJECT, file.name)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
+        startChooser(context, intent)
+    }
+
+    fun shareText(context: Context, text: String) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        startChooser(context, intent)
+    }
+
+    private fun startChooser(context: Context, intent: Intent) {
         context.startActivity(
             Intent.createChooser(
                 intent,
@@ -73,5 +125,10 @@ object MiscExpenseExporter {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             },
         )
+    }
+
+    private fun exportDir(context: Context): File {
+        val dir = File(context.getExternalFilesDir(null), EXPORTS_SUBDIR)
+        return dir.apply { mkdirs() }
     }
 }
