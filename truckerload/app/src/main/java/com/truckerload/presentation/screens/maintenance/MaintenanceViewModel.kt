@@ -3,20 +3,24 @@
 package com.truckerload.presentation.screens.maintenance
 
 import android.app.Application
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
+import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.repository.MaintenanceRepository
+import com.truckerload.domain.maintenance.MaintenanceActions
+import com.truckerload.domain.maintenance.MaintenanceCategory
+import com.truckerload.domain.maintenance.MaintenanceVisits
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceProgress
-import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
-import com.truckerload.domain.parser.ServiceReceiptTextParser
-import com.truckerload.utils.OCRService
+import com.truckerload.domain.model.MaintenanceVisitPhoto
+import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.sync.MaintenanceReminderNotifier
+import com.truckerload.utils.MaintenancePhotoStore
 import com.truckerload.utils.runCatchingCancellable
+import com.truckerload.utils.suspendRunCatching
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,46 +30,81 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
-import com.truckerload.domain.parser.DecimalInput
-import com.truckerload.utils.suspendRunCatching
+import java.time.LocalDate
+import javax.inject.Inject
 
 data class MaintenanceUiState(
+    val loaded: Boolean = false,
     val activeProgress: List<MaintenanceProgress> = emptyList(),
-    val completedTasks: List<MaintenanceTask> = emptyList(),
+    /** Every reminder, completed ones too (they are kept, only not listed). */
+    val tasks: List<MaintenanceTask> = emptyList(),
     val archive: List<MaintenanceArchiveEntry> = emptyList(),
+    val visitPhotos: List<MaintenanceVisitPhoto> = emptyList(),
+    /** The truck's estimated odometer now, miles (null until any real reading exists). */
+    val odometerEstimate: Long? = null,
     val showAddTask: Boolean = false,
     val showAddArchive: Boolean = false,
-    val showReceiptSourcePicker: Boolean = false,
-    val viewingReceiptPath: String? = null,
+    val doneDraft: DoneDraft? = null,
+    val odometerDraft: OdometerDraft? = null,
+    /** createdAt of the visit open in the detail view. */
+    val detailVisit: Long? = null,
+    /** Null = all categories. */
+    val historyFilter: MaintenanceCategory? = null,
+    /** Camera / gallery chooser and where the picked photos go. */
+    val showPhotoSource: Boolean = false,
+    val photoTarget: PhotoTarget = PhotoTarget.NewVisitForm,
+    val viewer: PhotoViewerTarget? = null,
+    val photoFailed: Boolean = false,
     val taskDraft: TaskDraft = TaskDraft(),
     val archiveDraft: ArchiveDraft = ArchiveDraft(),
     val isSaving: Boolean = false,
-    val isProcessingPhoto: Boolean = false,
     val errorMessage: String? = null,
     /** Delete waiting for "Delete / Cancel"; kept here so the dialog survives rotation. */
     val pendingDelete: MaintenancePendingDelete? = null,
 )
+
+/** Where picked photos go. */
+sealed interface PhotoTarget {
+    data class Visit(val createdAt: Long) : PhotoTarget
+
+    data object NewVisitForm : PhotoTarget
+
+    data object DoneForm : PhotoTarget
+}
 
 /** What the confirm dialog is about to delete (audit G5-01/04). */
 sealed interface MaintenancePendingDelete {
     data class Task(val id: Long, val title: String) : MaintenancePendingDelete
 
     data class Visit(val ids: List<Long>, val name: String, val hasReceipt: Boolean) : MaintenancePendingDelete
+
+    data class Photo(val photo: MaintenanceVisitPhoto) : MaintenancePendingDelete
 }
 
+/** Full-screen viewer: which visit's photos to page through and which one opens first. */
+data class PhotoViewerTarget(val visitCreatedAt: Long, val startPath: String)
+
+private data class MaintenanceData(
+    val progress: List<MaintenanceProgress>,
+    val tasks: List<MaintenanceTask>,
+    val archive: List<MaintenanceArchiveEntry>,
+    val photos: List<MaintenanceVisitPhoto>,
+    val estimate: Long?,
+)
+
+@Suppress("TooManyFunctions", "LargeClass")
 @HiltViewModel
 class MaintenanceViewModel @Inject constructor(
     app: Application,
     private val repository: MaintenanceRepository,
 ) : AndroidViewModel(app) {
-
-    private val ocrService = OCRService(app)
 
     private val _formState = MutableStateFlow(MaintenanceUiState())
     val formState: StateFlow<MaintenanceUiState> = _formState.asStateFlow()
@@ -73,16 +112,22 @@ class MaintenanceViewModel @Inject constructor(
     private val _taskSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val taskSaved: SharedFlow<Unit> = _taskSaved.asSharedFlow()
 
-    val uiState: StateFlow<MaintenanceUiState> = combine(
+    private val data = combine(
         repository.watchActiveProgress(),
         repository.watchTasks(),
         repository.watchArchive(),
-        _formState,
-    ) { progress, tasks, archive, form ->
+        repository.watchVisitPhotos(),
+        repository.watchOdometerEstimate().map { it?.value },
+    ) { progress, tasks, archive, photos, estimate -> MaintenanceData(progress, tasks, archive, photos, estimate) }
+
+    val uiState: StateFlow<MaintenanceUiState> = combine(data, _formState) { d, form ->
         form.copy(
-            activeProgress = progress,
-            completedTasks = tasks.filter { it.isCompleted },
-            archive = archive,
+            loaded = true,
+            activeProgress = d.progress,
+            tasks = d.tasks,
+            archive = d.archive,
+            visitPhotos = d.photos,
+            odometerEstimate = d.estimate,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -90,13 +135,25 @@ class MaintenanceViewModel @Inject constructor(
         initialValue = MaintenanceUiState(),
     )
 
-    fun openAddTask() {
+    private val metric: Boolean get() = DisplayUnits.isMetric
+
+    // ---- Reminder sheet (add / edit) ----
+
+    fun openAddTask(template: QuickReminder? = null, title: String = "") {
+        val estimate = uiState.value.odometerEstimate
+        val draft = TaskDraft(
+            title = title,
+            intervalMiles = template?.miles?.let { DistanceInput.fromMiles(it, metric) }.orEmpty(),
+            intervalDays = template?.days?.toString().orEmpty(),
+            odometerAtStart = DistanceInput.fromMiles(estimate, metric),
+        )
+        _formState.update { it.copy(showAddTask = true, taskDraft = draft, errorMessage = null) }
+    }
+
+    fun openEditTask(id: Long) {
+        val task = uiState.value.tasks.firstOrNull { it.id == id } ?: return
         _formState.update {
-            it.copy(
-                showAddTask = true,
-                taskDraft = TaskDraft(),
-                errorMessage = null,
-            )
+            it.copy(showAddTask = true, taskDraft = TaskDraft.fromTask(task, metric), errorMessage = null)
         }
     }
 
@@ -110,106 +167,170 @@ class MaintenanceViewModel @Inject constructor(
 
     fun saveTask() {
         val draft = _formState.value.taskDraft
-        val title = draft.title.trim()
-        if (title.isBlank()) {
-            _formState.update { it.copy(errorMessage = "empty_title") }
+        val existing = if (draft.isEditing) uiState.value.tasks.firstOrNull { it.id == draft.editingId } else null
+        when (val result = MaintenanceTaskForm.build(draft, existing, metric)) {
+            is MaintenanceTaskForm.Result.Error -> _formState.update { it.copy(errorMessage = result.key) }
+            is MaintenanceTaskForm.Result.Ok -> persistTask(result.task, isNew = existing == null)
+        }
+    }
+
+    private fun persistTask(task: MaintenanceTask, isNew: Boolean) {
+        if (!beginSaving()) return
+        viewModelScope.launch {
+            suspendRunCatching { if (isNew) repository.insertTask(task) else repository.updateTask(task) }
+                .onSuccess {
+                    _formState.update { it.copy(isSaving = false, showAddTask = false, taskDraft = TaskDraft()) }
+                    if (isNew) _taskSaved.tryEmit(Unit)
+                }
+                .onFailure { e -> failSave(e) }
+        }
+    }
+
+    // ---- "Done" sheet ----
+
+    /** Opens the service sheet for a reminder (from the card or the notification). */
+    fun openDone(taskId: Long) {
+        viewModelScope.launch {
+            val state = uiState.first { it.loaded }
+            val task = state.tasks.firstOrNull { it.id == taskId } ?: repository.getTask(taskId) ?: return@launch
+            if (task.isCompleted) return@launch
+            val progress = state.activeProgress.firstOrNull { it.task.id == taskId }
+            val estimate = (progress?.estimatedOdometer?.toLong()?.takeIf { it > 0L } ?: state.odometerEstimate)
+            val canSchedule = MaintenanceActions.canSchedule(task)
+            _formState.update {
+                it.copy(
+                    doneDraft = DoneDraft(
+                        taskId = task.id,
+                        title = task.title,
+                        odometer = DistanceInput.fromMiles(estimate, metric),
+                        estimateMiles = estimate,
+                        previousMiles = task.odometerAtStart?.toLong()?.takeIf { odo -> odo > 0L },
+                        canSchedule = canSchedule,
+                        scheduleNext = canSchedule,
+                    ),
+                    errorMessage = null,
+                )
+            }
+            MaintenanceDoneRequests.consume(taskId)
+        }
+    }
+
+    fun updateDoneDraft(transform: (DoneDraft) -> DoneDraft) {
+        _formState.update { state -> state.copy(doneDraft = state.doneDraft?.let(transform), errorMessage = null) }
+    }
+
+    fun dismissDone() {
+        val unsaved = _formState.value.doneDraft?.photoPaths.orEmpty()
+        _formState.update { it.copy(doneDraft = null, errorMessage = null) }
+        unsaved.forEach(::deletePrivateFile)
+    }
+
+    @Suppress("ReturnCount")
+    fun saveDone() {
+        val draft = _formState.value.doneDraft ?: return
+        val task = uiState.value.tasks.firstOrNull { it.id == draft.taskId } ?: return
+        val needsOdometer = draft.scheduleNext && task.hasMileTarget
+        draft.validationError(metric, needsOdometer)?.let { key ->
+            _formState.update { it.copy(errorMessage = key) }
             return
         }
-        when (draft.reminderType) {
-            MaintenanceReminderType.MILES -> {
-                val interval = DecimalInput.parse(draft.intervalMiles)?.let {
-                    com.truckerload.domain.units.MeasurementUnits.storedDistance(it)
-                }
-                val odo = DecimalInput.parse(draft.odometerAtStart)?.let {
-                    com.truckerload.domain.units.MeasurementUnits.storedDistance(it)
-                }
-                if (interval == null || interval <= 0) {
-                    _formState.update { it.copy(errorMessage = "invalid_interval") }
-                    return
-                }
-                if (odo == null || odo < 0) {
-                    _formState.update { it.copy(errorMessage = "invalid_odometer") }
-                    return
-                }
-                persistTask(
-                    MaintenanceTask(
-                        title = title,
-                        startDate = draft.startDate,
-                        reminderType = MaintenanceReminderType.MILES,
-                        intervalMiles = interval,
-                        odometerAtStart = odo,
-                    ),
-                )
-            }
-            MaintenanceReminderType.DATE -> {
-                if (draft.dueDate.isBlank()) {
-                    _formState.update { it.copy(errorMessage = "invalid_due_date") }
-                    return
-                }
-                val repeatRaw = draft.repeatEveryDays.trim()
-                val repeatDays = if (repeatRaw.isEmpty()) {
-                    null
-                } else {
-                    repeatRaw.toIntOrNull()?.takeIf { it in 1..3_650 }
-                }
-                if (repeatRaw.isNotEmpty() && repeatDays == null) {
-                    _formState.update { it.copy(errorMessage = "invalid_repeat") }
-                    return
-                }
-                val odo = DecimalInput.parse(draft.odometerAtStart)?.let {
-                    com.truckerload.domain.units.MeasurementUnits.storedDistance(it)
-                }
-                persistTask(
-                    MaintenanceTask(
-                        title = title,
-                        startDate = draft.startDate,
-                        reminderType = MaintenanceReminderType.DATE,
-                        dueDate = draft.dueDate,
-                        repeatIntervalDays = repeatDays,
-                        odometerAtStart = odo,
-                    ),
-                )
-            }
-        }
-    }
-
-    private fun persistTask(task: MaintenanceTask) {
-        var accepted = false
-        _formState.update { state ->
-            if (state.isSaving) return@update state
-            accepted = true
-            state.copy(isSaving = true)
-        }
-        if (!accepted) return
+        if (!beginSaving()) return
+        val now = System.currentTimeMillis()
+        val date = runCatching { LocalDate.parse(draft.date.take(ISO_DATE_LENGTH)) }.getOrDefault(LocalDate.now())
+        val odometer = DistanceInput.toMiles(draft.odometer, metric)?.takeIf { it > 0L }
+        val updated = MaintenanceActions.complete(task, date, odometer, draft.scheduleNext, now)
+        val entries = draft.toEntries(now, metric)
         viewModelScope.launch {
-            suspendRunCatching { repository.insertTask(task) }
+            runCatchingCancellable { repository.completeWithService(updated, entries, draft.photoPaths) }
                 .onSuccess {
-                    _formState.update {
-                        it.copy(isSaving = false, showAddTask = false, taskDraft = TaskDraft())
-                    }
-                    _taskSaved.tryEmit(Unit)
+                    _formState.update { it.copy(isSaving = false, doneDraft = null) }
+                    cancelNotification(task.id)
                 }
-                .onFailure { e ->
-                    _formState.update {
-                        it.copy(isSaving = false, errorMessage = e.message ?: "save_failed")
-                    }
-                }
+                .onFailure { e -> failSave(e) }
         }
     }
 
-    fun completeTask(id: Long) {
-        viewModelScope.launch { repository.markCompleted(id) }
+    private fun cancelNotification(taskId: Long) {
+        val app = getApplication<Application>()
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                val userId = AuthStore(app).currentUserIdOrNull() ?: return@runCatching
+                MaintenanceReminderNotifier.cancel(app, userId, taskId)
+            }
+        }
     }
+
+    // ---- Snooze / update odometer ----
+
+    fun snoozeTask(id: Long) {
+        val state = uiState.value
+        val task = state.tasks.firstOrNull { it.id == id } ?: return
+        val current = state.activeProgress.firstOrNull { it.task.id == id }?.estimatedOdometer?.toLong()
+            ?: state.odometerEstimate
+        val snoozed = MaintenanceActions.snooze(task, current, LocalDate.now(), System.currentTimeMillis())
+        viewModelScope.launch { suspendRunCatching { repository.updateTask(snoozed) } }
+    }
+
+    fun openOdometer() {
+        val estimate = uiState.value.odometerEstimate
+        _formState.update {
+            it.copy(
+                odometerDraft = OdometerDraft(DistanceInput.fromMiles(estimate, metric), estimate),
+                errorMessage = null,
+            )
+        }
+    }
+
+    fun updateOdometerDraft(value: String) {
+        _formState.update { s ->
+            s.copy(odometerDraft = s.odometerDraft?.copy(value = DistanceInput.digits(value)), errorMessage = null)
+        }
+    }
+
+    fun dismissOdometer() {
+        _formState.update { it.copy(odometerDraft = null, errorMessage = null) }
+    }
+
+    @Suppress("ReturnCount")
+    fun saveOdometer() {
+        val draft = _formState.value.odometerDraft ?: return
+        val miles = DistanceInput.toMiles(draft.value, metric)?.takeIf { it > 0L }
+        if (miles == null) {
+            _formState.update { it.copy(errorMessage = "invalid_odometer") }
+            return
+        }
+        if (!beginSaving()) return
+        viewModelScope.launch {
+            suspendRunCatching { repository.setCalibration(miles) }
+                .onSuccess { _formState.update { it.copy(isSaving = false, odometerDraft = null) } }
+                .onFailure { e -> failSave(e) }
+        }
+    }
+
+    // ---- History ----
+
+    fun setHistoryFilter(category: MaintenanceCategory?) {
+        _formState.update { it.copy(historyFilter = category) }
+    }
+
+    fun openVisitDetail(createdAt: Long) {
+        _formState.update { it.copy(detailVisit = createdAt) }
+    }
+
+    fun dismissVisitDetail() {
+        _formState.update { it.copy(detailVisit = null) }
+    }
+
+    // ---- Delete ----
 
     fun deleteTask(id: Long) {
         viewModelScope.launch { repository.deleteTask(id) }
     }
 
-    /** One tap on the bin only asks; nothing is deleted until [confirmPendingDelete]. */
+    /** One tap on Delete only asks; nothing is deleted until [confirmPendingDelete]. */
     fun requestDeleteTask(id: Long) {
         val state = uiState.value
-        val title = (state.activeProgress.map { it.task } + state.completedTasks)
-            .firstOrNull { it.id == id }?.title.orEmpty()
+        val title = (state.activeProgress.map { it.task } + state.tasks).firstOrNull { it.id == id }?.title.orEmpty()
         _formState.update { it.copy(pendingDelete = MaintenancePendingDelete.Task(id, title)) }
     }
 
@@ -217,7 +338,7 @@ class MaintenanceViewModel @Inject constructor(
         if (ids.isEmpty()) return
         val entries = uiState.value.archive.filter { it.id in ids }
         val name = entries.firstOrNull()?.serviceName.orEmpty()
-        val hasReceipt = entries.any { !it.photoPath.isNullOrBlank() }
+        val hasReceipt = MaintenanceVisits.group(entries, uiState.value.visitPhotos).any { it.photos.isNotEmpty() }
         _formState.update {
             it.copy(pendingDelete = MaintenancePendingDelete.Visit(ids, name, hasReceipt))
         }
@@ -232,19 +353,15 @@ class MaintenanceViewModel @Inject constructor(
         _formState.update { it.copy(pendingDelete = null) }
         when (pending) {
             is MaintenancePendingDelete.Task -> deleteTask(pending.id)
-            is MaintenancePendingDelete.Visit -> deleteVisit(pending.ids)
+            is MaintenancePendingDelete.Visit -> {
+                _formState.update { it.copy(detailVisit = null) }
+                deleteVisit(pending.ids)
+            }
+            is MaintenancePendingDelete.Photo -> viewModelScope.launch { repository.deleteVisitPhoto(pending.photo) }
         }
     }
 
-    fun openReceiptSourcePicker() {
-        _formState.update {
-            it.copy(showReceiptSourcePicker = true, errorMessage = null)
-        }
-    }
-
-    fun dismissReceiptSourcePicker() {
-        _formState.update { it.copy(showReceiptSourcePicker = false) }
-    }
+    // ---- Visit sheet (add / edit) ----
 
     fun openAddArchive() {
         _formState.update {
@@ -257,78 +374,21 @@ class MaintenanceViewModel @Inject constructor(
     }
 
     fun dismissAddArchive() {
-        _formState.update { it.copy(showAddArchive = false, errorMessage = null) }
+        val draft = _formState.value.archiveDraft
+        val unsaved = if (draft.isEditing) emptyList() else draft.photoPaths
+        _formState.update { it.copy(showAddArchive = false, archiveDraft = ArchiveDraft(), errorMessage = null) }
+        unsaved.forEach(::deletePrivateFile)
     }
 
     fun updateArchiveDraft(transform: (ArchiveDraft) -> ArchiveDraft) {
         _formState.update { it.copy(archiveDraft = transform(it.archiveDraft), errorMessage = null) }
     }
 
-    fun openReceiptViewer(path: String) {
-        _formState.update { it.copy(viewingReceiptPath = path) }
-    }
-
-    fun dismissReceiptViewer() {
-        _formState.update { it.copy(viewingReceiptPath = null) }
-    }
-
-    /**
-     * Runs ML Kit (via [OCRService]) on the receipt image, parses key fields, and opens the
-     * editable preview dialog. Photo is copied into protected app storage (`filesDir/receipts`).
-     *
-     * @param deleteAfterCopy optional camera cache file to remove after a successful copy
-     */
-    fun processReceiptPhoto(uri: Uri, deleteAfterCopy: File? = null) {
-        viewModelScope.launch {
-            _formState.update {
-                it.copy(
-                    isProcessingPhoto = true,
-                    showReceiptSourcePicker = false,
-                    errorMessage = null,
-                )
-            }
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val saved = copyPhotoToProtectedStorage(uri)
-                    deleteAfterCopy?.delete()
-                    // OCR the protected copy (source may be a transient cache file).
-                    val ocr = ocrService.recognizeFromUri(
-                        getApplication(),
-                        android.net.Uri.fromFile(saved),
-                    )
-                    val rawText = ocr.text
-                    val parsed = ServiceReceiptTextParser.parse(rawText)
-                    Triple(saved.absolutePath, rawText, parsed)
-                }.also { outcome ->
-                    if (outcome.isFailure) {
-                        deleteAfterCopy?.delete()
-                    }
-                }
-            }
-            result
-                .onSuccess { (photoPath, rawText, parsed) ->
-                    _formState.update { state ->
-                        state.copy(
-                            isProcessingPhoto = false,
-                            showAddArchive = true,
-                            archiveDraft = mergeReceiptParse(
-                                existing = state.archiveDraft,
-                                alreadyOpen = state.showAddArchive,
-                                photoPath = photoPath,
-                                rawText = rawText,
-                                parsed = parsed,
-                            ),
-                        )
-                    }
-                }
-                .onFailure { e ->
-                    _formState.update {
-                        it.copy(
-                            isProcessingPhoto = false,
-                            errorMessage = e.message ?: "photo_failed",
-                        )
-                    }
-                }
+    fun openEditVisit(ids: List<Long>) {
+        val rows = uiState.value.archive.filter { it.id in ids }
+        val visit = MaintenanceVisits.group(rows).firstOrNull() ?: return
+        _formState.update {
+            it.copy(showAddArchive = true, archiveDraft = ArchiveDraft.fromVisit(visit, metric), errorMessage = null)
         }
     }
 
@@ -339,24 +399,28 @@ class MaintenanceViewModel @Inject constructor(
             _formState.update { it.copy(errorMessage = error) }
             return
         }
-        val entries = draft.toEntries()
+        val entries = draft.toEntries(metric = metric)
         if (entries.isEmpty()) {
             _formState.update { it.copy(errorMessage = "empty_lines") }
             return
         }
         viewModelScope.launch {
             _formState.update { it.copy(isSaving = true) }
-            runCatchingCancellable { repository.insertArchives(entries) }
+            runCatchingCancellable {
+                if (draft.isEditing) {
+                    repository.replaceVisit(draft.editingIds, entries)
+                } else {
+                    repository.addVisit(entries, draft.photoPaths)
+                }
+            }
                 .onSuccess {
-                    _formState.update {
-                        it.copy(isSaving = false, showAddArchive = false, archiveDraft = ArchiveDraft())
-                    }
+                    _formState.update { it.copy(
+                        isSaving = false,
+                        showAddArchive = false,
+                        archiveDraft = ArchiveDraft(),
+                    ) }
                 }
-                .onFailure { e ->
-                    _formState.update {
-                        it.copy(isSaving = false, errorMessage = e.message ?: "save_failed")
-                    }
-                }
+                .onFailure { e -> failSave(e) }
         }
     }
 
@@ -368,71 +432,121 @@ class MaintenanceViewModel @Inject constructor(
         viewModelScope.launch { repository.deleteArchives(ids) }
     }
 
-    private fun mergeReceiptParse(
-        existing: ArchiveDraft,
-        alreadyOpen: Boolean,
-        photoPath: String,
-        rawText: String,
-        parsed: ServiceReceiptTextParser.ParseResult,
-    ): ArchiveDraft {
-        val today = java.time.LocalDate.now()
-            .format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE)
-        val parsedLines = linesFromParse(parsed)
-        if (!alreadyOpen) {
-            return ArchiveDraft(
-                serviceName = parsed.serviceName.orEmpty(),
-                serviceDate = parsed.date ?: today,
-                lines = parsedLines,
-                photoPath = photoPath,
-                ocrText = rawText,
+    // ---- Photos ----
+
+    /** Opens the camera / gallery chooser for a saved visit, or for the open new-visit form when null. */
+    fun openPhotoSource(visitCreatedAt: Long?) {
+        openPhotoSource(if (visitCreatedAt != null) PhotoTarget.Visit(visitCreatedAt) else PhotoTarget.NewVisitForm)
+    }
+
+    fun openPhotoSource(target: PhotoTarget) {
+        _formState.update { it.copy(showPhotoSource = true, photoTarget = target, photoFailed = false) }
+    }
+
+    fun dismissPhotoSource() {
+        _formState.update { it.copy(showPhotoSource = false) }
+    }
+
+    fun dismissPhotoFailed() {
+        _formState.update { it.copy(photoFailed = false) }
+    }
+
+    fun openPhotoViewer(visitCreatedAt: Long, path: String) {
+        _formState.update { it.copy(viewer = PhotoViewerTarget(visitCreatedAt, path)) }
+    }
+
+    fun dismissPhotoViewer() {
+        _formState.update { it.copy(viewer = null) }
+    }
+
+    fun requestDeletePhoto(photo: MaintenanceVisitPhoto) {
+        _formState.update { it.copy(pendingDelete = MaintenancePendingDelete.Photo(photo)) }
+    }
+
+    /** Removes a photo that is only in an open form (nothing saved yet). */
+    fun removeDraftPhoto(path: String) {
+        _formState.update {
+            it.copy(
+                archiveDraft = it.archiveDraft.copy(photoPaths = it.archiveDraft.photoPaths - path),
+                doneDraft = it.doneDraft?.copy(photoPaths = it.doneDraft.photoPaths - path),
             )
         }
-        val keepLines = existing.lines.any { it.description.isNotBlank() || it.amount.isNotBlank() }
-        return existing.copy(
-            serviceName = existing.serviceName.ifBlank { parsed.serviceName.orEmpty() },
-            serviceDate = existing.serviceDate.ifBlank { parsed.date ?: today },
-            lines = if (keepLines) existing.lines else parsedLines,
-            photoPath = photoPath,
-            ocrText = rawText,
-        )
+        deletePrivateFile(path)
     }
 
-    private fun linesFromParse(
-        parsed: ServiceReceiptTextParser.ParseResult,
-    ): List<ArchiveLineDraft> {
-        val items = parsed.lineItems
-        if (items.isNotEmpty()) {
-            return items.map { item ->
-                ArchiveLineDraft(
-                    description = item.description,
-                    amount = ArchiveDraft.formatAmount(item.amount),
-                )
+    /**
+     * Copies picked pictures into app-private storage and attaches them, with no recognition.
+     * Each copy is kept or dropped on its own, so one unreadable picture does not lose the rest.
+     */
+    fun attachPickedPhotos(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        val context = getApplication<Application>()
+        viewModelScope.launch {
+            val paths = withContext(Dispatchers.IO) {
+                uris.mapNotNull { MaintenancePhotoStore.persistFromUri(context, it) }
+            }
+            attachStoredPhotos(paths, failed = paths.size < uris.size)
+        }
+    }
+
+    /** Pictures shared into Maintenance from another app: they open a new visit with the photos attached. */
+    fun attachSharedPhotos(uris: List<Uri>) {
+        _formState.update { it.copy(photoTarget = PhotoTarget.NewVisitForm) }
+        attachPickedPhotos(uris)
+    }
+
+    /** A camera picture that was written straight into app-private storage. */
+    fun attachCapturedPhoto(file: File, success: Boolean) {
+        viewModelScope.launch {
+            val kept = withContext(Dispatchers.IO) {
+                val good = success && file.isFile && file.length() > 0L
+                if (!good) file.delete()
+                good
+            }
+            if (kept) attachStoredPhotos(listOf(file.absolutePath), failed = false) else if (success) markPhotoFailed()
+        }
+    }
+
+    private suspend fun attachStoredPhotos(paths: List<String>, failed: Boolean) {
+        if (paths.isNotEmpty()) {
+            when (val target = _formState.value.photoTarget) {
+                is PhotoTarget.Visit -> paths.forEach { repository.addVisitPhoto(target.createdAt, it) }
+                PhotoTarget.DoneForm -> _formState.update { s ->
+                    s.copy(doneDraft = s.doneDraft?.copy(photoPaths = s.doneDraft.photoPaths + paths))
+                }
+                PhotoTarget.NewVisitForm -> _formState.update {
+                    it.copy(
+                        showAddArchive = true,
+                        archiveDraft = it.archiveDraft.copy(photoPaths = it.archiveDraft.photoPaths + paths),
+                    )
+                }
             }
         }
-        return listOf(
-            ArchiveLineDraft(
-                description = parsed.descriptionHint.orEmpty(),
-                amount = ArchiveDraft.formatAmount(parsed.amount ?: 0.0),
-            ),
-        )
+        _formState.update { it.copy(showPhotoSource = false, photoFailed = failed) }
     }
 
-    /** Saves receipt photo under [Application.getFilesDir]/receipts — app-private storage. */
-    private fun copyPhotoToProtectedStorage(uri: Uri): File {
+    private fun markPhotoFailed() {
+        _formState.update { it.copy(showPhotoSource = false, photoFailed = true) }
+    }
+
+    private fun deletePrivateFile(path: String) {
         val context = getApplication<Application>()
-        val dir = File(context.filesDir, "receipts").apply { mkdirs() }
-        val dest = File(dir, "receipt_${System.currentTimeMillis()}.jpg")
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            FileOutputStream(dest).use { output -> input.copyTo(output) }
-        } ?: error("Cannot open photo")
-        BitmapFactory.decodeFile(dest.absolutePath)
-            ?: error("Invalid image")
-        return dest
+        viewModelScope.launch(Dispatchers.IO) { MaintenancePhotoStore.deleteIfManaged(context, path) }
     }
 
-    override fun onCleared() {
-        ocrService.close()
-        super.onCleared()
+    // ---- Helpers ----
+
+    private fun beginSaving(): Boolean {
+        var accepted = false
+        _formState.update { state ->
+            if (state.isSaving) return@update state
+            accepted = true
+            state.copy(isSaving = true)
+        }
+        return accepted
     }
 
+    private fun failSave(e: Throwable) {
+        _formState.update { it.copy(isSaving = false, errorMessage = e.message ?: "save_failed") }
+    }
 }

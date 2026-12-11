@@ -8,6 +8,7 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.WindowInsets
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -16,12 +17,14 @@ import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import com.truckerload.R
-import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.Paycheck
+import com.truckerload.domain.money.Money
+import com.truckerload.domain.paycheck.PaycheckDetailFields
 import com.truckerload.presentation.screens.analytics.AnalyticsShareDialog
-import com.truckerload.presentation.screens.maintenance.AddTaskDialog
 import com.truckerload.presentation.screens.maintenance.TaskDraft
-import com.truckerload.presentation.screens.paycheck.PaycheckEditorDialog
+import com.truckerload.presentation.screens.maintenance.TaskSheet
+import com.truckerload.presentation.screens.paycheck.PaycheckEditorActions
+import com.truckerload.presentation.screens.paycheck.PaycheckEditorSheet
 import com.truckerload.presentation.screens.paycheck.PaycheckEditorState
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import org.junit.Assert.assertTrue
@@ -67,29 +70,32 @@ class ImeFieldVisibilityUiTest {
         assertAboveIme(node, ime.value, label)
     }
 
+    /**
+     * The reminder form is a ModalBottomSheet now. Robolectric's inset override does not reach the
+     * sheet's own window (its IME inset reads 0), so this checks the part we can: on a short phone at
+     * 1.3x font the odometer field scrolls fully onto the screen inside the sheet. On a device the
+     * sheet pads for the keyboard (safeDrawing insets + imePadding on the body).
+     */
     @Test
-    fun addTaskDialog_odometerStaysAboveIme() {
-        val ime = 280.dp
+    fun taskSheet_odometerScrollsFullyIntoView() {
         val label = string(R.string.maintenance_current_odometer)
         composeRule.setContent {
-            DeviceConfigurationOverride(insets(ime.value)) {
-                TruckerLoadTheme(darkTheme = true, dynamicColor = false) {
-                    AddTaskDialog(
-                        draft = TaskDraft(),
-                        isSaving = false,
-                        errorKey = null,
-                        onDismiss = {},
-                        onChange = {},
-                        onSave = {},
-                    )
-                }
+            TruckerLoadTheme(darkTheme = true, dynamicColor = false) {
+                TaskSheet(
+                    draft = TaskDraft(),
+                    isSaving = false,
+                    errorKey = null,
+                    onDismiss = {},
+                    onChange = {},
+                    onSave = {},
+                )
             }
         }
         composeRule.waitForIdle()
         val node = composeRule.onNodeWithText(label)
             .performScrollTo()
             .fetchSemanticsNode()
-        assertAboveIme(node, ime.value, label)
+        assertAboveIme(node, 0f, label)
     }
 
     @Test
@@ -113,20 +119,18 @@ class ImeFieldVisibilityUiTest {
         composeRule.setContent {
             DeviceConfigurationOverride(insets(ime.value)) {
                 TruckerLoadTheme(darkTheme = true, dynamicColor = false) {
-                    PaycheckEditorDialog(
+                    PaycheckEditorSheet(
                         editor = PaycheckEditorState(
                             paycheck = paycheck,
                             netText = "1800",
+                            details = PaycheckDetailFields.from(paycheck),
+                            depositDate = paycheck.addedAt,
                             sourceFileName = "statement.pdf",
                             sourceFilePath = null,
                             originalSourceFilePath = null,
                         ),
                         isSaving = false,
-                        fileAvailable = false,
-                        onDismiss = {},
-                        onChange = {},
-                        onSave = {},
-                        onDelete = {},
+                        controller = NoOpEditorActions,
                         onOpenFile = {},
                         onAttachFile = {},
                     )
@@ -134,7 +138,7 @@ class ImeFieldVisibilityUiTest {
             }
         }
         composeRule.waitForIdle()
-        val node = composeRule.onNode(hasSetTextAction())
+        val node = composeRule.onNode(hasSetTextAction() and hasText(label))
             .performScrollTo()
             .fetchSemanticsNode()
         assertAboveIme(node, ime.value, label)
@@ -153,8 +157,7 @@ class ImeFieldVisibilityUiTest {
         return DeviceConfigurationOverride.WindowInsets(built)
     }
 
-    private fun string(id: Int): String =
-        ApplicationProvider.getApplicationContext<Application>().getString(id)
+    private fun string(id: Int): String = ApplicationProvider.getApplicationContext<Application>().getString(id)
 
     private fun assertAboveIme(node: SemanticsNode, imeDp: Float, label: String) {
         val screenHeightPx = with(composeRule.density) {
@@ -172,5 +175,13 @@ class ImeFieldVisibilityUiTest {
                 "(visibleBottom=$visibleBottom, scroll=${scroll?.value()}/${scroll?.maxValue()})",
             bounds.height > 0f && bounds.bottom <= visibleBottom + 1f && bounds.top >= -1f,
         )
+    }
+
+    private object NoOpEditorActions : PaycheckEditorActions {
+        override fun dismiss() = Unit
+        override fun update(transform: (PaycheckEditorState) -> PaycheckEditorState) = Unit
+        override fun updateDetails(transform: (PaycheckDetailFields) -> PaycheckDetailFields) = Unit
+        override fun setDepositDay(utcMidnightMillis: Long) = Unit
+        override fun save() = Unit
     }
 }

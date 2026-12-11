@@ -130,11 +130,19 @@ internal fun GoalProgressHero(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
         )
     }
+    if (mode == GoalViewMode.AFTER_ALL_COSTS) {
+        Text(
+            text = stringResource(R.string.goal_after_all_costs_helper),
+            color = onHeroSecondary,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
+        )
+    }
     Text(
-        text = if (mode == GoalViewMode.AFTER_DIESEL) {
-            stringResource(R.string.goal_earned_after_diesel_label)
-        } else {
-            stringResource(R.string.goal_earned_label)
+        text = when (mode) {
+            GoalViewMode.AFTER_DIESEL -> stringResource(R.string.goal_earned_after_diesel_label)
+            GoalViewMode.AFTER_ALL_COSTS -> stringResource(R.string.goal_earned_after_all_costs_label)
+            GoalViewMode.GROSS -> stringResource(R.string.goal_earned_label)
         },
         color = onHeroSecondary,
         style = MaterialTheme.typography.bodyMedium,
@@ -254,6 +262,7 @@ private fun GoalBasisToggle(mode: GoalViewMode, onModeChange: (GoalViewMode) -> 
         listOf(
             GoalViewMode.GROSS to R.string.goal_basis_gross,
             GoalViewMode.AFTER_DIESEL to R.string.goal_basis_after_diesel,
+            GoalViewMode.AFTER_ALL_COSTS to R.string.goal_basis_after_all_costs,
         ).forEach { (option, label) ->
             val selected = option == mode
             Box(

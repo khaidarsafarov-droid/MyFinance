@@ -1,5 +1,7 @@
 package com.truckerload.data.backup
 
+import com.truckerload.domain.finance.FinanceDates
+import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import com.truckerload.utils.StoredFileNames
 import com.truckerload.utils.VerifiedFileCopy
 import java.io.File
@@ -43,27 +45,58 @@ object BackupMediaPlacer {
                 row.copy(fileName = file.first.name, filePath = file.first.absolutePath)
             }
             val maintenance = backup.maintenanceArchive.map { row ->
-                val staged = contents.maintenancePhotos["m${row.id}"] ?: return@map row
-                val name = File(row.photoPath.orEmpty()).name.ifBlank { "m${row.id}.jpg" }
+                placeMaintenanceRow(row, contents, targets, created)
+            }
+            val visitPhotos = backup.maintenancePhotos?.map { row ->
+                val staged = contents.maintenanceVisitPhotos["mp${row.id}"] ?: return@map row
+                val name = File(row.path).name.ifBlank { "mp${row.id}.jpg" }
                 val file = settle(staged, targets.photosDir, name)
                 if (file.second) created += file.first
-                row.copy(photoPath = file.first.absolutePath)
+                row.copy(path = file.first.absolutePath)
             }
             val expenses = backup.miscExpenses?.map { row ->
                 val staged = contents.expensePhotos["e${row.id}"] ?: return@map row
-                val name = File(row.receiptPhotoPath.orEmpty()).name.ifBlank { "e${row.id}.jpg" }
+                val original = FinanceDates.receiptName(row.receiptFileName, row.receiptPhotoPath)
+                val name = original ?: "e${row.id}.jpg"
                 val file = settle(staged, targets.photosDir, name)
                 if (file.second) created += file.first
-                row.copy(receiptPhotoPath = file.first.absolutePath)
+                // Rows store a bare name; the receipt resolver also looks in the photos folder.
+                row.copy(receiptPhotoPath = file.first.name, receiptFileName = file.first.name)
             }
             return Placement(
-                backup.copy(photos = photos, scans = scans, maintenanceArchive = maintenance, miscExpenses = expenses),
+                backup.copy(
+                    photos = photos,
+                    scans = scans,
+                    maintenanceArchive = maintenance,
+                    maintenancePhotos = visitPhotos,
+                    miscExpenses = expenses,
+                ),
                 created,
             )
         } catch (e: IOException) {
             discard(created)
             throw e
         }
+    }
+
+    /** Moves every photo of one maintenance row (photoPath may list several, one per line) into place. */
+    private fun placeMaintenanceRow(
+        row: BackupMaintenanceArchive,
+        contents: BackupArchive.Contents,
+        targets: Targets,
+        created: MutableList<File>,
+    ): BackupMaintenanceArchive {
+        val paths = MaintenancePhotoPaths.split(row.photoPath)
+        if (paths.isEmpty()) return row
+        val placed = paths.mapIndexed { index, path ->
+            val entryId = BackupArchive.maintenanceEntryId(row.id, index)
+            val staged = contents.maintenancePhotos[entryId] ?: return@mapIndexed path
+            val name = File(path).name.ifBlank { "$entryId.jpg" }
+            val file = settle(staged, targets.photosDir, name)
+            if (file.second) created += file.first
+            file.first.absolutePath
+        }
+        return row.copy(photoPath = MaintenancePhotoPaths.join(placed))
     }
 
     /** Removes files this restore created (used when the journal write fails). */

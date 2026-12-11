@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.truckerload.data.backup.BackupRoomApplier.applyFullReplace
 import com.truckerload.data.backup.BackupRoomApplier.pruneOrphanMedia
 import com.truckerload.data.local.AppDatabase
+import com.truckerload.data.local.entities.PaycheckOffDutyWeekEntity
 import com.truckerload.data.local.toEntity
 import com.truckerload.data.repository.LoadRepository
 
@@ -39,6 +40,7 @@ object BackupRoomApplier {
             if (replaceMaintenance) {
                 maintenanceDao.deleteAllTasks()
                 maintenanceDao.deleteAllArchive()
+                maintenanceDao.deleteAllPhotos()
             }
 
             backup.loads.forEach { load ->
@@ -54,7 +56,7 @@ object BackupRoomApplier {
                 paycheckDao.insertAll(backup.paychecks.map { it.toEntity() })
             }
             if (backup.diesel.isNotEmpty()) {
-                dieselDao.insertAll(backup.diesel.map { it.toEntity() })
+                dieselDao.insertAll(backup.diesel.map { it.withBackupFillDate().toEntity() })
             }
             if (replaceMaintenance) {
                 applyMaintenanceInsideTransaction(db, backup)
@@ -77,6 +79,7 @@ object BackupRoomApplier {
             db.miscExpenseDao().deleteAll()
             rows.forEach { db.miscExpenseDao().upsert(it.toEntity()) }
         }
+        backup.paycheckOffDutyWeeks?.let { replaceOffDutyWeeks(db, it) }
         backup.perDiemOverrides?.let { rows ->
             db.perDiemDayOverrideDao().deleteAll()
             rows.forEach { db.perDiemDayOverrideDao().upsert(it.toEntity()) }
@@ -108,6 +111,18 @@ object BackupRoomApplier {
         }
     }
 
+    /** A null list means "not in this file": the local off-duty weeks stay. */
+    private suspend fun replaceOffDutyWeeks(db: AppDatabase, weeks: List<String>) {
+        val offDuty = db.paycheckOffDutyDao()
+        offDuty.deleteAll()
+        val now = System.currentTimeMillis()
+        weeks.filterIsInstance<String>()
+            .map { it.trim().take(ISO_DAY_LENGTH) }
+            .filter { it.length == ISO_DAY_LENGTH }
+            .distinct()
+            .forEach { offDuty.upsert(PaycheckOffDutyWeekEntity(weekStartDate = it, addedAt = now)) }
+    }
+
     private fun repairsPath(localPath: String, restoredPath: String): Boolean =
         restoredPath != localPath && !java.io.File(localPath).isFile && java.io.File(restoredPath).isFile
 
@@ -116,6 +131,7 @@ object BackupRoomApplier {
         db.withTransaction {
             db.maintenanceDao().deleteAllTasks()
             db.maintenanceDao().deleteAllArchive()
+            db.maintenanceDao().deleteAllPhotos()
             applyMaintenanceInsideTransaction(db, backup)
         }
     }
@@ -134,9 +150,29 @@ object BackupRoomApplier {
                 it.toDomain().toEntity()
             })
         }
+        backup.maintenancePhotos?.takeIf { it.isNotEmpty() }?.let { photos ->
+            maintenanceDao.insertPhotos(photos.map { it.toEntity() })
+        }
+        // Null = the file has no reading (or predates the field): the local one stays.
+        backup.odometerCalibration?.toDomain()?.let { maintenanceDao.upsertCalibration(it.toEntity()) }
     }
 
     /** Unlinks photo/scan rows tied to load ids removed by [applyFullReplace]. Rows and files stay. */
     suspend fun pruneOrphanMedia(db: AppDatabase): Int =
         LoadRepository(db).cleanupOrphanAttachments()
+}
+
+private const val ISO_DAY_LENGTH = 10
+
+/**
+ * Older backups have no `fillDate` (Gson leaves it null). Missing or invalid
+ * reads as the local date of `addedAt`, the same rule as the 48→49 migration.
+ */
+internal fun com.truckerload.domain.model.Diesel.withBackupFillDate(
+    zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+): com.truckerload.domain.model.Diesel {
+    // Gson may hand back null here despite the non-null type.
+    val raw: String? = (fillDate as Any?) as? String
+    val valid = raw?.trim()?.takeIf { com.truckerload.domain.finance.FinanceDates.parseIso(it) != null }
+    return copy(fillDate = valid ?: com.truckerload.domain.finance.FinanceDates.localDateOf(addedAt, zone))
 }

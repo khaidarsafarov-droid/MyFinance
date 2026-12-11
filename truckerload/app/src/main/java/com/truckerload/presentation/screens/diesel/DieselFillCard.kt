@@ -57,7 +57,7 @@ fun DieselFillCard(
                 verticalAlignment = Alignment.Top,
             ) {
                 Text(
-                    text = formatDateForDisplay(diesel.addedAt, locale),
+                    text = formatDateForDisplay(diesel.fillMillis, locale),
                     style = MaterialTheme.typography.titleSmall,
                     color = tc.TextPrimary,
                 )

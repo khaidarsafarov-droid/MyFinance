@@ -704,9 +704,11 @@ internal fun PlayMaintenance() {
         ) {
             MaintenanceTasksSection(
                 activeProgress = playMaintenanceProgress(),
-                completedTasks = playCompletedMaintenance(),
                 onAddTask = {},
+                onQuickAdd = {},
                 onCompleteTask = {},
+                onEditTask = {},
+                onSnoozeTask = {},
                 onDeleteTask = {},
             )
         }
@@ -816,16 +818,5 @@ private fun playMaintenanceProgress(): List<MaintenanceProgress> = listOf(
         isDue = false,
         loadsCounted = 22,
         progressFraction = 0.46f,
-    ),
-)
-
-private fun playCompletedMaintenance(): List<MaintenanceTask> = listOf(
-    MaintenanceTask(
-        id = 3,
-        title = "Brake inspection",
-        startDate = "2026-08-04",
-        reminderType = MaintenanceReminderType.MILES,
-        isCompleted = true,
-        completedAt = 1_760_000_000_000L,
     ),
 )

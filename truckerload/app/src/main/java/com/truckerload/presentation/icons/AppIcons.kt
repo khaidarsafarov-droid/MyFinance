@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
@@ -61,6 +62,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.outlined.BarChart as BarChartOutlinedIcon
 import androidx.compose.material.icons.outlined.Flag as FlagOutlinedIcon
@@ -131,12 +133,14 @@ object AppIcons {
     val Map = Icons.Filled.Map
     val Menu = Icons.Filled.Menu
     val MoreVert = Icons.Filled.MoreVert
+    val MoreHoriz = Icons.Filled.MoreHoriz
     val Mic = Icons.Filled.Phone
     val Notifications = Icons.Filled.Notifications
     val OpenInNew = Icons.AutoMirrored.Filled.OpenInNew
     val Palette = Icons.Filled.Palette
     val PhoneVibrate = Icons.Filled.Vibration
     val Payments = Icons.Filled.Payments
+    val Warning = Icons.Filled.Warning
     val Person = Icons.Filled.Person
     val PersonOutlined = Icons.Outlined.PersonOutlinedIcon
     val Photo = Icons.Filled.Photo

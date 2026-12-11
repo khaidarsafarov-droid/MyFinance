@@ -433,5 +433,5 @@ private fun PremiumFeature.lockedMessage(): Int = when (this) {
     PremiumFeature.TAX -> R.string.premium_locked_tax
     PremiumFeature.SCANNER -> R.string.premium_locked_scanner
     PremiumFeature.CAMERA -> R.string.premium_locked_camera
-    PremiumFeature.EXPORT -> R.string.premium_locked_export
+    PremiumFeature.EXPORT, PremiumFeature.EXPENSE_EXPORT -> R.string.premium_locked_export
 }

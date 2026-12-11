@@ -1,73 +1,69 @@
 package com.truckerload.data.repository
 
+import com.truckerload.domain.finance.DateWindow
+import com.truckerload.domain.finance.FinanceDates
+import com.truckerload.domain.finance.FinanceMetrics
+import com.truckerload.domain.finance.FinanceRecords
+import com.truckerload.domain.model.Diesel
+import com.truckerload.domain.model.Load
+import com.truckerload.domain.model.Paycheck
+import com.truckerload.domain.model.WeekSummary
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.sum
-import com.truckerload.domain.model.Load
-import com.truckerload.domain.model.PeriodSummary
-import com.truckerload.domain.model.WeekSummary
 import com.truckerload.domain.store.WeekSummaryStore
 import com.truckerload.domain.week.WeekStartRebinder
 import com.truckerload.utils.getWeekRange
-import com.truckerload.utils.getWeeksInMonth
-import com.truckerload.utils.weeksEndingInRange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 
 class WeekRepository(
     private val loadRepository: LoadRepository,
     private val paycheckRepository: PaycheckRepository,
-    private val dieselRepository: DieselRepository
+    private val dieselRepository: DieselRepository,
+    /** Null in tests that only need gross / paycheck / diesel; net then uses loads and fuel only. */
+    private val finance: FinanceRecordsRepository? = null,
 ) : WeekSummaryStore {
 
     fun getWeekSummary(weekNumber: Int, year: Int): Flow<WeekSummary> {
-        val (weekStartDate, weekEndDate, weekLabel) = getWeekRange(weekNumber, year)
         val loads = loadRepository.getLoadsByWeek(weekNumber, year)
         val paychecks = paycheckRepository.getPaychecksForWeek(weekNumber, year)
         val diesel = dieselRepository.getAllDiesel()
         return combine(loads, paychecks, diesel) { loadList, paycheckList, allDiesel ->
-            val dieselList = allDiesel.filter {
-                WeekStartRebinder.dieselIsoInRange(it.addedAt, weekStartDate, weekEndDate)
-            }
-            val totalLoadRate = loadList.map { it.totalRate }.sum().cents / 100.0
-            val totalMiles = loadList.sumOf { it.drivenMiles }
-            // Paycheck amount comes only from Paycheck.netAmount.
-            val paycheckAmount = paycheckList.firstOrNull()?.netAmount?.cents?.div(100.0) ?: 0.0
-            val hasPaycheck = paycheckList.isNotEmpty()
-            val dieselAmount = dieselList.map { it.totalAmount }.sum().cents / 100.0
-            val hasDiesel = dieselList.isNotEmpty()
-            WeekSummary(
-                weekNumber = weekNumber,
-                year = year,
-                weekLabel = weekLabel,
-                weekStartDate = weekStartDate,
-                weekEndDate = weekEndDate,
-                loadsCount = loadList.size,
-                totalLoadRate = totalLoadRate,
-                totalMiles = totalMiles,
-                paycheckAmount = paycheckAmount,
-                hasPaycheck = hasPaycheck,
-                dieselAmount = dieselAmount,
-                hasDiesel = hasDiesel,
-                netProfit = paycheckAmount - dieselAmount
-            )
+            summarize(weekNumber, year, loadList, paycheckList, allDiesel, finance?.once())
         }.flowOn(Dispatchers.IO)
     }
 
-    override suspend fun getWeekSummaryOnce(weekNumber: Int, year: Int): WeekSummary {
+    override suspend fun getWeekSummaryOnce(weekNumber: Int, year: Int): WeekSummary = summarize(
+        weekNumber,
+        year,
+        loadRepository.getLoadsByWeek(weekNumber, year).first(),
+        paycheckRepository.getPaychecksForWeek(weekNumber, year).first(),
+        dieselRepository.getAllDieselOnce(),
+        finance?.once(),
+    )
+
+    @Suppress("LongParameterList")
+    private fun summarize(
+        weekNumber: Int,
+        year: Int,
+        loadList: List<Load>,
+        paycheckList: List<Paycheck>,
+        allDiesel: List<Diesel>,
+        records: FinanceRecords?,
+    ): WeekSummary {
         val (weekStartDate, weekEndDate, weekLabel) = getWeekRange(weekNumber, year)
-        val loadList = loadRepository.getLoadsByWeek(weekNumber, year).first()
-        val paycheckList = paycheckRepository.getPaychecksForWeek(weekNumber, year).first()
-        val dieselList = dieselRepository.getAllDieselOnce().filter {
-            WeekStartRebinder.dieselIsoInRange(it.addedAt, weekStartDate, weekEndDate)
+        val dieselList = allDiesel.filter { WeekStartRebinder.dieselIsoInRange(it, weekStartDate, weekEndDate) }
+        val dieselCents = dieselList.map { it.totalAmount }.sum().cents
+        val window = FinanceDates.parseIso(weekStartDate)?.let { s ->
+            DateWindow(s, FinanceDates.parseIso(weekEndDate) ?: s.plusDays(WEEK_LAST_DAY))
         }
-        val totalLoadRate = loadList.map { it.totalRate }.sum().cents / 100.0
-        val totalMiles = loadList.sumOf { it.drivenMiles }
-        // Paycheck amount comes only from Paycheck.netAmount.
-        val paycheckAmount = paycheckList.firstOrNull()?.netAmount?.cents?.div(100.0) ?: 0.0
-        val dieselAmount = dieselList.map { it.totalAmount }.sum().cents / 100.0
+        val totals = if (records != null && window != null) FinanceMetrics.totals(records, window) else null
+        val grossCents = loadList.map { it.totalRate }.sum().cents
+        val penalties = loadList.sumOf { load -> load.penalties.sumOf { it.amount.cents } }
+        val paycheckAmount = paycheckList.firstOrNull()?.netAmount?.cents?.div(CENTS) ?: 0.0
         return WeekSummary(
             weekNumber = weekNumber,
             year = year,
@@ -75,52 +71,27 @@ class WeekRepository(
             weekStartDate = weekStartDate,
             weekEndDate = weekEndDate,
             loadsCount = loadList.size,
-            totalLoadRate = totalLoadRate,
-            totalMiles = totalMiles,
+            totalLoadRate = grossCents / CENTS,
+            totalMiles = loadList.sumOf { it.drivenMiles },
+            // Paycheck amount comes only from Paycheck.netAmount; it is never subtracted from net.
             paycheckAmount = paycheckAmount,
             hasPaycheck = paycheckList.isNotEmpty(),
-            dieselAmount = dieselAmount,
+            dieselAmount = dieselCents / CENTS,
             hasDiesel = dieselList.isNotEmpty(),
-            netProfit = paycheckAmount - dieselAmount
+            estOperatingNetCents = totals?.estOperatingNetCents
+                ?: FinanceMetrics.estOperatingNetCents(grossCents, penalties, dieselCents, 0L, 0L),
+            hasCostRecords = totals?.hasCostRecords ?: dieselList.isNotEmpty(),
         )
     }
 
-    /** Summaries for all weeks in the selected month. */
-    suspend fun getWeeksInMonthSummaries(month: Int, year: Int): List<WeekSummary> {
-        val weeks = getWeeksInMonth(year, month)
-        return weeks.map { (wn, wy) -> getWeekSummaryOnce(wn, wy) }
+    /** Loads of the trucking week (for callers that show the week's list). */
+    suspend fun getWeekLoadsOnce(weekNumber: Int, year: Int): List<Load> {
+        val loads = loadRepository.getLoadsByWeek(weekNumber, year)
+        return loads.first()
     }
 
-    /**
-     * Month/year totals from reporting weeks whose Saturday falls in [startDate]…[endDate].
-     * Same week math as [getWeekSummaryOnce], so a spanning Sun–Sat week is counted once.
-     */
-    suspend fun getPeriodSummaryOnce(
-        startDate: String,
-        endDate: String,
-        periodLabel: String
-    ): PeriodSummary {
-        val summaries = weeksEndingInRange(startDate, endDate).map { (wn, wy) ->
-            getWeekSummaryOnce(wn, wy)
-        }
-        val paycheckAmount = summaries.sumOf { it.paycheckAmount }
-        val dieselAmount = summaries.sumOf { it.dieselAmount }
-        return PeriodSummary(
-            periodLabel = periodLabel,
-            startDate = summaries.minOfOrNull { it.weekStartDate } ?: startDate,
-            endDate = summaries.maxOfOrNull { it.weekEndDate } ?: endDate,
-            loadsCount = summaries.sumOf { it.loadsCount },
-            totalLoadRate = summaries.sumOf { it.totalLoadRate },
-            totalMiles = summaries.sumOf { it.totalMiles },
-            paycheckAmount = paycheckAmount,
-            dieselAmount = dieselAmount,
-            netProfit = paycheckAmount - dieselAmount
-        )
+    private companion object {
+        const val CENTS = 100.0
+        const val WEEK_LAST_DAY = 6L
     }
-
-    /** Loads whose reporting week is owned by [startDate]…[endDate] (Saturday in range). */
-    suspend fun getPeriodLoadsOnce(startDate: String, endDate: String): List<Load> =
-        weeksEndingInRange(startDate, endDate).flatMap { (wn, wy) ->
-            loadRepository.getLoadsByWeek(wn, wy).first()
-        }
 }

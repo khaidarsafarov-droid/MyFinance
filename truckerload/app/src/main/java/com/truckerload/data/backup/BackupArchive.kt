@@ -1,6 +1,7 @@
 package com.truckerload.data.backup
 
 import android.annotation.SuppressLint
+import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
@@ -29,6 +30,7 @@ object BackupArchive {
     private const val PHOTO_PREFIX = "media/photos/"
     private const val SCAN_PREFIX = "media/scans/"
     private const val MAINTENANCE_PREFIX = "media/maintenance/"
+    private const val MAINTENANCE_VISIT_PREFIX = "media/maintphotos/"
     private const val EXPENSE_PREFIX = "media/expenses/"
     private const val BUFFER = 64 * 1024
 
@@ -45,6 +47,7 @@ object BackupArchive {
         val photos: Map<String, File>,
         val scans: Map<String, File>,
         val maintenancePhotos: Map<String, File> = emptyMap(),
+        val maintenanceVisitPhotos: Map<String, File> = emptyMap(),
         val expensePhotos: Map<String, File> = emptyMap(),
     )
 
@@ -60,23 +63,33 @@ object BackupArchive {
     }
 
     /** Photo and scan files of [backup] that exist on this device. */
-    fun mediaEntries(backup: BackupData): List<MediaEntry> {
+    fun mediaEntries(backup: BackupData, receiptFile: (String) -> File? = { File(it) }): List<MediaEntry> {
         val photos = backup.photos.orEmpty().mapNotNull { row ->
             entry(PHOTO_PREFIX, row.id, row.filePath)
         }
         val scans = backup.scans.orEmpty().mapNotNull { row ->
             entry(SCAN_PREFIX, row.id, row.filePath)
         }
-        val maintenance = backup.maintenanceArchive.mapNotNull { row ->
-            val path = row.photoPath ?: return@mapNotNull null
-            entry(MAINTENANCE_PREFIX, "m${row.id}", path)
+        // photoPath may list several photos, one per line. The first keeps the old entry name
+        // `m<rowId>`; the others are `m<rowId>_<index>`.
+        val maintenance = backup.maintenanceArchive.flatMap { row ->
+            MaintenancePhotoPaths.split(row.photoPath).mapIndexedNotNull { index, path ->
+                entry(MAINTENANCE_PREFIX, maintenanceEntryId(row.id, index), path)
+            }
+        }
+        val visitPhotos = backup.maintenancePhotos.orEmpty().mapNotNull { row ->
+            entry(MAINTENANCE_VISIT_PREFIX, "mp${row.id}", row.path)
         }
         val expenses = backup.miscExpenses.orEmpty().mapNotNull { row ->
-            val path = row.receiptPhotoPath ?: return@mapNotNull null
+            val name = row.receiptFileName ?: row.receiptPhotoPath ?: return@mapNotNull null
+            val path = receiptFile(name)?.absolutePath ?: return@mapNotNull null
             entry(EXPENSE_PREFIX, "e${row.id}", path)
         }
-        return photos + scans + maintenance + expenses
+        return photos + scans + maintenance + visitPhotos + expenses
     }
+
+    /** Zip entry id of photo [index] of maintenance row [rowId]. */
+    fun maintenanceEntryId(rowId: Long, index: Int): String = if (index == 0) "m$rowId" else "m${rowId}_$index"
 
     private fun entry(prefix: String, id: String, path: String): MediaEntry? {
         if (!SAFE_ID.matches(id) || path.isBlank()) return null
@@ -129,7 +142,14 @@ object BackupArchive {
             }
         }
         val text = reader.json ?: throw BackupRestoreException.InvalidFormat()
-        return Contents(text, reader.photos, reader.scans, reader.maintenancePhotos, reader.expensePhotos)
+        return Contents(
+            text,
+            reader.photos,
+            reader.scans,
+            reader.maintenancePhotos,
+            reader.maintenanceVisitPhotos,
+            reader.expensePhotos,
+        )
     }
 
     /**
@@ -156,6 +176,7 @@ object BackupArchive {
         val photos = HashMap<String, File>()
         val scans = HashMap<String, File>()
         val maintenancePhotos = HashMap<String, File>()
+        val maintenanceVisitPhotos = HashMap<String, File>()
         val expensePhotos = HashMap<String, File>()
 
         fun accept(zip: ZipInputStream, name: String) {
@@ -173,6 +194,10 @@ object BackupArchive {
                 name.startsWith(MAINTENANCE_PREFIX) ->
                     stage(zip, name.removePrefix(MAINTENANCE_PREFIX), File(staging, "m"), minFreeBytes)
                         ?.let { maintenancePhotos[it.name] = it }
+
+                name.startsWith(MAINTENANCE_VISIT_PREFIX) ->
+                    stage(zip, name.removePrefix(MAINTENANCE_VISIT_PREFIX), File(staging, "mp"), minFreeBytes)
+                        ?.let { maintenanceVisitPhotos[it.name] = it }
 
                 name.startsWith(EXPENSE_PREFIX) ->
                     stage(zip, name.removePrefix(EXPENSE_PREFIX), File(staging, "e"), minFreeBytes)
