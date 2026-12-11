@@ -16,7 +16,11 @@ class CsvLoadParser : LoadParser {
     override fun parse(input: String): List<Load> {
         val text = input.removePrefix("\uFEFF")
         val delimiter = delimiterOf(text)
-        val lines = text.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.toList()
+        // A tab export can start with an empty column, so tabs are not trimmed off a TSV row.
+        val lines = text.lineSequence()
+            .map { line -> if (delimiter == '\t') line.trim { it == ' ' || it == '\r' } else line.trim() }
+            .filter { it.isNotBlank() }
+            .toList()
         if (lines.size < 2) return emptyList()
 
         // FIX: quote-aware split so "SWF2, Garner, NC" stays one column
@@ -138,15 +142,20 @@ class CsvLoadParser : LoadParser {
          * RFC 4180-ish field split: commas inside `"..."` do not delimit columns;
          * `""` inside quotes is an escaped quote.
          */
-        /** Comma when the header uses commas. Otherwise a semicolon or tab export. */
+        /**
+         * The delimiter used most often outside quotes on the first non-blank line.
+         * A tie or no delimiter stays a comma.
+         */
         fun delimiterOf(text: String): Char {
-            val head = text.lineSequence().firstOrNull()?.trim()?.trim('\uFEFF').orEmpty()
-            return when {
-                head.contains(',') -> ','
-                head.contains(';') -> ';'
-                head.contains('\t') -> '\t'
-                else -> ','
+            val head = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim('\uFEFF').orEmpty()
+            val counts = mutableMapOf(',' to 0, ';' to 0, '\t' to 0)
+            var inQuotes = false
+            for (c in head) {
+                if (c == '"') inQuotes = !inQuotes
+                if (!inQuotes && c in counts) counts[c] = counts.getValue(c) + 1
             }
+            val best = counts.maxByOrNull { it.value } ?: return ','
+            return if (best.value == 0 || best.value == counts.getValue(',')) ',' else best.key
         }
 
         fun splitCsvLine(line: String, delimiter: Char = ','): List<String> {

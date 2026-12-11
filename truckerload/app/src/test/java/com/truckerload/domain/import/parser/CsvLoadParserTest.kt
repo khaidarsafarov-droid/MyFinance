@@ -82,4 +82,31 @@ class CsvLoadParserTest {
         """.trimIndent()
         assertTrue(CsvLoadParser().parse(csv).isEmpty())
     }
+
+    @Test
+    fun parse_tabRowWithEmptyFirstColumnKeepsItsColumns() {
+        val tsv = "note\ttrip_id\tdate\ttotal_rate\n\tT-100\t2026-03-01\t1500\n"
+        val load = CsvLoadParser().parse(tsv).single()
+        assertEquals("T-100", load.tripId)
+        assertEquals("2026-03-01", load.date)
+        assertEquals(150_000L, load.totalRate.cents)
+    }
+
+    @Test
+    fun delimiterOf_ignoresQuotedCommasAndLeadingBlankLines() {
+        assertEquals(';', CsvLoadParser.delimiterOf("\"Trip ID\";\"Origin (City, State)\";\"Total Rate, USD\";\"Date\""))
+        assertEquals(';', CsvLoadParser.delimiterOf("\n\ntrip_id;date;total_rate\nT-1;2026-03-01;1500"))
+        assertEquals('\t', CsvLoadParser.delimiterOf("\ntrip_id\tdate\ttotal_rate"))
+        assertEquals(',', CsvLoadParser.delimiterOf("trip_id,date,total_rate"))
+        assertEquals(',', CsvLoadParser.delimiterOf("no delimiter here"))
+    }
+
+    @Test
+    fun parse_semicolonExportWithQuotedCommasAndLeadingBlankLine() {
+        val csv = "\n\"Trip ID\";\"Origin (City, State)\";\"Total Rate, USD\";\"Date\"\n" +
+            "T-SEMI;\"Garner, NC\";2100;2026-03-01\n"
+        val load = CsvLoadParser().parse(csv).single()
+        assertEquals("T-SEMI", load.tripId)
+        assertEquals(210_000L, load.totalRate.cents)
+    }
 }
