@@ -59,8 +59,8 @@ import java.io.FileOutputStream
 object RemainingScreenCatalog {
     fun maintenanceTasks(rule: ComposeContentTestRule) {
         val active = mutableStateOf(listOf(oilChange()))
-        val completed = mutableStateOf(emptyList<MaintenanceTask>())
         val pending = mutableStateOf<MaintenancePendingDelete?>(null)
+        val doneRequested = mutableStateOf<Long?>(null)
         show(rule, "maintenance") {
             Column(
                 Modifier
@@ -68,9 +68,9 @@ object RemainingScreenCatalog {
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             ) {
+                doneRequested.value?.let { Text("done sheet for $it") }
                 MaintenanceTasksSection(
                     activeProgress = active.value,
-                    completedTasks = completed.value,
                     onAddTask = {
                         active.value = active.value + oilChange().copy(
                             task = MaintenanceTask(
@@ -84,13 +84,13 @@ object RemainingScreenCatalog {
                             isDue = false,
                         )
                     },
-                    onCompleteTask = { id ->
-                        val done = active.value.first { it.task.id == id }.task
-                        active.value = active.value.filter { it.task.id != id }
-                        completed.value = completed.value + done
-                    },
+                    onQuickAdd = {},
+                    // Done now opens a sheet on the real screen; the catalog records the request.
+                    onCompleteTask = { id -> doneRequested.value = id },
+                    onEditTask = {},
+                    onSnoozeTask = {},
                     onDeleteTask = { id ->
-                        val title = (active.value.map { it.task } + completed.value).first { it.id == id }.title
+                        val title = active.value.first { it.task.id == id }.task.title
                         pending.value = MaintenancePendingDelete.Task(id, title)
                     },
                 )
@@ -101,7 +101,6 @@ object RemainingScreenCatalog {
                     onConfirm = {
                         val id = (waiting as MaintenancePendingDelete.Task).id
                         active.value = active.value.filter { it.task.id != id }
-                        completed.value = completed.value.filter { it.id != id }
                         pending.value = null
                     },
                     onDismiss = { pending.value = null },
@@ -110,12 +109,16 @@ object RemainingScreenCatalog {
         }
         rule.onNode(hasText("Oil change")).assertIsDisplayed()
         rule.tap(str(R.string.maintenance_mark_done))
+        rule.onNode(hasText("done sheet for 42")).assertIsDisplayed()
         rule.onNode(hasText("Oil change")).assertIsDisplayed()
-        rule.tapDescription(str(R.string.common_delete))
+        // Delete lives in the card's overflow menu and asks first.
+        rule.tapDescription(str(R.string.maintenance_more_actions))
+        rule.tap(str(R.string.common_delete))
         rule.onNode(hasText(str(R.string.maintenance_delete_task_title))).assertIsDisplayed()
         rule.tap(str(R.string.common_cancel))
         assertTrue(rule.onAllNodes(hasText("Oil change")).fetchSemanticsNodes().isNotEmpty())
-        rule.tapDescription(str(R.string.common_delete))
+        rule.tapDescription(str(R.string.maintenance_more_actions))
+        rule.tap(str(R.string.common_delete))
         rule.tap(str(R.string.common_delete))
         assertTrue(rule.onAllNodes(hasText("Oil change")).fetchSemanticsNodes().isEmpty())
         rule.tapDescription(str(R.string.maintenance_active_section))

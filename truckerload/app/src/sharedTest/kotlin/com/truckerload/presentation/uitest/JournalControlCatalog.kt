@@ -58,6 +58,7 @@ import com.truckerload.presentation.screens.expenses.MiscExpenseDeleteConfirmDia
 import com.truckerload.presentation.screens.expenses.MiscExpenseEditorDialog
 import com.truckerload.presentation.screens.expenses.MiscExpenseEditorState
 import com.truckerload.presentation.screens.paycheck.PaycheckCard
+import com.truckerload.presentation.screens.paycheck.PaycheckRow
 import com.truckerload.presentation.screens.settings.PrivacySettingsSection
 import com.truckerload.presentation.screens.settings.SettingsNavRow
 import com.truckerload.presentation.theme.TruckerLoadTheme
@@ -146,12 +147,8 @@ object JournalControlCatalog {
             var deleteId by remember { mutableStateOf<Int?>(null) }
             var nextId by remember { mutableIntStateOf(1) }
             Column(Modifier.padding(16.dp)) {
-                Text(
-                    str(
-                        R.string.misc_expense_total,
-                        MoneyFormat.formatCurrency(entries.sumOf { it.amount.cents } / 100.0, decimals = 2),
-                    ),
-                )
+                val total = MoneyFormat.formatCurrency(entries.sumOf { it.amount.cents } / 100.0, decimals = 2)
+                Text("Total $total")
                 entries.forEach { expense ->
                     TextButton(onClick = { deleteId = expense.id }) { Text(expense.description) }
                 }
@@ -182,8 +179,7 @@ object JournalControlCatalog {
         }
         rule.tap(str(R.string.common_save))
         rule.onNodeWithText("Scales").assertIsDisplayed()
-        rule.onNodeWithText(str(R.string.misc_expense_total, MoneyFormat.formatCurrency(12.50, decimals = 2)))
-            .assertIsDisplayed()
+        rule.onNodeWithText("Total ${MoneyFormat.formatCurrency(12.50, decimals = 2)}").assertIsDisplayed()
         rule.tap("Scales")
         rule.onNodeWithText(str(R.string.misc_expense_delete_title)).assertIsDisplayed()
         rule.tap(str(R.string.common_cancel))
@@ -275,7 +271,7 @@ object JournalControlCatalog {
                     DieselFillCard(diesel = it, onClick = { which = "diesel" })
                 }
                 paycheck?.let {
-                    PaycheckCard(paycheck = it, onClick = { which = "paycheck" })
+                    PaycheckCard(row = PaycheckRow(it, null), onClick = { which = "paycheck" })
                 }
             }
             when (which) {
