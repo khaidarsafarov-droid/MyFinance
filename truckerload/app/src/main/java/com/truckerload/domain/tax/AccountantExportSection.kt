@@ -9,5 +9,8 @@ enum class AccountantExportSection {
     DIESEL,
     PER_DIEM,
     MAINTENANCE,
+
+    /** Misc road expenses with their reimbursement status; totals count out-of-pocket only. */
+    OTHER_EXPENSES,
     ALL,
 }

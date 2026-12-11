@@ -1,5 +1,7 @@
 package com.truckerload.presentation.screens.tax
 
+import com.truckerload.domain.finance.FinPaycheck
+import com.truckerload.domain.finance.ReimbStatus
 import com.truckerload.domain.model.MiscExpense
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.tax.AccountantExportSection
@@ -9,7 +11,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** P0: unchecked maintenance must not leak misc expenses or keep an empty diesel export alive. */
+/** P0: an unchecked section must not leak rows or keep an empty export alive. */
 class TaxExportSelectionTest {
 
     @Test
@@ -25,9 +27,32 @@ class TaxExportSelectionTest {
     }
 
     @Test
-    fun maintenance_withOnlyMisc_isNotEmpty() {
+    fun maintenance_withOnlyMisc_isEmpty() {
         val input = input(misc = listOf(expense("2026-04-02")))
-        assertFalse(TaxExportSelection.isEmpty(input, setOf(AccountantExportSection.MAINTENANCE)))
+        assertTrue(TaxExportSelection.isEmpty(input, setOf(AccountantExportSection.MAINTENANCE)))
+    }
+
+    @Test
+    fun otherExpenses_withMisc_isNotEmpty() {
+        val input = input(misc = listOf(expense("2026-04-02")))
+        assertFalse(TaxExportSelection.isEmpty(input, setOf(AccountantExportSection.OTHER_EXPENSES)))
+    }
+
+    @Test
+    fun miscForYear_keepsEveryStatus() {
+        val expenses = listOf(expense("2026-03-01"), expense("2026-03-02").copy(reimbStatus = ReimbStatus.REIMBURSED))
+        assertEquals(2, TaxExportSelection.miscForYear(expenses, 2026).size)
+    }
+
+    @Test
+    fun paycheckRows_useTaxDateYear() {
+        val paychecks = listOf(
+            FinPaycheck("a", weekEndDate = "2025-12-27", netCents = 1L, depositDate = "2026-01-02"),
+            FinPaycheck("b", weekEndDate = "2026-12-26", netCents = 1L, settlementDate = "2027-01-01"),
+            FinPaycheck("c", weekEndDate = "2026-06-06", netCents = 1L),
+        )
+        assertEquals(listOf("a", "c").size, TaxExportSelection.paycheckRows(paychecks, 2026).size)
+        assertEquals("2026-01-02", TaxExportSelection.paycheckRows(paychecks, 2026)[0].taxDate)
     }
 
     @Test

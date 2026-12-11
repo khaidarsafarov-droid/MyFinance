@@ -43,6 +43,8 @@ import com.truckerload.data.local.entities.PhotoEntity
 import com.truckerload.data.local.entities.ScanEntity
 import com.truckerload.data.local.entities.StopEntity
 import com.truckerload.data.local.entities.SyncOutboxEntity
+import com.truckerload.data.local.entities.TaxPaymentEntity
+import com.truckerload.data.local.entities.TaxProfileEntity
 import com.truckerload.data.local.entities.TelegramInboxEntity
 import com.truckerload.data.local.entities.UserAccountEntity
 
@@ -73,8 +75,10 @@ import com.truckerload.data.local.entities.UserAccountEntity
         PerDiemDayOverrideEntity::class,
         MiscExpenseEntity::class,
         PaycheckOffDutyWeekEntity::class,
+        TaxProfileEntity::class,
+        TaxPaymentEntity::class,
     ],
-    version = 49,
+    version = 50,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -97,6 +101,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun driverProfessionalDao(): DriverProfessionalDao
     abstract fun perDiemDayOverrideDao(): PerDiemDayOverrideDao
     abstract fun miscExpenseDao(): MiscExpenseDao
+    abstract fun taxDao(): com.truckerload.data.local.dao.TaxDao
 
     companion object {
         @Volatile

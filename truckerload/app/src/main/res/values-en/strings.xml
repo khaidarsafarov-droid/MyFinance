@@ -206,7 +206,7 @@
     <string name="nav_weekly_goal">Goal</string>
     <string name="nav_logbook">Loads</string>
     <string name="drawer_reports">My numbers</string>
-    <string name="drawer_map">Map</string>
+    <string name="drawer_map">Rate map</string>
     
 <string name="drawer_documents">Gallery</string>
     <string name="drawer_about">About app</string>
@@ -230,8 +230,8 @@
     <string name="about_guide_tax_body">Menu → Taxes: a quarterly estimate from load gross, diesel deduction, and per diem ($80/day, deductible at 80%). It is a guide, not tax advice.</string>
     <string name="about_guide_reports_title">8. My numbers</string>
     <string name="about_guide_reports_body">Menu → My numbers: Est. Operating Net (gross minus fuel, out-of-pocket expenses and maintenance), MPG and cost per mile, weekly and route income, paychecks for comparison, and CSV export.</string>
-    <string name="about_guide_map_title">9. Map</string>
-    <string name="about_guide_map_body">Menu → Map: your RPM by origin state for the week, month, or year. Tap a state for recent rates and top lanes.</string>
+    <string name="about_guide_map_title">9. Rate map</string>
+    <string name="about_guide_map_body">Menu → Rate map: your $/mi by pickup (Outbound) or delivery (Inbound) state for the week, month, quarter, year to date, or all time. Colors compare each state with your own average. Tap a state for its totals and recent loads.</string>
     <string name="about_guide_docs_title">10. Gallery, camera, and scanner</string>
     <string name="about_guide_docs_body">Gallery holds photos and scans for each load — open, share, or delete. From a load card or the widget you can take a photo or scan a document and attach it to a load from this week.</string>
     <string name="about_guide_tools_title">11. Maintenance</string>
@@ -492,25 +492,6 @@
     <string name="map_expand_fullscreen">Open map fullscreen</string>
     <string name="map_period_week">Week</string>
     <string name="map_period_month">Month</string>
-    <string name="map_period_year">Year</string>
-    <string name="map_subtitle_period_week">My RPM · week · %1$s</string>
-    <string name="map_subtitle_period_month">My RPM · month · %1$s</string>
-    <string name="map_subtitle_period_year">My RPM · year · %1$s</string>
-    <string name="map_my_rates_hint">Map: avg $/mi outbound by state. Tap a state for recent rates.</string>
-    <string name="map_crowd_state_header">%1$s (%2$s) — your outbound</string>
-    <string name="map_crowd_state_avg">Avg RPM: $%1$s/mi · %2$s</string>
-    <string name="map_crowd_recent_title">Recent rates from this state</string>
-    <string name="map_crowd_recent_empty_week">No loads from this state this week.</string>
-    <string name="map_crowd_recent_empty_month">No loads from this state this month.</string>
-    <string name="map_crowd_recent_empty_year">No loads from this state this year.</string>
-    <string name="map_my_recent_row">%1$s → %2$s · $%3$s/mi · %4$s</string>
-    <string name="map_crowd_age_minutes">%1$d min ago</string>
-    <string name="map_crowd_age_hours">%1$d h ago</string>
-    <string name="map_crowd_age_days">%1$d d ago</string>
-    <string name="map_crowd_top_lanes_week">Top lanes · week</string>
-    <string name="map_crowd_top_lanes_month">Top lanes · month</string>
-    <string name="map_crowd_top_lanes_year">Top lanes · year</string>
-    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/mi · %4$s</string>
 
     
 
@@ -518,26 +499,22 @@
     <string name="calendar_next_month_cd">Next month</string>
 
     <string name="tax_title">Taxes</string>
-    <string name="tax_disclaimer">Estimate only: federal tax for a single filer (no QBI deduction, credits or state tax). Not a substitute for professional tax advice.</string>
-    <string name="tax_next_quarter">Next quarter: %1$s</string>
-    <string name="tax_in_days">In %1$d days</string>
+    <string name="tax_disclaimer">Estimate only: federal income tax and self-employment tax for your filing status (no QBI deduction, credits, other income or state tax). Not a substitute for professional tax advice.</string>
     <string name="tax_income">Income</string>
-    <string name="tax_income_from_net">Tax estimate uses take-home (net) pay when a gross amount is not on the paycheck.</string>
     <string name="tax_deductions">Deductions</string>
-    <string name="tax_diesel_deduction">Diesel: -$%1$.2f</string>
-    <string name="tax_per_diem">Per Diem (%1$d days × $80 × 80%%): -$%2$.2f</string>
-    <string name="tax_total_deductions">Total deductions: -$%1$.2f</string>
+    <string name="tax_diesel_deduction">Diesel: -%1$s</string>
+    <string name="tax_per_diem">Per diem (%1$d days · 80%% of IRS rate): -%2$s</string>
+    <string name="tax_total_deductions">Total deductions: -%1$s</string>
     <string name="taxable_income">Taxable income</string>
-    <string name="tax_total_owed">Estimated tax: $%1$.2f</string>
-    <string name="tax_se_tax">Self-employment tax (15.3%% of 92.35%%): $%1$.2f</string>
-    <string name="tax_federal_tax">Federal income tax: $%1$.2f</string>
-    <string name="tax_maintenance_deduction">Maintenance: -$%1$.2f</string>
-    <string name="tax_misc_deduction">Other expenses: -$%1$.2f</string>
-    <string name="tax_net_profit">Net profit: $%1$.2f</string>
-    <string name="tax_half_se_deduction">Half of self-employment tax: -$%1$.2f</string>
-    <string name="tax_standard_deduction">Standard deduction (single, %1$d): -$%2$.2f</string>
+    <string name="tax_total_owed">Estimated tax: %1$s</string>
+    <string name="tax_se_tax">Self-employment tax (Schedule SE): %1$s</string>
+    <string name="tax_federal_tax">Federal income tax: %1$s</string>
+    <string name="tax_maintenance_deduction">Maintenance: -%1$s</string>
+    <string name="tax_misc_deduction">Other expenses: -%1$s</string>
+    <string name="tax_net_profit">Est. Schedule C profit: %1$s</string>
+    <string name="tax_half_se_deduction">Half of self-employment tax: -%1$s</string>
+    <string name="tax_standard_deduction">Standard deduction (%1$s, %2$d): -%3$s</string>
     <string name="tax_table_year_note">IRS figures not out yet for %1$d; using %2$d.</string>
-    <string name="tax_due_today">Due today</string>
 
     <string name="forecast_above">Ahead of schedule! Gross income is $%1$.0f above expected</string>
     <string name="forecast_on_track">On track</string>
@@ -1446,7 +1423,6 @@
     <string name="social_phone">Phone</string>
     <string name="goal_error_enter_amount">Enter a goal amount</string>
     <string name="per_day_suffix">/day</string>
-    <string name="map_rating_good">Good</string>
     <string name="edit_load_invalid_number">Enter a valid number</string>
     <string name="home_delete_failed">Could not delete load</string>
     <string name="ocr_image_disabled">OCR is disabled — send load or receipt text</string>
@@ -1454,7 +1430,7 @@
     <string name="settings_cd_export_csv_locked">Export CSV, requires Premium</string>
     <string name="tax_per_diem_hint">Per-diem days follow your loads. Tap a day on the calendar to add or remove it.</string>
     <string name="tax_per_diem_calendar_title">Per-diem calendar</string>
-    <string name="tax_per_diem_calendar_subtitle">On-duty days: %1$d × $%2$d</string>
+    <string name="tax_per_diem_calendar_subtitle">On-duty days: %1$d · %2$s deductible</string>
     <string name="tax_per_diem_calendar_hint">Tap a day to turn per diem on or off</string>
     <string name="tax_export_share_title">Share per-diem report</string>
     <string name="tax_export_success">Report ready: %1$s</string>
@@ -1474,8 +1450,6 @@
     <string name="tax_send_chooser_title">Send via…</string>
     <string name="tax_send_empty">Nothing to send for this year</string>
     <string name="tax_send_nothing_selected">Select at least one section to send.</string>
-    <string name="map_rating_bad">Poor</string>
-    <string name="map_rating_neutral">Neutral</string>
     <string name="map_rating_no_data">No data</string>
     <string name="equipment_type_label">Equipment type (optional)</string>
     <string name="equipment_filter_all">All</string>
@@ -1488,7 +1462,6 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Other</string>
-    <string name="map_rating_format">Rating: %1$s</string>
     <string name="notification_permission_rationale">TruckerLoad can notify you about paychecks, diesel, and maintenance. Allow notifications in the next step.</string>
     <string name="notification_permission_not_now">Not now</string>
     <string name="notification_permission_continue">Continue</string>
@@ -1604,10 +1577,6 @@
     <string name="finance_fuel_analytics_price_per_liter">$%1$s/L</string>
     <string name="finance_fuel_analytics_per_100_km">Per 100 km: $%1$s</string>
     <string name="home_stats_header_km">%1$d loads total  •  $%2$.0f  •  %3$.0f km  •  %4$s avg RPM</string>
-    <string name="map_my_rates_hint_km">Map: avg $/km outbound by state. Tap a state for recent rates.</string>
-    <string name="map_crowd_state_avg_km">Avg RPM: $%1$s/km · %2$s</string>
-    <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
-    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
     <string name="settings_red_threshold_short_km">Red $/km</string>
     <string name="settings_green_threshold_short_km">Green $/km</string>
     <string name="rpm_legend_red_km">Low: under \$%1$.2f per kilometer</string>

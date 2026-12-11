@@ -206,7 +206,7 @@
     <string name="nav_weekly_goal">Meta</string>
     <string name="nav_logbook">Cargas</string>
     <string name="drawer_reports">Mis números</string>
-    <string name="drawer_map">Mapa</string>
+    <string name="drawer_map">Mapa de tarifas</string>
     
 <string name="drawer_documents">Galería</string>
     <string name="drawer_about">Acerca de la app</string>
@@ -230,8 +230,8 @@
     <string name="about_guide_tax_body">Menú → Impuestos: un estimado trimestral a partir del bruto de las cargas, deducción de diésel y per diem ($80/día, deducible al 80%). Es una guía, no asesoría fiscal.</string>
     <string name="about_guide_reports_title">8. Mis números</string>
     <string name="about_guide_reports_body">Menú → Mis números: neto operativo estimado (bruto menos combustible, gastos propios y mantenimiento), MPG y costo por milla, ingresos por semana y ruta, pagos para comparar y exportación CSV.</string>
-    <string name="about_guide_map_title">9. Mapa</string>
-    <string name="about_guide_map_body">Menú → Mapa: tu RPM por estado de origen de la semana, mes o año. Toca un estado para ver tarifas recientes y las mejores lanes.</string>
+    <string name="about_guide_map_title">9. Mapa de tarifas</string>
+    <string name="about_guide_map_body">Menú → Mapa de tarifas: tu $/mi por estado de carga (Salidas) o de entrega (Llegadas) en la semana, el mes, el trimestre, el año a la fecha o todo. Los colores comparan cada estado con tu propio promedio. Toca un estado para ver totales y cargas recientes.</string>
     <string name="about_guide_docs_title">10. Galería, cámara y escáner</string>
     <string name="about_guide_docs_body">Galería guarda las fotos y los escaneos de cada carga: abrir, compartir o eliminar. Desde una tarjeta de carga o el widget puedes tomar una foto o escanear un documento y adjuntarlo a una carga de esta semana.</string>
     <string name="about_guide_tools_title">11. Mantenimiento</string>
@@ -495,25 +495,6 @@
     <string name="map_expand_fullscreen">Abrir mapa a pantalla completa</string>
     <string name="map_period_week">Semana</string>
     <string name="map_period_month">Mes</string>
-    <string name="map_period_year">Año</string>
-    <string name="map_subtitle_period_week">Mi RPM · semana · %1$s</string>
-    <string name="map_subtitle_period_month">Mi RPM · mes · %1$s</string>
-    <string name="map_subtitle_period_year">Mi RPM · año · %1$s</string>
-    <string name="map_my_rates_hint">Mapa: promedio $/mi de salida por estado. Toca un estado para ver tarifas recientes.</string>
-    <string name="map_crowd_state_header">%1$s (%2$s) — tu salida</string>
-    <string name="map_crowd_state_avg">RPM prom.: $%1$s/mi · %2$s</string>
-    <string name="map_crowd_recent_title">Tarifas recientes desde este estado</string>
-    <string name="map_crowd_recent_empty_week">No hay cargas desde este estado esta semana.</string>
-    <string name="map_crowd_recent_empty_month">No hay cargas desde este estado este mes.</string>
-    <string name="map_crowd_recent_empty_year">No hay cargas desde este estado este año.</string>
-    <string name="map_my_recent_row">%1$s → %2$s · $%3$s/mi · %4$s</string>
-    <string name="map_crowd_age_minutes">hace %1$d min</string>
-    <string name="map_crowd_age_hours">hace %1$d h</string>
-    <string name="map_crowd_age_days">hace %1$d d</string>
-    <string name="map_crowd_top_lanes_week">Mejores lanes · semana</string>
-    <string name="map_crowd_top_lanes_month">Mejores lanes · mes</string>
-    <string name="map_crowd_top_lanes_year">Mejores lanes · año</string>
-    <string name="map_crowd_lane_row">%1$s → %2$s · $%3$s/mi · %4$s</string>
 
     
 
@@ -521,26 +502,22 @@
     <string name="calendar_next_month_cd">Mes siguiente</string>
 
     <string name="tax_title">Impuestos</string>
-    <string name="tax_disclaimer">Solo un estimado: impuesto federal, declarante soltero (sin deducción QBI, créditos ni impuesto estatal). No sustituye asesoría fiscal profesional.</string>
-    <string name="tax_next_quarter">Próximo trimestre: %1$s</string>
-    <string name="tax_in_days">En %1$d días</string>
+    <string name="tax_disclaimer">Solo un estimado: impuesto federal sobre la renta y de autoempleo según tu estado civil tributario (sin deducción QBI, créditos, otros ingresos ni impuesto estatal). No sustituye asesoría fiscal profesional.</string>
     <string name="tax_income">Ingresos</string>
-    <string name="tax_income_from_net">La estimación de impuestos usa el pago neto (en mano) cuando el cheque no incluye el importe bruto.</string>
     <string name="tax_deductions">Deducciones</string>
-    <string name="tax_diesel_deduction">Diésel: -$%1$.2f</string>
-    <string name="tax_per_diem">Per Diem (%1$d días × $80 × 80%%): -$%2$.2f</string>
-    <string name="tax_total_deductions">Deducciones totales: -$%1$.2f</string>
+    <string name="tax_diesel_deduction">Diésel: -%1$s</string>
+    <string name="tax_per_diem">Per diem (%1$d días · 80%% de la tarifa IRS): -%2$s</string>
+    <string name="tax_total_deductions">Total de deducciones: -%1$s</string>
     <string name="taxable_income">Ingreso gravable</string>
-    <string name="tax_total_owed">Impuesto estimado: $%1$.2f</string>
-    <string name="tax_se_tax">Impuesto de autoempleo (15.3%% del 92.35%%): $%1$.2f</string>
-    <string name="tax_federal_tax">Impuesto federal sobre la renta: $%1$.2f</string>
-    <string name="tax_maintenance_deduction">Mantenimiento: -$%1$.2f</string>
-    <string name="tax_misc_deduction">Otros gastos: -$%1$.2f</string>
-    <string name="tax_net_profit">Ganancia neta: $%1$.2f</string>
-    <string name="tax_half_se_deduction">Mitad del impuesto de autoempleo: -$%1$.2f</string>
-    <string name="tax_standard_deduction">Deducción estándar (soltero, %1$d): -$%2$.2f</string>
+    <string name="tax_total_owed">Impuesto estimado: %1$s</string>
+    <string name="tax_se_tax">Impuesto de autoempleo (Schedule SE): %1$s</string>
+    <string name="tax_federal_tax">Impuesto federal sobre la renta: %1$s</string>
+    <string name="tax_maintenance_deduction">Mantenimiento: -%1$s</string>
+    <string name="tax_misc_deduction">Otros gastos: -%1$s</string>
+    <string name="tax_net_profit">Ganancia est. Schedule C: %1$s</string>
+    <string name="tax_half_se_deduction">Mitad del impuesto de autoempleo: -%1$s</string>
+    <string name="tax_standard_deduction">Deducción estándar (%1$s, %2$d): -%3$s</string>
     <string name="tax_table_year_note">Las cifras del IRS para %1$d aún no salen, se usa %2$d.</string>
-    <string name="tax_due_today">Vence hoy</string>
 
     <string name="forecast_above">¡Adelantado al plan! El ingreso bruto está $%1$.0f por encima de lo esperado</string>
     <string name="forecast_on_track">Al ritmo</string>
@@ -1456,7 +1433,6 @@
     <string name="social_phone">Teléfono</string>
     <string name="goal_error_enter_amount">Ingresa un monto de meta</string>
     <string name="per_day_suffix">/día</string>
-    <string name="map_rating_good">Bueno</string>
     <string name="edit_load_invalid_number">Ingresa un número válido</string>
     <string name="home_delete_failed">No se pudo eliminar la carga</string>
     <string name="ocr_image_disabled">OCR está desactivado: envía el texto de la carga o el recibo</string>
@@ -1464,7 +1440,7 @@
     <string name="settings_cd_export_csv_locked">Exportar CSV, requiere Premium</string>
     <string name="tax_per_diem_hint">Los días de per diem siguen tus cargas. Toca un día en el calendario para agregarlo o quitarlo.</string>
     <string name="tax_per_diem_calendar_title">Calendario de per diem</string>
-    <string name="tax_per_diem_calendar_subtitle">Días en servicio: %1$d × $%2$d</string>
+    <string name="tax_per_diem_calendar_subtitle">Días en ruta: %1$d · %2$s deducible</string>
     <string name="tax_per_diem_calendar_hint">Toca un día para activar o desactivar el per diem</string>
     <string name="tax_export_share_title">Compartir informe de per diem</string>
     <string name="tax_export_success">Informe listo: %1$s</string>
@@ -1484,8 +1460,6 @@
     <string name="tax_send_chooser_title">Enviar por…</string>
     <string name="tax_send_empty">Nada que enviar de este año</string>
     <string name="tax_send_nothing_selected">Selecciona al menos una sección para enviar.</string>
-    <string name="map_rating_bad">Malo</string>
-    <string name="map_rating_neutral">Neutral</string>
     <string name="map_rating_no_data">Sin datos</string>
     <string name="equipment_type_label">Tipo de equipo (opcional)</string>
     <string name="equipment_filter_all">Todos</string>
@@ -1498,7 +1472,6 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Otro</string>
-    <string name="map_rating_format">Calificación: %1$s</string>
     <string name="notification_permission_rationale">TruckerLoad puede avisarte sobre pagos, diésel y mantenimiento. Permite las notificaciones en el siguiente paso.</string>
     <string name="notification_permission_not_now">Ahora no</string>
     <string name="notification_permission_continue">Continuar</string>
@@ -1614,10 +1587,6 @@
     <string name="finance_fuel_analytics_price_per_liter">$%1$s/L</string>
     <string name="finance_fuel_analytics_per_100_km">Por 100 km: $%1$s</string>
     <string name="home_stats_header_km">%1$d cargas en total  •  $%2$.0f  •  %3$.0f km  •  %4$s RPM medio</string>
-    <string name="map_my_rates_hint_km">Mapa: promedio $/km de salida por estado. Toca un estado para ver tarifas recientes.</string>
-    <string name="map_crowd_state_avg_km">RPM medio: $%1$s/km · %2$s</string>
-    <string name="map_my_recent_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
-    <string name="map_crowd_lane_row_km">%1$s → %2$s · $%3$s/km · %4$s</string>
     <string name="settings_red_threshold_short_km">Rojo $/km</string>
     <string name="settings_green_threshold_short_km">Verde $/km</string>
     <string name="rpm_legend_red_km">Bajo: menos de \$%1$.2f por kilómetro</string>

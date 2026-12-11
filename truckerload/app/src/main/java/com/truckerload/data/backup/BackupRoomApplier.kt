@@ -7,6 +7,7 @@ import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.local.entities.PaycheckOffDutyWeekEntity
 import com.truckerload.data.local.toEntity
 import com.truckerload.data.repository.LoadRepository
+import com.truckerload.data.repository.TaxProfileCodec
 
 /**
  * Shared full-replace restore used by local backup import and cloud full hydration.
@@ -66,10 +67,10 @@ object BackupRoomApplier {
     }
 
     /**
-     * Tables that older files did not carry. A null list means "not in this file": the local
-     * rows stay. Photo and scan records are merged, never wiped, and a record that points at a
-     * load the file does not restore is kept unlinked instead of dropped.
+     * Tables that older files did not carry. A null list means "not in this file": the local rows stay.
+     * Photo and scan records are merged, never wiped; a record whose load is not restored stays unlinked.
      */
+    @Suppress("CyclomaticComplexMethod")
     private suspend fun applyExtrasInsideTransaction(
         db: AppDatabase,
         backup: BackupData,
@@ -83,6 +84,11 @@ object BackupRoomApplier {
         backup.perDiemOverrides?.let { rows ->
             db.perDiemDayOverrideDao().deleteAll()
             rows.forEach { db.perDiemDayOverrideDao().upsert(it.toEntity()) }
+        }
+        backup.taxProfile?.let { db.taxDao().upsertProfile(TaxProfileCodec.toEntity(it.toSettings())) }
+        backup.taxPayments?.let { rows ->
+            db.taxDao().deleteAllPayments()
+            rows.filter { it.isValid }.forEach { db.taxDao().upsertPayment(TaxProfileCodec.toEntity(it.toPayment())) }
         }
         backup.photos?.forEach { photo ->
             if (photo.id.isBlank()) return@forEach
