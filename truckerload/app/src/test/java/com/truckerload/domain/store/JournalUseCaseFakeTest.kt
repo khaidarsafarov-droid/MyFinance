@@ -171,6 +171,6 @@ class JournalUseCaseFakeTest {
         hasPaycheck = paycheck > 0,
         dieselAmount = 0.0,
         hasDiesel = false,
-        netProfit = paycheck,
+        estOperatingNetCents = (loadRate * 100).toLong(),
     )
 }

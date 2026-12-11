@@ -6,10 +6,12 @@ import androidx.lifecycle.viewModelScope
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PhotoRepository
 import com.truckerload.data.repository.ScanRepository
+import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.reloadList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import java.io.File
 import javax.inject.Inject
 
 data class GalleryUiState(
@@ -99,5 +102,23 @@ class GalleryViewModel @Inject constructor(
 
     fun setQuery(query: String) {
         controls.update { it.copy(query = query) }
+    }
+
+    /** Saves a shared paper into the existing scans gallery under truck or other. */
+    fun storeSharedScan(file: File, displayName: String, category: ScanDocumentCategory) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                scanRepository.saveScan(
+                    fileName = displayName,
+                    filePath = file.absolutePath,
+                    timestamp = System.currentTimeMillis(),
+                    fileSizeBytes = file.length(),
+                    pageCount = 1,
+                    ocrText = "",
+                    category = category.name,
+                )
+            }
+            setTab(GalleryKind.SCANS)
+        }
     }
 }

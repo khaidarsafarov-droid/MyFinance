@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="load_detail_p0_cancel_body">Le chargement reste dans votre journal. Le tarif devient le paiement TONU, les miles chargés passent à 0, le trajet à vide reste. Vous pourrez le restaurer.</string>
+    <string name="load_detail_p0_tonu_error">Saisissez un montant valide</string>
+    <string name="load_detail_p0_deadhead_error">Saisissez une distance valide</string>
+    <string name="load_detail_p0_more_actions">Autres actions</string>
+</resources>

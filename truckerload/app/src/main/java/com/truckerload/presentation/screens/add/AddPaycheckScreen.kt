@@ -7,11 +7,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,38 +37,45 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.parser.DecimalInput
+import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.components.TlOutlinedButton
+import com.truckerload.presentation.components.blurGate
+import com.truckerload.presentation.components.errorSupport
+import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.formKeyboardActions
+import com.truckerload.presentation.components.rememberBlurGate
+import com.truckerload.presentation.components.rememberFormBack
 import com.truckerload.presentation.icons.AppIcons
-import com.truckerload.presentation.components.TlTextButton as TextButton
+import com.truckerload.presentation.screens.paycheck.PaycheckDetailInputs
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.BentoGlassCard
-import com.truckerload.presentation.components.formKeyboard
-import com.truckerload.presentation.components.formKeyboardActions
-import com.truckerload.presentation.components.blurGate
-import com.truckerload.presentation.components.errorSupport
-import com.truckerload.presentation.components.rememberBlurGate
-import com.truckerload.presentation.components.rememberFormBack
-import com.truckerload.utils.FieldErrors
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.MoneyFormat
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.contentUri
+import com.truckerload.utils.FieldErrors
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
 import com.truckerload.utils.formatDateTimeForDisplay
 import com.truckerload.utils.formatIsoDate
 import com.truckerload.utils.getWeekRange
-import com.truckerload.domain.parser.DecimalInput
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddPaycheckScreen(
-    onSaved: () -> Unit,
-    onBack: () -> Unit,
-) {
+@Suppress("LongMethod")
+fun AddPaycheckScreen(onSaved: () -> Unit, onBack: () -> Unit) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
     val viewModel: AddPaycheckViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    ShareHandoffEffect(ShareImportDestination.ADD_PAYCHECK) { files ->
+        val file = files.firstOrNull() ?: return@ShareHandoffEffect
+        val uri = file.contentUri(context) ?: return@ShareHandoffEffect
+        viewModel.importFile(uri, file.mime)
+    }
     val requestBack = rememberFormBack(isDirty = uiState.isDirty, onBack = onBack)
     val amountGate = rememberBlurGate()
     val amountFocus = remember { FocusRequester() }
@@ -87,7 +95,6 @@ fun AddPaycheckScreen(
             viewModel.importFile(uri, null)
         }
     }
-
 
     LaunchedEffect(uiState.saved) {
         if (uiState.saved) {
@@ -114,9 +121,10 @@ fun AddPaycheckScreen(
             onConfirm = viewModel::setRecordedTime,
         )
     }
-    uiState.pendingReplace?.let { prompt ->
-        PaycheckReplaceDialog(
+    uiState.pendingDuplicate?.let { prompt ->
+        PaycheckDuplicateDialog(
             prompt = prompt,
+            onAddAnyway = viewModel::confirmAddAnyway,
             onReplace = viewModel::confirmReplace,
             onCancel = viewModel::cancelReplace,
         )
@@ -235,16 +243,11 @@ fun AddPaycheckScreen(
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
-                Text(
-                    stringResource(R.string.add_paycheck_telegram_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tc.TextSecondary,
-                    modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
-                )
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = uiState.amountText,
                     onValueChange = viewModel::setAmountText,
-                    label = { Text(stringResource(R.string.common_enter_amount)) },
+                    label = { Text(stringResource(R.string.paycheck_net_amount)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = UiDimens.InputMinHeight)
@@ -267,6 +270,17 @@ fun AddPaycheckScreen(
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
+                Text(
+                    stringResource(R.string.paycheck_statement_details),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = tc.TextPrimary,
+                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                )
+                PaycheckDetailInputs(
+                    details = uiState.details,
+                    error = uiState.detailError,
+                    onChange = viewModel::updateDetails,
+                )
                 val last = uiState.lastAmount
                 if (last != null && uiState.amountText.isBlank()) {
                     TextButton(

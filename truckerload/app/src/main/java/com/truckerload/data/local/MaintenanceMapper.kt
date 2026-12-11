@@ -1,6 +1,10 @@
 package com.truckerload.data.local
 
 import com.truckerload.data.local.entities.MaintenanceArchiveEntity
+import com.truckerload.data.local.entities.MaintenancePhotoEntity
+import com.truckerload.data.local.entities.OdometerCalibrationEntity
+import com.truckerload.domain.model.OdometerCalibration
+import com.truckerload.domain.model.MaintenanceVisitPhoto
 import com.truckerload.data.local.entities.MaintenanceTaskEntity
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.MaintenanceArchiveEntry
@@ -18,6 +22,7 @@ fun MaintenanceTaskEntity.toDomain(): MaintenanceTask =
         odometerAtStart = odometerAtStart,
         dueDate = dueDate,
         repeatIntervalDays = repeatIntervalDays,
+        snoozeMiles = snoozeMiles,
         isCompleted = isCompleted,
         completedAt = completedAt,
         notifiedAt = notifiedAt,
@@ -35,6 +40,7 @@ fun MaintenanceTask.toEntity(): MaintenanceTaskEntity =
         odometerAtStart = odometerAtStart,
         dueDate = dueDate,
         repeatIntervalDays = repeatIntervalDays,
+        snoozeMiles = snoozeMiles,
         isCompleted = isCompleted,
         completedAt = completedAt,
         notifiedAt = notifiedAt,
@@ -52,6 +58,8 @@ fun MaintenanceArchiveEntity.toDomain(): MaintenanceArchiveEntry =
         photoPath = photoPath,
         ocrText = ocrText,
         createdAt = createdAt,
+        odometer = odometer,
+        category = category,
     )
 
 fun MaintenanceArchiveEntry.toEntity(): MaintenanceArchiveEntity =
@@ -64,4 +72,13 @@ fun MaintenanceArchiveEntry.toEntity(): MaintenanceArchiveEntity =
         photoPath = photoPath,
         ocrText = ocrText,
         createdAt = createdAt,
+        odometer = odometer,
+        category = category,
     )
+
+fun MaintenancePhotoEntity.toDomain(): MaintenanceVisitPhoto =
+    MaintenanceVisitPhoto(id = id, visitCreatedAt = visitCreatedAt, path = path, addedAt = addedAt)
+
+fun OdometerCalibrationEntity.toDomain(): OdometerCalibration = OdometerCalibration(value = value, at = at)
+
+fun OdometerCalibration.toEntity(): OdometerCalibrationEntity = OdometerCalibrationEntity(value = value, at = at)

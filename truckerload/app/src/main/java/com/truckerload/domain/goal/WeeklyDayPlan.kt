@@ -21,6 +21,8 @@ data class DayPlanRow(
     val planFraction: Float,
     /** Fill-in amount for an empty future day, so the card can sum to the goal. */
     val needed: Money = Money.ZERO,
+    /** Marked by the driver as a day off / 34-hour reset: no norm, no minus, no fill-in. */
+    val offDay: Boolean = false,
 )
 
 /**
@@ -35,19 +37,24 @@ object WeeklyDayPlan {
      */
     fun dailyNorm(targetAmount: Money): Money = targetAmount.dividedBy(7)
 
+    /** Goal ÷ work days in the week (days not marked off), at least one. */
+    fun dailyNorm(targetAmount: Money, workDays: Int): Money = targetAmount.dividedBy(workDays.coerceIn(1, 7))
+
+    @Suppress("LongParameterList") // Pure inputs; a wrapper type would only move the list.
     fun rows(
         weekStart: LocalDate,
         today: LocalDate,
         grossCentsByDate: Map<LocalDate, Long>,
         dailyPlanNorm: Money,
         targetAmount: Money,
+        offDates: Set<LocalDate> = emptySet(),
     ): List<DayPlanRow> {
         val dates = (0..6).map { offset -> weekStart.plusDays(offset.toLong()) }
         val grosses = dates.map { date -> Money.fromCents(grossCentsByDate[date] ?: 0L) }
         val weekGross = grosses.fold(Money.ZERO, Money::plus)
         val fill = (targetAmount - weekGross).coerceAtLeast(Money.ZERO)
         val uncovered = dates.mapIndexedNotNull { index, date ->
-            index.takeIf { date.isAfter(today) && grosses[index].cents == 0L }
+            index.takeIf { date.isAfter(today) && grosses[index].cents == 0L && date !in offDates }
         }
         val uncoveredDates = uncovered.map { dates[it] }
         val neededByDate = WeeklyDayAllocation.splitCents(fill.cents, uncoveredDates)
@@ -72,6 +79,7 @@ object WeeklyDayPlan {
                 planPercent = percentOf(gross, dailyPlanNorm),
                 planFraction = fractionOf(gross, dailyPlanNorm),
                 needed = Money.fromCents(neededByDate[date] ?: 0L),
+                offDay = date in offDates,
             )
         }
     }

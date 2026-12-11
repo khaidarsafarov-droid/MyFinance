@@ -10,6 +10,7 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.MiscExpenseRepository
 import com.truckerload.data.repository.account.DriverProfessionalRepository
 import com.truckerload.di.UserId
+import com.truckerload.domain.finance.FinanceMath
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.report.PeriodReportAssembler
@@ -43,6 +44,7 @@ class PeriodReportViewModel @Inject constructor(
     private val professionalRepository: DriverProfessionalRepository,
     @param:UserId private val userId: String,
     private val goalStore: WeeklyProfitGoalStore,
+    private val financeRecords: com.truckerload.data.repository.FinanceRecordsRepository,
     private val app: Application,
 ) : ViewModel() {
 
@@ -54,14 +56,14 @@ class PeriodReportViewModel @Inject constructor(
     private val _preparing = MutableStateFlow(false)
     val preparing: StateFlow<Boolean> = _preparing.asStateFlow()
 
-    fun share(state: HomeUiState, driverName: String, format: PeriodReportFormat) {
+    fun share(state: HomeUiState, driverName: String, format: PeriodReportFormat, includeMaintenance: Boolean = true) {
         if (!sharing.compareAndSet(false, true)) return
         viewModelScope.launch {
             _error.value = null
             _preparing.value = true
             try {
                 runCatching {
-                    withContext(Dispatchers.IO) { prepare(state, driverName, format) }
+                    withContext(Dispatchers.IO) { prepare(state, driverName, format, includeMaintenance) }
                 }.onSuccess { ready ->
                     _shareReady.value = ready
                 }.onFailure { error ->
@@ -83,18 +85,24 @@ class PeriodReportViewModel @Inject constructor(
         _error.value = null
     }
 
-    private suspend fun prepare(state: HomeUiState, driverName: String, format: PeriodReportFormat): PeriodReportReady {
+    private suspend fun prepare(
+        state: HomeUiState,
+        driverName: String,
+        format: PeriodReportFormat,
+        includeMaintenance: Boolean,
+    ): PeriodReportReady {
         val locale = Locale.getDefault()
         val numbers = periodReportNumbers(locale, app)
         val labels = periodReportLabels(app)
-        val window = PeriodReportWindowResolver.resolve(state.toPeriodSelection())
+        val resolved = PeriodReportWindowResolver.resolve(state.toPeriodSelection())
+        val window = resolved.copy(includeMaintenance = resolved.includeMaintenance && includeMaintenance)
         val periodLabel = PeriodReportWindowResolver.label(
             window = window,
             locale = locale,
             formatDate = numbers.date,
             templates = periodReportTemplates(app),
         )
-        val goal = if (window.includeWeeklyGoal) Money.fromDollars(goalStore.getGoal()) else null
+        val goal = if (window.includeWeeklyGoal) goalFor(window, Money.fromDollars(goalStore.getGoal())) else null
         val draft = PeriodReportAssembler.assemble(
             loads = loadsFor(window),
             diesel = if (window.includeFuel) dieselRepository.getAllDieselOnce() else emptyList(),
@@ -111,6 +119,7 @@ class PeriodReportViewModel @Inject constructor(
             goal = goal,
             labels = labels,
             numbers = numbers,
+            maintenance = if (window.includeMaintenance) financeRecords.once().maintenance else emptyList(),
         )
         val report = PeriodReportBuilder.build(draft, labels, numbers)
         val subject = "${labels.appName} — ${labels.title}"
@@ -144,28 +153,19 @@ class PeriodReportViewModel @Inject constructor(
         professionalRepository.getOwn(userId)?.companyName?.trim().orEmpty()
     }.getOrDefault("")
 
+    /** Loads by business date inside the window (the assembler filters); disputes stay a list of their own. */
     private suspend fun loadsFor(window: PeriodReportWindow): List<Load> = when (window.kind) {
-        PeriodReportKind.WEEK ->
-            loadRepository.getLoadsByWeek(requireNotNull(window.weekNumber), requireNotNull(window.weekYear)).first()
+        PeriodReportKind.DISPUTES -> loadRepository.getAllLoadsOnce().filter { it.isDispute }
+        else -> loadRepository.getAllLoadsOnce()
+    }
 
-        PeriodReportKind.MONTH, PeriodReportKind.DAY ->
-            loadRepository.getLoadsOverlappingRange(
-                requireNotNull(window.start).toString(),
-                requireNotNull(window.end).toString(),
-            ).first()
-
-        PeriodReportKind.DISPUTES ->
-            loadRepository.getAllLoadsOnce().filter { it.isDispute }
-
-        PeriodReportKind.ALL -> {
-            val start = window.start
-            val end = window.end
-            if (start != null && end != null) {
-                loadRepository.getLoadsByDateRangeOnce(start.toString(), end.toString())
-            } else {
-                loadRepository.getAllLoadsOnce()
-            }
-        }
+    /** Week: the weekly goal. Month: weekly goal x days / 7 (same as iOS). */
+    @Suppress("ReturnCount")
+    private fun goalFor(window: PeriodReportWindow, weekly: Money): Money {
+        if (window.kind != PeriodReportKind.MONTH) return weekly
+        val start = window.start ?: return weekly
+        val days = java.time.temporal.ChronoUnit.DAYS.between(start, window.end ?: start) + 1
+        return Money.fromCents(FinanceMath.divHalfAway(weekly.cents * days, DAYS_IN_WEEK))
     }
 
     private fun fileKey(window: PeriodReportWindow): String = when (window.kind) {
@@ -187,3 +187,5 @@ private fun HomeUiState.toPeriodSelection(): PeriodReportSelection = PeriodRepor
     selectedMonthLabel = selectedMonthLabel,
     selectedYear = selectedYear,
 )
+
+private const val DAYS_IN_WEEK = 7L

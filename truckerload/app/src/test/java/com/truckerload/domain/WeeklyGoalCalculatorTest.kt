@@ -23,10 +23,10 @@ class WeeklyGoalCalculatorTest {
     fun `calculate keeps the real percent when gross exceeds the goal`() {
         val progress = WeeklyGoalCalculator.calculate(
             targetAmount = Money.fromDollars(1_000.0),
-            weekLoads = emptyList(),
+            weekLoads = listOf(grossLoad(1_300.0)),
             weekNumber = 1,
             year = 2020,
-            sqlYield = WeekYieldSnapshot(totalGross = Money.fromDollars(1_300.0), totalActiveDays = 0.0),
+            sqlYield = WeekYieldSnapshot(totalGross = Money.fromDollars(9_000.0), totalActiveDays = 0.0),
         )
         assertEquals(130f, progress.progressPercent, 0.01f)
         assertEquals(Money.fromDollars(1_300.0), progress.currentGross)
@@ -41,6 +41,28 @@ class WeeklyGoalCalculatorTest {
             sqlYield = WeekYieldSnapshot(totalGross = Money.fromDollars(1_300.0), totalActiveDays = 0.0),
         )
         assertEquals(0f, emptyGoal.progressPercent, 0.01f)
+        assertEquals(Money.ZERO, emptyGoal.currentGross)
+    }
+
+    @Test
+    fun `gross follows loads when a stored sql yield is higher`() {
+        val reduced = WeeklyGoalCalculator.calculate(
+            targetAmount = Money.fromDollars(5_000.0),
+            weekLoads = listOf(grossLoad(400.0)),
+            weekNumber = 24,
+            year = 2026,
+            sqlYield = WeekYieldSnapshot(totalGross = Money.fromDollars(2_500.0), totalActiveDays = 3.0),
+        )
+        assertEquals(Money.fromDollars(400.0), reduced.currentGross)
+
+        val deleted = WeeklyGoalCalculator.calculate(
+            targetAmount = Money.fromDollars(5_000.0),
+            weekLoads = emptyList(),
+            weekNumber = 24,
+            year = 2026,
+            sqlYield = WeekYieldSnapshot(totalGross = Money.fromDollars(2_500.0), totalActiveDays = 3.0),
+        )
+        assertEquals(Money.ZERO, deleted.currentGross)
     }
 
     @Test
@@ -228,4 +250,21 @@ class WeeklyGoalCalculatorTest {
             com.truckerload.utils.AppTime.millis = previous
         }
     }
+
+    private fun grossLoad(dollars: Double) = Load(
+        id = "gross",
+        tripId = "T-gross",
+        date = "2026-06-10",
+        totalRate = Money.fromDollars(dollars),
+        totalMiles = 100.0,
+        pointA = "Austin, TX",
+        pointB = "Dallas, TX",
+        puCount = 1,
+        delCount = 1,
+        weekNumber = 24,
+        year = 2026,
+        rawMessage = "",
+        parsedAt = 1L,
+        updatedAt = 1L,
+    )
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="load_alarm_exact_denied_title">Alarmes exactes désactivées</string>
+    <string name="load_alarm_exact_denied_body">TruckoRig n\'a pas réglé cette alarme de cueillette. Sans alarmes exactes, Android peut la retarder d\'une heure pendant que le téléphone dort, donc aucune alarme n\'a été réglée.</string>
+    <string name="load_alarm_exact_denied_settings">Autoriser les alarmes exactes</string>
+    <string name="load_alarm_exact_settings_failed">Impossible d\'ouvrir les réglages des alarmes exactes</string>
+    <string name="load_alarm_at_time">Alarme : %1$s</string>
+    <string name="load_alarm_option_with_time">%1$s (%2$s)</string>
+    <string name="load_alarm_missed_title">La cueillette approche</string>
+    <string name="load_alarm_missed_body">L\'heure du rappel est déjà passée. Chargement %1$s — début %2$s.</string>
+    <string name="load_alarm_missed_body_no_trip">L\'heure du rappel est déjà passée. Cueillette : %1$s.</string>
+</resources>

@@ -179,7 +179,9 @@ internal fun HomeWeekHero(
                         color = muted,
                         modifier = Modifier.padding(top = 2.dp),
                     )
-                } else if (weeklyGoal <= 0.0 && gross.isPositive()) {
+                }
+                if (isThisWeek) HomeWeekEstNet(muted)
+                if (!showGoal && weeklyGoal <= 0.0 && gross.isPositive()) {
                     Text(
                         text = stringResource(R.string.ux_next_set_goal),
                         style = MaterialTheme.typography.bodyMedium,
@@ -386,4 +388,19 @@ private fun HeroStat(label: String, value: String, onHero: Color, muted: Color) 
             modifier = Modifier.padding(top = 2.dp),
         )
     }
+}
+
+/** Gross stays the hero; "Est. net $X" only once the week has a cost record. */
+@Composable
+private fun HomeWeekEstNet(color: androidx.compose.ui.graphics.Color) {
+    val cents = LocalHomeWeekNetCents.current ?: return
+    Text(
+        text = stringResource(
+            R.string.home_week_est_net,
+            MoneyFormat.formatCurrency(Money.fromCents(cents), decimals = 0),
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = color,
+        modifier = Modifier.padding(top = 2.dp),
+    )
 }

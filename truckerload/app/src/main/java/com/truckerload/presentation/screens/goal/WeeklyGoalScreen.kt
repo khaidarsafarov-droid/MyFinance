@@ -2,15 +2,14 @@ package com.truckerload.presentation.screens.goal
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,68 +17,46 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.truckerload.R
 import com.truckerload.domain.goal.DayPlanRow
+import com.truckerload.domain.goal.GoalHeadline
+import com.truckerload.domain.goal.GoalNetMath
+import com.truckerload.domain.goal.GoalPlanTools
+import com.truckerload.domain.goal.GoalViewMode
 import com.truckerload.domain.goal.PaceStatus
 import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.components.WeeklyGoalSkeleton
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
-import com.truckerload.presentation.premium.PremiumTeaserCard
-import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.focusAfterNavigate
 import com.truckerload.presentation.utils.useNavigationRail
+import com.truckerload.presentation.utils.useTwoPaneLayout
 import com.truckerload.utils.FeedbackManager
 import com.truckerload.utils.GoalCelebrationStore
-import androidx.compose.ui.platform.LocalContext
+import java.time.LocalDate
 
 @Composable
 fun WeeklyGoalScreen(motionSettled: Boolean = true) {
-    val context = LocalContext.current
     val viewModel: GoalViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val progress = uiState.progress
     LaunchedEffect(motionSettled) {
         if (motionSettled) viewModel.onMotionSettled()
     }
-    LaunchedEffect(
-        motionSettled,
-        progress?.paceStatus,
-        progress?.weekNumber,
-        progress?.year,
-        progress?.targetAmount,
-    ) {
-        if (!motionSettled) return@LaunchedEffect
-        val current = progress ?: return@LaunchedEffect
-        if (current.paceStatus == PaceStatus.GOAL_MET &&
-            !GoalCelebrationStore.wasCelebrated(
-                context,
-                current.weekNumber,
-                current.year,
-                current.targetAmount.cents / 100.0,
-            )
-        ) {
-            GoalCelebrationStore.markCelebrated(
-                context,
-                current.weekNumber,
-                current.year,
-                current.targetAmount.cents / 100.0,
-            )
-            FeedbackManager.onGoalReached()
-        }
-    }
+    GoalCelebrationEffect(motionSettled, progress, uiState.viewingCurrentWeek)
 
-    val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
+    // Same contextual paywall the rest of the app opens from a teaser. The goal
+    // numbers stay free; pace, day plan, and after-diesel open this overlay.
     var paywallOpen by remember { mutableStateOf(false) }
     if (paywallOpen) {
         PremiumPaywallOverlay(PremiumFeature.WEEKLY_GOAL, onDismiss = { paywallOpen = false })
     }
+    val goalPremium = rememberGoalPremium { paywallOpen = true }
     val brand = LocalBrandPalette.current
     // Phone chrome already applies the status-bar inset. A second scaffold inset
     // would leave a page-colored band above the hero.
@@ -112,8 +89,22 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
             onSaveGoal = viewModel::saveGoal,
             onCancelEdit = viewModel::cancelEditingGoal,
             onSuggestedGoal = viewModel::applySuggestedGoal,
-            paceUnlocked = premium.allows(PremiumFeature.WEEKLY_GOAL),
-            onOpenPremium = { paywallOpen = true },
+            lastWeekGross = uiState.lastWeekGross,
+            onQuickGoal = viewModel::saveGoalAmount,
+            basis = uiState.basis,
+            onModeChange = viewModel::setViewMode,
+            fixedCostsInput = uiState.fixedCostsInput,
+            onFixedCostsChange = viewModel::onFixedCostsInputChange,
+            onNudgesChange = viewModel::setNudgesEnabled,
+            premium = goalPremium,
+            tools = uiState.tools,
+            onToggleOffDay = viewModel::toggleOffDay,
+            paging = GoalWeekPaging(
+                viewingCurrentWeek = uiState.viewingCurrentWeek,
+                onPreviousWeek = { viewModel.stepWeek(-1) },
+                onNextWeek = { viewModel.stepWeek(1) },
+                onBackToCurrentWeek = viewModel::backToCurrentWeek,
+            ),
             modifier = Modifier
                 .fillMaxSize()
                 .focusAfterNavigate(key = "weekly-goal", enabled = motionSettled)
@@ -122,6 +113,41 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
     }
 }
 
+/** One haptic "goal reached" per week and target, after the tab transition settles. */
+@Composable
+private fun GoalCelebrationEffect(motionSettled: Boolean, progress: WeeklyGoalProgress?, viewingCurrentWeek: Boolean) {
+    val context = LocalContext.current
+    LaunchedEffect(
+        motionSettled,
+        viewingCurrentWeek,
+        progress?.paceStatus,
+        progress?.weekNumber,
+        progress?.year,
+        progress?.targetAmount,
+    ) {
+        // A closed week that already met the goal must not celebrate while browsing history.
+        if (!motionSettled || !viewingCurrentWeek) return@LaunchedEffect
+        val current = progress ?: return@LaunchedEffect
+        if (current.paceStatus == PaceStatus.GOAL_MET &&
+            !GoalCelebrationStore.wasCelebrated(
+                context,
+                current.weekNumber,
+                current.year,
+                current.targetAmount.cents / 100.0,
+            )
+        ) {
+            GoalCelebrationStore.markCelebrated(
+                context,
+                current.weekNumber,
+                current.year,
+                current.targetAmount.cents / 100.0,
+            )
+            FeedbackManager.onGoalReached()
+        }
+    }
+}
+
+@Suppress("LongMethod")
 @Composable
 internal fun WeeklyGoalContent(
     progress: WeeklyGoalProgress,
@@ -129,7 +155,7 @@ internal fun WeeklyGoalContent(
     motionSettled: Boolean,
     isEditingGoal: Boolean,
     goalInput: String,
-    goalError: String?,
+    goalError: GoalInputError?,
     isSavingGoal: Boolean,
     suggestedGoals: List<Double>,
     onStartEdit: () -> Unit,
@@ -138,18 +164,29 @@ internal fun WeeklyGoalContent(
     onCancelEdit: () -> Unit,
     onSuggestedGoal: (Double) -> Unit,
     modifier: Modifier = Modifier,
-    paceUnlocked: Boolean = true,
-    onOpenPremium: () -> Unit = {},
+    lastWeekGross: Double = 0.0,
+    onQuickGoal: (Double) -> Unit = onSuggestedGoal,
+    basis: GoalBasisUi = GoalBasisUi(),
+    onModeChange: (GoalViewMode) -> Unit = {},
+    fixedCostsInput: String = "",
+    onFixedCostsChange: (String) -> Unit = {},
+    onNudgesChange: (Boolean) -> Unit = {},
+    premium: GoalPremiumUi = GoalPremiumUi(),
+    tools: GoalPlanToolsUi = GoalPlanToolsUi(),
+    onToggleOffDay: (LocalDate) -> Unit = {},
+    paging: GoalWeekPaging = GoalWeekPaging(),
 ) {
-    val brand = LocalBrandPalette.current
-    val bottomGap = if (useNavigationRail()) 24.dp else 96.dp
-    Column(
-        modifier = modifier
-            .background(brand.page)
-            .verticalContentScroll(),
-    ) {
+    // The day plan stays on gross (it is built from load shares); only the header switches basis.
+    // Free users stay on gross: after-diesel is Premium.
+    val headerProgress = when {
+        !premium.unlocked -> progress
+        basis.mode == GoalViewMode.AFTER_DIESEL -> GoalNetMath.afterDiesel(progress, basis.weekDiesel)
+        basis.mode == GoalViewMode.AFTER_ALL_COSTS -> GoalNetMath.onBasis(progress, basis.weekNet)
+        else -> progress
+    }
+    val hero: @Composable () -> Unit = {
         GoalHeroCard(
-            progress = progress,
+            progress = headerProgress,
             isEditingGoal = isEditingGoal,
             goalInput = goalInput,
             goalError = goalError,
@@ -161,32 +198,100 @@ internal fun WeeklyGoalContent(
             onCancelEdit = onCancelEdit,
             onSuggestedGoal = onSuggestedGoal,
             motionSettled = motionSettled,
+            lastWeekGross = lastWeekGross,
+            onQuickGoal = onQuickGoal,
+            basis = GoalHeroBasis(
+                basis = basis,
+                grossProgress = progress,
+                onModeChange = onModeChange,
+                fixedCostsInput = fixedCostsInput,
+                onFixedCostsChange = onFixedCostsChange,
+                onNudgesChange = onNudgesChange,
+                premium = premium.unlocked,
+                onOpenPaywall = premium.onOpen,
+            ),
+            streakWeeks = if (premium.unlocked) GoalPlanTools.streak(tools.history) else 0,
+            paging = paging,
         )
-        if (!progress.targetAmount.isPositive()) {
-            Text(
-                text = stringResource(R.string.ux_goal_ownership_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = brand.textSecondary,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-            )
+    }
+    val plan: @Composable () -> Unit = {
+        WeeklyGoalDayPlanCard(
+            progress = progress,
+            dayPlan = dayPlan,
+            motionSettled = motionSettled,
+            tools = tools,
+            onToggleOffDay = onToggleOffDay,
+            viewingCurrentWeek = paging.viewingCurrentWeek,
+        )
+    }
+    val gross = progress.currentGross
+    val historyCard: @Composable () -> Unit = { GoalHistoryCard(history = tools.history, currentGross = gross) }
+    GoalColumns(
+        sections = GoalSections(
+            hero = hero,
+            // Free users get one teaser (on the day plan); the helper is named in it, not shown twice.
+            loadNeed = { if (premium.unlocked) GoalLoadNeedSection(progress, paging.viewingCurrentWeek) },
+            plan = { GoalPremiumTeaser(premium, content = plan) },
+            history = { if (premium.unlocked) historyCard() },
+        ),
+        modifier = modifier,
+    )
+}
+
+/** Screen blocks, arranged in one column on phones and two on wide tablets. */
+internal class GoalSections(
+    val hero: @Composable () -> Unit,
+    val loadNeed: @Composable () -> Unit,
+    val plan: @Composable () -> Unit,
+    val history: @Composable () -> Unit,
+)
+
+@Composable
+private fun GoalColumns(sections: GoalSections, modifier: Modifier = Modifier) {
+    val brand = LocalBrandPalette.current
+    val bottomGap = if (useNavigationRail()) 24.dp else 96.dp
+    if (useTwoPaneLayout()) {
+        // Tablet: hero, helper and history on the left; the day plan stays visible on the right.
+        Row(modifier = modifier.background(brand.page)) {
+            Column(modifier = Modifier.weight(1f).verticalContentScroll()) {
+                sections.hero()
+                Spacer(Modifier.height(16.dp))
+                sections.loadNeed()
+                sections.history()
+                Spacer(Modifier.height(bottomGap))
+            }
+            Column(modifier = Modifier.weight(1f).verticalContentScroll()) {
+                Spacer(Modifier.height(16.dp))
+                sections.plan()
+                Spacer(Modifier.height(bottomGap))
+            }
         }
+        return
+    }
+    Column(modifier = modifier.background(brand.page).verticalContentScroll()) {
+        sections.hero()
         Spacer(Modifier.height(16.dp))
-        if (paceUnlocked) {
-            WeeklyGoalDayPlanCard(
-                progress = progress,
-                dayPlan = dayPlan,
-                motionSettled = motionSettled,
-            )
-        } else {
-            // Free goal: target and progress above. Pace / day plan is a soft Premium teaser.
-            PremiumTeaserCard(
-                title = stringResource(R.string.goal_premium_teaser_title),
-                body = stringResource(R.string.goal_premium_teaser_body),
-                action = stringResource(R.string.premium_teaser_open),
-                onOpen = onOpenPremium,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-        }
+        sections.loadNeed()
+        sections.plan()
+        Spacer(Modifier.height(16.dp))
+        sections.history()
         Spacer(Modifier.height(bottomGap))
     }
 }
+
+/** Loads are gross, so the helper works on the gross remainder. Closed weeks have nothing left to plan. */
+@Composable
+private fun GoalLoadNeedSection(progress: WeeklyGoalProgress, viewingCurrentWeek: Boolean) {
+    if (!showsLoadNeed(progress, viewingCurrentWeek)) return
+    GoalLoadNeedCard(
+        remaining = progress.remainingAmount,
+        workDaysLeft = progress.daysRemainingInWeek,
+        weekRate = GoalHeadline.ratePerMile(progress.currentGross, progress.totalMiles),
+    )
+    Spacer(Modifier.height(16.dp))
+}
+
+private fun showsLoadNeed(p: WeeklyGoalProgress, viewingCurrentWeek: Boolean): Boolean = viewingCurrentWeek &&
+    p.targetAmount.isPositive() &&
+    p.remainingAmount.isPositive() &&
+    p.daysRemainingInWeek > 0

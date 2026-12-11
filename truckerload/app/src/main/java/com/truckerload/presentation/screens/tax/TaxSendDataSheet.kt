@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
@@ -51,12 +52,10 @@ fun TaxSendDataSheet(
 
     fun syncFromAll(checked: Boolean) {
         allTogether = checked
-        if (checked) {
-            loads = true
-            diesel = true
-            perDiem = true
-            maintenance = true
-        }
+        loads = checked
+        diesel = checked
+        perDiem = checked
+        maintenance = checked
     }
 
     fun syncIndividual() {
@@ -173,6 +172,15 @@ fun TaxSendDataSheet(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = canSend && !exporting,
             ) {
+                if (exporting) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = androidx.compose.material3.LocalContentColor.current,
+                    )
+                }
                 Text(
                     if (exporting) {
                         stringResource(R.string.tax_send_preparing)

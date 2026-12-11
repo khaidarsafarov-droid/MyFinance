@@ -1,14 +1,23 @@
 package com.truckerload.domain.importing
 
+import com.truckerload.domain.money.UnitPrice
+import com.truckerload.domain.store.FakeDieselStore
+import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.utils.formatIsoDate
+import com.truckerload.utils.getWeekNumberAndYearFromDate
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.truckerload.domain.money.UnitPrice
-import com.truckerload.domain.store.FakeDieselStore
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28])
 class DieselSpreadsheetParserTest {
 
     @Test
@@ -20,6 +29,19 @@ class DieselSpreadsheetParserTest {
         assertEquals("Khaidar Safarov", meta.first)
         assertEquals("2026-08-17", meta.second)
         assertEquals("2026-08-23", meta.third)
+    }
+
+    @Test
+    fun parse_dropsARowWhoseDateCellIsBlank() {
+        val csv = """
+            Date,Location,Gallons,Amount
+            2026-08-18,Pilot,40.0,150.00
+            ,Love's,10.0,40.00
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-blank-date.csv")
+        assertEquals(1, result.fills.size)
+        assertEquals(150.00, result.fills[0].totalAmount, 0.01)
+        assertEquals("Pilot", result.fills[0].location)
     }
 
     @Test
@@ -84,9 +106,18 @@ class DieselSpreadsheetParserTest {
         val fills = listOf(
             primexRow("46293.795138888891", "PILOT NEWBURGH 394", "NEWBURGH", "NY", "63.9", "6.799", "5.907", "56.9988", "377.4573"),
             primexRow("46294.409722222219", "TA SOUTHINGTON", "MILLDALE", "CT", "142.74", "6.739", "5.848", "127.18134", "834.74352"),
-            primexRow("46295.61319444445", "LOVES #682 TRAVEL STOP", "HAGERSTOWN", "MD", "55.99", "6.849", "5.787", "59.46138", "324.01413"),
-            primexRow("46296.871527777781", "LOVES #682 TRAVEL STOP", "HAGERSTOWN", "MD", "72.3", "6.849", "5.838", "73.0953", "422.0874"),
-            primexRow("46298.714583333334", "LOVES #646 TRAVEL STOP", "WILLINGTON", "CT", "121.63", "6.719", "5.974", "90.61435", "726.61762"),
+            primexRow(
+                "46295.61319444445", "LOVES #682 TRAVEL STOP", "HAGERSTOWN", "MD",
+                "55.99", "6.849", "5.787", "59.46138", "324.01413",
+            ),
+            primexRow(
+                "46296.871527777781", "LOVES #682 TRAVEL STOP", "HAGERSTOWN", "MD",
+                "72.3", "6.849", "5.838", "73.0953", "422.0874",
+            ),
+            primexRow(
+                "46298.714583333334", "LOVES #646 TRAVEL STOP", "WILLINGTON", "CT",
+                "121.63", "6.719", "5.974", "90.61435", "726.61762",
+            ),
             primexRow("46299.75", "LOVES #330 TRAVEL STOP", "BAXTER", "TN", "147.58", "5.949", "5.616", "49.14414", "828.80928"),
         )
         val bytes = MinimalXlsxBuilder.build(
@@ -119,10 +150,21 @@ class DieselSpreadsheetParserTest {
 
         val useCase = DieselImportUseCase(FakeDieselStore())
         val saved = result.fills.mapIndexed { index, fill -> useCase.toDiesel(result, fill, index + 1) }
-        assertEquals(1, saved.map { it.weekNumber to it.year }.distinct().size)
         assertEquals("2026-09-27", saved.first().weekStartDate)
         assertEquals("2026-10-03", saved.first().weekEndDate)
         assertEquals("2026-10-04", formatIsoDate(saved.last().addedAt))
+        assertEquals(
+            getWeekNumberAndYearFromDate("2026-09-28", WeekStartRuntime.diesel),
+            saved.first().weekNumber to saved.first().year,
+        )
+        assertEquals(
+            getWeekNumberAndYearFromDate("2026-10-04", WeekStartRuntime.diesel),
+            saved.last().weekNumber to saved.last().year,
+        )
+        assertNotEquals(
+            saved.first().weekNumber to saved.first().year,
+            saved.last().weekNumber to saved.last().year,
+        )
         assertEquals(UnitPrice.fromDollars(5.907), saved.first().discountPricePerGallon!!)
 
         val preview = com.truckerload.domain.ingest.FleetDieselPreview.from(result)
@@ -197,5 +239,146 @@ class DieselSpreadsheetParserTest {
         assertEquals(storedGallons, result.fills[0].gallons!!, 0.0001)
         assertEquals(storedPrice, result.fills[0].pricePerGallon!!, 0.0001)
         assertEquals(150.00, result.fills[0].totalAmount, 0.01)
+    }
+
+    @Test
+    fun parse_assignsWeekFromEachRowDate() {
+        val csv = """
+            Date,Location,Gallons,Amount
+            2026-08-18,Pilot,10.00,40.00
+            2026-08-24,Loves,12.00,48.00
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-two-weeks.csv")
+        assertEquals(2, result.fills.size)
+        val firstWeek = getWeekNumberAndYearFromDate("2026-08-18", WeekStartRuntime.diesel)
+        val secondWeek = getWeekNumberAndYearFromDate("2026-08-24", WeekStartRuntime.diesel)
+        assertEquals(firstWeek, result.fills[0].weekNumber to result.fills[0].year)
+        assertEquals(secondWeek, result.fills[1].weekNumber to result.fills[1].year)
+        assertNotEquals(firstWeek, secondWeek)
+        val saved = result.fills.map { DieselImportUseCase(FakeDieselStore()).toDiesel(result, it, 0) }
+        assertEquals(firstWeek, saved[0].weekNumber to saved[0].year)
+        assertEquals(secondWeek, saved[1].weekNumber to saved[1].year)
+    }
+
+    @Test
+    fun parse_fuelQtyColumnIsVolumeNotTheProduct() {
+        val csv = """
+            Date,Fuel Qty,Fuel Type,Amount
+            2026-08-18,120.50,Diesel,469.99
+            2026-08-18,5.00,DEF,20.00
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-qty.csv")
+        assertEquals(1, result.fills.size)
+        assertEquals(120.50, result.fills[0].gallons!!, 0.01)
+        assertEquals(469.99, result.fills[0].totalAmount, 0.01)
+        assertEquals("Diesel", result.fills[0].productLabel)
+    }
+
+    @Test
+    fun parse_keepsRowWhenTotalIsNotTheDateColumn() {
+        val csv = """
+            Date,Location,Gallons,Amount,Note
+            2026-08-18,Total Energies Dallas,10.50,40.00,fleet total card
+            ,Total,99.00,400.00,summary
+            Total,Pilot,11.00,44.00,footer
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-total.csv")
+        assertEquals(1, result.fills.size)
+        assertEquals("Total Energies Dallas", result.fills[0].location)
+        assertEquals("2026-08-18", result.fills[0].transactionDate)
+    }
+
+    @Test
+    fun parse_rejectsClassicXls() {
+        val ole = byteArrayOf(
+            0xD0.toByte(),
+            0xCF.toByte(),
+            0x11.toByte(),
+            0xE0.toByte(),
+            0xA1.toByte(),
+            0xB1.toByte(),
+        )
+        val error = runCatching { DieselSpreadsheetParser.parse(ole, "fuel.xls") }.exceptionOrNull()
+        assertEquals("xls_unsupported", error?.message)
+    }
+
+    @Test
+    fun addFromFile_skipsDuplicateDayVolumeAndAmount() = runBlocking {
+        val csv = """
+            Date,Location,Gallons,Amount
+            2026-08-18,Pilot,10.00,40.00
+            2026-08-18,Pilot again,10.00,40.00
+            2026-08-19,Loves,11.00,44.00
+        """.trimIndent()
+        val parsed = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel.csv")
+        val store = FakeDieselStore()
+        val useCase = DieselImportUseCase(store)
+        useCase.apply(useCase.buildReview(parsed), DieselImportAction.ADD_FROM_FILE)
+        assertEquals(2, store.inserted.size)
+        useCase.apply(useCase.buildReview(parsed), DieselImportAction.ADD_FROM_FILE)
+        assertEquals(2, store.inserted.size)
+    }
+
+    @Test
+    fun xlsxReader_readsEntitiesAndSelfClosingCells() {
+        val shared = XlsxWorkbookReader.parseSharedStrings(
+            """<sst><si><t>Total &amp; Fuel</t></si><si><t>A&#38;B</t></si></sst>""",
+        )
+        assertEquals("Total & Fuel", shared[0])
+        assertEquals("A&B", shared[1])
+        val rows = XlsxWorkbookReader.parseSheet(
+            """
+            <sheetData>
+              <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1"/></row>
+              <row r="2"><x:c r="A2" t="inlineStr"><is><t>Pilot</t></is></x:c></row>
+            </sheetData>
+            """.trimIndent(),
+            shared,
+        )
+        assertEquals("Total & Fuel", rows[0][0])
+        assertEquals("", rows[0].getOrElse(1) { "" })
+        assertEquals("Pilot", rows[1][0])
+    }
+
+    @Test
+    fun parse_dropsABlankDateRowEvenWhenTheFileNameHasTheWeek() {
+        val bytes = MinimalXlsxBuilder.build(
+            headers = listOf("Date", "Location", "Gallons", "Amount"),
+            rows = listOf(
+                listOf("2026-08-18", "Pilot", "40.0", "150.00"),
+                listOf("", "Love's", "10.0", "40.00"),
+            ),
+        )
+        val result = DieselSpreadsheetParser.parse(bytes, "driver_2026-08-17-2026-08-23.xlsx")
+        assertEquals(1, result.fills.size)
+        assertEquals("Pilot", result.fills[0].location)
+        assertEquals("2026-08-18", result.fills[0].transactionDate)
+        assertEquals(150.00, result.fills[0].totalAmount, 0.01)
+    }
+
+    @Test
+    fun parse_fuelCardAndFuelCostAreNotTheProductWithoutFuelType() {
+        val csv = """
+            Fuel Date,Fuel Card,Fuel Qty,Fuel Cost,Fuel Discount,Product Description
+            2026-08-18,7083 1234 5678,120.50,469.99,12.05,ULSD Diesel
+            2026-08-18,7083 1234 5678,5.00,20.00,0.00,DEF
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-card.csv")
+        assertEquals(1, result.fills.size)
+        assertEquals(120.50, result.fills[0].gallons!!, 0.01)
+        assertEquals(469.99, result.fills[0].totalAmount, 0.01)
+        assertEquals("ULSD Diesel", result.fills[0].productLabel)
+    }
+
+    @Test
+    fun parse_fuelCardAloneDoesNotDropDieselRows() {
+        val csv = """
+            Date,Fuel Card,Gallons,Amount
+            2026-08-18,7083 1234 5678,100.00,389.00
+            2026-08-19,7083 1234 5678,90.00,350.10
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-card-only.csv")
+        assertEquals(2, result.fills.size)
+        assertNull(result.fills[0].productLabel)
     }
 }

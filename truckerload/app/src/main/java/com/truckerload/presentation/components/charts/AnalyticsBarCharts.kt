@@ -18,15 +18,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.truckerload.R
 import com.truckerload.domain.model.analytics.DailyData
 import com.truckerload.domain.model.analytics.RouteData
-import com.truckerload.presentation.theme.BentoGlassTheme
+import com.truckerload.domain.model.analytics.WeekData
+import com.truckerload.presentation.theme.FinanceCockpitColors
 import com.truckerload.presentation.theme.LocalTruckColors
-import com.truckerload.presentation.theme.SoftUiColors
 import com.truckerload.presentation.utils.MoneyFormat
+
+private const val DAILY_TRACK_ALPHA = 0.25f
+private const val DAILY_GOLD_TAIL_ALPHA = 0.65f
+private const val DAILY_BAR_MIN_FRACTION = 0.04f
 
 @Composable
 fun TopRoutesBarChart(routes: List<RouteData>, modifier: Modifier = Modifier) {
@@ -86,8 +93,8 @@ fun DailyDistributionChart(dailyData: List<DailyData>, modifier: Modifier = Modi
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = day.dayLabel,
-                    modifier = Modifier.width(28.dp),
+                    text = weekdayLabel(day.dayOfWeek),
+                    modifier = Modifier.width(36.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = tc.TextSecondary,
                 )
@@ -96,20 +103,19 @@ fun DailyDistributionChart(dailyData: List<DailyData>, modifier: Modifier = Modi
                         .weight(1f)
                         .height(20.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(SoftUiColors.SurfaceMuted),
+                        .background(tc.GlassBorder.copy(alpha = DAILY_TRACK_ALPHA)),
                 ) {
                     if (day.gross > 0) {
+                        val gold = FinanceCockpitColors.SalaryAccent
                         Box(
                             modifier = Modifier
                                 .fillMaxHeight()
-                                .fillMaxWidth((day.gross / maxGross).toFloat().coerceIn(0.04f, 1f))
+                                .fillMaxWidth(
+                                    (day.gross / maxGross).toFloat().coerceIn(DAILY_BAR_MIN_FRACTION, 1f),
+                                )
                                 .background(
                                     Brush.horizontalGradient(
-                                        // Decorative fill; not body text.
-                                        listOf(
-                                            SoftUiColors.ForestAccent,
-                                            SoftUiColors.ForestMuted,
-                                        ),
+                                        listOf(gold, gold.copy(alpha = DAILY_GOLD_TAIL_ALPHA)),
                                     ),
                                 ),
                         )
@@ -126,4 +132,33 @@ fun DailyDistributionChart(dailyData: List<DailyData>, modifier: Modifier = Modi
             }
         }
     }
+}
+
+@Composable
+internal fun chartWeekDetail(week: WeekData): String {
+    val loads = pluralStringResource(
+        R.plurals.p0_06_chart_load_count,
+        week.loadCount,
+        week.loadCount,
+    )
+    return stringResource(
+        R.string.p0_06_chart_week_detail,
+        week.label,
+        MoneyFormat.formatCurrency(week.gross),
+        loads,
+    )
+}
+
+@Composable
+private fun weekdayLabel(dayOfWeek: Int): String {
+    val labels = listOf(
+        R.string.p0_06_weekday_sun,
+        R.string.p0_06_weekday_mon,
+        R.string.p0_06_weekday_tue,
+        R.string.p0_06_weekday_wed,
+        R.string.p0_06_weekday_thu,
+        R.string.p0_06_weekday_fri,
+        R.string.p0_06_weekday_sat,
+    )
+    return stringResource(labels[dayOfWeek.coerceIn(labels.indices)])
 }

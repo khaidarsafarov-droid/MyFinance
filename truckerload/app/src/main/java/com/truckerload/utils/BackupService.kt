@@ -17,6 +17,7 @@ import com.truckerload.data.backup.BackupDataCodec
 import com.truckerload.data.backup.BackupPrefsApplier
 import com.truckerload.data.backup.BackupRestoreException
 import com.truckerload.data.backup.BackupRestoreParser
+import com.truckerload.data.backup.BackupRestorePreview
 import com.truckerload.data.backup.BackupRoomApplier
 import com.truckerload.data.backup.BackupSchema
 import com.truckerload.data.backup.BackupSnapshotBuilder
@@ -180,70 +181,69 @@ object BackupService {
             WidgetDataUpdater.updateWidgetData(context.applicationContext)
         }
 
-    suspend fun createManualBackup(context: Context): CreateResult? = withContext(Dispatchers.IO) {
-        try {
-            val appContext = context.applicationContext
-            val db = AppDatabase.getInstanceForActiveUser(appContext) ?: return@withContext null
-            val backup = BackupSnapshotBuilder.build(appContext, db)
-            val emptyJournal = !BackupSnapshotBuilder.hasExportableContent(backup)
-            val json = BackupDataCodec.toJson(backup)
-            val jsonBytes = BackupDataCodec.toUtf8Bytes(backup)
-            // Photos and scans present: one zip with backup.json and the original files.
-            val media = BackupArchive.mediaEntries(backup)
-            val withMedia = media.isNotEmpty()
-            val fileName = if (withMedia) {
-                BackupArchive.fileName(backup.exportedAt)
-            } else {
-                BackupSchema.jsonFileName(backup.exportedAt)
+    suspend fun createManualBackup(context: Context): CreateResult? = autoBackupMutex.withLock {
+        withContext(Dispatchers.IO) {
+            try {
+                writeManualBackup(context.applicationContext)
+            } catch (e: SQLiteException) {
+                logFailure(TAG, "createManualBackup failed", e)
+                null
+            } catch (e: IOException) {
+                logFailure(TAG, "createManualBackup failed", e)
+                null
+            } catch (e: IllegalArgumentException) {
+                logFailure(TAG, "createManualBackup failed", e)
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IllegalStateException) {
+                logFailure(TAG, "createManualBackup failed", e)
+                null
             }
-            val mimeType = if (withMedia) BackupArchive.MIME else BackupSchema.JSON_MIME
-            val writeBackup: (java.io.OutputStream) -> Unit = { out ->
-                if (withMedia) BackupArchive.write(out, jsonBytes, media) else out.write(jsonBytes)
-            }
-            val storageHelper = StorageHelper(appContext)
-
-            val publicSave = storageHelper.saveToPublicDownloads(
-                fileName,
-                BrandConstants.DOWNLOADS_FOLDER,
-                mimeType,
-                writeBackup,
-            )
-            val usedAppStorage = publicSave == null
-            val saveResult = publicSave ?: run {
-                val file = storageHelper.saveToAppStorage(fileName, "backups", writeBackup)
-                StorageHelper.SaveResult(
-                    storageHelper.getShareableUri(file),
-                    file.absolutePath,
-                )
-            }
-
-            saveCompanionBackup(appContext, fileName, json)
-            CreateResult(
-                save = saveResult,
-                loadCount = backup.loads.size,
-                mimeType = mimeType,
-                usedAppStorage = usedAppStorage,
-                emptyJournal = emptyJournal,
-            )
-        } catch (e: SQLiteException) {
-            logFailure(TAG, "createManualBackup failed", e)
-            null
-        
-        } catch (e: IOException) {
-            logFailure(TAG, "createManualBackup failed", e)
-            null
-        
-        } catch (e: IllegalArgumentException) {
-            logFailure(TAG, "createManualBackup failed", e)
-            null
-        
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: IllegalStateException) {
-            logFailure(TAG, "createManualBackup failed", e)
-            null
-        
         }
+    }
+
+    /** Writes the zip or JSON file. Photos and scans go in one zip with backup.json. */
+    private suspend fun writeManualBackup(appContext: Context): CreateResult? {
+        val db = AppDatabase.getInstanceForActiveUser(appContext) ?: return null
+        val backup = BackupSnapshotBuilder.build(appContext, db)
+        val emptyJournal = !BackupSnapshotBuilder.hasExportableContent(backup)
+        val json = BackupDataCodec.toJson(backup)
+        val jsonBytes = json.toByteArray(Charsets.UTF_8)
+        val media = BackupArchive.mediaEntries(backup) { MiscExpenseReceiptStore.resolve(appContext, it) }
+        val withMedia = media.isNotEmpty()
+        val fileName = if (withMedia) {
+            BackupArchive.fileName(backup.exportedAt)
+        } else {
+            BackupSchema.jsonFileName(backup.exportedAt)
+        }
+        val mimeType = if (withMedia) BackupArchive.MIME else BackupSchema.JSON_MIME
+        val writeBackup: (java.io.OutputStream) -> Unit = { out ->
+            if (withMedia) BackupArchive.write(out, jsonBytes, media) else out.write(jsonBytes)
+        }
+        val storageHelper = StorageHelper(appContext)
+        val publicSave = storageHelper.saveToPublicDownloads(
+            fileName,
+            BrandConstants.DOWNLOADS_FOLDER,
+            mimeType,
+            writeBackup,
+        )
+        val usedAppStorage = publicSave == null
+        val saveResult = publicSave ?: run {
+            val file = storageHelper.saveToAppStorage(fileName, "backups", writeBackup)
+            StorageHelper.SaveResult(
+                storageHelper.getShareableUri(file),
+                file.absolutePath,
+            )
+        }
+        saveCompanionBackup(appContext, fileName, json)
+        return CreateResult(
+            save = saveResult,
+            loadCount = backup.loads.size,
+            mimeType = mimeType,
+            usedAppStorage = usedAppStorage,
+            emptyJournal = emptyJournal,
+        )
     }
 
     fun shareBackupFile(context: Context, uri: Uri, mimeType: String = BackupSchema.JSON_MIME) {
@@ -276,11 +276,28 @@ object BackupService {
         )
     }
 
+    /** Reads the file counts without writing the journal. */
+    fun peekFile(file: File): Result<BackupRestorePreview> = runCatching {
+        val head = ByteArray(BackupArchive.ZIP_MAGIC.size)
+        file.inputStream().use { input -> input.read(head) }
+        val archive = BackupArchive.isZip(head)
+        val json = if (archive) {
+            file.inputStream().use { input -> BackupArchive.readJson(input, MAX_RESTORE_BYTES) }
+        } else {
+            val bytes = file.inputStream().use { input -> input.readCapped(MAX_RESTORE_BYTES) }
+            BackupRestoreParser.parseToJson(bytes).getOrThrow()
+        }
+        BackupRestorePreview.from(BackupDataCodec.decode(json), archive)
+    }
+
+    @Suppress("TooGenericExceptionCaught")
     suspend fun restoreFromUri(
         context: Context,
         uri: Uri,
         allowUnboundAccount: Boolean = false,
-    ): Result<String> = withContext(Dispatchers.IO) {
+    ): Result<String> = autoBackupMutex.withLock {
+        pendingAutoBackupJob?.cancel()
+        withContext(Dispatchers.IO) {
         try {
             val appContext = context.applicationContext
             if (BackupArchiveRestore.isArchive(appContext, uri)) {
@@ -298,9 +315,9 @@ object BackupService {
                     return@withContext Result.failure(err)
                 }
 
-            restoreFromJson(appContext, json, allowUnboundAccount).map { backup ->
-                restoreSuccessMessage(appContext, backup)
-            }
+            restoreFromJson(appContext, json, allowUnboundAccount)
+                .onSuccess { WidgetDataUpdater.updateWidgetData(appContext) }
+                .map { backup -> restoreSuccessMessage(appContext, backup) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: BackupRestoreException) {
@@ -320,7 +337,10 @@ object BackupService {
         } catch (e: IllegalStateException) {
             Log.e(TAG, "restoreFromUri failed: ${e.javaClass.simpleName}")
             Result.failure(e)
-        
+        } catch (e: NullPointerException) {
+            Log.e(TAG, "restoreFromUri failed: ${e.javaClass.simpleName}")
+            Result.failure(BackupRestoreException.Corrupted())
+        }
         }
     }
 
@@ -462,7 +482,8 @@ object BackupService {
             return Result.failure(BackupRestoreException.ReadFailed())
         
         }
-        return try {
+        return catchingNullPointer(app, db, snapshot) {
+            try {
             BackupRoomApplier.applyFullReplace(db, backup)
             backup.loads.forEach { load ->
                 DeletedLoadLedger.allowAgain(app, load.id, load.tripId)
@@ -511,16 +532,34 @@ object BackupService {
         
         } catch (e: IllegalStateException) {
             Log.e(TAG, "restore failed, rolling back journal: ${e.javaClass.simpleName}")
-            runCatching {
-                BackupRoomApplier.applyFullReplace(db, snapshot)
-                BackupPrefsApplier.apply(app, snapshot.appSettings)
-                MaintenanceReminderCoordinator.syncBlocking(app)
-            }.onFailure { rollback ->
-                if (rollback is CancellationException) throw rollback
-                Log.e(TAG, "restore rollback failed: ${rollback.javaClass.simpleName}")
-            }
+            rollbackJournal(app, db, snapshot)
             Result.failure(e)
-        
+            }
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun catchingNullPointer(
+        app: Context,
+        db: AppDatabase,
+        snapshot: BackupData,
+        block: suspend () -> Result<BackupData>,
+    ): Result<BackupData> = try {
+        block()
+    } catch (e: NullPointerException) {
+        Log.e(TAG, "restore failed, rolling back journal: ${e.javaClass.simpleName}")
+        rollbackJournal(app, db, snapshot)
+        Result.failure(BackupRestoreException.Corrupted())
+    }
+
+    private suspend fun rollbackJournal(app: Context, db: AppDatabase, snapshot: BackupData) {
+        runCatching {
+            BackupRoomApplier.applyFullReplace(db, snapshot)
+            BackupPrefsApplier.apply(app, snapshot.appSettings)
+            MaintenanceReminderCoordinator.syncBlocking(app)
+        }.onFailure { rollback ->
+            if (rollback is CancellationException) throw rollback
+            Log.e(TAG, "restore rollback failed: ${rollback.javaClass.simpleName}")
         }
     }
 

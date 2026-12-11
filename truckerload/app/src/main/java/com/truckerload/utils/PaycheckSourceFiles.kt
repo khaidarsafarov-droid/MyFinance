@@ -124,4 +124,125 @@ object PaycheckSourceFiles {
             )
         }
     }
+
+    /** Cache copy used until the driver taps Save. Not the permanent `paychecks/` file. */
+    const val MAX_IMPORT_BYTES: Long = 25L * 1024L * 1024L
+
+    private const val TEMP_DIR = "paycheck-import"
+    private const val COPY_BUFFER = 8192
+
+    sealed class StagedImport {
+        data class Ready(val file: File) : StagedImport()
+        data object TooLarge : StagedImport()
+        data object Failed : StagedImport()
+    }
+
+    fun declaredSize(context: Context, uri: Uri): Long? = runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+            ?.use { cursor ->
+                if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0).takeIf { it >= 0L } else null
+            }
+    }.getOrNull()
+
+    fun stageImport(context: Context, uri: Uri, displayName: String?, maxBytes: Long = MAX_IMPORT_BYTES): StagedImport {
+        val declared = declaredSize(context, uri)
+        val name = PaycheckSourceFileNames.sanitize(
+            displayName?.takeIf { it.isNotBlank() } ?: displayName(context, uri),
+        )
+        val dir = File(context.cacheDir, TEMP_DIR).apply { mkdirs() }
+        val dest = File(dir, "${UUID.randomUUID()}_$name")
+        val staged = if (declared != null && declared > maxBytes) {
+            StreamWrite.TOO_LARGE
+        } else {
+            runCatching { copyCapped(context, uri, dest, maxBytes) }.getOrElse { error ->
+                logFailure("PaycheckSource", "stage import failed", error)
+                StreamWrite.FAILED
+            }
+        }
+        return finishStage(dest, staged)
+    }
+
+    private fun finishStage(dest: File, staged: StreamWrite): StagedImport = when (staged) {
+        StreamWrite.TOO_LARGE -> {
+            dest.delete()
+            StagedImport.TooLarge
+        }
+
+        StreamWrite.FAILED -> {
+            dest.delete()
+            StagedImport.Failed
+        }
+
+        StreamWrite.OK -> if (dest.exists() && dest.length() > 0L) {
+            StagedImport.Ready(dest)
+        } else {
+            dest.delete()
+            StagedImport.Failed
+        }
+    }
+
+    /** Moves a staged cache file into permanent paycheck storage. */
+    fun promoteStaged(context: Context, staged: File, displayName: String?): String? {
+        val root = File(context.cacheDir, TEMP_DIR).canonicalFile
+        val canonical = runCatching { staged.canonicalFile }.getOrNull()
+        val allowed = canonical != null &&
+            canonical.path.startsWith(root.path) &&
+            canonical.isFile &&
+            canonical.length() > 0L &&
+            canonical.length() <= MAX_IMPORT_BYTES
+        val name = PaycheckSourceFileNames.sanitize(displayName ?: canonical?.name.orEmpty())
+        return if (!allowed || canonical == null) {
+            null
+        } else {
+            runCatching {
+                canonical.inputStream().use { input -> writeStream(context, input, name) }
+            }.getOrElse { error ->
+                logFailure("PaycheckSource", "promote staged failed", error)
+                null
+            }
+        }
+    }
+
+    private enum class StreamWrite { OK, TOO_LARGE, FAILED }
+
+    private fun copyCapped(context: Context, uri: Uri, dest: File, maxBytes: Long): StreamWrite {
+        val input = context.contentResolver.openInputStream(uri) ?: return StreamWrite.FAILED
+        return input.use { stream -> writeCapped(stream, dest, maxBytes) }
+    }
+
+    private fun writeCapped(input: java.io.InputStream, dest: File, maxBytes: Long): StreamWrite {
+        dest.outputStream().use { output ->
+            val buffer = ByteArray(COPY_BUFFER)
+            var total = 0L
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) return StreamWrite.OK
+                total += read
+                if (total > maxBytes) return StreamWrite.TOO_LARGE
+                output.write(buffer, 0, read)
+            }
+        }
+    }
+
+    private fun writeStream(context: Context, input: java.io.InputStream, sanitizedName: String): String? {
+        val dir = File(context.filesDir, DIR).apply { mkdirs() }
+        val dest = File(dir, "${UUID.randomUUID()}_$sanitizedName")
+        return try {
+            val wrote = writeCapped(input, dest, MAX_IMPORT_BYTES)
+            if (wrote != StreamWrite.OK || !dest.exists() || dest.length() == 0L) {
+                dest.delete()
+                null
+            } else {
+                "$DIR/${dest.name}"
+            }
+        } catch (e: java.io.IOException) {
+            logFailure("PaycheckSource", "write failed", e)
+            dest.delete()
+            null
+        } catch (e: SecurityException) {
+            logFailure("PaycheckSource", "write failed", e)
+            dest.delete()
+            null
+        }
+    }
 }

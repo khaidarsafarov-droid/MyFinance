@@ -1,8 +1,14 @@
 package com.truckerload.data.preferences
 
 import android.content.Context
+import android.database.sqlite.SQLiteException
+import com.truckerload.data.local.KeystoreLockedException
+import com.truckerload.sync.telegram.PoisonDecision
 import com.truckerload.sync.telegram.TelegramPairHint
+import com.truckerload.sync.telegram.bareStartWindowOpen
+import com.truckerload.sync.telegram.isInfrastructureFailure
 import com.truckerload.sync.telegram.isStartCommand
+import com.truckerload.sync.telegram.poisonDecision
 import com.truckerload.sync.telegram.shouldPairOnStart
 import com.truckerload.sync.telegram.telegramStartPayload
 import kotlinx.coroutines.flow.first
@@ -17,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -69,11 +76,55 @@ class TelegramPairingTest {
         assertFalse(isStartCommand("/starter"))
         assertFalse(isStartCommand("hello"))
 
-        assertTrue(shouldPairOnStart("/start", isCallbackQuery = false, chatType = "private"))
-        assertTrue(shouldPairOnStart("/start", isCallbackQuery = false, chatType = ""))
-        assertFalse(shouldPairOnStart("/start", isCallbackQuery = true, chatType = "private"))
-        assertFalse(shouldPairOnStart("/start", isCallbackQuery = false, chatType = "group"))
+        assertFalse(shouldPairOnStart("/start", isCallbackQuery = false, chatType = "private"))
+        assertTrue(
+            shouldPairOnStart(
+                "/start",
+                isCallbackQuery = false,
+                chatType = "private",
+                bareWindowOpen = true,
+            ),
+        )
+        assertTrue(
+            shouldPairOnStart(
+                "/start ABC",
+                isCallbackQuery = false,
+                chatType = "private",
+                codeAccepted = true,
+            ),
+        )
+        assertFalse(
+            shouldPairOnStart(
+                "/start WRONG",
+                isCallbackQuery = false,
+                chatType = "private",
+                codeAccepted = false,
+                bareWindowOpen = true,
+            ),
+        )
+        assertFalse(shouldPairOnStart("/start", isCallbackQuery = true, chatType = "private", bareWindowOpen = true))
+        assertFalse(shouldPairOnStart("/start", isCallbackQuery = false, chatType = "group", bareWindowOpen = true))
         assertFalse(shouldPairOnStart("Trip ID: T-1", isCallbackQuery = false, chatType = "private"))
+    }
+
+    @Test
+    fun bareStartWindowIsTenMinutes() {
+        val now = 1_000_000L
+        assertFalse(bareStartWindowOpen(untilMillis = now, nowMillis = now))
+        assertTrue(bareStartWindowOpen(untilMillis = now + 1, nowMillis = now))
+        assertFalse(bareStartWindowOpen(untilMillis = 0L, nowMillis = now))
+    }
+
+    @Test
+    fun infrastructureFailuresRetryAndParseFailuresDoNot() {
+        assertTrue(isInfrastructureFailure(IOException("offline")))
+        assertTrue(isInfrastructureFailure(IllegalStateException("wrap", IOException("db"))))
+        assertTrue(isInfrastructureFailure(SQLiteException("locked")))
+        assertTrue(isInfrastructureFailure(KeystoreLockedException(IllegalStateException("locked"))))
+        assertFalse(isInfrastructureFailure(IllegalArgumentException("bad rate")))
+        assertEquals(PoisonDecision.RETRY, poisonDecision(1))
+        assertEquals(PoisonDecision.RETRY, poisonDecision(2))
+        assertEquals(PoisonDecision.DEAD_LETTER, poisonDecision(3))
     }
 
     @Test

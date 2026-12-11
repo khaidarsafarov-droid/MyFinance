@@ -19,6 +19,12 @@ fun PaycheckEntity.toDomain(): Paycheck =
         sourceFileName = sourceFileName,
         addedAt = addedAt,
         sourceFilePath = sourceFilePath,
+        company = company,
+        notes = notes,
+        depositDate = depositDate,
+        deductions = deductions?.let(Money::fromCents),
+        miles = miles,
+        settlementDate = settlementDate,
     )
 
 fun Paycheck.toEntity(): PaycheckEntity =
@@ -36,4 +42,11 @@ fun Paycheck.toEntity(): PaycheckEntity =
         sourceFileName = sourceFileName,
         addedAt = addedAt,
         sourceFilePath = sourceFilePath,
+        company = company?.trim()?.takeIf { it.isNotEmpty() },
+        notes = notes?.trim()?.takeIf { it.isNotEmpty() },
+        // Never 0 in a new write: an unknown deposit date takes the write time.
+        depositDate = depositDate.takeIf { it > 0L } ?: addedAt,
+        deductions = deductions?.cents,
+        miles = miles?.takeIf { it > 0.0 },
+        settlementDate = settlementDate,
     )

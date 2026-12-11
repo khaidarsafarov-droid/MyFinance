@@ -1,22 +1,17 @@
 package com.truckerload.presentation.screens.analytics
 
-import com.truckerload.presentation.icons.AppIcons
-
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.truckerload.presentation.components.SoftActionChip
-import com.truckerload.presentation.components.SoftAppPageScaffold
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,33 +21,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.domain.model.analytics.AnalyticsSummary
-import com.truckerload.domain.units.DisplayUnits
-import com.truckerload.presentation.components.charts.DailyDistributionChart
-import com.truckerload.presentation.components.charts.TopRoutesBarChart
-import com.truckerload.presentation.components.charts.WeeklyRevenueLineChart
-import com.truckerload.presentation.components.BentoGrid
-import com.truckerload.presentation.components.BentoItem
-import com.truckerload.presentation.components.LoadCard
-import com.truckerload.presentation.components.RpmColorLegend
+import com.truckerload.domain.expense.ExpenseFilter
 import com.truckerload.presentation.components.AnalyticsSkeleton
 import com.truckerload.presentation.components.ScreenLoadError
-import com.truckerload.presentation.theme.focusAfterNavigate
-import com.truckerload.presentation.theme.BentoGlassCard
+import com.truckerload.presentation.components.SoftActionChip
+import com.truckerload.presentation.components.SoftAppPageScaffold
+import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.expenses.ExpensePeriodBar
+import com.truckerload.presentation.screens.expenses.periodTitle
 import com.truckerload.presentation.theme.BentoGlassScreenBackground
-import com.truckerload.presentation.theme.AppFilterChip
-import com.truckerload.presentation.theme.BentoGlassTheme
-import com.truckerload.presentation.theme.FinanceCockpitColors
 import com.truckerload.presentation.theme.LocalTruckColors
-import com.truckerload.presentation.utils.MoneyFormat
+import com.truckerload.presentation.theme.focusAfterNavigate
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.presentation.utils.useNavigationRail
 import com.truckerload.utils.AnalyticsExportShare
@@ -70,6 +57,7 @@ fun AnalyticsScreen(
     val viewModel: AnalyticsViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showShareDialog by remember { mutableStateOf(false) }
+    val periodLabel = uiState.view?.let { periodTitle(it.kind, it.window) }.orEmpty()
 
     LaunchedEffect(uiState.shareReady) {
         val ready = uiState.shareReady ?: return@LaunchedEffect
@@ -85,9 +73,9 @@ fun AnalyticsScreen(
         viewModel.clearShareReady()
     }
 
-    LaunchedEffect(uiState.error, uiState.summary) {
+    LaunchedEffect(uiState.error, uiState.view) {
         val message = uiState.error ?: return@LaunchedEffect
-        if (uiState.summary == null) return@LaunchedEffect
+        if (uiState.view == null) return@LaunchedEffect
         android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
     }
 
@@ -134,7 +122,7 @@ fun AnalyticsScreen(
             onDismiss = { showShareDialog = false },
             onPick = { format, given, family ->
                 showShareDialog = false
-                viewModel.shareAnalytics(format, given, family)
+                viewModel.shareAnalytics(format, given, family, periodLabel)
             },
         )
     }
@@ -148,6 +136,7 @@ private fun AnalyticsScreenBody(
     onLoadClick: (String) -> Unit,
 ) {
     val tc = LocalTruckColors.current
+    val view = uiState.view
     BentoGlassScreenBackground {
         Box(
             modifier = Modifier
@@ -155,16 +144,9 @@ private fun AnalyticsScreenBody(
                 .padding(padding),
         ) {
             if (uiState.isLoading) {
-                AnalyticsSkeleton(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .align(Alignment.Center),
-                )
-            } else if (uiState.error != null && uiState.summary == null) {
-                ScreenLoadError(
-                    onRetry = viewModel::refresh,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                AnalyticsSkeleton(modifier = Modifier.fillMaxSize().align(Alignment.Center))
+            } else if (view == null) {
+                ScreenLoadError(onRetry = viewModel::refresh, modifier = Modifier.fillMaxSize())
             } else {
                 Column(
                     modifier = Modifier
@@ -175,141 +157,46 @@ private fun AnalyticsScreenBody(
                         .navigationBarsPadding(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    AnalyticsPeriodPicker(
-                        filter = uiState.filter,
-                        onSelectPreset = viewModel::setPeriod,
-                        onSelectYear = viewModel::selectYear,
-                        onSelectMonth = viewModel::selectMonth,
-                        onSelectWeek = viewModel::selectCalendarWeek,
-                    )
-
-                    uiState.summary?.let { summary ->
-                        SummaryMetricsGrid(summary = summary)
-                        Text(
-                            stringResource(
-                                if (DisplayUnits.isMetric) {
-                                    R.string.analytics_rpm_legend_hint_km
-                                } else {
-                                    R.string.analytics_rpm_legend_hint
-                                },
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = tc.TextSecondary,
-                            modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                    var yearMenu by remember { mutableStateOf(false) }
+                    Box {
+                        ExpensePeriodBar(
+                            filter = ExpenseFilter(kind = uiState.kind, offset = uiState.offset),
+                            window = view.window,
+                            onSelect = viewModel::selectPeriod,
+                            onStep = viewModel::stepPeriod,
+                            kinds = NUMBERS_PERIODS,
+                            onTitleClick = { yearMenu = uiState.years.isNotEmpty() },
                         )
-                        RpmColorLegend(
-                            compact = true,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-
-                    AnalyticsFinanceSection(finance = uiState.finance)
-
-                    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                stringResource(R.string.analytics_weekly_revenue),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = tc.TextPrimary,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                stringResource(R.string.analytics_weekly_revenue_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = tc.TextSecondary,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                            WeeklyRevenueLineChart(
-                                weeks = uiState.weeks,
-                                selectedIndex = uiState.selectedWeekIndex,
-                                onWeekSelected = viewModel::selectWeek,
-                                modifier = Modifier.padding(top = 12.dp),
-                            )
-                            if (uiState.weeks.isNotEmpty()) {
-                                LazyRow(
-                                    modifier = Modifier.padding(top = 8.dp),
-                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    itemsIndexed(
-                                        uiState.weeks,
-                                        key = { _, week -> week.label },
-                                        contentType = { _, _ -> "filter" },
-                                    ) { index, week ->
-                                        AppFilterChip(
-                                            selected = uiState.selectedWeekIndex == index,
-                                            onClick = { viewModel.selectWeek(index) },
-                                            label = { Text(week.label) },
-                                        )
-                                    }
-                                }
-                            }
-                            val selectedWeek = uiState.selectedWeekIndex?.let { uiState.weeks.getOrNull(it) }
-                            if (selectedWeek != null && uiState.selectedWeekLoads.isNotEmpty()) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.analytics_week_loads_title,
-                                        selectedWeek.label,
-                                    ),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = tc.TextPrimary,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(top = 12.dp),
+                        DropdownMenu(expanded = yearMenu, onDismissRequest = { yearMenu = false }) {
+                            uiState.years.forEach { year ->
+                                DropdownMenuItem(
+                                    text = { Text(year.toString()) },
+                                    onClick = {
+                                        yearMenu = false
+                                        viewModel.jumpToYear(year)
+                                    },
                                 )
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    uiState.selectedWeekLoads.forEach { load ->
-                                        LoadCard(
-                                            load = load,
-                                            onClick = { onLoadClick(load.id) },
-                                        )
-                                    }
-                                }
                             }
                         }
                     }
-
-                    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                stringResource(R.string.analytics_top_routes),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = tc.TextPrimary,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                stringResource(R.string.analytics_top_routes_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = tc.TextSecondary,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                            TopRoutesBarChart(
-                                routes = uiState.routes,
-                                modifier = Modifier.padding(top = 12.dp),
-                            )
-                        }
+                    if (view.isEmpty) {
+                        MyNumbersEmptyCard()
+                    } else {
+                        MyNumbersHero(view)
+                        MyNumbersKpiGrid(view)
+                        MyNumbersPaychecksCard(view)
+                        MyNumbersChartCard(
+                            view = view,
+                            mode = if (view.showNet) uiState.chartMode else ChartMode.GROSS,
+                            selectedIndex = uiState.selectedBucketIndex,
+                            selectedLoads = uiState.selectedBucketLoads,
+                            onMode = viewModel::setChartMode,
+                            onSelect = viewModel::selectBucket,
+                            onLoadClick = onLoadClick,
+                        )
+                        MyNumbersRoutesCard(view, uiState.loads, uiState.routeSort, viewModel::setRouteSort)
+                        MyNumbersWeekdayCard(view, uiState.weekdayMode, viewModel::setWeekdayMode)
                     }
-
-                    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                stringResource(R.string.analytics_daily_distribution),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = tc.TextPrimary,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                stringResource(R.string.analytics_daily_distribution_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = tc.TextSecondary,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                            DailyDistributionChart(
-                                dailyData = uiState.daily,
-                                modifier = Modifier.padding(top = 12.dp),
-                            )
-                        }
-                    }
-
                     uiState.error?.let { err ->
                         Text(
                             text = err,
@@ -321,56 +208,4 @@ private fun AnalyticsScreenBody(
             }
         }
     }
-}
-
-@Composable
-private fun SummaryMetricsGrid(summary: AnalyticsSummary) {
-    val tc = LocalTruckColors.current
-    BentoGrid(
-        items = listOf(
-            BentoItem(
-                value = summary.totalLoads.toString(),
-                label = stringResource(R.string.analytics_total_loads),
-                color = tc.AccentPrimary,
-            ),
-            BentoItem(
-                value = MoneyFormat.formatCurrency(summary.totalGross),
-                label = stringResource(R.string.analytics_total_gross),
-                color = FinanceCockpitColors.SalaryAccent,
-                highlight = true,
-            ),
-            BentoItem(
-                value = MoneyFormat.formatDistanceNumber(summary.totalMiles),
-                label = stringResource(
-                    if (com.truckerload.domain.units.DisplayUnits.isMetric) {
-                        R.string.analytics_total_miles_km
-                    } else {
-                        R.string.analytics_total_miles
-                    },
-                ),
-                color = tc.AccentInfo,
-            ),
-            BentoItem(
-                value = MoneyFormat.formatRpm(summary.avgRpm),
-                label = stringResource(
-                    if (com.truckerload.domain.units.DisplayUnits.isMetric) {
-                        R.string.analytics_avg_rpm_km
-                    } else {
-                        R.string.analytics_avg_rpm
-                    },
-                ),
-                color = BentoGlassTheme.GoalGradientEnd,
-            ),
-            BentoItem(
-                value = MoneyFormat.formatCurrency(summary.avgGrossPerLoad),
-                label = stringResource(R.string.analytics_avg_per_load),
-                color = tc.AccentWarning,
-            ),
-            BentoItem(
-                value = summary.bestWeek?.let { MoneyFormat.formatCurrency(it.gross) } ?: "—",
-                label = stringResource(R.string.analytics_best_week),
-                color = FinanceCockpitColors.NetProfitStart,
-            ),
-        ),
-    )
 }

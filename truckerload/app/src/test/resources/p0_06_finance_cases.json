@@ -1,0 +1,190 @@
+{
+  "schema": "truckerload.p0-06.finance-cases.v1",
+  "notes": [
+    "Single filer, US federal estimate. Copy these numbers into XCTest. Do not invent a different tax model.",
+    "netProfit = max(0, grossIncome - businessExpenses - perDiemDeduction).",
+    "seEarnings = netProfit * 0.9235. Self-employment tax is 0 when seEarnings < 400.",
+    "Social Security is 12.4% of min(seEarnings, wageBase). Medicare is 2.9% of all seEarnings.",
+    "Additional Medicare is 0.9% of max(0, seEarnings - 200000). It is added to selfEmploymentTax and totalEstimatedTax, and is NOT included in halfSeDeduction.",
+    "halfSeDeduction = (socialSecurity + medicare) / 2. taxableIncome = max(0, netProfit - halfSeDeduction - standardDeduction).",
+    "Income tax walks the single-filer brackets for the table year. Years before 2024 use 2024. Years after 2026 use 2026.",
+    "Quarterly Form 1040-ES dates: Apr 15, Jun 15, Sep 15, and Jan 15 of the next year (Q4). A Saturday, Sunday, MLK Day, or DC Emancipation Day (Apr 16, observed Friday if Saturday and Monday if Sunday) moves to the next business day. Jan 1-15 is still Q4. The due day itself has daysUntil 0.",
+    "Per diem full rate is $80 per unique on-duty calendar day. The deductible share is 80%, rounded to the nearest cent. Included override days are forced on. Excluded override days are forced off. A new load does not turn an excluded day back on.",
+    "Week range display is MMM d – MMM d in the active locale with US month-then-day order, no year. English golden string: Oct 18 – Oct 24. Russian shape: окт 18 – окт 24.",
+    "Empty paycheck journal must not say to tap a card. Empty search offers Clear search / Сбросить поиск. Chart load counts use plurals: 4 loads / 4 груза."
+  ],
+  "taxTables": [
+    {"year": 2024, "standardDeduction": 14600, "socialSecurityWageBase": 168600},
+    {"year": 2025, "standardDeduction": 15750, "socialSecurityWageBase": 176100},
+    {"year": 2026, "standardDeduction": 16100, "socialSecurityWageBase": 184500},
+    {"year": 2023, "usesTableYear": 2024},
+    {"year": 2027, "usesTableYear": 2026}
+  ],
+  "bracketTax": [
+    {"id": "2026_top_of_12pct", "year": 2026, "taxable": 50400, "expected": 5800},
+    {"id": "2026_top_of_22pct", "year": 2026, "taxable": 105700, "expected": 17966},
+    {"id": "2026_top_of_24pct", "year": 2026, "taxable": 201775, "expected": 41024},
+    {"id": "2026_top_of_32pct", "year": 2026, "taxable": 256225, "expected": 58448},
+    {"id": "2026_top_of_35pct", "year": 2026, "taxable": 640600, "expected": 192979.25},
+    {"id": "2025_top_of_12pct", "year": 2025, "taxable": 48475, "expected": 5578.5},
+    {"id": "2025_top_of_35pct", "year": 2025, "taxable": 626350, "expected": 188769.75},
+    {"id": "2024_top_of_12pct", "year": 2024, "taxable": 47150, "expected": 5426}
+  ],
+  "estimates": [
+    {
+      "id": "typical_driver_2026",
+      "year": 2026,
+      "grossIncome": 100000,
+      "businessExpenses": 20000,
+      "perDiemDeduction": 10000,
+      "netProfit": 70000,
+      "selfEmploymentTax": 9890.69,
+      "halfSeDeduction": 4945.34,
+      "taxableIncome": 48954.66,
+      "federalIncomeTax": 5626.56,
+      "totalEstimatedTax": 15517.24
+    },
+    {
+      "id": "ss_wage_base_cap_and_additional_medicare",
+      "year": 2026,
+      "grossIncome": 300000,
+      "businessExpenses": 0,
+      "perDiemDeduction": 0,
+      "netProfit": 300000,
+      "seEarnings": 277050,
+      "socialSecurity": 22878,
+      "medicare": 8034.45,
+      "additionalMedicare": 693.45,
+      "selfEmploymentTax": 31605.9,
+      "halfSeDeduction": 15456.225
+    },
+    {
+      "id": "net_profit_zero",
+      "year": 2026,
+      "grossIncome": 10000,
+      "businessExpenses": 15000,
+      "perDiemDeduction": 2000,
+      "netProfit": 0,
+      "selfEmploymentTax": 0,
+      "halfSeDeduction": 0,
+      "taxableIncome": 0,
+      "federalIncomeTax": 0,
+      "totalEstimatedTax": 0
+    },
+    {
+      "id": "se_earnings_under_400",
+      "year": 2026,
+      "grossIncome": 400,
+      "businessExpenses": 0,
+      "perDiemDeduction": 0,
+      "netProfit": 400,
+      "selfEmploymentTax": 0,
+      "totalEstimatedTax": 0
+    }
+  ],
+  "quarterly": [
+    {"id": "q4_from_late_november", "today": "2026-11-28", "quarter": 4, "date": "2027-01-15", "daysUntil": 48},
+    {"id": "jan_1_to_15_still_q4", "today": "2027-01-10", "quarter": 4, "date": "2027-01-15", "daysUntil": 5},
+    {"id": "due_day_is_zero", "today": "2027-01-15", "quarter": 4, "date": "2027-01-15", "daysUntil": 0},
+    {"id": "day_after_q4_is_q1", "today": "2027-01-16", "quarter": 1, "date": "2027-04-15"},
+    {"id": "weekend_then_mlk", "nominal": "2028-01-15", "businessDay": "2028-01-18"},
+    {"id": "weekend_then_emancipation_day", "nominal": "2028-04-15", "businessDay": "2028-04-18"},
+    {"id": "weekday_unchanged", "nominal": "2026-09-15", "businessDay": "2026-09-15"}
+  ],
+  "perDiem": [
+    {"id": "daily_rate", "dailyRate": 80, "deductibleShare": 0.8},
+    {"id": "three_days", "dayCount": 3, "fullAmount": 240, "deductibleAmount": 192},
+    {"id": "one_day", "dayCount": 1, "fullAmount": 80, "deductibleAmount": 64},
+    {"id": "zero_days", "dayCount": 0, "fullAmount": 0, "deductibleAmount": 0},
+    {"id": "ten_days", "dayCount": 10, "fullAmount": 800, "deductibleAmount": 640}
+  ],
+  "perDiemOverrides": [
+    {
+      "id": "add_included_remove_excluded",
+      "auto": ["2026-08-01", "2026-08-02"],
+      "included": ["2026-08-10"],
+      "excluded": ["2026-08-01"],
+      "effective": ["2026-08-02", "2026-08-10"]
+    }
+  ],
+  "perDiemToggle": [
+    {"id": "auto_on_excludes", "iso": "2026-08-01", "auto": ["2026-08-01"], "effective": ["2026-08-01"], "mutation": "UPSERT_EXCLUDED"},
+    {"id": "excluded_auto_deletes", "iso": "2026-08-01", "auto": ["2026-08-01"], "effective": [], "mutation": "DELETE"},
+    {"id": "manual_on_deletes", "iso": "2026-08-10", "auto": [], "effective": ["2026-08-10"], "mutation": "DELETE"},
+    {"id": "empty_day_includes", "iso": "2026-08-24", "auto": [], "effective": [], "mutation": "UPSERT_INCLUDED"}
+  ],
+  "analyticsFilter": [
+    {"id": "default", "steps": [], "preset": "LAST_12_WEEKS", "isCalendar": false, "exportKey": "LAST_12_WEEKS"},
+    {
+      "id": "select_year_clears_finer_levels",
+      "steps": [
+        {"op": "preset", "preset": "ALL_TIME"},
+        {"op": "year", "year": 2026},
+        {"op": "month", "month": 8},
+        {"op": "week", "week": 34, "weekYear": 2026},
+        {"op": "year", "year": 2025}
+      ],
+      "isCalendar": true,
+      "preset": null,
+      "year": 2025,
+      "month": null,
+      "weekNumber": null,
+      "exportKey": "Y2025"
+    },
+    {
+      "id": "month_toggles_back_to_year",
+      "steps": [
+        {"op": "year", "year": 2026},
+        {"op": "month", "month": 8},
+        {"op": "month", "month": 8}
+      ],
+      "year": 2026,
+      "month": null,
+      "weekNumber": null
+    },
+    {
+      "id": "week_toggles_back_to_month",
+      "steps": [
+        {"op": "year", "year": 2026},
+        {"op": "month", "month": 8},
+        {"op": "week", "week": 34, "weekYear": 2026}
+      ],
+      "exportKey": "Y2026_M8_W34_2026",
+      "weekNumber": 34,
+      "weekYear": 2026
+    },
+    {
+      "id": "same_week_again_clears_week",
+      "steps": [
+        {"op": "year", "year": 2026},
+        {"op": "month", "month": 8},
+        {"op": "week", "week": 34, "weekYear": 2026},
+        {"op": "week", "week": 34, "weekYear": 2026}
+      ],
+      "month": 8,
+      "weekNumber": null,
+      "exportKey": "Y2026_M8"
+    },
+    {
+      "id": "preset_clears_calendar",
+      "steps": [
+        {"op": "year", "year": 2025},
+        {"op": "month", "month": 2},
+        {"op": "preset", "preset": "LAST_6_MONTHS"}
+      ],
+      "preset": "LAST_6_MONTHS",
+      "isCalendar": false,
+      "year": null
+    },
+    {
+      "id": "month_without_year_is_noop",
+      "steps": [{"op": "month", "month": 3}],
+      "preset": "LAST_12_WEEKS",
+      "isCalendar": false,
+      "exportKey": "LAST_12_WEEKS"
+    }
+  ],
+  "weekRanges": [
+    {"locale": "en", "start": "2026-10-18", "end": "2026-10-24", "label": "Oct 18 – Oct 24"}
+  ]
+}

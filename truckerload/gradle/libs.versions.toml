@@ -16,7 +16,7 @@ okhttp = "5.5.1"
 composeBom = "2026.06.01"
 navigationCompose = "2.10.2"
 datastore = "1.1.7"
-gson = "2.11.0"
+gson = "2.15.0"
 room = "2.7.0"
 hilt = "2.60.1"
 # 1.4.0 requires compileSdk 37, which this project now uses.
@@ -35,10 +35,9 @@ biometric = "1.1.0"
 playServicesMaps = "20.1.0"
 playServicesLocation = "21.3.0"
 playServicesBase = "18.5.0"
-playServicesBlockstore = "16.4.0"
 playServicesMlkitScanner = "16.0.0"
 mlkitTextRecognition = "16.0.1"
-billing = "9.1.0"
+billing = "9.2.1"
 mapsCompose = "9.0.1"
 mapsUtils = "7.0.1"
 cameraX = "1.7.0"
@@ -52,7 +51,7 @@ ksoup = "0.2.4"
 json = "20260814"
 mockito = "5.14.2"
 mockitoKotlin = "5.4.0"
-robolectric = "4.14.1"
+robolectric = "4.18.1"
 # Baseline profiles. 1.5.0 supports AGP 8 through 9.x. profileinstaller 1.4.1
 # minCompileSdk is 34, which stays under this project's compileSdk 37.
 baselineprofile = "1.5.0"
@@ -121,7 +120,6 @@ androidx-biometric = { group = "androidx.biometric", name = "biometric", version
 play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 play-services-base = { group = "com.google.android.gms", name = "play-services-base", version.ref = "playServicesBase" }
-google-blockstore = { group = "com.google.android.gms", name = "play-services-auth-blockstore", version.ref = "playServicesBlockstore" }
 play-services-mlkit-document-scanner = { group = "com.google.android.gms", name = "play-services-mlkit-document-scanner", version.ref = "playServicesMlkitScanner" }
 mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitTextRecognition" }
 billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "billing" }

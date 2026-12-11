@@ -10,6 +10,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,20 +26,21 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.theme.BrandPalettes
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.UiDimens
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 @Composable
-fun ProfileAvatar(
-    avatarUrl: String?,
-    initials: String? = null,
-    onHero: Boolean = false,
-    modifier: Modifier = Modifier,
-) {
+@Suppress("MaxLineLength")
+fun ProfileAvatar(avatarUrl: String?, initials: String? = null, onHero: Boolean = false, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
     val context = LocalContext.current
-    val model = remember(avatarUrl) { resolveAvatarModel(avatarUrl) }
+    val model by produceState<Any?>(initialValue = remoteAvatar(avatarUrl), avatarUrl) {
+        value = withContext(Dispatchers.IO) { resolveAvatarModel(avatarUrl) }
+    }
     val imageRequest = remember(model) {
         model?.let {
             ImageRequest.Builder(context)
@@ -48,11 +51,11 @@ fun ProfileAvatar(
     }
     val hasInitials = !initials.isNullOrBlank()
     val disc = when {
-        hasInitials -> Color.White
-        onHero -> Color.White.copy(alpha = 0.16f)
+        hasInitials -> BrandPalettes.Dark.goldTagBg
+        onHero -> BrandPalettes.Dark.goldTagBg
         else -> brand.container
     }
-    val mark = if (hasInitials) brand.labelOnWhite() else brand.primary
+    val mark = if (hasInitials) BrandPalettes.Dark.goldTagText else brand.primary
 
     Box(
         modifier = modifier
@@ -96,18 +99,22 @@ private fun AvatarFallback(initials: String?, mark: Color, onHero: Boolean) {
             imageVector = AppIcons.Person,
             contentDescription = null,
             modifier = Modifier.size(32.dp),
-            tint = if (onHero) Color.White.copy(alpha = 0.9f) else mark,
+            tint = if (onHero) BrandPalettes.Dark.goldOnHero else mark,
         )
     }
 }
 
+private fun remoteAvatar(avatarUrl: String?): String? = avatarUrl?.takeIf { isRemoteOrUri(it) }
+
 private fun resolveAvatarModel(avatarUrl: String?): Any? {
-    if (avatarUrl.isNullOrBlank()) return null
-    return if (avatarUrl.startsWith("http://") || avatarUrl.startsWith("https://") ||
-        avatarUrl.startsWith("file://") || avatarUrl.startsWith("content://")
-    ) {
-        avatarUrl
-    } else {
-        File(avatarUrl).takeIf { it.exists() }
-    }
+    val url = avatarUrl?.takeIf { it.isNotBlank() } ?: return null
+    return if (isRemoteOrUri(url)) url else File(url).takeIf { it.exists() }
+}
+
+private fun isRemoteOrUri(avatarUrl: String): Boolean = when {
+    avatarUrl.startsWith("http://") -> true
+    avatarUrl.startsWith("https://") -> true
+    avatarUrl.startsWith("file://") -> true
+    avatarUrl.startsWith("content://") -> true
+    else -> false
 }

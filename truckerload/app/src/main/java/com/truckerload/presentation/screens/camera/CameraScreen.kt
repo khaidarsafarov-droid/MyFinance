@@ -42,6 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,7 +63,10 @@ import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.BentoGlassTheme
+import com.truckerload.presentation.theme.LocalSemantics
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.Executors
 import com.truckerload.presentation.components.TlButton as Button
@@ -144,6 +148,7 @@ fun CameraScreen(sessionCount: Int, onOpenBatch: () -> Unit, onBack: () -> Unit,
 
     val imageCapture = remember { ImageCapture.Builder().build() }
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
+    val ioScope = rememberCoroutineScope()
     val previewViewHolder = remember { mutableStateOf<PreviewView?>(null) }
     var captureInFlight by remember { mutableStateOf(false) }
     var flashMode by remember { mutableStateOf(CameraFlashMode.OFF) }
@@ -194,7 +199,9 @@ fun CameraScreen(sessionCount: Int, onOpenBatch: () -> Unit, onBack: () -> Unit,
         onDispose {
             disposed = true
             cameraProvider?.unbindAll()
-            runCatching { cameraProviderFuture.get().unbindAll() }
+            if (cameraProviderFuture.isDone) {
+                runCatching { cameraProviderFuture.get().unbindAll() }
+            }
         }
     }
 
@@ -261,137 +268,152 @@ fun CameraScreen(sessionCount: Int, onOpenBatch: () -> Unit, onBack: () -> Unit,
                 .padding(padding)
                 .background(BentoGlassTheme.ScreenBackground),
         ) {
-            when {
-                !hasCameraPermission -> {
-                    CameraPermissionDeniedPanel(
-                        onContinueWithoutPhoto = onBack,
-                        modifier = Modifier.align(Alignment.Center),
-                    )
-                }
+            if (!hasCameraPermission) {
+                CameraPermissionDeniedPanel(
+                    onContinueWithoutPhoto = onBack,
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            } else {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { ctx ->
+                        PreviewView(ctx).apply {
+                            layoutParams = ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                            )
+                            scaleType = PreviewView.ScaleType.FILL_CENTER
+                            previewViewHolder.value = this
+                        }
+                    },
+                )
 
-                uiState.isProcessing -> {
-                    Column(
-                        modifier = Modifier.align(Alignment.Center),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        CircularProgressIndicator()
-                        Text(stringResource(R.string.common_loading))
-                    }
-                }
+                CameraFlashButton(
+                    mode = flashMode,
+                    onCycle = { flashMode = flashMode.next() },
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(16.dp),
+                )
 
-                else -> {
-                    AndroidView(
-                        modifier = Modifier.fillMaxSize(),
-                        factory = { ctx ->
-                            PreviewView(ctx).apply {
-                                layoutParams = ViewGroup.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                )
-                                scaleType = PreviewView.ScaleType.FILL_CENTER
-                                previewViewHolder.value = this
-                            }
-                        },
-                    )
-
-                    CameraFlashButton(
-                        mode = flashMode,
-                        onCycle = { flashMode = flashMode.next() },
+                if (!stampUnlocked) {
+                    Text(
+                        text = stringResource(R.string.camera_proof_stamp_teaser),
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(16.dp),
+                            .align(Alignment.TopCenter)
+                            .padding(top = 88.dp)
+                            .background(
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                CircleShape,
+                            )
+                            .clickable { stampPaywall = true }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
                     )
+                } else if (!hasLocationPermission) {
+                    Text(
+                        text = stringResource(R.string.camera_continue_without_gps),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 88.dp)
+                            .background(
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                CircleShape,
+                            )
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
 
-                    if (!stampUnlocked) {
-                        Text(
-                            text = stringResource(R.string.camera_proof_stamp_teaser),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 88.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                                    CircleShape,
+                val shutterCd = stringResource(R.string.camera_shutter_cd)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 28.dp)
+                        .size(76.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.35f))
+                        .padding(6.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.onPrimary)
+                        .semantics { contentDescription = shutterCd }
+                        .clickable(
+                            enabled = !captureInFlight && !uiState.isProcessing,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {
+                                if (captureInFlight || uiState.isProcessing) return@clickable
+                                captureInFlight = true
+                                val photoFile = File(
+                                    context.cacheDir,
+                                    "capture_${System.currentTimeMillis()}.jpg",
                                 )
-                                .clickable { stampPaywall = true }
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
-                    } else if (!hasLocationPermission) {
-                        Text(
-                            text = stringResource(R.string.camera_continue_without_gps),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 88.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                                    CircleShape,
-                                )
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
-                    }
+                                val outputOptions = ImageCapture.OutputFileOptions.Builder(photoFile).build()
+                                val mainExecutor = ContextCompat.getMainExecutor(context)
+                                imageCapture.takePicture(
+                                    outputOptions,
+                                    cameraExecutor,
+                                    object : ImageCapture.OnImageSavedCallback {
+                                        override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                                            // Compose state + ViewModel entry must run on main.
+                                            mainExecutor.execute {
+                                                viewModel.processCapturedImage(photoFile)
+                                                captureInFlight = false
+                                            }
+                                        }
 
-                    val shutterCd = stringResource(R.string.camera_shutter_cd)
+                                        override fun onError(exception: ImageCaptureException) {
+                                            mainExecutor.execute {
+                                                ioScope.launch(Dispatchers.IO) { photoFile.delete() }
+                                                viewModel.onCaptureError("capture_failed")
+                                                captureInFlight = false
+                                            }
+                                        }
+                                    },
+                                )
+                            },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Box(
                         modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .navigationBarsPadding()
-                            .padding(bottom = 28.dp)
-                            .size(76.dp)
+                            .size(58.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.35f))
-                            .padding(6.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onPrimary)
-                            .semantics { contentDescription = shutterCd }
-                            .clickable(
-                                enabled = !captureInFlight && !uiState.isProcessing,
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = {
-                                    if (captureInFlight || uiState.isProcessing) return@clickable
-                                    captureInFlight = true
-                                    val photoFile = File(
-                                        context.cacheDir,
-                                        "capture_${System.currentTimeMillis()}.jpg",
-                                    )
-                                    val outputOptions = ImageCapture.OutputFileOptions.Builder(photoFile).build()
-                                    val mainExecutor = ContextCompat.getMainExecutor(context)
-                                    imageCapture.takePicture(
-                                        outputOptions,
-                                        cameraExecutor,
-                                        object : ImageCapture.OnImageSavedCallback {
-                                            override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                                                // Compose state + ViewModel entry must run on main.
-                                                mainExecutor.execute {
-                                                    viewModel.processCapturedImage(photoFile)
-                                                    captureInFlight = false
-                                                }
-                                            }
-
-                                            override fun onError(exception: ImageCaptureException) {
-                                                mainExecutor.execute {
-                                                    photoFile.delete()
-                                                    viewModel.onCaptureError("capture_failed")
-                                                    captureInFlight = false
-                                                }
-                                            }
-                                        },
-                                    )
-                                },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(58.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary),
-                        )
-                    }
+                            .background(MaterialTheme.colorScheme.primary),
+                    )
                 }
             }
+            if (hasCameraPermission && uiState.isProcessing) {
+                CameraProcessingScrim()
+            }
+        }
+    }
+}
+
+@Composable
+private fun CameraProcessingScrim() {
+    val semantics = LocalSemantics.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(semantics.mediaScrim.copy(alpha = 0.62f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {},
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+        ) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            Text(
+                text = stringResource(R.string.common_loading),
+                color = semantics.onMedia,
+            )
         }
     }
 }

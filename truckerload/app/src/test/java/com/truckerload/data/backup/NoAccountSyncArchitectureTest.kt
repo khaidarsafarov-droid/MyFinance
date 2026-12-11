@@ -13,7 +13,7 @@ class NoAccountSyncArchitectureTest {
         val offenders = mainJavaDir().walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
             .filter { file ->
-                // Block Store (trial start that survives a reinstall) needs no sign-in or Drive.
+                // The old on-device trial used Block Store under gms.auth. That is not Sign-In.
                 val text = file.readText().replace(BLOCK_STORE_PACKAGE, "")
                 FORBIDDEN.any { text.contains(it) }
             }

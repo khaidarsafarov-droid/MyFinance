@@ -72,4 +72,25 @@ class LoadAlarmPlannerTest {
         assertFalse(LoadAlarmPlanner.isValidAlarmTime(pickup, pickup, now))
         assertFalse(LoadAlarmPlanner.isValidAlarmTime(pickup + 1, pickup, now))
     }
+
+    @Test
+    fun reschedule_notifiesWhenTheTriggerPassedButPickupHasNot() {
+        val pickup = now + LoadAlarmPlanner.HOUR_MS
+        assertEquals(
+            LoadAlarmPlanner.RescheduleAction.NOTIFY_NOW,
+            LoadAlarmPlanner.rescheduleAction(triggerAtMillis = now - 1, pickupMillis = pickup, nowMillis = now),
+        )
+        assertEquals(
+            LoadAlarmPlanner.RescheduleAction.NOTIFY_NOW,
+            LoadAlarmPlanner.rescheduleAction(triggerAtMillis = now, pickupMillis = pickup, nowMillis = now),
+        )
+        assertEquals(
+            LoadAlarmPlanner.RescheduleAction.DROP,
+            LoadAlarmPlanner.rescheduleAction(triggerAtMillis = now - 1, pickupMillis = now, nowMillis = now),
+        )
+        assertEquals(
+            LoadAlarmPlanner.RescheduleAction.RESCHEDULE,
+            LoadAlarmPlanner.rescheduleAction(triggerAtMillis = now + 1_000L, pickupMillis = pickup, nowMillis = now),
+        )
+    }
 }

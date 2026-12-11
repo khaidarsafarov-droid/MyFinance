@@ -1,5 +1,9 @@
 package com.truckerload.domain.units
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
 /**
  * What the driver sees. Journal rows stay in miles and US gallons.
  * An explicit saved choice always wins. With no choice, French starts on kilometers
@@ -38,15 +42,19 @@ object DistanceUnitPolicy {
     }
 }
 
-/** Process-wide display system. Hydrated at launch and when Settings changes. */
+/**
+ * Process-wide display system. Hydrated at launch and when Settings changes.
+ * [current] is the observable the UI collects. [install] writes it before any
+ * DataStore emit so a settings recomposition cannot paint the previous unit.
+ */
 object DisplayUnits {
-    @Volatile
-    var current: DistanceUnit = DistanceUnit.MILES
-        private set
+    private val unit = MutableStateFlow(DistanceUnit.MILES)
 
-    val isMetric: Boolean get() = current.isMetric
+    val current: StateFlow<DistanceUnit> = unit.asStateFlow()
+
+    val isMetric: Boolean get() = unit.value.isMetric
 
     fun install(unit: DistanceUnit) {
-        current = unit
+        this.unit.value = unit
     }
 }

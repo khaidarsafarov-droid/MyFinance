@@ -1,0 +1,154 @@
+package com.truckerload.presentation.screens.settings
+
+import android.content.Context
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.truckerload.data.backup.BackupRestoreErrors
+import com.truckerload.data.backup.BackupRestoreException
+import com.truckerload.data.backup.BackupRestorePreview
+import com.truckerload.utils.BackupService
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
+import javax.inject.Inject
+
+/**
+ * Restore lives here so a screen rotation does not cancel the copy or drop the preview.
+ * The picked file is copied into the cache before the preview is shown.
+ */
+@HiltViewModel
+class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val appContext: Context) : ViewModel() {
+
+    sealed interface Prompt {
+        data object Idle : Prompt
+        data object Reading : Prompt
+        data class Ready(val path: String, val preview: BackupRestorePreview) : Prompt
+        data class Unbound(val path: String, val preview: BackupRestorePreview) : Prompt
+        data object Running : Prompt
+        data class Finished(val message: String) : Prompt
+    }
+
+    private val _prompt = MutableStateFlow<Prompt>(Prompt.Idle)
+    val prompt: StateFlow<Prompt> = _prompt.asStateFlow()
+
+    fun preview(uri: Uri) {
+        if (_prompt.value is Prompt.Reading || _prompt.value is Prompt.Running) return
+        viewModelScope.launch {
+            _prompt.value = Prompt.Reading
+            val staged = withContext(Dispatchers.IO) { stage(uri) }
+            _prompt.value = staged.fold(
+                onSuccess = { file -> readyOrFinished(file) },
+                onFailure = { error -> Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error)) },
+            )
+        }
+    }
+
+    fun confirm(allowUnbound: Boolean = false) {
+        val current = _prompt.value
+        val path = when {
+            current is Prompt.Ready -> current.path
+            current is Prompt.Unbound && allowUnbound -> current.path
+            else -> null
+        }
+        val preview = when (current) {
+            is Prompt.Ready -> current.preview
+            is Prompt.Unbound -> current.preview
+            else -> null
+        }
+        if (path == null || preview == null) return
+        viewModelScope.launch {
+            _prompt.value = Prompt.Running
+            val result = withContext(Dispatchers.IO) {
+                BackupService.restoreFromUri(
+                    appContext,
+                    Uri.fromFile(File(path)),
+                    allowUnboundAccount = allowUnbound,
+                )
+            }
+            _prompt.value = result.fold(
+                onSuccess = { message ->
+                    File(path).delete()
+                    Prompt.Finished(message)
+                },
+                onFailure = { error ->
+                    if (error is BackupRestoreException.UnboundAccount) {
+                        Prompt.Unbound(path, preview)
+                    } else {
+                        File(path).delete()
+                        Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
+                    }
+                },
+            )
+        }
+    }
+
+    /** Closes the preview. A restore that already started keeps running. */
+    fun dismiss() {
+        when (val current = _prompt.value) {
+            is Prompt.Ready -> {
+                File(current.path).delete()
+                _prompt.value = Prompt.Idle
+            }
+
+            is Prompt.Unbound -> {
+                File(current.path).delete()
+                _prompt.value = Prompt.Idle
+            }
+
+            is Prompt.Finished -> _prompt.value = Prompt.Idle
+
+            else -> Unit
+        }
+    }
+
+    private fun readyOrFinished(file: File): Prompt = BackupService.peekFile(file).fold(
+        onSuccess = { preview -> Prompt.Ready(file.absolutePath, preview) },
+        onFailure = { error ->
+            file.delete()
+            Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
+        },
+    )
+
+    private fun stage(uri: Uri): Result<File> = runCatching {
+        val staged = File(appContext.cacheDir, "pending-restore.bin")
+        val input = appContext.contentResolver.openInputStream(uri)
+            ?: throw BackupRestoreException.ReadFailed()
+        copyCapped(input, staged)
+        staged
+    }
+
+    private fun copyCapped(input: InputStream, dest: File) {
+        input.use { source ->
+            dest.outputStream().use { output -> writeCapped(source, output, dest) }
+        }
+    }
+
+    private fun writeCapped(source: InputStream, output: OutputStream, dest: File) {
+        val buffer = ByteArray(COPY_BUFFER)
+        var total = 0
+        while (true) {
+            val count = source.read(buffer)
+            if (count < 0) break
+            total += count
+            if (total > MAX_STAGED_BYTES) {
+                dest.delete()
+                throw BackupRestoreException.TooLarge()
+            }
+            output.write(buffer, 0, count)
+        }
+    }
+
+    private companion object {
+        const val MAX_STAGED_BYTES = 32 * 1024 * 1024
+        const val COPY_BUFFER = 8192
+    }
+}

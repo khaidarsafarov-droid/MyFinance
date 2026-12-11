@@ -15,8 +15,9 @@ import java.util.Locale
  * [PremiumPolicy.FREE_MONTH_OFFER_TAG]) on [PremiumPolicy.PLAY_PRODUCT_ID], base plan
  * [PremiumPolicy.PLAY_BASE_PLAN_ID]. Trial end is purchaseTime plus that offer's free-phase
  * billing period when ProductDetails has been seen (P1M is one calendar month in [zone]).
- * If the period is missing, trial end is purchaseTime plus 30 days. This reminder does not
- * unlock or lock Premium. An active Play purchase remains the only access check.
+ * Live offers are `free-week` and `free-2-weeks`, both 14 days. A missing period uses
+ * that tag when the purchase JSON carries it, and otherwise stays at purchase time.
+ * It does not invent a 30-day trial. This reminder does not unlock or lock Premium.
  */
 data class TrialPurchaseObservation(
     val purchaseToken: String,
@@ -30,6 +31,8 @@ data class TrialOfferSignals(
     val launchedWithFreeMonthAtMillis: Long = 0L,
     val billingPeriod: String? = null,
     val formattedPrice: String? = null,
+    /** Play offer id or tag for the plan the driver actually launched. */
+    val offerTag: String? = null,
 )
 
 data class TrialReminderState(
@@ -58,18 +61,12 @@ data class TrialReminderDecision(
 
 object TrialReminderPolicy {
     const val THIRTY_DAYS_MS = 30L * 24L * 60L * 60L * 1000L
-    const val REMINDER_LEAD_MS = 3L * 24L * 60L * 60L * 1000L
+    const val REMINDER_LEAD_MS = 2L * 24L * 60L * 60L * 1000L
 
     /** Device clock versus Play purchaseTime, including eligibility stored just after the buy. */
     private const val CLOCK_SKEW_MS = 60L * 60L * 1000L
     private const val LAUNCH_MATCH_MS = 24L * 60L * 60L * 1000L
 
-    private val OFFER_ID_IN_JSON = Regex(
-        """"offerId"\s*:\s*"${Regex.escape(PremiumPolicy.FREE_MONTH_OFFER_ID)}"""",
-    )
-    private val OFFER_TAG_IN_JSON = Regex(
-        """"offerTags"\s*:\s*\[[^\]]*"${Regex.escape(PremiumPolicy.FREE_MONTH_OFFER_TAG)}"[^\]]*\]""",
-    )
     private val ISO_PERIOD = Regex(
         """^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$""",
         RegexOption.IGNORE_CASE,
@@ -79,38 +76,51 @@ object TrialReminderPolicy {
         purchaseTimeMillis: Long,
         billingPeriod: String?,
         zone: ZoneId = ZoneOffset.UTC,
+        originalJson: String = "",
+        offerTag: String? = null,
     ): Long {
         val fromOffer = billingPeriod?.let { addBillingPeriod(purchaseTimeMillis, it, zone) }
-        return fromOffer ?: purchaseTimeMillis + THIRTY_DAYS_MS
+        if (fromOffer != null) return fromOffer
+        val hinted = (periodHintFromJson(originalJson) ?: periodHintFromTag(offerTag))
+            ?.let { addBillingPeriod(purchaseTimeMillis, it, zone) }
+        // Monthly and yearly trials are both 14 days. Do not invent a 30-day or 7-day trial.
+        return hinted ?: purchaseTimeMillis
     }
+
+    /**
+     * ISO period implied by a Play offer id or tag. Unknown tags are null, not P30D.
+     * `free-2-weeks` is checked before `free-week` so the longer id is not truncated.
+     */
+    fun periodHintFromTag(tag: String?): String? = when (tag?.trim()?.lowercase(Locale.US)) {
+        FREE_TWO_WEEKS_TAG, FREE_WEEK_TAG -> TWO_WEEKS_PERIOD
+        PremiumPolicy.FREE_MONTH_OFFER_ID -> MONTH_PERIOD
+        else -> null
+    }
+
+    /** Offer id or tag inside Play's purchase JSON, not a mention in some other field. */
+    fun periodHintFromJson(originalJson: String): String? =
+        STORE_TRIAL_TAGS.firstOrNull { jsonHasTrialTag(originalJson, it) }?.let { periodHintFromTag(it) }
 
     /**
      * A purchase counts as the free month when it was bought with that offer, or when it is
      * still inside the first 30 days and this device saw the user was eligible for the offer.
      */
-    fun isFreeMonthTrial(
-        observation: TrialPurchaseObservation,
-        signals: TrialOfferSignals,
-        nowMillis: Long,
-    ): Boolean {
-        if (observation.purchaseToken.isBlank() || observation.purchaseTimeMillis <= 0L) return false
-        if (boughtWithFreeMonthOffer(observation, signals)) return true
-        if (!withinFirst30Days(observation.purchaseTimeMillis, nowMillis)) return false
-        return offerWasEligible(signals.offerEligibleAtMillis, observation.purchaseTimeMillis)
+    fun isFreeMonthTrial(observation: TrialPurchaseObservation, signals: TrialOfferSignals, nowMillis: Long): Boolean {
+        val observed = observation.purchaseToken.isNotBlank() && observation.purchaseTimeMillis > 0L
+        val bought = observed && boughtWithFreeMonthOffer(observation, signals)
+        val stillInWindow = observed && withinFirst30Days(observation.purchaseTimeMillis, nowMillis)
+        val eligible = offerWasEligible(signals.offerEligibleAtMillis, observation.purchaseTimeMillis)
+        return bought || (stillInWindow && eligible)
     }
 
-    /** Inclusive of the moment three days before [trialEndMillis], exclusive of the end. */
+    /** Inclusive of [REMINDER_LEAD_MS] before [trialEndMillis], exclusive of the end. */
     fun inReminderWindow(nowMillis: Long, trialEndMillis: Long): Boolean {
         if (trialEndMillis <= 0L) return false
         val opensAt = trialEndMillis - REMINDER_LEAD_MS
         return nowMillis >= opensAt && nowMillis < trialEndMillis
     }
 
-    fun decide(
-        premiumActive: Boolean,
-        state: TrialReminderState,
-        nowMillis: Long,
-    ): TrialReminderDecision {
+    fun decide(premiumActive: Boolean, state: TrialReminderState, nowMillis: Long): TrialReminderDecision {
         val hasRecord = state.purchaseToken.isNotBlank() && state.trialEndMillis > 0L
         val onTrial = premiumActive && hasRecord && nowMillis < state.trialEndMillis
         val inWindow = onTrial && inReminderWindow(nowMillis, state.trialEndMillis)
@@ -129,20 +139,15 @@ object TrialReminderPolicy {
         )
     }
 
-    fun endDate(trialEndMillis: Long, locale: Locale, zone: ZoneId): String =
-        Instant.ofEpochMilli(trialEndMillis)
-            .atZone(zone)
-            .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+    fun endDate(trialEndMillis: Long, locale: Locale, zone: ZoneId): String = Instant.ofEpochMilli(
+        trialEndMillis,
+    ).atZone(zone).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
 
-    fun boughtWithFreeMonthOffer(
-        observation: TrialPurchaseObservation,
-        signals: TrialOfferSignals,
-    ): Boolean {
-        if (jsonIndicatesFreeMonth(observation.originalJson)) return true
+    fun boughtWithFreeMonthOffer(observation: TrialPurchaseObservation, signals: TrialOfferSignals): Boolean {
         val launchedAt = signals.launchedWithFreeMonthAtMillis
-        if (launchedAt <= 0L) return false
         val delta = observation.purchaseTimeMillis - launchedAt
-        return delta >= -CLOCK_SKEW_MS && delta <= LAUNCH_MATCH_MS
+        val launchMatch = launchedAt > 0L && delta >= -CLOCK_SKEW_MS && delta <= LAUNCH_MATCH_MS
+        return jsonIndicatesFreeMonth(observation.originalJson) || launchMatch
     }
 
     fun offerWasEligible(offerEligibleAtMillis: Long, purchaseTimeMillis: Long): Boolean {
@@ -157,10 +162,15 @@ object TrialReminderPolicy {
     }
 
     /** Play's purchase JSON sometimes echoes the offer id or tags. The token alone does not. */
-    fun jsonIndicatesFreeMonth(originalJson: String): Boolean {
+    fun jsonIndicatesFreeMonth(originalJson: String): Boolean = STORE_TRIAL_TAGS.any { tag ->
+        jsonHasTrialTag(originalJson, tag)
+    }
+
+    private fun jsonHasTrialTag(originalJson: String, tag: String): Boolean {
         if (originalJson.isBlank()) return false
-        return OFFER_ID_IN_JSON.containsMatchIn(originalJson) ||
-            OFFER_TAG_IN_JSON.containsMatchIn(originalJson)
+        val offerId = Regex(""""offerId"\s*:\s*"${Regex.escape(tag)}"""")
+        val offerTags = Regex(""""offerTags"\s*:\s*\[[^\]]*"${Regex.escape(tag)}"[^\]]*\]""")
+        return offerId.containsMatchIn(originalJson) || offerTags.containsMatchIn(originalJson)
     }
 
     private fun addBillingPeriod(startMillis: Long, period: String, zone: ZoneId): Long? {
@@ -179,4 +189,10 @@ object TrialReminderPolicy {
             .toInstant()
             .toEpochMilli()
     }
+
+    private const val FREE_WEEK_TAG = "free-week"
+    private const val FREE_TWO_WEEKS_TAG = "free-2-weeks"
+    private const val TWO_WEEKS_PERIOD = "P14D"
+    private const val MONTH_PERIOD = "P1M"
+    private val STORE_TRIAL_TAGS = listOf(FREE_TWO_WEEKS_TAG, FREE_WEEK_TAG, PremiumPolicy.FREE_MONTH_OFFER_ID)
 }
