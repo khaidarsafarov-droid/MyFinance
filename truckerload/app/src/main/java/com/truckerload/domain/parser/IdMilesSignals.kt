@@ -70,7 +70,9 @@ internal object IdMilesSignals {
     fun miles(raw: String): Pair<Double, Boolean>? {
         val text = foldMixedScript(raw)
         loadedMiles.find(text)?.let { m -> parse(m.groupValues[1])?.let { return it to true } }
-        labeledMiles.findAll(text).firstNotNullOfOrNull { parse(it.groupValues[1]) }?.let { return it to false }
+        labeledMiles.findAll(text).firstNotNullOfOrNull { match ->
+            if (match.value.startsWith("MI-", ignoreCase = true)) null else parse(match.groupValues[1])
+        }?.let { return it to false }
         return fscPerMile.find(text)?.let { parse(it.groupValues[1]) }?.let { it to false }
     }
 
