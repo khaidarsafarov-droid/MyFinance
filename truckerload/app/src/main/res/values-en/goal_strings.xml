@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weekly Goal screen v2 strings (Gemini Goal review). Kept apart from strings.xml to avoid merge noise. -->
+<resources>
+    <string name="goal_verdict_ahead">Ahead of pace by +%1$s</string>
+    <string name="goal_verdict_behind">Behind pace by %1$s</string>
+    <string name="goal_verdict_on_pace">Right on pace</string>
+    <string name="goal_met_badge">Goal met</string>
+    <string name="goal_tile_over_goal">Over goal</string>
+    <string name="goal_tile_avg_pace">Average per day</string>
+    <string name="goal_empty_earned">This week so far</string>
+    <string name="goal_empty_cta">Set a goal in one tap</string>
+    <string name="goal_empty_source_last_week">Based on last week: %1$s</string>
+    <string name="goal_empty_source_default">Common weekly gross goals</string>
+    <string name="goal_custom_amount">Custom amount</string>
+    <string name="goal_quick_set_cd">Set weekly goal to %1$s</string>
+    <string name="goal_day_fact_plain">actual</string>
+    <string name="goal_day_goal_closed">goal closed</string>
+    <string name="goal_day_neutral_cd">Day without a plan</string>
+    <string name="goal_basis_gross">Gross</string>
+    <string name="goal_basis_after_diesel">After diesel</string>
+    <string name="goal_earned_after_diesel_label">Earned this week · after diesel</string>
+    <string name="goal_gross_minus_diesel">Gross %1$s − diesel %2$s</string>
+    <string name="goal_breakeven_reached">Breakeven %1$s — covered</string>
+    <string name="goal_breakeven_left">%1$s to breakeven (%2$s)</string>
+    <string name="goal_breakeven_setup">Add weekly fixed costs to see breakeven</string>
+    <string name="goal_fixed_costs_label">Weekly fixed costs (optional)</string>
+    <string name="goal_fixed_costs_hint">Truck, trailer, insurance — for the breakeven mark</string>
+    <string name="goal_day_plan_norm_workdays">Daily norm (goal ÷ work days: %1$d)</string>
+    <string name="goal_day_off">day off / reset</string>
+    <string name="goal_day_off_cd">Day off or 34-hour reset</string>
+    <string name="goal_day_mark_off">Mark day off / 34h reset</string>
+    <string name="goal_day_mark_work">Make it a work day</string>
+    <string name="goal_day_no_loads">No loads on this day</string>
+    <string name="goal_day_load_share">%1$s of %2$s</string>
+    <string name="goal_tonu_tag">TONU</string>
+    <string name="goal_day_expand_cd">Show loads for %1$s</string>
+    <string name="goal_need_title">What load do I need?</string>
+    <string name="goal_need_summary">%1$s to go · work days left: %2$d</string>
+    <string name="goal_need_one_load">One load of ~%1$s at %2$s</string>
+    <string name="goal_need_two_loads">or two loads of %1$s each</string>
+    <string name="goal_need_rate_label">Rate: %1$s</string>
+    <string name="goal_need_offer_label">Broker offer</string>
+    <string name="goal_need_offer_closes">This load closes the week</string>
+    <string name="goal_need_offer_left">After it, %1$s still to go</string>
+    <string name="goal_history_title">Past weeks</string>
+    <string name="goal_history_vs_last">%1$s vs last week</string>
+    <string name="goal_nudge_channel_name">Weekly goal</string>
+    <string name="goal_nudge_toggle">Thursday and Saturday goal reminders</string>
+    <string name="goal_nudge_toggle_hint">Two a week, never at night</string>
+    <string name="goal_nudge_push_title">%1$s to your goal</string>
+    <string name="goal_nudge_push_body">Work days left: %1$d — one load of ~%2$s at %3$s closes the week.</string>
+    <string name="goal_nudge_met_title">Week closed: %1$s (+%2$s)</string>
+    <string name="goal_nudge_met_body">Raise the bar for next week?</string>
+    <string name="goal_nudge_short_title">%1$s of %2$s this week</string>
+    <string name="goal_nudge_short_body">%1$s short. Set next week\'s goal while it\'s fresh.</string>
+    <string name="widget_goal_remaining_ahead">%1$s left · ahead</string>
+    <string name="widget_goal_remaining_behind">%1$s left · %2$s/day</string>
+    <string name="goal_premium_teaser_title">Pace, day plan and load helper</string>
+    <string name="goal_premium_teaser_body">See if you\'re ahead or behind, what each day needs, after-diesel money and the load that closes the week.</string>
+    <string name="goal_premium_teaser_action">See Premium</string>
+    <string name="goal_premium_value">Premium</string>
+    <string name="goal_back_to_current_week">Back to this week</string>
+    <string name="goal_value_none">—</string>
+    <plurals name="goal_loads_count">
+        <item quantity="one">%d load</item>
+        <item quantity="other">%d loads</item>
+    </plurals>
+    <plurals name="goal_streak_weeks">
+        <item quantity="one">%d week in a row</item>
+        <item quantity="other">%d weeks in a row</item>
+    </plurals>
+</resources>

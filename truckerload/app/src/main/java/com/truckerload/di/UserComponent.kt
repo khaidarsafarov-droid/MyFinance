@@ -10,8 +10,8 @@ import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.AiRepository
 import com.truckerload.data.repository.AnalyticsRepository
 import com.truckerload.data.repository.DieselRepository
+import com.truckerload.data.repository.FinanceRecordsRepository
 import com.truckerload.data.repository.LoadRepository
-import com.truckerload.data.repository.crowd.CrowdRpmRepository
 import com.truckerload.data.repository.MaintenanceRepository
 import com.truckerload.data.repository.MiscExpenseRepository
 import com.truckerload.data.repository.PaycheckRepository
@@ -22,6 +22,7 @@ import com.truckerload.data.repository.WeekRepository
 import com.truckerload.data.repository.account.AccountDeletionService
 import com.truckerload.data.repository.account.DriverProfessionalRepository
 import com.truckerload.data.repository.account.RegistrationService
+import com.truckerload.data.repository.crowd.CrowdRpmRepository
 import com.truckerload.data.repository.social.ProfileRepository
 
 /**
@@ -87,7 +88,12 @@ class UserComponent private constructor(
                 loadRepository = loadRepository,
                 paycheckRepository = paycheckRepository,
                 dieselRepository = dieselRepository,
-                weekRepository = WeekRepository(loadRepository, paycheckRepository, dieselRepository),
+                weekRepository = WeekRepository(
+                    loadRepository,
+                    paycheckRepository,
+                    dieselRepository,
+                    FinanceRecordsRepository(db, loadRepository, paycheckRepository, dieselRepository),
+                ),
                 rpmThresholdsStore = RpmThresholdsStore(context, id),
                 selectedStateStore = SelectedStateStore(context, id),
                 weeklyProfitGoalStore = WeeklyProfitGoalStore(context, id),

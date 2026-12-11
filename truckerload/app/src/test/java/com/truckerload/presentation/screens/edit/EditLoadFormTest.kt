@@ -131,6 +131,32 @@ class EditLoadFormTest {
     }
 
     @Test
+    fun focusFinish_savesPrefilledDeliveryTime() {
+        val original = storedLoad().copy(actualFinishDate = null)
+        val form = EditLoadForm.fromLoad(original, focusFinish = true, nowMillis = 1_700_000_000_000L)
+
+        assertEquals("2026-08-21 18:00", form.finishDate)
+        val saved = EditLoadForm.apply(
+            original,
+            form,
+            nowMillis = 50L,
+            focusFinish = true,
+        )!!
+
+        assertEquals("2026-08-21 18:00", saved.actualFinishDate)
+        assertEquals(50L, saved.updatedAt)
+    }
+
+    @Test
+    fun openingEditWithoutFinishFocus_doesNotInventActualFinish() {
+        val original = storedLoad().copy(actualFinishDate = null)
+        val form = EditLoadForm.fromLoad(original)
+
+        assertEquals("2026-08-21 18:00", form.finishDate)
+        assertEquals(original, EditLoadForm.apply(original, form, nowMillis = 50L))
+    }
+
+    @Test
     fun editedRate_changesRateAndPaceOnly() {
         val original = storedLoad()
         val form = EditLoadForm.fromLoad(original).copy(totalRate = "2200.50")
@@ -187,14 +213,7 @@ class EditLoadFormTest {
         deadheadMiles = 12.25,
     )
 
-    private fun stop(
-        number: Int,
-        type: StopType,
-        whenAt: String,
-        city: String,
-        state: String,
-        note: String?,
-    ) = Stop(
+    private fun stop(number: Int, type: StopType, whenAt: String, city: String, state: String, note: String?) = Stop(
         id = number,
         loadId = "load-1",
         stopNumber = number,

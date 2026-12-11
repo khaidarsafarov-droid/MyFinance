@@ -43,4 +43,16 @@ object LoadAlarmPlanner {
 
     fun isValidAlarmTime(triggerAtMillis: Long, pickupMillis: Long, nowMillis: Long): Boolean =
         triggerAtMillis > nowMillis && triggerAtMillis < pickupMillis
+
+    enum class RescheduleAction { DROP, NOTIFY_NOW, RESCHEDULE }
+
+    /**
+     * A trigger that already passed while pickup is still ahead must notify now.
+     * iOS should use the same rule after a reboot.
+     */
+    fun rescheduleAction(triggerAtMillis: Long, pickupMillis: Long, nowMillis: Long): RescheduleAction = when {
+        pickupMillis <= nowMillis -> RescheduleAction.DROP
+        triggerAtMillis <= nowMillis -> RescheduleAction.NOTIFY_NOW
+        else -> RescheduleAction.RESCHEDULE
+    }
 }

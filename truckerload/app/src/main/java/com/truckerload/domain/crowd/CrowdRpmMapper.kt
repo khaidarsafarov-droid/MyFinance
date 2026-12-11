@@ -2,8 +2,8 @@ package com.truckerload.domain.crowd
 
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.week.WeekStartRuntime
-import com.truckerload.utils.extractStateFromLocation
 import com.truckerload.utils.WeekCalendarMath
+import com.truckerload.utils.extractStateFromLocation
 import com.truckerload.utils.getWeekNumberAndYearFromDate
 import java.time.Instant
 import java.time.LocalDate
@@ -50,8 +50,7 @@ object CrowdRpmMapper {
         )
     }
 
-    fun fromLoads(loads: List<Load>): List<AnonymizedRpmSample> =
-        loads.mapNotNull { fromLoad(it) }
+    fun fromLoads(loads: List<Load>): List<AnonymizedRpmSample> = loads.mapNotNull { fromLoad(it) }
 
     fun samplesInWindow(
         loads: List<Load>,
@@ -67,10 +66,7 @@ object CrowdRpmMapper {
         }
     }
 
-    fun weekSummary(
-        loads: List<Load>,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): CrowdRpmWeekSummary {
+    fun weekSummary(loads: List<Load>, nowMillis: Long = System.currentTimeMillis()): CrowdRpmWeekSummary {
         val (week, year) = WeekCalendarMath.current(WeekStartRuntime.loads, nowMillis)
         val samples = fromLoads(loads).filter { it.weekNumber == week && it.year == year }
         val miles = samples.sumOf { it.miles }
@@ -91,18 +87,18 @@ object CrowdRpmMapper {
 
     /**
      * Local event time for windowing only — never copied onto [AnonymizedRpmSample].
+     *
+     * Uses the load date only. [Load.updatedAt] and [Load.parsedAt] must not move an
+     * older trip into the current week after an edit. A date-time is accepted by
+     * reading the `YYYY-MM-DD` prefix.
      */
-    fun eventTimeMillis(load: Load): Long {
-        if (load.parsedAt > 0L) return load.parsedAt
-        if (load.updatedAt > 0L) return load.updatedAt
-        return try {
-            LocalDate.parse(load.date)
-                .atStartOfDay()
-                .toInstant(ZoneOffset.UTC)
-                .toEpochMilli()
-        } catch (_: DateTimeParseException) {
-            0L
-        }
+    fun eventTimeMillis(load: Load): Long = try {
+        LocalDate.parse(load.date.take(10))
+            .atStartOfDay()
+            .toInstant(ZoneOffset.UTC)
+            .toEpochMilli()
+    } catch (_: DateTimeParseException) {
+        0L
     }
 
     private fun reportingWeek(load: Load): Pair<Int, Int> {

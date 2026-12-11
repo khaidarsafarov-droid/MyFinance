@@ -71,8 +71,8 @@ data class GalleryControls(
 )
 
 /**
- * Groups photos or scans into compact load cards and applies All / Today /
- * This week / By load. The same function serves both tabs.
+ * Groups photos or scans into load cards. ALL is a flat card list, including
+ * files with no load. BY_LOAD keeps only cards linked to a real load.
  */
 object GalleryCatalog {
     const val UNLINKED = "unlinked"
@@ -91,8 +91,13 @@ object GalleryCatalog {
     ): List<GalleryLoadCard> {
         val knownIds = loads.mapTo(HashSet()) { it.id }
         val timed = items.filter { matchesTime(it.timestamp, filter, now) }
+        val visible = if (filter == GalleryFilter.BY_LOAD) {
+            timed.filter { groupKey(it, knownIds) != UNLINKED }
+        } else {
+            timed
+        }
         val loadsById = loads.associateBy { it.id }
-        val grouped = timed.groupBy { groupKey(it, knownIds) }
+        val grouped = visible.groupBy { groupKey(it, knownIds) }
         val cards = grouped.map { (key, group) ->
             val sorted = group.sortedByDescending { it.timestamp }
             val info = loadsById[key]

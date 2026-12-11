@@ -2,22 +2,20 @@ package com.truckerload.presentation.screens.auth
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.presentation.screens.settings.TelegramPairingBlock
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.components.TlButton as Button
@@ -78,13 +76,13 @@ internal fun TelegramOnboardingTokenStep(onSaved: () -> Unit, onLater: () -> Uni
 
 /** Key is saved: link the chat with Start, then «Готово». */
 @Composable
-internal fun TelegramOnboardingPairStep(onDone: () -> Unit) {
+internal fun TelegramOnboardingPairStep(onDone: () -> Unit, pairedChatId: Long? = null, accountReady: Boolean = true) {
     val tc = LocalTruckColors.current
-    val context = LocalContext.current
-    val settings = remember { SettingsDataStore(context) }
-    val pairedChatId by remember { settings.observeTelegramChatId() }
-        .collectAsStateWithLifecycle(initialValue = null)
     var status by rememberSaveable { mutableStateOf<String?>(null) }
+    if (!accountReady) {
+        CircularProgressIndicator(color = tc.AccentProfit)
+        return
+    }
 
     if (pairedChatId != null) {
         Text(

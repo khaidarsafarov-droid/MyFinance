@@ -33,13 +33,17 @@ object MessageTypeDetector {
     }
 
     private fun isCsv(text: String): Boolean {
-        val firstLine = text.lineSequence().firstOrNull()?.trim().orEmpty()
-        if (!firstLine.contains(",")) return false
-        val cols = CsvLoadParser.splitCsvLine(firstLine).map { it.trim().lowercase() }
-        if (cols.size < 4) return false
+        val lines = text.removePrefix("\uFEFF").lineSequence().filter { it.isNotBlank() }.take(2).toList()
+        val firstLine = lines.firstOrNull()?.trim()?.trim('\uFEFF').orEmpty()
+        val delimiter = CsvLoadParser.delimiterOf(firstLine)
+        if (!firstLine.contains(delimiter)) return false
+        val cols = CsvLoadParser.splitCsvLine(firstLine, delimiter).map { it.trim().lowercase() }
         val hasTrip = cols.any { CsvLoadParser.headerHasToken(it, setOf("trip", "tripid")) }
         val hasRate = cols.any { CsvLoadParser.headerHasToken(it, setOf("rate")) }
-        return hasTrip && hasRate
+        val hasDate = cols.any { CsvLoadParser.headerHasToken(it, setOf("date")) }
+        // A short dated header only counts with a data row, so one sentence with a comma is not a CSV.
+        val shortDated = hasDate && cols.size >= MIN_DATED_COLUMNS && lines.size >= 2
+        return hasTrip && hasRate && (cols.size >= MIN_HEADER_COLUMNS || shortDated)
     }
 
     private fun isExportFormat(text: String): Boolean {
@@ -49,4 +53,7 @@ object MessageTypeDetector {
         )
         return exportLine.containsMatchIn(text)
     }
+
+    private const val MIN_HEADER_COLUMNS = 4
+    private const val MIN_DATED_COLUMNS = 3
 }

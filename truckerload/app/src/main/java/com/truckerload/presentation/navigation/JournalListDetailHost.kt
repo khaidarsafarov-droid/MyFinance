@@ -3,7 +3,9 @@ package com.truckerload.presentation.navigation
 import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -14,6 +16,7 @@ import com.truckerload.presentation.components.ListDetailEmptyPane
 import com.truckerload.presentation.components.ListDetailLayout
 import com.truckerload.presentation.screens.detail.LoadDetailScreen
 import com.truckerload.presentation.screens.home.HomeScreen
+import com.truckerload.presentation.screens.home.HomeViewModel
 import com.truckerload.presentation.theme.ProvideLoadSharedElementScopes
 import com.truckerload.presentation.theme.navForwardEnter
 import com.truckerload.presentation.theme.navForwardExit
@@ -93,6 +96,10 @@ fun JournalListDetailHost(navController: NavHostController) {
                         popExitTransition = { navSharedElementExit(reduceMotion) },
                     ) { entry ->
                         val loadId = Uri.decode(entry.arguments?.getString("loadId").orEmpty())
+                        val homeEntry = remember(entry) {
+                            runCatching { navController.getBackStackEntry(Routes.HOME) }.getOrNull()
+                        }
+                        val homeViewModel: HomeViewModel? = homeEntry?.let { hiltViewModel(it) }
                         LoadDetailScreen(
                             loadId = loadId,
                             onBack = {
@@ -104,6 +111,7 @@ fun JournalListDetailHost(navController: NavHostController) {
                                 navController.navigate(Routes.editLoad(loadId, focusFinish = true))
                             },
                             onDelete = {
+                                homeViewModel?.revertOptimisticUpdate(loadId)
                                 detailNavController.popBackStack(PANE_EMPTY, inclusive = false)
                             },
                             onPhotoClick = { navController.navigate(Routes.photoDetail(it)) },

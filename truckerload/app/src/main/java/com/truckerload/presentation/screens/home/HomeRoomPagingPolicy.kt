@@ -10,6 +10,14 @@ import com.truckerload.domain.filter.LoadFilter
  * so spanning trips match header totals and calendar day selection.
  */
 internal object HomeRoomPagingPolicy {
+    /**
+     * Paged journals draw from Room, and the in-memory list is empty there.
+     * An optimistic row would survive a detail-screen delete and reappear
+     * on Today / Date / Month until the process restarts.
+     */
+    fun acceptsOptimistic(filter: LoadFilter, selectedYear: Int?): Boolean =
+        !usesRoomPaging(filter, selectedYear)
+
     fun usesRoomPaging(filter: LoadFilter, selectedYear: Int?): Boolean {
         if (filter == LoadFilter.ALL) return true
         if (selectedYear != null) return false

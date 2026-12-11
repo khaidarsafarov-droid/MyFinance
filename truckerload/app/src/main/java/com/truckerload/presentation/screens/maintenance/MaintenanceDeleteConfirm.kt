@@ -22,6 +22,9 @@ internal fun MaintenanceDeleteConfirm(pending: MaintenancePendingDelete, onConfi
             } else {
                 stringResource(R.string.maintenance_delete_visit_message_no_photo)
             }
+
+        is MaintenancePendingDelete.Photo -> stringResource(R.string.maintenance_photo_delete_title) to
+            stringResource(R.string.maintenance_photo_delete_message)
     }
     ConfirmDeleteDialog(title = title, message = message, onConfirm = onConfirm, onDismiss = onDismiss)
 }

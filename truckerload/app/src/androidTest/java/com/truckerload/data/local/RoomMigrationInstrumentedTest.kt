@@ -16,7 +16,7 @@ import java.io.IOException
 
 /**
  * MigrationTestHelper coverage for Room forward path.
- * Exported schemas (28–45) are mounted as androidTest assets and used with
+ * Exported schemas (28–49) are mounted as androidTest assets and used with
  * [MigrationTestHelper.runMigrationsAndValidate].
  * Older start versions have no historical schema JSON, so those tests build a
  * fixture and apply migrations directly. The helper's boolean flag only
@@ -319,6 +319,108 @@ class RoomMigrationInstrumentedTest {
         }
     }
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate45To46_addsVisitPhotosAndKeepsVisits() {
+        val db = helper.createDatabase(testDb, 45)
+        db.execSQL(
+            "INSERT INTO maintenance_archive (serviceName, serviceDate, description, amount, photoPath, ocrText, createdAt) " +
+                "VALUES ('Shop', '2026-11-01', 'Oil change', 25050, '/files/receipts/r1.jpg', NULL, 1700000000000)",
+        )
+        db.close()
+        val migrated = helper.runMigrationsAndValidate(testDb, 46, true, MIGRATION_45_46)
+        migrated.query("SELECT amount, photoPath FROM maintenance_archive").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(25050L, c.getLong(0))
+            assertEquals("/files/receipts/r1.jpg", c.getString(1))
+            assertEquals(1, c.count)
+        }
+        migrated.query("SELECT COUNT(*) FROM maintenance_photos").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(0, c.getInt(0))
+        }
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun migrate46To47_addsVisitOdometerCategoryAndCalibration() {
+        val db = helper.createDatabase(testDb, 46)
+        db.execSQL(
+            "INSERT INTO maintenance_archive (serviceName, serviceDate, description, amount, photoPath, ocrText, createdAt) " +
+                "VALUES ('Shop', '2026-11-01', 'Oil change', 25050, NULL, NULL, 1700000000000)",
+        )
+        db.close()
+        val migrated = helper.runMigrationsAndValidate(testDb, 47, true, MIGRATION_46_47)
+        migrated.query("SELECT amount, odometer, category FROM maintenance_archive").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(25050L, c.getLong(0))
+            assertTrue(c.isNull(1))
+            assertEquals("other", c.getString(2))
+        }
+        migrated.query("SELECT COUNT(*) FROM odometer_calibration").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(0, c.getInt(0))
+        }
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun migrate47To48_paycheckDetailsBackfillDepositDateAndAllowSecondPaycheck() {
+        val db = helper.createDatabase(testDb, 47)
+        db.execSQL(
+            "INSERT INTO paychecks (weekNumber, year, weekLabel, weekStartDate, weekEndDate, driverName, grossAmount, " +
+                "netAmount, rawExtractedText, sourceFileName, addedAt, sourceFilePath) " +
+                "VALUES (49, 2026, 'W49', '2026-11-29', '2026-12-05', NULL, 350000, 210000, '', NULL, 1765000000000, NULL)",
+        )
+        db.close()
+        val migrated = helper.runMigrationsAndValidate(testDb, 48, true, MIGRATION_47_48)
+        migrated.query("SELECT depositDate, company, deductions, miles, settlementDate FROM paychecks").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(1765000000000L, c.getLong(0))
+            assertTrue(c.isNull(1))
+            assertTrue(c.isNull(2))
+            assertTrue(c.isNull(3))
+            assertTrue(c.isNull(4))
+        }
+        // The week index is no longer unique: a second paycheck for the same week fits.
+        migrated.execSQL(
+            "INSERT INTO paychecks (weekNumber, year, weekLabel, weekStartDate, weekEndDate, netAmount, rawExtractedText, " +
+                "addedAt, depositDate) VALUES (49, 2026, 'W49', '2026-11-29', '2026-12-05', 50000, '', 1765000000001, 1765000000001)",
+        )
+        migrated.execSQL("INSERT INTO paycheck_off_duty_weeks (weekStartDate, addedAt) VALUES ('2026-11-22', 1)")
+        migrated.query("SELECT COUNT(*) FROM paychecks WHERE weekNumber = 49").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(2, c.getInt(0))
+        }
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun migrate48To49_dieselFillDateAndExpenseFields() {
+        val db = helper.createDatabase(testDb, 48)
+        db.execSQL(
+            "INSERT INTO diesel (weekNumber, year, weekLabel, weekStartDate, weekEndDate, totalAmount, gallons, " +
+                "rawExtractedText, addedAt) VALUES (49, 2026, 'W49', '2026-11-29', '2026-12-05', 35000, 80.0, '', 1765000000000)",
+        )
+        db.execSQL(
+            "INSERT INTO misc_expenses (amount, description, date, receiptPhotoPath, createdAt, updatedAt) " +
+                "VALUES (4250, 'Scale', '2026-12-01', '/data/receipts/a.jpg', 1, 1)",
+        )
+        db.close()
+        val migrated = helper.runMigrationsAndValidate(testDb, 49, true, MIGRATION_48_49)
+        migrated.query("SELECT fillDate FROM diesel").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(10, c.getString(0).length)
+        }
+        migrated.query("SELECT category, reimbStatus, loadId, receiptFileName FROM misc_expenses").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("other", c.getString(0))
+            assertEquals("none", c.getString(1))
+            assertTrue(c.isNull(2))
+            assertEquals("a.jpg", c.getString(3))
+        }
+    }
+
     /** Every exported schema from 28 up to the current one is reached by the registered chain. */
     @Test
     @Throws(IOException::class)
@@ -326,7 +428,7 @@ class RoomMigrationInstrumentedTest {
         helper.createDatabase(testDb, 28).close()
         helper.runMigrationsAndValidate(
             testDb,
-            45,
+            49,
             true,
             *ALL_ROOM_MIGRATIONS.filter { it.startVersion >= 28 }.toTypedArray(),
         ).close()

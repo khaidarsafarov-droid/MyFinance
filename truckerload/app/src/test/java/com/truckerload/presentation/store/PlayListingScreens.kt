@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.truckerload.R
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.RpmThresholds
-import com.truckerload.data.preferences.UserProfileStore
+import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Load
@@ -59,7 +59,6 @@ import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.components.charts.DailyDistributionChart
 import com.truckerload.presentation.components.charts.TopRoutesBarChart
 import com.truckerload.presentation.components.charts.WeeklyRevenueLineChart
-import com.truckerload.presentation.di.AccountSessionViewModel
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.premium.PaywallScreen
 import com.truckerload.presentation.screens.add.AddLoadInputMode
@@ -69,6 +68,7 @@ import com.truckerload.presentation.screens.add.DieselAmountFields
 import com.truckerload.presentation.screens.add.ManualLoadFields
 import com.truckerload.presentation.screens.analytics.AnalyticsFinanceSection
 import com.truckerload.presentation.screens.auth.TelegramOnboardingScreen
+import com.truckerload.presentation.screens.auth.TelegramOnboardingViewModel
 import com.truckerload.presentation.screens.camera.CapturedPhoto
 import com.truckerload.presentation.screens.camera.PhotoPreviewScreen
 import com.truckerload.presentation.screens.diesel.DieselFillCard
@@ -327,7 +327,7 @@ internal fun PlayScanner(pending: PendingScan, attached: Boolean = true) {
         onShare = {},
         onAddAnother = {},
         onOpenGallery = {},
-        onClose = {},
+        onBack = {},
     )
 }
 
@@ -496,10 +496,14 @@ internal fun PlayTelegram() {
         AuthStore.ignoreBootstrapForTests = true
         AuthStore(context)
     }
-    val account = remember {
-        AccountSessionViewModel(auth, UserProfileStore(context))
+    val viewModel = remember {
+        TelegramOnboardingViewModel(
+            appContext = context.applicationContext,
+            authStore = auth,
+            settings = SettingsDataStore(context),
+        )
     }
-    TelegramOnboardingScreen(onCompleted = {}, onSkip = {}, account = account)
+    TelegramOnboardingScreen(onCompleted = {}, onSkip = {}, vm = viewModel)
 }
 
 @Composable

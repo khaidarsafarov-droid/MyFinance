@@ -76,7 +76,7 @@ data class ManualLoadFields(
             tripId = draft.tripId,
             date = draft.date.ifBlank { fallbackDate },
             rate = draft.rate,
-            miles = draft.miles,
+            miles = ManualLoadDraftMiles.forForm(draft.miles),
             pointA = draft.pointA,
             pointB = draft.pointB,
         )

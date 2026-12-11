@@ -46,3 +46,11 @@ internal suspend fun hydrateLoadEntities(
         )
     }
 }
+
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun Flow<LoadEntity?>.hydrateOneOnIo(stopDao: StopDao, penaltyDao: PenaltyDao): Flow<Load?> {
+    val rows = mapLatest { entity ->
+        entity?.let { hydrateLoadEntities(listOf(it), stopDao, penaltyDao).firstOrNull() }
+    }
+    return rows.flowOn(Dispatchers.IO).conflate()
+}

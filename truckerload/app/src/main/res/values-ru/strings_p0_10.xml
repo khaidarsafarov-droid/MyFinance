@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p0_10_billing_pending">Платёж ожидает подтверждения. Premium включится, когда Google Play завершит списание.</string>
+    <string name="p0_10_paywall_pill_trial_month">%1$s бесплатно · далее %2$s/мес</string>
+    <string name="p0_10_paywall_pill_trial_year">%1$s бесплатно · далее %2$s/год</string>
+    <string name="p0_10_paywall_pill_price_month">%1$s/мес · отмена в любой момент</string>
+    <string name="p0_10_paywall_pill_price_year">%1$s/год · отмена в любой момент</string>
+    <string name="p0_10_paywall_timeline_end_body">Начинается план, или отмена за %1$s</string>
+    <string name="p0_10_paywall_timeline_end_no_amount">Начинается план. Отмените раньше — и списания не будет.</string>
+</resources>

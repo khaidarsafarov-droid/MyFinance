@@ -28,10 +28,11 @@ object SmartNotificationPlanner {
         dieselEntriesLastWeek: Int,
         maintenanceDueTitles: List<String> = emptyList(),
         alreadyNotifiedMissingWeek: Boolean = false,
-    ): Plan =
-        Plan(
-            notifyMissingPaycheck = !alreadyNotifiedMissingWeek && !hasPaycheckForLastWeek,
-            notifyMissingDiesel = !alreadyNotifiedMissingWeek && dieselEntriesLastWeek <= 0,
-            maintenanceDueTitles = maintenanceDueTitles,
-        )
+        lastWeekOffDuty: Boolean = false,
+    ): Plan = Plan(
+        // An Off duty week (Paycheck screen) needs no paycheck.
+        notifyMissingPaycheck = !alreadyNotifiedMissingWeek && !hasPaycheckForLastWeek && !lastWeekOffDuty,
+        notifyMissingDiesel = !alreadyNotifiedMissingWeek && dieselEntriesLastWeek <= 0,
+        maintenanceDueTitles = maintenanceDueTitles,
+    )
 }

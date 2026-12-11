@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_delete_backup_step_title">Сделать резервную копию перед удалением</string>
+    <string name="settings_delete_backup_step_message">Сохраните копию грузов, топлива и чеков с этого телефона, прежде чем они будут стёрты. Копии, которые вы уже сохранили вне приложения, останутся.</string>
+    <string name="settings_delete_backup_step_continue">Я сохранил копию</string>
+    <string name="settings_week_rebind_progress">Пересчитываем недели…</string>
+    <string name="settings_biometric_disable_title">Выключить защиту приложения?</string>
+    <string name="settings_biometric_disable_subtitle">Подтвердите, что это вы, прежде чем защита приложения выключится.</string>
+</resources>

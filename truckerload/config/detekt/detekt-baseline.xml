@@ -22,7 +22,6 @@
     <ID>ComplexCondition:ShareImportDecider.kt$ShareImportDecider$load.pointA.isBlank() &amp;&amp; load.pointB.isBlank() &amp;&amp; load.totalRate.cents &lt;= 0L &amp;&amp; loadNumber.isBlank()</ID>
     <ID>ComplexCondition:ShareLoadClassifier.kt$ShareLoadClassifier$(street || zip) &amp;&amp; value.length &gt;= 8 &amp;&amp; !boilerplate(value)</ID>
     <ID>ComplexCondition:SharePayloadPolicy.kt$SharePayloadPolicy$header.size &gt;= 3 &amp;&amp; header[0] == 0xFF.toByte() &amp;&amp; header[1] == 0xD8.toByte() &amp;&amp; header[2] == 0xFF.toByte()</ID>
-    <ID>ComplexCondition:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$(isHtml || isJson) &amp;&amp; (isChatExport || importSessions.isActive(update.chatId))</ID>
     <ID>ComplexCondition:TrialReminderPolicy.kt$TrialReminderPolicy$years == 0L &amp;&amp; months == 0L &amp;&amp; weeks == 0L &amp;&amp; days == 0L</ID>
     <ID>ComplexCondition:UxMotivation.kt$UxMotivation$goalConfigured &amp;&amp; targetAmount &gt; 0 &amp;&amp; isBehindPace &amp;&amp; remainingAmount &gt; 0</ID>
     <ID>ComplexCondition:WeekStartRebinder.kt$WeekStartRebinder$diesel.weekNumber == weekNumber &amp;&amp; diesel.year == year &amp;&amp; diesel.weekStartDate == start &amp;&amp; diesel.weekEndDate == end &amp;&amp; diesel.weekLabel == label</ID>
@@ -52,25 +51,21 @@
     <ID>ConstructorParameterNaming:TruckColors.kt$TruckColorPalette$val TextPrimary: Color</ID>
     <ID>ConstructorParameterNaming:TruckColors.kt$TruckColorPalette$val TextSecondary: Color</ID>
     <ID>ConstructorParameterNaming:TruckColors.kt$TruckColorPalette$val Warning: Color</ID>
-    <ID>CyclomaticComplexMethod:AddPaycheckViewModel.kt$AddPaycheckViewModel$fun save()</ID>
     <ID>CyclomaticComplexMethod:AuthStore.kt$AuthStore$fun login( userId: String, email: String, rememberMe: Boolean = true, accessToken: String? = null, refreshToken: String? = null, googleSub: String? = null, provider: AuthProvider = AuthProvider.LOCAL, googleIdToken: String? = null, )</ID>
     <ID>CyclomaticComplexMethod:BackupPrefsApplier.kt$BackupPrefsApplier$suspend fun apply(context: Context, settings: BackupAppSettings?)</ID>
     <ID>CyclomaticComplexMethod:BackupService.kt$BackupService$internal suspend fun restoreDecoded( context: Context, backup: BackupData, allowUnboundAccount: Boolean, ): Result&lt;BackupData&gt;</ID>
     <ID>CyclomaticComplexMethod:CameraViewModel.kt$CameraViewModel$fun processCapturedImage(imageFile: File)</ID>
     <ID>CyclomaticComplexMethod:CameraViewModel.kt$CameraViewModel$private fun decodeBitmap(file: File): Bitmap?</ID>
-    <ID>CyclomaticComplexMethod:CameraViewModel.kt$CameraViewModel$private suspend fun persistUnsavedPhotos(): Boolean</ID>
     <ID>CyclomaticComplexMethod:CrowdMapAggregator.kt$CrowdMapAggregator$fun heatmapFromOutbound(reports: List&lt;CrowdRateReport&gt;): List&lt;USStateMetric&gt;</ID>
     <ID>CyclomaticComplexMethod:CsvLoadParser.kt$CsvLoadParser$override fun parse(input: String): List&lt;Load&gt;</ID>
     <ID>CyclomaticComplexMethod:DieselReceiptExtractor.kt$DieselReceiptExtractor$fun extract(text: String): DieselReceiptFields</ID>
     <ID>CyclomaticComplexMethod:DieselReceiptExtractor.kt$DieselReceiptExtractor$private fun harvestAdjacent( lines: List&lt;String&gt;, sink: (Double?, Double?, Double?, Double?) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:DieselSpreadsheetParser.kt$DieselSpreadsheetParser$private fun parseDataRow(row: List&lt;String&gt;, columns: ColumnMap): ParsedDieselFill?</ID>
     <ID>CyclomaticComplexMethod:DrawerIcons.kt$internal fun drawerIcon(destination: DrawerDestination, selected: Boolean): ImageVector</ID>
-    <ID>CyclomaticComplexMethod:EditLoadForm.kt$EditLoadForm$fun apply( original: Load, form: EditLoadFormState, metric: Boolean = false, nowMillis: Long, ): Load?</ID>
-    <ID>CyclomaticComplexMethod:EditLoadViewModel.kt$EditLoadViewModel$fun save( saveErrorFormatter: (String) -&gt; String, onOptimisticUpdate: ((Load) -&gt; Unit)?, )</ID>
+    <ID>CyclomaticComplexMethod:EditLoadForm.kt$EditLoadForm$fun apply( original: Load, form: EditLoadFormState, metric: Boolean = false, nowMillis: Long, focusFinish: Boolean = false, ): Load?</ID>
     <ID>CyclomaticComplexMethod:EditLoadViewModel.kt$EditLoadViewModel$private fun load()</ID>
     <ID>CyclomaticComplexMethod:ImportDocumentHandler.kt$ImportDocumentHandler$suspend fun handle( chatId: String, fileId: String, fileName: String?, mimeType: String?, fileSize: Long?, telegramApi: TelegramApi, ): String</ID>
     <ID>CyclomaticComplexMethod:ImportMessageHandler.kt$ImportMessageHandler$suspend fun handle( chatId: String, rawText: String, telegramApi: TelegramApi, ): String</ID>
-    <ID>CyclomaticComplexMethod:InboundDocumentResolver.kt$InboundDocumentResolver$fun resolve( text: String, fileName: String? = null, messageDateSeconds: Long? = null, referenceMillis: Long = System.currentTimeMillis(), parseService: MessageParseService = MessageParseService(), ): Decision</ID>
     <ID>CyclomaticComplexMethod:IncompleteLoadFill.kt$IncompleteLoadFill$fun apply(draft: LoadDraftFields, reply: String): LoadDraftFields?</ID>
     <ID>CyclomaticComplexMethod:LoadDateRepair.kt$LoadDateRepair$fun repair( load: Load, anchorYearHint: Int? = null, referenceMillis: Long? = null, ): Load</ID>
     <ID>CyclomaticComplexMethod:LoadDetailViewModel.kt$LoadDetailViewModel$fun refresh()</ID>
@@ -87,14 +82,12 @@
     <ID>CyclomaticComplexMethod:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, preferDayFirst: Boolean = false, ): String</ID>
     <ID>CyclomaticComplexMethod:PaycheckTextParser.kt$PaycheckTextParser$fun parse(text: String, fileName: String? = null): PaycheckParseResult?</ID>
     <ID>CyclomaticComplexMethod:PeriodReportAssembler.kt$PeriodReportAssembler$private fun Load.toDraft(labels: PeriodReportLabels, numbers: PeriodReportNumbers): PeriodReportLoadDraft</ID>
-    <ID>CyclomaticComplexMethod:ReceiptFieldExtractor.kt$ReceiptFieldExtractor$fun extract( text: String, fileName: String? = null, messageDateSeconds: Long? = null, ): ReceiptPreview</ID>
     <ID>CyclomaticComplexMethod:ReceiptKindClassifier.kt$ReceiptKindClassifier$fun classify(text: String, fileName: String? = null): ReceiptKind</ID>
     <ID>CyclomaticComplexMethod:ReceiptPreviewFormatter.kt$ReceiptPreviewFormatter$fun toHtml(preview: ReceiptPreview, guessedLabel: String, askLabel: String): String</ID>
     <ID>CyclomaticComplexMethod:ScannerViewModel.kt$ScannerViewModel$fun onScanResult(intent: Intent?)</ID>
     <ID>CyclomaticComplexMethod:ScannerViewModel.kt$ScannerViewModel$fun saveToPhone()</ID>
     <ID>CyclomaticComplexMethod:ServiceReceiptTextParser.kt$ServiceReceiptTextParser$private fun extractTotal(text: String, lines: List&lt;String&gt;): Double?</ID>
     <ID>CyclomaticComplexMethod:ShareImportDecider.kt$ShareImportDecider$fun decide( text: String, fileName: String?, fileHash: String, index: ShareImportIndex, existingTripId: (String) -&gt; String? = { null }, ): ShareImportDecision</ID>
-    <ID>CyclomaticComplexMethod:ShareInbox.kt$ShareInbox$fun copy(uri: Uri, index: Int, intentMime: String?): ShareCopy</ID>
     <ID>CyclomaticComplexMethod:SharePayloadPolicy.kt$SharePayloadPolicy$fun sniff(header: ByteArray): Sniffed</ID>
     <ID>CyclomaticComplexMethod:TabletSidebarDestinations.kt$internal fun isDrawerDestinationSelected( currentRoute: String?, destination: DrawerDestination, ): Boolean</ID>
     <ID>CyclomaticComplexMethod:TelegramApi.kt$TelegramApi$suspend fun downloadFile( fileId: String, maxBytes: Long = MAX_DOWNLOAD_BYTES, ): Result&lt;ByteArray&gt;</ID>
@@ -107,9 +100,7 @@
     <ID>CyclomaticComplexMethod:TelegramReceiptChoice.kt$TelegramReceiptChoice$fun matchLabel( text: String, yes: String, typeOwn: String, cancel: String, load: String = "", diesel: String = "", defLabel: String = "", paycheck: String = "", ): Parsed?</ID>
     <ID>CyclomaticComplexMethod:TelegramReceiptConfirmStore.kt$TelegramReceiptConfirmStore$private fun toJson(preview: ReceiptPreview)</ID>
     <ID>CyclomaticComplexMethod:TelegramStyledTextNormalizer.kt$TelegramStyledTextNormalizer$private fun deStyleCodePoint(code: Int): Int</ID>
-    <ID>CyclomaticComplexMethod:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$suspend fun handleUpdate( update: TelegramUpdate, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, chatRestore: TelegramChatRestore, prefs: SharedPreferences, stateMachine: TelegramStateMachine, )</ID>
     <ID>CyclomaticComplexMethod:ToolsNavGraph.kt$@OptIn(ExperimentalSharedTransitionApi::class) fun NavGraphBuilder.toolsNavGraph( navController: NavHostController, tablet: Boolean, reduceMotion: Boolean, sharedTransitionScope: SharedTransitionScope, )</ID>
-    <ID>CyclomaticComplexMethod:UsStatePaths.kt$fun getStateDisplayName(code: String): String</ID>
     <ID>CyclomaticComplexMethod:WeekIsoDateUtils.kt$fun parseDateFromQuery(query: String): String?</ID>
     <ID>CyclomaticComplexMethod:XlsxWorkbookReader.kt$XlsxWorkbookReader$internal fun parseSheet(xml: String, sharedStrings: List&lt;String&gt;): List&lt;List&lt;String&gt;&gt;</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:MapStateMetrics.kt$MapStateMetrics$val (revenue, trips, avgMiles, rpm) = q</ID>
@@ -130,11 +121,7 @@
     <ID>LongMethod:AddDieselViewModel.kt$AddDieselViewModel$fun save()</ID>
     <ID>LongMethod:AddLoadAlarmDialogs.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddLoadCustomAlarmPickerDialog( pickupMillis: Long, error: String?, onConfirm: (Long) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongMethod:AddLoadDocumentSection.kt$@Composable fun AddLoadDocumentSection( extractedText: String, documentName: String?, isExtracting: Boolean, onDocumentPicked: (Uri, String?) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:AddLoadManualForm.kt$@Composable fun AddLoadManualForm( fields: ManualLoadFields, onTripId: (String) -&gt; Unit, onDate: (String) -&gt; Unit, onRate: (String) -&gt; Unit, onMiles: (String) -&gt; Unit, onPointChange: (Int, String) -&gt; Unit, onAddPoint: () -&gt; Unit, onRemovePoint: (Int) -&gt; Unit, modifier: Modifier = Modifier, hintRes: Int = R.string.add_load_manual_hint, showFieldErrors: Boolean = false, fieldErrorNonce: Int = 0, onSubmit: () -&gt; Unit = {}, equipment: EquipmentType? = null, onEquipment: (EquipmentType?) -&gt; Unit = {}, showPasteBanner: Boolean = false, onPaste: () -&gt; Unit = {}, onOpenDocuments: (() -&gt; Unit)? = null, rpmThresholds: RpmThresholds? = null, rpmViewModel: RpmThresholdsViewModel? = null, highlightMissing: Boolean = false, checkFields: Set&lt;LoadField&gt; = emptySet(), )</ID>
     <ID>LongMethod:AddLoadScreen.kt$@Composable fun AddLoadScreen( onSaved: () -&gt; Unit, onBack: () -&gt; Unit, onOptimisticInsert: ((com.truckerload.domain.model.Load) -&gt; Unit)? = null, onRevertOptimistic: ((String) -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:AddLoadViewModel.kt$AddLoadViewModel$private fun persistLoad( load: Load, saveErrorFormatter: (String) -&gt; String, onOptimisticInsert: ((Load) -&gt; Unit)?, )</ID>
-    <ID>LongMethod:AddPaycheckScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddPaycheckScreen( onSaved: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
-    <ID>LongMethod:AddPaycheckViewModel.kt$AddPaycheckViewModel$fun save()</ID>
     <ID>LongMethod:AnalyticsFinanceSection.kt$@Composable fun AnalyticsFinanceSection( finance: PeriodFinance, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:AnalyticsPeriodPicker.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun AnalyticsPeriodPicker( filter: AnalyticsFilter, onSelectPreset: (AnalyticsPeriod) -&gt; Unit, onSelectYear: (Int) -&gt; Unit, onSelectMonth: (Int) -&gt; Unit, onSelectWeek: (weekNumber: Int, weekYear: Int) -&gt; Unit, )</ID>
     <ID>LongMethod:AnalyticsReportBuilder.kt$AnalyticsReportBuilder$fun buildCsvContent( dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels, ): String</ID>
@@ -146,11 +133,7 @@
     <ID>LongMethod:AttachLoadPickScreen.kt$@Composable private fun AttachLoadRow(load: Load, onClick: () -&gt; Unit)</ID>
     <ID>LongMethod:AttachLoadPickScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AttachLoadPickScreen( mode: AttachPickMode, onLoadSelected: (Load) -&gt; Unit, onCancel: () -&gt; Unit, onAddLoad: () -&gt; Unit = onCancel, viewModel: AttachLoadPickViewModel = hiltViewModel(), )</ID>
     <ID>LongMethod:AuthStore.kt$AuthStore$fun login( userId: String, email: String, rememberMe: Boolean = true, accessToken: String? = null, refreshToken: String? = null, googleSub: String? = null, provider: AuthProvider = AuthProvider.LOCAL, googleIdToken: String? = null, )</ID>
-    <ID>LongMethod:AutoRestoreDialog.kt$@Composable fun AutoRestoreDialog(loadRepository: LoadRepository)</ID>
     <ID>LongMethod:BackupService.kt$BackupService$internal suspend fun restoreDecoded( context: Context, backup: BackupData, allowUnboundAccount: Boolean, ): Result&lt;BackupData&gt;</ID>
-    <ID>LongMethod:CabinSplitContent.kt$@Composable private fun DayBars( context: Context, week: WidgetStats, selectedOffset: Int, layout: CabinLayout, colors: WidgetCabinColors, today: LocalDate, )</ID>
-    <ID>LongMethod:CabinSplitContent.kt$@Composable private fun SplitHeader( context: Context, shown: WidgetStats, layout: CabinLayout, colors: WidgetCabinColors, modifier: GlanceModifier, today: LocalDate, weekRange: String?, )</ID>
-    <ID>LongMethod:CameraScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun CameraScreen( sessionCount: Int, onOpenBatch: () -&gt; Unit, onBack: () -&gt; Unit, viewModel: CameraViewModel, )</ID>
     <ID>LongMethod:CameraViewModel.kt$CameraViewModel$fun processCapturedImage(imageFile: File)</ID>
     <ID>LongMethod:CameraViewModel.kt$CameraViewModel$private suspend fun persistUnsavedPhotos(): Boolean</ID>
     <ID>LongMethod:CountryPhoneFields.kt$@Composable fun CountryPickerField( selected: CountryInfo, onSelected: (CountryInfo) -&gt; Unit, modifier: Modifier = Modifier, label: String = stringResource(R.string.home_country), )</ID>
@@ -158,13 +141,11 @@
     <ID>LongMethod:CsvLoadParser.kt$CsvLoadParser$override fun parse(input: String): List&lt;Load&gt;</ID>
     <ID>LongMethod:DashboardChrome.kt$@Composable fun DashboardRow( icon: ImageVector, title: String, modifier: Modifier = Modifier, subtitle: String? = null, value: String? = null, onClick: (() -&gt; Unit)? = null, trailing: @Composable (() -&gt; Unit)? = null, goldIcon: Boolean = false, )</ID>
     <ID>LongMethod:Day7SurveyBanner.kt$@Composable fun Day7SurveyBanner( onWantMore: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:DeadheadSection.kt$@Composable internal fun DeadheadEditorDialog( initialMiles: Double, onDismiss: () -&gt; Unit, onSave: (Double) -&gt; Unit, )</ID>
     <ID>LongMethod:DieselAmountFields.kt$@Composable fun DieselAmountFields( uiState: AddDieselUiState, onGallonsChange: (String) -&gt; Unit, onPriceChange: (String) -&gt; Unit, onDiscountChange: (String) -&gt; Unit, onLocationChange: (String) -&gt; Unit, onImagePicked: (android.net.Uri) -&gt; Unit, compact: Boolean = false, onSubmit: () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:DieselImportReviewSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun DieselImportReviewSheet( review: DieselImportReview, isApplying: Boolean, onDismiss: () -&gt; Unit, onApply: (DieselImportAction) -&gt; Unit, onEditExisting: (Int) -&gt; Unit, )</ID>
     <ID>LongMethod:DieselJournalScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun DieselJournalScreen( onBack: () -&gt; Unit, onAdd: () -&gt; Unit, onEditDiesel: (Int) -&gt; Unit, onScan: () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:DieselQuickAddActivity.kt$DieselQuickAddActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
     <ID>LongMethod:DieselQuickAddScreen.kt$@Composable fun DieselQuickAddScreen( onDone: () -&gt; Unit, onCancel: () -&gt; Unit, imeBottom: Dp = 0.dp, )</ID>
-    <ID>LongMethod:DieselReceiptCapture.kt$@Composable fun DieselReceiptCaptureRow( enabled: Boolean, isScanning: Boolean, onImagePicked: (Uri) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:EditLoadFinishFields.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun FinishDateField( value: String, lastDelDate: String?, onValueChange: (String) -&gt; Unit, onDatePicked: (String) -&gt; Unit, onTimePicked: (hour: Int, minute: Int) -&gt; Unit, fieldColors: TextFieldColors, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, )</ID>
     <ID>LongMethod:EditLoadScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun EditLoadScreen( loadId: String, focusFinish: Boolean = false, focusMiles: Boolean = false, onSaved: () -&gt; Unit, onBack: () -&gt; Unit, onOptimisticUpdate: ((Load) -&gt; Unit)? = null, onRevertOptimistic: ((String) -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:EditLoadViewModel.kt$EditLoadViewModel$fun save( saveErrorFormatter: (String) -&gt; String, onOptimisticUpdate: ((Load) -&gt; Unit)?, )</ID>
@@ -173,12 +154,10 @@
     <ID>LongMethod:FirstRunNameScreen.kt$@Composable fun FirstRunNameScreen( viewModel: FirstRunViewModel = hiltViewModel(), )</ID>
     <ID>LongMethod:ForecastCard.kt$@Composable fun ForecastCard(forecast: WeekForecast, modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:FuelAnalyticsCard.kt$@Composable fun FuelAnalyticsCard( analytics: FuelAnalytics, modifier: Modifier = Modifier )</ID>
-    <ID>LongMethod:GalleryLoadScreen.kt$@Composable internal fun GalleryLoadGridContent( title: String, route: String, kind: GalleryKind, items: List&lt;GalleryMediaRef&gt;, phase: ScreenPhase, selecting: Boolean, selectedIds: Set&lt;String&gt;, onBack: () -&gt; Unit, onRetry: () -&gt; Unit, onStartSelect: () -&gt; Unit, onToggle: (String) -&gt; Unit, onOpen: (String) -&gt; Unit, onShare: () -&gt; Unit, )</ID>
     <ID>LongMethod:GalleryScreen.kt$@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class) @Composable internal fun GalleryScreenContent( tab: GalleryKind, filter: GalleryFilter, query: String, cards: List&lt;GalleryLoadCard&gt;, phase: ScreenPhase, filteredEmpty: Boolean, onBack: () -&gt; Unit, onTab: (GalleryKind) -&gt; Unit, onFilter: (GalleryFilter) -&gt; Unit, onQuery: (String) -&gt; Unit, onRetry: () -&gt; Unit, onOpenLoad: (String) -&gt; Unit, onCapture: () -&gt; Unit, )</ID>
     <ID>LongMethod:GalleryViewerScreen.kt$@Composable fun GalleryViewerScreen( onBack: () -&gt; Unit, viewModel: GalleryMediaViewModel = hiltViewModel(), )</ID>
     <ID>LongMethod:GalleryViewerScreen.kt$@Composable internal fun GalleryViewerContent( title: String, items: List&lt;GalleryMediaRef&gt;, focusId: String?, onBack: () -&gt; Unit, onShare: (GalleryMediaRef) -&gt; Unit, onDelete: (GalleryMediaRef) -&gt; Unit, )</ID>
     <ID>LongMethod:GoalProgressRing.kt$@Composable fun GoalProgressRing( progressPercent: Float, paceStatus: PaceStatus, expectedProgressPercent: Float, centerLabel: String, centerSubLabel: String, modifier: Modifier = Modifier, size: Dp = UiDimens.GoalProgressRingSize, strokeWidth: Dp = 12.dp, animate: Boolean = true, onDarkBackground: Boolean = false, )</ID>
-    <ID>LongMethod:GoogleMapsHeatmapCard.kt$@Composable fun GoogleMapsHeatmapCard( metrics: List&lt;USStateMetric&gt;, selectedCode: String, refreshing: Boolean, onStateSelected: (String) -&gt; Unit, modifier: Modifier = Modifier, /** Wider continental framing for fullscreen; default keeps the compact card view. */ initialZoom: Float = 4f, onExpandClick: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:HeroPeriodFigures.kt$@Composable internal fun HeroPeriodFigures( gross: String, miles: String, rpmValue: String, rpmLabel: String, onPrimary: Color, onPrimaryMuted: Color, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:HomeCalendarDialog.kt$@Composable internal fun HomeCalendarDialog( viewModel: HomeViewModel, calendarYear: Int, calendarMonth: Int, selectedDate: String?, onYearMonthChange: (Int, Int) -&gt; Unit, onDateSelect: (String) -&gt; Unit, onWeekSelect: (start: String, end: String, label: String) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongMethod:HomeMonthWeekPickerDialog.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun HomeMonthWeekPickerDialog( initialYear: Int, initialMonth: Int, selectedWeekStart: String?, onSelectMonth: (year: Int, month: Int) -&gt; Unit, onSelectWeek: (year: Int, month: Int, weekNumber: Int, weekYear: Int) -&gt; Unit, onDismiss: () -&gt; Unit, availableYears: List&lt;Int&gt; = emptyList(), )</ID>
@@ -206,7 +185,6 @@
     <ID>LongMethod:LoadRouteBlock.kt$@Composable fun LoadRouteBlock( dateLabel: String, tripLabel: String, origin: String, destination: String, rate: String, meta: String, modifier: Modifier = Modifier, equipment: String? = null, trailing: @Composable () -&gt; Unit = {}, belowRate: @Composable () -&gt; Unit = {}, rateActions: @Composable () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:LoadsNavGraph.kt$@OptIn(ExperimentalSharedTransitionApi::class) fun NavGraphBuilder.loadsNavGraph( navController: NavHostController, reduceMotion: Boolean, sharedTransitionScope: SharedTransitionScope, )</ID>
     <ID>LongMethod:MainActivity.kt$MainActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
-    <ID>LongMethod:MaintenanceAddArchiveDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun AddArchiveDialog( draft: ArchiveDraft, isSaving: Boolean, errorKey: String?, onDismiss: () -&gt; Unit, onChange: ((ArchiveDraft) -&gt; ArchiveDraft) -&gt; Unit, onSave: () -&gt; Unit, onScanPhoto: () -&gt; Unit, )</ID>
     <ID>LongMethod:MaintenanceAddTaskDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun AddTaskDialog( draft: TaskDraft, isSaving: Boolean, errorKey: String?, onDismiss: () -&gt; Unit, onChange: ((TaskDraft) -&gt; TaskDraft) -&gt; Unit, onSave: () -&gt; Unit, )</ID>
     <ID>LongMethod:MaintenanceArchiveSection.kt$@Composable private fun VisitCard( visit: MaintenanceVisit, onDelete: () -&gt; Unit, onOpenPhoto: (String) -&gt; Unit, )</ID>
     <ID>LongMethod:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context, dbWaitMs: Long)</ID>
@@ -219,70 +197,49 @@
     <ID>LongMethod:MigrationsLate.kt$&lt;no name provided&gt;$override fun migrate(db: SupportSQLiteDatabase)</ID>
     <ID>LongMethod:MigrationsMid.kt$&lt;no name provided&gt;$override fun migrate(db: SupportSQLiteDatabase)</ID>
     <ID>LongMethod:MiscExpenseDialogs.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun MiscExpenseEditorDialog( editor: MiscExpenseEditorState, isSaving: Boolean, onDismiss: () -&gt; Unit, onChange: ((MiscExpenseEditorState) -&gt; MiscExpenseEditorState) -&gt; Unit, onSave: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
-    <ID>LongMethod:MiscExpenseReceiptAttach.kt$@Composable fun MiscExpenseReceiptAttachSection( receiptPhotoPath: String?, initialReceiptPhotoPath: String?, enabled: Boolean, onReceiptPathChange: (String?) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:MiscExpenseScreen.kt$@Composable fun MiscExpenseScreen( onBack: () -&gt; Unit, )</ID>
     <ID>LongMethod:NavGraph.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class) @Composable fun NavGraph( navController: androidx.navigation.NavHostController = rememberNavController(), deepLinkRoute: String? = null, onDeepLinkHandled: () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:ParseUtils.kt$ParseUtils$fun normalizeDate( raw: String?, defaultYear: Int = Calendar.getInstance().get(Calendar.YEAR), referenceMillis: Long? = null, preferDayFirst: Boolean = false, ): String</ID>
     <ID>LongMethod:PaycheckCard.kt$@Composable fun PaycheckCard( paycheck: Paycheck, modifier: Modifier = Modifier, onClick: (() -&gt; Unit)? = null, onOpenFile: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:PaycheckEditorDialog.kt$@Composable fun PaycheckEditorDialog( editor: PaycheckEditorState, isSaving: Boolean, fileAvailable: Boolean, onDismiss: () -&gt; Unit, onChange: ((PaycheckEditorState) -&gt; PaycheckEditorState) -&gt; Unit, onSave: () -&gt; Unit, onDelete: () -&gt; Unit, onOpenFile: () -&gt; Unit, onAttachFile: () -&gt; Unit, )</ID>
     <ID>LongMethod:PaycheckJournalScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun PaycheckJournalScreen( onBack: () -&gt; Unit, onAdd: () -&gt; Unit, )</ID>
-    <ID>LongMethod:PaywallScreen.kt$@Composable fun PaywallScreen( onBack: () -&gt; Unit, feature: PremiumFeature? = null, )</ID>
     <ID>LongMethod:PeriodReportBuilder.kt$PeriodReportBuilder$fun build( draft: PeriodReportDraft, labels: PeriodReportLabels, numbers: PeriodReportNumbers, ): PeriodReport</ID>
     <ID>LongMethod:PhotoBatchReviewScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun PhotoBatchReviewScreen( photos: List&lt;CapturedPhoto&gt;, onAddMore: () -&gt; Unit, onRemoveAt: (Int) -&gt; Unit, onSaveAll: () -&gt; Unit, onShare: () -&gt; Unit, onCancel: () -&gt; Unit, onSaved: () -&gt; Unit, saveSuccess: Boolean, saveError: Boolean, onSaveErrorShown: () -&gt; Unit, )</ID>
     <ID>LongMethod:PhotoPreviewScreen.kt$@Composable fun CameraFlowScreen( onFinished: () -&gt; Unit, onOpenGallery: () -&gt; Unit = {}, attachLoadId: String? = null, attachTripId: String? = null, attachLoadDate: String? = null, viewModel: CameraViewModel = hiltViewModel(), )</ID>
     <ID>LongMethod:PhotoPreviewScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun PhotoPreviewScreen( photo: CapturedPhoto, onCancel: () -&gt; Unit, onRetake: () -&gt; Unit, onSaved: () -&gt; Unit, onSave: () -&gt; Unit, onOpenGallery: () -&gt; Unit = {}, saveSuccess: Boolean, saveError: Boolean = false, onSaveErrorShown: () -&gt; Unit = {}, previewMaxEdgePx: Int = 512, )</ID>
-    <ID>LongMethod:PremiumFirstRunOffer.kt$@Composable fun PremiumFirstRunOffer()</ID>
     <ID>LongMethod:PrivacySettingsSection.kt$@Composable fun PrivacySettingsSection( modifier: Modifier = Modifier, onOpenPrivacy: () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:ProfileChrome.kt$@Composable internal fun ProfileNavRow( icon: ImageVector, title: String, subtitle: String?, onClick: (() -&gt; Unit)?, modifier: Modifier = Modifier, action: String? = null, premiumLocked: Boolean? = null, goldIcon: Boolean = false, )</ID>
     <ID>LongMethod:ProfileHeroCard.kt$@Composable internal fun ProfileHero( givenName: String, familyName: String, avatarUrl: String?, subscribed: Boolean, totalLoads: Int, totalRevenue: Double, averageRpm: Double, redThreshold: Double, greenThreshold: Double, showMenu: Boolean, showBack: Boolean, onBack: () -&gt; Unit, onEditName: () -&gt; Unit, onAddLoad: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:ProfileMapper.kt$ProfileMapper$fun buildEnhancedProfile( entity: DriverProfileEntity?, totalLoads: Int, totalMiles: Int, totalRevenue: Double, avatarUrl: String?, userProfileStore: UserProfileStore, ): EnhancedDriverProfile</ID>
     <ID>LongMethod:ProfileNameSection.kt$@Composable internal fun ProfileNameSection( givenName: String, familyName: String, message: String?, messageIsError: Boolean, onSave: (String, String) -&gt; Unit, )</ID>
     <ID>LongMethod:ProfileScreen.kt$@Composable fun ProfileScreen( onBack: () -&gt; Unit, onAddLoad: () -&gt; Unit = {}, onOpenSettings: () -&gt; Unit = {}, modifier: Modifier = Modifier, showBack: Boolean = true, motionSettled: Boolean = true, viewModel: ProfileViewModel = hiltViewModel(), )</ID>
     <ID>LongMethod:QuickActionsBottomSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun QuickActionsBottomSheet( onDismiss: () -&gt; Unit, onAddLoad: () -&gt; Unit, onCamera: () -&gt; Unit, onScan: () -&gt; Unit, onAddDiesel: () -&gt; Unit, )</ID>
-    <ID>LongMethod:ReceiptFieldExtractor.kt$ReceiptFieldExtractor$fun extract( text: String, fileName: String? = null, messageDateSeconds: Long? = null, ): ReceiptPreview</ID>
-    <ID>LongMethod:RegistrationFlowScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RegistrationFlowScreen(onCompleted: () -&gt; Unit, viewModel: RegistrationViewModel = hiltViewModel())</ID>
     <ID>LongMethod:RegistrationService.kt$RegistrationService$suspend fun completeBasicProfile( displayName: String, role: DriverRole, phoneNumber: String? = null, ): Result&lt;Unit&gt;</ID>
-    <ID>LongMethod:ScanResultScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ScanResultScreen( pending: PendingScan, sessionCount: Int = 1, isAttachedToLoad: Boolean = false, onSaveToApp: () -&gt; Unit, onSaveToPhone: () -&gt; Unit, onShare: () -&gt; Unit, onAddAnother: () -&gt; Unit, onOpenGallery: () -&gt; Unit, onCategoryChange: (ScanDocumentCategory) -&gt; Unit = {}, onClose: () -&gt; Unit, )</ID>
     <ID>LongMethod:ScannerScreen.kt$@Composable fun ScannerFlowScreen( onFinished: () -&gt; Unit, onOpenGallery: () -&gt; Unit, onCameraFallback: () -&gt; Unit = onFinished, attachLoadId: String? = null, attachTripId: String? = null, attachLoadDate: String? = null, viewModel: ScannerViewModel = hiltViewModel(), )</ID>
     <ID>LongMethod:ScannerViewModel.kt$ScannerViewModel$fun onScanResult(intent: Intent?)</ID>
     <ID>LongMethod:SettingsBody.kt$@Composable internal fun SettingsBody( csvMark: SettingsPremiumMark, telegramMark: SettingsPremiumMark, telegramSubtitle: String, languageValue: String, unitsValue: String, weekValue: String, rpmSubtitle: String, quietValue: String, themeMode: AppThemeMode, oledDark: Boolean, dynamicColor: Boolean, reduceMotion: Boolean, notifyMissingWeek: Boolean, notifyMaintenance: Boolean, settingsViewModel: SettingsViewModel, onBackup: () -&gt; Unit, onCsv: () -&gt; Unit, onLanguage: () -&gt; Unit, onUnits: () -&gt; Unit, onWeek: () -&gt; Unit, onRpm: () -&gt; Unit, onTelegram: () -&gt; Unit, onQuiet: () -&gt; Unit, onPrivacy: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:SettingsDataSection.kt$@Composable fun SettingsDataSection( settingsViewModel: SettingsViewModel, )</ID>
     <ID>LongMethod:SettingsPremiumHero.kt$@Composable internal fun SettingsPremiumHero( model: SettingsPremiumHeroModel, showBack: Boolean, onBack: () -&gt; Unit, purchasing: Boolean, onManage: () -&gt; Unit, onPurchase: () -&gt; Unit, onRestore: () -&gt; Unit, modifier: Modifier = Modifier, footer: @Composable () -&gt; Unit = {}, )</ID>
-    <ID>LongMethod:SettingsPreview.kt$@Composable internal fun SettingsStylePreview( model: SettingsPremiumHeroModel, dark: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:SettingsRpmForm.kt$@Composable internal fun SettingsRpmForm(modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:SettingsScreen.kt$@Composable fun SettingsScreen( onBack: () -&gt; Unit, showBack: Boolean = false, onOpenPrivacy: () -&gt; Unit = {}, onOpenLanguage: () -&gt; Unit = {}, onOpenUnits: () -&gt; Unit = {}, motionSettled: Boolean = true, )</ID>
     <ID>LongMethod:ShareImportDecider.kt$ShareImportDecider$fun decide( text: String, fileName: String?, fileHash: String, index: ShareImportIndex, existingTripId: (String) -&gt; String? = { null }, ): ShareImportDecision</ID>
-    <ID>LongMethod:ShareReceiverScreen.kt$@Composable internal fun ShareReceiverScreen( checking: Boolean, message: ShareReceiverMessage?, onDone: () -&gt; Unit, onViewLoad: (() -&gt; Unit)?, )</ID>
-    <ID>LongMethod:SmartNotificationWorker.kt$SmartNotificationWorker$override suspend fun doWork(): Result</ID>
     <ID>LongMethod:SwipeableLoadCard.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SwipeableLoadCard( card: LoadCardModel, onClick: () -&gt; Unit, onDelete: () -&gt; Unit, modifier: Modifier = Modifier, onCameraClick: (() -&gt; Unit)? = null, onScanClick: (() -&gt; Unit)? = null, /** Bump to snap the card back to settled (e.g. after undoing a delete). */ settleKey: Any = Unit, /** Disable swipe-to-delete in multi-column tablet grids (gesture conflicts). */ enableSwipe: Boolean = true, )</ID>
     <ID>LongMethod:TabletHomeDashboard.kt$@Composable internal fun TabletHomeDashboard( paddingValues: PaddingValues, uiState: HomeUiState, periodSummary: HomeListItem.FilteredSectionHeader?, totals: LoadFilterUseCase.Totals, recentLoads: List&lt;Load&gt;, pagedLoads: LazyPagingItems&lt;Load&gt;? = null, viewModel: HomeViewModel, onLoadClick: (String) -&gt; Unit, onAddLoad: () -&gt; Unit, onOpenWeeklyGoal: () -&gt; Unit, onOpenCalendar: () -&gt; Unit, onOpenMonthPicker: () -&gt; Unit, onSharePeriod: () -&gt; Unit = {}, weeklyGoal: Double = 0.0, )</ID>
     <ID>LongMethod:TabletHomeSoftCards.kt$@Composable internal fun SoftGoalCard( modifier: Modifier, weeklyGoal: Double, currentGross: Double, progress: Float, onOpenWeeklyGoal: () -&gt; Unit, showThisWeekChip: Boolean = false, )</ID>
     <ID>LongMethod:TabletHomeSoftCards.kt$@Composable internal fun SoftLoadRow(card: LoadCardModel, onClick: () -&gt; Unit)</ID>
-    <ID>LongMethod:TabletHomeSoftCards.kt$@Composable internal fun TabletStatsGrid(loadCount: String, miles: String, rpm: String, gross: String, compact: Boolean)</ID>
     <ID>LongMethod:TaxSendDataSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TaxSendDataSheet( year: Int, exporting: Boolean, onDismiss: () -&gt; Unit, onSend: (Set&lt;AccountantExportSection&gt;) -&gt; Unit, )</ID>
     <ID>LongMethod:TaxTrackerScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TaxTrackerScreen(onBack: () -&gt; Unit)</ID>
     <ID>LongMethod:TaxTrackerViewModel.kt$TaxTrackerViewModel$private fun loadTaxData(year: Int)</ID>
     <ID>LongMethod:TelegramApi.kt$TelegramApi$private fun parseUpdate(obj: JSONObject): TelegramUpdate?</ID>
     <ID>LongMethod:TelegramApi.kt$TelegramApi$suspend fun getUpdates( offset: Long? = null, timeoutSeconds: Int = 50, limit: Int = 100 ): Result&lt;TelegramGetUpdatesResult&gt;</ID>
     <ID>LongMethod:TelegramBotSyncEngine.kt$TelegramBotSyncEngine$private suspend fun runOnceLocked(token: String, expectedUserId: String?): SyncRunResult</ID>
-    <ID>LongMethod:TelegramFileIngestHandler.kt$TelegramFileIngestHandler$private suspend fun askAmountConfirm( chatId: String, preview: ReceiptPreview, prefs: SharedPreferences, )</ID>
     <ID>LongMethod:TelegramFileIngestHandler.kt$TelegramFileIngestHandler$suspend fun handleCallback( data: String, chatId: String, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, callbackQueryId: String?, )</ID>
     <ID>LongMethod:TelegramMessageParser.kt$TelegramMessageParser$suspend fun processManualRestoreMessage( text: String, messageDateSeconds: Long?, chatId: String, loadRepository: LoadRepository, stateMachine: TelegramStateMachine, ): String</ID>
     <ID>LongMethod:TelegramMessageParser.kt$TelegramMessageParser$suspend fun processMessage( text: String, messageDateSeconds: Long?, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, ): String</ID>
-    <ID>LongMethod:TelegramOnboardingScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TelegramOnboardingScreen(onCompleted: () -&gt; Unit, onSkip: () -&gt; Unit, account: AccountSessionViewModel = hiltViewModel())</ID>
     <ID>LongMethod:TelegramSettingsSection.kt$@Composable fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false)</ID>
-    <ID>LongMethod:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$suspend fun handleUpdate( update: TelegramUpdate, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, chatRestore: TelegramChatRestore, prefs: SharedPreferences, stateMachine: TelegramStateMachine, )</ID>
     <ID>LongMethod:ThemeSettingsSection.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ThemeSettingsSection(selected: AppThemeMode, oledDark: Boolean, dynamicColor: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:ToolsNavGraph.kt$@OptIn(ExperimentalSharedTransitionApi::class) fun NavGraphBuilder.toolsNavGraph( navController: NavHostController, tablet: Boolean, reduceMotion: Boolean, sharedTransitionScope: SharedTransitionScope, )</ID>
     <ID>LongMethod:TrialEndReminderBanner.kt$@Composable internal fun TrialEndReminderBanner(onManage: () -&gt; Unit)</ID>
-    <ID>LongMethod:TruckLogNavigationRail.kt$@Composable fun TruckLogNavigationRail( currentRoute: String?, onNavigate: (String) -&gt; Unit, onQuickAction: () -&gt; Unit, onDrawerNavigate: (DrawerDestination) -&gt; Unit, modifier: Modifier = Modifier, compact: Boolean = false, )</ID>
     <ID>LongMethod:WeekCalendarPicker.kt$@Composable fun WeekCalendarPicker( selectedMonth: Int, selectedYear: Int, weeksInMonth: List&lt;WeekSummary&gt;, selectedWeekNumber: Int, selectedWeekYear: Int, onMonthYearChange: (month: Int, year: Int) -&gt; Unit, onWeekSelect: (weekNumber: Int, year: Int) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>LongMethod:WeeklyGoalCalculator.kt$WeeklyGoalCalculator$fun calculate( targetAmount: Money, weekLoads: List&lt;Load&gt;, weekNumber: Int, year: Int, sqlYield: WeekYieldSnapshot? = null ): WeeklyGoalProgress</ID>
-    <ID>LongMethod:WeeklyGoalDayPlanCard.kt$@Composable internal fun WeeklyGoalDayPlanCard( progress: WeeklyGoalProgress, dayPlan: List&lt;DayPlanRow&gt;?, motionSettled: Boolean, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:WeeklyGoalDayPlanCard.kt$@Composable private fun DayPlanRowContent( row: DayPlanRow, dayName: String, dayDate: String, needed: String, )</ID>
     <ID>LongMethod:WeeklyGoalDayPlanCard.kt$@Composable private fun DayStatusMark(row: DayPlanRow, contentDescription: String)</ID>
-    <ID>LongMethod:WeeklyGoalEditForm.kt$@Composable internal fun WeeklyGoalEditForm( goalInput: String, goalError: String?, isSavingGoal: Boolean, suggestedGoals: List&lt;Double&gt;, onGoalInputChange: (String) -&gt; Unit, onSaveGoal: () -&gt; Unit, onCancelEdit: () -&gt; Unit, onSuggestedGoal: (Double) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:WeeklyGoalHeroCard.kt$@Composable internal fun GoalHeroCard( progress: WeeklyGoalProgress, isEditingGoal: Boolean, goalInput: String, goalError: String?, isSavingGoal: Boolean, suggestedGoals: List&lt;Double&gt;, onStartEdit: () -&gt; Unit, onGoalInputChange: (String) -&gt; Unit, onSaveGoal: () -&gt; Unit, onCancelEdit: () -&gt; Unit, onSuggestedGoal: (Double) -&gt; Unit, motionSettled: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:WeeklyGoalPaceSection.kt$@Composable internal fun GoalPaceMetrics(progress: WeeklyGoalProgress)</ID>
     <ID>LongMethod:WeeklyGoalPaceSection.kt$@Composable internal fun PaceInsightCard(progress: WeeklyGoalProgress)</ID>
     <ID>LongMethod:WeeklyGoalScreen.kt$@Composable fun WeeklyGoalScreen(motionSettled: Boolean = true)</ID>
@@ -293,12 +250,10 @@
     <ID>LongParameterList:AccountDeletionService.kt$AccountDeletionService$( private val context: Context, private val userId: String, private val database: AppDatabase, private val identity: AccountIdentityRepository, private val professional: DriverProfessionalRepository, private val cipher: SensitiveFieldCipher, private val consentStore: ConsentStore, private val progressStore: RegistrationProgressStore, private val userProfileStore: UserProfileStore, private val authStore: AuthStore, )</ID>
     <ID>LongParameterList:AuthLogin.kt$AuthLogin$( authStore: AuthStore, userProfileStore: UserProfileStore, userId: String, profile: UserProfile, rememberMe: Boolean = true, accessToken: String? = null, refreshToken: String? = null, googleIdToken: String? = null, provider: AuthProvider = when { !profile.googleId.isNullOrBlank() -&gt; AuthProvider.GOOGLE else -&gt; AuthProvider.EMAIL }, )</ID>
     <ID>LongParameterList:AuthStore.kt$AuthStore$( userId: String, email: String, rememberMe: Boolean = true, accessToken: String? = null, refreshToken: String? = null, googleSub: String? = null, provider: AuthProvider = AuthProvider.LOCAL, googleIdToken: String? = null, )</ID>
-    <ID>LongParameterList:CabinLayout.kt$( width: Dp, bucket: CabinBucket, paddingH: Dp, paddingV: Dp, sectionGap: Dp, cornerDp: Dp, headerSp: TextUnit, amountSp: TextUnit, metricSp: TextUnit, headerPadDp: Dp, progressBarDp: Dp, progressBlockDp: Dp, dayBarDp: Dp, showWeekRow: Boolean, showDayAmounts: Boolean, showDayLabels: Boolean, showRpm: Boolean, showRemaining: Boolean, headerMetric: Boolean, showActionLabels: Boolean, )</ID>
     <ID>LongParameterList:FormDraft.kt$FormDraft$( amount: String, recordedAtMillis: Long, weekNumber: Int, year: Int, sourceFileName: String, rawText: String, )</ID>
     <ID>LongParameterList:FormDraft.kt$FormDraft$( gallons: String, price: String, discount: String, location: String, recordedAtMillis: Long, weekNumber: Int, year: Int, )</ID>
     <ID>LongParameterList:FormDraft.kt$FormDraft$( mode: String, rawText: String, tripId: String, date: String, rate: String, miles: String, points: List&lt;String&gt;, equipment: String, documentName: String, )</ID>
     <ID>LongParameterList:FormDraft.kt$FormDraft$( tripId: String, loadDate: String, finishDate: String, totalRate: String, totalMiles: String, pointA: String, pointB: String, equipment: String, dispute: Load?, )</ID>
-    <ID>LongParameterList:GalleryCatalog.kt$GalleryCatalog$( items: List&lt;GalleryMediaRef&gt;, loads: List&lt;GalleryLoadInfo&gt;, filter: GalleryFilter, query: String, now: Calendar, unlinkedLabel: String, locale: Locale = Locale.getDefault(), )</ID>
     <ID>LongParameterList:ImportDocumentHandler.kt$ImportDocumentHandler$( chatId: String, fileId: String, fileName: String?, mimeType: String?, fileSize: Long?, telegramApi: TelegramApi, )</ID>
     <ID>LongParameterList:ImportHandlerSupport.kt$ImportHandlerSupport$( context: Context, reportFormatter: ImportReportFormatter, sessionManager: ImportSessionManager, chatId: String, report: ImportReport, countAsFile: Boolean = false, )</ID>
     <ID>LongParameterList:ImportLoadsUseCase.kt$ImportLoadsUseCase$( parsedLoads: List&lt;Load&gt;, startTime: Long, onProgress: suspend (current: Int, total: Int) -&gt; Unit, filesProcessed: Int = 0, fileName: String? = null, maxLoads: Int = MAX_LOADS_PER_IMPORT, )</ID>
@@ -317,13 +272,13 @@
     <ID>LongParameterList:Migration42To43.kt$( db: SupportSQLiteDatabase, table: String, requiredColumn: String, missingColumnSql: String, createNewSql: String, insertSql: String, createFinalSql: String, )</ID>
     <ID>LongParameterList:ParserFactory.kt$ParserFactory$( private val telegramHtmlParser: LoadParser = TelegramHtmlExportParser(), private val telegramJsonParser: LoadParser = TelegramJsonExportParser(), private val htmlParser: LoadParser = HtmlLoadParser(), private val relayParser: LoadParser = RelayMessageParser(), private val textParser: LoadParser = TextLoadParser(), private val csvParser: LoadParser = CsvLoadParser(), private val exportParser: LoadParser = ExportTextLoadParser(), )</ID>
     <ID>LongParameterList:PaycheckJournalScreen.kt$( paycheck: Paycheck, context: android.content.Context, snackbarHostState: SnackbarHostState, fileMissing: String, fileOpenFailed: String, onEdit: () -&gt; Unit, scope: kotlinx.coroutines.CoroutineScope, )</ID>
-    <ID>LongParameterList:PeriodReportAssembler.kt$PeriodReportAssembler$( loads: List&lt;Load&gt;, diesel: List&lt;Diesel&gt;, expenses: List&lt;MiscExpense&gt;, window: PeriodReportWindow, driverName: String, companyName: String = "", periodLabel: String, periodStart: LocalDate? = null, periodEnd: LocalDate? = null, weekNumber: Int? = null, generatedOn: LocalDate, locale: Locale, goal: Money?, labels: PeriodReportLabels, numbers: PeriodReportNumbers, )</ID>
+    <ID>LongParameterList:PeriodReportAssembler.kt$PeriodReportAssembler$( loads: List&lt;Load&gt;, diesel: List&lt;Diesel&gt;, expenses: List&lt;MiscExpense&gt;, window: PeriodReportWindow, driverName: String, companyName: String = "", periodLabel: String, periodStart: LocalDate? = null, periodEnd: LocalDate? = null, weekNumber: Int? = null, generatedOn: LocalDate, locale: Locale, goal: Money?, labels: PeriodReportLabels, numbers: PeriodReportNumbers, maintenance: List&lt;FinMaintenance&gt; = emptyList(), )</ID>
     <ID>LongParameterList:PeriodReportPdf.kt$PeriodReportPdf$( layout: Layout, name: String, value: String, body: PDFont, strong: PDFont, nameWidth: Float, valueWidth: Float, )</ID>
     <ID>LongParameterList:PeriodReportPdf.kt$PeriodReportPdf.Cell$( val text: String, val font: PDFont, val align: Align, val background: Rgb?, val border: Rgb?, val borderWidth: Float, val size: Float? = null, val padding: Float? = null, val topRule: Boolean = false, )</ID>
     <ID>LongParameterList:PeriodReportPdf.kt$PeriodReportPdf.Layout$( text: String, font: PDFont, size: Float, color: Rgb, x: Float, lineTop: Float, maxWidth: Float, align: Align, )</ID>
     <ID>LongParameterList:PeriodReportPdf.kt$PeriodReportPdf.Layout$( text: String, font: PDFont, size: Float, color: Rgb, x: Float, topY: Float, maxWidth: Float, align: Align, )</ID>
-    <ID>LongParameterList:PeriodReportViewModel.kt$PeriodReportViewModel$( private val loadRepository: LoadRepository, private val dieselRepository: DieselRepository, private val expenseRepository: MiscExpenseRepository, private val professionalRepository: DriverProfessionalRepository, @param:UserId private val userId: String, private val goalStore: WeeklyProfitGoalStore, private val app: Application, )</ID>
-    <ID>LongParameterList:PeriodReportWindow.kt$PeriodReportWindowResolver$( kind: PeriodReportKind, start: String, end: String, includeFuel: Boolean, includeExpenses: Boolean, includeWeeklyGoal: Boolean = false, weekNumber: Int? = null, weekYear: Int? = null, calendarYear: Int? = null, monthTitle: String = "", dayTitle: String = "", )</ID>
+    <ID>LongParameterList:PeriodReportViewModel.kt$PeriodReportViewModel$( private val loadRepository: LoadRepository, private val dieselRepository: DieselRepository, private val expenseRepository: MiscExpenseRepository, private val professionalRepository: DriverProfessionalRepository, @param:UserId private val userId: String, private val goalStore: WeeklyProfitGoalStore, private val financeRecords: com.truckerload.data.repository.FinanceRecordsRepository, private val app: Application, )</ID>
+    <ID>LongParameterList:PeriodReportWindow.kt$PeriodReportWindowResolver$( kind: PeriodReportKind, start: String, end: String, includeFuel: Boolean, includeExpenses: Boolean, includeWeeklyGoal: Boolean = false, includeMaintenance: Boolean = includeFuel, weekNumber: Int? = null, weekYear: Int? = null, calendarYear: Int? = null, monthTitle: String = "", dayTitle: String = "", )</ID>
     <ID>LongParameterList:PhotoManager.kt$PhotoManager$( bitmap: Bitmap, locationData: LocationData, timestamp: Long = System.currentTimeMillis(), tripId: String? = null, loadDate: String? = null, watermarkTitle: String? = null, )</ID>
     <ID>LongParameterList:PhotoRepository.kt$PhotoRepository$( fileName: String, filePath: String, latitude: Double, longitude: Double, city: String, state: String, zipCode: String, timestamp: Long, loadId: String? = null, )</ID>
     <ID>LongParameterList:ProfileMapper.kt$ProfileMapper$( entity: DriverProfileEntity?, totalLoads: Int, totalMiles: Int, totalRevenue: Double, avatarUrl: String?, userProfileStore: UserProfileStore, )</ID>
@@ -343,12 +298,10 @@
     <ID>LongParameterList:TelegramPairingReplay.kt$TelegramPairingReplay$( chatId: String, chatRestore: TelegramChatRestore, messageParser: TelegramMessageParser, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, )</ID>
     <ID>LongParameterList:TelegramRatePartAsk.kt$TelegramRatePartAsk$( chatId: String, text: String, fileName: String?, messageDateSeconds: Long?, sourceFilePath: String?, prefs: SharedPreferences, check: RatePartCheck, load: Load?, )</ID>
     <ID>LongParameterList:TelegramReceiptChoice.kt$TelegramReceiptChoice$( text: String, yes: String, typeOwn: String, cancel: String, load: String = "", diesel: String = "", defLabel: String = "", paycheck: String = "", )</ID>
-    <ID>LongParameterList:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$( chatId: String, chatRestore: TelegramChatRestore, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, )</ID>
     <ID>LongParameterList:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$( command: String, chatId: String, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, stateMachine: TelegramStateMachine, )</ID>
     <ID>LongParameterList:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$( update: TelegramUpdate, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, chatRestore: TelegramChatRestore, prefs: SharedPreferences, stateMachine: TelegramStateMachine, )</ID>
     <ID>LongParameterList:UserComponent.kt$UserComponent$( @UserId val userId: String, val database: AppDatabase, val loadRepository: LoadRepository, val paycheckRepository: PaycheckRepository, val dieselRepository: DieselRepository, val weekRepository: WeekRepository, val rpmThresholdsStore: RpmThresholdsStore, val selectedStateStore: SelectedStateStore, val weeklyProfitGoalStore: WeeklyProfitGoalStore, val lastUsedDefaultsStore: LastUsedDefaultsStore, val analyticsRepository: AnalyticsRepository, val photoRepository: PhotoRepository, val scanRepository: ScanRepository, val profileRepository: ProfileRepository, val crowdRpmRepository: CrowdRpmRepository, val aiRepository: AiRepository, val maintenanceRepository: MaintenanceRepository, val perDiemOverrideRepository: PerDiemOverrideRepository, val miscExpenseRepository: MiscExpenseRepository, val registrationService: RegistrationService, val driverProfessionalRepository: DriverProfessionalRepository, val accountDeletionService: AccountDeletionService, )</ID>
     <ID>LongParameterList:UxMotivation.kt$UxMotivation$( goalConfigured: Boolean, targetAmount: Double, currentGross: Double, remainingAmount: Double, daysRemaining: Int, isBehindPace: Boolean, loadCountThisWeek: Int, )</ID>
-    <ID>LongParameterList:WidgetSplitBitmaps.kt$WidgetSplitBitmaps$( widthPx: Int, heightPx: Int, fraction: Float, fill: Int, track: Int, radiusPx: Float = heightPx / 2f, )</ID>
     <ID>LongParameterList:WidgetTruckProgressBitmap.kt$WidgetTruckProgressBitmap$( context: Context, progressPercent: Float, goalSet: Boolean, widthPx: Int, barHeightPx: Int, colors: WidgetCabinColors, headroomPx: Int = defaultHeadroomPx(barHeightPx), )</ID>
     <ID>LongParameterList:WidgetWeekDaysBitmap.kt$WidgetWeekDaysBitmap$( context: Context, canvas: Canvas, chip: WidgetWeekDayHelper.DayChip, selected: Boolean, cx: Float, cy: Float, cellWidth: Float, cellHeight: Float, colors: WidgetCabinColors = WidgetCabinColors.Forest, )</ID>
     <ID>LoopWithTooManyJumpStatements:BrokerLabelLearner.kt$BrokerLabelLearner$for</ID>
@@ -381,7 +334,6 @@
     <ID>MagicNumber:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$1000.0</ID>
     <ID>MagicNumber:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$31</ID>
     <ID>MagicNumber:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$4</ID>
-    <ID>MagicNumber:ActualFinishDate.kt$4</ID>
     <ID>MagicNumber:ActualFinishDate.kt$ActualFinishDate$10</ID>
     <ID>MagicNumber:ActualFinishDate.kt$ActualFinishDate$23</ID>
     <ID>MagicNumber:ActualFinishDate.kt$ActualFinishDate$3</ID>
@@ -420,13 +372,11 @@
     <ID>MagicNumber:Animations.kt$220</ID>
     <ID>MagicNumber:Animations.kt$30</ID>
     <ID>MagicNumber:Animations.kt$400</ID>
-    <ID>MagicNumber:AppBrandLogo.kt$0.04f</ID>
     <ID>MagicNumber:AppColors.kt$AppColors$0xFF3D6A55</ID>
     <ID>MagicNumber:AppColors.kt$AppColors$0xFF585A6E</ID>
     <ID>MagicNumber:AppColors.kt$AppColors$0xFF86542A</ID>
     <ID>MagicNumber:AppColors.kt$AppColors$0xFF953C46</ID>
     <ID>MagicNumber:AppElevation.kt$AppElevation$0x06000000</ID>
-    <ID>MagicNumber:AppFilterChip.kt$50</ID>
     <ID>MagicNumber:AuthKeystoreOpen.kt$AuthKeystoreOpen$2_000</ID>
     <ID>MagicNumber:BackupDataCodec.kt$BackupDataCodec$3</ID>
     <ID>MagicNumber:BackupNoteFormatter.kt$BackupNoteFormatter$3</ID>
@@ -446,24 +396,6 @@
     <ID>MagicNumber:BrokerLabelLearner.kt$BrokerLabelLearner$3</ID>
     <ID>MagicNumber:BrokerLabelLearner.kt$BrokerLabelLearner$4</ID>
     <ID>MagicNumber:BrokerRateTemplateEngine.kt$BrokerRateTemplateEngine$80</ID>
-    <ID>MagicNumber:CabinLayout.kt$0.06f</ID>
-    <ID>MagicNumber:CabinLayout.kt$1.06f</ID>
-    <ID>MagicNumber:CabinLayout.kt$1.08f</ID>
-    <ID>MagicNumber:CabinLayout.kt$1.12f</ID>
-    <ID>MagicNumber:CabinLayout.kt$1.15f</ID>
-    <ID>MagicNumber:CabinLayout.kt$1.2f</ID>
-    <ID>MagicNumber:CabinLayout.kt$1.35f</ID>
-    <ID>MagicNumber:CabinLayout.kt$1.36f</ID>
-    <ID>MagicNumber:CabinLayout.kt$3</ID>
-    <ID>MagicNumber:CabinLayout.kt$4</ID>
-    <ID>MagicNumber:CabinSplitContent.kt$1.35f</ID>
-    <ID>MagicNumber:CabinSplitContent.kt$11f</ID>
-    <ID>MagicNumber:CabinSplitContent.kt$12f</ID>
-    <ID>MagicNumber:CabinSplitContent.kt$4</ID>
-    <ID>MagicNumber:CabinSplitContent.kt$40f</ID>
-    <ID>MagicNumber:CabinSplitContent.kt$6</ID>
-    <ID>MagicNumber:CabinSplitContent.kt$8</ID>
-    <ID>MagicNumber:CameraViewModel.kt$CameraViewModel$10</ID>
     <ID>MagicNumber:CameraViewModel.kt$CameraViewModel$180f</ID>
     <ID>MagicNumber:CameraViewModel.kt$CameraViewModel$270f</ID>
     <ID>MagicNumber:CameraViewModel.kt$CameraViewModel$90f</ID>
@@ -486,7 +418,6 @@
     <ID>MagicNumber:DatabaseMigrations.kt$5</ID>
     <ID>MagicNumber:DatabaseMigrations.kt$6</ID>
     <ID>MagicNumber:DatabaseMigrations.kt$&lt;no name provided&gt;$6</ID>
-    <ID>MagicNumber:DatabasePassphraseStore.kt$AndroidKeystorePassphraseCipher$256</ID>
     <ID>MagicNumber:DatabasePassphraseStore.kt$SoftwarePassphraseCipher.Companion$32</ID>
     <ID>MagicNumber:DatabasePassphraseStore.kt$SoftwarePassphraseCipher.Companion$32L</ID>
     <ID>MagicNumber:DeviceUtils.kt$3</ID>
@@ -499,11 +430,6 @@
     <ID>MagicNumber:DieselImportUseCase.kt$DieselImportUseCase$3</ID>
     <ID>MagicNumber:DieselJournalFilter.kt$DieselJournalFilter$10</ID>
     <ID>MagicNumber:DieselJournalFilter.kt$DieselJournalFilter$6</ID>
-    <ID>MagicNumber:DieselJournalScreen.kt$10</ID>
-    <ID>MagicNumber:DieselJournalScreen.kt$4</ID>
-    <ID>MagicNumber:DieselJournalScreen.kt$5</ID>
-    <ID>MagicNumber:DieselJournalScreen.kt$7</ID>
-    <ID>MagicNumber:DieselJournalScreen.kt$8</ID>
     <ID>MagicNumber:DieselJournalViewModel.kt$DieselJournalViewModel$5_000</ID>
     <ID>MagicNumber:DieselQuickAddScreen.kt$1.4f</ID>
     <ID>MagicNumber:DieselReceiptExtractor.kt$DieselReceiptExtractor$0.02</ID>
@@ -511,7 +437,6 @@
     <ID>MagicNumber:DieselSpreadsheetParser.kt$DieselSpreadsheetParser$100</ID>
     <ID>MagicNumber:DieselSpreadsheetParser.kt$DieselSpreadsheetParser$12</ID>
     <ID>MagicNumber:DieselSpreadsheetParser.kt$DieselSpreadsheetParser$1899</ID>
-    <ID>MagicNumber:DieselSpreadsheetParser.kt$DieselSpreadsheetParser$20</ID>
     <ID>MagicNumber:DieselSpreadsheetParser.kt$DieselSpreadsheetParser$2000</ID>
     <ID>MagicNumber:DieselSpreadsheetParser.kt$DieselSpreadsheetParser$3</ID>
     <ID>MagicNumber:DieselSpreadsheetParser.kt$DieselSpreadsheetParser$30</ID>
@@ -617,15 +542,12 @@
     <ID>MagicNumber:HomeListBuilder.kt$4</ID>
     <ID>MagicNumber:HomeListBuilder.kt$5</ID>
     <ID>MagicNumber:HomeListBuilder.kt$7</ID>
-    <ID>MagicNumber:HomeMonthLabels.kt$11</ID>
-    <ID>MagicNumber:HomeMonthWeekPickerDialog.kt$11</ID>
     <ID>MagicNumber:HomeMonthWeekPickerDialog.kt$12</ID>
     <ID>MagicNumber:HomeScreen.kt$10</ID>
     <ID>MagicNumber:HomeScreen.kt$6_000</ID>
     <ID>MagicNumber:HomeScreenContent.kt$12</ID>
     <ID>MagicNumber:HomeScreenContent.kt$17</ID>
     <ID>MagicNumber:HomeScreenContent.kt$3</ID>
-    <ID>MagicNumber:HomeScreenContent.kt$6</ID>
     <ID>MagicNumber:HomeViewModel.kt$HomeViewModel$250</ID>
     <ID>MagicNumber:HomeViewModel.kt$HomeViewModel$5_000</ID>
     <ID>MagicNumber:HomeWeekHero.kt$0.45f</ID>
@@ -694,7 +616,6 @@
     <ID>MagicNumber:LoadDateRepair.kt$LoadDateRepair$60</ID>
     <ID>MagicNumber:LoadDateRepair.kt$LoadDateRepair$7</ID>
     <ID>MagicNumber:LoadDetailActionChips.kt$50</ID>
-    <ID>MagicNumber:LoadDetailContent.kt$500</ID>
     <ID>MagicNumber:LoadDetailSummary.kt$100L</ID>
     <ID>MagicNumber:LoadDocumentTextExtractor.kt$LoadDocumentTextExtractor$85</ID>
     <ID>MagicNumber:LoadDraftFields.kt$LoadDraftFields.Companion$0.0001</ID>
@@ -708,8 +629,6 @@
     <ID>MagicNumber:LoadHydration.kt$500</ID>
     <ID>MagicNumber:LoadImporter.kt$LoadImporter$16</ID>
     <ID>MagicNumber:LoadImporter.kt$LoadImporter$3</ID>
-    <ID>MagicNumber:LoadImporter.kt$LoadImporter$4</ID>
-    <ID>MagicNumber:LoadImporter.kt$LoadImporter$5</ID>
     <ID>MagicNumber:LoadImporter.kt$LoadImporter$500</ID>
     <ID>MagicNumber:LoadMessageParser.kt$LoadMessageParser$3</ID>
     <ID>MagicNumber:LoadMetrics.kt$10</ID>
@@ -730,7 +649,6 @@
     <ID>MagicNumber:LoadValidator.kt$LoadValidator$3</ID>
     <ID>MagicNumber:LoadValidator.kt$LoadValidator$4</ID>
     <ID>MagicNumber:LoadValidator.kt$LoadValidator$7</ID>
-    <ID>MagicNumber:LoadYieldCalculator.kt$LoadYieldCalculator$10</ID>
     <ID>MagicNumber:LocationHelper.kt$LocationHelper$3</ID>
     <ID>MagicNumber:LogRedactor.kt$LogRedactor$4</ID>
     <ID>MagicNumber:LogRedactor.kt$LogRedactor$8</ID>
@@ -738,7 +656,6 @@
     <ID>MagicNumber:MaintenanceAddTaskDialog.kt$4</ID>
     <ID>MagicNumber:MaintenanceAlarmScheduler.kt$MaintenanceAlarmScheduler$0x00FFFFFF</ID>
     <ID>MagicNumber:MaintenanceAlarmScheduler.kt$MaintenanceAlarmScheduler$24</ID>
-    <ID>MagicNumber:MaintenanceAlarmScheduler.kt$MaintenanceAlarmScheduler$6</ID>
     <ID>MagicNumber:MaintenanceMileageUseCase.kt$MaintenanceMileageUseCase$10</ID>
     <ID>MagicNumber:MaintenanceReminderAccess.kt$MaintenanceReminderAccess$31</ID>
     <ID>MagicNumber:MaintenanceReminderAccess.kt$MaintenanceReminderAccess$33</ID>
@@ -748,7 +665,6 @@
     <ID>MagicNumber:MaintenanceReminderNotifier.kt$MaintenanceReminderNotifier$4</ID>
     <ID>MagicNumber:MaintenanceReminderNotifier.kt$MaintenanceReminderNotifier$400</ID>
     <ID>MagicNumber:MaintenanceReminderPlanner.kt$MaintenanceReminderPlanner$10</ID>
-    <ID>MagicNumber:MaintenanceReminderPlanner.kt$MaintenanceReminderPlanner$23</ID>
     <ID>MagicNumber:MaintenanceReminderPlanner.kt$MaintenanceReminderPlanner$4</ID>
     <ID>MagicNumber:MaintenanceTasksSection.kt$10</ID>
     <ID>MagicNumber:MaintenanceViewModel.kt$MaintenanceViewModel$3_650</ID>
@@ -814,17 +730,11 @@
     <ID>MagicNumber:MigrationsMid.kt$&lt;no name provided&gt;$23</ID>
     <ID>MagicNumber:MigrationsMid.kt$&lt;no name provided&gt;$24</ID>
     <ID>MagicNumber:MigrationsMid.kt$&lt;no name provided&gt;$25</ID>
-    <ID>MagicNumber:MiscExpenseDialogs.kt$10</ID>
-    <ID>MagicNumber:MiscExpenseDialogs.kt$4</ID>
-    <ID>MagicNumber:MiscExpenseDialogs.kt$5</ID>
-    <ID>MagicNumber:MiscExpenseDialogs.kt$7</ID>
-    <ID>MagicNumber:MiscExpenseDialogs.kt$8</ID>
     <ID>MagicNumber:MiscExpenseViewModel.kt$MiscExpenseViewModel$5_000</ID>
     <ID>MagicNumber:MoneyFormat.kt$MoneyFormat$100L</ID>
     <ID>MagicNumber:MoneyFormat.kt$MoneyFormat$10L</ID>
     <ID>MagicNumber:MoneyFormat.kt$MoneyFormat$50L</ID>
     <ID>MagicNumber:MoneyFormat.kt$MoneyFormat$5L</ID>
-    <ID>MagicNumber:NotificationSettingsSection.kt$23</ID>
     <ID>MagicNumber:OCRService.kt$OCRService$1.2</ID>
     <ID>MagicNumber:OCRService.kt$OCRService$8</ID>
     <ID>MagicNumber:OneUiTokens.kt$OneUiTokens$0.10f</ID>
@@ -916,8 +826,6 @@
     <ID>MagicNumber:PlaintextDatabaseEncryptor.kt$PlaintextDatabaseEncryptor$43</ID>
     <ID>MagicNumber:PrefsShareImportIndex.kt$PrefsShareImportIndex.Row.Companion$3</ID>
     <ID>MagicNumber:PrefsShareImportIndex.kt$PrefsShareImportIndex.Row.Companion$4</ID>
-    <ID>MagicNumber:PremiumPolicy.kt$PremiumPolicy$10_000</ID>
-    <ID>MagicNumber:PremiumPolicy.kt$PremiumPolicy$1_000_000</ID>
     <ID>MagicNumber:ProfileChrome.kt$50</ID>
     <ID>MagicNumber:ProfileDetails.kt$500</ID>
     <ID>MagicNumber:ProfileHeroCard.kt$50</ID>
@@ -998,15 +906,12 @@
     <ID>MagicNumber:ServiceReceiptTextParser.kt$ServiceReceiptTextParser$60</ID>
     <ID>MagicNumber:ServiceReceiptTextParser.kt$ServiceReceiptTextParser$80</ID>
     <ID>MagicNumber:SessionTeardown.kt$SessionTeardown$300</ID>
-    <ID>MagicNumber:SessionTeardown.kt$SessionTeardown$5_000</ID>
     <ID>MagicNumber:SettingsChrome.kt$50</ID>
     <ID>MagicNumber:SettingsDataStore.kt$SettingsDataStore$22</ID>
-    <ID>MagicNumber:SettingsDataStore.kt$SettingsDataStore$23</ID>
     <ID>MagicNumber:SettingsDataStore.kt$SettingsDataStore$7</ID>
     <ID>MagicNumber:SettingsPremiumHero.kt$50</ID>
     <ID>MagicNumber:SettingsPremiumState.kt$SettingsPremiumState$100.0</ID>
     <ID>MagicNumber:SettingsPremiumState.kt$SettingsPremiumState$100L</ID>
-    <ID>MagicNumber:SettingsPremiumState.kt$SettingsPremiumState$23</ID>
     <ID>MagicNumber:SettingsViewModel.kt$SettingsViewModel$5_000</ID>
     <ID>MagicNumber:ShareImportDecider.kt$ShareImportDecider$10</ID>
     <ID>MagicNumber:ShareImportDecider.kt$ShareImportDecider$100.0</ID>
@@ -1014,8 +919,6 @@
     <ID>MagicNumber:ShareImportDecider.kt$ShareImportDecider$7</ID>
     <ID>MagicNumber:ShareImportDecider.kt$ShareImportDecider$8</ID>
     <ID>MagicNumber:ShareImportPipeline.kt$ShareImportPipeline$80</ID>
-    <ID>MagicNumber:ShareInbox.kt$ShareInbox$1024</ID>
-    <ID>MagicNumber:ShareInbox.kt$ShareInbox$64</ID>
     <ID>MagicNumber:ShareLoadClassifier.kt$ShareLoadClassifier$160</ID>
     <ID>MagicNumber:ShareLoadClassifier.kt$ShareLoadClassifier$24</ID>
     <ID>MagicNumber:ShareLoadClassifier.kt$ShareLoadClassifier$3</ID>
@@ -1097,36 +1000,12 @@
     <ID>MagicNumber:SwipeableLoadCard.kt$0.35f</ID>
     <ID>MagicNumber:TabletHomeDashboard.kt$1.35f</ID>
     <ID>MagicNumber:TabletHomeDashboard.kt$100.0</ID>
-    <ID>MagicNumber:TabletHomeDashboard.kt$6</ID>
     <ID>MagicNumber:TabletHomeSoftCards.kt$10</ID>
     <ID>MagicNumber:TaxTrackerScreen.kt$800</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$15</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$4</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$6</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$9</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$0.10</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$0.12</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$0.153</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$0.22</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$0.24</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$0.32</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$0.35</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$0.37</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$0.9235</ID>
     <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$10</ID>
     <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$100.0</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$1000L</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$100525.0</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$11600.0</ID>
     <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$12</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$191950.0</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$23</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$24</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$243725.0</ID>
     <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$4</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$47150.0</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$60</ID>
-    <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$609350.0</ID>
     <ID>MagicNumber:TaxTrackerViewModel.kt$TaxTrackerViewModel$7</ID>
     <ID>MagicNumber:TelegramApi.kt$TelegramApi$100</ID>
     <ID>MagicNumber:TelegramApi.kt$TelegramApi$401</ID>
@@ -1136,7 +1015,6 @@
     <ID>MagicNumber:TelegramApiClient.kt$TelegramApiClient$30L</ID>
     <ID>MagicNumber:TelegramApiClient.kt$TelegramApiClient$45L</ID>
     <ID>MagicNumber:TelegramBotForegroundService.kt$TelegramBotForegroundService$1000</ID>
-    <ID>MagicNumber:TelegramBotForegroundService.kt$TelegramBotForegroundService$5_000</ID>
     <ID>MagicNumber:TelegramBotForegroundService.kt$TelegramBotForegroundService$60</ID>
     <ID>MagicNumber:TelegramBotHealth.kt$TelegramBotHealth$12</ID>
     <ID>MagicNumber:TelegramBotHealth.kt$TelegramBotHealth$401</ID>
@@ -1208,9 +1086,6 @@
     <ID>MagicNumber:TelegramStyledTextNormalizer.kt$TelegramStyledTextNormalizer$0x1D7E2</ID>
     <ID>MagicNumber:TelegramStyledTextNormalizer.kt$TelegramStyledTextNormalizer$0x1D7EB</ID>
     <ID>MagicNumber:TelegramSyncPolicy.kt$TelegramSyncPolicy$8</ID>
-    <ID>MagicNumber:TelegramSyncWorker.kt$TelegramSyncWorker.Companion$3L</ID>
-    <ID>MagicNumber:TelegramSyncWorker.kt$TelegramSyncWorker.Companion$45L</ID>
-    <ID>MagicNumber:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$1024</ID>
     <ID>MagicNumber:TessDataManager.kt$TessDataManager$120</ID>
     <ID>MagicNumber:TessDataManager.kt$TessDataManager$30</ID>
     <ID>MagicNumber:TessDataManager.kt$TessDataManager$50_000</ID>
@@ -1220,7 +1095,6 @@
     <ID>MagicNumber:TrialReminderPolicy.kt$TrialReminderPolicy$3</ID>
     <ID>MagicNumber:TrialReminderPolicy.kt$TrialReminderPolicy$4</ID>
     <ID>MagicNumber:TruckLogNavigationRail.kt$9</ID>
-    <ID>MagicNumber:TruckerLoadApp.kt$TruckerLoadApp$15</ID>
     <ID>MagicNumber:TruckerLoadApp.kt$TruckerLoadApp$24</ID>
     <ID>MagicNumber:TruckingWeekTicker.kt$TruckingWeekTicker$60_000L</ID>
     <ID>MagicNumber:UxMotivation.kt$ContrastBreakdown$100.0</ID>
@@ -1273,7 +1147,6 @@
     <ID>MagicNumber:WeekUtils.kt$10</ID>
     <ID>MagicNumber:WeekUtils.kt$100L</ID>
     <ID>MagicNumber:WeekUtils.kt$3</ID>
-    <ID>MagicNumber:WeekUtils.kt$4</ID>
     <ID>MagicNumber:WeeklyDayPlan.kt$WeeklyDayPlan$100</ID>
     <ID>MagicNumber:WeeklyDayPlan.kt$WeeklyDayPlan$100L</ID>
     <ID>MagicNumber:WeeklyDayPlan.kt$WeeklyDayPlan$6</ID>
@@ -1281,7 +1154,6 @@
     <ID>MagicNumber:WeeklyGoalCalculator.kt$WeeklyGoalCalculator$0.92</ID>
     <ID>MagicNumber:WeeklyGoalCalculator.kt$WeeklyGoalCalculator$1.05</ID>
     <ID>MagicNumber:WeeklyGoalCalculator.kt$WeeklyGoalCalculator$10.0</ID>
-    <ID>MagicNumber:WeeklyGoalCalculator.kt$WeeklyGoalCalculator$100f</ID>
     <ID>MagicNumber:WeeklyGoalDayPlanCard.kt$3</ID>
     <ID>MagicNumber:WeeklyGoalDayPlanCard.kt$50</ID>
     <ID>MagicNumber:WeeklyGoalEditForm.kt$3</ID>
@@ -1306,7 +1178,6 @@
     <ID>MagicNumber:WidgetDataStore.kt$WidgetDataStore$7</ID>
     <ID>MagicNumber:WidgetDayProjection.kt$WidgetDayProjection$10</ID>
     <ID>MagicNumber:WidgetDayProjection.kt$WidgetDayProjection$100.0</ID>
-    <ID>MagicNumber:WidgetDayProjection.kt$WidgetDayProjection$100f</ID>
     <ID>MagicNumber:WidgetDayProjection.kt$WidgetDayProjection$6</ID>
     <ID>MagicNumber:WidgetDayProjection.kt$WidgetDayProjection$7</ID>
     <ID>MagicNumber:WidgetDaySelectionStore.kt$WidgetDaySelectionStore$6</ID>
@@ -1332,7 +1203,6 @@
     <ID>MagicNumber:WidgetStatsFormatter.kt$WidgetStatsFormatter$0.68f</ID>
     <ID>MagicNumber:WidgetStatsFormatter.kt$WidgetStatsFormatter$0.80f</ID>
     <ID>MagicNumber:WidgetStatsFormatter.kt$WidgetStatsFormatter$10</ID>
-    <ID>MagicNumber:WidgetStatsFormatter.kt$WidgetStatsFormatter$100f</ID>
     <ID>MagicNumber:WidgetStatsFormatter.kt$WidgetStatsFormatter$12f</ID>
     <ID>MagicNumber:WidgetStatsFormatter.kt$WidgetStatsFormatter$13f</ID>
     <ID>MagicNumber:WidgetStatsFormatter.kt$WidgetStatsFormatter$14f</ID>
@@ -1355,7 +1225,6 @@
     <ID>MagicNumber:WidgetTruckProgressBitmap.kt$WidgetTruckProgressBitmap$48</ID>
     <ID>MagicNumber:WidgetTruckProgressBitmap.kt$WidgetTruckProgressBitmap$4f</ID>
     <ID>MagicNumber:WidgetTruckProgressBitmap.kt$WidgetTruckProgressBitmap$8f</ID>
-    <ID>MagicNumber:WidgetUpdateWorker.kt$WidgetUpdateWorker.Companion$30</ID>
     <ID>MagicNumber:WidgetWeekDayHelper.kt$WidgetWeekDayHelper$10</ID>
     <ID>MagicNumber:WidgetWeekDayHelper.kt$WidgetWeekDayHelper$6</ID>
     <ID>MagicNumber:WidgetWeekDayHelper.kt$WidgetWeekDayHelper$7</ID>
@@ -1372,13 +1241,11 @@
     <ID>MagicNumber:WidgetWeekDaysBitmap.kt$WidgetWeekDaysBitmap$7</ID>
     <ID>MagicNumber:WidgetWeekDaysBitmap.kt$WidgetWeekDaysBitmap$72</ID>
     <ID>MagicNumber:WidgetWeekDaysBitmap.kt$WidgetWeekDaysBitmap$8</ID>
-    <ID>MagicNumber:XlsxWorkbookReader.kt$XlsxWorkbookReader$10</ID>
     <ID>MagicNumber:XlsxWorkbookReader.kt$XlsxWorkbookReader$26</ID>
     <ID>MagicNumber:XlsxWorkbookReader.kt$XlsxWorkbookReader$4</ID>
     <ID>MatchingDeclarationName:AmazonRelayParser.kt$AmazonRelayParseResult</ID>
     <ID>MatchingDeclarationName:AnalyticsFilterBounds.kt$AnalyticsDateBounds</ID>
     <ID>MatchingDeclarationName:AppDrawer.kt$DrawerDestination</ID>
-    <ID>MatchingDeclarationName:AppFilterChip.kt$ChipChrome</ID>
     <ID>MatchingDeclarationName:AttachLoadPickScreen.kt$AttachPickMode</ID>
     <ID>MatchingDeclarationName:BentoGlass.kt$BentoGlassTheme</ID>
     <ID>MatchingDeclarationName:BentoGrid.kt$BentoItem</ID>
@@ -1396,13 +1263,6 @@
     <ID>MatchingDeclarationName:ShareReceiverScreen.kt$ShareReceiverMessage</ID>
     <ID>MatchingDeclarationName:SocialLoadStats.kt$LeaderboardStats</ID>
     <ID>MatchingDeclarationName:TabletSidebarDestinations.kt$TabletRailSpec</ID>
-    <ID>MaxLineLength:TruckColors.kt$fun</ID>
-    <ID>MaxLineLength:MainTabNavigation.kt$fun isPhoneDestinationSelected(currentRoute: String?, targetRoute: String): Boolean</ID>
-    <ID>MaxLineLength:LoadSharedElement.kt$fun</ID>
-    <ID>MaxLineLength:LoadCardOptionC.kt$private</ID>
-    <ID>MaxLineLength:GoogleMapsHeatmapCard.kt$private</ID>
-    <ID>MaxLineLength:EmptyState.kt$fun</ID>
-    <ID>MaxLineLength:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$"Каждый лист — отдельная таблица. Откройте в Excel / Google Таблицах. Отправьте через Telegram, WhatsApp или почту."</ID>
     <ID>MaxLineLength:AddDieselViewModel.kt$AddDieselViewModel$gallonsText = fields.gallons?.let { formatAmount(DieselAmountUnits.displayVolume(it)) } ?: filled.gallonsText</ID>
     <ID>MaxLineLength:AddLoadViewModel.kt$AddLoadViewModel$error = getApplication&lt;Application&gt;().getString(com.truckerload.R.string.add_load_manual_address_required)</ID>
     <ID>MaxLineLength:AddLoadViewModel.kt$AddLoadViewModel$error = getApplication&lt;Application&gt;().getString(com.truckerload.R.string.field_error_amount_example)</ID>
@@ -1416,7 +1276,6 @@
     <ID>MaxLineLength:AuthLogin.kt$AuthLogin$require</ID>
     <ID>MaxLineLength:CameraViewModel.kt$CameraViewModel$val</ID>
     <ID>MaxLineLength:DashboardChrome.kt$Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.common_back), tint = onHero)</ID>
-    <ID>MaxLineLength:DieselFillCardMetaFormatter.kt$DieselFillCardMetaFormatter$String.format(Locale.US, withDiscountFormat, gallonsLabel, unitDollars(list, metric), unitDollars(discount, metric))</ID>
     <ID>MaxLineLength:DieselReceiptExtractor.kt$DieselReceiptExtractor$"""(?:Total\s*Amount|Amount\s*Due|Fuel\s*Total|Diesel\s*Total|Pump\s*Total|Fuel\s*(?:Sale|Amount)|Sale\s*(?:Amount|Total)|Итого)\s*[:\s]*\$?\s*([\d,]+\.?\d*)"""</ID>
     <ID>MaxLineLength:DieselReceiptExtractor.kt$DieselReceiptExtractor$"""(?:^|[\n\s])(?:gallons?|gals?|sale\s*gals?|volume|объем|галлоны?)\s*[:\-]?\s*\$?\s*([\d]{1,3}(?:[.,]\d{1,4})?)"""</ID>
     <ID>MaxLineLength:DieselReceiptExtractor.kt$DieselReceiptExtractor$"""(?:disc(?:ount)?(?:ed)?\s*(?:price|ppg)|fleet\s*price|cash\s*price|цена\s*со\s*скидкой)\s*[:\-]?\s*\$?\s*([\d]{1,2}(?:[.,]\d{1,4})?)"""</ID>
@@ -1425,6 +1284,7 @@
     <ID>MaxLineLength:DieselTextParser.kt$DieselTextParser$"""(?:Fuel\s*Total|Diesel\s*Total|Pump\s*Total|Fuel\s*(?:Sale|Amount)|Sale\s*(?:Amount|Total))\s*[:\s]*\$?\s*([\d,]+\.?\d*)"""</ID>
     <ID>MaxLineLength:DieselTextParser.kt$DieselTextParser$private val datePattern = Regex("""(?:Date|Дата|Trans(?:action)?\s*Date)\s*[:\s]*([^\n]+)""", RegexOption.IGNORE_CASE)</ID>
     <ID>MaxLineLength:DieselTextParser.kt$DieselTextParser$private val locationPattern = Regex("""(?:Location|Store|Station|City|АЗС)\s*[:\s]*([^\n]+)""", RegexOption.IGNORE_CASE)</ID>
+    <ID>MaxLineLength:EmptyState.kt$fun</ID>
     <ID>MaxLineLength:EnhancedSocialModels.kt$TruckType.Companion$else</ID>
     <ID>MaxLineLength:FlexibleLoadParser.kt$FlexibleLoadParser$"""(?:Del[\s\-]*address|Delivery(?:\s*(?:Location|City))?|\bTo\b|Destination|Consignee|Разгрузка)\s*[:]\s*(.+)"""</ID>
     <ID>MaxLineLength:FlexibleLoadParser.kt$FlexibleLoadParser$"""^(?:Trip\s*ID|Load\s*(?:ID|#|Number)|Confirmation(?:\s*(?:#|No\.?|Number))?|Total\s*Rate|Line\s*-?\s*Haul(?:\s*Rate)?|All[\s-]?in(?:\s*rate)?|Rate|Pay|Оплата|Ставка|Total\s*Loaded\s*Miles|Loaded\s*Miles|Miles|Мил[иь]|Distance|Pu[\s\-]*address|Pickup(?:\s*(?:Location|City))?|Origin|Shipper|Погрузка|Del[\s\-]*address|Delivery(?:\s*(?:Location|City))?|Destination|Consignee|Разгрузка|Date|Load\s*Date)\s*:?\s*$"""</ID>
@@ -1433,18 +1293,18 @@
     <ID>MaxLineLength:GalleryScreen.kt$internal</ID>
     <ID>MaxLineLength:GalleryViewerScreen.kt$Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = brand.heroText)</ID>
     <ID>MaxLineLength:GoalViewModel.kt$GoalViewModel$_uiState.update { it.copy(goalError = appContext.getString(com.truckerload.R.string.goal_error_enter_amount)) }</ID>
+    <ID>MaxLineLength:GoogleMapsHeatmapCard.kt$private</ID>
     <ID>MaxLineLength:HomeListHeaders.kt$Text(text = stringResource(R.string.home_year_section, section.year), style = MaterialTheme.typography.titleLarge, color = tc.AccentPrimary)</ID>
-    <ID>MaxLineLength:HomePeriodSummary.kt$LoadFilter.LAST_WEEK -&gt; formatFilterLabel(app, app.getString(R.string.home_filter_last_week), totals.loadCount)</ID>
-    <ID>MaxLineLength:HomePeriodSummary.kt$LoadFilter.THIS_WEEK -&gt; formatFilterLabel(app, app.getString(R.string.home_filter_this_week), totals.loadCount)</ID>
-    <ID>MaxLineLength:HomePeriodSummary.kt$LoadFilter.YESTERDAY -&gt; formatFilterLabel(app, app.getString(R.string.home_filter_yesterday), totals.loadCount)</ID>
-    <ID>MaxLineLength:HomeViewModel.kt$HomeViewModel$initialValue = FilteredResult(emptyList(), LoadFilterUseCase.Totals(0, com.truckerload.domain.money.Money.ZERO, 0.0))</ID>
     <ID>MaxLineLength:HomeViewModel.kt$HomeViewModel$selectDate("%04d-%02d-%02d".format(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH)))</ID>
+    <ID>MaxLineLength:LoadCard.kt$fun computeRpm(totalRate: com.truckerload.domain.money.Money, totalMiles: Double): Double?</ID>
+    <ID>MaxLineLength:LoadCardOptionC.kt$private</ID>
     <ID>MaxLineLength:LoadDao.kt$LoadDao$*</ID>
     <ID>MaxLineLength:LoadDao.kt$LoadDao$@Query("SELECT * FROM loads WHERE tripId LIKE '%' || :query || '%' OR pointA LIKE '%' || :query || '%' OR pointB LIKE '%' || :query || '%' OR date LIKE '%' || :query || '%' ORDER BY parsedAt DESC")</ID>
     <ID>MaxLineLength:LoadExporter.kt$LoadExporter$val totalMiles = loads.sumOf { ParseUtils.sanitizeLoadedMiles(it.totalMiles, it.totalRate) + it.deadheadMiles.coerceAtLeast(0.0) }</ID>
     <ID>MaxLineLength:LoadFilterUseCase.kt$LoadFilterUseCase.Totals$"$${String.format(Locale.US, "%.2f", com.truckerload.domain.units.MeasurementUnits.displayRatePerDistance(perMile))} / km"</ID>
-    <ID>MaxLineLength:LoadImporter.kt$LoadImporter$"""^\s*(?:\d+\.\s*)?(\d{2}\.\d{2}\.\d{4})\s*\|\s*(.+?)\s*(?:→|-&gt;)\s*(.+?)\s*\|\s*([\d,]+)\s*mi\s*\|\s*\$?\s*([\d,]+(?:\.\d+)?)\s*$"""</ID>
     <ID>MaxLineLength:LoadParsePreviewCard.kt$val rpm = if (preview.totalMiles &gt; 0) preview.totalRate.cents / 100.0 / preview.totalMiles else 0.0</ID>
+    <ID>MaxLineLength:LoadSharedElement.kt$fun</ID>
+    <ID>MaxLineLength:MainTabNavigation.kt$fun isPhoneDestinationSelected(currentRoute: String?, targetRoute: String): Boolean</ID>
     <ID>MaxLineLength:MaintenanceAddArchiveDialog.kt$item.copy(amount = value.filter { ch -&gt; ch.isDigit() || ch == '.' || ch == ',' })</ID>
     <ID>MaxLineLength:MaintenanceAddTaskDialog.kt$onValueChange = { value -&gt; onChange { it.copy(intervalMiles = value.filter { ch -&gt; ch.isDigit() || ch == '.' || ch == ',' }) } }</ID>
     <ID>MaxLineLength:MaintenanceAddTaskDialog.kt$onValueChange = { value -&gt; onChange { it.copy(odometerAtStart = value.filter { ch -&gt; ch.isDigit() || ch == '.' || ch == ',' }) } }</ID>
@@ -1479,8 +1339,6 @@
     <ID>MaxLineLength:Migration42To43.kt$&lt;no name provided&gt;$insertSql = "INSERT INTO `paychecks_new` (`id`, `weekNumber`, `year`, `weekLabel`, `weekStartDate`, `weekEndDate`, `driverName`, `grossAmount`, `netAmount`, `rawExtractedText`, `sourceFileName`, `addedAt`, `sourceFilePath`) SELECT `id`, `weekNumber`, `year`, `weekLabel`, `weekStartDate`, `weekEndDate`, `driverName`, CASE WHEN `grossAmount` IS NULL THEN NULL ELSE CAST(ROUND(`grossAmount` * 100) AS INTEGER) END, CAST(ROUND(`netAmount` * 100) AS INTEGER), `rawExtractedText`, `sourceFileName`, `addedAt`, `sourceFilePath` FROM `paychecks`"</ID>
     <ID>MaxLineLength:Migration42To43.kt$&lt;no name provided&gt;$insertSql = "INSERT INTO `penalties_new` (`id`, `loadId`, `description`, `amount`) SELECT `id`, `loadId`, `description`, CAST(ROUND(`amount` * 100) AS INTEGER) FROM `penalties`"</ID>
     <ID>MaxLineLength:NavGraph.kt$DrawerDestination.MISC_EXPENSES -&gt; navController.navigate(Routes.MISC_EXPENSES) { launchSingleTop = true }</ID>
-    <ID>MaxLineLength:LoadCard.kt$fun computeRpm(totalRate: com.truckerload.domain.money.Money, totalMiles: Double): Double?</ID>
-    <ID>MaxLineLength:TelegramOnboardingScreen.kt$fun</ID>
     <ID>MaxLineLength:ParseUtils.kt$ParseUtils$"""(?i)\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)"""</ID>
     <ID>MaxLineLength:ParseUtils.kt$ParseUtils$"""(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:,)?\s+(\d{4}|\d{2})(?![\d:])(?!\s*[ap]\.?m\b)"""</ID>
     <ID>MaxLineLength:ParseUtils.kt$ParseUtils$"""^([A-Za-z0-9][A-Za-z0-9\-]{0,23}),\s*(.+),\s*([A-Za-z]{2}|[A-Za-z][A-Za-z .]+[A-Za-z])\s*(\d{5}(?:-\d{4})?)?\s*$"""</ID>
@@ -1503,13 +1361,12 @@
     <ID>MaxLineLength:SettingsPremiumState.kt$SettingsPremiumState$return SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, quote?.formattedPrice?.takeIf { it.isNotBlank() })</ID>
     <ID>MaxLineLength:SettingsRpmForm.kt$private fun storedRate(display: Double): Double</ID>
     <ID>MaxLineLength:StopLabelFormatter.kt$StopLabelFormatter$(street.isNotBlank() &amp;&amp; (street.contains(feature, ignoreCase = true) || feature.contains(street, ignoreCase = true)))</ID>
-    <ID>MaxLineLength:StopTimeline.kt$stop.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }</ID>
-    <ID>MaxLineLength:StopTimeline.kt$stop.puNumber?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }</ID>
     <ID>MaxLineLength:StorageHelper.kt$StorageHelper$private</ID>
-    <ID>MaxLineLength:TaxTrackerViewModel.kt$TaxTrackerViewModel$discountHeader = if (metric) appContext.getString(R.string.workbook_col_discount_km) else "Цена со скидкой / гал"</ID>
     <ID>MaxLineLength:TelegramMessageDate.kt$TelegramMessageDate$"""(?im)^(?:\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|январ[яь]|феврал[яь]|марта?|апрел[яь]|ма[йя]|июн[яь]|июл[яь]|августа?|сентябр[яь]|октябр[яь]|ноябр[яь]|декабр[яь])\.?\s+\d{2,4}|\d{1,2}\.\d{1,2}\.\d{2,4})\s*$"""</ID>
     <ID>MaxLineLength:TelegramMessageDate.kt$TelegramMessageDate$"""(?m)^[^\n]{1,80}\s+(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})(?:\s+UTC[+-]\d{2}:?\d{2})?\s*$"""</ID>
+    <ID>MaxLineLength:TelegramOnboardingScreen.kt$fun</ID>
     <ID>MaxLineLength:ThemeSettingsSection.kt$fun</ID>
+    <ID>MaxLineLength:TruckColors.kt$fun</ID>
     <ID>MaxLineLength:WeekPeriodUtils.kt$val endLabel = monthNamesShort.getOrNull((endM - 1).coerceIn(0, 11)).orEmpty().replace(".", "").lowercase(Locale.getDefault())</ID>
     <ID>MaxLineLength:WeekPeriodUtils.kt$val startLabel = monthNamesShort.getOrNull((startM - 1).coerceIn(0, 11)).orEmpty().replace(".", "").lowercase(Locale.getDefault())</ID>
     <ID>MaxLineLength:WeekStartSettingsSection.kt$private</ID>
@@ -1565,7 +1422,6 @@
     <ID>ReturnCount:BillingManager.kt$BillingManager$suspend fun launchBillingFlow(activity: Activity, plan: PremiumPlan = PremiumPlan.MONTHLY): String?</ID>
     <ID>ReturnCount:BillingManager.kt$BillingManager$suspend fun loadOffer(): PremiumOfferQuote?</ID>
     <ID>ReturnCount:BillingManager.kt$BillingManager$suspend fun refreshKnown(): Boolean?</ID>
-    <ID>ReturnCount:BillingManager.kt$BillingManager.SubscriptionCache$fun readFresh(now: Long = System.currentTimeMillis()): Boolean</ID>
     <ID>ReturnCount:BrokerLabelLearner.kt$BrokerLabelLearner$fun labelBefore(text: String, token: String): String?</ID>
     <ID>ReturnCount:BrokerLabelLearner.kt$BrokerLabelLearner$private fun indexOnLine(line: String, needle: String, digits: String): Int?</ID>
     <ID>ReturnCount:BrokerRateTemplateEngine.kt$BrokerRateTemplateCatalog$private fun matches(template: BrokerTemplate, text: String): Boolean</ID>
@@ -1582,7 +1438,6 @@
     <ID>ReturnCount:CrowdRpmRepository.kt$internal fun laneOf(load: LoadEntity): Pair&lt;String, String&gt;?</ID>
     <ID>ReturnCount:CsvLoadParser.kt$CsvLoadParser$override fun parse(input: String): List&lt;Load&gt;</ID>
     <ID>ReturnCount:DatabaseFileCopy.kt$DatabaseFileCopy$fun copyWithSidecars( source: File, target: File, maxAttempts: Int = 2, retryDelayMs: Long = 500L, ): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:DatabasePassphraseStore.kt$AndroidKeystorePassphraseCipher$private fun secretKey(): SecretKey</ID>
     <ID>ReturnCount:DatabaseStartup.kt$DatabaseStartup$fun awaitReadyBlockingOrFalse(timeoutMs: Long = AWAIT_TIMEOUT_MS): Boolean</ID>
     <ID>ReturnCount:Day7SurveyPolicy.kt$Day7SurveyPolicy$fun nextCheckDelayMillis( record: Record, nowMillis: Long, premiumActive: Boolean, notificationsPermitted: Boolean, ): Long?</ID>
     <ID>ReturnCount:Day7SurveyPolicy.kt$Day7SurveyPolicy$fun shouldShow( record: Record, nowMillis: Long, premiumActive: Boolean, zone: ZoneId, ): Boolean</ID>
@@ -1614,7 +1469,7 @@
     <ID>ReturnCount:DuplicateAuditUseCase.kt$DuplicateAuditUseCase$private fun areDuplicateLoads(keeper: Load, candidate: Load): Boolean</ID>
     <ID>ReturnCount:DuplicateChecker.kt$DuplicateChecker$internal fun isLikelySameLoad(existing: Load, incoming: Load): Boolean</ID>
     <ID>ReturnCount:DuplicateChecker.kt$DuplicateChecker$suspend fun checkDuplicate(parsedLoad: Load): DuplicateResult</ID>
-    <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$fun apply( original: Load, form: EditLoadFormState, metric: Boolean = false, nowMillis: Long, ): Load?</ID>
+    <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$fun apply( original: Load, form: EditLoadFormState, metric: Boolean = false, nowMillis: Long, focusFinish: Boolean = false, ): Load?</ID>
     <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$fun finishText(load: Load, focusFinish: Boolean, nowMillis: Long): String</ID>
     <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$private fun milesOk(original: Load, text: String, metric: Boolean): Boolean</ID>
     <ID>ReturnCount:EditLoadForm.kt$EditLoadForm$private fun resolveMiles(original: Load, text: String, metric: Boolean): Double</ID>
@@ -1625,10 +1480,8 @@
     <ID>ReturnCount:FlexibleLoadParser.kt$FlexibleLoadParser$fun extractFields(rawMessage: String): LoadDraftFields</ID>
     <ID>ReturnCount:FlexibleLoadParser.kt$FlexibleLoadParser$fun parseOne(rawMessage: String, nowMillis: Long = System.currentTimeMillis()): Load?</ID>
     <ID>ReturnCount:FlexibleLoadParser.kt$FlexibleLoadParser$private fun isJoinableValue(next: String): Boolean</ID>
-    <ID>ReturnCount:GalleryCatalog.kt$GalleryCatalog$fun buildCards( items: List&lt;GalleryMediaRef&gt;, loads: List&lt;GalleryLoadInfo&gt;, filter: GalleryFilter, query: String, now: Calendar, unlinkedLabel: String, locale: Locale = Locale.getDefault(), ): List&lt;GalleryLoadCard&gt;</ID>
     <ID>ReturnCount:GalleryCatalog.kt$GalleryCatalog$fun displayRoute(origin: String, destination: String, storedRoute: String): String</ID>
     <ID>ReturnCount:GalleryCatalog.kt$GalleryCatalog$fun groupKey(item: GalleryMediaRef, knownLoadIds: Set&lt;String&gt;): String</ID>
-    <ID>ReturnCount:GalleryCatalog.kt$GalleryCatalog$private fun cardMatches( card: GalleryLoadCard, items: List&lt;GalleryMediaRef&gt;, needle: String, unlinkedLabel: String, locale: Locale, ): Boolean</ID>
     <ID>ReturnCount:GalleryMediaViewModel.kt$GalleryMediaViewModel$private fun arg(handle: SavedStateHandle, key: String): String?</ID>
     <ID>ReturnCount:GalleryThumbnail.kt$internal fun decodeGalleryThumbnail(path: String, maxEdgePx: Int, pageIndex: Int = 0): Bitmap?</ID>
     <ID>ReturnCount:HeroPeriodFigures.kt$internal fun fitSingleLineFontSize( preferred: TextUnit, minFontSize: TextUnit, maxWidthPx: Int, widthAt: (Float) -&gt; Int, ): TextUnit</ID>
@@ -1646,7 +1499,6 @@
     <ID>ReturnCount:InstalledJournalRecovery.kt$InstalledJournalRecovery$internal fun isPresentDatabase(file: File): Boolean</ID>
     <ID>ReturnCount:InstalledJournalRecovery.kt$InstalledJournalRecovery$internal suspend fun recover(context: Context, authStore: AuthStore)</ID>
     <ID>ReturnCount:InstalledJournalRecovery.kt$InstalledJournalRecovery$private fun countUserRows(context: Context, file: File, databaseName: String): Int</ID>
-    <ID>ReturnCount:JournalAccountCopy.kt$JournalAccountCopy$fun copyScopedState(context: Context, sourceUserId: String?, targetUserId: String)</ID>
     <ID>ReturnCount:JsonLoadParser.kt$JsonLoadParser$private fun fromNode( node: JSONObject, raw: String, referenceMillis: Long, depth: Int, ): List&lt;Load&gt;</ID>
     <ID>ReturnCount:JsonLoadParser.kt$JsonLoadParser$private fun singleLoad(node: JSONObject, raw: String, referenceMillis: Long): Load?</ID>
     <ID>ReturnCount:LanguageDetector.kt$LanguageDetector$fun detect(text: String): String</ID>
@@ -1668,7 +1520,6 @@
     <ID>ReturnCount:LoadDocumentTextExtractor.kt$LoadDocumentTextExtractor$private fun openDescriptor(uri: Uri): ParcelFileDescriptor?</ID>
     <ID>ReturnCount:LoadImporter.kt$LoadImporter$private fun parseLine(line: String): ParsedLoadRow?</ID>
     <ID>ReturnCount:LoadMessageParser.kt$LoadMessageParser$private fun parseAllStops(block: String, tripId: String): List&lt;Stop&gt;</ID>
-    <ID>ReturnCount:LoadMessageParser.kt$LoadMessageParser$private fun parseBlock(block: String, rawMessage: String, referenceMillis: Long): Load?</ID>
     <ID>ReturnCount:LoadMetrics.kt$fun Load.effectiveFinishDate(): String?</ID>
     <ID>ReturnCount:LoadProcessor.kt$LoadProcessor$suspend fun processLoad( parsedLoad: Load, config: ParserConfig = ParserConfig(), messageDateSeconds: Long? = null, playFeedback: Boolean = true, reviveDeleted: Boolean = false, ): ProcessingResult</ID>
     <ID>ReturnCount:LoadRepository.kt$LoadRepository$suspend fun getByRouteAndDate( origin: String, destination: String, date: String, rate: Money, ): Load?</ID>
@@ -1705,7 +1556,6 @@
     <ID>ReturnCount:MeasurementUnits.kt$MeasurementUnits$fun storedFuelEconomy(displayEconomy: Double, metric: Boolean = DisplayUnits.isMetric): Double?</ID>
     <ID>ReturnCount:MeasurementUnits.kt$MeasurementUnits$private fun scaled(value: Double, factor: Double): Double</ID>
     <ID>ReturnCount:MessageClassifier.kt$MessageClassifier$fun classify(text: String): MessageType</ID>
-    <ID>ReturnCount:MessageParseService.kt$MessageParseService$fun extractLoadFields( rawMessage: String, referenceMillis: Long = System.currentTimeMillis(), fileName: String? = null, ): LoadDraftFields</ID>
     <ID>ReturnCount:MessageTypeDetector.kt$MessageTypeDetector$private fun isCsv(text: String): Boolean</ID>
     <ID>ReturnCount:MigrationHelpers.kt$fun SupportSQLiteDatabase.hasColumn(table: String, column: String): Boolean</ID>
     <ID>ReturnCount:MiscExpenseFields.kt$MiscExpenseFields$fun validate(amountText: String, description: String, dateIso: String): Error?</ID>
@@ -1740,7 +1590,6 @@
     <ID>ReturnCount:ProfileHeroState.kt$ProfileHeroState$fun premium(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?): ProfilePremiumModel</ID>
     <ID>ReturnCount:ProfileIdentity.kt$ProfileIdentity$fun displayPhotoUrl( roomAvatar: String?, providerPhotoUrl: String?, customPhoto: Boolean, ): String?</ID>
     <ID>ReturnCount:ProfileIdentity.kt$ProfileIdentity$fun mergeRoomAvatar( existingAvatar: String?, providerPhotoUrl: String?, customPhoto: Boolean, ): String?</ID>
-    <ID>ReturnCount:QuietHours.kt$QuietHours$fun isActive( nowHour: Int, startHour: Int, endHour: Int, enabled: Boolean, ): Boolean</ID>
     <ID>ReturnCount:RateConfirmationLoadParser.kt$RateConfirmationLoadParser$fun parseOne( rawMessage: String, nowMillis: Long = System.currentTimeMillis(), fileName: String? = null, ): Load?</ID>
     <ID>ReturnCount:RateConfirmationLoadParser.kt$RateConfirmationLoadParser$internal fun extractStops(text: String): Pair&lt;String, String&gt;</ID>
     <ID>ReturnCount:RateConfirmationLoadParser.kt$RateConfirmationLoadParser$private fun addressFromSection(text: String, start: Regex, end: Regex): String?</ID>
@@ -1752,7 +1601,7 @@
     <ID>ReturnCount:ScanDocumentCategory.kt$ScanDocumentFinder$fun infer(loadId: String?, fileName: String, ocrText: String): ScanDocumentCategory</ID>
     <ID>ReturnCount:ScanDocumentCategory.kt$ScanDocumentFinder$fun matches( storedCategory: String, fileName: String, ocrText: String, tripId: String, routeLabel: String, dateLabel: String, filter: ScanDocumentCategory?, query: String, ): Boolean</ID>
     <ID>ReturnCount:ScheduledTimeParsing.kt$fun parseDateFromScheduledTime( s: String?, defaultYear: Int? = null, referenceMillis: Long? = null, trustDefaultYear: Boolean = false, ): String?</ID>
-    <ID>ReturnCount:ScheduledTimeParsing.kt$fun parseScheduledTimeToMillis( scheduledTime: String, defaultYear: Int? = null, referenceMillis: Long? = null, trustDefaultYear: Boolean = false, ): Long?</ID>
+    <ID>ReturnCount:ScheduledTimeParsing.kt$fun parseScheduledTimeToMillis( scheduledTime: String, defaultYear: Int? = null, referenceMillis: Long? = null, trustDefaultYear: Boolean = false, zoneId: String? = null, ): Long?</ID>
     <ID>ReturnCount:ScheduledTimeParsing.kt$private fun resolveRelayParseYear( month: Int, day: Int, defaultYear: Int?, referenceMillis: Long?, trustDefaultYear: Boolean, ): Int</ID>
     <ID>ReturnCount:SensitiveFieldCipher.kt$AesGcmSensitiveFieldCipher$override fun decrypt(stored: String): String</ID>
     <ID>ReturnCount:SensitiveFieldCipher.kt$AesGcmSensitiveFieldCipher$override fun reencryptLegacy(stored: String?): String?</ID>
@@ -1774,7 +1623,6 @@
     <ID>ReturnCount:ShareImportPipeline.kt$ShareImportPipeline$private suspend fun resolve(decision: ShareImportDecision): ShareImportDecision</ID>
     <ID>ReturnCount:ShareImportPipeline.kt$ShareImportPipeline$suspend fun run(inbound: ShareInbound): ShareOutcome</ID>
     <ID>ReturnCount:ShareInbox.kt$ShareInbox$fun copy(uri: Uri, index: Int, intentMime: String?): ShareCopy</ID>
-    <ID>ReturnCount:ShareInbox.kt$ShareInbox$private fun chooseMime(intentMime: String?, resolved: String?): String?</ID>
     <ID>ReturnCount:ShareIntentReader.kt$ShareIntentReader$fun read(intent: Intent?): ShareInbound?</ID>
     <ID>ReturnCount:ShareIntentReader.kt$ShareIntentReader$private fun clipText(intent: Intent): String?</ID>
     <ID>ReturnCount:ShareLoadClassifier.kt$ShareLoadClassifier$fun accepts(reading: ShareLoadReading): Boolean</ID>
@@ -1796,7 +1644,6 @@
     <ID>ReturnCount:StoredFileNames.kt$StoredFileNames$fun downloadsRelativeDir(raw: String?): String</ID>
     <ID>ReturnCount:TabletSidebarDestinations.kt$internal fun isTabletRailItemSelected( currentRoute: String?, item: TabletRailSpec, ): Boolean</ID>
     <ID>ReturnCount:TelegramApi.kt$TelegramApi$private fun parseUpdate(obj: JSONObject): TelegramUpdate?</ID>
-    <ID>ReturnCount:TelegramBotBranding.kt$TelegramBotBranding$suspend fun apply(context: Context, token: String, forceName: Boolean = false)</ID>
     <ID>ReturnCount:TelegramBotFeatures.kt$TelegramBotFeatures$fun isRestoreRequest(text: String): Boolean</ID>
     <ID>ReturnCount:TelegramBotForegroundService.kt$TelegramBotForegroundService$fun start(context: Context)</ID>
     <ID>ReturnCount:TelegramBotLogoJpeg.kt$TelegramBotLogoJpeg$fun loadLogoBitmap(context: Context): Bitmap?</ID>
@@ -1805,9 +1652,7 @@
     <ID>ReturnCount:TelegramBrokerTeach.kt$TelegramBrokerTeach$private fun load(prefs: SharedPreferences, chatId: String): Session?</ID>
     <ID>ReturnCount:TelegramBrokerTeach.kt$TelegramBrokerTeach$suspend fun continueSession(text: String, chatId: String, prefs: SharedPreferences): Boolean</ID>
     <ID>ReturnCount:TelegramChatRestore.kt$TelegramChatRestore$fun isRestorableDataMessage(text: String): Boolean</ID>
-    <ID>ReturnCount:TelegramFileIngestHandler.kt$TelegramFileIngestHandler$suspend fun applyText( chatId: String, text: String, fileName: String?, messageDateSeconds: Long?, loadRepository: LoadRepository, prefs: SharedPreferences, sourceFilePath: String? = null, )</ID>
     <ID>ReturnCount:TelegramFileIngestHandler.kt$TelegramFileIngestHandler$suspend fun handleCallback( data: String, chatId: String, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, callbackQueryId: String?, )</ID>
-    <ID>ReturnCount:TelegramFileIngestHandler.kt$TelegramFileIngestHandler$suspend fun handleMedia( update: TelegramUpdate, loadRepository: LoadRepository, prefs: SharedPreferences, )</ID>
     <ID>ReturnCount:TelegramFileIngestHandler.kt$TelegramFileIngestHandler$suspend fun tryCompleteIncompleteLoad( chatId: String, text: String, loadRepository: LoadRepository, prefs: SharedPreferences, ): Boolean</ID>
     <ID>ReturnCount:TelegramFileIngestHandler.kt$TelegramFileIngestHandler$suspend fun tryHandlePendingReply( chatId: String, text: String, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, ): Boolean</ID>
     <ID>ReturnCount:TelegramFileIngestHandler.kt$TelegramFileIngestHandler$suspend fun tryHandleTypedAmount( chatId: String, text: String, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, ): Boolean</ID>
@@ -1840,11 +1685,7 @@
     <ID>ReturnCount:TelegramSyncWorker.kt$TelegramSyncWorker$override suspend fun doWork(): Result</ID>
     <ID>ReturnCount:TelegramTokenActivator.kt$TelegramTokenActivator$suspend fun saveAndStart(context: Context, rawToken: String): Result&lt;String&gt;</ID>
     <ID>ReturnCount:TelegramTokenStore.kt$TelegramTokenStore$private fun readLegacyTokenState(): LegacyToken</ID>
-    <ID>ReturnCount:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$private fun shouldAckImmediately(update: TelegramUpdate): Boolean</ID>
     <ID>ReturnCount:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$private suspend fun authorizeChat(update: TelegramUpdate): ChatGate</ID>
-    <ID>ReturnCount:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$private suspend fun handleDocumentUpdate( update: TelegramUpdate, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, )</ID>
-    <ID>ReturnCount:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$suspend fun handleUpdate( update: TelegramUpdate, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, chatRestore: TelegramChatRestore, prefs: SharedPreferences, stateMachine: TelegramStateMachine, )</ID>
-    <ID>ReturnCount:TessDataManager.kt$TessDataManager$private fun downloadFile(url: String, dest: File): Boolean</ID>
     <ID>ReturnCount:TesseractOCRService.kt$TesseractOCRService$private fun getOrInitTess(): TessBaseAPI?</ID>
     <ID>ReturnCount:TrialEndReminderWorker.kt$TrialEndReminderWorker$override suspend fun doWork(): Result</ID>
     <ID>ReturnCount:TrialEndReminderWorker.kt$TrialEndReminderWorker.Companion$fun canPost(context: Context): Boolean</ID>
@@ -1886,7 +1727,6 @@
     <ID>UnusedParameter:AppLocale.kt$AppLocale$context: Context</ID>
     <ID>UnusedParameter:AuthLogin.kt$AuthLogin$rememberMe: Boolean = true</ID>
     <ID>UnusedParameter:BentoGlass.kt$borderColor: Color? = null</ID>
-    <ID>UnusedParameter:CabinSplitContent.kt$context: Context</ID>
     <ID>UnusedParameter:EditLoadScreen.kt$onRevertOptimistic: ((String) -&gt; Unit)? = null</ID>
     <ID>UnusedParameter:GlassSurface.kt$borderColor: Color = MaterialTheme.colorScheme.outline</ID>
     <ID>UnusedParameter:GlassSurface.kt$cardAlpha: Float = 1f</ID>
@@ -1894,7 +1734,6 @@
     <ID>UnusedParameter:GlassSurface.kt$enableBlur: Boolean = false</ID>
     <ID>UnusedParameter:GlassSurface.kt$solidBackground: Boolean = false</ID>
     <ID>UnusedParameter:GoogleMapsHeatmapCard.kt$refreshing: Boolean</ID>
-    <ID>UnusedParameter:HomePeriodFilterDropdown.kt$filter: LoadFilter</ID>
     <ID>UnusedParameter:HomeViewModel.kt$HomeViewModel$totals: LoadFilterUseCase.Totals</ID>
     <ID>UnusedParameter:ImprovementFeedbackMail.kt$ImprovementFeedbackMail$topic: Topic</ID>
     <ID>UnusedParameter:LoadFilterUseCase.kt$LoadFilterUseCase$dateIndex: Map&lt;String, List&lt;Load&gt;&gt;? = null</ID>
@@ -1911,8 +1750,6 @@
     <ID>UnusedParameter:ScannerScreen.kt$attachLoadId: String? = null</ID>
     <ID>UnusedParameter:ScannerScreen.kt$attachTripId: String? = null</ID>
     <ID>UnusedParameter:TelegramMessageParser.kt$TelegramMessageParser$prefs: SharedPreferences</ID>
-    <ID>UnusedParameter:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$dieselRepository: DieselRepository</ID>
-    <ID>UnusedParameter:TelegramUpdateDispatcher.kt$TelegramUpdateDispatcher$paycheckRepository: PaycheckRepository</ID>
     <ID>UnusedParameter:WeeklyRevenueLineChart.kt$onWeekSelected: (Int) -&gt; Unit</ID>
     <ID>UnusedParameter:WidgetRefresh.kt$WidgetRefresh$appWidgetIds: IntArray? = null</ID>
     <ID>UnusedParameter:WidgetTruckProgressBitmap.kt$WidgetTruckProgressBitmap$context: Context</ID>

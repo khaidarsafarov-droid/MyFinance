@@ -4,6 +4,7 @@ package com.truckerload.widget.glance
 
 import android.content.Context
 import android.graphics.Typeface
+import android.os.Build
 import android.text.TextPaint
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
@@ -38,16 +39,11 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.truckerload.R
-import com.truckerload.domain.week.WeekStartDay
 import com.truckerload.widget.WidgetCabinColors
 import com.truckerload.widget.WidgetDeepLink
 import com.truckerload.widget.WidgetHudBitmaps
 import com.truckerload.widget.WidgetStats
-import com.truckerload.widget.WidgetStatsFormatter
-import com.truckerload.widget.WidgetWeekDayHelper
-import com.truckerload.widget.formatSplitWeekRange
 import java.time.LocalDate
-import java.util.Locale
 
 /** Glance has no res-font hook; widgets use the system sans. */
 private val HudFace = FontFamily("sans-serif")
@@ -67,78 +63,6 @@ internal class PaintHudMeasure(private val fontScale: Float) : HudMeasure {
     override fun lineDp(sp: Float): Float = ApproxHudMeasure.lineDp(sp * fontScale)
 }
 
-/** One day on the trip-day line. */
-internal data class HudDay(val label: String, val amount: String, val isToday: Boolean, val isFuture: Boolean, val hasLoad: Boolean)
-
-internal data class HudModel(val texts: HudTexts, val fraction: Float, val goalMet: Boolean, val hasGoal: Boolean, val days: List<HudDay>)
-
-@Suppress("LongMethod", "CyclomaticComplexMethod")
-internal fun hudModel(
-    context: Context,
-    shown: WidgetStats,
-    week: WidgetStats,
-    today: LocalDate = LocalDate.now(),
-    weekRange: String? = null,
-): HudModel {
-    val gross = shown.totalLoadRate
-    val goal = shown.weeklyProfitGoal
-    val hasGoal = goal > 0.0
-    val goalMet = hasGoal && gross >= goal
-    val remaining = if (shown.goalRemainingAmount > 0.0) shown.goalRemainingAmount else (goal - gross).coerceAtLeast(0.0)
-    val over = (gross - goal).coerceAtLeast(0.0)
-    val full = WidgetStatsFormatter::formatGrossUsd
-    val short = WidgetStatsFormatter::formatShortUsd
-    val goalMetText = context.getString(R.string.widget_goal_met)
-    val noGoal = context.getString(R.string.widget_goal_not_set)
-    val goalFull = when {
-        !hasGoal -> noGoal
-        goalMet -> goalMetText
-        else -> context.getString(R.string.widget_metric_goal_value, full(goal))
-    }
-    val goalShort = when {
-        !hasGoal -> noGoal
-        goalMet -> goalMetText
-        else -> context.getString(R.string.widget_metric_goal_value, short(goal))
-    }
-    val secondFull = when {
-        !hasGoal -> null
-        goalMet -> context.getString(R.string.widget_goal_over, full(over))
-        else -> context.getString(R.string.widget_goal_remaining, full(remaining))
-    }
-    val secondShort = when {
-        !hasGoal -> null
-        goalMet -> context.getString(R.string.widget_goal_over, short(over))
-        else -> context.getString(R.string.widget_goal_remaining, short(remaining))
-    }
-    val weekStart = WidgetWeekDayHelper.startOfWeek(today)
-    val labels = WidgetWeekDayHelper.localizedLabels(context, WeekStartDay.fromJavaDayOfWeek(weekStart.dayOfWeek))
-    val chips = WidgetWeekDayHelper.chips(week.weekLoadMask, today = today, weekStart = weekStart, labels = labels)
-    val days = chips.mapIndexed { i, chip ->
-        val g = week.dayGross.getOrElse(i) { 0.0 }
-        HudDay(chip.label, if (g > 0.0) short(g) else "—", chip.isToday, chip.isFuture, chip.hasLoad || g > 0.0)
-    }
-    val range = weekRange?.takeIf { it.isNotBlank() }
-        ?: formatSplitWeekRange(weekStart, weekStart.plusDays(6), Locale.getDefault()).ifBlank { shown.weekLabel }
-    val texts = HudTexts(
-        percent = if (hasGoal) "${kotlin.math.round(shown.goalProgressPercent.coerceAtLeast(0f)).toInt()}%" else "—",
-        grossFull = full(gross),
-        grossShort = short(gross),
-        goalFull = goalFull,
-        goalShort = goalShort,
-        secondFull = secondFull,
-        secondShort = secondShort,
-        singleFull = if (hasGoal && !goalMet) secondFull!! else goalFull,
-        singleShort = if (hasGoal && !goalMet) secondShort!! else goalShort,
-        week = range,
-        rpm = context.getString(R.string.widget_rpm_pill, WidgetStatsFormatter.formatUsdRpm(shown.currentWeeklyRpm)),
-        dayLabels = days.map { it.label },
-        dayAmounts = days.map { it.amount },
-        buttonLabels = CabinQuickAction.priority.map { context.getString(it.labelRes) },
-    )
-    val fraction = if (hasGoal) (shown.goalProgressPercent / 100f).coerceIn(0f, 1f) else 0f
-    return HudModel(texts, fraction, goalMet, hasGoal, days)
-}
-
 /** Dashboard HUD: gauge, week + RPM pill, goal lines, trip-day line, Camera / Scanner / Diesel. */
 @Composable
 internal fun HudBody(
@@ -148,10 +72,19 @@ internal fun HudBody(
     selectedOffset: Int,
     today: LocalDate = LocalDate.now(),
     weekRange: String? = null,
+    showGross: Boolean = true,
+    showPace: Boolean = true,
+    showGoal: Boolean = true,
 ) {
     val size = LocalSize.current
     val colors = LocalCabinColors.current
-    val model = hudModel(context, shown, week, today, weekRange)
+    val model = hudModel(
+        context,
+        shown,
+        week,
+        today,
+        HudDisplayPrefs(showGross, showPace, showGoal, weekRange),
+    )
     val measure = PaintHudMeasure(context.resources.configuration.fontScale.coerceAtLeast(0.5f))
     val spec = hudLayoutFor(size.width.value, size.height.value, model.texts, measure, LocalWidgetSizeMode.current)
     val ctx = HudCtx(context, spec, model, colors, selectedOffset)
@@ -236,7 +169,12 @@ private fun HudWide(c: HudCtx) {
 private fun HudGauge(c: HudCtx) {
     val s = c.spec
     val density = c.context.resources.displayMetrics.density
-    val (wPx, hPx) = WidgetHudBitmaps.gaugePx(s.gaugeW, s.gaugeH, density)
+    val maxGaugePx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        WidgetHudBitmaps.MAX_GAUGE_PX
+    } else {
+        WidgetHudBitmaps.RESPONSIVE_GAUGE_PX
+    }
+    val (wPx, hPx) = WidgetHudBitmaps.gaugePx(s.gaugeW, s.gaugeH, density, maxGaugePx)
     val fill = if (c.model.goalMet) c.colors.success else c.colors.accent
     val bitmap = WidgetHudBitmaps.gauge(
         widthPx = wPx,
@@ -332,7 +270,8 @@ private fun HudGoalLines(c: HudCtx, center: Boolean) {
             if (s.shortGoal) t.goalShort else t.goalFull,
             if (s.shortGoal) t.secondShort else t.secondFull,
         )
-    }
+    }.filter { it.isNotBlank() }
+    if (lines.isEmpty()) return
     val click = GlanceModifier.clickable(actionStartActivity(routeIntent(c.context, WidgetDeepLink.ROUTE_WEEKLY_GOAL)))
     if (s.linesInline && lines.size > 1) {
         Row(modifier = click, verticalAlignment = Alignment.CenterVertically) {
@@ -466,22 +405,26 @@ private fun HudButtons(c: HudCtx, modifier: GlanceModifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         rows.forEachIndexed { r, rowActions ->
             if (r > 0) Spacer(modifier = GlanceModifier.height(s.buttonGap.dp))
-            val rowMod = if (s.form == HudForm.STRIP) GlanceModifier else GlanceModifier.fillMaxWidth()
-            Row(modifier = rowMod, horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(
+                modifier = buttonRowModifier(s, rowActions.size),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 rowActions.forEachIndexed { i, action ->
                     if (i > 0) Spacer(modifier = GlanceModifier.width(s.buttonGap.dp))
-                    HudButton(c, action, buttonWidthMod(s, rowActions.size))
+                    HudButton(c, action, GlanceModifier.defaultWeight())
                 }
             }
         }
     }
 }
 
-@Composable
-private fun RowScope.buttonWidthMod(s: HudSpec, inRow: Int): GlanceModifier = if (s.form == HudForm.STRIP || inRow == s.buttonCols) {
-    GlanceModifier.width(hudButtonWidth(s).dp)
-} else {
-    GlanceModifier.defaultWeight()
+/** Strip buttons share a measured row; every other row flexes so dp→px rounding cannot clip the edge. */
+private fun buttonRowModifier(s: HudSpec, inRow: Int): GlanceModifier {
+    if (s.form != HudForm.STRIP) return GlanceModifier.fillMaxWidth()
+    val count = inRow.coerceAtLeast(1)
+    val rowW = count * s.buttonW + (count - 1) * s.buttonGap
+    return GlanceModifier.width(rowW.dp)
 }
 
 internal fun hudButtonWidth(s: HudSpec): Float = s.boxes.firstOrNull { it.name == "button-0" }?.w ?: HUD_MIN_TAP_DP

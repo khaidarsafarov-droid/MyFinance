@@ -33,6 +33,8 @@ data class PeriodReportWindow(
     val includeWeeklyGoal: Boolean = false,
     val includeFuel: Boolean = false,
     val includeExpenses: Boolean = false,
+    /** Maintenance by service date ("Include maintenance", ON by default). */
+    val includeMaintenance: Boolean = false,
     val monthTitle: String = "",
     val dayTitle: String = "",
 )
@@ -72,6 +74,7 @@ object PeriodReportWindowResolver {
                     end = end,
                     includeFuel = true,
                     includeExpenses = true,
+                    includeWeeklyGoal = true,
                     monthTitle = selection.selectedMonthLabel,
                 )
             }
@@ -147,6 +150,7 @@ object PeriodReportWindowResolver {
         includeFuel: Boolean,
         includeExpenses: Boolean,
         includeWeeklyGoal: Boolean = false,
+        includeMaintenance: Boolean = includeFuel,
         weekNumber: Int? = null,
         weekYear: Int? = null,
         calendarYear: Int? = null,
@@ -162,6 +166,7 @@ object PeriodReportWindowResolver {
         includeWeeklyGoal = includeWeeklyGoal,
         includeFuel = includeFuel,
         includeExpenses = includeExpenses,
+        includeMaintenance = includeMaintenance,
         monthTitle = monthTitle,
         dayTitle = dayTitle,
     )

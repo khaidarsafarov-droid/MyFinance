@@ -26,7 +26,7 @@ Upload phone screenshots in filename order. The first frame is the store card.
 3. **Photos with location** — trip photo stamped with city, time, and GPS.
 4. **Scan the paperwork** — rate confirmation and recognized text.
 5. **Service, on time** — mileage and date reminders.
-6. **First month free** — Premium paywall, then $2.99/month, with each gate listed.
+6. **14-day free trial** — Premium paywall, then $4.99/month or $49.99/year, with each gate listed.
 7. **Premium numbers** — paycheck, diesel, and best-paying routes.
 
 The 7-inch frame is the journal with the route card visible (Garner, NC → Dallas, TX).

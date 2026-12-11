@@ -29,6 +29,7 @@ internal enum class ShareReceiverMessage {
     TOO_LARGE,
     UNREADABLE,
     SIGN_IN,
+    UNSUPPORTED,
 }
 
 @Suppress("LongMethod", "MaxLineLength")
@@ -59,6 +60,7 @@ internal fun ShareReceiverScreen(checking: Boolean, message: ShareReceiverMessag
             ShareReceiverMessage.TOO_LARGE -> R.string.share_import_too_large
             ShareReceiverMessage.UNREADABLE -> R.string.share_import_unreadable
             ShareReceiverMessage.SIGN_IN -> R.string.share_import_sign_in
+            ShareReceiverMessage.UNSUPPORTED -> R.string.share_type_unsupported_body
             null -> R.string.share_import_unreadable
         }
         Text(
@@ -104,5 +106,6 @@ internal fun shareReceiverTitleRes(message: ShareReceiverMessage?): Int = when (
     ShareReceiverMessage.TOO_LARGE -> R.string.share_import_too_large_title
     ShareReceiverMessage.UNREADABLE -> R.string.share_import_unreadable_title
     ShareReceiverMessage.SIGN_IN -> R.string.share_import_sign_in_title
+    ShareReceiverMessage.UNSUPPORTED -> R.string.share_type_unsupported_title
     null -> R.string.share_import_unreadable_title
 }

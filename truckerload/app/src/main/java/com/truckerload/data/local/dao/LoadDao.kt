@@ -56,11 +56,11 @@ interface LoadDao {
     @Query("SELECT COUNT(*) FROM loads")
     suspend fun countLoads(): Int
 
-    /** Oldest save time; a restored journal does not reopen the in-app trial. */
+    /** Oldest save time in the journal. */
     @Query("SELECT MIN(parsedAt) FROM loads")
     suspend fun oldestParsedAt(): Long?
 
-    /** Count, gross (cents) and miles of the whole journal, for the trial recap and teasers. */
+    /** Count, gross (cents) and miles of the whole journal. */
     @Query(
         "SELECT COUNT(*) AS loads, COALESCE(SUM(totalRate), 0) AS grossCents, " +
             "COALESCE(SUM(totalMiles), 0) AS miles FROM loads WHERE isCancelled = 0",
@@ -369,6 +369,21 @@ interface LoadDao {
     )
     suspend fun getWeeklyRevenue(minDate: String, maxDate: String): List<WeeklyRevenueAgg>
 
+    /** Loads per reporting week (count and gross) for the Paycheck screen's loads check. */
+    @Query(
+        """
+        SELECT
+            weekNumber,
+            year,
+            COALESCE(SUM(totalRate), 0) AS gross,
+            COALESCE(SUM(totalMiles + deadheadMiles), 0.0) AS miles,
+            COUNT(*) AS loadCount
+        FROM loads
+        GROUP BY year, weekNumber
+        """
+    )
+    fun watchWeeklyRevenue(): Flow<List<WeeklyRevenueAgg>>
+
     @Query("SELECT * FROM loads WHERE weekNumber = :weekNumber AND year = :year ORDER BY parsedAt DESC")
     suspend fun getLoadsByWeekOnce(weekNumber: Int, year: Int): List<LoadEntity>
 
@@ -491,12 +506,15 @@ interface LoadDao {
 
     /**
      * ТО miles in SQL, so reminders and the ТО screen do not read every load.
-     * Mirrors [com.truckerload.domain.maintenance.MaintenanceMileageUseCase.calculate]:
+     * Mirrors [com.truckerload.domain.maintenance.MaintenanceMileageUseCase.countsAfterService]:
      * - miles per load are rounded, loads under half a mile skipped, each load capped at [maxLoadMiles];
-     * - end date is actualFinishDate, else lastDelMillis, else date;
-     * - the load counts when that end is in [serviceDate]..[endCap] (inclusive).
-     * The lastDelMillis day is resolved by the caller into [startMillis]..[endMillisExclusive],
-     * so the device time zone stays in Kotlin. tripId is unique, so no dedup is needed here.
+     * - a load counts only when it was **completed after the service moment** and already by [nowMillis]:
+     *   - actualFinishDate set: its day is after [serviceDay] and not after [today]; on the service day
+     *     only when lastDelMillis is in ([serviceAtMillis], [serviceDayEndMillis]);
+     *   - else lastDelMillis in ([serviceAtMillis], [nowMillis]];
+     *   - else the filing date is after [serviceDay] and not after [today].
+     * The device time zone stays in Kotlin: the day bounds arrive as strings and millis.
+     * tripId is unique, so no dedup is needed here.
      */
     @Query(
         """
@@ -509,27 +527,34 @@ interface LoadDao {
                 CASE
                     WHEN actualFinishDate IS NOT NULL
                         AND length(trim(actualFinishDate, ' ' || char(9, 10, 13))) >= 10
-                        THEN substr(trim(actualFinishDate, ' ' || char(9, 10, 13)), 1, 10)
-                    WHEN lastDelMillis IS NOT NULL AND lastDelMillis > 0
                         THEN CASE
-                            WHEN lastDelMillis >= :startMillis AND lastDelMillis < :endMillisExclusive
-                                THEN :serviceDate
-                            ELSE NULL
+                            WHEN substr(trim(actualFinishDate, ' ' || char(9, 10, 13)), 1, 10) > :serviceDay
+                                THEN substr(trim(actualFinishDate, ' ' || char(9, 10, 13)), 1, 10) <= :today
+                            WHEN substr(trim(actualFinishDate, ' ' || char(9, 10, 13)), 1, 10) = :serviceDay
+                                THEN lastDelMillis IS NOT NULL
+                                    AND lastDelMillis > :serviceAtMillis
+                                    AND lastDelMillis < :serviceDayEndMillis
+                            ELSE 0
                         END
-                    WHEN length(date) >= 10 THEN substr(date, 1, 10)
-                    ELSE NULL
-                END AS endDate
+                    WHEN lastDelMillis IS NOT NULL AND lastDelMillis > 0
+                        THEN lastDelMillis > :serviceAtMillis AND lastDelMillis <= :nowMillis
+                    WHEN length(date) >= 10
+                        THEN substr(date, 1, 10) > :serviceDay AND substr(date, 1, 10) <= :today
+                    ELSE 0
+                END AS counted
             FROM loads
             WHERE totalMiles > 0 AND totalMiles < 9.0e15
         )
-        WHERE m > 0 AND endDate IS NOT NULL AND endDate >= :serviceDate AND endDate <= :endCap
+        WHERE m > 0 AND counted = 1
         """,
     )
+    @Suppress("LongParameterList")
     suspend fun sumServiceMiles(
-        serviceDate: String,
-        endCap: String,
-        startMillis: Long,
-        endMillisExclusive: Long,
+        serviceAtMillis: Long,
+        serviceDay: String,
+        serviceDayEndMillis: Long,
+        today: String,
+        nowMillis: Long,
         maxLoadMiles: Long,
     ): ServiceMilesAgg
 
@@ -540,6 +565,9 @@ interface LoadDao {
     /** Live count of loads that were not cancelled; the trial teasers count only these. */
     @Query("SELECT COUNT(*) FROM loads WHERE isCancelled = 0")
     fun watchActiveLoadCount(): Flow<Int>
+
+    @Query("SELECT * FROM loads WHERE id = :loadId")
+    fun watchLoadById(loadId: String): Flow<LoadEntity?>
 }
 
 /** Row for [LoadDao.journalTotals]. */

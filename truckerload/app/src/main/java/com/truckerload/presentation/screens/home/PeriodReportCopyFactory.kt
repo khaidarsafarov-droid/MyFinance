@@ -15,6 +15,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
+@Suppress("LongMethod") // Flat label table.
 internal fun periodReportLabels(app: Application): PeriodReportLabels = PeriodReportLabels(
     appName = app.getString(R.string.home_brand_title),
     title = app.getString(R.string.period_report_title),
@@ -33,6 +34,8 @@ internal fun periodReportLabels(app: Application): PeriodReportLabels = PeriodRe
     expenses = app.getString(R.string.period_report_expenses),
     penalties = app.getString(R.string.period_report_penalties),
     net = app.getString(R.string.period_report_net),
+    netSelected = app.getString(R.string.period_report_net_selected),
+    maintenance = app.getString(R.string.period_report_maintenance),
     goal = app.getString(R.string.period_report_goal),
     goalJoin = app.getString(R.string.period_report_goal_join),
     loadsSection = app.getString(R.string.period_report_loads_section),

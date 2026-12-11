@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import androidx.hilt.work.HiltWorker
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -60,7 +61,11 @@ class WidgetUpdateWorker @AssistedInject constructor(
         }
 
         fun schedule(context: Context) {
+            val constraints = Constraints.Builder()
+                .setRequiresBatteryNotLow(true)
+                .build()
             val request = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(REFRESH_INTERVAL_MINUTES, TimeUnit.MINUTES)
+                .setConstraints(constraints)
                 .build()
             // UPDATE moves an existing 30-minute schedule to the new interval without a reset.
             WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(

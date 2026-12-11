@@ -7,10 +7,10 @@ import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.RpmThresholdsStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
-import com.truckerload.data.premium.PremiumTrialStore
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PaycheckRepository
+import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceTask
 
@@ -25,7 +25,16 @@ object BackupSnapshotBuilder {
         val diesel = DieselRepository(db).getAllDieselOnce()
         val maintenanceDao = db.maintenanceDao()
         val tasks = maintenanceDao.getAllTasksOnce().map { it.toDomain() }
-        val archive = maintenanceDao.getAllArchiveOnce().map { it.toDomain() }
+        val storedPhotos = maintenanceDao.getAllPhotosOnce()
+        val archive = maintenanceDao.getAllArchiveOnce().map { it.toDomain() }.let { rows ->
+            // Same format as iOS: every row of a visit lists all of the visit's photos, one per line.
+            val byVisit = storedPhotos.groupBy { it.visitCreatedAt }
+            rows.map { row ->
+                val paths = MaintenancePhotoPaths.split(row.photoPath) +
+                    byVisit[row.createdAt].orEmpty().map { it.path }
+                row.copy(photoPath = MaintenancePhotoPaths.join(paths))
+            }
+        }
         val settings = exportSettings(app, accountId)
         return BackupData(
             schemaVersion = BackupSchema.CURRENT,
@@ -36,11 +45,13 @@ object BackupSnapshotBuilder {
             diesel = diesel,
             maintenanceTasks = tasks.map { it.toBackup() },
             maintenanceArchive = archive.map { it.toBackup() },
+            odometerCalibration = maintenanceDao.getCalibration()?.toDomain()?.let(BackupOdometerCalibration::from),
             appSettings = settings,
             miscExpenses = db.miscExpenseDao().getAll().map(BackupMiscExpense::from),
             perDiemOverrides = db.perDiemDayOverrideDao().getAll().map(BackupPerDiemOverride::from),
             photos = db.photoDao().getAllPhotosOnce().map(BackupPhoto::from),
             scans = db.scanDao().getAllScansOnce().map(BackupScan::from),
+            paycheckOffDutyWeeks = PaycheckRepository(db).getOffDutyWeeksOnce(),
         )
     }
 
@@ -74,7 +85,6 @@ object BackupSnapshotBuilder {
             loadWeekStartDay = settings.getLoadWeekStartDayOnce().calendarDay,
             dieselWeekStartDay = settings.getDieselWeekStartDayOnce().calendarDay,
             distanceUnit = settings.getExplicitDistanceUnitOnce()?.storageTag,
-            trialStartedAt = PremiumTrialStore(context).startedAtOrNull(),
         )
         val goals = WeeklyProfitGoalStore(context, userId)
         val rpm = RpmThresholdsStore(context, userId).thresholds.value
@@ -98,7 +108,6 @@ object BackupSnapshotBuilder {
             loadWeekStartDay = settings.getLoadWeekStartDayOnce().calendarDay,
             dieselWeekStartDay = settings.getDieselWeekStartDayOnce().calendarDay,
             distanceUnit = settings.getExplicitDistanceUnitOnce()?.storageTag,
-            trialStartedAt = PremiumTrialStore(context).startedAtOrNull(),
         )
     }
 
@@ -111,6 +120,8 @@ object BackupSnapshotBuilder {
         odometerAtStart = odometerAtStart,
         dueDate = dueDate,
         repeatIntervalDays = repeatIntervalDays,
+        intervalDays = repeatIntervalDays,
+        snoozeMiles = snoozeMiles.takeIf { it > 0L },
         isCompleted = isCompleted,
         completedAt = completedAt,
         notifiedAt = notifiedAt,
@@ -127,5 +138,7 @@ object BackupSnapshotBuilder {
         photoPath = photoPath,
         ocrText = ocrText,
         createdAt = createdAt,
+        odometer = odometer,
+        category = category,
     )
 }

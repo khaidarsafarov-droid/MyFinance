@@ -1,6 +1,8 @@
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.TestComponent
 import com.google.android.libraries.mapsplatform.secrets_gradle_plugin.SecretsPluginExtension
+import java.io.File
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -45,11 +47,10 @@ fun resolveMapsApiKey(): String {
     return read("local.defaults.properties")
 }
 
-fun String.escapeForBuildConfigString(): String =
-    replace("\\", "\\\\")
-        .replace("\"", "\\\"")
-        .replace("\r", "")
-        .replace("\n", "")
+fun String.escapeForBuildConfigString(): String = replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\r", "")
+    .replace("\n", "")
 
 // Crash reporting stays off for debug and release. A google-services.json on disk
 // must not apply a Google plugin or turn crash uploads back on.
@@ -62,8 +63,8 @@ android {
         applicationId = "com.truckorig"
         minSdk = 24
         targetSdk = 36
-        versionCode = 24
-        versionName = "1.6.4"
+        versionCode = 26
+        versionName = "1.6.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val localProps = Properties()
         rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { stream ->
@@ -201,9 +202,22 @@ android {
         warningsAsErrors = true
         baseline = file("lint-baseline.xml")
         checkDependencies = false
+        // Newer-version notices stay visible. warningsAsErrors would turn a
+        // warning back into a failure, so these checks are informational.
+        // Lint has renamed this notice across GradleDependency,
+        // NewerVersionAvailable, and AndroidGradlePluginVersion.
+        informational += "GradleDependency"
+        informational += "NewerVersionAvailable"
+        informational += "AndroidGradlePluginVersion"
     }
     sourceSets {
-        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+        getByName("androidTest") {
+            assets.srcDir("$projectDir/schemas")
+            kotlin.srcDir("src/sharedTest/kotlin")
+        }
+        getByName("test") {
+            kotlin.srcDir("src/sharedTest/kotlin")
+        }
     }
 }
 
@@ -236,6 +250,25 @@ baselineProfile {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// SDKs the unit tests pin with @Config (28, 33, 34), plus the newest jar Robolectric
+// still resolves up front. Each version is its own configuration: one configuration
+// would keep only the newest jar, and tests would still download the others.
+val robolectricSdkVersions = listOf(
+    "9-robolectric-4913185-2-i7",
+    "13-robolectric-9030017-i7",
+    "14-robolectric-10818077-i7",
+    "15-robolectric-12650502-i7",
+)
+val robolectricSdkConfigs = robolectricSdkVersions.map { version ->
+    val configName = "robolectricSdk" + version.replace(Regex("[^A-Za-z0-9]"), "")
+    configurations.create(configName) {
+        isCanBeResolved = true
+        isCanBeConsumed = false
+    }.also { cfg ->
+        dependencies.add(cfg.name, "org.robolectric:android-all-instrumented:$version")
+    }
 }
 
 dependencies {
@@ -309,8 +342,6 @@ dependencies {
     implementation(libs.android.maps.utils)
     implementation(libs.play.services.location)
     implementation(libs.play.services.base)
-    // Block Store only (trial-start flag across reinstalls); not Google Sign-In.
-    implementation(libs.google.blockstore)
     implementation(libs.kotlinx.coroutines.play.services)
 
     // CameraX (1.4.2+ is the 16 KB alignment floor; catalog tracks the current stable).
@@ -360,6 +391,8 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    // Empty Compose host so createComposeRule() can run on the emulator without MainActivity.
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
@@ -455,6 +488,12 @@ tasks.register("verifyReleaseSecretsEmpty") {
         }
         check(proguard.contains("implements com.google.firebase.components.ComponentRegistrar")) {
             "Release keep rules must keep Firebase/ML Kit ComponentRegistrar constructors"
+        }
+        check(proguard.contains("com.truckerload.domain.money.Money")) {
+            "Release keep rules must keep Money fields for Gson backup"
+        }
+        check(proguard.contains("com.truckerload.domain.money.UnitPrice")) {
+            "Release keep rules must keep UnitPrice fields for Gson backup"
         }
         check(!Regex("""AIza[0-9A-Za-z_\-]{10,}""").containsMatchIn(gradleSource)) {
             "build.gradle.kts must not hardcode a Google API key. " +
@@ -638,8 +677,66 @@ detekt {
 }
 
 // Robolectric screenshot tests (NATIVE graphics) outgrow Gradle's 512 MB default test heap.
+// The SDK jars are copied into a Maven layout first. Robolectric must read that directory
+// instead of downloading android-all again; that download hangs or fails in CI.
 tasks.withType<Test>().configureEach {
     maxHeapSize = "2g"
+    val repoDir = layout.buildDirectory.dir("robolectric-maven")
+    val repoPath = repoDir.get().asFile.absolutePath
+    dependsOn(robolectricSdkConfigs)
+    systemProperty("maven.repo.local", repoPath)
+    systemProperty("robolectric.dependency.repo.url", File(repoPath).toURI().toString().trimEnd('/'))
+    systemProperty("robolectric.dependency.repo.id", "localRobolectric")
+    doFirst {
+        val root = repoDir.get().asFile
+        robolectricSdkConfigs.forEach { cfg ->
+            cfg.resolvedConfiguration.resolvedArtifacts.forEach { artifact ->
+                val id = artifact.moduleVersion.id
+                publishRobolectricMaven(root, artifact.file, id.group, id.name, id.version)
+            }
+        }
+    }
+}
+
+fun publishRobolectricMaven(root: File, artifactFile: File, group: String, name: String, version: String) {
+    val destDir = root.resolve("${group.replace('.', '/')}/$name/$version")
+    destDir.mkdirs()
+    val baseName = "$name-$version"
+    val jar = destDir.resolve("$baseName.jar")
+    if (!jar.exists() || jar.length() != artifactFile.length()) {
+        artifactFile.copyTo(jar, overwrite = true)
+    }
+    val pom = destDir.resolve("$baseName.pom")
+    if (!pom.exists()) {
+        pom.writeText(
+            """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>$group</groupId>
+              <artifactId>$name</artifactId>
+              <version>$version</version>
+            </project>
+            """.trimIndent(),
+        )
+    }
+    listOf(jar, pom).forEach { file ->
+        val checksum = destDir.resolve("${file.name}.sha512")
+        if (!checksum.exists()) checksum.writeText(sha512Hex(file))
+    }
+}
+
+fun sha512Hex(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-512")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            digest.update(buffer, 0, count)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {

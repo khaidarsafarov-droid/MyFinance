@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="load_detail_p0_cancel_body">The load stays in your log. Its rate becomes the TONU pay, loaded miles become 0, and empty miles stay. You can restore it later.</string>
+    <string name="load_detail_p0_tonu_error">Enter a valid amount</string>
+    <string name="load_detail_p0_deadhead_error">Enter a valid distance</string>
+    <string name="load_detail_p0_more_actions">More actions</string>
+</resources>

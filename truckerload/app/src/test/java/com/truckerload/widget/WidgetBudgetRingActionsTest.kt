@@ -11,7 +11,7 @@ class WidgetBudgetRingActionsTest {
 
     @Test
     fun glanceHud_keepsRoutesActionsAndThemes() {
-        val hud = readSource("widget/glance/HudContent.kt")
+        val hud = readSource("widget/glance/HudContent.kt") + readSource("widget/glance/HudModel.kt")
         val layout = readSource("widget/glance/HudLayout.kt")
         val actions = readSource("widget/glance/CabinQuickAction.kt")
         val core = readSource("widget/glance/OneUiGlanceWidgets.kt")
@@ -57,6 +57,37 @@ class WidgetBudgetRingActionsTest {
         assertTrue(core.contains("SizeMode.Responsive"))
         assertTrue(core.contains("LocalWidgetSizeMode"))
         assertTrue(core.contains("WidgetPrefsStore.load"))
+    }
+
+    @Test
+    fun p0HomeWidget_wiresPrefsLocaleClippingAndGaugeCap() {
+        val glance = readSource("widget/glance/OneUiGlanceWidgets.kt")
+        assertTrue(glance.contains("AppLocale.wrap"))
+        assertTrue(glance.contains("prefs.themeMode"))
+        assertTrue(glance.contains("prefs.showGross"))
+        val loader = readSource("widget/WidgetStatsLoader.kt")
+        assertTrue(loader.contains("AppLocale.wrap"))
+        val bitmaps = readSource("widget/WidgetHudBitmaps.kt")
+        assertTrue(bitmaps.contains("const val MAX_GAUGE_PX = 240"))
+        assertTrue(bitmaps.contains("RESPONSIVE_GAUGE_PX = 168"))
+        val geometry = readSource("widget/glance/HudGeometry.kt")
+        assertTrue(geometry.contains("padH * 2f - HUD_WIDTH_SAFETY_DP"))
+        val buttons = readSource("widget/glance/HudContent.kt")
+        assertTrue(buttons.contains("GlanceModifier.defaultWeight()"))
+        assertTrue(!buttons.contains("width(hudButtonWidth"))
+        val model = readSource("widget/glance/HudModel.kt")
+        assertTrue(model.contains("HudGoalMath.goalMet"))
+        assertTrue(model.contains("HudGoalMath.percent"))
+        assertTrue(model.contains("formatSplitWeekRange"))
+        assertTrue(model.contains("widgetLocale"))
+        assertTrue(!model.contains("goalProgressPercent"))
+        val screen = readSource("widget/WidgetConfigureScreen.kt")
+        assertTrue(!screen.contains("SoftUiColors"))
+        val preview = readSource("widget/WidgetConfigurePreview.kt")
+        assertTrue(preview.contains("themeMode"))
+        assertTrue(preview.contains("HudGaugeGeometry"))
+        assertTrue(!preview.contains("100.dp"))
+        assertTrue(!preview.contains("UNUSED_PARAMETER"))
     }
 
     @Test

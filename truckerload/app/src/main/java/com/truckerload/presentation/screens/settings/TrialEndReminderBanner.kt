@@ -40,8 +40,8 @@ import com.truckerload.presentation.theme.LocalBrandPalette
 import java.time.ZoneId
 
 /**
- * Shown on the settings premium hero while Premium is active and the free month
- * ends within three days. Dismissing hides it for this purchase token only.
+ * Shown on the settings premium hero while Premium is active and the store trial
+ * ends within two days. Dismissing hides it for this purchase token only.
  */
 @Composable
 internal fun TrialEndReminderBanner(onManage: () -> Unit) {

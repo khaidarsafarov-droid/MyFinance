@@ -6,10 +6,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.truckerload.R
+import com.truckerload.data.local.entities.PhotoEntity
+import com.truckerload.data.local.entities.ScanEntity
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PhotoRepository
 import com.truckerload.data.repository.ScanRepository
 import com.truckerload.domain.model.ActualFinishDate
+import com.truckerload.domain.model.DeadheadMiles
 import com.truckerload.domain.model.DisputePayout
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.LoadCancellation
@@ -18,12 +21,14 @@ import com.truckerload.domain.model.withRouteMetrics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -48,24 +53,41 @@ class LoadDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
 ) : AndroidViewModel(application) {
 
-    fun watchLinkedPhotos(loadId: String) = photoRepository.watchPhotosByLoadId(loadId)
-
-    fun watchLinkedScans(loadId: String) = scanRepository.watchScansByLoadId(loadId)
-
     private val loadId = Uri.decode(savedStateHandle.get<String>("loadId").orEmpty())
+
+    val linkedPhotos: StateFlow<List<PhotoEntity>> =
+        photoRepository.watchPhotosByLoadId(loadId).stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(LINKED_MEDIA_STOP_MS),
+            emptyList(),
+        )
+
+    val linkedScans: StateFlow<List<ScanEntity>> =
+        scanRepository.watchScansByLoadId(loadId).stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(LINKED_MEDIA_STOP_MS),
+            emptyList(),
+        )
 
     private val _uiState = MutableStateFlow(LoadDetailUiState())
     private val deleting = AtomicBoolean(false)
+    private val removed = AtomicBoolean(false)
     val uiState: StateFlow<LoadDetailUiState> = _uiState.asStateFlow()
 
-    private val _events = MutableSharedFlow<LoadDetailEvent>(extraBufferCapacity = 1)
-    val events: SharedFlow<LoadDetailEvent> = _events.asSharedFlow()
+    private val eventsChannel = Channel<LoadDetailEvent>(Channel.BUFFERED)
+    val events: Flow<LoadDetailEvent> = eventsChannel.receiveAsFlow()
     private val persistMutex = Mutex()
     private var refreshJob: Job? = null
     private var refreshGeneration = 0
 
     init {
-        refresh()
+        if (loadId.isBlank()) {
+            refresh()
+        } else {
+            viewModelScope.launch {
+                loadRepository.watchLoadById(loadId).collect { refresh() }
+            }
+        }
     }
 
     fun refresh() {
@@ -83,62 +105,53 @@ class LoadDetailViewModel @Inject constructor(
         refreshJob?.cancel()
         val generation = ++refreshGeneration
         refreshJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, loadError = null) }
-            try {
-                // Always recompute duration/pace from stops + actualFinishDate so the
-                // detail stats stay in sync even if denormalized DB fields were stale.
-                val loaded = loadRepository.getLoadById(loadId)?.withRouteMetrics()
-                if (generation != refreshGeneration) return@launch
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        load = loaded,
-                        loadError = if (loaded == null) {
-                            app.getString(R.string.load_detail_not_found)
-                        } else {
-                            null
-                        },
-                    )
+            persistMutex.withLock {
+                if (removed.get() || generation != refreshGeneration) return@withLock
+                if (_uiState.value.load == null) {
+                    _uiState.update { it.copy(isLoading = true, loadError = null) }
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: SQLiteException) {
-                if (generation != refreshGeneration) return@launch
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        loadError = e.message ?: app.getString(R.string.load_error_loading),
-                        load = null,
-                    )
-                }
-            } catch (e: IOException) {
-                if (generation != refreshGeneration) return@launch
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        loadError = e.message ?: app.getString(R.string.load_error_loading),
-                        load = null,
-                    )
-                }
-            } catch (e: IllegalArgumentException) {
-                if (generation != refreshGeneration) return@launch
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        loadError = e.message ?: app.getString(R.string.load_error_loading),
-                        load = null,
-                    )
-                }
-            } catch (e: IllegalStateException) {
-                if (generation != refreshGeneration) return@launch
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        loadError = e.message ?: app.getString(R.string.load_error_loading),
-                        load = null,
-                    )
+                try {
+                    // Always recompute duration/pace from stops + actualFinishDate so the
+                    // detail stats stay in sync even if denormalized DB fields were stale.
+                    val loaded = loadRepository.getLoadById(loadId)?.withRouteMetrics()
+                    if (generation != refreshGeneration || removed.get()) return@withLock
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            load = loaded,
+                            loadError = if (loaded == null) {
+                                app.getString(R.string.load_detail_not_found)
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: SQLiteException) {
+                    if (generation != refreshGeneration || removed.get()) return@withLock
+                    applyLoadFailure(app, e.message)
+                } catch (e: IOException) {
+                    if (generation != refreshGeneration || removed.get()) return@withLock
+                    applyLoadFailure(app, e.message)
+                } catch (e: IllegalArgumentException) {
+                    if (generation != refreshGeneration || removed.get()) return@withLock
+                    applyLoadFailure(app, e.message)
+                } catch (e: IllegalStateException) {
+                    if (generation != refreshGeneration || removed.get()) return@withLock
+                    applyLoadFailure(app, e.message)
                 }
             }
+        }
+    }
+
+    private fun applyLoadFailure(app: Application, message: String?) {
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                loadError = message ?: app.getString(R.string.load_error_loading),
+                load = null,
+            )
         }
     }
 
@@ -146,18 +159,23 @@ class LoadDetailViewModel @Inject constructor(
         if (!deleting.compareAndSet(false, true)) return
         viewModelScope.launch {
             try {
-                loadRepository.deleteLoad(loadId)
-                _events.emit(LoadDetailEvent.Deleted)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: SQLiteException) {
-                _events.emit(LoadDetailEvent.Message(e.message ?: fallbackMessage))
-            } catch (e: IOException) {
-                _events.emit(LoadDetailEvent.Message(e.message ?: fallbackMessage))
-            } catch (e: IllegalArgumentException) {
-                _events.emit(LoadDetailEvent.Message(e.message ?: fallbackMessage))
-            } catch (e: IllegalStateException) {
-                _events.emit(LoadDetailEvent.Message(e.message ?: fallbackMessage))
+                persistMutex.withLock {
+                    try {
+                        loadRepository.deleteLoad(loadId)
+                        removed.set(true)
+                        eventsChannel.send(LoadDetailEvent.Deleted)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: SQLiteException) {
+                        eventsChannel.send(LoadDetailEvent.Message(e.message ?: fallbackMessage))
+                    } catch (e: IOException) {
+                        eventsChannel.send(LoadDetailEvent.Message(e.message ?: fallbackMessage))
+                    } catch (e: IllegalArgumentException) {
+                        eventsChannel.send(LoadDetailEvent.Message(e.message ?: fallbackMessage))
+                    } catch (e: IllegalStateException) {
+                        eventsChannel.send(LoadDetailEvent.Message(e.message ?: fallbackMessage))
+                    }
+                }
             } finally {
                 deleting.set(false)
             }
@@ -172,22 +190,22 @@ class LoadDetailViewModel @Inject constructor(
                         ?: _uiState.value.load
                         ?: return@withLock
                     val next = current.copy(
-                        deadheadMiles = com.truckerload.domain.model.DeadheadMiles.normalize(miles),
+                        deadheadMiles = DeadheadMiles.normalize(miles),
                         updatedAt = System.currentTimeMillis(),
                     ).withRouteMetrics()
                     loadRepository.updateLoad(next)
                     val reloaded = loadRepository.getLoadById(loadId)?.withRouteMetrics() ?: next
                     _uiState.update { it.copy(load = reloaded) }
                 } catch (e: SQLiteException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: IOException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: IllegalArgumentException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: IllegalStateException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 }
             }
         }
@@ -209,15 +227,15 @@ class LoadDetailViewModel @Inject constructor(
                     val reloaded = loadRepository.getLoadById(loadId)?.withRouteMetrics() ?: next
                     _uiState.update { it.copy(load = reloaded) }
                 } catch (e: SQLiteException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: IOException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: IllegalArgumentException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: IllegalStateException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 }
             }
         }
@@ -236,15 +254,15 @@ class LoadDetailViewModel @Inject constructor(
                     val reloaded = loadRepository.getLoadById(loadId)?.withRouteMetrics() ?: settled
                     _uiState.update { it.copy(load = reloaded) }
                 } catch (e: SQLiteException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: IOException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: IllegalArgumentException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: IllegalStateException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 }
             }
         }
@@ -275,19 +293,21 @@ class LoadDetailViewModel @Inject constructor(
                     loadRepository.updateLoad(next)
                     val reloaded = loadRepository.getLoadById(loadId)?.withRouteMetrics() ?: next
                     _uiState.update { it.copy(load = reloaded) }
-                    _events.emit(LoadDetailEvent.Message(doneMessage))
+                    eventsChannel.send(LoadDetailEvent.Message(doneMessage))
                 } catch (e: SQLiteException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: IOException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: IllegalArgumentException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: IllegalStateException) {
-                    _events.emit(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
+                    eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 }
             }
         }
     }
 }
+
+private const val LINKED_MEDIA_STOP_MS = 5_000L

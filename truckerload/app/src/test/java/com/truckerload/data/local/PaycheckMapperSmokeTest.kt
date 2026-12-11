@@ -57,6 +57,7 @@ class PaycheckMapperSmokeTest {
         val entity = paycheck.toEntity()
         val back = entity.toDomain()
 
-        assertEquals(paycheck, back)
+        // A paycheck without its own pay date gets addedAt stored as depositDate (old backups).
+        assertEquals(paycheck.copy(depositDate = paycheck.addedAt), back)
     }
 }
