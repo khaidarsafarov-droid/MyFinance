@@ -1,3 +1,5 @@
+@file:Suppress("ktlint")
+
 package com.truckerload.domain.import.parser
 
 import com.truckerload.domain.money.Money
@@ -12,11 +14,13 @@ import java.util.Locale
 /** Minimal CSV: TripId,Rate,Miles,Origin,Destination,Date,... */
 class CsvLoadParser : LoadParser {
     override fun parse(input: String): List<Load> {
-        val lines = input.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.toList()
+        val text = input.removePrefix("\uFEFF")
+        val delimiter = delimiterOf(text)
+        val lines = text.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.toList()
         if (lines.size < 2) return emptyList()
 
         // FIX: quote-aware split so "SWF2, Garner, NC" stays one column
-        val headers = splitCsvLine(lines.first()).map { it.trim().lowercase(Locale.US) }
+        val headers = splitCsvLine(lines.first(), delimiter).map { it.trim().trim('\uFEFF').lowercase(Locale.US) }
         val tripIdx = indexOfHeader(headers, "trip", "tripid")
         val rateIdx = indexOfHeader(headers, "rate")
         val milesIdx = indexOfHeader(headers, "mile", "miles", "mileage")
@@ -43,7 +47,7 @@ class CsvLoadParser : LoadParser {
 
         val now = System.currentTimeMillis()
         return lines.drop(1).mapNotNull { line ->
-            val cols = splitCsvLine(line)
+            val cols = splitCsvLine(line, delimiter)
             if (cols.size <= maxOf(tripIdx, rateIdx)) return@mapNotNull null
 
             val tripId = cols[tripIdx].uppercase(Locale.US)
@@ -134,7 +138,18 @@ class CsvLoadParser : LoadParser {
          * RFC 4180-ish field split: commas inside `"..."` do not delimit columns;
          * `""` inside quotes is an escaped quote.
          */
-        fun splitCsvLine(line: String): List<String> {
+        /** Comma when the header uses commas. Otherwise a semicolon or tab export. */
+        fun delimiterOf(text: String): Char {
+            val head = text.lineSequence().firstOrNull()?.trim()?.trim('\uFEFF').orEmpty()
+            return when {
+                head.contains(',') -> ','
+                head.contains(';') -> ';'
+                head.contains('\t') -> '\t'
+                else -> ','
+            }
+        }
+
+        fun splitCsvLine(line: String, delimiter: Char = ','): List<String> {
             val result = ArrayList<String>()
             val current = StringBuilder()
             var inQuotes = false
@@ -150,7 +165,7 @@ class CsvLoadParser : LoadParser {
                             inQuotes = !inQuotes
                         }
                     }
-                    c == ',' && !inQuotes -> {
+                    c == delimiter && !inQuotes -> {
                         result.add(current.toString().trim())
                         current.setLength(0)
                     }

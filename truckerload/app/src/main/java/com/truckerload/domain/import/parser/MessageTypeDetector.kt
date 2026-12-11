@@ -33,13 +33,14 @@ object MessageTypeDetector {
     }
 
     private fun isCsv(text: String): Boolean {
-        val firstLine = text.lineSequence().firstOrNull()?.trim().orEmpty()
-        if (!firstLine.contains(",")) return false
-        val cols = CsvLoadParser.splitCsvLine(firstLine).map { it.trim().lowercase() }
-        if (cols.size < 4) return false
+        val firstLine = text.lineSequence().firstOrNull()?.trim()?.trim('\uFEFF').orEmpty()
+        val delimiter = CsvLoadParser.delimiterOf(firstLine)
+        if (!firstLine.contains(delimiter)) return false
+        val cols = CsvLoadParser.splitCsvLine(firstLine, delimiter).map { it.trim().lowercase() }
         val hasTrip = cols.any { CsvLoadParser.headerHasToken(it, setOf("trip", "tripid")) }
         val hasRate = cols.any { CsvLoadParser.headerHasToken(it, setOf("rate")) }
-        return hasTrip && hasRate
+        val hasDate = cols.any { CsvLoadParser.headerHasToken(it, setOf("date")) }
+        return hasTrip && hasRate && (cols.size >= 4 || hasDate)
     }
 
     private fun isExportFormat(text: String): Boolean {

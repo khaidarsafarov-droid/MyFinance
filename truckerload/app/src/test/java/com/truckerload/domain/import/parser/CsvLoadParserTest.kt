@@ -15,6 +15,19 @@ class CsvLoadParserTest {
     }
 
     @Test
+    fun parse_bomSemicolonAndTabExports() {
+        val bom = "\uFEFFtrip_id;date;total_rate\nT-BOM;2026-03-01;1500\n"
+        val bomLoad = CsvLoadParser().parse(bom).single()
+        assertEquals("T-BOM", bomLoad.tripId)
+        assertEquals(150_000L, bomLoad.totalRate.cents)
+        assertEquals("2026-03-01", bomLoad.date)
+        val tabs = "trip_id\tdate\ttotal_rate\nT-TAB\t2026-03-02\t900\n"
+        val tabLoad = CsvLoadParser().parse(tabs).single()
+        assertEquals("T-TAB", tabLoad.tripId)
+        assertEquals(90_000L, tabLoad.totalRate.cents)
+    }
+
+    @Test
     fun parse_facilityCityStateAddress() {
         val csv = """
             tripId,rate,miles,origin,destination,date
