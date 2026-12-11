@@ -1,4 +1,4 @@
-@file:Suppress("MagicNumber", "ReturnCount", "MaxLineLength")
+@file:Suppress("MagicNumber", "ReturnCount", "MaxLineLength", "CyclomaticComplexMethod")
 
 package com.truckerload.domain.parser
 
@@ -51,7 +51,7 @@ internal object MultilingualDate {
         RegexOption.IGNORE_CASE,
     )
     private val dayMonth = Regex(
-        "(?<![\\d\$.,])(\\d{1,2})(?:st|nd|rd|th)?\\s+$MONTH_WORD\\.?(?:\\s+(\\d{4}))?$END",
+        "(?<![\\d\$.,])(\\d{1,2})(?:st|nd|rd|th)?\\s+$MONTH_WORD\\.?(?:,?\\s+(\\d{4}))?$END",
         RegexOption.IGNORE_CASE,
     )
 
@@ -124,6 +124,8 @@ internal object MultilingualDate {
         if (month !in 1..MAX_MONTH || day !in 1..MAX_DAY) return null
         if (yearText.isNotEmpty()) {
             val year = yearText.toInt().let { if (it < 100) it + TWO_DIGIT_YEAR_BASE else it }
+            // "Nov 27 0800" is a time, not the year 800.
+            if (year !in CalendarDates.MIN_YEAR..CalendarDates.MAX_YEAR) return dateOf(today, month, day, "")
             return try {
                 LocalDate.of(year, month, day)
             } catch (_: DateTimeException) {
@@ -137,6 +139,9 @@ internal object MultilingualDate {
             LocalDate.of(today.year, month, day)
         } catch (_: DateTimeException) {
             return null
+        }
+        if (today.monthValue == 1 && month == 12 && thisYear.isAfter(today)) {
+            return LocalDate.of(today.year - 1, month, day)
         }
         if (!thisYear.isBefore(today.minusDays(STALE_DAYS))) return thisYear
         val rolled = thisYear.plusYears(1)

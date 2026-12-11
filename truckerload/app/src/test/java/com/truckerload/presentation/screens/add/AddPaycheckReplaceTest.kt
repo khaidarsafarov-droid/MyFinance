@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -31,7 +30,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** Audit G3-13 (critical #6): saving into a week that already has a paycheck asks first. */
+/**
+ * Saving into a week that already has a paycheck asks first: Add anyway / Replace / Cancel.
+ * Replace takes everything from the form, so a stale gross or file never survives (Gemini P0 #4).
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -64,7 +66,8 @@ class AddPaycheckReplaceTest {
         viewModel = AddPaycheckViewModel(app, repository, LastUsedDefaultsStore(app, "replace-test"), SavedStateHandle())
         val state = viewModel.uiState.value
         repository.stub {
-            onBlocking { getPaycheckForWeek(state.weekNumber, state.year) } doReturn existing(state.weekNumber, state.year)
+            onBlocking { getPaychecksForWeekOnce(state.weekNumber, state.year) } doReturn
+                listOf(existing(state.weekNumber, state.year))
         }
         viewModel.setAmountText("2500")
     }
@@ -83,33 +86,51 @@ class AddPaycheckReplaceTest {
     @Test
     fun busyWeek_asksFirst_andCancelWritesNothing() {
         viewModel.save()
-        awaitState { it.pendingReplace != null }
-        val prompt = viewModel.uiState.value.pendingReplace!!
+        awaitState { it.pendingDuplicate != null }
+        val prompt = viewModel.uiState.value.pendingDuplicate!!
         assertEquals(Money.fromDollars(2100.0), prompt.existingNet)
         assertEquals(2500.0, prompt.newNet, 0.001)
+        assertEquals(1, prompt.existingCount)
         assertFalse(viewModel.uiState.value.isSaving)
 
         viewModel.cancelReplace()
-        assertNull(viewModel.uiState.value.pendingReplace)
+        assertNull(viewModel.uiState.value.pendingDuplicate)
         assertEquals("2500", viewModel.uiState.value.amountText)
         verifyBlocking(repository, never()) { updatePaycheck(any()) }
         verifyBlocking(repository, never()) { insertPaycheck(any()) }
     }
 
     @Test
-    fun replace_manualAmount_keepsOldAttachmentWhole() {
+    fun replace_deletesOldEntries_andSavesOnlyTheForm() {
         viewModel.save()
-        awaitState { it.pendingReplace != null }
+        awaitState { it.pendingDuplicate != null }
         viewModel.confirmReplace()
         awaitState { it.saved }
+        verifyBlocking(repository) { deletePaycheckRowOnly(5) }
         val captor = argumentCaptor<Paycheck>()
-        verifyBlocking(repository) { updatePaycheck(captor.capture()) }
+        verifyBlocking(repository) { insertPaycheck(captor.capture()) }
         val saved = captor.firstValue
-        assertEquals(5, saved.id)
+        assertEquals(0, saved.id)
         assertEquals(Money.fromDollars(2500.0), saved.netAmount)
-        // Never an old file path with an empty file name.
-        assertEquals("old-stub.pdf", saved.sourceFileName)
-        assertEquals("paychecks/old-stub.pdf", saved.sourceFilePath)
-        assertNotNull(saved.rawExtractedText)
+        assertNull(saved.grossAmount)
+        assertNull(saved.sourceFileName)
+        assertNull(saved.sourceFilePath)
+        assertFalse(saved.rawExtractedText.contains("old stub"))
+        verifyBlocking(repository, never()) { updatePaycheck(any()) }
+    }
+
+    @Test
+    fun addAnyway_insertsASecondPaycheckAndKeepsTheFirst() {
+        viewModel.save()
+        awaitState { it.pendingDuplicate != null }
+        viewModel.confirmAddAnyway()
+        awaitState { it.saved }
+        val captor = argumentCaptor<Paycheck>()
+        verifyBlocking(repository) { insertPaycheck(captor.capture()) }
+        assertEquals(0, captor.firstValue.id)
+        assertEquals(Money.fromDollars(2500.0), captor.firstValue.netAmount)
+        verifyBlocking(repository, never()) { updatePaycheck(any()) }
+        verifyBlocking(repository, never()) { deletePaycheck(any()) }
+        verifyBlocking(repository, never()) { deletePaycheckRowOnly(any()) }
     }
 }

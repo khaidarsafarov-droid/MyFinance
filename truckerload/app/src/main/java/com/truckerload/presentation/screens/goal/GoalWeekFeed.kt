@@ -122,7 +122,7 @@ private fun weekDiesel(diesel: List<Diesel>, progress: WeeklyGoalProgress): Mone
     .filter { fill ->
         // Goal weeks follow the loads calendar. A fill stored under the diesel
         // card's own week (often Monday) must still land on the week of its date.
-        val (week, year) = getWeekNumberAndYearFromTimestamp(fill.addedAt)
+        val (week, year) = getWeekNumberAndYearFromTimestamp(fill.fillMillis)
         week == progress.weekNumber && year == progress.year
     }
     .fold(Money.ZERO) { acc, fill -> acc + fill.totalAmount }

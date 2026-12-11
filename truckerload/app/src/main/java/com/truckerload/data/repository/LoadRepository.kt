@@ -10,6 +10,7 @@ import com.truckerload.data.local.DeletedLoadLedger
 import com.truckerload.data.local.toDomain
 import com.truckerload.data.local.toEntity
 import com.truckerload.data.local.entities.LoadDateSpan
+import com.truckerload.data.local.entities.analytics.WeeklyRevenueAgg
 import com.truckerload.data.local.entities.LoadEntity
 import com.truckerload.data.local.entities.LoadHistory
 import com.truckerload.data.local.entities.LoadStatsAgg
@@ -96,6 +97,10 @@ class LoadRepository(
     fun watchWeeklyLoadStats(weekNumber: Int, year: Int): Flow<WeeklyLoadStatsAgg> =
         loadDao.watchWeeklyLoadStats(weekNumber, year).flowOn(Dispatchers.IO)
 
+
+    /** Count and gross of loads per reporting week. */
+    fun watchWeeklyLoadTotals(): Flow<List<WeeklyRevenueAgg>> =
+        loadDao.watchWeeklyRevenue().flowOn(Dispatchers.IO)
 
     fun watchLoadDateSpans(): Flow<List<LoadDateSpan>> =
         loadDao.watchLoadDateSpans().flowOn(Dispatchers.IO)

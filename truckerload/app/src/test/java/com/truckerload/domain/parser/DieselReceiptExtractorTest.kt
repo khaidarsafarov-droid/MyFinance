@@ -106,9 +106,125 @@ class DieselReceiptExtractorTest {
     }
 
     @Test
+    fun pumpNumberAboveTheLabelIsNotGallons() {
+        val fields = DieselReceiptExtractor.extract(
+            """
+            PUMP 07
+            GALLONS
+            120,543
+            PRICE/GAL
+            3,899
+            """.trimIndent(),
+        )
+        assertEquals(120.543, fields.gallons!!, 0.001)
+        assertEquals(3.899, fields.pricePerGallon!!, 0.001)
+        assertEquals(ReviewDecision.NEEDS_REVIEW, fields.decision)
+    }
+
+    @Test
+    fun discountTotalDoesNotReplaceListPrice() {
+        val fields = DieselReceiptExtractor.extract(
+            """
+            DIESEL
+            Gallons 100
+            Price ${'$'}4.20 / gal
+            Discount price ${'$'}3.80
+            Total Amount ${'$'}380.00
+            """.trimIndent(),
+        )
+        assertEquals(4.20, fields.pricePerGallon!!, 0.001)
+        assertEquals(3.80, fields.discountPricePerGallon!!, 0.001)
+        assertEquals(380.00, fields.totalAmount!!, 0.01)
+        assertEquals(ReviewDecision.AUTO_ACCEPT, fields.decision)
+    }
+
+    @Test
+    fun defLineDoesNotSupplyDieselGallons() {
+        val fields = DieselReceiptExtractor.extract(
+            """
+            PILOT
+            DEF (DIESEL EXHAUST FLUID) 8.500 GAL @ ${'$'}3.499
+            ULSD #2 120.543 GAL @ ${'$'}3.899
+            TOTAL AMOUNT ${'$'}469.99
+            """.trimIndent(),
+        )
+        assertEquals(120.543, fields.gallons!!, 0.001)
+        assertEquals(3.899, fields.pricePerGallon!!, 0.001)
+    }
+
+    @Test
+    fun cityWithoutCommaIsKept() {
+        val fields = DieselReceiptExtractor.extract(
+            """
+            PILOT
+            DRIVER ID 12345
+            KNOXVILLE TN 37918
+            GALLONS 100
+            PRICE/GAL 3.80
+            TOTAL ${'$'}380.00
+            """.trimIndent(),
+        )
+        val location = fields.location!!
+        assertTrue(location.contains("KNOXVILLE TN"))
+        assertFalse(location.contains("\n"))
+        assertFalse(location.contains("DRIVER ID"))
+    }
+
+    @Test
+    fun largeFillNeedsReview() {
+        val fields = DieselReceiptExtractor.extract("GALLONS 450.000\nPRICE/GAL 4.000\nTOTAL ${'$'}1800.00")
+        assertEquals(ReviewDecision.NEEDS_REVIEW, fields.decision)
+        assertTrue(fields.uncertainFields.contains("gallons"))
+    }
+
+    @Test
+    fun quartOfOilIsNotQuikTrip() {
+        val fields = DieselReceiptExtractor.extract("1 QT ROTELLA T6\nGALLONS 10\nPRICE/GAL 4.00")
+        assertNull(fields.vendor)
+    }
+
+    @Test
     fun formatField_trimsTrailingZeros() {
         assertEquals("45.23", DieselReceiptExtractor.formatField(45.230))
         assertEquals("4", DieselReceiptExtractor.formatField(4.0))
         assertEquals("3.899", DieselReceiptExtractor.formatField(3.899))
+    }
+
+    @Test
+    fun multiLineDefBlockDoesNotLeakIntoDiesel() {
+        val fields = DieselReceiptExtractor.extract(
+            """
+            PILOT
+            DEF
+            GALLONS
+            8.500
+            PRICE/GAL
+            3.499
+            DIESEL #2
+            GALLONS
+            100.000
+            PRICE/GAL
+            3.899
+            TOTAL
+            ${'$'}389.90
+            """.trimIndent(),
+        )
+        assertEquals(100.0, fields.gallons!!, 0.001)
+        assertEquals(3.899, fields.pricePerGallon!!, 0.0001)
+    }
+
+    @Test
+    fun blueDefLineIsNotDiesel() {
+        val fields = DieselReceiptExtractor.extract(
+            "BLUEDEF 8.500 GAL @ ${'$'}3.499\nULSD #2 120.000 GAL @ ${'$'}3.899\nTOTAL ${'$'}467.88",
+        )
+        assertEquals(120.0, fields.gallons!!, 0.001)
+        assertEquals(3.899, fields.pricePerGallon!!, 0.0001)
+    }
+
+    @Test
+    fun smallReeferFillIsNotRebuiltFromTheTotal() {
+        val fields = DieselReceiptExtractor.extract("DIESEL #2\nGALLONS 6.000\nPRICE/GAL 4.000\nTOTAL ${'$'}28.00")
+        assertEquals(6.0, fields.gallons!!, 0.001)
     }
 }

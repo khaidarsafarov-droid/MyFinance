@@ -1,10 +1,11 @@
 package com.truckerload.domain.importing
 
+import com.truckerload.domain.finance.FinanceDates
+import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.money.Money
-import com.truckerload.domain.store.DieselStore
 import com.truckerload.domain.money.UnitPrice
 import com.truckerload.domain.money.sum
-import com.truckerload.domain.model.Diesel
+import com.truckerload.domain.store.DieselStore
 import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.utils.getMillisForWeek
 import com.truckerload.utils.getWeekNumberAndYearFromDate
@@ -66,6 +67,7 @@ class DieselImportUseCase @Inject constructor(private val diesel: DieselStore) {
             rawExtractedText = fill.rawLine,
             sourceFileName = import.fileName,
             addedAt = addedAt,
+            fillDate = FinanceDates.localDateOf(addedAt),
         )
     }
 

@@ -2,6 +2,7 @@ package com.truckerload.utils
 
 import android.content.Context
 import android.net.Uri
+import com.truckerload.domain.finance.FinanceDates
 import java.io.File
 import java.util.UUID
 
@@ -43,12 +44,36 @@ object MiscExpenseReceiptStore {
         }.getOrNull()
     }
 
+    /** Restored backup photos land here (see BackupMediaPlacer); the resolver also looks there. */
+    private const val RESTORED_DIR = "photos"
+
+    /**
+     * The one resolver: a bare receipt [name] -> file in the receipts directory (or the restore
+     * photos directory). Any directory or `file://` prefix is stripped first.
+     */
+    @Suppress("ReturnCount")
+    fun resolve(context: Context, name: String?): File? {
+        val bare = FinanceDates.receiptName(name) ?: return null
+        val app = context.applicationContext
+        val primary = File(dir(app), bare)
+        if (primary.isFile) return primary
+        val restored = File(File(app.filesDir, RESTORED_DIR), bare)
+        return if (restored.isFile) restored else primary
+    }
+
+    /** Absolute path for the UI, or null when there is no receipt. */
+    fun pathOf(context: Context, name: String?): String? = resolve(context, name)?.absolutePath
+
+    fun deleteByName(context: Context, name: String?) = deleteIfManaged(context, pathOf(context, name))
+
     fun deleteIfManaged(context: Context, path: String?) {
         if (path.isNullOrBlank()) return
         val file = File(path)
         val root = dir(context).canonicalFile
+        val restoredRoot = File(context.applicationContext.filesDir, RESTORED_DIR).canonicalFile
         runCatching {
-            if (file.canonicalFile.startsWith(root) && file.isFile) {
+            val canonical = file.canonicalFile
+            if ((canonical.startsWith(root) || canonical.startsWith(restoredRoot)) && file.isFile) {
                 file.delete()
             }
         }

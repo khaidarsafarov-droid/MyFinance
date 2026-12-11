@@ -1,6 +1,7 @@
 package com.truckerload.data.repository
 
 import com.truckerload.data.local.AppDatabase
+import com.truckerload.data.local.entities.PaycheckOffDutyWeekEntity
 import com.truckerload.data.local.toDomain
 import com.truckerload.data.local.toEntity
 import com.truckerload.domain.model.JournalSyncClock
@@ -19,6 +20,7 @@ class PaycheckRepository(
 ) : PaycheckStore {
 
     private val dao = db.paycheckDao()
+    private val offDutyDao = db.paycheckOffDutyDao()
 
     fun getAllPaychecks(): Flow<List<Paycheck>> =
         dao.getAllPaychecks().map { list -> list.map { it.toDomain() } }.flowOn(Dispatchers.IO)
@@ -26,13 +28,47 @@ class PaycheckRepository(
     suspend fun getPaycheckForWeek(weekNumber: Int, year: Int): Paycheck? =
         dao.getPaycheckForWeek(weekNumber, year)?.toDomain()
 
+    suspend fun getPaychecksForWeekOnce(weekNumber: Int, year: Int): List<Paycheck> =
+        dao.getPaychecksForWeekOnce(weekNumber, year).map { it.toDomain() }
+
     fun getPaychecksForWeek(weekNumber: Int, year: Int): Flow<List<Paycheck>> =
         dao.getPaychecksForWeek(weekNumber, year).map { list -> list.map { it.toDomain() } }.flowOn(Dispatchers.IO)
 
+    fun watchOffDutyWeeks(): Flow<List<String>> =
+        offDutyDao.watchAll().map { rows -> rows.map { it.weekStartDate } }.flowOn(Dispatchers.IO)
+
+    suspend fun getOffDutyWeeksOnce(): List<String> =
+        offDutyDao.getAll().map { it.weekStartDate }
+
+    suspend fun markOffDuty(weekStartDate: String) {
+        offDutyDao.upsert(
+            PaycheckOffDutyWeekEntity(
+                weekStartDate = weekStartDate,
+                addedAt = System.currentTimeMillis(),
+            ),
+        )
+        scheduleAutoBackup()
+    }
+
+    suspend fun clearOffDuty(weekStartDate: String) {
+        offDutyDao.delete(weekStartDate)
+        scheduleAutoBackup()
+    }
+
+    suspend fun replaceOffDutyWeeks(weekStarts: List<String>) {
+        offDutyDao.deleteAll()
+        val now = System.currentTimeMillis()
+        weekStarts.distinct().forEach { start ->
+            offDutyDao.upsert(PaycheckOffDutyWeekEntity(weekStartDate = start, addedAt = now))
+        }
+    }
+
+    /**
+     * Inserts a new paycheck. Callers that want to replace an existing week row must
+     * pass that row's [Paycheck.id] so [insert] updates it in place.
+     */
     suspend fun insertPaycheck(paycheck: Paycheck) {
-        val existing = dao.getPaycheckForWeek(paycheck.weekNumber, paycheck.year)
-        val resolved = existing?.let { paycheck.copy(id = it.id) } ?: paycheck
-        dao.insert(resolved.withSyncTimestamp().toEntity())
+        dao.insert(paycheck.withSyncTimestamp().toEntity())
         scheduleAutoBackup()
         notifyWidgetDataChanged()
     }
@@ -54,6 +90,19 @@ class PaycheckRepository(
                 PaycheckSourceFiles.delete(ctx, path)
             }
         }
+        scheduleAutoBackup()
+        notifyWidgetDataChanged()
+    }
+
+    /** Deletes only the DB row; the caller owns the file (used for undoable deletes). */
+    suspend fun deletePaycheckRowOnly(id: Int) {
+        dao.deleteById(id)
+        scheduleAutoBackup()
+        notifyWidgetDataChanged()
+    }
+
+    suspend fun restorePaycheck(paycheck: Paycheck) {
+        dao.insert(paycheck.toEntity())
         scheduleAutoBackup()
         notifyWidgetDataChanged()
     }

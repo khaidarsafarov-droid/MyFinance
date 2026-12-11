@@ -1,21 +1,40 @@
 package com.truckerload.domain.expense
 
+import com.truckerload.domain.finance.ExpenseCategory
 import com.truckerload.domain.parser.DecimalInput
 
-/** Validation and CSV helpers for miscellaneous expenses. */
+/** Validation helpers for Other (road) expenses. */
 object MiscExpenseFields {
 
     enum class Error {
         AMOUNT,
         DESCRIPTION,
         DATE,
+        CATEGORY,
     }
 
-    fun parseAmount(raw: String): Double? = DecimalInput.parse(raw)?.takeIf { it > 0.0 }
+    /** Max amount: $999,999.99. */
+    const val MAX_AMOUNT_CENTS = 99_999_999L
+    private const val CENTS = 100.0
 
-    fun validate(amountText: String, description: String, dateIso: String): Error? {
+    /** Amount > 0 and <= 999,999.99; `.` or `,` as the decimal mark. */
+    @Suppress("ReturnCount")
+    fun parseAmount(raw: String): Double? {
+        val normalized = raw.trim().removePrefix("$").let { text ->
+            if (text.count { it == ',' } == 1 && !text.contains('.')) text.replace(',', '.') else text
+        }
+        val value = DecimalInput.parse(normalized) ?: return null
+        if (value <= 0.0) return null
+        if (Math.round(value * CENTS) > MAX_AMOUNT_CENTS) return null
+        return value
+    }
+
+    /** Description is required only for [ExpenseCategory.OTHER]. */
+    @Suppress("ReturnCount", "MaxLineLength")
+    fun validate(amountText: String, description: String, dateIso: String, category: ExpenseCategory? = ExpenseCategory.OTHER): Error? {
         if (parseAmount(amountText) == null) return Error.AMOUNT
-        if (description.trim().isEmpty()) return Error.DESCRIPTION
+        if (category == null) return Error.CATEGORY
+        if (category == ExpenseCategory.OTHER && description.trim().isEmpty()) return Error.DESCRIPTION
         if (!DATE_ISO.matches(dateIso.trim())) return Error.DATE
         return null
     }

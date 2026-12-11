@@ -19,9 +19,9 @@ class DieselCalendarYearTest {
         assertEquals(2026, weekYear)
         assertEquals(2025, DieselCalendarYear.of(pumped, zone))
 
-        val fill = diesel(storedYear = weekYear, addedAt = pumped)
-        assertEquals(listOf(fill), DieselCalendarYear.inYear(listOf(fill), 2025, zone))
-        assertTrue(DieselCalendarYear.inYear(listOf(fill), 2026, zone).isEmpty())
+        val fill = diesel(storedYear = weekYear, addedAt = pumped).copy(fillDate = "2025-12-28")
+        assertEquals(listOf(fill), DieselCalendarYear.inYear(listOf(fill), 2025))
+        assertTrue(DieselCalendarYear.inYear(listOf(fill), 2026).isEmpty())
     }
 
     private fun diesel(storedYear: Int, addedAt: Long) = Diesel(

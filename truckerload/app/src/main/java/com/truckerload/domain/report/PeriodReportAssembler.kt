@@ -1,5 +1,6 @@
 package com.truckerload.domain.report
 
+import com.truckerload.domain.finance.FinMaintenance
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.MiscExpense
@@ -47,7 +48,12 @@ data class PeriodReportDraft(
     val expenses: Money,
     val showExpenses: Boolean,
     val goal: Money?,
-)
+    val maintenance: Money = Money.ZERO,
+    val showMaintenance: Boolean = false,
+) {
+    /** Any cost left out: the net line reads "Net (selected costs)". */
+    val selectedCostsOnly: Boolean get() = !showFuel || !showExpenses || !showMaintenance
+}
 
 object PeriodReportAssembler {
 
@@ -67,9 +73,16 @@ object PeriodReportAssembler {
         goal: Money?,
         labels: PeriodReportLabels,
         numbers: PeriodReportNumbers,
+        maintenance: List<FinMaintenance> = emptyList(),
     ): PeriodReportDraft {
         val fuelRows = diesel.filter { it.belongsTo(window) }
-        val expenseRows = expenses.filter { it.belongsTo(window) }
+        // Out-of-pocket only: pending and reimbursed expenses never reduce net.
+        val expenseRows = expenses.filter { it.belongsTo(window) && it.isOperatingCost }
+        val maintenanceCents = if (window.includeMaintenance) {
+            maintenance.filter { window.containsIso(it.serviceDate) }.sumOf { it.amountCents }
+        } else {
+            0L
+        }
         return PeriodReportDraft(
             driverName = driverName.trim(),
             companyName = companyName.trim(),
@@ -79,7 +92,7 @@ object PeriodReportAssembler {
             weekNumber = weekNumber,
             generatedOn = generatedOn,
             locale = locale,
-            loads = loads.map { it.toDraft(labels, numbers) },
+            loads = loads.filter { window.containsIso(it.effectiveFinishDate()) }.map { it.toDraft(labels, numbers) },
             fuel = if (window.includeFuel) fuelRows.map { it.totalAmount }.sum() else Money.ZERO,
             fuelGallons = if (window.includeFuel) {
                 fuelRows.sumOf { it.gallons?.coerceAtLeast(0.0) ?: 0.0 }
@@ -90,6 +103,8 @@ object PeriodReportAssembler {
             expenses = if (window.includeExpenses) expenseRows.map { it.amount }.sum() else Money.ZERO,
             showExpenses = window.includeExpenses,
             goal = goal?.takeIf { window.includeWeeklyGoal && it.isPositive() },
+            maintenance = Money.fromCents(maintenanceCents),
+            showMaintenance = window.includeMaintenance,
         )
     }
 
@@ -151,16 +166,19 @@ object PeriodReportAssembler {
     }
 }
 
+/** Fuel by its fill date (not the diesel card's week overlap). */
 internal fun Diesel.belongsTo(window: PeriodReportWindow): Boolean {
     if (!window.includeFuel) return false
-    if (window.kind == PeriodReportKind.WEEK) {
-        return weekNumber == window.weekNumber && year == window.weekYear
-    }
-    val start = window.start ?: return window.kind == PeriodReportKind.ALL
-    val end = window.end ?: start
-    val rowStart = parseIsoDate(weekStartDate) ?: return false
-    val rowEnd = parseIsoDate(weekEndDate) ?: rowStart
-    return !rowEnd.isBefore(start) && !rowStart.isAfter(end)
+    return window.containsIso(businessDate)
+}
+
+/** Loads, fuel and maintenance by business date inside the window; open window = everything (ALL). */
+@Suppress("ReturnCount")
+internal fun PeriodReportWindow.containsIso(iso: String?): Boolean {
+    val day = parseIsoDate(iso) ?: return start == null && kind != PeriodReportKind.WEEK
+    val from = start ?: return true
+    val to = end ?: from
+    return !day.isBefore(from) && !day.isAfter(to)
 }
 
 internal fun MiscExpense.belongsTo(window: PeriodReportWindow): Boolean {

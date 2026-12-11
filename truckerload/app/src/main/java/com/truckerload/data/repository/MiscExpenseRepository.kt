@@ -28,9 +28,9 @@ class MiscExpenseRepository(
 
     suspend fun upsert(expense: MiscExpense) = withContext(Dispatchers.IO) {
         if (expense.id > 0) {
-            val previous = dao.getById(expense.id)?.receiptPhotoPath
-            if (!previous.isNullOrBlank() && previous != expense.receiptPhotoPath) {
-                MiscExpenseReceiptStore.deleteIfManaged(appContext, previous)
+            val previous = dao.getById(expense.id)?.toDomain()?.receiptFileName
+            if (!previous.isNullOrBlank() && previous != expense.receiptFileName) {
+                MiscExpenseReceiptStore.deleteByName(appContext, previous)
             }
         }
         dao.upsert(expense.toEntity())
@@ -39,9 +39,9 @@ class MiscExpenseRepository(
     }
 
     suspend fun delete(id: Int) = withContext(Dispatchers.IO) {
-        val previous = dao.getById(id)?.receiptPhotoPath
+        val previous = dao.getById(id)?.toDomain()?.receiptFileName
         dao.deleteById(id)
-        MiscExpenseReceiptStore.deleteIfManaged(appContext, previous)
+        MiscExpenseReceiptStore.deleteByName(appContext, previous)
         effects.onBackupWorthyWrite()
         effects.onDataChanged()
     }

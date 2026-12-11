@@ -2,7 +2,6 @@ package com.truckerload.presentation.screens.maintenance
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -14,9 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,12 +28,14 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.maintenance.MaintenanceVisits
 import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.components.CameraPermissionDeniedPanel
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.contentUri
+import com.truckerload.utils.MaintenancePhotoStore
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,33 +44,38 @@ fun MaintenanceScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val viewModel: MaintenanceViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // A photo shared to Maintenance is only stored: it opens a new visit with the picture attached.
     ShareHandoffEffect(ShareImportDestination.MAINTENANCE) { files ->
-        val uri = files.firstOrNull()?.contentUri(context) ?: return@ShareHandoffEffect
-        viewModel.processReceiptPhoto(uri)
+        val uris = files.mapNotNull { it.contentUri(context) }
+        if (uris.isEmpty()) return@ShareHandoffEffect
+        viewModel.attachSharedPhotos(uris)
     }
 
-    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
-    var pendingCameraFile by remember { mutableStateOf<File?>(null) }
+    // "Done" tapped on a reminder notification opens this screen with the service sheet.
+    val doneRequest by MaintenanceDoneRequests.requests.collectAsStateWithLifecycle()
+    LaunchedEffect(doneRequest) { doneRequest?.let(viewModel::openDone) }
+    val quickTitles = QuickReminder.entries.associateWith { quickTitle(it) }
 
+    var pendingCameraPath by rememberSaveable { mutableStateOf<String?>(null) }
     val takePictureLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture(),
     ) { success ->
-        val uri = pendingCameraUri
-        pendingCameraUri = null
-        if (success && uri != null) {
-            viewModel.processReceiptPhoto(uri, deleteAfterCopy = pendingCameraFile)
-        } else {
-            pendingCameraFile?.delete()
-        }
-        pendingCameraFile = null
+        val path = pendingCameraPath
+        pendingCameraPath = null
+        if (path != null) viewModel.attachCapturedPhoto(File(path), success)
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent(),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.processReceiptPhoto(uri)
-        }
+        ActivityResultContracts.GetMultipleContents(),
+    ) { uris ->
+        if (uris.isNotEmpty()) viewModel.attachPickedPhotos(uris) else viewModel.dismissPhotoSource()
+    }
+
+    fun startCamera() {
+        val file = MaintenancePhotoStore.createCameraCaptureFile(context)
+        pendingCameraPath = file.absolutePath
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        takePictureLauncher.launch(uri)
     }
 
     var cameraDenied by remember { mutableStateOf(false) }
@@ -76,41 +84,19 @@ fun MaintenanceScreen(onBack: () -> Unit) {
     ) { granted ->
         if (granted) {
             cameraDenied = false
-            val file = createTempReceiptFile(context.cacheDir)
-            pendingCameraFile = file
-            val uri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                file,
-            )
-            pendingCameraUri = uri
-            takePictureLauncher.launch(uri)
+            startCamera()
         } else {
             cameraDenied = true
         }
     }
 
     fun launchCamera() {
-        viewModel.dismissReceiptSourcePicker()
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
-        if (granted) {
-            val file = createTempReceiptFile(context.cacheDir)
-            pendingCameraFile = file
-            val uri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                file,
-            )
-            pendingCameraUri = uri
-            takePictureLauncher.launch(uri)
-        } else {
-            permissionLauncher.launch(Manifest.permission.CAMERA)
-        }
+        if (granted) startCamera() else permissionLauncher.launch(Manifest.permission.CAMERA)
     }
 
     fun launchGallery() {
-        viewModel.dismissReceiptSourcePicker()
         galleryLauncher.launch("image/*")
     }
 
@@ -133,34 +119,102 @@ fun MaintenanceScreen(onBack: () -> Unit) {
                 CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
             }
             MaintenanceReminderHost(taskSaved = viewModel.taskSaved)
+            MaintenanceSummaryRow(
+                activeProgress = uiState.activeProgress,
+                archive = uiState.archive,
+                photos = uiState.visitPhotos,
+                onUpdateOdometer = viewModel::openOdometer,
+            )
             MaintenanceTasksSection(
                 activeProgress = uiState.activeProgress,
-                completedTasks = uiState.completedTasks,
-                onAddTask = viewModel::openAddTask,
-                onCompleteTask = viewModel::completeTask,
+                onAddTask = { viewModel.openAddTask() },
+                onQuickAdd = { quick -> viewModel.openAddTask(quick, quickTitles.getValue(quick)) },
+                onCompleteTask = viewModel::openDone,
+                onEditTask = viewModel::openEditTask,
+                onSnoozeTask = viewModel::snoozeTask,
                 onDeleteTask = viewModel::requestDeleteTask,
             )
             MaintenanceArchiveSection(
                 archive = uiState.archive,
-                isProcessingPhoto = uiState.isProcessingPhoto,
+                photos = uiState.visitPhotos,
+                filter = uiState.historyFilter,
+                onFilter = viewModel::setHistoryFilter,
                 onAddArchive = viewModel::openAddArchive,
+                onOpenVisit = viewModel::openVisitDetail,
+                onEditVisit = viewModel::openEditVisit,
                 onDeleteVisit = viewModel::requestDeleteVisit,
-                onOpenPhoto = viewModel::openReceiptViewer,
             )
+            if (uiState.photoFailed) {
+                Text(
+                    text = stringResource(R.string.maintenance_photo_failed),
+                    color = com.truckerload.presentation.theme.LocalTruckColors.current.AccentExpense,
+                )
+            }
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
-    if (uiState.showReceiptSourcePicker) {
-        ReceiptSourceDialog(
-            onDismiss = viewModel::dismissReceiptSourcePicker,
+    if (uiState.showPhotoSource) {
+        PhotoSourceDialog(
+            onDismiss = viewModel::dismissPhotoSource,
             onCamera = { launchCamera() },
             onGallery = { launchGallery() },
         )
     }
 
+    MaintenanceSheets(uiState = uiState, viewModel = viewModel)
+
+    uiState.viewer?.let { viewer ->
+        val photos = remember(uiState.archive, uiState.visitPhotos, viewer.visitCreatedAt) {
+            MaintenanceVisits.group(uiState.archive, uiState.visitPhotos)
+                .filter { it.createdAt == viewer.visitCreatedAt }
+                .flatMap { it.photos }
+        }
+        if (photos.isEmpty()) {
+            LaunchedEffect(Unit) { viewModel.dismissPhotoViewer() }
+        } else {
+            MaintenancePhotoViewer(
+                photos = photos,
+                startPath = viewer.startPath,
+                onDelete = viewModel::requestDeletePhoto,
+                onDismiss = viewModel::dismissPhotoViewer,
+            )
+        }
+    }
+
+    uiState.pendingDelete?.let { pending ->
+        MaintenanceDeleteConfirm(
+            pending = pending,
+            onConfirm = viewModel::confirmPendingDelete,
+            onDismiss = viewModel::dismissPendingDelete,
+        )
+    }
+}
+
+@Suppress("LongMethod")
+@Composable
+private fun MaintenanceSheets(uiState: MaintenanceUiState, viewModel: MaintenanceViewModel) {
+    uiState.detailVisit?.let { createdAt ->
+        val visits = remember(uiState.archive, uiState.visitPhotos) {
+            MaintenanceVisits.group(uiState.archive, uiState.visitPhotos)
+        }
+        val visit = visits.firstOrNull { it.createdAt == createdAt }
+        if (visit == null) {
+            LaunchedEffect(createdAt) { viewModel.dismissVisitDetail() }
+        } else {
+            VisitDetailScreen(
+                visit = visit,
+                allVisits = visits,
+                onDismiss = viewModel::dismissVisitDetail,
+                onEdit = { viewModel.openEditVisit(visit.ids) },
+                onDelete = { viewModel.requestDeleteVisit(visit.ids) },
+                onAddPhoto = { viewModel.openPhotoSource(PhotoTarget.Visit(visit.createdAt)) },
+                onOpenPhoto = { path -> viewModel.openPhotoViewer(visit.createdAt, path) },
+            )
+        }
+    }
     if (uiState.showAddTask) {
-        AddTaskDialog(
+        TaskSheet(
             draft = uiState.taskDraft,
             isSaving = uiState.isSaving,
             errorKey = uiState.errorMessage,
@@ -169,32 +223,38 @@ fun MaintenanceScreen(onBack: () -> Unit) {
             onSave = viewModel::saveTask,
         )
     }
-
     if (uiState.showAddArchive) {
-        AddArchiveDialog(
+        VisitSheet(
             draft = uiState.archiveDraft,
             isSaving = uiState.isSaving,
-            isProcessingPhoto = uiState.isProcessingPhoto,
             errorKey = uiState.errorMessage,
             onDismiss = viewModel::dismissAddArchive,
             onChange = viewModel::updateArchiveDraft,
             onSave = viewModel::saveArchive,
-            onScanPhoto = viewModel::openReceiptSourcePicker,
+            onAddPhoto = { viewModel.openPhotoSource(PhotoTarget.NewVisitForm) },
+            onRemovePhoto = viewModel::removeDraftPhoto,
         )
     }
-
-    uiState.viewingReceiptPath?.let { path ->
-        ReceiptPhotoViewerDialog(
-            path = path,
-            onDismiss = viewModel::dismissReceiptViewer,
+    uiState.doneDraft?.let { draft ->
+        DoneSheet(
+            draft = draft,
+            isSaving = uiState.isSaving,
+            errorKey = uiState.errorMessage,
+            onDismiss = viewModel::dismissDone,
+            onChange = viewModel::updateDoneDraft,
+            onSave = viewModel::saveDone,
+            onAddPhoto = { viewModel.openPhotoSource(PhotoTarget.DoneForm) },
+            onRemovePhoto = viewModel::removeDraftPhoto,
         )
     }
-
-    uiState.pendingDelete?.let { pending ->
-        MaintenanceDeleteConfirm(
-            pending = pending,
-            onConfirm = viewModel::confirmPendingDelete,
-            onDismiss = viewModel::dismissPendingDelete,
+    uiState.odometerDraft?.let { draft ->
+        OdometerSheet(
+            draft = draft,
+            isSaving = uiState.isSaving,
+            errorKey = uiState.errorMessage,
+            onDismiss = viewModel::dismissOdometer,
+            onChange = viewModel::updateOdometerDraft,
+            onSave = viewModel::saveOdometer,
         )
     }
 }

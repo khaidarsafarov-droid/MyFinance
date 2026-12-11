@@ -22,12 +22,12 @@ import com.truckerload.domain.model.MaintenanceTask
 import com.truckerload.sync.MaintenanceAlarmStore.PendingAction
 import com.truckerload.sync.MaintenanceAlarmStore.UserAlarms
 import com.truckerload.utils.DirectBoot
-import java.time.Instant
-import java.time.ZoneId
-import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZoneId
+import java.util.concurrent.Executors
 
 /**
  * Keeps Room reminders, exact alarms, and the WorkManager safety net on the same schedule.
@@ -172,7 +172,6 @@ object MaintenanceReminderCoordinator {
         }
         val zone = ZoneId.systemDefault()
         val now = System.currentTimeMillis()
-        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         var tasks = runBlocking { db.maintenanceDao().getAllTasksOnce() }.map { it.toDomain() }
         var states = saved.states.toMutableMap()
         for (action in saved.pending) {
@@ -185,7 +184,7 @@ object MaintenanceReminderCoordinator {
                 states[task.id] = MaintenanceReminderPlanner.afterSnooze(state, action.atMillis, zone, quiet)
             } else {
                 val estimated = runBlocking {
-                    MaintenanceMileageQuery.progress(db.loadDao(), task, today)
+                    MaintenanceMileageQuery.progressAll(db, listOf(task), action.atMillis, zone).first()
                 }.estimatedOdometer
                 val (updated, nextState) = MaintenanceReminderPlanner.afterDone(
                     task = task,
@@ -199,12 +198,10 @@ object MaintenanceReminderCoordinator {
                 states[task.id] = nextState
             }
         }
-        // One SQL sum per mileage task. Alarms and boot no longer read every load.
+        // SQL sums only. A mileage reminder that also has a date is due by whichever comes first.
         val milesDue = runBlocking {
-            tasks.filter { it.reminderType == MaintenanceReminderType.MILES }
-                .associate { task ->
-                    task.id to MaintenanceMileageQuery.progress(db.loadDao(), task, today).isDue
-                }
+            val milesTasks = tasks.filter { it.reminderType == MaintenanceReminderType.MILES && !it.isCompleted }
+            MaintenanceMileageQuery.progressAll(db, milesTasks, now, zone).associate { it.task.id to it.isDue }
         }
         val evaluation = MaintenanceReminderPlanner.evaluate(
             tasks = tasks,

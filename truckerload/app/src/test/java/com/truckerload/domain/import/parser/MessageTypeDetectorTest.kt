@@ -60,4 +60,15 @@ class MessageTypeDetectorTest {
         """.trimIndent()
         assertEquals(ImportMessageType.TELEGRAM_JSON, detector.detect(json))
     }
+
+    @Test
+    fun detect_sentenceWithCommaIsNotCsv() {
+        assertTrue(detector.detect("Trip rate for this date, confirmed") != ImportMessageType.CSV)
+        assertTrue(detector.detect("Trip rate, date, ok") != ImportMessageType.CSV)
+    }
+
+    @Test
+    fun detect_shortDatedCsvWithLeadingBlankLine() {
+        assertEquals(ImportMessageType.CSV, detector.detect("\ntrip_id;date;total_rate\nT-1;2026-03-01;1500"))
+    }
 }

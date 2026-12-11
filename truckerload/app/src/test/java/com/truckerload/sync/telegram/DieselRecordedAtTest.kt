@@ -2,6 +2,8 @@ package com.truckerload.sync.telegram
 
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.DieselJournalFilter
+import com.truckerload.domain.money.Money
+import com.truckerload.domain.money.UnitPrice
 import com.truckerload.domain.week.WeekStartRebinder
 import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.utils.dateStringToStartOfDayMillis
@@ -11,8 +13,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.truckerload.domain.money.Money
-import com.truckerload.domain.money.UnitPrice
 
 class DieselRecordedAtTest {
 
@@ -46,7 +46,7 @@ class DieselRecordedAtTest {
             DieselJournalFilter.forWeek(listOf(fill), todayWeek, todayYear).isEmpty(),
         )
         val (start, end, _) = getWeekRange(receiptWeek, receiptYear, WeekStartRuntime.diesel)
-        assertTrue(WeekStartRebinder.dieselIsoInRange(recorded, start, end))
+        assertTrue(WeekStartRebinder.dieselIsoInRange(fill, start, end))
     }
 
     @Test
