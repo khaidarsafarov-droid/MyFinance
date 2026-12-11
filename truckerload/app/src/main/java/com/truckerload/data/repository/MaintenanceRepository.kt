@@ -1,12 +1,16 @@
 package com.truckerload.data.repository
 
+import androidx.room.withTransaction
 import com.truckerload.data.local.AppDatabase
+import com.truckerload.data.local.entities.MaintenancePhotoEntity
 import com.truckerload.data.local.toDomain
 import com.truckerload.data.local.toEntity
+import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import com.truckerload.domain.maintenance.MaintenanceProgressCalculator
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceProgress
 import com.truckerload.domain.model.MaintenanceTask
+import com.truckerload.domain.model.MaintenanceVisitPhoto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -86,13 +90,86 @@ class MaintenanceRepository(private val db: AppDatabase, private val effects: Jo
 
     suspend fun deleteArchives(ids: List<Long>) {
         if (ids.isEmpty()) return
-        val photoPaths = ids.mapNotNull { id ->
-            dao.getArchiveById(id)?.photoPath?.takeIf { it.isNotBlank() }
-        }.distinct()
-        ids.forEach { dao.deleteArchive(it) }
-        photoPaths.forEach { path ->
+        val rows = ids.mapNotNull { id -> dao.getArchiveById(id) }
+        val legacyPaths = rows.flatMap { MaintenancePhotoPaths.split(it.photoPath) }.distinct()
+        val visitKeys = rows.map { it.createdAt }.distinct()
+        val photoPaths = mutableListOf<String>()
+        db.withTransaction {
+            ids.forEach { dao.deleteArchive(it) }
+            // A visit's attached photos go with its last item.
+            visitKeys.filter { dao.countArchiveByCreatedAt(it) == 0 }.forEach { createdAt ->
+                photoPaths += dao.getPhotosForVisit(createdAt).map { it.path }
+                dao.deletePhotosForVisit(createdAt)
+            }
+        }
+        (legacyPaths + photoPaths).distinct().forEach { path ->
             runCatching { java.io.File(path).delete() }
         }
+        scheduleAutoBackup()
+    }
+
+    /**
+     * Saves an edited visit: its old item rows are replaced by [entries] in one transaction.
+     * Photos stay untouched because they are keyed by the visit's createdAt, which [entries] keep.
+     */
+    suspend fun replaceVisit(oldIds: List<Long>, entries: List<MaintenanceArchiveEntry>) {
+        if (entries.isEmpty()) return
+        db.withTransaction {
+            oldIds.forEach { dao.deleteArchive(it) }
+            dao.insertArchives(entries.map { it.copy(id = 0).toEntity() })
+        }
+        scheduleAutoBackup()
+    }
+
+    /** Saves a new visit with its items and already-copied photos in one transaction. */
+    suspend fun addVisit(entries: List<MaintenanceArchiveEntry>, photoPaths: List<String>) {
+        if (entries.isEmpty()) return
+        val createdAt = entries.first().createdAt
+        val now = System.currentTimeMillis()
+        db.withTransaction {
+            dao.insertArchives(entries.map { it.copy(id = 0).toEntity() })
+            if (photoPaths.isNotEmpty()) {
+                dao.insertPhotos(
+                    photoPaths.map { MaintenancePhotoEntity(visitCreatedAt = createdAt, path = it, addedAt = now) },
+                )
+            }
+        }
+        scheduleAutoBackup()
+    }
+
+    fun watchVisitPhotos(): Flow<List<MaintenanceVisitPhoto>> =
+        dao.watchPhotos().map { list -> list.map { it.toDomain() } }.flowOn(Dispatchers.IO)
+
+    /** Attaches an already-copied [path] to the visit identified by [visitCreatedAt]. */
+    suspend fun addVisitPhoto(visitCreatedAt: Long, path: String): Long {
+        val id = dao.insertPhoto(
+            MaintenancePhotoEntity(
+                visitCreatedAt = visitCreatedAt,
+                path = path,
+                addedAt = System.currentTimeMillis(),
+            ),
+        )
+        scheduleAutoBackup()
+        return id
+    }
+
+    /** Removes one photo from its visit and deletes the file. The visit and its items stay. */
+    suspend fun deleteVisitPhoto(photo: MaintenanceVisitPhoto) {
+        db.withTransaction {
+            val id = photo.id
+            if (id != null) {
+                dao.deletePhoto(id)
+            } else {
+                // Legacy storage: the row's photoPath lists one or more paths, one per line.
+                dao.getArchiveByCreatedAt(photo.visitCreatedAt).forEach { row ->
+                    val paths = MaintenancePhotoPaths.split(row.photoPath)
+                    if (photo.path in paths) {
+                        dao.updateArchivePhotoPath(row.id, MaintenancePhotoPaths.join(paths - photo.path))
+                    }
+                }
+            }
+        }
+        runCatching { java.io.File(photo.path).delete() }
         scheduleAutoBackup()
     }
 

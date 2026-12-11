@@ -132,6 +132,7 @@ object BackupDataCodec {
         "diesel",
         "maintenanceTasks",
         "maintenanceArchive",
+        "maintenancePhotos",
         "miscExpenses",
         "perDiemOverrides",
         "photos",

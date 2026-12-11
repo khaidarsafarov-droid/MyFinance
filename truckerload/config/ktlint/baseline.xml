@@ -28,34 +28,39 @@
     </file>
     <file name="src/main/java/com/truckerload/data/backup/BackupMaintenanceModels.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-    </file>
+            <error line="70" column="5" source="standard:class-signature" />
+        <error line="71" column="5" source="standard:class-signature" />
+        <error line="72" column="5" source="standard:class-signature" />
+        <error line="73" column="5" source="standard:class-signature" />
+        <error line="73" column="27" source="standard:class-signature" />
+</file>
     <file name="src/main/java/com/truckerload/data/backup/BackupPrefsApplier.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/main/java/com/truckerload/data/backup/BackupRoomApplier.kt">
-        <error line="72" column="9" source="standard:function-signature" />
         <error line="73" column="9" source="standard:function-signature" />
         <error line="74" column="9" source="standard:function-signature" />
-        <error line="74" column="38" source="standard:function-signature" />
-        <error line="124" column="58" source="standard:function-signature" />
-        <error line="133" column="43" source="standard:wrapping" />
-        <error line="135" column="13" source="standard:wrapping" />
-        <error line="140" column="57" source="standard:function-signature" />
+        <error line="75" column="9" source="standard:function-signature" />
+        <error line="75" column="38" source="standard:function-signature" />
+        <error line="126" column="58" source="standard:function-signature" />
+        <error line="135" column="43" source="standard:wrapping" />
+        <error line="137" column="13" source="standard:wrapping" />
+        <error line="145" column="57" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/backup/BackupSnapshotBuilder.kt">
-        <error line="47" column="60" source="standard:function-signature" />
-        <error line="49" column="1" source="standard:indent" />
-        <error line="50" column="1" source="standard:indent" />
-        <error line="51" column="1" source="standard:indent" />
-        <error line="52" column="1" source="standard:indent" />
-        <error line="53" column="1" source="standard:indent" />
-        <error line="54" column="1" source="standard:indent" />
-        <error line="55" column="1" source="standard:indent" />
+        <error line="57" column="60" source="standard:function-signature" />
+        <error line="59" column="1" source="standard:indent" />
+        <error line="60" column="1" source="standard:indent" />
+        <error line="61" column="1" source="standard:indent" />
+        <error line="62" column="1" source="standard:indent" />
+        <error line="63" column="1" source="standard:indent" />
+        <error line="64" column="1" source="standard:indent" />
+        <error line="65" column="1" source="standard:indent" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/AppDatabase.kt">
-        <error line="95" column="21" source="standard:property-naming" />
-        <error line="173" column="68" source="standard:function-expression-body" />
-        <error line="206" column="54" source="standard:function-signature" />
+        <error line="97" column="21" source="standard:property-naming" />
+        <error line="175" column="68" source="standard:function-expression-body" />
+        <error line="208" column="54" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/CrowdRateMapper.kt">
         <error line="22" column="99" source="standard:function-signature" />
@@ -133,10 +138,10 @@
     </file>
     <file name="src/main/java/com/truckerload/data/local/MaintenanceMapper.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="10" column="56" source="standard:function-signature" />
-        <error line="28" column="56" source="standard:function-signature" />
-        <error line="45" column="67" source="standard:function-signature" />
-        <error line="57" column="67" source="standard:function-signature" />
+        <error line="12" column="56" source="standard:function-signature" />
+        <error line="30" column="56" source="standard:function-signature" />
+        <error line="47" column="67" source="standard:function-signature" />
+        <error line="59" column="67" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/MigrationHelpers.kt">
         <error line="36" column="5" source="standard:function-signature" />
@@ -670,10 +675,10 @@
         <error line="38" column="44" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/MaintenanceRepository.kt">
-        <error line="20" column="5" source="standard:class-signature" />
-        <error line="21" column="5" source="standard:class-signature" />
-        <error line="21" column="78" source="standard:class-signature" />
-        <error line="26" column="52" source="standard:function-signature" />
+        <error line="24" column="5" source="standard:class-signature" />
+        <error line="25" column="5" source="standard:class-signature" />
+        <error line="25" column="78" source="standard:class-signature" />
+        <error line="30" column="52" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/MiscExpenseRepository.kt">
         <error line="16" column="5" source="standard:class-signature" />
@@ -1057,12 +1062,13 @@
         <error line="230" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
     <file name="src/main/java/com/truckerload/domain/maintenance/MaintenanceVisits.kt">
-        <error line="19" column="80" source="standard:function-signature" />
-        <error line="35" column="9" source="standard:class-signature" />
-        <error line="36" column="9" source="standard:class-signature" />
-        <error line="37" column="9" source="standard:class-signature" />
-        <error line="37" column="29" source="standard:class-signature" />
-    </file>
+        <error line="53" column="9" source="standard:class-signature" />
+        <error line="54" column="9" source="standard:class-signature" />
+        <error line="54" column="29" source="standard:class-signature" />
+            <error line="27" column="9" source="standard:function-signature" />
+        <error line="28" column="9" source="standard:function-signature" />
+        <error line="28" column="59" source="standard:function-signature" />
+</file>
     <file name="src/main/java/com/truckerload/domain/model/ActualFinishDate.kt">
         <error line="34" column="42" source="standard:function-signature" />
         <error line="37" column="41" source="standard:function-signature" />
@@ -2568,26 +2574,23 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/maintenance/MaintenanceDialogs.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="46" column="5" source="standard:function-signature" />
-        <error line="47" column="5" source="standard:function-signature" />
-        <error line="48" column="5" source="standard:function-signature" />
-        <error line="48" column="27" source="standard:function-signature" />
-        <error line="87" column="5" source="standard:function-signature" />
-        <error line="88" column="5" source="standard:function-signature" />
-        <error line="88" column="27" source="standard:function-signature" />
-        <error line="122" column="5" source="standard:function-signature" />
-        <error line="123" column="5" source="standard:function-signature" />
-        <error line="124" column="5" source="standard:function-signature" />
-        <error line="124" column="33" source="standard:function-signature" />
+        <error line="52" column="5" source="standard:function-signature" />
+        <error line="53" column="5" source="standard:function-signature" />
+        <error line="54" column="5" source="standard:function-signature" />
+        <error line="54" column="27" source="standard:function-signature" />
+        <error line="97" column="5" source="standard:function-signature" />
+        <error line="97" column="27" source="standard:function-signature" />
+        <error line="169" column="5" source="standard:function-signature" />
+        <error line="170" column="5" source="standard:function-signature" />
+        <error line="171" column="5" source="standard:function-signature" />
+        <error line="171" column="33" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/maintenance/MaintenanceDrafts.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="22" column="5" source="standard:class-signature" />
-        <error line="23" column="5" source="standard:class-signature" />
-        <error line="23" column="29" source="standard:class-signature" />
-        <error line="35" column="48" source="standard:function-signature" />
-        <error line="38" column="30" source="standard:function-signature" />
-        <error line="68" column="50" source="standard:function-signature" />
+        <error line="27" column="5" source="standard:class-signature" />
+        <error line="28" column="5" source="standard:class-signature" />
+        <error line="28" column="29" source="standard:class-signature" />
+        <error line="48" column="48" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/map/CrowdMapAggregator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -4681,7 +4684,7 @@
         <error line="38" column="43" source="standard:function-signature" />
     </file>
     <file name="src/test/java/com/truckerload/presentation/screens/maintenance/ArchiveDraftTest.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="6" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/test/java/com/truckerload/presentation/screens/map/CrowdMapAggregatorTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -4872,5 +4875,12 @@
         <error line="18" column="9" source="standard:function-signature" />
         <error line="18" column="47" source="standard:function-signature" />
         <error line="19" column="23" source="standard:function-signature" />
+    </file>
+    <file name="src/main/java/com/truckerload/domain/model/Maintenance.kt">
+        <error line="45" column="5" source="standard:class-signature" />
+        <error line="46" column="5" source="standard:class-signature" />
+        <error line="47" column="5" source="standard:class-signature" />
+        <error line="48" column="5" source="standard:class-signature" />
+        <error line="48" column="28" source="standard:class-signature" />
     </file>
 </baseline>

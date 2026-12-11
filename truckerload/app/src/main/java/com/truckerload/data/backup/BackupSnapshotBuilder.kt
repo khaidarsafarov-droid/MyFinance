@@ -10,6 +10,7 @@ import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PaycheckRepository
+import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceTask
 
@@ -24,7 +25,16 @@ object BackupSnapshotBuilder {
         val diesel = DieselRepository(db).getAllDieselOnce()
         val maintenanceDao = db.maintenanceDao()
         val tasks = maintenanceDao.getAllTasksOnce().map { it.toDomain() }
-        val archive = maintenanceDao.getAllArchiveOnce().map { it.toDomain() }
+        val storedPhotos = maintenanceDao.getAllPhotosOnce()
+        val archive = maintenanceDao.getAllArchiveOnce().map { it.toDomain() }.let { rows ->
+            // Same format as iOS: every row of a visit lists all of the visit's photos, one per line.
+            val byVisit = storedPhotos.groupBy { it.visitCreatedAt }
+            rows.map { row ->
+                val paths = MaintenancePhotoPaths.split(row.photoPath) +
+                    byVisit[row.createdAt].orEmpty().map { it.path }
+                row.copy(photoPath = MaintenancePhotoPaths.join(paths))
+            }
+        }
         val settings = exportSettings(app, accountId)
         return BackupData(
             schemaVersion = BackupSchema.CURRENT,

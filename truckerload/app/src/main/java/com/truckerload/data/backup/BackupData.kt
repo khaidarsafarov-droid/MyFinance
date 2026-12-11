@@ -29,6 +29,8 @@ data class BackupData(
     val diesel: List<Diesel> = emptyList(),
     val maintenanceTasks: List<BackupMaintenanceTask> = emptyList(),
     val maintenanceArchive: List<BackupMaintenanceArchive> = emptyList(),
+    /** Photos attached to service visits. Null = file predates the field. */
+    val maintenancePhotos: List<BackupMaintenancePhoto>? = null,
     val appSettings: BackupAppSettings? = null,
     /** Null = this file predates the field; restore keeps the local rows. */
     val miscExpenses: List<BackupMiscExpense>? = null,
