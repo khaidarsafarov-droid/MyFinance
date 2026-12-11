@@ -34,8 +34,13 @@ object DecimalInput {
 
     fun parseDetailed(raw: String?, kind: NumberKind): ParsedNumber? {
         if (raw == null) return null
-        var body = raw.trim()
-        if (body.isEmpty()) return null
+        var body = raw
+            .replace('\u00A0', ' ')
+            .replace('\u2009', ' ')
+            .replace('\u202F', ' ')
+            .replace('\u2212', '-')
+            .trim()
+        if (body.isEmpty() || body.contains('\n') || body.contains('\r')) return null
         body = stripEdgeCurrency(body)
         if (body.isEmpty()) return null
 
@@ -58,8 +63,8 @@ object DecimalInput {
         body = stripEdgeCurrency(body)
         if (body.isEmpty()) return null
 
-        if (body.any { it.isWhitespace() || it == '\u00A0' }) {
-            val parts = body.split(Regex("""\s+""")).filter { it.isNotEmpty() }
+        if (body.contains(' ')) {
+            val parts = body.split(' ').filter { it.isNotEmpty() }
             if (!isSpacedThousands(parts)) return null
             body = parts.joinToString("")
         }

@@ -39,8 +39,21 @@ object ParseConfidence {
         warnings: List<String> = emptyList(),
         hardReject: Boolean = false,
     ): ParseAssessment {
+        if (!confidence.isFinite()) {
+            return ParseAssessment(
+                confidence = 0.0,
+                decision = ReviewDecision.REJECT,
+                uncertainFields = uncertainFields,
+                warnings = warnings,
+            )
+        }
         val clamped = confidence.coerceIn(0.0, 1.0)
-        val decision = decide(clamped, hasParsedValue, hardReject)
+        val scored = decide(clamped, hasParsedValue, hardReject)
+        val decision = if (uncertainFields.isNotEmpty() && scored == ReviewDecision.AUTO_ACCEPT) {
+            ReviewDecision.NEEDS_REVIEW
+        } else {
+            scored
+        }
         return ParseAssessment(
             confidence = if (hasParsedValue) clamped else 0.0,
             decision = decision,
