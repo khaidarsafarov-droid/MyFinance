@@ -71,8 +71,11 @@ internal fun GoalPremiumTeaser(premium: GoalPremiumUi, modifier: Modifier = Modi
                 // Blur needs Android 12; the scrim keeps older phones from showing the numbers.
                 .background(brand.page.copy(alpha = teaserScrimAlpha()))
                 .clickable(role = Role.Button, onClickLabel = label, onClick = premium.onOpen),
-        )
-        TeaserPanel(label)
+            contentAlignment = Alignment.Center,
+        ) {
+            // The label sits inside the clickable scrim. A sibling drawn on top would eat the tap.
+            TeaserPanel(label)
+        }
     }
 }
 
