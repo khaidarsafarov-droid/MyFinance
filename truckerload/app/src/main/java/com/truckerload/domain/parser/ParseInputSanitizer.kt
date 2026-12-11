@@ -31,8 +31,9 @@ object ParseInputSanitizer {
     fun sanitize(raw: String?, maxChars: Int = MAX_SINGLE_DOC_CHARS): SanitizeResult {
         if (raw.isNullOrBlank()) return SanitizeResult.Rejected(RejectReason.EMPTY_OR_BLANK)
 
-        val wasTruncated = raw.length > maxChars
-        val bounded = if (wasTruncated) raw.substring(0, maxChars) else raw
+        val stripped = stripInvisibles(raw)
+        val wasTruncated = stripped.length > maxChars
+        val bounded = safePrefix(stripped, maxChars)
         if (isMostlyBinary(bounded)) {
             return SanitizeResult.Rejected(RejectReason.BINARY_GARBAGE)
         }
@@ -70,10 +71,39 @@ object ParseInputSanitizer {
     }
 
     private fun isMostlyBinary(text: String): Boolean {
-        val sampleLen = minOf(text.length, PRINTABLE_SAMPLE)
-        if (sampleLen == 0) return false
-        val printable = text.take(sampleLen).count { isAllowedChar(it) }
-        return printable.toDouble() / sampleLen < MIN_PRINTABLE_RATIO
+        if (text.isEmpty()) return false
+        return sampleWindows(text).any { window ->
+            val printable = window.count { isAllowedChar(it) }
+            printable.toDouble() / window.length < MIN_PRINTABLE_RATIO
+        }
+    }
+
+    private fun sampleWindows(text: String): List<String> {
+        val size = minOf(text.length, PRINTABLE_SAMPLE)
+        if (text.length <= size) return listOf(text)
+        val middle = (text.length - size) / 2
+        return listOf(
+            text.substring(0, size),
+            text.substring(middle, middle + size),
+            text.substring(text.length - size),
+        )
+    }
+
+    private fun safePrefix(text: String, maxChars: Int): String {
+        if (text.length <= maxChars) return text
+        var end = maxChars
+        if (end > 0 && text[end - 1].isHighSurrogate()) end -= 1
+        return text.substring(0, end)
+    }
+
+    /** Zero-width and soft hyphen characters are removed, not turned into spaces. */
+    private fun stripInvisibles(text: String): String {
+        if (text.none { it in INVISIBLES }) return text
+        return buildString(text.length) {
+            for (ch in text) {
+                if (ch !in INVISIBLES) append(ch)
+            }
+        }
     }
 
     private fun scrubControls(text: String): String = buildString(text.length) {
@@ -85,6 +115,8 @@ object ParseInputSanitizer {
             }
         }
     }
+
+    private val INVISIBLES = setOf('\u200B', '\u200C', '\u200D', '\uFEFF', '\u2060', '\u00AD')
 
     private fun isAllowedChar(ch: Char): Boolean {
         if (ch == '\n' || ch == '\r' || ch == '\t') return true
