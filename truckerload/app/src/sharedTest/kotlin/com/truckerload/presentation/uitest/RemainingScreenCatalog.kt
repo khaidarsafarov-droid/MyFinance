@@ -148,6 +148,7 @@ object RemainingScreenCatalog {
                 AccountantExportSection.DIESEL,
                 AccountantExportSection.PER_DIEM,
                 AccountantExportSection.MAINTENANCE,
+                AccountantExportSection.OTHER_EXPENSES,
             ),
             sent,
         )
