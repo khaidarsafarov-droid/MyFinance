@@ -22,6 +22,11 @@ data class TaxIncome(
     val loadPenaltiesCents: Long = 0L,
 )
 
+/** Paychecks that land in a different year on Taxes (cash basis) than on Salary. */
+data class YearShifts(val movedInCount: Int, val movedInCents: Long, val movedOutCount: Int, val movedOutCents: Long) {
+    val isEmpty: Boolean get() = movedInCount == 0 && movedOutCount == 0
+}
+
 /** Deductions of a tax year, from [FinanceMetrics] (fuel fillDate, maintenance serviceDate, expenses status none). */
 data class TaxDeductions(val fuelCents: Long, val maintenanceCents: Long, val otherExpensesCents: Long) {
     val totalCents: Long get() = fuelCents + maintenanceCents + otherExpensesCents
@@ -29,8 +34,26 @@ data class TaxDeductions(val fuelCents: Long, val maintenanceCents: Long, val ot
 
 object TaxIncomeRules {
 
-    /** Paycheck tax date. Stage 1: the work-week END date (same as Salary). */
-    fun paycheckTaxDate(p: FinPaycheck): String = p.weekEndDate
+    /** Cash basis: deposit date, else settlement date, else work-week end ([FinPaycheck.taxDate]). */
+    fun paycheckTaxDate(p: FinPaycheck): String = p.taxDate
+
+    /**
+     * Paychecks whose tax year differs from their Salary (week-end) year, seen from [year]:
+     * [movedOut] = Salary puts them in [year], Taxes in another year; [movedIn] = the reverse.
+     */
+    fun yearShifts(records: FinanceRecords, year: Int): YearShifts {
+        val prefix = "%04d-".format(year)
+        val out = records.paychecks.filter { it.weekEndDate.startsWith(prefix) && !it.taxDate.startsWith(prefix) }
+        val inn = records.paychecks.filter { !it.weekEndDate.startsWith(prefix) && it.taxDate.startsWith(prefix) }
+        return YearShifts(
+            movedInCount = inn.size,
+            movedInCents = inn.sumOf { it.incomeBasisCents() },
+            movedOutCount = out.size,
+            movedOutCents = out.sumOf { it.incomeBasisCents() },
+        )
+    }
+
+    private fun FinPaycheck.incomeBasisCents(): Long = grossCents?.takeIf { it > 0L } ?: netCents
 
     fun yearWindow(year: Int): DateWindow {
         val first = LocalDate.of(year, 1, 1)

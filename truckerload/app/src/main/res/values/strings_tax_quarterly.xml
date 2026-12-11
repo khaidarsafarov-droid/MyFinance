@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taxes stage 2: quarterly plan, payments, cash-basis note, export (shared spec with iOS). -->
+<resources>
+    <string name="tax_plan_title">Quarterly payments %1$d (1040-ES)</string>
+    <string name="tax_plan_mode_actual">This year so far</string>
+    <string name="tax_plan_mode_safe">Safe harbor (last year)</string>
+    <string name="tax_plan_status_paid">Paid</string>
+    <string name="tax_plan_status_due">Due</string>
+    <string name="tax_plan_status_past_due">Past due</string>
+    <string name="tax_plan_status_upcoming">Upcoming</string>
+    <string name="tax_plan_status_not_required">Not needed</string>
+    <string name="tax_plan_next">Next: Q%1$d · %2$s by %3$s</string>
+    <string name="tax_plan_all_paid">All set: nothing owed for now.</string>
+    <string name="tax_plan_paid_of">Paid %1$s of %2$s</string>
+    <string name="tax_plan_not_required">Expected tax is under $1,000, so quarterly payments are not required.</string>
+    <string name="tax_plan_missing_prior">To use safe harbor, enter your total tax for %1$d.</string>
+    <string name="tax_plan_set_prior">Enter last year\'s tax</string>
+    <string name="tax_plan_safe_hint">Safe harbor: paying %1$d%% of last year\'s tax (%2$d%% if AGI was over $150,000) avoids the underpayment penalty.</string>
+    <string name="tax_plan_record">Record payment</string>
+    <string name="tax_payment_title">Record payment · %1$d</string>
+    <string name="tax_payment_quarter">Quarter</string>
+    <string name="tax_payment_amount">Amount, $</string>
+    <string name="tax_payment_date">Paid on (YYYY-MM-DD)</string>
+    <string name="tax_payment_note">Confirmation # (optional)</string>
+    <string name="tax_payment_invalid">Enter an amount and a past date like 2026-04-15.</string>
+    <string name="tax_payment_save">Save payment</string>
+    <string name="tax_payment_delete">Delete</string>
+    <string name="tax_payment_row">Q%1$d · %2$s · %3$s</string>
+    <string name="tax_payments_recorded">Payments for %1$d</string>
+    <string name="tax_profile_quarterly">Quarterly payments</string>
+    <string name="tax_profile_prior_tax">Total tax for %1$d, $</string>
+    <string name="tax_profile_high_agi">AGI over $150,000 in %1$d</string>
+    <string name="tax_shift_out">Cash basis vs Salary · paychecks counted after %3$d: %1$d (%2$s)</string>
+    <string name="tax_shift_in">Cash basis vs Salary · paychecks counted in %3$d: %1$d (%2$s)</string>
+    <string name="tax_per_diem_edit">Edit days</string>
+    <string name="tax_send_section_other">Other expenses</string>
+    <string name="workbook_sheet_paychecks">Paychecks</string>
+    <string name="workbook_col_deposit">Deposit date</string>
+    <string name="workbook_col_settlement">Settlement date</string>
+    <string name="workbook_col_tax_date">Tax date</string>
+    <string name="workbook_col_gross">Gross, USD</string>
+    <string name="workbook_col_net">Net, USD</string>
+    <string name="workbook_paycheck_count">Paychecks</string>
+    <string name="workbook_paycheck_gross_total">Paycheck gross total, USD</string>
+    <string name="workbook_col_source">Source</string>
+    <string name="workbook_source_load">Load</string>
+    <string name="workbook_source_manual">Manual</string>
+    <string name="workbook_misc_deductible_total">TOTAL deductible (my cost only)</string>
+    <string name="workbook_estimated_tax">Estimated tax for the year, USD</string>
+    <string name="workbook_payments_header">Quarterly payments (1040-ES)</string>
+    <string name="workbook_col_quarter">Quarter</string>
+    <string name="workbook_col_paid_date">Paid on</string>
+    <string name="workbook_col_confirmation">Confirmation</string>
+    <string name="workbook_payments_total">Total paid, USD</string>
+    <string name="workbook_reconciliation">Reconciliation with Salary</string>
+</resources>

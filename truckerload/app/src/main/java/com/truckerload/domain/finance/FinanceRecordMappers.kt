@@ -8,6 +8,7 @@ import com.truckerload.domain.model.Paycheck
 import com.truckerload.domain.model.effectiveFinishDate
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 /** App models -> [FinanceMetrics] inputs. Each record keeps its own business date. */
 object FinanceRecordMappers {
@@ -54,6 +55,11 @@ object FinanceRecordMappers {
             ?: Instant.ofEpochMilli(paycheck.payDateMillis).atZone(zone).toLocalDate().toString(),
         netCents = paycheck.netAmount.cents,
         grossCents = paycheck.grossAmount?.cents,
+        depositDate = paycheck.depositDate.takeIf { it > 0L }
+            ?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toString() },
+        // Stored at 12:00 UTC, so the UTC calendar day is the settlement day everywhere.
+        settlementDate = paycheck.settlementDate?.takeIf { it > 0L }
+            ?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString() },
     )
 
     fun records(

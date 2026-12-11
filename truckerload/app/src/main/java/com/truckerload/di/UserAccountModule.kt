@@ -5,6 +5,7 @@ import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.preferences.LastUsedDefaultsStore
 import com.truckerload.data.preferences.RpmThresholdsStore
 import com.truckerload.data.preferences.SelectedStateStore
+import com.truckerload.data.preferences.TaxProfileStore
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.AiRepository
 import com.truckerload.data.repository.AnalyticsRepository
@@ -18,6 +19,7 @@ import com.truckerload.data.repository.PaycheckRepository
 import com.truckerload.data.repository.PerDiemOverrideRepository
 import com.truckerload.data.repository.PhotoRepository
 import com.truckerload.data.repository.ScanRepository
+import com.truckerload.data.repository.TaxRepository
 import com.truckerload.data.repository.WeekRepository
 import com.truckerload.data.repository.account.AccountDeletionService
 import com.truckerload.data.repository.account.DriverProfessionalRepository
@@ -148,6 +150,10 @@ object UserAccountModule {
         val c = manager.require()
         return FinanceRecordsRepository(c.database, c.loadRepository, c.paycheckRepository, c.dieselRepository)
     }
+
+    @Provides
+    fun provideTaxRepository(manager: UserComponentManager, @ApplicationContext context: Context): TaxRepository =
+        TaxRepository(manager.require().database, TaxProfileStore(context))
 
     @Provides
     fun provideRegistrationService(manager: UserComponentManager): RegistrationService =

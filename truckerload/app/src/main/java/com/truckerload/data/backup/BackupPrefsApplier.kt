@@ -6,6 +6,7 @@ import com.truckerload.data.preferences.AccountIds
 import com.truckerload.data.preferences.AppLanguage
 import com.truckerload.data.preferences.AppThemeMode
 import com.truckerload.data.preferences.AuthStore
+import com.truckerload.data.preferences.RateMapPrefsStore
 import com.truckerload.data.preferences.RpmThresholdsStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
@@ -20,6 +21,14 @@ import com.truckerload.utils.AppLanguageManager
 
 /** Restores portable prefs from [BackupAppSettings] into the active account. */
 object BackupPrefsApplier {
+
+    /** Rate map choices; a file without `rateMapPrefs` keeps the local ones. */
+    fun applyRateMap(context: Context, prefs: BackupRateMapPrefs?) {
+        if (prefs == null) return
+        val app = context.applicationContext
+        val userId = AuthStore(app).currentUserIdOrNull() ?: return
+        RateMapPrefsStore(app, userId).update { prefs.toPrefs() }
+    }
 
     suspend fun apply(context: Context, settings: BackupAppSettings?) {
         if (settings == null) return

@@ -23,7 +23,7 @@
     <string name="tax_missing_gross_body">Agrega el bruto en esos pagos. El neto ya tiene descuentos y subestima el ingreso.</string>
     <string name="tax_missing_gross_toggle">Usar neto si falta el bruto</string>
     <string name="tax_missing_gross_excluded">No se cuenta como ingreso hasta que agregues el bruto o actives esto.</string>
-    <string name="tax_income_source_paychecks">Pagos: %1$d · bruto, por fecha de fin de semana</string>
+    <string name="tax_income_source_paychecks">Pagos: %1$d · bruto, por fecha de depósito</string>
     <string name="tax_income_source_loads">Cargas %1$s menos penalizaciones %2$s, por fecha de entrega</string>
     <string name="tax_w2_note">W-2 de empresa: tu empleador retiene el impuesto federal. Es un resumen para tus registros.</string>
     <string name="tax_w2_gross">Pago bruto: %1$s</string>

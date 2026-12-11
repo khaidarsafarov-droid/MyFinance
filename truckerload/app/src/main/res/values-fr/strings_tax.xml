@@ -23,7 +23,7 @@
     <string name="tax_missing_gross_body">Ajoutez le brut sur ces paies. Le net est après retenues et sous-estime le revenu.</string>
     <string name="tax_missing_gross_toggle">Utiliser le net si le brut manque</string>
     <string name="tax_missing_gross_excluded">Non compté dans le revenu tant que le brut manque ou que ceci est désactivé.</string>
-    <string name="tax_income_source_paychecks">Paies : %1$d · brut, par date de fin de semaine</string>
+    <string name="tax_income_source_paychecks">Paies : %1$d · brut, par date de dépôt</string>
     <string name="tax_income_source_loads">Chargements %1$s moins pénalités %2$s, par date de livraison</string>
     <string name="tax_w2_note">W-2 salarié : votre employeur retient l\'impôt fédéral. Ceci est un résumé pour vos dossiers.</string>
     <string name="tax_w2_gross">Salaire brut : %1$s</string>

@@ -517,8 +517,6 @@
 
     <string name="tax_title">Taxes</string>
     <string name="tax_disclaimer">Estimate only: federal income tax and self-employment tax for your filing status (no QBI deduction, credits, other income or state tax). Not a substitute for professional tax advice.</string>
-    <string name="tax_next_quarter">Next quarter: %1$s</string>
-    <string name="tax_in_days">In %1$d days</string>
     <string name="tax_income">Income</string>
     <string name="tax_deductions">Deductions</string>
     <string name="tax_diesel_deduction">Diesel: -%1$s</string>
@@ -534,7 +532,6 @@
     <string name="tax_half_se_deduction">Half of self-employment tax: -%1$s</string>
     <string name="tax_standard_deduction">Standard deduction (%1$s, %2$d): -%3$s</string>
     <string name="tax_table_year_note">IRS figures not out yet for %1$d; using %2$d.</string>
-    <string name="tax_due_today">Due today</string>
 
     <string name="forecast_above">Ahead of schedule! Gross income is $%1$.0f above expected</string>
     <string name="forecast_on_track">On track</string>

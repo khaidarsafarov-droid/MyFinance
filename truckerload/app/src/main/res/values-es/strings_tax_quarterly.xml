@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taxes stage 2: quarterly plan, payments, cash-basis note, export (shared spec with iOS). -->
+<resources>
+    <string name="tax_plan_title">Pagos trimestrales %1$d (1040-ES)</string>
+    <string name="tax_plan_mode_actual">Este año hasta hoy</string>
+    <string name="tax_plan_mode_safe">Safe harbor (año pasado)</string>
+    <string name="tax_plan_status_paid">Pagado</string>
+    <string name="tax_plan_status_due">Por pagar</string>
+    <string name="tax_plan_status_past_due">Vencido</string>
+    <string name="tax_plan_status_upcoming">Próximo</string>
+    <string name="tax_plan_status_not_required">No requerido</string>
+    <string name="tax_plan_next">Siguiente: Q%1$d · %2$s antes del %3$s</string>
+    <string name="tax_plan_all_paid">Todo listo: nada pendiente por ahora.</string>
+    <string name="tax_plan_paid_of">Pagado %1$s de %2$s</string>
+    <string name="tax_plan_not_required">El impuesto esperado es menor de $1,000: no se requieren pagos trimestrales.</string>
+    <string name="tax_plan_missing_prior">Ingresa tu impuesto total de %1$d para usar safe harbor.</string>
+    <string name="tax_plan_set_prior">Ingresar impuesto del año pasado</string>
+    <string name="tax_plan_safe_hint">Safe harbor: pagar el %1$d%% del impuesto del año pasado (%2$d%% si el AGI superó $150,000) evita la multa por pago insuficiente.</string>
+    <string name="tax_plan_record">Registrar pago</string>
+    <string name="tax_payment_title">Registrar pago · %1$d</string>
+    <string name="tax_payment_quarter">Trimestre</string>
+    <string name="tax_payment_amount">Monto, $</string>
+    <string name="tax_payment_date">Pagado el (AAAA-MM-DD)</string>
+    <string name="tax_payment_note">N.º de confirmación (opcional)</string>
+    <string name="tax_payment_invalid">Ingresa un monto y una fecha pasada, p. ej. 2026-04-15.</string>
+    <string name="tax_payment_save">Guardar pago</string>
+    <string name="tax_payment_delete">Eliminar</string>
+    <string name="tax_payment_row">Q%1$d · %2$s · %3$s</string>
+    <string name="tax_payments_recorded">Pagos de %1$d</string>
+    <string name="tax_profile_quarterly">Pagos trimestrales</string>
+    <string name="tax_profile_prior_tax">Impuesto total de %1$d, $</string>
+    <string name="tax_profile_high_agi">El AGI de %1$d superó $150,000</string>
+    <string name="tax_shift_out">Base de caja vs Salario · pagos contados después de %3$d: %1$d (%2$s)</string>
+    <string name="tax_shift_in">Base de caja vs Salario · pagos contados en %3$d: %1$d (%2$s)</string>
+    <string name="tax_per_diem_edit">Editar días</string>
+    <string name="tax_send_section_other">Otros gastos</string>
+    <string name="workbook_sheet_paychecks">Pagos</string>
+    <string name="workbook_col_deposit">Fecha de depósito</string>
+    <string name="workbook_col_settlement">Fecha de liquidación</string>
+    <string name="workbook_col_tax_date">Fecha fiscal</string>
+    <string name="workbook_col_gross">Bruto, USD</string>
+    <string name="workbook_col_net">Neto, USD</string>
+    <string name="workbook_paycheck_count">Pagos</string>
+    <string name="workbook_paycheck_gross_total">Bruto total de pagos, USD</string>
+    <string name="workbook_col_source">Origen</string>
+    <string name="workbook_source_load">Carga</string>
+    <string name="workbook_source_manual">Manual</string>
+    <string name="workbook_misc_deductible_total">TOTAL deducible (solo mis gastos)</string>
+    <string name="workbook_estimated_tax">Impuesto estimado del año, USD</string>
+    <string name="workbook_payments_header">Pagos trimestrales (1040-ES)</string>
+    <string name="workbook_col_quarter">Trimestre</string>
+    <string name="workbook_col_paid_date">Pagado el</string>
+    <string name="workbook_col_confirmation">Confirmación</string>
+    <string name="workbook_payments_total">Total pagado, USD</string>
+    <string name="workbook_reconciliation">Conciliación con Salario</string>
+</resources>
