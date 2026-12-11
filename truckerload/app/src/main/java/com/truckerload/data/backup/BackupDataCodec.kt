@@ -60,13 +60,21 @@ object BackupDataCodec {
         if (!root.isJsonObject || FORMAT_KEYS.none { root.asJsonObject.has(it) }) {
             throw BackupRestoreException.InvalidFormat()
         }
-        val obj = root.asJsonObject
+        val obj = root.asJsonObject.deepCopy()
         val hinted = schemaHint(obj)
         if (hinted != null && hinted > BackupSchema.CURRENT) {
             throw BackupRestoreException.SchemaTooNew(hinted)
         }
-        // A foreign file that only has "version" must not become an empty journal.
-        if (DOMAIN_LIST_KEYS.none { obj.has(it) }) {
+        // A null optional table means the file does not carry it (same as iOS). A null core table stays invalid.
+        for (key in LIST_KEYS - REQUIRED_LISTS.toSet()) {
+            if (obj.get(key)?.isJsonNull == true) obj.remove(key)
+        }
+        // A foreign file that only has "version" must not become an empty journal. A null table is not present.
+        if (DOMAIN_LIST_KEYS.none { obj.has(it) && !obj.get(it).isJsonNull }) {
+            throw BackupRestoreException.InvalidFormat()
+        }
+        val settings = obj.get("appSettings")
+        if (settings != null && !settings.isJsonNull && !settings.isJsonObject) {
             throw BackupRestoreException.InvalidFormat()
         }
         rejectNonArrays(obj, LIST_KEYS)

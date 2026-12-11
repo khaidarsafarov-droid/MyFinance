@@ -255,4 +255,26 @@ class BackupDataCodecTest {
         assertTrue(!BackupRoomApplier.carriesMaintenance(BackupData(version = BackupSchema.V1)))
         assertTrue(!BackupRoomApplier.carriesMaintenance(BackupData()))
     }
+
+    @Test
+    fun decode_nullOptionalTablesAreTreatedAsAbsent() {
+        val json = """{"schemaVersion":1,"loads":[],"paychecks":[],"diesel":[],"miscExpenses":null,"perDiemOverrides":null}"""
+        assertNotNull(BackupDataCodec.decode(json))
+    }
+
+    @Test
+    fun decode_nullOnlyTablesOrNonObjectSettingsAreRejected() {
+        for (json in listOf(
+            """{"version":1,"miscExpenses":null,"perDiemOverrides":null}""",
+            """{"version":1,"loads":null}""",
+            """{"version":1,"loads":[],"appSettings":[]}""",
+        )) {
+            try {
+                BackupDataCodec.decode(json)
+                throw AssertionError("expected InvalidFormat for $json")
+            } catch (e: BackupRestoreException.InvalidFormat) {
+                assertNotNull(e)
+            }
+        }
+    }
 }
