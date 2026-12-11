@@ -46,6 +46,50 @@ class BrokerRateTemplateEngineTest {
         assertEquals(Money.fromDollars(1850.5), load!!.totalRate)
     }
 
+    private fun tqlRate(rateLine: String): Money? =
+        BrokerRateTemplateEngine.parseOne(TQL.replace("Total: \$1,850.00", rateLine), nowMillis = REF_MILLIS)
+            ?.totalRate
+
+    @Test
+    fun dollarAmountBeforeATrailingWeightWins() {
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: \$1,850.5 (42000 lbs)"))
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: \$1,850.5, 42000 lbs"))
+    }
+
+    @Test
+    fun aLaterTotalWeightLineDoesNotReplaceTheRate() {
+        assertEquals(Money.fromDollars(1850.0), tqlRate("Total: \$1,850.00\nTotal Weight: 42000 lbs"))
+        assertEquals(Money.fromDollars(1850.0), tqlRate("Total: \$1,850.00\nTotal Miles: 840\nTotal Pallets: 22"))
+    }
+
+    @Test
+    fun weightOnlyTotalLinesAreNotTheRate() {
+        assertNull(tqlRate("Total Weight: 42000 lbs"))
+        assertNull(tqlRate("Total: 42000lbs"))
+        assertNull(tqlRate("Total: 19,500 kg"))
+        assertNull(tqlRate("Total: 19500kgs"))
+        assertNull(tqlRate("Total Wt: 42,000"))
+    }
+
+    @Test
+    fun overweightNoteDoesNotHideAnUnmarkedRate() {
+        assertEquals(Money.fromDollars(2400.0), tqlRate("Total (Overweight): 2,400.00"))
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: 1,850.5"))
+    }
+
+    @Test
+    fun negativeDeductionsDoNotBecomeTheRate() {
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: \$1,850.50 Deduction: -\$150.00"))
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total: \$1,850.50 (\$150.00)"))
+        assertEquals(Money.fromDollars(1850.0), tqlRate("Total: \$1,850, net 30"))
+    }
+
+    @Test
+    fun threeDecimalNumbersAreNotSplitAndNbspAfterTheDollarParses() {
+        assertNull(tqlRate("Total: 1,850.505"))
+        assertEquals(Money.fromDollars(1850.5), tqlRate("Total Weight: 42000 lbs, \$\u00A01,850.5"))
+    }
+
     @Test
     fun unknownBrokerFallsThrough() {
         assertNull(
