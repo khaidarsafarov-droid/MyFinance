@@ -35,6 +35,14 @@ class DecimalInputTest {
     }
 
     @Test
+    fun nbspThousandsAndNewlines() {
+        assertParses(2500.0, "2\u00A0500")
+        assertParses(2500.0, "USD\u00A02,500")
+        assertNull(DecimalInput.parse("100\n200"))
+        assertNull(DecimalInput.parse("100\r200"))
+    }
+
+    @Test
     fun garbageIsRejected() {
         assertNull(DecimalInput.parse(null))
         assertNull(DecimalInput.parse(""))
