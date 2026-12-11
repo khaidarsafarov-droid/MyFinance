@@ -1920,7 +1920,7 @@
     <string name="add_load_enter_manually">Introducir manualmente</string>
     <string name="add_load_pickup_only_date">Se usa la fecha de recogida. Confirma la fecha de entrega: la carga cuenta el día que se entrega.</string>
     <string name="add_load_counts_in_week">Cuenta en la semana %1$d · %2$s</string>
-    <string name="camera_discard_unsaved_title">¿Descartar %1$d fotos sin guardar?</string>
+    <string name="camera_discard_unsaved_title">¿Descartar fotos sin guardar (%1$d)?</string>
     <string name="camera_discard_unsaved_message">Aún no se han guardado. No se puede deshacer.</string>
     <string name="camera_discard_action">Descartar</string>
     <string name="camera_keep_editing">Seguir editando</string>

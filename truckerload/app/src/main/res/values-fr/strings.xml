@@ -1913,7 +1913,7 @@
     <string name="add_load_enter_manually">Saisir manuellement</string>
     <string name="add_load_pickup_only_date">Date de chargement utilisée. Confirmez la date de livraison : la charge compte le jour de la livraison.</string>
     <string name="add_load_counts_in_week">Compte en semaine %1$d · %2$s</string>
-    <string name="camera_discard_unsaved_title">Supprimer %1$d photos non enregistrées ?</string>
+    <string name="camera_discard_unsaved_title">Supprimer les photos non enregistrées (%1$d) ?</string>
     <string name="camera_discard_unsaved_message">Elles ne sont pas encore enregistrées. Action irréversible.</string>
     <string name="camera_discard_action">Supprimer</string>
     <string name="camera_keep_editing">Continuer</string>

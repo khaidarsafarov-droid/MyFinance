@@ -1899,7 +1899,7 @@
     <string name="add_load_enter_manually">Enter manually</string>
     <string name="add_load_pickup_only_date">Using the pickup date. Confirm the delivery date: the load counts on the day it is delivered.</string>
     <string name="add_load_counts_in_week">Counts in week %1$d · %2$s</string>
-    <string name="camera_discard_unsaved_title">Discard %1$d unsaved photos?</string>
+    <string name="camera_discard_unsaved_title">Discard unsaved photos (%1$d)?</string>
     <string name="camera_discard_unsaved_message">They are not saved yet. Discarding cannot be undone.</string>
     <string name="camera_discard_action">Discard</string>
     <string name="camera_keep_editing">Keep editing</string>

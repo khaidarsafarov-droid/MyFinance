@@ -2,6 +2,7 @@ package com.truckerload.presentation.screens.add
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toUri
 import com.truckerload.data.repository.ScanRepository
 import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.utils.MediaNames
@@ -47,7 +48,7 @@ internal class LoadSourceDocument(private val context: Context) {
         val name = MediaNames.bare(prefix, ext)
         val dest = File(MediaStorage.scansDir(context), name)
         val copied = try {
-            context.contentResolver.openInputStream(Uri.parse(current.uri))?.use { input ->
+            context.contentResolver.openInputStream(current.uri.toUri())?.use { input ->
                 dest.outputStream().use { input.copyTo(it) }
             } != null
         } catch (_: IOException) {
@@ -73,7 +74,7 @@ internal class LoadSourceDocument(private val context: Context) {
     }
 
     private fun scannerFileName(uri: String): String? {
-        val parsed = Uri.parse(uri)
+        val parsed = uri.toUri()
         val segments = parsed.pathSegments
         val ours = parsed.authority == "${context.packageName}.fileprovider"
         return if (ours && segments.size == 2 && segments[0] == SCANS_PROVIDER_ROOT) segments[1] else null

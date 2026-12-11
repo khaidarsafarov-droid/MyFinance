@@ -1,7 +1,7 @@
 package com.truckerload.presentation.screens.add
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.DieselPurchaseMath
 import com.truckerload.domain.money.Money
@@ -55,7 +55,7 @@ internal object DieselReceiptScan {
     /** Copies the scanned photo into app storage; returns its bare name, or null on failure. */
     fun persistReceipt(context: Context, uri: String?): String? {
         if (uri.isNullOrBlank()) return null
-        return MiscExpenseReceiptStore.persistBareName(context, Uri.parse(uri), prefix = "rcpt")
+        return MiscExpenseReceiptStore.persistBareName(context, uri.toUri(), prefix = "rcpt")
     }
 
     private const val ISO_DATE_LENGTH = 10
