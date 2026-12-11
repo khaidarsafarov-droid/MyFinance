@@ -37,7 +37,14 @@ internal object PickupDateFinder {
         return ""
     }
 
+    private val isoDay = Regex("""(?<!\d)(20\d{2})-(\d{2})-(\d{2})(?!\d)""")
+
+    /** An ISO day (`Delivery window: 2026-12-03 06:00`) first, then explicit dates. Same order as iOS. */
     internal fun dateOn(line: String, referenceMillis: Long, today: LocalDate, doc: String): String? {
+        isoDay.find(line)?.let { match ->
+            val (y, m, d) = match.destructured
+            runCatching { LocalDate.of(y.toInt(), m.toInt(), d.toInt()) }.getOrNull()?.let { return it.toString() }
+        }
         val year = today.year
         ParseUtils.normalizeTextMonthDate(line, year).takeIf { it.isNotBlank() }?.let { return it }
         MultilingualDate.extract(line, today, doc, explicitOnly = true)?.let { return it.toString() }

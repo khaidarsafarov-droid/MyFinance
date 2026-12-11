@@ -50,6 +50,10 @@ object PaycheckTextParser {
         """(?:Pay\s*Period|Settlement\s*Period|Statement\s*Period)\s*[:\s]*([^\n]+)""",
         RegexOption.IGNORE_CASE,
     )
+    private val weekRangePattern = Regex(
+        """(?:\bPeriod\b|\bWeek\b|за\s+неделю|период)(?!\s*(?:End|Start|Begin|Of))\s*[:\s]*([^\n]+)""",
+        RegexOption.IGNORE_CASE,
+    )
     private val periodDateToken = Regex(
         """\b(\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\b""",
     )
@@ -92,7 +96,7 @@ object PaycheckTextParser {
         if (netAmount <= 0) return null
 
         val grossAmount = labeledMoney(hay, grossPattern)
-        val periodDates = periodRangePattern.find(hay)?.groupValues?.getOrNull(1)?.let(::datesIn).orEmpty()
+        val periodDates = periodDates(hay)
         val loadSpan = PaycheckStatementFields.loadDateSpan(text)
         val fileWeek = weekFromFileName(fileName)
         val weekStart = weekStartPattern.find(hay)?.groupValues?.get(1)
@@ -212,6 +216,13 @@ object PaycheckTextParser {
             if (dollars != null) return dollars + cents.toInt() / 100.0
         }
         return ParseUtils.parseMoney(trimmed)
+    }
+
+    /** "Pay Period" dates, else a two-date "Week:" / "Period:" / "за неделю" range. Same as iOS. */
+    private fun periodDates(hay: String): List<String> {
+        val labeled = periodRangePattern.find(hay)?.groupValues?.getOrNull(1)?.let(::datesIn).orEmpty()
+        if (labeled.isNotEmpty()) return labeled
+        return weekRangePattern.find(hay)?.groupValues?.getOrNull(1)?.let(::datesIn)?.takeIf { it.size >= 2 }.orEmpty()
     }
 
     private fun datesIn(raw: String): List<String> = periodDateToken.findAll(raw).mapNotNull { match ->

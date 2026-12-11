@@ -45,7 +45,7 @@ object DieselReceiptExtractor {
         RegexOption.IGNORE_CASE,
     )
     private val gallonsInline = listOf(
-        Regex("""([\d]{1,3}(?:[.,]\d{1,4})?)[ \t]*(?:gal(?:lons?)?|gals?|гл)\b""", RegexOption.IGNORE_CASE),
+        Regex("""([\d]{1,3}(?:[.,]\d{1,4})?)[ \t]*(?:gal(?:lons?)?|gals?|гл)(?![\p{L}\d_])""", RegexOption.IGNORE_CASE),
         Regex(
             """(?:^|[\n\s])(?:gallons?|gals?|sale\s*gals?|volume|объем|галлоны?)\s*[:\-]?\s*\$?\s*([\d]{1,3}(?:[.,]\d{1,4})?)""",
             setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
@@ -279,7 +279,8 @@ object DieselReceiptExtractor {
                 isDefItem(line) -> Unit
                 isGallonsLine(line, prev, next) && belowGallons != null && !isDefItem(next) ->
                     gallons = gallons ?: asGallons(belowGallons)
-                isGallonsLine(next, line, lines.getOrNull(i + 2).orEmpty()) && hereGallons != null && !meta ->
+                isGallonsLine(next, line, lines.getOrNull(i + 2).orEmpty()) && hereGallons != null && !meta &&
+                    !isDefItem(next) ->
                     gallons = gallons ?: asGallons(hereGallons)
                 isPpgLine(line) && belowPrice != null -> ppg = ppg ?: asPpg(belowPrice)
                 isPpgLine(next) && herePrice != null && !meta -> ppg = ppg ?: asPpg(herePrice)
