@@ -210,7 +210,7 @@ object BackupService {
         val emptyJournal = !BackupSnapshotBuilder.hasExportableContent(backup)
         val json = BackupDataCodec.toJson(backup)
         val jsonBytes = json.toByteArray(Charsets.UTF_8)
-        val media = BackupArchive.mediaEntries(backup)
+        val media = BackupArchive.mediaEntries(backup) { MiscExpenseReceiptStore.resolve(appContext, it) }
         val withMedia = media.isNotEmpty()
         val fileName = if (withMedia) {
             BackupArchive.fileName(backup.exportedAt)

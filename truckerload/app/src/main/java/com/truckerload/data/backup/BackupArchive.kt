@@ -63,7 +63,7 @@ object BackupArchive {
     }
 
     /** Photo and scan files of [backup] that exist on this device. */
-    fun mediaEntries(backup: BackupData): List<MediaEntry> {
+    fun mediaEntries(backup: BackupData, receiptFile: (String) -> File? = { File(it) }): List<MediaEntry> {
         val photos = backup.photos.orEmpty().mapNotNull { row ->
             entry(PHOTO_PREFIX, row.id, row.filePath)
         }
@@ -81,7 +81,8 @@ object BackupArchive {
             entry(MAINTENANCE_VISIT_PREFIX, "mp${row.id}", row.path)
         }
         val expenses = backup.miscExpenses.orEmpty().mapNotNull { row ->
-            val path = row.receiptPhotoPath ?: return@mapNotNull null
+            val name = row.receiptFileName ?: row.receiptPhotoPath ?: return@mapNotNull null
+            val path = receiptFile(name)?.absolutePath ?: return@mapNotNull null
             entry(EXPENSE_PREFIX, "e${row.id}", path)
         }
         return photos + scans + maintenance + visitPhotos + expenses

@@ -97,7 +97,9 @@ class BackupExtrasRestoreTest {
         BackupRoomApplier.applyFullReplace(db, decoded)
         BackupRoomApplier.pruneOrphanMedia(db)
 
-        assertEquals(expense, db.miscExpenseDao().getAll().single())
+        // Restore keeps only the receipt's bare file name (spec: receiptFileName).
+        val restored = expense.copy(receiptPhotoPath = "a.jpg", receiptFileName = "a.jpg")
+        assertEquals(restored, db.miscExpenseDao().getAll().single())
         assertEquals(PerDiemDayOverrideEntity("2026-07-04", false), db.perDiemDayOverrideDao().getAll().single())
         val restoredPhoto = db.photoDao().getAllPhotosOnce().single()
         assertEquals(photo, restoredPhoto)

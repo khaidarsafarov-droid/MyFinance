@@ -56,7 +56,7 @@ object BackupRoomApplier {
                 paycheckDao.insertAll(backup.paychecks.map { it.toEntity() })
             }
             if (backup.diesel.isNotEmpty()) {
-                dieselDao.insertAll(backup.diesel.map { it.toEntity() })
+                dieselDao.insertAll(backup.diesel.map { it.withBackupFillDate().toEntity() })
             }
             if (replaceMaintenance) {
                 applyMaintenanceInsideTransaction(db, backup)
@@ -163,3 +163,16 @@ object BackupRoomApplier {
 }
 
 private const val ISO_DAY_LENGTH = 10
+
+/**
+ * Older backups have no `fillDate` (Gson leaves it null). Missing or invalid
+ * reads as the local date of `addedAt`, the same rule as the 48→49 migration.
+ */
+internal fun com.truckerload.domain.model.Diesel.withBackupFillDate(
+    zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+): com.truckerload.domain.model.Diesel {
+    // Gson may hand back null here despite the non-null type.
+    val raw: String? = (fillDate as Any?) as? String
+    val valid = raw?.trim()?.takeIf { com.truckerload.domain.finance.FinanceDates.parseIso(it) != null }
+    return copy(fillDate = valid ?: com.truckerload.domain.finance.FinanceDates.localDateOf(addedAt, zone))
+}

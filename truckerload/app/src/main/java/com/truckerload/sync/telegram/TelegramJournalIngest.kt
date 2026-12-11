@@ -2,10 +2,11 @@ package com.truckerload.sync.telegram
 
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.PaycheckRepository
+import com.truckerload.domain.finance.FinanceDates
 import com.truckerload.domain.model.Diesel
+import com.truckerload.domain.model.Paycheck
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.UnitPrice
-import com.truckerload.domain.model.Paycheck
 import com.truckerload.domain.parser.PaycheckTextParser
 import com.truckerload.domain.paycheck.PaycheckDates
 import com.truckerload.domain.week.WeekStartDay
@@ -99,8 +100,8 @@ class TelegramJournalIngest(
 
         val (weekNumber, year) = resolveWeek(dateHint, messageDateSeconds, WeekStartRuntime.diesel)
         val (weekStart, weekEnd, weekLabel) = getWeekRange(weekNumber, year, WeekStartRuntime.diesel)
-        // Journal and week net filter by addedAt. Stamp the receipt (or message) day,
-        // not "now", or a last-week fill lands in the current week.
+        // fillDate is the receipt (or message) day, not "now", or a last-week fill
+        // lands in the current week.
         val recordedAt = dieselRecordedAtMillis(dateHint, messageDateSeconds, addedAt)
         dieselRepository.insertDiesel(
             Diesel(
@@ -117,6 +118,7 @@ class TelegramJournalIngest(
                 rawExtractedText = rawText,
                 sourceFileName = sourceFileName,
                 addedAt = recordedAt,
+                fillDate = FinanceDates.localDateOf(recordedAt),
             ),
         )
         return DieselOutcome.Inserted(weekNumber, year, totalAmount)

@@ -16,7 +16,7 @@ import java.io.IOException
 
 /**
  * MigrationTestHelper coverage for Room forward path.
- * Exported schemas (28–48) are mounted as androidTest assets and used with
+ * Exported schemas (28–49) are mounted as androidTest assets and used with
  * [MigrationTestHelper.runMigrationsAndValidate].
  * Older start versions have no historical schema JSON, so those tests build a
  * fixture and apply migrations directly. The helper's boolean flag only
@@ -394,6 +394,33 @@ class RoomMigrationInstrumentedTest {
         }
     }
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate48To49_dieselFillDateAndExpenseFields() {
+        val db = helper.createDatabase(testDb, 48)
+        db.execSQL(
+            "INSERT INTO diesel (weekNumber, year, weekLabel, weekStartDate, weekEndDate, totalAmount, gallons, " +
+                "rawExtractedText, addedAt) VALUES (49, 2026, 'W49', '2026-11-29', '2026-12-05', 35000, 80.0, '', 1765000000000)",
+        )
+        db.execSQL(
+            "INSERT INTO misc_expenses (amount, description, date, receiptPhotoPath, createdAt, updatedAt) " +
+                "VALUES (4250, 'Scale', '2026-12-01', '/data/receipts/a.jpg', 1, 1)",
+        )
+        db.close()
+        val migrated = helper.runMigrationsAndValidate(testDb, 49, true, MIGRATION_48_49)
+        migrated.query("SELECT fillDate FROM diesel").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(10, c.getString(0).length)
+        }
+        migrated.query("SELECT category, reimbStatus, loadId, receiptFileName FROM misc_expenses").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("other", c.getString(0))
+            assertEquals("none", c.getString(1))
+            assertTrue(c.isNull(2))
+            assertEquals("a.jpg", c.getString(3))
+        }
+    }
+
     /** Every exported schema from 28 up to the current one is reached by the registered chain. */
     @Test
     @Throws(IOException::class)
@@ -401,7 +428,7 @@ class RoomMigrationInstrumentedTest {
         helper.createDatabase(testDb, 28).close()
         helper.runMigrationsAndValidate(
             testDb,
-            48,
+            49,
             true,
             *ALL_ROOM_MIGRATIONS.filter { it.startVersion >= 28 }.toTypedArray(),
         ).close()

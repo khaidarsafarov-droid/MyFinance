@@ -49,7 +49,7 @@
     <string name="common_undo">Défaire</string>
     <string name="common_loading">Chargement…</string>
     <string name="analytics_title">Mes chiffres</string>
-    <string name="analytics_subtitle">Paie, diesel et trajets — côte à côte, sans soustraction</string>
+    <string name="analytics_subtitle">Net d\'exploitation estimé, coût par mile, trajets et paies</string>
     <string name="analytics_finance_title">Argent pour cette période</string>
     <string name="analytics_finance_empty">Ajoutez une paie ou du diesel — le rapport s\'affichera ici.</string>
     <string name="analytics_finance_paycheck">Paie</string>
@@ -62,9 +62,6 @@
     <string name="analytics_daily_distribution">Jours qui rapportent le plus</string>
     <string name="analytics_weekly_revenue_hint">Cette ligne montre ce que vos chargements ont payé chaque semaine. Appuyez sur une semaine pour les voir.</string>
     <string name="analytics_top_routes_hint">Trajets qui vous ont le plus payé durant cette période.</string>
-    <string name="analytics_daily_distribution_hint">Jours de la semaine qui rapportent habituellement plus — utile pour planifier les congés.</string>
-    <string name="analytics_rpm_legend_hint">Couleur du chargement = tarif payé par mile.</string>
-    <string name="analytics_rpm_legend_hint_km">La couleur du chargement indique le paiement au kilomètre.</string>
     <string name="map_empty_title">Aucun trajet sur la carte pour l\'instant</string>
     <string name="map_empty_body">Les chargements avec un enlèvement ou une livraison dans un État des États-Unis apparaîtront ici.</string>
 
@@ -209,7 +206,7 @@
     <string name="nav_profile_due_badge">Profil, %1$d entretiens à faire</string>
     <string name="nav_weekly_goal">Objectif</string>
     <string name="nav_logbook">Chargements</string>
-    <string name="drawer_reports">Rapports</string>
+    <string name="drawer_reports">Mes chiffres</string>
     <string name="drawer_map">Carte</string>
     <string name="drawer_documents">Galerie</string>
     <string name="drawer_about">À propos</string>
@@ -231,8 +228,8 @@
     <string name="about_guide_paycheck_body">Menu → Chèque de paie ouvre le journal des versements. Vous voyez chaque paie précédente; choisissez une semaine ou recherchez par montant et par fichier. Appuyez sur une fiche pour modifier le montant; appuyez sur le nom du fichier pour ouvrir l\'original. Plus (+) ouvre le formulaire : fichier ou photo, Telegram, ou saisie du montant. Dans Mes chiffres, la paie et le diesel sont côte à côte, en couleur — sans soustraction.</string>
     <string name="about_guide_tax_title">7. Impôts</string>
     <string name="about_guide_tax_body">Menu → Impôts : une estimation trimestrielle à partir du brut des chargements, de la déduction diesel et du per diem (80 $/jour, déductible à 80 %). C\'est un guide, pas un avis fiscal.</string>
-    <string name="about_guide_reports_title">8. Rapports</string>
-    <string name="about_guide_reports_body">Menu → Rapports : revenu hebdomadaire et par trajet, paie et diesel côte à côte en couleur (sans soustraction), et exportation CSV.</string>
+    <string name="about_guide_reports_title">8. Mes chiffres</string>
+    <string name="about_guide_reports_body">Menu → Mes chiffres : net d\'exploitation estimé (brut moins carburant, dépenses personnelles et entretien), MPG et coût par mile, revenu hebdomadaire et par trajet, paies pour comparaison, et exportation CSV.</string>
     <string name="about_guide_map_title">9. Carte</string>
     <string name="about_guide_map_body">Menu → Carte : votre RPM par État d\'origine pour la semaine, le mois ou l\'année. Appuyez sur un État pour les tarifs récents et les meilleures liaisons.</string>
     <string name="about_guide_docs_title">10. Galerie, caméra et numériseur</string>
@@ -644,7 +641,6 @@
     <string name="misc_expense_title">Autres dépenses</string>
     <string name="misc_expense_add">Ajouter une dépense</string>
     <string name="misc_expense_edit_title">Modifier la dépense</string>
-    <string name="misc_expense_hint">Appuyez sur une dépense pour la modifier ou la supprimer. Vous pouvez joindre une photo du reçu (caméra ou galerie) et l\'envoyer à votre entreprise. Partager envoie la liste en CSV.</string>
     <string name="misc_expense_amount">Montant</string>
     <string name="misc_expense_description">Description</string>
     <string name="misc_expense_description_hint">Stationnement, pesée, lavage…</string>
@@ -655,17 +651,13 @@
     <string name="misc_expense_receipt_attached">Reçu joint</string>
     <string name="misc_expense_receipt_share">Partager la photo</string>
     <string name="misc_expense_receipt_remove">Retirer</string>
-    <string name="misc_expense_total">Total : %1$s</string>
-    <string name="misc_expense_empty">Aucune dépense pour l\'instant. Appuyez sur + pour en ajouter une.</string>
     <string name="misc_expense_error_description">Ajoutez une description</string>
     <string name="misc_expense_error_date">Choisissez une date</string>
     <string name="misc_expense_delete_title">Supprimer la dépense ?</string>
-    <string name="misc_expense_delete_message">Cette entrée sera supprimée de façon permanente.</string>
     <string name="misc_expense_send_title">Envoyer les données</string>
     <string name="misc_expense_send_empty">Rien à envoyer pour l\'instant</string>
     <string name="misc_expense_send_error">Impossible de préparer le fichier</string>
     <string name="misc_expense_save_failed">Impossible d\'enregistrer cette dépense. Réessayez.</string>
-    <string name="misc_expense_delete_failed">Impossible de supprimer cette dépense. Réessayez.</string>
     <string name="add_load_title">Ajouter un chargement</string>
     <string name="add_or_edit_week_format">Semaine %1$d • %2$s</string>
     <string name="add_select_week">📅 Choisir la semaine</string>

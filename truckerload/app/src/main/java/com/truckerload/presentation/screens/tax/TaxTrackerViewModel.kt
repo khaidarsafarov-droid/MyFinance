@@ -294,7 +294,8 @@ class TaxTrackerViewModel @Inject constructor(
                     .map { it.amount }.sum().cents / 100.0
                 val yearPrefix = "%04d-".format(year)
                 val miscDed = miscExpenseRepository.getAllOnce()
-                    .filter { it.date.startsWith(yearPrefix) }
+                    // Out-of-pocket only: pending / reimbursed are not the driver's deduction.
+                    .filter { it.date.startsWith(yearPrefix) && it.isOperatingCost }
                     .map { it.amount }.sum().cents / 100.0
                 val autoDates = PerDiemCalculator.uniqueOnDutyDates(loads, year)
                 val perDiemDates = PerDiemDayOverrides.apply(

@@ -7,7 +7,6 @@ import com.truckerload.data.local.toEntity
 import com.truckerload.domain.importing.DieselImportIdentity
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.DieselCalendarYear
-import com.truckerload.domain.model.JournalSyncClock
 import com.truckerload.domain.store.DieselStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -35,7 +34,8 @@ class DieselRepository(
         dao.getById(id)?.toDomain()
 
     override suspend fun insertDiesel(diesel: Diesel) {
-        dao.insert(diesel.copy(addedAt = JournalSyncClock.bump(diesel.addedAt)).toEntity())
+        // addedAt is an immutable stamp: no JournalSyncClock bump, so an edit never moves the fill date.
+        dao.insert(diesel.withFillDate().toEntity())
         scheduleAutoBackup()
         notifyWidgetDataChanged()
     }
@@ -56,7 +56,7 @@ class DieselRepository(
             fills.map { it.weekNumber to it.year }.distinct().forEach { (week, year) ->
                 dao.deleteForWeek(week, year)
             }
-            dao.insertAll(fills.map { it.toEntity() })
+            dao.insertAll(fills.map { it.withFillDate().toEntity() })
         }
         notifyImportWrite()
     }
@@ -65,7 +65,7 @@ class DieselRepository(
         val seen = dao.getAllOnce().map { DieselImportIdentity.key(it.toDomain()) }.toMutableSet()
         val fresh = fills.filter { seen.add(DieselImportIdentity.key(it)) }
         if (fresh.isEmpty()) return false
-        dao.insertAll(fresh.map { it.toEntity() })
+        dao.insertAll(fresh.map { it.withFillDate().toEntity() })
         return true
     }
 
@@ -86,9 +86,7 @@ class DieselRepository(
             dao.deleteForWeek(weekNumber, year)
             if (fills.isNotEmpty()) {
                 dao.insertAll(
-                    fills.map { fill ->
-                        fill.copy(addedAt = JournalSyncClock.bump(fill.addedAt)).toEntity()
-                    },
+                    fills.map { fill -> fill.withFillDate().toEntity() },
                 )
             }
         }
@@ -115,4 +113,7 @@ class DieselRepository(
     private fun scheduleAutoBackup() = effects.onBackupWorthyWrite()
 
     private fun notifyWidgetDataChanged() = effects.onDataChanged()
+
+    /** Legacy callers without a fill date get the local date of [Diesel.addedAt] once, at write. */
+    private fun Diesel.withFillDate(): Diesel = if (fillDate.isBlank()) copy(fillDate = businessDate) else this
 }

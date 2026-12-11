@@ -48,7 +48,7 @@
     <string name="common_undo">Undo</string>
     <string name="common_loading">Loading…</string>
     <string name="analytics_title">My numbers</string>
-    <string name="analytics_subtitle">Paycheck, diesel, and routes — side by side, no subtraction</string>
+    <string name="analytics_subtitle">Est. Operating Net, cost per mile, routes and paychecks</string>
     <string name="analytics_finance_title">Money for this period</string>
     <string name="analytics_finance_empty">Add a paycheck or diesel — the report will show here.</string>
     <string name="analytics_finance_paycheck">Paycheck</string>
@@ -61,9 +61,6 @@
     <string name="analytics_daily_distribution">Which days earn you more</string>
     <string name="analytics_weekly_revenue_hint">This line shows how much your loads paid each week. Tap a week to see those loads.</string>
     <string name="analytics_top_routes_hint">Routes that paid you the most in this period.</string>
-    <string name="analytics_daily_distribution_hint">Which weekdays usually bring more money — handy for planning days off.</string>
-    <string name="analytics_rpm_legend_hint">Load color = how much you get paid per mile.</string>
-    <string name="analytics_rpm_legend_hint_km">Load color = how much you get paid per kilometer.</string>
     <string name="map_empty_title">No trips on the map yet</string>
     <string name="map_empty_body">Loads with a pickup or delivery in a US state will show up here.</string>
 
@@ -208,7 +205,7 @@
     <string name="nav_profile_due_badge">Profile, %1$d maintenance tasks due</string>
     <string name="nav_weekly_goal">Goal</string>
     <string name="nav_logbook">Loads</string>
-    <string name="drawer_reports">Reports</string>
+    <string name="drawer_reports">My numbers</string>
     <string name="drawer_map">Map</string>
     
 <string name="drawer_documents">Gallery</string>
@@ -231,8 +228,8 @@
     <string name="about_guide_paycheck_body">Menu → Paycheck opens the payout journal. You see every previous paycheck; pick a week or search by amount and file. Tap a card to edit the amount; tap the file name to open the original. Plus (+) opens the form: file/photo, Telegram, or enter the amount. In My numbers, paycheck and diesel sit side by side in color — no subtraction.</string>
     <string name="about_guide_tax_title">7. Taxes</string>
     <string name="about_guide_tax_body">Menu → Taxes: a quarterly estimate from load gross, diesel deduction, and per diem ($80/day, deductible at 80%). It is a guide, not tax advice.</string>
-    <string name="about_guide_reports_title">8. Reports</string>
-    <string name="about_guide_reports_body">Menu → Reports: weekly and route income, paycheck and diesel side by side in color (no subtraction), and CSV export.</string>
+    <string name="about_guide_reports_title">8. My numbers</string>
+    <string name="about_guide_reports_body">Menu → My numbers: Est. Operating Net (gross minus fuel, out-of-pocket expenses and maintenance), MPG and cost per mile, weekly and route income, paychecks for comparison, and CSV export.</string>
     <string name="about_guide_map_title">9. Map</string>
     <string name="about_guide_map_body">Menu → Map: your RPM by origin state for the week, month, or year. Tap a state for recent rates and top lanes.</string>
     <string name="about_guide_docs_title">10. Gallery, camera, and scanner</string>
@@ -643,7 +640,6 @@
     <string name="misc_expense_title">Other expenses</string>
     <string name="misc_expense_add">Add expense</string>
     <string name="misc_expense_edit_title">Edit expense</string>
-    <string name="misc_expense_hint">Tap an expense to edit or delete it. You can attach a receipt photo (camera or gallery) and send it to your company. Share sends the list as CSV.</string>
     <string name="misc_expense_amount">Amount</string>
     <string name="misc_expense_description">Description</string>
     <string name="misc_expense_description_hint">Parking, scales, wash…</string>
@@ -654,17 +650,13 @@
     <string name="misc_expense_receipt_attached">Receipt attached</string>
     <string name="misc_expense_receipt_share">Share photo</string>
     <string name="misc_expense_receipt_remove">Remove</string>
-    <string name="misc_expense_total">Total: %1$s</string>
-    <string name="misc_expense_empty">No expenses yet. Tap + to add one.</string>
     <string name="misc_expense_error_description">Add a description</string>
     <string name="misc_expense_error_date">Pick a date</string>
     <string name="misc_expense_delete_title">Delete expense?</string>
-    <string name="misc_expense_delete_message">This entry will be permanently deleted.</string>
     <string name="misc_expense_send_title">Send data</string>
     <string name="misc_expense_send_empty">Nothing to send yet</string>
     <string name="misc_expense_send_error">Could not prepare the file</string>
     <string name="misc_expense_save_failed">Couldn\'t save this expense. Try again.</string>
-    <string name="misc_expense_delete_failed">Couldn\'t delete this expense. Try again.</string>
     <string name="add_load_title">Add load</string>
     <string name="add_or_edit_week_format">Week %1$d • %2$s</string>
     <string name="add_select_week">📅 Select week</string>

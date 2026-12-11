@@ -178,10 +178,11 @@ internal fun WeeklyGoalContent(
 ) {
     // The day plan stays on gross (it is built from load shares); only the header switches basis.
     // Free users stay on gross: after-diesel is Premium.
-    val headerProgress = if (premium.unlocked && basis.mode == GoalViewMode.AFTER_DIESEL) {
-        GoalNetMath.afterDiesel(progress, basis.weekDiesel)
-    } else {
-        progress
+    val headerProgress = when {
+        !premium.unlocked -> progress
+        basis.mode == GoalViewMode.AFTER_DIESEL -> GoalNetMath.afterDiesel(progress, basis.weekDiesel)
+        basis.mode == GoalViewMode.AFTER_ALL_COSTS -> GoalNetMath.onBasis(progress, basis.weekNet)
+        else -> progress
     }
     val hero: @Composable () -> Unit = {
         GoalHeroCard(

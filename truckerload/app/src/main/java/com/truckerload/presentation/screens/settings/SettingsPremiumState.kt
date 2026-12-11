@@ -89,7 +89,7 @@ object SettingsPremiumState {
         PremiumFeature.WEEKLY_GOAL -> SettingsPremiumGroup.GOAL
         PremiumFeature.MAP, PremiumFeature.TAX -> SettingsPremiumGroup.MAP_AND_TAX
         PremiumFeature.SCANNER, PremiumFeature.CAMERA -> SettingsPremiumGroup.SCANNER_AND_CAMERA
-        PremiumFeature.EXPORT -> SettingsPremiumGroup.EXPORT
+        PremiumFeature.EXPORT, PremiumFeature.EXPENSE_EXPORT -> SettingsPremiumGroup.EXPORT
     }
 
     /** String resource for one hero line. Declaration order of [SettingsPremiumGroup] is the grid order. */

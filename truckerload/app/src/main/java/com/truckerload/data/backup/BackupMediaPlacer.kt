@@ -1,5 +1,6 @@
 package com.truckerload.data.backup
 
+import com.truckerload.domain.finance.FinanceDates
 import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import com.truckerload.utils.StoredFileNames
 import com.truckerload.utils.VerifiedFileCopy
@@ -55,10 +56,12 @@ object BackupMediaPlacer {
             }
             val expenses = backup.miscExpenses?.map { row ->
                 val staged = contents.expensePhotos["e${row.id}"] ?: return@map row
-                val name = File(row.receiptPhotoPath.orEmpty()).name.ifBlank { "e${row.id}.jpg" }
+                val original = FinanceDates.receiptName(row.receiptFileName, row.receiptPhotoPath)
+                val name = original ?: "e${row.id}.jpg"
                 val file = settle(staged, targets.photosDir, name)
                 if (file.second) created += file.first
-                row.copy(receiptPhotoPath = file.first.absolutePath)
+                // Rows store a bare name; the receipt resolver also looks in the photos folder.
+                row.copy(receiptPhotoPath = file.first.name, receiptFileName = file.first.name)
             }
             return Placement(
                 backup.copy(

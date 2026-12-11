@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -65,6 +66,7 @@ fun MiscExpenseReceiptAttachSection(
     enabled: Boolean,
     onReceiptPathChange: (String?) -> Unit,
     modifier: Modifier = Modifier,
+    onView: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
@@ -217,7 +219,8 @@ fun MiscExpenseReceiptAttachSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
-                    .clip(RoundedCornerShape(12.dp)),
+                    .clip(RoundedCornerShape(12.dp))
+                    .let { m -> if (onView != null) m.clickable { onView(path) } else m },
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(

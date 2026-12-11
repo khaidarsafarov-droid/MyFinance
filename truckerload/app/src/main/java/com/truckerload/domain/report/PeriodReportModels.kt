@@ -105,6 +105,7 @@ data class PeriodReportTotals(
     val expenses: Money,
     val penalties: Money,
     val net: Money,
+    val maintenance: Money = Money.ZERO,
     val goal: Money?,
     val goalPercent: Int?,
 )
@@ -150,6 +151,9 @@ data class PeriodReportLabels(
     val expenses: String,
     val penalties: String,
     val net: String,
+    /** Net line when any cost toggle is off. */
+    val netSelected: String = "Net (selected costs)",
+    val maintenance: String = "Maintenance",
     val goal: String,
     /** Word between the earned amount and the target, such as "of" or "из". */
     val goalJoin: String,

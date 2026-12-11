@@ -7,6 +7,8 @@ import com.truckerload.data.preferences.GoalPlanPrefs
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
+import com.truckerload.domain.finance.DateWindow
+import com.truckerload.domain.finance.FinanceMetrics
 import com.truckerload.domain.goal.DayLoadShare
 import com.truckerload.domain.goal.DayPlanRow
 import com.truckerload.domain.goal.GoalViewMode
@@ -78,6 +80,7 @@ class GoalViewModel @Inject constructor(
     private val loadRepository: LoadRepository,
     private val goalStore: WeeklyProfitGoalStore,
     private val dieselRepository: DieselRepository,
+    private val financeRecords: com.truckerload.data.repository.FinanceRecordsRepository,
     @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
@@ -164,7 +167,10 @@ class GoalViewModel @Inject constructor(
                 goalFeed,
                 planPrefs.viewMode,
                 planPrefs.fixedCosts,
-            ) { ready, feed, mode, fixed -> FeedSnapshot(ready, feed, mode, fixed) }.collect { snap ->
+                financeRecords.observe(),
+            ) { ready, feed, mode, fixed, records ->
+                FeedSnapshot(ready, feed, mode, fixed, feed.progress?.let { weekNet(records, it) } ?: Money.ZERO)
+            }.collect { snap ->
                 val (ready, feed) = snap
                 val progress = feed.progress
                 _uiState.update {
@@ -185,6 +191,7 @@ class GoalViewModel @Inject constructor(
                         basis = GoalBasisUi(
                             mode = snap.mode,
                             weekDiesel = feed.weekDiesel,
+                            weekNet = snap.weekNet,
                             fixedCosts = Money.fromDollars(snap.fixed),
                             nudgesOn = planPrefs.nudgesEnabled.value,
                         ),
@@ -311,7 +318,15 @@ class GoalViewModel @Inject constructor(
         return if (raw.isBlank()) 0.0 else WeeklyGoalInputValidator.parseGoalAmount(raw)
     }
 
-    private data class FeedSnapshot(val ready: Boolean, val feed: GoalFeed, val mode: GoalViewMode, val fixed: Double)
+    @Suppress("MaxLineLength")
+    private data class FeedSnapshot(val ready: Boolean, val feed: GoalFeed, val mode: GoalViewMode, val fixed: Double, val weekNet: Money)
+
+    /** Est. Operating Net of the week on screen (same rules as Home and My numbers). */
+    private fun weekNet(records: com.truckerload.domain.finance.FinanceRecords, progress: WeeklyGoalProgress): Money {
+        val (start, end, _) = com.truckerload.utils.getWeekRange(progress.weekNumber, progress.year)
+        val window = DateWindow(LocalDate.parse(start), LocalDate.parse(end))
+        return Money.fromCents(FinanceMetrics.totals(records, window).estOperatingNetCents)
+    }
 
     private fun formatGoalInput(amount: Double): String = when {
         amount <= 0 -> ""
@@ -324,6 +339,8 @@ class GoalViewModel @Inject constructor(
 data class GoalBasisUi(
     val mode: GoalViewMode = GoalViewMode.GROSS,
     val weekDiesel: Money = Money.ZERO,
+    /** Week Est. Operating Net for "After all costs". */
+    val weekNet: Money = Money.ZERO,
     /** Weekly fixed truck costs; zero = breakeven mark off. */
     val fixedCosts: Money = Money.ZERO,
     /** Thursday / Saturday goal pushes. */
