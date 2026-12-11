@@ -1,6 +1,7 @@
 package com.truckerload.data.backup
 
 import android.annotation.SuppressLint
+import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
@@ -69,9 +70,12 @@ object BackupArchive {
         val scans = backup.scans.orEmpty().mapNotNull { row ->
             entry(SCAN_PREFIX, row.id, row.filePath)
         }
-        val maintenance = backup.maintenanceArchive.mapNotNull { row ->
-            val path = row.photoPath ?: return@mapNotNull null
-            entry(MAINTENANCE_PREFIX, "m${row.id}", path)
+        // photoPath may list several photos, one per line. The first keeps the old entry name
+        // `m<rowId>`; the others are `m<rowId>_<index>`.
+        val maintenance = backup.maintenanceArchive.flatMap { row ->
+            MaintenancePhotoPaths.split(row.photoPath).mapIndexedNotNull { index, path ->
+                entry(MAINTENANCE_PREFIX, maintenanceEntryId(row.id, index), path)
+            }
         }
         val visitPhotos = backup.maintenancePhotos.orEmpty().mapNotNull { row ->
             entry(MAINTENANCE_VISIT_PREFIX, "mp${row.id}", row.path)
@@ -82,6 +86,9 @@ object BackupArchive {
         }
         return photos + scans + maintenance + visitPhotos + expenses
     }
+
+    /** Zip entry id of photo [index] of maintenance row [rowId]. */
+    fun maintenanceEntryId(rowId: Long, index: Int): String = if (index == 0) "m$rowId" else "m${rowId}_$index"
 
     private fun entry(prefix: String, id: String, path: String): MediaEntry? {
         if (!SAFE_ID.matches(id) || path.isBlank()) return null

@@ -64,8 +64,11 @@ interface MaintenanceDao {
     @Query("SELECT COUNT(*) FROM maintenance_archive WHERE createdAt = :createdAt")
     suspend fun countArchiveByCreatedAt(createdAt: Long): Int
 
-    @Query("UPDATE maintenance_archive SET photoPath = NULL WHERE createdAt = :createdAt AND photoPath = :path")
-    suspend fun clearLegacyPhoto(createdAt: Long, path: String)
+    @Query("UPDATE maintenance_archive SET photoPath = :photoPath WHERE id = :id")
+    suspend fun updateArchivePhotoPath(id: Long, photoPath: String?)
+
+    @Query("SELECT * FROM maintenance_archive WHERE createdAt = :createdAt")
+    suspend fun getArchiveByCreatedAt(createdAt: Long): List<MaintenanceArchiveEntity>
 
     @Query("SELECT * FROM maintenance_photos ORDER BY addedAt ASC, id ASC")
     fun watchPhotos(): Flow<List<MaintenancePhotoEntity>>

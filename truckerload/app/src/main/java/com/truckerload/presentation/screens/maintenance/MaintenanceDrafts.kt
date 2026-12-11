@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.maintenance
 
+import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import com.truckerload.domain.maintenance.MaintenanceVisit
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceReminderType
@@ -90,7 +91,8 @@ data class ArchiveDraft(
                     amount = formatAmount(line.amount.cents / CENTS_PER_DOLLAR),
                 )
             }.ifEmpty { listOf(ArchiveLineDraft()) },
-            photoPath = visit.lines.firstNotNullOfOrNull { it.photoPath?.takeIf { path -> path.isNotBlank() } },
+            photoPath = visit.lines
+                .firstNotNullOfOrNull { MaintenancePhotoPaths.join(MaintenancePhotoPaths.split(it.photoPath)) },
             editingIds = visit.ids,
             createdAt = visit.createdAt,
         )

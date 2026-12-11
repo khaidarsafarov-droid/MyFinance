@@ -32,7 +32,7 @@ object MaintenanceVisits {
             .groupBy { VisitKey(it.serviceDate, it.createdAt) }
             .map { (key, lines) ->
                 val ordered = lines.sortedBy { it.id }
-                val legacy = ordered.mapNotNull { it.photoPath?.takeIf { path -> path.isNotBlank() } }
+                val legacy = ordered.flatMap { MaintenancePhotoPaths.split(it.photoPath) }
                     .distinct()
                     .map { path -> MaintenanceVisitPhoto(id = null, visitCreatedAt = key.createdAt, path = path) }
                 val attached = photosByVisit[key.createdAt].orEmpty()

@@ -5,6 +5,7 @@ import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.local.entities.MaintenancePhotoEntity
 import com.truckerload.data.local.toDomain
 import com.truckerload.data.local.toEntity
+import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import com.truckerload.domain.maintenance.MaintenanceProgressCalculator
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceProgress
@@ -93,7 +94,7 @@ class MaintenanceRepository(
     suspend fun deleteArchives(ids: List<Long>) {
         if (ids.isEmpty()) return
         val rows = ids.mapNotNull { id -> dao.getArchiveById(id) }
-        val legacyPaths = rows.mapNotNull { it.photoPath?.takeIf { path -> path.isNotBlank() } }.distinct()
+        val legacyPaths = rows.flatMap { MaintenancePhotoPaths.split(it.photoPath) }.distinct()
         val visitKeys = rows.map { it.createdAt }.distinct()
         val photoPaths = mutableListOf<String>()
         db.withTransaction {
@@ -159,7 +160,17 @@ class MaintenanceRepository(
     suspend fun deleteVisitPhoto(photo: MaintenanceVisitPhoto) {
         db.withTransaction {
             val id = photo.id
-            if (id != null) dao.deletePhoto(id) else dao.clearLegacyPhoto(photo.visitCreatedAt, photo.path)
+            if (id != null) {
+                dao.deletePhoto(id)
+            } else {
+                // Legacy storage: the row's photoPath lists one or more paths, one per line.
+                dao.getArchiveByCreatedAt(photo.visitCreatedAt).forEach { row ->
+                    val paths = MaintenancePhotoPaths.split(row.photoPath)
+                    if (photo.path in paths) {
+                        dao.updateArchivePhotoPath(row.id, MaintenancePhotoPaths.join(paths - photo.path))
+                    }
+                }
+            }
         }
         runCatching { java.io.File(photo.path).delete() }
         scheduleAutoBackup()
