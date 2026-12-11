@@ -523,8 +523,6 @@
 
     <string name="tax_title">Налоги</string>
     <string name="tax_disclaimer">Это оценка: федеральный подоходный налог и налог самозанятого для вашего статуса подачи (без вычета QBI, кредитов, других доходов и налога штата). Не заменяет консультацию бухгалтера.</string>
-    <string name="tax_next_quarter">Следующий квартал: %1$s</string>
-    <string name="tax_in_days">Через %1$d дн.</string>
     <string name="tax_income">Доход</string>
     <string name="tax_deductions">Вычеты</string>
     <string name="tax_diesel_deduction">Дизель: -%1$s</string>
@@ -540,7 +538,6 @@
     <string name="tax_half_se_deduction">Половина налога самозанятого: -%1$s</string>
     <string name="tax_standard_deduction">Стандартный вычет (%1$s, %2$d): -%3$s</string>
     <string name="tax_table_year_note">Цифр IRS за %1$d ещё нет, считаю по %2$d.</string>
-    <string name="tax_due_today">Срок сегодня</string>
 
     <string name="forecast_above">Впереди графика! Валовой доход на $%1$.0f выше ожидаемого</string>
     <string name="forecast_on_track">В норме</string>

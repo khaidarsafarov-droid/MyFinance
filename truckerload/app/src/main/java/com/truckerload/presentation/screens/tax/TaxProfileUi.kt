@@ -1,4 +1,4 @@
-@file:Suppress("ktlint")
+@file:Suppress("ktlint", "MaxLineLength")
 
 package com.truckerload.presentation.screens.tax
 
@@ -6,15 +6,18 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -99,6 +102,7 @@ internal fun TaxProfileSheet(
     onDriverType: (DriverType) -> Unit,
     onFilingStatus: (FilingStatus) -> Unit,
     onDismiss: () -> Unit,
+    extraContent: @Composable ColumnScope.() -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
     ModalBottomSheet(
@@ -141,6 +145,7 @@ internal fun TaxProfileSheet(
                 )
             }
             FilingStatusSection(filingStatus, onFilingStatus)
+            extraContent()
             TlButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 Text(stringResource(R.string.tax_profile_done))
             }
@@ -168,7 +173,7 @@ private fun FilingStatusSection(filingStatus: FilingStatus, onFilingStatus: (Fil
 }
 
 @Composable
-private fun ProfileRadioRow(title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit) {
+internal fun ProfileRadioRow(title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit) {
     val tc = LocalTruckColors.current
     Row(
         modifier = Modifier
@@ -184,6 +189,21 @@ private fun ProfileRadioRow(title: String, subtitle: String?, selected: Boolean,
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = tc.TextSecondary)
             }
         }
+    }
+}
+
+@Composable
+internal fun ProfileCheckRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val tc = LocalTruckColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Checkbox),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = tc.TextPrimary, modifier = Modifier.padding(start = 8.dp))
     }
 }
 

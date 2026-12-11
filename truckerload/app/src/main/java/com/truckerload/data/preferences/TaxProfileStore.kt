@@ -19,7 +19,10 @@ data class TaxProfile(
     val allowNetFallback: Boolean? = null,
 )
 
-/** Per-user tax profile in SharedPreferences (moves to Room `tax_profile` in a later schema). */
+/**
+ * Stage-1 per-user tax profile in SharedPreferences;
+ * [com.truckerload.data.repository.TaxRepository] moves it into Room once.
+ */
 @Suppress("MaxLineLength") // ktlint keeps a signature that fits 140 on one line.
 class TaxProfileStore(context: Context, userId: String = AuthStore(context).currentUserIdOrNull() ?: AccountIds.LOCAL_DEV) {
     private val prefs: SharedPreferences = context.applicationContext.getSharedPreferences(
@@ -45,6 +48,12 @@ class TaxProfileStore(context: Context, userId: String = AuthStore(context).curr
             if (allowNet == null) remove(KEY_NET_FALLBACK) else putBoolean(KEY_NET_FALLBACK, allowNet)
         }
         _profile.value = next
+    }
+
+    /** Drops the old preferences after the profile moved to Room. */
+    fun clear() {
+        prefs.edit(commit = true) { clear() }
+        _profile.value = TaxProfile()
     }
 
     private companion object {

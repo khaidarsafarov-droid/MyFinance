@@ -35,8 +35,24 @@ data class FinExpense(
 
 data class FinMaintenance(val id: String, val serviceDate: String, val amountCents: Long)
 
-/** Paycheck placed by its work-week END date (salary spec). */
-data class FinPaycheck(val id: String, val weekEndDate: String, val netCents: Long, val grossCents: Long? = null)
+/**
+ * Paycheck placed by its work-week END date (salary spec).
+ * [depositDate] / [settlementDate] are `yyyy-MM-dd` or null. Taxes put a paycheck in the year of
+ * deposit, else settlement, else [weekEndDate] (cash basis); Salary and My numbers keep [weekEndDate].
+ */
+data class FinPaycheck(
+    val id: String,
+    val weekEndDate: String,
+    val netCents: Long,
+    val grossCents: Long? = null,
+    val depositDate: String? = null,
+    val settlementDate: String? = null,
+) {
+    val taxDate: String
+        get() = depositDate?.takeIf { it.isNotBlank() }
+            ?: settlementDate?.takeIf { it.isNotBlank() }
+            ?: weekEndDate
+}
 
 data class FinanceRecords(
     val loads: List<FinLoad> = emptyList(),

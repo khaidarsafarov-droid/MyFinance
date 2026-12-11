@@ -4,12 +4,15 @@ import android.content.Context
 import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.local.toDomain
 import com.truckerload.data.preferences.AuthStore
+import com.truckerload.data.preferences.RateMapPrefsStore
 import com.truckerload.data.preferences.RpmThresholdsStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PaycheckRepository
+import com.truckerload.data.repository.TaxProfileCodec
+import com.truckerload.data.repository.TaxRepository
 import com.truckerload.domain.maintenance.MaintenancePhotoPaths
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceTask
@@ -52,6 +55,9 @@ object BackupSnapshotBuilder {
             photos = db.photoDao().getAllPhotosOnce().map(BackupPhoto::from),
             scans = db.scanDao().getAllScansOnce().map(BackupScan::from),
             paycheckOffDutyWeeks = PaycheckRepository(db).getOffDutyWeeksOnce(),
+            taxProfile = db.taxDao().getProfile()?.let { BackupTaxProfile.from(TaxProfileCodec.toSettings(it)) },
+            taxPayments = TaxRepository(db).allPayments().map(BackupTaxPayment::from),
+            rateMapPrefs = accountId?.let { BackupRateMapPrefs.from(RateMapPrefsStore(app, it).current.value) },
         )
     }
 

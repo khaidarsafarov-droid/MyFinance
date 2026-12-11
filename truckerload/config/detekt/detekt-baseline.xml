@@ -1392,8 +1392,8 @@
     <ID>NestedBlockDepth:LoadMessageParser.kt$LoadMessageParser$private fun parseLabelPairStops(block: String, tripId: String): List&lt;Stop&gt;</ID>
     <ID>NestedBlockDepth:LoadMessageParser.kt$LoadMessageParser$private fun parseRelaySections(segment: String): Map&lt;String, List&lt;String&gt;&gt;</ID>
     <ID>NestedBlockDepth:MaintenanceReminderCoordinator.kt$MaintenanceReminderCoordinator$private fun doSync(app: Context, dbWaitMs: Long)</ID>
-    <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$private fun dateCell(iso: String): Cell</ID>
-    <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$private fun optionalUnitPrice(value: UnitPrice?, metric: Boolean): Cell</ID>
+    <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$internal fun dateCell(iso: String): WorkbookCell</ID>
+    <ID>ReturnCount:AccountantWorkbookBuilder.kt$AccountantWorkbookBuilder$private fun optionalUnitPrice(value: UnitPrice?, metric: Boolean): WorkbookCell</ID>
     <ID>ReturnCount:ActualFinishDate.kt$ActualFinishDate$fun normalize(raw: String?): String?</ID>
     <ID>ReturnCount:ActualFinishDate.kt$ActualFinishDate$fun timeParts(raw: String?): Pair&lt;Int, Int&gt;?</ID>
     <ID>ReturnCount:ActualFinishDate.kt$ActualFinishDate$fun toMillis(raw: String?): Long?</ID>

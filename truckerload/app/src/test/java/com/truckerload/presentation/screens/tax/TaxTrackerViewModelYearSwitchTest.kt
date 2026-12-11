@@ -5,6 +5,7 @@ import com.truckerload.data.repository.FinanceSnapshot
 import com.truckerload.data.repository.MaintenanceRepository
 import com.truckerload.data.repository.MiscExpenseRepository
 import com.truckerload.data.repository.PerDiemOverrideRepository
+import com.truckerload.data.repository.TaxRepository
 import com.truckerload.domain.finance.FinFuel
 import com.truckerload.domain.finance.FinLoad
 import com.truckerload.domain.finance.FinPaycheck
@@ -13,8 +14,10 @@ import com.truckerload.domain.model.Load
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.tax.DriverType
 import com.truckerload.domain.tax.PerDiemOverrideSnapshot
+import com.truckerload.domain.tax.TaxSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -43,6 +46,7 @@ import org.robolectric.annotation.Config
 class TaxTrackerViewModelYearSwitchTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
+    private val settings = MutableStateFlow(TaxSettings())
     private lateinit var viewModel: TaxTrackerViewModel
 
     private val records = FinanceRecords(
@@ -75,7 +79,15 @@ class TaxTrackerViewModelYearSwitchTest {
         val overrides: PerDiemOverrideRepository = mock()
         whenever(overrides.snapshotForYear(any())).thenReturn(PerDiemOverrideSnapshot())
         val misc: MiscExpenseRepository = mock()
-        viewModel = TaxTrackerViewModel(RuntimeEnvironment.getApplication(), finance, maintenance, overrides, misc)
+        val tax: TaxRepository = mock()
+        whenever(tax.observeSettings()).thenReturn(settings)
+        whenever(tax.observePayments()).thenReturn(flowOf(emptyList()))
+        whenever(tax.updateSettings(any())).thenAnswer { call ->
+            val transform = call.getArgument<(TaxSettings) -> TaxSettings>(0)
+            settings.value = transform(settings.value)
+            Unit
+        }
+        viewModel = TaxTrackerViewModel(RuntimeEnvironment.getApplication(), finance, maintenance, overrides, misc, tax)
         advanceUntilIdle()
     }
 
@@ -107,6 +119,7 @@ class TaxTrackerViewModelYearSwitchTest {
             assertEquals(1, y26.income.missingGrossCount)
             assertTrue(y26.allowNetFallback)
             assertEquals(2_800_000L, y26.income.incomeCents)
+            assertEquals(2026, y26.plan?.taxYear)
 
             viewModel.setAllowNetFallback(false)
             advanceUntilIdle()

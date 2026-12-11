@@ -165,6 +165,8 @@ class TaxEngineVectorsTest {
                         weekEndDate = it.getString("weekEndDate"),
                         netCents = it.getLong("netCents"),
                         grossCents = if (it.isNull("grossCents")) null else it.getLong("grossCents"),
+                        depositDate = it.optStringOrNull("depositDate"),
+                        settlementDate = it.optStringOrNull("settlementDate"),
                     )
                 },
             )
@@ -195,6 +197,74 @@ class TaxEngineVectorsTest {
             )
         }
     }
+
+    @Test
+    fun yearShift_cases() {
+        cases("yearShifts").forEach { c ->
+            val i = c.getJSONObject("input")
+            val records = FinanceRecords(paychecks = i.getJSONArray("paychecks").objects().map(::paycheck))
+            val r = TaxIncomeRules.yearShifts(records, i.getInt("year"))
+            val e = c.getJSONObject("expect")
+            val id = c.getString("id")
+            assertEquals(id, e.getInt("movedInCount"), r.movedInCount)
+            assertEquals(id, e.getLong("movedInCents"), r.movedInCents)
+            assertEquals(id, e.getInt("movedOutCount"), r.movedOutCount)
+            assertEquals(id, e.getLong("movedOutCents"), r.movedOutCents)
+        }
+    }
+
+    @Test
+    fun quarterlyPlan_cases() {
+        val rows = cases("quarterlyPlan")
+        assertTrue(rows.size >= 8)
+        rows.forEach { c ->
+            val i = c.getJSONObject("input")
+            val plan = TaxQuarterlyPlanner.plan(
+                taxYear = i.getInt("taxYear"),
+                mode = QuarterlyMode.fromKey(i.getString("mode")),
+                ytdTaxCents = i.getLong("ytdTaxCents"),
+                priorYearTaxCents = if (i.isNull("priorYearTaxCents")) null else i.getLong("priorYearTaxCents"),
+                priorYearHighAgi = i.getBoolean("priorYearHighAgi"),
+                payments = i.getJSONArray("payments").objects().map {
+                    TaxPayment(
+                        id = it.getString("id"),
+                        taxYear = it.getInt("taxYear"),
+                        quarter = it.getInt("quarter"),
+                        amountCents = it.getLong("amountCents"),
+                        paidDate = it.getString("paidDate"),
+                    )
+                },
+                today = LocalDate.parse(i.getString("today")),
+            )
+            val e = c.getJSONObject("expect")
+            val id = c.getString("id")
+            assertEquals(id, e.getLong("targetCents"), plan.targetCents)
+            assertEquals(id, e.getLong("paidCents"), plan.paidCents)
+            assertEquals(id, e.getLong("remainingCents"), plan.remainingCents)
+            assertEquals(id, e.getBoolean("notRequired"), plan.notRequired)
+            assertEquals(id, e.getBoolean("missingPriorYear"), plan.missingPriorYear)
+            val qs = e.getJSONArray("quarters").objects()
+            qs.forEachIndexed { k, q ->
+                val a = plan.quarters[k]
+                assertEquals("$id.q${k + 1}", q.getString("dueDate"), a.dueDate.toString())
+                assertEquals("$id.q${k + 1}", q.getLong("installmentCents"), a.installmentCents)
+                assertEquals("$id.q${k + 1}", q.getLong("paidCents"), a.paidCents)
+                assertEquals("$id.q${k + 1}", q.getLong("owedCents"), a.owedCents)
+                assertEquals("$id.q${k + 1}", q.getString("status"), a.status.name)
+            }
+        }
+    }
+
+    private fun paycheck(it: JSONObject) = FinPaycheck(
+        id = it.getString("id"),
+        weekEndDate = it.getString("weekEndDate"),
+        netCents = it.getLong("netCents"),
+        grossCents = if (it.isNull("grossCents")) null else it.getLong("grossCents"),
+        depositDate = it.optStringOrNull("depositDate"),
+        settlementDate = it.optStringOrNull("settlementDate"),
+    )
+
+    private fun JSONObject.optStringOrNull(key: String): String? = if (isNull(key)) null else getString(key)
 
     private fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
 

@@ -6,25 +6,30 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.truckerload.R
-import com.truckerload.data.preferences.TaxProfile
-import com.truckerload.data.preferences.TaxProfileStore
 import com.truckerload.data.repository.FinanceRecordsRepository
 import com.truckerload.data.repository.FinanceSnapshot
 import com.truckerload.data.repository.MiscExpenseRepository
 import com.truckerload.data.repository.MaintenanceRepository
 import com.truckerload.data.repository.PerDiemOverrideRepository
+import com.truckerload.data.repository.TaxRepository
 import com.truckerload.domain.tax.AccountantExportSection
 import com.truckerload.domain.tax.DriverType
 import com.truckerload.domain.tax.FilingStatus
 import com.truckerload.domain.tax.PerDiemCalculator
 import com.truckerload.domain.tax.PerDiemDayOverrides
+import com.truckerload.domain.tax.QuarterlyMode
+import com.truckerload.domain.tax.QuarterlyPlan
 import com.truckerload.domain.tax.QuarterlyTaxDates
 import com.truckerload.domain.tax.TaxDeductions
 import com.truckerload.domain.tax.TaxEngine
 import com.truckerload.domain.tax.TaxIncome
 import com.truckerload.domain.tax.TaxIncomeRules
 import com.truckerload.domain.tax.TaxInput
+import com.truckerload.domain.tax.TaxPayment
+import com.truckerload.domain.tax.TaxQuarterlyPlanner
 import com.truckerload.domain.tax.TaxResult
+import com.truckerload.domain.tax.TaxSettings
+import com.truckerload.domain.tax.YearShifts
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.utils.AccountantExportShare
 import com.truckerload.utils.AccountantWorkbookBuilder
@@ -65,6 +70,14 @@ data class TaxTrackerUiState(
     /** On-duty YYYY-MM-DD dates for [year] (calendar dots), after manual edits. */
     val perDiemDates: Set<String> = emptySet(),
     val result: TaxResult? = null,
+    val settings: TaxSettings = TaxSettings(),
+    val plan: QuarterlyPlan? = null,
+    /** Payments recorded for [year]. */
+    val payments: List<TaxPayment> = emptyList(),
+    /** Paychecks counted in a different year here (cash basis) than on Salary. */
+    val yearShifts: YearShifts = YearShifts(0, 0L, 0, 0L),
+    /** Days added by hand on the per-diem calendar (export source "Manual"). */
+    val manualPerDiemDates: Set<String> = emptySet(),
     val daysUntilNextQuarterly: Int = 0,
     val nextQuarterlyDate: String = "",
     val isLoading: Boolean = true,
@@ -87,11 +100,11 @@ class TaxTrackerViewModel @Inject constructor(
     private val maintenanceRepository: MaintenanceRepository,
     private val perDiemOverrideRepository: PerDiemOverrideRepository,
     private val miscExpenseRepository: MiscExpenseRepository,
+    private val taxRepository: TaxRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TaxTrackerUiState())
     val uiState: StateFlow<TaxTrackerUiState> = _uiState.asStateFlow()
-    private val profileStore = TaxProfileStore(appContext)
     private val yearFlow = MutableStateFlow(LocalDate.now().year)
     private val overridesVersion = MutableStateFlow(0)
     private var autoPerDiemDates: Set<String> = emptySet()
@@ -101,10 +114,11 @@ class TaxTrackerViewModel @Inject constructor(
             combine(
                 financeRecordsRepository.observeWithLoads(),
                 yearFlow,
-                profileStore.profile,
+                taxRepository.observeSettings(),
+                taxRepository.observePayments(),
                 overridesVersion,
-            ) { snapshot, year, profile, _ -> Triple(snapshot, year, profile) }
-                .mapLatest { (snapshot, year, profile) -> compute(snapshot, year, profile) }
+            ) { snapshot, year, settings, payments, _ -> Inputs(snapshot, year, settings, payments) }
+                .mapLatest(::compute)
                 .catch { error ->
                     _uiState.update {
                         it.copy(isLoading = false, errorMessage = error.localizedMessage ?: error.javaClass.simpleName)
@@ -139,11 +153,39 @@ class TaxTrackerViewModel @Inject constructor(
         yearFlow.value = clamped.year
     }
 
-    fun setDriverType(type: DriverType) = profileStore.update { it.copy(driverType = type) }
+    fun setDriverType(type: DriverType) = updateSettings { it.copy(driverType = type) }
 
-    fun setFilingStatus(status: FilingStatus) = profileStore.update { it.copy(filingStatus = status) }
+    fun setFilingStatus(status: FilingStatus) = updateSettings { it.copy(filingStatus = status) }
 
-    fun setAllowNetFallback(allow: Boolean) = profileStore.update { it.copy(allowNetFallback = allow) }
+    fun setAllowNetFallback(allow: Boolean) = updateSettings { it.copy(allowNetFallback = allow) }
+
+    fun setQuarterlyMode(mode: QuarterlyMode) = updateSettings { it.copy(quarterlyMode = mode) }
+
+    /** Prior-year total tax for [taxYear]'s safe harbor; stored under taxYear − 1. Null clears it. */
+    fun setPriorYear(taxYear: Int, taxCents: Long?, highAgi: Boolean) = updateSettings { s ->
+        val year = taxYear - 1
+        val taxes = s.priorYearTaxCentsByYear
+        s.copy(
+            priorYearTaxCentsByYear = if (taxCents == null) taxes - year else taxes + (year to taxCents),
+            priorYearHighAgiByYear = s.priorYearHighAgiByYear + (year to highAgi),
+        )
+    }
+
+    fun recordPayment(quarter: Int, amountCents: Long, paidDate: LocalDate, note: String) {
+        if (quarter !in 1..4 || amountCents <= 0L) return
+        val year = _uiState.value.year
+        viewModelScope.launch {
+            taxRepository.savePayment(TaxPayment("", year, quarter, amountCents, paidDate.toString(), note.trim()))
+        }
+    }
+
+    fun deletePayment(id: String) {
+        viewModelScope.launch { taxRepository.deletePayment(id) }
+    }
+
+    private fun updateSettings(transform: (TaxSettings) -> TaxSettings) {
+        viewModelScope.launch { taxRepository.updateSettings(transform) }
+    }
 
     fun togglePerDiemDate(isoDate: String) {
         isoDate.takeIf { it.length == 10 && it[4] == '-' && it[7] == '-' }
@@ -166,7 +208,18 @@ class TaxTrackerViewModel @Inject constructor(
         val apply: (TaxTrackerUiState) -> TaxTrackerUiState,
     )
 
-    private suspend fun compute(snapshot: FinanceSnapshot, year: Int, profile: TaxProfile): Computed {
+    private class Inputs(
+        val snapshot: FinanceSnapshot,
+        val year: Int,
+        val settings: TaxSettings,
+        val payments: List<TaxPayment>,
+    )
+
+    @Suppress("LongMethod")
+    private suspend fun compute(inputs: Inputs): Computed {
+        val snapshot = inputs.snapshot
+        val year = inputs.year
+        val profile = inputs.settings
         val records = snapshot.records
         val driverType = profile.driverType
             ?: DriverType.inferred(records.loads.isNotEmpty(), records.paychecks.isNotEmpty())
@@ -176,7 +229,8 @@ class TaxTrackerViewModel @Inject constructor(
         val deductions = TaxIncomeRules.deductions(records, year)
         val today = LocalDate.now()
         val autoDates = PerDiemCalculator.uniqueOnDutyDates(snapshot.loads, year, today)
-        val perDiemDates = PerDiemDayOverrides.apply(autoDates, perDiemOverrideRepository.snapshotForYear(year))
+        val overrides = perDiemOverrideRepository.snapshotForYear(year)
+        val perDiemDates = PerDiemDayOverrides.apply(autoDates, overrides)
         val perDiem = PerDiemCalculator.totals(perDiemDates)
         val result = TaxEngine.estimate(
             TaxInput(
@@ -190,6 +244,17 @@ class TaxTrackerViewModel @Inject constructor(
                 perDiemCents = perDiem.deductibleCents,
             ),
         )
+        val payments = inputs.payments.filter { it.taxYear == year }
+        val plan = TaxQuarterlyPlanner.plan(
+            taxYear = year,
+            mode = profile.quarterlyMode,
+            ytdTaxCents = result.totalEstimatedTaxCents,
+            priorYearTaxCents = profile.priorYearTaxFor(year),
+            priorYearHighAgi = profile.priorYearHighAgiFor(year),
+            payments = payments,
+            today = today,
+        ).takeUnless { result.summaryOnly }
+        val shifts = TaxIncomeRules.yearShifts(records, year)
         val deadline = QuarterlyTaxDates.next(today)
         val due = deadline.date
         val nextDate = "Q${deadline.quarter} ${due.monthValue}/${due.dayOfMonth}/${due.year}"
@@ -208,6 +273,11 @@ class TaxTrackerViewModel @Inject constructor(
                     perDiemCents = perDiem.deductibleCents,
                     perDiemDates = perDiemDates,
                     result = result,
+                    settings = profile,
+                    plan = plan,
+                    payments = payments,
+                    yearShifts = shifts,
+                    manualPerDiemDates = overrides.included.filterTo(HashSet()) { it !in autoDates },
                     daysUntilNextQuarterly = deadline.daysUntil,
                     nextQuarterlyDate = nextDate,
                     isLoading = false,
@@ -281,6 +351,7 @@ class TaxTrackerViewModel @Inject constructor(
      * Loads year-scoped rows for the accountant workbook.
      * Call from a coroutine; empty selected sections still produce a Summary sheet.
      */
+    @Suppress("LongMethod")
     suspend fun prepareWorkbookInput(sections: Set<AccountantExportSection>): AccountantWorkbookBuilder.Input {
         val year = _uiState.value.year
         val resolved = AccountantWorkbookBuilder.resolveSections(sections)
@@ -311,11 +382,12 @@ class TaxTrackerViewModel @Inject constructor(
             emptyList()
         }
         val metric = DisplayUnits.isMetric
-        val miscExpenses = if (AccountantExportSection.MAINTENANCE in resolved) {
+        val miscExpenses = if (AccountantExportSection.OTHER_EXPENSES in resolved) {
             TaxExportSelection.miscForYear(miscExpenseRepository.getAllOnce(), year)
         } else {
             emptyList()
         }
+        val state = _uiState.value
         return AccountantWorkbookBuilder.Input(
             year = year,
             loads = loads,
@@ -337,6 +409,13 @@ class TaxTrackerViewModel @Inject constructor(
                 if (metric) R.string.workbook_col_discount_km else R.string.workbook_col_discount,
             ),
             miscExpenses = miscExpenses,
+            paychecks = TaxExportSelection.paycheckRows(snapshot.records.paychecks, year),
+            manualPerDiemDates = state.manualPerDiemDates intersect perDiemDates,
+            payments = state.payments.map {
+                AccountantWorkbookBuilder.PaymentRow(it.quarter, it.paidDate, it.amountCents, it.confirmationNote)
+            },
+            estimatedTaxCents = state.result?.takeUnless { it.summaryOnly }?.totalEstimatedTaxCents,
+            reconciliationNote = TaxExportSelection.reconciliationNote(appContext, state.yearShifts, year),
         )
     }
 

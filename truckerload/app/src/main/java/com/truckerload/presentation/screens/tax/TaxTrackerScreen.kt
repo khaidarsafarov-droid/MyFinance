@@ -3,7 +3,6 @@
 package com.truckerload.presentation.screens.tax
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,8 +39,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.tax.DriverType
 import com.truckerload.presentation.components.DashboardHero
-import com.truckerload.presentation.components.LoadCalendarWithDots
 import com.truckerload.presentation.components.TlButton
+import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.BentoGlassCard
@@ -64,6 +62,8 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var showSendSheet by remember { mutableStateOf(false) }
     var showProfileSheet by remember { mutableStateOf(false) }
+    var showPaymentSheet by remember { mutableStateOf(false) }
+    var showPerDiemSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.shareReady) {
         val file = uiState.shareReady ?: return@LaunchedEffect
@@ -150,7 +150,15 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
                         outOfPocketCents = uiState.deductions.otherExpensesCents,
                     )
                 } else {
-                    TaxEstimateCards(uiState, viewModel)
+                    uiState.plan?.let { plan ->
+                        QuarterlyPlanCard(
+                            plan = plan,
+                            onMode = viewModel::setQuarterlyMode,
+                            onRecord = { showPaymentSheet = true },
+                            onSetPrior = { showProfileSheet = true },
+                        )
+                    }
+                    TaxEstimateCards(uiState, onEditPerDiem = { showPerDiemSheet = true })
                 }
 
                 TlButton(
@@ -173,6 +181,35 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
             onDriverType = viewModel::setDriverType,
             onFilingStatus = viewModel::setFilingStatus,
             onDismiss = { showProfileSheet = false },
+        ) {
+            if (!uiState.summaryOnly) {
+                QuarterlyProfileSection(
+                    taxYear = uiState.year,
+                    mode = uiState.settings.quarterlyMode,
+                    priorYearTaxCents = uiState.settings.priorYearTaxFor(uiState.year),
+                    priorYearHighAgi = uiState.settings.priorYearHighAgiFor(uiState.year),
+                    onMode = viewModel::setQuarterlyMode,
+                    onPriorYear = { cents, highAgi -> viewModel.setPriorYear(uiState.year, cents, highAgi) },
+                )
+            }
+        }
+    }
+    if (showPaymentSheet) {
+        RecordPaymentSheet(
+            taxYear = uiState.year,
+            plan = uiState.plan,
+            payments = uiState.payments,
+            onSave = viewModel::recordPayment,
+            onDelete = viewModel::deletePayment,
+            onDismiss = { showPaymentSheet = false },
+        )
+    }
+    if (showPerDiemSheet) {
+        PerDiemCalendarSheet(
+            uiState = uiState,
+            onToggle = viewModel::togglePerDiemDate,
+            onMonthChange = viewModel::setCalendarMonth,
+            onDismiss = { showPerDiemSheet = false },
         )
     }
     if (showSendSheet) {
@@ -188,33 +225,9 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
 // One scrolling column of glass cards, same layout the screen always had.
 @Suppress("LongMethod")
 @Composable
-private fun TaxEstimateCards(uiState: TaxTrackerUiState, viewModel: TaxTrackerViewModel) {
+private fun TaxEstimateCards(uiState: TaxTrackerUiState, onEditPerDiem: () -> Unit) {
     val tc = LocalTruckColors.current
     val result = uiState.result
-    if (uiState.nextQuarterlyDate.isNotBlank()) {
-        BentoGlassCard(
-            modifier = Modifier.fillMaxWidth(),
-            borderColor = FinanceCockpitColors.SalaryAccent.copy(alpha = 0.35f),
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(R.string.tax_next_quarter, uiState.nextQuarterlyDate),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = tc.TextPrimary,
-                )
-                Text(
-                    if (uiState.daysUntilNextQuarterly == 0) {
-                        stringResource(R.string.tax_due_today)
-                    } else {
-                        stringResource(R.string.tax_in_days, uiState.daysUntilNextQuarterly)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tc.TextSecondary,
-                )
-            }
-        }
-    }
-
     BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -241,6 +254,9 @@ private fun TaxEstimateCards(uiState: TaxTrackerUiState, viewModel: TaxTrackerVi
                 color = tc.TextSecondary,
                 modifier = Modifier.padding(top = 6.dp),
             )
+            if (uiState.driverType != DriverType.OWNER_OPERATOR_AUTHORITY) {
+                YearShiftNote(uiState.yearShifts, uiState.year)
+            }
         }
     }
 
@@ -277,6 +293,7 @@ private fun TaxEstimateCards(uiState: TaxTrackerUiState, viewModel: TaxTrackerVi
                 style = MaterialTheme.typography.labelSmall,
                 color = tc.TextLabel,
             )
+            TlTextButton(onClick = onEditPerDiem) { Text(stringResource(R.string.tax_per_diem_edit)) }
             Text(
                 stringResource(
                     R.string.tax_total_deductions,
@@ -285,53 +302,6 @@ private fun TaxEstimateCards(uiState: TaxTrackerUiState, viewModel: TaxTrackerVi
                 style = MaterialTheme.typography.bodyMedium,
                 color = tc.TextSecondary,
             )
-        }
-    }
-
-    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                stringResource(R.string.tax_per_diem_calendar_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = tc.TextPrimary,
-            )
-            Text(
-                stringResource(
-                    R.string.tax_per_diem_calendar_subtitle,
-                    uiState.perDiemDays,
-                    money(uiState.perDiemCents),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = tc.TextSecondary,
-            )
-            Text(
-                stringResource(R.string.tax_per_diem_calendar_hint),
-                style = MaterialTheme.typography.labelSmall,
-                color = tc.TextLabel,
-            )
-            if (uiState.isLoading && uiState.perDiemDates.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
-            } else {
-                LoadCalendarWithDots(
-                    year = uiState.year,
-                    month = uiState.calendarMonth,
-                    datesWithLoads = uiState.perDiemDates,
-                    selectedDate = null,
-                    onDateSelect = viewModel::togglePerDiemDate,
-                    onMonthChange = { y, m -> viewModel.setCalendarMonth(y, m) },
-                    showWeekSpills = false,
-                )
-            }
         }
     }
 

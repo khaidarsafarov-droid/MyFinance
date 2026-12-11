@@ -23,7 +23,7 @@
     <string name="tax_missing_gross_body">Add the gross amount on those paychecks. Net is after settlement deductions, so it understates income.</string>
     <string name="tax_missing_gross_toggle">Use net for missing gross</string>
     <string name="tax_missing_gross_excluded">Not counted in income until you add gross or turn this on.</string>
-    <string name="tax_income_source_paychecks">Paychecks: %1$d · gross, by week-end date</string>
+    <string name="tax_income_source_paychecks">Paychecks: %1$d · gross, by deposit date</string>
     <string name="tax_income_source_loads">Loads %1$s minus penalties %2$s, by delivery date</string>
     <string name="tax_w2_note">Company W-2: your employer withholds federal tax. This is a summary for your records.</string>
     <string name="tax_w2_gross">Gross pay: %1$s</string>

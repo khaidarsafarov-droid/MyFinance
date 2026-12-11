@@ -18,8 +18,8 @@ object AccountantExportShare {
     private const val EXPORTS_SUBDIR = "exports"
     private val dayStamp: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd", Locale.US)
 
-    /** Excel opens SpreadsheetML with this MIME / .xls extension. */
-    const val MIME_EXCEL = "application/vnd.ms-excel"
+    /** Office Open XML workbook (.xlsx): Excel, Google Sheets, Numbers. */
+    const val MIME_EXCEL = XlsxWriter.MIME
 
     suspend fun writeWorkbook(
         context: Context,
@@ -27,13 +27,13 @@ object AccountantExportShare {
         sections: Set<AccountantExportSection>,
     ): File = withContext(Dispatchers.IO) {
         val localized = AccountantWorkbookLabels.apply(context, input)
-        val xml = AccountantWorkbookBuilder.buildXml(localized, sections)
+        val bytes = AccountantWorkbookBuilder.buildXlsx(localized, sections)
         val label = AccountantWorkbookBuilder.fileLabel(sections)
         val dir = File(context.getExternalFilesDir(null), EXPORTS_SUBDIR).apply { mkdirs() }
         val name = "${BrandConstants.FILE_PREFIX}_Tax_${input.year}_${label}_${
             LocalDate.now().format(dayStamp)
-        }.xls"
-        File(dir, name).apply { writeText(xml, Charsets.UTF_8) }
+        }.xlsx"
+        File(dir, name).apply { writeBytes(bytes) }
     }
 
     fun shareWorkbook(context: Context, file: File) {

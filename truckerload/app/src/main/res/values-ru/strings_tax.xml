@@ -23,7 +23,7 @@
     <string name="tax_missing_gross_body">Добавьте гросс в эти зарплаты. Сумма на руки уже после удержаний и занижает доход.</string>
     <string name="tax_missing_gross_toggle">Брать «на руки», если нет гросса</string>
     <string name="tax_missing_gross_excluded">Не входит в доход, пока не добавите гросс или не включите это.</string>
-    <string name="tax_income_source_paychecks">Зарплат: %1$d · гросс, по дате конца недели</string>
+    <string name="tax_income_source_paychecks">Зарплат: %1$d · гросс, по дате поступления</string>
     <string name="tax_income_source_loads">Грузы %1$s минус штрафы %2$s, по дате доставки</string>
     <string name="tax_w2_note">W-2 в компании: федеральный налог удерживает работодатель. Это сводка для учёта.</string>
     <string name="tax_w2_gross">Гросс: %1$s</string>
