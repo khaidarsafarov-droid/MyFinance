@@ -16,6 +16,7 @@ import java.util.Locale
 /**
  * Golden numbers shared with the iOS port. The cases live in
  * `src/test/resources/p0_06_finance_cases.json` so XCTest can copy the same file.
+ * Tax tables, brackets and estimates moved to `tax_engine_vectors_v1.json` ([TaxEngineVectorsTest]).
  */
 class TaxEstimatorIosParityTest {
 
@@ -26,58 +27,6 @@ class TaxEstimatorIosParityTest {
     )
 
     private val tolerance = 0.02
-
-    @Test
-    fun tables_matchSharedJson() {
-        root.getJSONArray("taxTables").forEachObject { row ->
-            val year = row.getInt("year")
-            val table = TaxEstimator.tableFor(year)
-            if (row.has("usesTableYear")) {
-                assertEquals(row.getInt("usesTableYear"), table.year)
-            } else {
-                assertEquals(row.getDouble("standardDeduction"), table.standardDeduction, 0.0)
-                assertEquals(row.getDouble("socialSecurityWageBase"), table.socialSecurityWageBase, 0.0)
-            }
-        }
-    }
-
-    @Test
-    fun bracketBoundaries_matchSharedJson() {
-        root.getJSONArray("bracketTax").forEachObject { row ->
-            val brackets = TaxEstimator.tableFor(row.getInt("year")).brackets
-            assertEquals(
-                row.getString("id"),
-                row.getDouble("expected"),
-                TaxEstimator.bracketTax(row.getDouble("taxable"), brackets),
-                tolerance,
-            )
-        }
-    }
-
-    @Test
-    fun estimates_matchSharedJson() {
-        root.getJSONArray("estimates").forEachObject { row ->
-            val estimate = TaxEstimator.estimate(
-                year = row.getInt("year"),
-                grossIncome = row.getDouble("grossIncome"),
-                businessExpenses = row.getDouble("businessExpenses"),
-                perDiemDeduction = row.getDouble("perDiemDeduction"),
-            )
-            assertClose(row, "netProfit", estimate.netProfit)
-            assertClose(row, "selfEmploymentTax", estimate.selfEmploymentTax)
-            assertClose(row, "halfSeDeduction", estimate.halfSeDeduction)
-            assertClose(row, "taxableIncome", estimate.taxableIncome)
-            assertClose(row, "federalIncomeTax", estimate.federalIncomeTax)
-            assertClose(row, "totalEstimatedTax", estimate.totalEstimatedTax)
-            if (row.has("socialSecurity") && row.has("medicare") && row.has("additionalMedicare")) {
-                val ss = row.getDouble("socialSecurity")
-                val medicare = row.getDouble("medicare")
-                val additional = row.getDouble("additionalMedicare")
-                assertEquals(ss + medicare + additional, estimate.selfEmploymentTax, tolerance)
-                assertEquals((ss + medicare) / 2.0, estimate.halfSeDeduction, tolerance)
-            }
-        }
-    }
 
     @Test
     fun quarterlyDates_matchSharedJson() {
@@ -184,11 +133,6 @@ class TaxEstimatorIosParityTest {
         assertTrue(russian.indexOf("18") < russian.indexOf("24"))
         assertFalse(russian.startsWith("18"))
         assertTrue(russian != english)
-    }
-
-    private fun assertClose(row: JSONObject, key: String, actual: Double) {
-        if (!row.has(key)) return
-        assertEquals(row.getString("id"), row.getDouble(key), actual, tolerance)
     }
 
     private fun assertNullableInt(row: JSONObject, key: String, actual: Int?) {

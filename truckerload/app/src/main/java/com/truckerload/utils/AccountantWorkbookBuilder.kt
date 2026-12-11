@@ -165,7 +165,7 @@ object AccountantWorkbookBuilder {
         val loadsTotal = input.loads.map { it.totalRate }.sum()
         val dieselTotal = input.diesel.map { it.totalAmount }.sum()
         val perDiemDays = input.perDiemDates.size
-        val perDiemTotal = PerDiemCalculator.amount(perDiemDays)
+        val perDiem = PerDiemCalculator.totals(input.perDiemDates)
         val maintenanceTotal = input.maintenance.map { it.amount }.sum()
         val miscTotal = input.miscExpenses.map { it.amount }.sum()
         val rows = mutableListOf(
@@ -184,12 +184,9 @@ object AccountantWorkbookBuilder {
         }
         if (AccountantExportSection.PER_DIEM in sections) {
             rows += listOf(text(l.perDiemDays), integerCell(perDiemDays))
-            rows += listOf(text(l.perDiemRate), moneyCell(PerDiemCalculator.DAILY_RATE))
-            rows += listOf(text(l.perDiemFull), moneyCell(perDiemTotal))
-            rows += listOf(
-                text(l.perDiemDeductible),
-                moneyCell(PerDiemCalculator.deductibleAmount(perDiemDays)),
-            )
+            rows += listOf(text(l.perDiemRate), perDiemRateCell(input.perDiemDates))
+            rows += listOf(text(l.perDiemFull), moneyCell(Money(perDiem.fullCents)))
+            rows += listOf(text(l.perDiemDeductible), moneyCell(Money(perDiem.deductibleCents)))
         }
         if (AccountantExportSection.MAINTENANCE in sections) {
             rows += listOf(text(l.maintCount), integerCell(input.maintenance.size))
@@ -281,15 +278,18 @@ object AccountantWorkbookBuilder {
     private fun perDiemSheet(input: Input): String {
         val l = input.labels
         val header = listOf(text(l.colOnDutyDate), text(l.colRate), text(l.colDeductible))
-        val rate = PerDiemCalculator.DAILY_RATE
-        val deductible = PerDiemCalculator.deductibleAmount(1)
+        // Rate per date: $69 before Oct 1 2024, $80 from then (TaxEngine.perDiemRateCents).
         val body = input.perDiemDates.sorted().map { date ->
-            listOf(dateCell(date), moneyCell(rate), moneyCell(deductible))
+            listOf(
+                dateCell(date),
+                moneyCell(Money(PerDiemCalculator.rateCents(date))),
+                moneyCell(Money(PerDiemCalculator.deductibleCents(date))),
+            )
         }
         val totalRow = listOf(
             text(l.totalDays.replace("%1\$d", input.perDiemDates.size.toString())),
-            moneyCell(rate),
-            moneyCell(PerDiemCalculator.deductibleAmount(input.perDiemDates.size)),
+            perDiemRateCell(input.perDiemDates),
+            moneyCell(Money(PerDiemCalculator.totals(input.perDiemDates).deductibleCents)),
         )
         return worksheet(l.perDiemSheet, listOf(header) + body + listOf(totalRow), headerRow = true)
     }
@@ -356,6 +356,16 @@ object AccountantWorkbookBuilder {
     }
 
     private fun text(value: String): Cell = Cell(value)
+
+    /** One rate when every date shares it, otherwise "69.00 / 80.00" (2024 crosses the Oct 1 change). */
+    private fun perDiemRateCell(dates: Set<String>): Cell {
+        val rates = dates.map(PerDiemCalculator::rateCents).toSortedSet()
+        return when {
+            rates.isEmpty() -> moneyCell(Money(PerDiemCalculator.rateCents(LocalDate.now().toString())))
+            rates.size == 1 -> moneyCell(Money(rates.first()))
+            else -> text(rates.joinToString(" / ") { Money(it).formatPlain() })
+        }
+    }
 
     private fun blank(): Cell = text("")
 

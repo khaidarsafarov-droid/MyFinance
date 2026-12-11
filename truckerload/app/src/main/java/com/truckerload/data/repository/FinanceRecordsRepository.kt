@@ -4,6 +4,7 @@ import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.local.toDomain
 import com.truckerload.domain.finance.FinanceRecordMappers
 import com.truckerload.domain.finance.FinanceRecords
+import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Load
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,12 @@ class FinanceRecordsRepository(
     ) { l, d, e, m, p -> FinanceSnapshot(FinanceRecordMappers.records(l, d, e, m, p), l) }.flowOn(Dispatchers.IO)
 
     suspend fun once(): FinanceRecords = observe().first()
+
+    /** Fill-ups whose own fill date (not the paycheck week-year) falls in [year]. */
+    suspend fun dieselForBusinessYear(year: Int): List<Diesel> {
+        val prefix = "%04d-".format(year)
+        return diesel.getAllDiesel().first().filter { it.businessDate.startsWith(prefix) }
+    }
 }
 
 data class FinanceSnapshot(val records: FinanceRecords, val loads: List<Load>)
