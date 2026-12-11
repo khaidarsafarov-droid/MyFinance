@@ -162,6 +162,10 @@ class RoomMigrationRobolectricTest {
                 assertTrue(db.hasColumn("paychecks", "deductions"))
                 assertTrue(db.hasTable("paycheck_off_duty_weeks"))
             }
+            if (version >= 50) {
+                assertTrue(db.hasTable("tax_profile"))
+                assertTrue(db.hasTable("tax_payments"))
+            }
         }
     }
 

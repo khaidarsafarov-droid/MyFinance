@@ -38,6 +38,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+/** [showWeekSpills] = footer naming the reporting-week months; off where days are not week-based (Taxes). */
 @Composable
 fun LoadCalendarWithDots(
     year: Int,
@@ -47,6 +48,7 @@ fun LoadCalendarWithDots(
     onDateSelect: (String) -> Unit,
     onMonthChange: (year: Int, month: Int) -> Unit,
     modifier: Modifier = Modifier,
+    showWeekSpills: Boolean = true,
 ) {
     val tc = LocalTruckColors.current
 
@@ -200,7 +202,7 @@ fun LoadCalendarWithDots(
                 }
             }
         }
-        if (spillNames.isNotEmpty()) {
+        if (showWeekSpills && spillNames.isNotEmpty()) {
             Text(
                 text = stringResource(
                     R.string.home_calendar_week_spills,

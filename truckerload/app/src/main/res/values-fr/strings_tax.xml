@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taxes: driver type, filing status, gross-missing warning (shared spec with iOS). -->
+<resources>
+    <string name="tax_profile_title">Profil fiscal</string>
+    <string name="tax_profile_chip">%1$s · %2$s</string>
+    <string name="tax_profile_driver_type">Comment vous êtes payé</string>
+    <string name="tax_profile_filing_status">Statut de déclaration</string>
+    <string name="tax_profile_inferred">Déduit de vos données. Choisissez pour confirmer.</string>
+    <string name="tax_profile_done">Terminé</string>
+    <string name="tax_driver_leased_short">1099 sous contrat</string>
+    <string name="tax_driver_authority_short">Propre autorité</string>
+    <string name="tax_driver_w2_short">W-2</string>
+    <string name="tax_driver_leased">Propriétaire-exploitant sous contrat (1099)</string>
+    <string name="tax_driver_authority">Propriétaire-exploitant, propre autorité</string>
+    <string name="tax_driver_w2">Chauffeur salarié (W-2)</string>
+    <string name="tax_driver_leased_hint">Revenu = brut des paies</string>
+    <string name="tax_driver_authority_hint">Revenu = brut des chargements moins pénalités, par date de livraison</string>
+    <string name="tax_driver_w2_hint">Résumé seulement. Votre employeur retient l\'impôt.</string>
+    <string name="tax_filing_single">Célibataire</string>
+    <string name="tax_filing_mfj">Marié, déclaration commune</string>
+    <string name="tax_filing_hoh">Chef de famille</string>
+    <string name="tax_missing_gross_title">Paies sans brut : %1$d (%2$s net)</string>
+    <string name="tax_missing_gross_body">Ajoutez le brut sur ces paies. Le net est après retenues et sous-estime le revenu.</string>
+    <string name="tax_missing_gross_toggle">Utiliser le net si le brut manque</string>
+    <string name="tax_missing_gross_excluded">Non compté dans le revenu tant que le brut manque ou que ceci est désactivé.</string>
+    <string name="tax_income_source_paychecks">Paies : %1$d · brut, par date de dépôt</string>
+    <string name="tax_income_source_loads">Chargements %1$s moins pénalités %2$s, par date de livraison</string>
+    <string name="tax_w2_note">W-2 salarié : votre employeur retient l\'impôt fédéral. Ceci est un résumé pour vos dossiers.</string>
+    <string name="tax_w2_gross">Salaire brut : %1$s</string>
+    <string name="tax_w2_net">Net perçu : %1$s</string>
+    <string name="tax_w2_oop">Dépenses personnelles : %1$s</string>
+    <string name="tax_w2_oop_hint">Pour la révision d\'État avec votre comptable seulement. Non déductible au fédéral pour un W-2.</string>
+    <string name="tax_latest_table_banner">Taux IRS %1$d utilisés pour %2$d en attendant les nouveaux chiffres.</string>
+</resources>

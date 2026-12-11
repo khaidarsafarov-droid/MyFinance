@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taxes stage 2: quarterly plan, payments, cash-basis note, export (shared spec with iOS). -->
+<resources>
+    <string name="tax_plan_title">Квартальные платежи %1$d (1040-ES)</string>
+    <string name="tax_plan_mode_actual">По этому году</string>
+    <string name="tax_plan_mode_safe">Safe harbor (прошлый год)</string>
+    <string name="tax_plan_status_paid">Оплачено</string>
+    <string name="tax_plan_status_due">К оплате</string>
+    <string name="tax_plan_status_past_due">Просрочено</string>
+    <string name="tax_plan_status_upcoming">Впереди</string>
+    <string name="tax_plan_status_not_required">Не нужно</string>
+    <string name="tax_plan_next">Далее: Q%1$d · %2$s до %3$s</string>
+    <string name="tax_plan_all_paid">Всё оплачено: сейчас ничего не нужно.</string>
+    <string name="tax_plan_paid_of">Оплачено %1$s из %2$s</string>
+    <string name="tax_plan_not_required">Ожидаемый налог меньше $1,000 — квартальные платежи не нужны.</string>
+    <string name="tax_plan_missing_prior">Введите общий налог за %1$d, чтобы использовать safe harbor.</string>
+    <string name="tax_plan_set_prior">Ввести налог прошлого года</string>
+    <string name="tax_plan_safe_hint">Safe harbor: оплата %1$d%% налога прошлого года (%2$d%%, если AGI был больше $150,000) защищает от штрафа за недоплату.</string>
+    <string name="tax_plan_record">Записать платёж</string>
+    <string name="tax_payment_title">Записать платёж · %1$d</string>
+    <string name="tax_payment_quarter">Квартал</string>
+    <string name="tax_payment_amount">Сумма, $</string>
+    <string name="tax_payment_date">Дата оплаты (ГГГГ-ММ-ДД)</string>
+    <string name="tax_payment_note">Номер подтверждения (необязательно)</string>
+    <string name="tax_payment_invalid">Введите сумму и дату не позже сегодняшней.</string>
+    <string name="tax_payment_save">Сохранить платёж</string>
+    <string name="tax_payment_delete">Удалить</string>
+    <string name="tax_payment_row">Q%1$d · %2$s · %3$s</string>
+    <string name="tax_payments_recorded">Платежи за %1$d</string>
+    <string name="tax_profile_quarterly">Квартальные платежи</string>
+    <string name="tax_profile_prior_tax">Общий налог за %1$d, $</string>
+    <string name="tax_profile_high_agi">AGI за %1$d был больше $150,000</string>
+    <string name="tax_shift_out">Кассовый метод, не как в «Зарплате» · ушло из %3$d: %1$d (%2$s)</string>
+    <string name="tax_shift_in">Кассовый метод, не как в «Зарплате» · пришло в %3$d: %1$d (%2$s)</string>
+    <string name="tax_per_diem_edit">Изменить дни</string>
+    <string name="tax_send_section_other">Прочие расходы</string>
+    <string name="workbook_sheet_paychecks">Зарплата</string>
+    <string name="workbook_col_deposit">Дата поступления</string>
+    <string name="workbook_col_settlement">Дата расчёта</string>
+    <string name="workbook_col_tax_date">Дата для налогов</string>
+    <string name="workbook_col_gross">Гросс, USD</string>
+    <string name="workbook_col_net">На руки, USD</string>
+    <string name="workbook_paycheck_count">Зарплат</string>
+    <string name="workbook_paycheck_gross_total">Гросс зарплат всего, USD</string>
+    <string name="workbook_col_source">Источник</string>
+    <string name="workbook_source_load">Груз</string>
+    <string name="workbook_source_manual">Вручную</string>
+    <string name="workbook_misc_deductible_total">ИТОГО к вычету (только мои расходы)</string>
+    <string name="workbook_estimated_tax">Оценка налога за год, USD</string>
+    <string name="workbook_payments_header">Квартальные платежи (1040-ES)</string>
+    <string name="workbook_col_quarter">Квартал</string>
+    <string name="workbook_col_paid_date">Дата оплаты</string>
+    <string name="workbook_col_confirmation">Подтверждение</string>
+    <string name="workbook_payments_total">Оплачено всего, USD</string>
+    <string name="workbook_reconciliation">Сверка с «Зарплатой»</string>
+</resources>

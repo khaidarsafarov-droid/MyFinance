@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_map_period_quarter">Quarter</string>
+    <string name="rate_map_period_ytd">YTD</string>
+    <string name="rate_map_period_all">All</string>
+    <string name="rate_map_outbound">Outbound</string>
+    <string name="rate_map_inbound">Inbound</string>
+    <string name="rate_map_basis_all">All miles</string>
+    <string name="rate_map_basis_loaded">Loaded only</string>
+    <string name="rate_map_kpi_all_miles">All miles</string>
+    <string name="rate_map_kpi_loaded">Loaded</string>
+    <string name="rate_map_kpi_trips">Trips</string>
+    <string name="rate_map_widened">Nothing in “%1$s” yet. Showing “%2$s”.</string>
+    <string name="rate_map_hint_outbound" formatted="false">Color: your rate by pickup state vs your own average (±7%). Tap a state.</string>
+    <string name="rate_map_hint_inbound" formatted="false">Color: your rate by delivery state vs your own average (±7%). Tap a state.</string>
+    <string name="rate_map_cross_border">Not on the map (outside the US or no state): %1$d</string>
+    <string name="rate_map_legend_above">Above avg</string>
+    <string name="rate_map_legend_average">Near avg</string>
+    <string name="rate_map_legend_below">Below avg</string>
+    <string name="rate_map_legend_low_data">Low data</string>
+    <string name="rate_map_state_outbound">%1$s (%2$s) · pickups</string>
+    <string name="rate_map_state_inbound">%1$s (%2$s) · deliveries</string>
+    <string name="rate_map_state_totals">Gross %1$s · loaded %2$s · deadhead %3$s</string>
+    <string name="rate_map_vs_avg">%1$s vs your average</string>
+    <string name="rate_map_low_data_note">Low data: color needs at least 3 trips</string>
+    <string name="rate_map_recent_title">Recent loads</string>
+</resources>

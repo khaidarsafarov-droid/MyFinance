@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Taxes: driver type, filing status, gross-missing warning (shared spec with iOS). -->
+<resources>
+    <string name="tax_profile_title">Налоговый профиль</string>
+    <string name="tax_profile_chip">%1$s · %2$s</string>
+    <string name="tax_profile_driver_type">Как вам платят</string>
+    <string name="tax_profile_filing_status">Статус подачи</string>
+    <string name="tax_profile_inferred">Определено по вашим данным. Выберите, чтобы подтвердить.</string>
+    <string name="tax_profile_done">Готово</string>
+    <string name="tax_driver_leased_short">1099 в аренде</string>
+    <string name="tax_driver_authority_short">Своя лицензия</string>
+    <string name="tax_driver_w2_short">W-2</string>
+    <string name="tax_driver_leased">Овнер-оператор под чужой лицензией (1099)</string>
+    <string name="tax_driver_authority">Овнер-оператор со своей лицензией</string>
+    <string name="tax_driver_w2">Водитель компании (W-2)</string>
+    <string name="tax_driver_leased_hint">Доход = гросс по зарплатам</string>
+    <string name="tax_driver_authority_hint">Доход = гросс грузов минус штрафы, по дате доставки</string>
+    <string name="tax_driver_w2_hint">Только сводка. Налог удерживает работодатель.</string>
+    <string name="tax_filing_single">Одиночный</string>
+    <string name="tax_filing_mfj">В браке, совместно</string>
+    <string name="tax_filing_hoh">Глава домохозяйства</string>
+    <string name="tax_missing_gross_title">Зарплат без гросса: %1$d (%2$s на руки)</string>
+    <string name="tax_missing_gross_body">Добавьте гросс в эти зарплаты. Сумма на руки уже после удержаний и занижает доход.</string>
+    <string name="tax_missing_gross_toggle">Брать «на руки», если нет гросса</string>
+    <string name="tax_missing_gross_excluded">Не входит в доход, пока не добавите гросс или не включите это.</string>
+    <string name="tax_income_source_paychecks">Зарплат: %1$d · гросс, по дате поступления</string>
+    <string name="tax_income_source_loads">Грузы %1$s минус штрафы %2$s, по дате доставки</string>
+    <string name="tax_w2_note">W-2 в компании: федеральный налог удерживает работодатель. Это сводка для учёта.</string>
+    <string name="tax_w2_gross">Гросс: %1$s</string>
+    <string name="tax_w2_net">На руки: %1$s</string>
+    <string name="tax_w2_oop">Расходы из своего кармана: %1$s</string>
+    <string name="tax_w2_oop_hint">Только для проверки бухгалтером по штату. На федеральной декларации W-2 не вычитаются.</string>
+    <string name="tax_latest_table_banner">Для %2$d используются ставки IRS %1$d, пока не выйдут новые.</string>
+</resources>

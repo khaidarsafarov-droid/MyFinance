@@ -2,10 +2,13 @@ package com.truckerload.utils
 
 import android.content.Context
 import com.truckerload.R
+import com.truckerload.domain.finance.ExpenseCategory
+import com.truckerload.domain.finance.ReimbStatus
 
 /** Builds workbook labels and unit headers from the current app language. */
 object AccountantWorkbookLabels {
 
+    @Suppress("LongMethod")
     fun from(context: Context): AccountantWorkbookBuilder.Labels {
         fun s(id: Int): String = context.getString(id)
         return AccountantWorkbookBuilder.Labels(
@@ -53,7 +56,47 @@ object AccountantWorkbookLabels {
             colMaintDate = s(R.string.workbook_col_maint_date),
             total = s(R.string.workbook_total),
             totalDays = s(R.string.workbook_total_days),
+            paychecksSheet = s(R.string.workbook_sheet_paychecks),
+            colDeposit = s(R.string.workbook_col_deposit),
+            colSettlement = s(R.string.workbook_col_settlement),
+            colTaxDate = s(R.string.workbook_col_tax_date),
+            colGross = s(R.string.workbook_col_gross),
+            colNet = s(R.string.workbook_col_net),
+            paycheckCount = s(R.string.workbook_paycheck_count),
+            paycheckGrossTotal = s(R.string.workbook_paycheck_gross_total),
+            colCategory = s(R.string.expense_category),
+            colStatus = s(R.string.expense_status),
+            colSource = s(R.string.workbook_col_source),
+            sourceLoad = s(R.string.workbook_source_load),
+            sourceManual = s(R.string.workbook_source_manual),
+            miscDeductibleTotal = s(R.string.workbook_misc_deductible_total),
+            categoryNames = ExpenseCategory.entries.associate { it.key to s(categoryRes(it)) },
+            statusNames = ReimbStatus.entries.associate { it.key to s(statusRes(it)) },
+            estimatedTax = s(R.string.workbook_estimated_tax),
+            paymentsHeader = s(R.string.workbook_payments_header),
+            colQuarter = s(R.string.workbook_col_quarter),
+            colPaidDate = s(R.string.workbook_col_paid_date),
+            colConfirmation = s(R.string.workbook_col_confirmation),
+            paymentsTotal = s(R.string.workbook_payments_total),
+            reconciliation = s(R.string.workbook_reconciliation),
         )
+    }
+
+    private fun categoryRes(category: ExpenseCategory): Int = when (category) {
+        ExpenseCategory.TOLLS -> R.string.expense_cat_tolls
+        ExpenseCategory.SCALES -> R.string.expense_cat_scales
+        ExpenseCategory.PARKING -> R.string.expense_cat_parking
+        ExpenseCategory.LUMPER -> R.string.expense_cat_lumper
+        ExpenseCategory.WASH -> R.string.expense_cat_wash
+        ExpenseCategory.SUPPLIES -> R.string.expense_cat_supplies
+        ExpenseCategory.SHOWERS -> R.string.expense_cat_showers
+        ExpenseCategory.OTHER -> R.string.expense_cat_other
+    }
+
+    private fun statusRes(status: ReimbStatus): Int = when (status) {
+        ReimbStatus.NONE -> R.string.expense_status_none
+        ReimbStatus.PENDING -> R.string.expense_status_pending
+        ReimbStatus.REIMBURSED -> R.string.expense_status_reimbursed
     }
 
     fun apply(context: Context, input: AccountantWorkbookBuilder.Input): AccountantWorkbookBuilder.Input {

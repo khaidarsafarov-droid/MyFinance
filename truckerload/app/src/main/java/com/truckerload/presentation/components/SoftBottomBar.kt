@@ -82,9 +82,19 @@ internal fun SoftBottomBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: MaintenanceBadgeViewModel = hiltViewModel(),
 ) {
+    val viewModel: MaintenanceBadgeViewModel = hiltViewModel()
     val overdue by viewModel.overdueCount.collectAsStateWithLifecycle()
+    SoftBottomBarTabs(currentRoute, onNavigate, modifier, overdue)
+}
+
+@Composable
+internal fun SoftBottomBarTabs(
+    currentRoute: String?,
+    onNavigate: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    overdueCount: Int = 0,
+) {
     val brand = LocalBrandPalette.current
     val shape = RoundedCornerShape(32.dp)
 
@@ -116,7 +126,7 @@ internal fun SoftBottomBar(
                 PhoneNavTab(
                     tab = tab,
                     selected = isPhoneDestinationSelected(currentRoute, tab.route),
-                    badgeCount = if (tab.route == Routes.PROFILE) overdue else 0,
+                    badgeCount = if (tab.route == Routes.PROFILE) overdueCount else 0,
                     onClick = {
                         FeedbackManager.onNavSelect()
                         onNavigate(tab.route)

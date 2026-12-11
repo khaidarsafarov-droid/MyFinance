@@ -7,22 +7,17 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.truckerload.data.repository.MaintenanceRepository
 import com.truckerload.domain.filter.LoadFilter
-import com.truckerload.presentation.components.SoftBottomBar
-import com.truckerload.presentation.di.MaintenanceBadgeViewModel
+import com.truckerload.presentation.components.SoftBottomBarTabs
 import com.truckerload.presentation.navigation.Routes
 import com.truckerload.presentation.screens.home.HomeQuickActionRow
 import com.truckerload.presentation.screens.home.HomeScreenTopBar
 import com.truckerload.presentation.theme.TruckerLoadTheme
-import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -50,9 +45,6 @@ class HomeFontScaleUiTest {
 
     private fun assertChromeVisible(expectedScale: Float) {
         var scannerOpened = false
-        val maintenance = mock<MaintenanceRepository>()
-        whenever(maintenance.watchActiveProgress()).thenReturn(flowOf(emptyList()))
-        val badge = MaintenanceBadgeViewModel(maintenance)
 
         composeRule.setContent {
             TruckerLoadTheme(darkTheme = true, dynamicColor = false) {
@@ -70,10 +62,9 @@ class HomeFontScaleUiTest {
                         onExpense = {},
                         onScanner = { scannerOpened = true },
                     )
-                    SoftBottomBar(
+                    SoftBottomBarTabs(
                         currentRoute = Routes.HOME,
                         onNavigate = {},
-                        viewModel = badge,
                     )
                 }
             }
