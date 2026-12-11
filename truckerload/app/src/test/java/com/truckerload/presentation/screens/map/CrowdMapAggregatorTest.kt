@@ -122,14 +122,14 @@ class CrowdMapAggregatorTest {
             CrowdMapAggregator.reportsFromLoads(
                 listOf(load),
                 nowMillis = now,
-                windowMs = MapPeriod.MONTH.windowMs,
+                windowMs = java.util.concurrent.TimeUnit.DAYS.toMillis(30),
             ).size,
         )
         assertTrue(
             CrowdMapAggregator.reportsFromLoads(
                 listOf(load),
                 nowMillis = now,
-                windowMs = MapPeriod.WEEK.windowMs,
+                windowMs = java.util.concurrent.TimeUnit.DAYS.toMillis(7),
             ).isEmpty(),
         )
     }
@@ -149,14 +149,14 @@ class CrowdMapAggregatorTest {
             CrowdMapAggregator.reportsFromLoads(
                 listOf(load),
                 nowMillis = now,
-                windowMs = MapPeriod.YEAR.windowMs,
+                windowMs = java.util.concurrent.TimeUnit.DAYS.toMillis(365),
             ).size,
         )
         assertTrue(
             CrowdMapAggregator.reportsFromLoads(
                 listOf(load),
                 nowMillis = now,
-                windowMs = MapPeriod.MONTH.windowMs,
+                windowMs = java.util.concurrent.TimeUnit.DAYS.toMillis(30),
             ).isEmpty(),
         )
     }

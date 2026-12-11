@@ -2,6 +2,8 @@
 
 package com.truckerload.utils
 
+import com.truckerload.domain.finance.ExpenseCategory
+import com.truckerload.domain.finance.ReimbStatus
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.MaintenanceArchiveEntry
@@ -166,8 +168,9 @@ class AccountantWorkbookBuilderTest {
             val perDiem = sheetRows(xml, "Суточные")
             assertEquals("ИТОГО (0 дн.)", perDiem[1][0].value)
             assertEquals("String", perDiem[1][0].type)
-            assertEquals(number("80.00", "Money"), perDiem[1][1])
-            assertEquals(number("0.00", "Money"), perDiem[1][2])
+            assertEquals(blank(), perDiem[1][1])
+            assertEquals(number("80.00", "Money"), perDiem[1][2])
+            assertEquals(number("0.00", "Money"), perDiem[1][3])
 
             val maintenance = sheetRows(xml, "ТО")
             assertEquals("ИТОГО", maintenance[1][0].value)
@@ -332,14 +335,14 @@ class AccountantWorkbookBuilderTest {
 
     private fun assertPerDiem(xml: String, input: AccountantWorkbookBuilder.Input) {
         val rows = sheetRows(xml, "Суточные")
-        assertEquals(listOf("Дата на рейсе", "Ставка, USD", "К вычету (80%), USD"), rows[0].map { it.value })
+        assertEquals(listOf("Дата на рейсе", "Источник", "Ставка, USD", "К вычету (80%), USD"), rows[0].map { it.value })
         val dayDeductible = String.format(Locale.ROOT, "%.2f", PerDiemCalculator.deductibleAmount(1))
         assertEquals(
-            listOf(date("2026-06-01"), number("80.00", "Money"), number(dayDeductible, "Money")),
+            listOf(date("2026-06-01"), text("Груз"), number("80.00", "Money"), number(dayDeductible, "Money")),
             rows[1],
         )
         assertEquals(
-            listOf(date("2026-06-02"), number("80.00", "Money"), number(dayDeductible, "Money")),
+            listOf(date("2026-06-02"), text("Груз"), number("80.00", "Money"), number(dayDeductible, "Money")),
             rows[2],
         )
         val total = String.format(
@@ -350,6 +353,7 @@ class AccountantWorkbookBuilderTest {
         assertEquals(
             listOf(
                 text("ИТОГО (${input.perDiemDates.size} дн.)"),
+                blank(),
                 number("80.00", "Money"),
                 number(total, "Money"),
             ),
@@ -435,17 +439,22 @@ class AccountantWorkbookBuilderTest {
     }
 
     @Test
-    fun buildXml_miscExpenses_addsSheetAndSummaryTotals() {
-        val expense = MiscExpense(
+    fun buildXml_miscExpenses_listsEveryStatus_totalsMyCostOnly() {
+        val mine = MiscExpense(
             id = 1,
             amount = Money.fromDollars(42.5),
             description = "Scale ticket",
             date = "2026-04-02",
             createdAt = 1L,
             updatedAt = 1L,
+            category = ExpenseCategory.SCALES,
         )
+        val pending = mine.copy(id = 2, amount = Money.fromDollars(100.0), description = "Lumper", reimbStatus = ReimbStatus.PENDING)
         val xml = AccountantWorkbookBuilder.buildXml(
-            input = sampleInput().copy(miscExpenses = listOf(expense)),
+            input = sampleInput().copy(
+                miscExpenses = listOf(mine, pending),
+                labels = AccountantWorkbookBuilder.Labels(categoryNames = mapOf("scales" to "Весы")),
+            ),
             requested = setOf(AccountantExportSection.ALL),
         )
         assertTrue(xml.contains("""ss:Name="Прочие расходы""""))
@@ -453,11 +462,79 @@ class AccountantWorkbookBuilderTest {
         assertEquals(number("1", "Integer"), summary.getValue("Прочих расходов"))
         assertEquals(number("42.50", "Money"), summary.getValue("Прочие расходы всего, USD"))
         val rows = sheetRows(xml, "Прочие расходы")
-        assertEquals(listOf("Дата", "Описание", "Сумма, USD"), rows[0].map { it.value })
-        assertEquals("Scale ticket", rows[1][1].value)
-        assertEquals(number("42.50", "Money"), rows[1][2])
-        assertEquals("ИТОГО", rows[2][0].value)
-        assertEquals(number("42.50", "Money"), rows[2][2])
+        assertEquals(listOf("Дата", "Категория", "Описание", "Кто платит", "Сумма, USD"), rows[0].map { it.value })
+        assertEquals(listOf("Весы", "Scale ticket", "none"), rows[1].subList(1, 4).map { it.value })
+        assertEquals("pending", rows[2][3].value)
+        assertEquals("ИТОГО к вычету (только свои расходы)", rows[3][0].value)
+        assertEquals(number("42.50", "Money"), rows[3][4])
+    }
+
+    @Test
+    fun buildXml_otherExpensesUnchecked_omitsMiscSheet() {
+        val expense = MiscExpense(amount = Money.fromDollars(5.0), description = "x", date = "2026-04-02", createdAt = 1L, updatedAt = 1L)
+        val xml = AccountantWorkbookBuilder.buildXml(
+            input = sampleInput().copy(miscExpenses = listOf(expense)),
+            requested = setOf(AccountantExportSection.MAINTENANCE),
+        )
+        assertFalse(xml.contains("""ss:Name="Прочие расходы""""))
+    }
+
+    @Test
+    fun buildXml_paychecksSheet_taxDateAndTotals() {
+        val input = sampleInput().copy(
+            paychecks = listOf(
+                AccountantWorkbookBuilder.PaycheckRow("2026-01-03", "2026-01-09", null, "2026-01-09", 250_000L, 180_000L),
+                AccountantWorkbookBuilder.PaycheckRow("2026-01-10", null, null, "2026-01-10", null, 150_000L),
+            ),
+        )
+        val xml = AccountantWorkbookBuilder.buildXml(input, setOf(AccountantExportSection.DIESEL))
+        val rows = sheetRows(xml, "Зарплата")
+        assertEquals(
+            listOf("Конец недели", "Дата поступления", "Дата расчёта", "Дата для налогов", "Валовая, USD", "Чистая, USD"),
+            rows[0].map { it.value },
+        )
+        assertEquals(listOf(date("2026-01-03"), date("2026-01-09"), blank(), date("2026-01-09")), rows[1].subList(0, 4))
+        assertEquals(number("2500.00", "Money"), rows[1][4])
+        assertEquals(blank(), rows[2][4])
+        assertEquals(number("2500.00", "Money"), rows[3][4])
+        assertEquals(number("3300.00", "Money"), rows[3][5])
+        val summary = sheetRows(xml, "Сводка").associate { it[0].value to it.getOrNull(1) }
+        assertEquals(number("2", "Integer"), summary.getValue("Расчётов зарплаты"))
+        assertEquals(number("2500.00", "Money"), summary.getValue("Зарплата валовая всего, USD"))
+    }
+
+    @Test
+    fun buildXml_perDiemManualDays_markedManual() {
+        val input = sampleInput().copy(manualPerDiemDates = setOf("2026-06-02"))
+        val rows = sheetRows(AccountantWorkbookBuilder.buildXml(input, setOf(AccountantExportSection.PER_DIEM)), "Суточные")
+        assertEquals(text("Груз"), rows[1][1])
+        assertEquals(text("Вручную"), rows[2][1])
+    }
+
+    @Test
+    fun buildXml_summary_estimatedTaxPaymentsAndReconciliation() {
+        val input = sampleInput().copy(
+            estimatedTaxCents = 512_345L,
+            payments = listOf(
+                AccountantWorkbookBuilder.PaymentRow(2, "2026-06-15", 100_000L, "B2"),
+                AccountantWorkbookBuilder.PaymentRow(1, "2026-04-15", 120_000L, "A1"),
+            ),
+            reconciliationNote = "1 shifted",
+        )
+        val rows = sheetRows(AccountantWorkbookBuilder.buildXml(input, setOf(AccountantExportSection.DIESEL)), "Сводка")
+        val byLabel = rows.associate { it[0].value to it.getOrNull(1) }
+        assertEquals(number("5123.45", "Money"), byLabel.getValue("Оценка налога за год, USD"))
+        val q1 = rows.indexOfFirst { it[0].value == "Q1" }
+        assertEquals(listOf(text("Q1"), date("2026-04-15"), number("1200.00", "Money"), text("A1")), rows[q1])
+        assertEquals("Q2", rows[q1 + 1][0].value)
+        assertEquals(number("2200.00", "Money"), rows[q1 + 2][2])
+        assertEquals(text("1 shifted"), byLabel.getValue("Сверка с зарплатой"))
+    }
+
+    @Test
+    fun fileLabel_otherExpensesAndAll() {
+        assertEquals("OtherExpenses", AccountantWorkbookBuilder.fileLabel(setOf(AccountantExportSection.OTHER_EXPENSES)))
+        assertEquals("Custom", AccountantWorkbookBuilder.fileLabel(setOf(AccountantExportSection.LOADS, AccountantExportSection.DIESEL)))
     }
 
     private fun sampleInput() = AccountantWorkbookBuilder.Input(

@@ -490,6 +490,7 @@ object BackupService {
             }
             BackupRoomApplier.pruneOrphanMedia(db)
             BackupPrefsApplier.apply(app, backup.appSettings)
+            BackupPrefsApplier.applyRateMap(app, backup.rateMapPrefs)
             runCatching { MaintenanceReminderCoordinator.syncBlocking(app) }
             Result.success(backup)
         } catch (e: CancellationException) {

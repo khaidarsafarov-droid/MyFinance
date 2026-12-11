@@ -16,7 +16,7 @@ import java.io.IOException
 
 /**
  * MigrationTestHelper coverage for Room forward path.
- * Exported schemas (28–49) are mounted as androidTest assets and used with
+ * Exported schemas (28–50) are mounted as androidTest assets and used with
  * [MigrationTestHelper.runMigrationsAndValidate].
  * Older start versions have no historical schema JSON, so those tests build a
  * fixture and apply migrations directly. The helper's boolean flag only
@@ -421,6 +421,32 @@ class RoomMigrationInstrumentedTest {
         }
     }
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate49To50_taxProfileAndPayments() {
+        val db = helper.createDatabase(testDb, 49)
+        db.execSQL(
+            "INSERT INTO misc_expenses (amount, description, date, createdAt, updatedAt) VALUES (4250, 'Scale', '2026-12-01', 1, 1)",
+        )
+        db.close()
+        val migrated = helper.runMigrationsAndValidate(testDb, 50, true, MIGRATION_49_50)
+        migrated.execSQL("INSERT INTO tax_profile (id) VALUES (1)")
+        migrated.query("SELECT filingStatus, quarterlyMode, priorYearTaxCentsByYear, driverType FROM tax_profile").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("single", c.getString(0))
+            assertEquals("actual_ytd", c.getString(1))
+            assertEquals("{}", c.getString(2))
+            assertTrue(c.isNull(3))
+        }
+        migrated.execSQL(
+            "INSERT INTO tax_payments (id, taxYear, quarter, amountCents, paidDate) VALUES ('p1', 2026, 1, 120000, '2026-04-14')",
+        )
+        migrated.query("SELECT COUNT(*) FROM misc_expenses").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(1, c.getInt(0))
+        }
+    }
+
     /** Every exported schema from 28 up to the current one is reached by the registered chain. */
     @Test
     @Throws(IOException::class)
@@ -428,7 +454,7 @@ class RoomMigrationInstrumentedTest {
         helper.createDatabase(testDb, 28).close()
         helper.runMigrationsAndValidate(
             testDb,
-            49,
+            50,
             true,
             *ALL_ROOM_MIGRATIONS.filter { it.startVersion >= 28 }.toTypedArray(),
         ).close()
