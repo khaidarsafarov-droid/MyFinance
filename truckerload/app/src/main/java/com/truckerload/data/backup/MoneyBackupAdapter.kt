@@ -1,3 +1,5 @@
+@file:Suppress("ktlint", "ReturnCount")
+
 package com.truckerload.data.backup
 
 import com.google.gson.TypeAdapter

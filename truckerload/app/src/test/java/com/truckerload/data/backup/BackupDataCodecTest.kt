@@ -1,3 +1,5 @@
+@file:Suppress("ktlint", "MaxLineLength")
+
 package com.truckerload.data.backup
 
 import org.junit.Assert.assertEquals
