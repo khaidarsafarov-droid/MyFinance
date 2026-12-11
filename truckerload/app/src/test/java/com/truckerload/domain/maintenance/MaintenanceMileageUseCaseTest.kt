@@ -29,14 +29,13 @@ class MaintenanceMileageUseCaseTest {
     private fun progress(task: MaintenanceTask, loads: List<MaintenanceMileageUseCase.LoadInput>, now: Long) =
         MaintenanceMileageUseCase.progressForTask(task, loads, now, zone)
 
-    private fun delLoad(tripId: String, miles: Double, date: String, lastDel: Long) =
-        MaintenanceMileageUseCase.LoadInput(
-            tripId = tripId,
-            id = tripId,
-            miles = miles,
-            date = date,
-            lastDelMillis = lastDel,
-        )
+    private fun delLoad(tripId: String, miles: Double, date: String, lastDel: Long) = MaintenanceMileageUseCase.LoadInput(
+        tripId = tripId,
+        id = tripId,
+        miles = miles,
+        date = date,
+        lastDelMillis = lastDel,
+    )
 
     private fun finishLoad(tripId: String, miles: Double, date: String, finish: String, lastDel: Long? = null) =
         MaintenanceMileageUseCase.LoadInput(
@@ -216,12 +215,15 @@ class MaintenanceMileageUseCaseTest {
     fun calculate_dedupesSameTripId() {
         val service = MaintenanceMileageUseCase.serviceMoment("2026-07-24", at("2026-07-24", 8, 0), zone)
         val snap = MaintenanceMileageUseCase.calculate(
-            0L, 1_000L, service,
+            0L,
+            1_000L,
+            service,
             listOf(
                 delLoad("A", 100.0, "2026-07-25", at("2026-07-25", 10, 0)),
                 delLoad("A", 100.0, "2026-07-25", at("2026-07-25", 10, 0)),
             ),
-            at("2026-07-28", 12, 0), zone,
+            at("2026-07-28", 12, 0),
+            zone,
         )
         assertEquals(100L, snap.milesSinceService)
         assertEquals(1, snap.loadCount)

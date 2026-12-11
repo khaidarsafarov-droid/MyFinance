@@ -6,9 +6,6 @@ import com.truckerload.data.local.entities.LoadEntity
 import com.truckerload.domain.maintenance.MaintenanceMileageUseCase
 import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -18,6 +15,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.random.Random
 
 /** The SQL ТО sum must give the same miles and load count as the in-memory rule. */
 @RunWith(RobolectricTestRunner::class)
@@ -168,13 +168,7 @@ class MaintenanceMileageQueryTest {
     private fun millis(date: String, hour: Int, minute: Int): Long =
         LocalDate.parse(date).atTime(hour, minute).atZone(zone).toInstant().toEpochMilli()
 
-    private fun row(
-        tripId: String,
-        miles: Double,
-        date: String,
-        finish: String? = null,
-        lastDel: Long? = null,
-    ) = LoadEntity(
+    private fun row(tripId: String, miles: Double, date: String, finish: String? = null, lastDel: Long? = null) = LoadEntity(
         id = "id-$tripId",
         tripId = tripId,
         date = date,

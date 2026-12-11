@@ -15,15 +15,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-class MaintenanceRepository(
-    private val db: AppDatabase,
-    private val effects: JournalWriteEffects = JournalWriteEffects.Installed,
-) {
+@Suppress("MaxLineLength")
+class MaintenanceRepository(private val db: AppDatabase, private val effects: JournalWriteEffects = JournalWriteEffects.Installed) {
     private val dao = db.maintenanceDao()
     private val loadDao = db.loadDao()
 
-    fun watchTasks(): Flow<List<MaintenanceTask>> =
-        dao.watchTasks().map { list -> list.map { it.toDomain() } }.flowOn(Dispatchers.IO)
+    @Suppress("MaxLineLength")
+    fun watchTasks(): Flow<List<MaintenanceTask>> = dao.watchTasks().map { list -> list.map { it.toDomain() } }.flowOn(Dispatchers.IO)
 
     fun watchArchive(): Flow<List<MaintenanceArchiveEntry>> =
         dao.watchArchive().map { list -> list.map { it.toDomain() } }.flowOn(Dispatchers.IO)
@@ -107,6 +105,7 @@ class MaintenanceRepository(
             .sortedBy { it.serviceDate }
     }
 
+    @Suppress("MaxLineLength")
     suspend fun getDueProgressForNotifications(nowMillis: Long = System.currentTimeMillis()): List<MaintenanceProgress> {
         val active = dao.getActiveTasksOnce().map { it.toDomain() }
         return active.map { task ->

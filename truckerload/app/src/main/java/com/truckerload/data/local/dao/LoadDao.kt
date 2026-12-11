@@ -533,6 +533,7 @@ interface LoadDao {
         WHERE m > 0 AND counted = 1
         """,
     )
+    @Suppress("LongParameterList")
     suspend fun sumServiceMiles(
         serviceAtMillis: Long,
         serviceDay: String,

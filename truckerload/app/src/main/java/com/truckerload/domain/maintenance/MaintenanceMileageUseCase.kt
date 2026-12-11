@@ -61,11 +61,7 @@ object MaintenanceMileageUseCase {
      * The instant a service happened, plus the bounds of its calendar day.
      * [dayIso]..[dayEndMillis] is the service's local day; [atMillis] lies inside it.
      */
-    data class ServiceMoment(
-        val atMillis: Long,
-        val dayIso: String,
-        val dayEndMillis: Long,
-    )
+    data class ServiceMoment(val atMillis: Long, val dayIso: String, val dayEndMillis: Long)
 
     /**
      * The service moment of [task]. The task keeps the exact time it was added (or last marked
@@ -74,11 +70,8 @@ object MaintenanceMileageUseCase {
      * - any other day (back-dated, future-dated, or an old date-only record) → the **end** of that
      *   day. The safe fallback: only loads finished on a later day count.
      */
-    fun serviceMoment(
-        startDate: String,
-        createdAtMillis: Long,
-        zoneId: ZoneId = ZoneId.systemDefault(),
-    ): ServiceMoment {
+    @Suppress("MaxLineLength")
+    fun serviceMoment(startDate: String, createdAtMillis: Long, zoneId: ZoneId = ZoneId.systemDefault()): ServiceMoment {
         val createdDay = Instant.ofEpochMilli(createdAtMillis).atZone(zoneId).toLocalDate()
         val day = runCatching { LocalDate.parse(startDate.trim().take(10), iso) }.getOrNull() ?: createdDay
         val dayEnd = day.plusDays(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
@@ -103,29 +96,32 @@ object MaintenanceMileageUseCase {
      * - Otherwise only the filing date: counts when it is after the service day and not after today.
      * A load still in progress, or one that has not started, never counts.
      */
-    fun countsAfterService(
-        load: LoadInput,
-        service: ServiceMoment,
-        nowMillis: Long,
-        zoneId: ZoneId = ZoneId.systemDefault(),
-    ): Boolean {
+    @Suppress("MaxLineLength")
+    fun countsAfterService(load: LoadInput, service: ServiceMoment, nowMillis: Long, zoneId: ZoneId = ZoneId.systemDefault()): Boolean {
         val todayIso = Instant.ofEpochMilli(nowMillis).atZone(zoneId).toLocalDate().format(iso)
         val lastDel = load.lastDelMillis?.takeIf { it > 0L }
         val finishDay = load.actualFinishDate?.trim()?.takeIf { it.length >= 10 }?.take(10)
-        if (finishDay != null) {
-            if (finishDay > service.dayIso) return finishDay <= todayIso
-            return finishDay == service.dayIso &&
-                lastDel != null && lastDel > service.atMillis && lastDel < service.dayEndMillis
+        val dateOnlyDay = load.date.takeIf { it.length >= 10 }?.take(10)
+        return when {
+            finishDay != null && finishDay > service.dayIso -> finishDay <= todayIso
+
+            finishDay != null ->
+                finishDay == service.dayIso &&
+                    lastDel != null && lastDel > service.atMillis && lastDel < service.dayEndMillis
+
+            lastDel != null -> lastDel > service.atMillis && lastDel <= nowMillis
+
+            dateOnlyDay != null -> dateOnlyDay > service.dayIso && dateOnlyDay <= todayIso
+
+            else -> false
         }
-        if (lastDel != null) return lastDel > service.atMillis && lastDel <= nowMillis
-        val day = load.date.takeIf { it.length >= 10 }?.take(10) ?: return false
-        return day > service.dayIso && day <= todayIso
     }
 
     /**
      * @param service the moment of the ТО / odometer snapshot, see [serviceMoment]
      * @param nowMillis loads that finish after this instant are not counted yet
      */
+    @Suppress("LongParameterList")
     fun calculate(
         baseOdometer: Long,
         targetInterval: Long,
@@ -223,12 +219,9 @@ object MaintenanceMileageUseCase {
      * Same result as the list overload when [counted] is the SQL sum over
      * [serviceWindow] for this task. DATE tasks ignore [counted].
      */
-    fun progressForTask(
-        task: MaintenanceTask,
-        counted: ServiceMiles,
-        today: LocalDate = LocalDate.now(),
-    ): MaintenanceProgress {
-        return when (task.reminderType) {
+    @Suppress("MaxLineLength")
+    fun progressForTask(task: MaintenanceTask, counted: ServiceMiles, today: LocalDate = LocalDate.now()): MaintenanceProgress =
+        when (task.reminderType) {
             MaintenanceReminderType.MILES -> {
                 val base = (task.odometerAtStart ?: 0.0).roundToLong().coerceAtLeast(0L)
                 val interval = (task.intervalMiles ?: 0.0).roundToLong().coerceAtLeast(0L)
@@ -245,6 +238,7 @@ object MaintenanceMileageUseCase {
                     progressFraction = snap.progressFraction,
                 )
             }
+
             MaintenanceReminderType.DATE -> {
                 val due = task.dueDate?.let { runCatching { LocalDate.parse(it.take(10), iso) }.getOrNull() }
                 val daysLeft = due?.let { ChronoUnit.DAYS.between(today, it) }
@@ -262,5 +256,4 @@ object MaintenanceMileageUseCase {
                 )
             }
         }
-    }
 }
