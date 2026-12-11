@@ -1241,7 +1241,6 @@
     <string name="maintenance_battery_body">Оптимизация батареи может задержать запасную проверку, а некоторые телефоны задерживают и будильники. В списке батареи найдите TruckoRig и выберите «Не оптимизировать» или «Без ограничений», чтобы замена масла всё равно прозвучала вовремя.</string>
     <string name="maintenance_battery_allow">Открыть список батареи</string>
     <string name="maintenance_battery_later">Не сейчас</string>
-    <string name="maintenance_receipt_photo">Фото чека</string>
     <string name="maintenance_archive_service">Сервис / компания</string>
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>
     <string name="maintenance_archive_when">Когда</string>

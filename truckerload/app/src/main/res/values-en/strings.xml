@@ -1221,7 +1221,6 @@
     <string name="maintenance_battery_body">Battery optimization can delay the backup check, and some phones also delay alarms. In the battery list, find TruckoRig and choose Don\'t optimize or Unrestricted so an oil change still rings on time.</string>
     <string name="maintenance_battery_allow">Open battery list</string>
     <string name="maintenance_battery_later">Not now</string>
-    <string name="maintenance_receipt_photo">Receipt photo</string>
     <string name="maintenance_archive_service">Shop / company</string>
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>
     <string name="maintenance_archive_when">When</string>

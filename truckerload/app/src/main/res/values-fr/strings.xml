@@ -1224,7 +1224,6 @@
     <string name="maintenance_battery_body">L\'optimisation de la batterie peut retarder la vérification de secours, et certains téléphones retardent aussi les alarmes. Dans la liste de batterie, trouvez TruckoRig et choisissez « Ne pas optimiser » ou « Sans restriction » pour que la vidange sonne quand même à l\'heure.</string>
     <string name="maintenance_battery_allow">Ouvrir la liste de batterie</string>
     <string name="maintenance_battery_later">Pas maintenant</string>
-    <string name="maintenance_receipt_photo">Photo du reçu</string>
     <string name="maintenance_archive_service">Atelier / entreprise</string>
     <string name="maintenance_archive_service_hint">Love\'s, TA Truck Service…</string>
     <string name="maintenance_archive_when">Quand</string>
