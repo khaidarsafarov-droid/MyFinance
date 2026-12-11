@@ -86,6 +86,29 @@ class ParserExtrasTest {
     }
 
     @Test
+    fun chat_labelPrefixIsStrippedAndRealCitiesWithLabelWordsStay() {
+        val day = LocalDate.of(2026, 11, 18)
+        val prefixed = ChatLoadParser.extract("Pickup Dallas TX -> Delivery Denver CO. Rate: \$2100", day)
+        assertEquals("Dallas, TX", prefixed!!.pickup)
+        assertEquals("Denver, CO", prefixed.delivery)
+        val miles = ChatLoadParser.extract("PU: Miles City MT DEL: Billings MT. Rate: \$1500", day)
+        assertEquals("Miles City, MT", miles!!.pickup)
+        val accented = ChatLoadParser.extract("PU: Perú IL DEL: Montréal QC. Rate: \$1900", day)
+        assertEquals("Perú, IL", accented!!.pickup)
+        assertEquals("Montréal, QC", accented.delivery)
+    }
+
+    @Test
+    fun chat_tourIdAndAllInAreNotCities() {
+        val parsed = ChatLoadParser.extract(
+            "Tour ID: 1182. All IN \$2400. Check IN 08:00. PU: Laredo TX DEL: Memphis TN",
+            LocalDate.of(2026, 11, 18),
+        )
+        assertEquals("Laredo, TX", parsed!!.pickup)
+        assertEquals("Memphis, TN", parsed.delivery)
+    }
+
+    @Test
     fun diacritics_inLastDeliveryAndFlexibleFallback() {
         val last = LastDeliveryFinder.find(
             "Stop 1: Pickup\nDallas, TX\nStop 2: Delivery\nTulsa, OK\nStop 3: Delivery\nMontréal, QC\n",
