@@ -55,8 +55,7 @@ class MaintenanceVisitPhotosTest {
         db.close()
     }
 
-    private fun photoFile(name: String): File =
-        tmp.newFile(name).apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+    private fun photoFile(name: String): File = tmp.newFile(name).apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
 
     private fun entry(desc: String, cents: Long, created: Long, photo: String? = null) = MaintenanceArchiveEntry(
         serviceName = "Shop",
@@ -67,8 +66,7 @@ class MaintenanceVisitPhotosTest {
         createdAt = created,
     )
 
-    private suspend fun visits() =
-        MaintenanceVisits.group(repo.watchArchive().first(), repo.watchVisitPhotos().first())
+    private suspend fun visits() = MaintenanceVisits.group(repo.watchArchive().first(), repo.watchVisitPhotos().first())
 
     @Test
     fun newVisitKeepsItemsTotalAndUnlimitedPhotos() = runBlocking {

@@ -92,14 +92,13 @@ class ArchiveDraftTest {
         assertNull(d.photoPath)
     }
 
-    private fun entry(id: Long, name: String, cents: Long, created: Long, photo: String? = null) =
-        MaintenanceArchiveEntry(
-            id = id,
-            serviceName = "Love's",
-            serviceDate = "2026-12-01",
-            description = name,
-            amount = Money.fromCents(cents),
-            photoPath = photo,
-            createdAt = created,
-        )
+    private fun entry(id: Long, name: String, cents: Long, created: Long, photo: String? = null) = MaintenanceArchiveEntry(
+        id = id,
+        serviceName = "Love's",
+        serviceDate = "2026-12-01",
+        description = name,
+        amount = Money.fromCents(cents),
+        photoPath = photo,
+        createdAt = created,
+    )
 }

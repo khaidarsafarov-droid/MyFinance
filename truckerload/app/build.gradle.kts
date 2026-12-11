@@ -207,6 +207,8 @@ android {
         // Lint reports the same notice as NewerVersionAvailable.
         informational += "GradleDependency"
         informational += "NewerVersionAvailable"
+        // Same notice for the Gradle wrapper ("A newer version of Gradle than x is available").
+        informational += "AndroidGradlePluginVersion"
     }
     sourceSets {
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
