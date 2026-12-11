@@ -204,10 +204,10 @@ android {
         checkDependencies = false
         // Newer-version notices stay visible. warningsAsErrors would turn a
         // warning back into a failure, so these checks are informational.
-        // Lint reports the same notice as NewerVersionAvailable.
+        // Lint has renamed this notice across GradleDependency,
+        // NewerVersionAvailable, and AndroidGradlePluginVersion.
         informational += "GradleDependency"
         informational += "NewerVersionAvailable"
-        // Same notice for the Gradle wrapper ("A newer version of Gradle than x is available").
         informational += "AndroidGradlePluginVersion"
     }
     sourceSets {
