@@ -94,7 +94,7 @@ private enum class ShortBullet { WEEK, RATE, EXPORT, PHOTO, SCAN }
 @Composable
 private fun shortBullets(feature: PremiumFeature?): List<Bullet> {
     val order = when (feature) {
-        PremiumFeature.EXPORT -> listOf(
+        PremiumFeature.EXPORT, PremiumFeature.EXPENSE_EXPORT -> listOf(
             ShortBullet.EXPORT,
             ShortBullet.WEEK,
             ShortBullet.RATE,

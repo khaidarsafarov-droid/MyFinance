@@ -10,6 +10,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.truckerload.presentation.screens.add.AddPaycheckViewModel
 import com.truckerload.presentation.screens.add.AddDieselScreen
 import com.truckerload.presentation.screens.add.AddLoadScreen
 import com.truckerload.presentation.screens.add.AddPaycheckScreen
@@ -155,6 +156,12 @@ fun NavGraphBuilder.loadsNavGraph(
         PaycheckJournalScreen(
             onBack = { navController.popBackStack() },
             onAdd = { navController.navigate(Routes.ADD_PAYCHECK) { launchSingleTop = true } },
+            onAddForWeek = { week, year ->
+                navController.navigate(Routes.ADD_PAYCHECK) { launchSingleTop = true }
+                navController.currentBackStackEntry?.savedStateHandle?.let {
+                    AddPaycheckViewModel.prefillWeek(it, week, year)
+                }
+            },
         )
     }
     composable(

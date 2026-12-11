@@ -28,6 +28,7 @@ object PeriodReportBuilder {
         var net = gross - penalties
         if (draft.showFuel) net -= draft.fuel
         if (draft.showExpenses) net -= draft.expenses
+        if (draft.showMaintenance) net -= draft.maintenance
         val goal = draft.goal?.takeIf { it.isPositive() }
         val goalPercent = goal?.let { target ->
             ((gross.cents.toDouble() * 100.0) / target.cents.toDouble()).roundToInt()
@@ -44,6 +45,7 @@ object PeriodReportBuilder {
             expenses = draft.expenses,
             penalties = penalties,
             net = net,
+            maintenance = draft.maintenance,
             goal = goal,
             goalPercent = goalPercent,
         )
@@ -166,10 +168,13 @@ object PeriodReportBuilder {
         if (draft.showExpenses) {
             add(ReportLine(labels.expenses, numbers.money(totals.expenses)))
         }
+        if (draft.showMaintenance) {
+            add(ReportLine(labels.maintenance, numbers.money(totals.maintenance)))
+        }
         if (totals.penalties.isPositive()) {
             add(ReportLine(labels.penalties, numbers.money(totals.penalties)))
         }
-        add(ReportLine(labels.net, numbers.money(totals.net)))
+        add(ReportLine(if (draft.selectedCostsOnly) labels.netSelected else labels.net, numbers.money(totals.net)))
         val goal = totals.goal
         val percent = totals.goalPercent
         if (goal != null && percent != null) {

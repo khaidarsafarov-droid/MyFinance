@@ -91,7 +91,7 @@ object MaintenanceReminderPlanner {
         task.intervalMiles?.toString().orEmpty(),
         task.repeatIntervalDays?.toString().orEmpty(),
         task.isCompleted.toString(),
-    ).joinToString("|")
+    ).joinToString("|") + if (task.snoozeMiles > 0L) "|s${task.snoozeMiles}" else ""
 
     /** Drop snooze / fired-cycle when the reminder itself was edited. */
     fun effectiveState(task: MaintenanceTask, state: FireState): FireState {
@@ -210,8 +210,10 @@ object MaintenanceReminderPlanner {
             MaintenanceReminderType.MILES -> {
                 val rolledBase = estimatedOdometer
                     ?: ((task.odometerAtStart ?: 0.0) + (task.intervalMiles ?: 0.0))
+                // createdAt is the exact service moment: miles count only from loads finished after it.
                 val rolled = task.copy(
                     startDate = today.format(iso),
+                    createdAt = nowMillis,
                     odometerAtStart = rolledBase,
                     notifiedAt = null,
                     isCompleted = false,

@@ -73,20 +73,20 @@ internal object ParseUtils {
         if (raw.isNullOrBlank()) return ""
         val trimmed = raw.trim()
         val iso = Regex("""(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)""")
-        iso.find(trimmed)?.let {
-            val year = it.groupValues[1].toIntOrNull() ?: return@let
-            val month = it.groupValues[2].toIntOrNull() ?: return@let
-            val day = it.groupValues[3].toIntOrNull() ?: return@let
-            return CalendarDates.isoOrNull(year, month, day) ?: return@let
+        iso.findAll(trimmed).forEach {
+            val year = it.groupValues[1].toIntOrNull() ?: return@forEach
+            val month = it.groupValues[2].toIntOrNull() ?: return@forEach
+            val day = it.groupValues[3].toIntOrNull() ?: return@forEach
+            return CalendarDates.isoOrNull(year, month, day) ?: return@forEach
         }
 
         // Dotted numeric dates. Both parts ≤ 12 stay day/month. A month above 12 is a US date
         // whose slashes were read as dots (07.21.2026 → 21 July).
         val dotted = Regex("""(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)""")
-        dotted.find(trimmed)?.let {
-            val a = it.groupValues[1].toIntOrNull() ?: return@let
-            val b = it.groupValues[2].toIntOrNull() ?: return@let
-            val year = it.groupValues[3].toIntOrNull() ?: return@let
+        dotted.findAll(trimmed).forEach {
+            val a = it.groupValues[1].toIntOrNull() ?: return@forEach
+            val b = it.groupValues[2].toIntOrNull() ?: return@forEach
+            val year = it.groupValues[3].toIntOrNull() ?: return@forEach
             val (month, day) = when {
                 b > 12 && a in 1..12 -> a to b
                 else -> b to a
@@ -96,15 +96,15 @@ internal object ParseUtils {
 
         // Same separator twice. A 3-digit "year" (24/7/365) and mixed ./- are not dates.
         val dashed = Regex("""(?<!\d)(\d{1,2})([./-])(\d{1,2})\2(\d{2}|\d{4})(?!\d)""")
-        dashed.find(trimmed)?.let {
-            val a = it.groupValues[1].toIntOrNull() ?: return@let
+        dashed.findAll(trimmed).forEach {
+            val a = it.groupValues[1].toIntOrNull() ?: return@forEach
             val separator = it.groupValues[2]
-            val b = it.groupValues[3].toIntOrNull() ?: return@let
+            val b = it.groupValues[3].toIntOrNull() ?: return@forEach
             val yearRaw = it.groupValues[4]
             val year = when (yearRaw.length) {
-                4 -> yearRaw.toIntOrNull() ?: return@let
-                2 -> 2000 + (yearRaw.toIntOrNull() ?: return@let)
-                else -> return@let
+                4 -> yearRaw.toIntOrNull() ?: return@forEach
+                2 -> 2000 + (yearRaw.toIntOrNull() ?: return@forEach)
+                else -> return@forEach
             }
             val (month, day) = when {
                 a > 12 && b in 1..12 -> b to a
@@ -117,18 +117,18 @@ internal object ParseUtils {
         }
 
         val us = Regex("""(?<![\d/])(\d{1,2})/(\d{1,2})(?:/(\d{2}|\d{4}))?(?![\d/])""")
-        us.find(trimmed)?.let {
-            val first = it.groupValues[1].toIntOrNull() ?: return@let
-            val second = it.groupValues[2].toIntOrNull() ?: return@let
-            if (first !in 1..31 || second !in 1..31) return@let
-            if (it.value == "24/7") return@let
+        us.findAll(trimmed).forEach {
+            val first = it.groupValues[1].toIntOrNull() ?: return@forEach
+            val second = it.groupValues[2].toIntOrNull() ?: return@forEach
+            if (first !in 1..31 || second !in 1..31) return@forEach
+            if (it.value == "24/7") return@forEach
             val (monthNum, dayNum) = when {
                 first > 12 && second in 1..12 -> second to first
                 second > 12 && first in 1..12 -> first to second
                 preferDayFirst -> second to first
                 else -> first to second
             }
-            if (monthNum !in 1..12 || dayNum !in 1..31) return@let
+            if (monthNum !in 1..12 || dayNum !in 1..31) return@forEach
             val ref = referenceMillis?.takeIf { it > 0L }
                 ?: Calendar.getInstance().apply {
                     set(Calendar.YEAR, defaultYear)
@@ -152,6 +152,11 @@ internal object ParseUtils {
                 )
             }
             CalendarDates.isoOrNull(year, monthNum, dayNum)?.let { isoDate -> return isoDate }
+            // A yearless Feb 29 belongs to the nearest leap year, as in the text-month parser.
+            if (it.groupValues[3].isEmpty() && monthNum == FEBRUARY && dayNum == LEAP_DAY) {
+                val anchor = java.time.Instant.ofEpochMilli(ref).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                CalendarDates.resolveYear(FEBRUARY, LEAP_DAY, anchor, maxFutureDays = LEAP_SEARCH_DAYS)?.let { leap -> return leap.toString() }
+            }
         }
 
         normalizeTextMonthDate(trimmed, defaultYear, referenceMillis).takeIf { it.isNotBlank() }?.let { return it }
@@ -238,6 +243,12 @@ internal object ParseUtils {
             return AddressParts(facility, full, city, state, zip)
         }
 
+        // "Toronto, ON M5H 2N2, CA" is Canada. The trailing CA is the country, not California.
+        if (CITY_PROVINCE_POSTAL.matches(line)) {
+            val (city, state, zip) = parseCityStateZip(line)
+            return AddressParts(null, line, city, state, zip)
+        }
+
         // Relay one-liner: "SWF2, Garner, NC" / "TOL3, Perrysburg, OH 43551"
         parseFacilityCityState(line)?.let { return it }
 
@@ -272,6 +283,13 @@ internal object ParseUtils {
         )
     }
 
+    /**
+     * `City, ON M5H 2N2`, also `ON, M5H 2N2`, `L6T-5M3`, `M5H2N2` and a trailing `, Canada` / `, CA`.
+     */
+    private val CITY_PROVINCE_POSTAL = Regex(
+        """^(.+),\s*((?i:AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT))(?:,\s*|\s+)([A-Za-z]\d[A-Za-z])[\s\-–—]*(\d[A-Za-z]\d)(?:(?:,\s*|\s+)(?i:Canada|CAN|CA))?\s*$""",
+    )
+
     private fun parseCityStateZip(part: String): Triple<String, String, String> {
         val trimmed = part.trim()
         if (trimmed.isBlank()) return Triple("", "", "")
@@ -282,6 +300,14 @@ internal object ParseUtils {
                 cityFromLeft(m.groupValues[1]),
                 m.groupValues[2].uppercase(Locale.US),
                 m.groupValues[3],
+            )
+        }
+        CITY_PROVINCE_POSTAL.find(trimmed)?.let { m ->
+            val postal = (m.groupValues[3] + " " + m.groupValues[4]).uppercase(Locale.US)
+            return Triple(
+                cityFromLeft(m.groupValues[1]),
+                m.groupValues[2].uppercase(Locale.US),
+                postal,
             )
         }
         Regex("""^(.+),\s*([A-Za-z]{2})\s*$""").find(trimmed)?.let { m ->
@@ -380,4 +406,8 @@ internal object ParseUtils {
         }
         return null
     }
+
+    private const val FEBRUARY = 2
+    private const val LEAP_DAY = 29
+    private const val LEAP_SEARCH_DAYS = 400L
 }

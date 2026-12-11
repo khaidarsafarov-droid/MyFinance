@@ -89,12 +89,42 @@ object DocumentBytesDecoder {
             return String(bytes, 3, bytes.size - 3, Charsets.UTF_8)
         }
         val utf8 = String(bytes, Charsets.UTF_8)
-        val bad = utf8.count { it == '\uFFFD' }
-        if (bad > 3 && bad * 20 > utf8.length) {
-            return String(bytes, Charset.forName("windows-1251"))
-        }
-        return utf8
+        if (utf8.none { it == '\uFFFD' }) return utf8
+        // Windows-1251 decodes any byte string; trust it only when whole words come out Russian/Ukrainian.
+        // Otherwise ("Montr\u00e9al", "\u20ac100", "48\u00d740") the file is a Windows-1252 export.
+        val cp1251 = String(bytes, Charset.forName("windows-1251"))
+        return if (looksCyrillic(cp1251)) cp1251 else String(bytes, Charset.forName("windows-1252"))
     }
+
+    /** A word of two or more Cyrillic letters with no Latin letter in it, and more such words than mixed ones. */
+    internal fun looksCyrillic(text: String): Boolean {
+        var cyrillicWords = 0
+        var mixedWords = 0
+        var cyrillic = 0
+        var latin = 0
+        fun flush() {
+            if (cyrillic >= 2 && latin == 0) {
+                cyrillicWords++
+            } else if (cyrillic > 0 && latin > 0) {
+                mixedWords++
+            }
+            cyrillic = 0
+            latin = 0
+        }
+        for (ch in text) {
+            when {
+                isRussianOrUkrainian(ch) -> cyrillic++
+                ch.isLetter() -> latin++
+                else -> flush()
+            }
+        }
+        flush()
+        return cyrillicWords > 0 && cyrillicWords > mixedWords
+    }
+
+    private fun isRussianOrUkrainian(ch: Char): Boolean = ch in '\u0410'..'\u044F' || ch in RU_UA_EXTRA
+
+    private const val RU_UA_EXTRA = "\u0401\u0451\u0404\u0406\u0407\u0454\u0456\u0457\u0490\u0491"
 
     internal fun stripHtml(raw: String): String = raw
         .replace(Regex("(?is)<script[^>]*>.*?</script>"), " ")

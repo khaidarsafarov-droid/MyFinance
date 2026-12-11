@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -14,7 +13,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.domain.model.MaintenanceDueState
 import com.truckerload.domain.model.MaintenanceProgress
 import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
@@ -43,7 +44,7 @@ class MaintenanceReminderUiTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun dueReminder_showsMilesLeft_andMarksDone() {
+    fun dueSoonReminder_showsMilesLeft_andMarksDone() {
         var completedId: Long? = null
         var backPressed = false
         val oilChange = MaintenanceProgress(
@@ -60,9 +61,10 @@ class MaintenanceReminderUiTest {
             targetOdometer = 102_000.0,
             milesRemaining = 800.0,
             daysRemaining = null,
-            isDue = true,
+            isDue = false,
             loadsCounted = 4,
             progressFraction = 0.6f,
+            dueState = MaintenanceDueState.DUE_SOON,
         )
 
         composeRule.setContent {
@@ -82,9 +84,11 @@ class MaintenanceReminderUiTest {
                     ) {
                         MaintenanceTasksSection(
                             activeProgress = listOf(oilChange),
-                            completedTasks = emptyList(),
                             onAddTask = {},
+                            onQuickAdd = {},
                             onCompleteTask = { completedId = it },
+                            onEditTask = {},
+                            onSnoozeTask = {},
                             onDeleteTask = {},
                         )
                     }
@@ -95,11 +99,10 @@ class MaintenanceReminderUiTest {
         composeRule.onNodeWithText("Maintenance").assertIsDisplayed()
         composeRule.onNodeWithText("Reminders").assertIsDisplayed()
         composeRule.onNodeWithText("Oil change").assertIsDisplayed()
-        composeRule.onNodeWithText("Urgent").assertIsDisplayed()
-        composeRule.onNodeWithText("Service required now!").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Driven since service: 1,200 mi (4 loads) · 800 mi left")
-            .performScrollTo()
-            .assertIsDisplayed()
+        composeRule.onNodeWithText("Due soon").assertIsDisplayed()
+        composeRule.onNodeWithText("800 mi left").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Driven since service: 1,200 mi").performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasContentDescription("More actions") and hasClickAction()).assertExists()
         composeRule.onNodeWithText("Done").performScrollTo().performClick()
         assertEquals(42L, completedId)
         composeRule.onNode(hasContentDescription("Back") and hasClickAction())

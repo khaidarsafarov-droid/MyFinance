@@ -1,12 +1,12 @@
 package com.truckerload.domain.store
 
 import com.truckerload.domain.importing.DieselImportIdentity
-import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.Paycheck
 import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.WeekSummary
+import com.truckerload.domain.money.Money
 
 class FakeLoadStore : LoadStore {
     val saved = mutableListOf<Load>()
@@ -136,6 +136,6 @@ class FakeWeekSummaryStore(private val summaries: Map<Pair<Int, Int>, WeekSummar
         hasPaycheck = false,
         dieselAmount = 0.0,
         hasDiesel = false,
-        netProfit = 0.0,
+        estOperatingNetCents = 0L,
     )
 }

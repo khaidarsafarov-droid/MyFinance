@@ -13,5 +13,8 @@ data class WeekSummary(
     val hasPaycheck: Boolean,
     val dieselAmount: Double,
     val hasDiesel: Boolean,
-    val netProfit: Double
+    /** Est. Operating Net of the week (FinanceMetrics); paychecks are never subtracted. */
+    val estOperatingNetCents: Long,
+    /** The week has a fuel, expense or maintenance record, so "Est. net" is meaningful. */
+    val hasCostRecords: Boolean = false,
 )

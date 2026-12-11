@@ -9,6 +9,7 @@ import com.truckerload.data.preferences.WeeklyProfitGoalStore
 import com.truckerload.data.repository.AiRepository
 import com.truckerload.data.repository.AnalyticsRepository
 import com.truckerload.data.repository.DieselRepository
+import com.truckerload.data.repository.FinanceRecordsRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.crowd.CrowdRpmRepository
 import com.truckerload.data.repository.MaintenanceRepository
@@ -141,6 +142,12 @@ object UserAccountModule {
     @Provides
     fun provideMiscExpenseRepository(manager: UserComponentManager): MiscExpenseRepository =
         manager.require().miscExpenseRepository
+
+    @Provides
+    fun provideFinanceRecordsRepository(manager: UserComponentManager): FinanceRecordsRepository {
+        val c = manager.require()
+        return FinanceRecordsRepository(c.database, c.loadRepository, c.paycheckRepository, c.dieselRepository)
+    }
 
     @Provides
     fun provideRegistrationService(manager: UserComponentManager): RegistrationService =

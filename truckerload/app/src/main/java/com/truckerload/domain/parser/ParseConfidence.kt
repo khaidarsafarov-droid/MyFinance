@@ -39,8 +39,21 @@ object ParseConfidence {
         warnings: List<String> = emptyList(),
         hardReject: Boolean = false,
     ): ParseAssessment {
+        if (!confidence.isFinite()) {
+            return ParseAssessment(
+                confidence = 0.0,
+                decision = ReviewDecision.REJECT,
+                uncertainFields = uncertainFields,
+                warnings = warnings,
+            )
+        }
         val clamped = confidence.coerceIn(0.0, 1.0)
-        val decision = decide(clamped, hasParsedValue, hardReject)
+        val scored = decide(clamped, hasParsedValue, hardReject)
+        val decision = if (uncertainFields.isNotEmpty() && scored == ReviewDecision.AUTO_ACCEPT) {
+            ReviewDecision.NEEDS_REVIEW
+        } else {
+            scored
+        }
         return ParseAssessment(
             confidence = if (hasParsedValue) clamped else 0.0,
             decision = decision,
@@ -92,7 +105,8 @@ object AmountCrossCheck {
     /** Confidence for subtotal + tax − discount against [total]. */
     fun sumConfidence(subtotal: Double?, tax: Double?, discount: Double?, total: Double?): Double {
         if (subtotal == null || total == null) return 0.45
-        val expected = subtotal + (tax ?: 0.0) - (discount ?: 0.0)
+        // A discount read as "($5.00)" is -5.00. It is subtracted once either way.
+        val expected = subtotal + (tax ?: 0.0) - abs(discount ?: 0.0)
         return when (band(expected, total)) {
             CrossCheckBand.EXACT -> 0.96
             CrossCheckBand.SOFT -> 0.70
@@ -104,7 +118,7 @@ object AmountCrossCheck {
     fun netConfidence(gross: Double?, deductions: Double?, net: Double?): Double {
         if (gross == null || net == null) return 0.50
         if (net > gross + 0.02) return 0.30
-        val expected = gross - (deductions ?: 0.0)
+        val expected = gross - abs(deductions ?: 0.0)
         return when (band(expected, net)) {
             CrossCheckBand.EXACT -> 0.97
             CrossCheckBand.SOFT -> 0.74

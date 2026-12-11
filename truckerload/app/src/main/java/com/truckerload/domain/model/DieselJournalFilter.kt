@@ -1,7 +1,6 @@
 package com.truckerload.domain.model
 
 import com.truckerload.domain.week.WeekStartRuntime
-import com.truckerload.utils.formatIsoDate
 import com.truckerload.utils.getWeekNumberAndYearFromTimestamp
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -22,27 +21,26 @@ object DieselJournalFilter {
      */
     fun reportingWeek(diesel: Diesel, entries: List<Diesel>): Pair<Int, Int> {
         val anchor = fileAnchor(diesel, entries) ?: diesel
-        return getWeekNumberAndYearFromTimestamp(anchor.addedAt, WeekStartRuntime.diesel)
+        return getWeekNumberAndYearFromTimestamp(anchor.fillMillis, WeekStartRuntime.diesel)
     }
 
     private fun fileAnchor(diesel: Diesel, entries: List<Diesel>): Diesel? {
         val file = diesel.sourceFileName?.takeIf { it.isNotBlank() } ?: return null
         val siblings = entries.filter { it.sourceFileName == file }
         if (siblings.size < 2 || !spansAtMostOneWeek(siblings)) return null
-        return siblings.minBy { it.addedAt }
+        return siblings.minWith(compareBy<Diesel> { it.businessDate }.thenBy { it.addedAt })
     }
 
     private fun spansAtMostOneWeek(entries: List<Diesel>): Boolean {
-        val dates = entries.map { formatIsoDate(it.addedAt) }.filter { it.length >= 10 }.sorted()
+        val dates = entries.map { it.businessDate }.filter { it.length >= 10 }.sorted()
         if (dates.size < 2) return true
         val start = LocalDate.parse(dates.first())
         val end = LocalDate.parse(dates.last())
         return ChronoUnit.DAYS.between(start, end) <= 6
     }
 
-    fun forDate(entries: List<Diesel>, dateIso: String): List<Diesel> =
-        entries.filter { formatIsoDate(it.addedAt) == dateIso }
-            .sortedByDescending { it.addedAt }
+    fun forDate(entries: List<Diesel>, dateIso: String): List<Diesel> = entries.filter { it.businessDate == dateIso }
+        .sortedByDescending { it.addedAt }
 
     /**
      * Same rule as [reportingWeek], grouped once per file so a full-journal
@@ -55,7 +53,7 @@ object DieselJournalFilter {
             val file = diesel.sourceFileName?.takeIf { it.isNotBlank() } ?: continue
             siblings.getOrPut(file) { ArrayList() }.add(diesel)
             val known = earliest[file]
-            if (known == null || diesel.addedAt < known.addedAt) earliest[file] = diesel
+            if (known == null || diesel.businessDate < known.businessDate) earliest[file] = diesel
         }
         val shared = HashMap<String, Diesel>()
         for ((file, rows) in siblings) {

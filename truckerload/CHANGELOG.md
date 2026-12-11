@@ -7,6 +7,7 @@
 - Accept `platform=ios` push tokens in the API/schema; FCM still notifies Android only.
 - Sign in with Apple is reserved (`AuthProvider.APPLE`) and not implemented.
 - Roadmap: `docs/KMP_IOS_ROADMAP.md`.
+- Maintenance (ТО): receipt recognition removed. A visit is entered by hand (any number of items, each with its own price, total shown) and can be edited. Each visit holds any number of photos from the camera or gallery; they are only stored (app-private, in backups), never read. Room schema 46 adds `maintenance_photos`.
 
 ## [1.6.5] — unreleased (`versionCode` 26; Play Alpha already has 25)
 
