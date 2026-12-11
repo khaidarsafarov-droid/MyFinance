@@ -248,6 +248,20 @@ class DieselSpreadsheetParserTest {
     }
 
     @Test
+    fun parse_fuelQtyColumnIsVolumeNotTheProduct() {
+        val csv = """
+            Date,Fuel Qty,Fuel Type,Amount
+            2026-08-18,120.50,Diesel,469.99
+            2026-08-18,5.00,DEF,20.00
+        """.trimIndent()
+        val result = DieselSpreadsheetParser.parse(csv.toByteArray(), "fuel-qty.csv")
+        assertEquals(1, result.fills.size)
+        assertEquals(120.50, result.fills[0].gallons!!, 0.01)
+        assertEquals(469.99, result.fills[0].totalAmount, 0.01)
+        assertEquals("Diesel", result.fills[0].productLabel)
+    }
+
+    @Test
     fun parse_keepsRowWhenTotalIsNotTheDateColumn() {
         val csv = """
             Date,Location,Gallons,Amount,Note

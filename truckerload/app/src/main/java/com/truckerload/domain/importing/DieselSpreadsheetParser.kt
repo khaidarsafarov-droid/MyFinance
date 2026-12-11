@@ -184,7 +184,7 @@ object DieselSpreadsheetParser {
             location = pick(normalized, LOCATION_HEADERS),
             city = pick(normalized, CITY_HEADERS),
             state = pick(normalized, STATE_HEADERS),
-            product = pick(normalized, PRODUCT_HEADERS),
+            product = pickProduct(normalized),
             driver = pick(normalized, DRIVER_HEADERS),
             volumeMetric = volumeMetric,
             priceMetric = priceLooksMetric(listPrice?.let { normalized[it] }, volumeMetric),
@@ -218,6 +218,31 @@ object DieselSpreadsheetParser {
         normalized.indexOfFirst { cell ->
             headerHit(cell, LIST_PRICE_HEADERS) && !cell.contains("disc")
         }.takeIf { it >= 0 }
+
+    /**
+     * Product is the fuel name. "Fuel Qty" and "Fuel Cost" contain the word fuel, but they are
+     * the volume and the amount. An exact product header wins over a looser one.
+     */
+    private fun pickProduct(normalized: List<String>): Int? {
+        val exact = normalized.indexOfFirst { cell ->
+            cell in PRODUCT_HEADERS && !isQuantityOrMoneyHeader(cell)
+        }
+        if (exact >= 0) return exact
+        return normalized.indexOfFirst { cell ->
+            headerHit(cell, PRODUCT_HEADERS) && !isQuantityOrMoneyHeader(cell)
+        }.takeIf { it >= 0 }
+    }
+
+    private fun isQuantityOrMoneyHeader(cell: String): Boolean =
+        headerHit(cell, GALLONS_HEADERS) ||
+            headerHit(cell, LIST_PRICE_HEADERS) ||
+            headerHit(cell, DISCOUNT_PRICE_HEADERS) ||
+            cell in AMOUNT_EXACT ||
+            headerHit(cell, AMOUNT_LOOSE) ||
+            cell.contains("qty") ||
+            cell.contains("price") ||
+            cell.contains("cost") ||
+            cell.contains("amount")
 
     private fun pick(normalized: List<String>, candidates: Set<String>): Int? =
         normalized.indexOfFirst { cell -> headerHit(cell, candidates) }.takeIf { it >= 0 }
