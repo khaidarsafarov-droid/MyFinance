@@ -29,6 +29,7 @@ object BackupArchive {
     private const val PHOTO_PREFIX = "media/photos/"
     private const val SCAN_PREFIX = "media/scans/"
     private const val MAINTENANCE_PREFIX = "media/maintenance/"
+    private const val MAINTENANCE_VISIT_PREFIX = "media/maintphotos/"
     private const val EXPENSE_PREFIX = "media/expenses/"
     private const val BUFFER = 64 * 1024
 
@@ -45,6 +46,7 @@ object BackupArchive {
         val photos: Map<String, File>,
         val scans: Map<String, File>,
         val maintenancePhotos: Map<String, File> = emptyMap(),
+        val maintenanceVisitPhotos: Map<String, File> = emptyMap(),
         val expensePhotos: Map<String, File> = emptyMap(),
     )
 
@@ -71,11 +73,14 @@ object BackupArchive {
             val path = row.photoPath ?: return@mapNotNull null
             entry(MAINTENANCE_PREFIX, "m${row.id}", path)
         }
+        val visitPhotos = backup.maintenancePhotos.orEmpty().mapNotNull { row ->
+            entry(MAINTENANCE_VISIT_PREFIX, "mp${row.id}", row.path)
+        }
         val expenses = backup.miscExpenses.orEmpty().mapNotNull { row ->
             val path = row.receiptPhotoPath ?: return@mapNotNull null
             entry(EXPENSE_PREFIX, "e${row.id}", path)
         }
-        return photos + scans + maintenance + expenses
+        return photos + scans + maintenance + visitPhotos + expenses
     }
 
     private fun entry(prefix: String, id: String, path: String): MediaEntry? {
@@ -129,7 +134,7 @@ object BackupArchive {
             }
         }
         val text = reader.json ?: throw BackupRestoreException.InvalidFormat()
-        return Contents(text, reader.photos, reader.scans, reader.maintenancePhotos, reader.expensePhotos)
+        return Contents(text, reader.photos, reader.scans, reader.maintenancePhotos, reader.maintenanceVisitPhotos, reader.expensePhotos)
     }
 
     /**
@@ -156,6 +161,7 @@ object BackupArchive {
         val photos = HashMap<String, File>()
         val scans = HashMap<String, File>()
         val maintenancePhotos = HashMap<String, File>()
+        val maintenanceVisitPhotos = HashMap<String, File>()
         val expensePhotos = HashMap<String, File>()
 
         fun accept(zip: ZipInputStream, name: String) {
@@ -173,6 +179,10 @@ object BackupArchive {
                 name.startsWith(MAINTENANCE_PREFIX) ->
                     stage(zip, name.removePrefix(MAINTENANCE_PREFIX), File(staging, "m"), minFreeBytes)
                         ?.let { maintenancePhotos[it.name] = it }
+
+                name.startsWith(MAINTENANCE_VISIT_PREFIX) ->
+                    stage(zip, name.removePrefix(MAINTENANCE_VISIT_PREFIX), File(staging, "mp"), minFreeBytes)
+                        ?.let { maintenanceVisitPhotos[it.name] = it }
 
                 name.startsWith(EXPENSE_PREFIX) ->
                     stage(zip, name.removePrefix(EXPENSE_PREFIX), File(staging, "e"), minFreeBytes)

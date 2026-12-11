@@ -49,6 +49,13 @@ object BackupMediaPlacer {
                 if (file.second) created += file.first
                 row.copy(photoPath = file.first.absolutePath)
             }
+            val visitPhotos = backup.maintenancePhotos?.map { row ->
+                val staged = contents.maintenanceVisitPhotos["mp${row.id}"] ?: return@map row
+                val name = File(row.path).name.ifBlank { "mp${row.id}.jpg" }
+                val file = settle(staged, targets.photosDir, name)
+                if (file.second) created += file.first
+                row.copy(path = file.first.absolutePath)
+            }
             val expenses = backup.miscExpenses?.map { row ->
                 val staged = contents.expensePhotos["e${row.id}"] ?: return@map row
                 val name = File(row.receiptPhotoPath.orEmpty()).name.ifBlank { "e${row.id}.jpg" }
@@ -57,7 +64,13 @@ object BackupMediaPlacer {
                 row.copy(receiptPhotoPath = file.first.absolutePath)
             }
             return Placement(
-                backup.copy(photos = photos, scans = scans, maintenanceArchive = maintenance, miscExpenses = expenses),
+                backup.copy(
+                    photos = photos,
+                    scans = scans,
+                    maintenanceArchive = maintenance,
+                    maintenancePhotos = visitPhotos,
+                    miscExpenses = expenses,
+                ),
                 created,
             )
         } catch (e: IOException) {

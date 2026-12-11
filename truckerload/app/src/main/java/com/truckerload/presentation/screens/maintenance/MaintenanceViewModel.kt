@@ -3,19 +3,19 @@
 package com.truckerload.presentation.screens.maintenance
 
 import android.app.Application
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.truckerload.data.repository.MaintenanceRepository
+import com.truckerload.domain.maintenance.MaintenanceVisits
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceProgress
 import com.truckerload.domain.model.MaintenanceReminderType
 import com.truckerload.domain.model.MaintenanceTask
-import com.truckerload.domain.parser.ServiceReceiptTextParser
-import com.truckerload.utils.OCRService
+import com.truckerload.domain.model.MaintenanceVisitPhoto
+import com.truckerload.utils.MaintenancePhotoStore
 import com.truckerload.utils.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 import com.truckerload.domain.parser.DecimalInput
 import com.truckerload.utils.suspendRunCatching
 
@@ -39,14 +38,17 @@ data class MaintenanceUiState(
     val activeProgress: List<MaintenanceProgress> = emptyList(),
     val completedTasks: List<MaintenanceTask> = emptyList(),
     val archive: List<MaintenanceArchiveEntry> = emptyList(),
+    val visitPhotos: List<MaintenanceVisitPhoto> = emptyList(),
     val showAddTask: Boolean = false,
     val showAddArchive: Boolean = false,
-    val showReceiptSourcePicker: Boolean = false,
-    val viewingReceiptPath: String? = null,
+    /** Camera / gallery chooser. [photoTargetVisit] null means the photos go to the open new-visit form. */
+    val showPhotoSource: Boolean = false,
+    val photoTargetVisit: Long? = null,
+    val viewer: PhotoViewerTarget? = null,
+    val photoFailed: Boolean = false,
     val taskDraft: TaskDraft = TaskDraft(),
     val archiveDraft: ArchiveDraft = ArchiveDraft(),
     val isSaving: Boolean = false,
-    val isProcessingPhoto: Boolean = false,
     val errorMessage: String? = null,
     /** Delete waiting for "Delete / Cancel"; kept here so the dialog survives rotation. */
     val pendingDelete: MaintenancePendingDelete? = null,
@@ -57,15 +59,18 @@ sealed interface MaintenancePendingDelete {
     data class Task(val id: Long, val title: String) : MaintenancePendingDelete
 
     data class Visit(val ids: List<Long>, val name: String, val hasReceipt: Boolean) : MaintenancePendingDelete
+
+    data class Photo(val photo: MaintenanceVisitPhoto) : MaintenancePendingDelete
 }
+
+/** Full-screen viewer: which visit's photos to page through and which one opens first. */
+data class PhotoViewerTarget(val visitCreatedAt: Long, val startPath: String)
 
 @HiltViewModel
 class MaintenanceViewModel @Inject constructor(
     app: Application,
     private val repository: MaintenanceRepository,
 ) : AndroidViewModel(app) {
-
-    private val ocrService = OCRService(app)
 
     private val _formState = MutableStateFlow(MaintenanceUiState())
     val formState: StateFlow<MaintenanceUiState> = _formState.asStateFlow()
@@ -77,12 +82,14 @@ class MaintenanceViewModel @Inject constructor(
         repository.watchActiveProgress(),
         repository.watchTasks(),
         repository.watchArchive(),
+        repository.watchVisitPhotos(),
         _formState,
-    ) { progress, tasks, archive, form ->
+    ) { progress, tasks, archive, photos, form ->
         form.copy(
             activeProgress = progress,
             completedTasks = tasks.filter { it.isCompleted },
             archive = archive,
+            visitPhotos = photos,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -217,7 +224,7 @@ class MaintenanceViewModel @Inject constructor(
         if (ids.isEmpty()) return
         val entries = uiState.value.archive.filter { it.id in ids }
         val name = entries.firstOrNull()?.serviceName.orEmpty()
-        val hasReceipt = entries.any { !it.photoPath.isNullOrBlank() }
+        val hasReceipt = MaintenanceVisits.group(entries, uiState.value.visitPhotos).any { it.photos.isNotEmpty() }
         _formState.update {
             it.copy(pendingDelete = MaintenancePendingDelete.Visit(ids, name, hasReceipt))
         }
@@ -233,17 +240,8 @@ class MaintenanceViewModel @Inject constructor(
         when (pending) {
             is MaintenancePendingDelete.Task -> deleteTask(pending.id)
             is MaintenancePendingDelete.Visit -> deleteVisit(pending.ids)
+            is MaintenancePendingDelete.Photo -> viewModelScope.launch { repository.deleteVisitPhoto(pending.photo) }
         }
-    }
-
-    fun openReceiptSourcePicker() {
-        _formState.update {
-            it.copy(showReceiptSourcePicker = true, errorMessage = null)
-        }
-    }
-
-    fun dismissReceiptSourcePicker() {
-        _formState.update { it.copy(showReceiptSourcePicker = false) }
     }
 
     fun openAddArchive() {
@@ -257,81 +255,113 @@ class MaintenanceViewModel @Inject constructor(
     }
 
     fun dismissAddArchive() {
-        _formState.update { it.copy(showAddArchive = false, errorMessage = null) }
+        val unsaved = _formState.value.archiveDraft.photoPaths
+        _formState.update { it.copy(showAddArchive = false, archiveDraft = ArchiveDraft(), errorMessage = null) }
+        unsaved.forEach(::deletePrivateFile)
     }
 
     fun updateArchiveDraft(transform: (ArchiveDraft) -> ArchiveDraft) {
         _formState.update { it.copy(archiveDraft = transform(it.archiveDraft), errorMessage = null) }
     }
 
-    fun openReceiptViewer(path: String) {
-        _formState.update { it.copy(viewingReceiptPath = path) }
-    }
-
-    fun dismissReceiptViewer() {
-        _formState.update { it.copy(viewingReceiptPath = null) }
-    }
-
-    /**
-     * Runs ML Kit (via [OCRService]) on the receipt image, parses key fields, and opens the
-     * editable preview dialog. Photo is copied into protected app storage (`filesDir/receipts`).
-     *
-     * @param deleteAfterCopy optional camera cache file to remove after a successful copy
-     */
-    fun processReceiptPhoto(uri: Uri, deleteAfterCopy: File? = null) {
-        viewModelScope.launch {
-            _formState.update {
-                it.copy(
-                    isProcessingPhoto = true,
-                    showReceiptSourcePicker = false,
-                    errorMessage = null,
-                )
-            }
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val saved = copyPhotoToProtectedStorage(uri)
-                    deleteAfterCopy?.delete()
-                    // OCR the protected copy (source may be a transient cache file).
-                    val ocr = ocrService.recognizeFromUri(
-                        getApplication(),
-                        android.net.Uri.fromFile(saved),
-                    )
-                    val rawText = ocr.text
-                    val parsed = ServiceReceiptTextParser.parse(rawText)
-                    Triple(saved.absolutePath, rawText, parsed)
-                }.also { outcome ->
-                    if (outcome.isFailure) {
-                        deleteAfterCopy?.delete()
-                    }
-                }
-            }
-            result
-                .onSuccess { (photoPath, rawText, parsed) ->
-                    _formState.update { state ->
-                        state.copy(
-                            isProcessingPhoto = false,
-                            showAddArchive = true,
-                            archiveDraft = mergeReceiptParse(
-                                existing = state.archiveDraft,
-                                alreadyOpen = state.showAddArchive,
-                                photoPath = photoPath,
-                                rawText = rawText,
-                                parsed = parsed,
-                            ),
-                        )
-                    }
-                }
-                .onFailure { e ->
-                    _formState.update {
-                        it.copy(
-                            isProcessingPhoto = false,
-                            errorMessage = e.message ?: "photo_failed",
-                        )
-                    }
-                }
+    fun openEditVisit(ids: List<Long>) {
+        val state = uiState.value
+        val rows = state.archive.filter { it.id in ids }
+        val visit = MaintenanceVisits.group(rows).firstOrNull() ?: return
+        _formState.update {
+            it.copy(showAddArchive = true, archiveDraft = ArchiveDraft.fromVisit(visit), errorMessage = null)
         }
     }
 
+    /** Opens the camera / gallery chooser for a saved visit, or for the open form when [visitCreatedAt] is null. */
+    fun openPhotoSource(visitCreatedAt: Long?) {
+        _formState.update { it.copy(showPhotoSource = true, photoTargetVisit = visitCreatedAt, photoFailed = false) }
+    }
+
+    fun dismissPhotoSource() {
+        _formState.update { it.copy(showPhotoSource = false) }
+    }
+
+    fun dismissPhotoFailed() {
+        _formState.update { it.copy(photoFailed = false) }
+    }
+
+    fun openPhotoViewer(visitCreatedAt: Long, path: String) {
+        _formState.update { it.copy(viewer = PhotoViewerTarget(visitCreatedAt, path)) }
+    }
+
+    fun dismissPhotoViewer() {
+        _formState.update { it.copy(viewer = null) }
+    }
+
+    fun requestDeletePhoto(photo: MaintenanceVisitPhoto) {
+        _formState.update { it.copy(pendingDelete = MaintenancePendingDelete.Photo(photo)) }
+    }
+
+    /** Removes a photo that is only in the open new-visit form (nothing saved yet). */
+    fun removeDraftPhoto(path: String) {
+        _formState.update { it.copy(archiveDraft = it.archiveDraft.copy(photoPaths = it.archiveDraft.photoPaths - path)) }
+        deletePrivateFile(path)
+    }
+
+    /**
+     * Copies picked pictures into app-private storage and attaches them, with no recognition.
+     * Each copy is kept or dropped on its own, so one unreadable picture does not lose the rest.
+     */
+    fun attachPickedPhotos(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        val context = getApplication<Application>()
+        viewModelScope.launch {
+            val paths = withContext(Dispatchers.IO) {
+                uris.mapNotNull { MaintenancePhotoStore.persistFromUri(context, it) }
+            }
+            attachStoredPhotos(paths, failed = paths.size < uris.size)
+        }
+    }
+
+    /** Pictures shared into Maintenance from another app: they open a new visit with the photos attached. */
+    fun attachSharedPhotos(uris: List<Uri>) {
+        _formState.update { it.copy(photoTargetVisit = null) }
+        attachPickedPhotos(uris)
+    }
+
+    /** A camera picture that was written straight into app-private storage. */
+    fun attachCapturedPhoto(file: File, success: Boolean) {
+        viewModelScope.launch {
+            val kept = withContext(Dispatchers.IO) {
+                val good = success && file.isFile && file.length() > 0L
+                if (!good) file.delete()
+                good
+            }
+            if (kept) attachStoredPhotos(listOf(file.absolutePath), failed = false) else if (success) markPhotoFailed()
+        }
+    }
+
+    private suspend fun attachStoredPhotos(paths: List<String>, failed: Boolean) {
+        val target = _formState.value.photoTargetVisit
+        if (paths.isNotEmpty()) {
+            if (target != null) {
+                paths.forEach { repository.addVisitPhoto(target, it) }
+            } else {
+                _formState.update {
+                    it.copy(
+                        showAddArchive = true,
+                        archiveDraft = it.archiveDraft.copy(photoPaths = it.archiveDraft.photoPaths + paths),
+                    )
+                }
+            }
+        }
+        _formState.update { it.copy(showPhotoSource = false, photoFailed = failed) }
+    }
+
+    private fun markPhotoFailed() {
+        _formState.update { it.copy(showPhotoSource = false, photoFailed = true) }
+    }
+
+    private fun deletePrivateFile(path: String) {
+        val context = getApplication<Application>()
+        viewModelScope.launch(Dispatchers.IO) { MaintenancePhotoStore.deleteIfManaged(context, path) }
+    }
     fun saveArchive() {
         val draft = _formState.value.archiveDraft
         val error = draft.validationError()
@@ -346,7 +376,13 @@ class MaintenanceViewModel @Inject constructor(
         }
         viewModelScope.launch {
             _formState.update { it.copy(isSaving = true) }
-            runCatchingCancellable { repository.insertArchives(entries) }
+            runCatchingCancellable {
+                if (draft.isEditing) {
+                    repository.replaceVisit(draft.editingIds, entries)
+                } else {
+                    repository.addVisit(entries, draft.photoPaths)
+                }
+            }
                 .onSuccess {
                     _formState.update {
                         it.copy(isSaving = false, showAddArchive = false, archiveDraft = ArchiveDraft())
@@ -367,72 +403,4 @@ class MaintenanceViewModel @Inject constructor(
     fun deleteVisit(ids: List<Long>) {
         viewModelScope.launch { repository.deleteArchives(ids) }
     }
-
-    private fun mergeReceiptParse(
-        existing: ArchiveDraft,
-        alreadyOpen: Boolean,
-        photoPath: String,
-        rawText: String,
-        parsed: ServiceReceiptTextParser.ParseResult,
-    ): ArchiveDraft {
-        val today = java.time.LocalDate.now()
-            .format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE)
-        val parsedLines = linesFromParse(parsed)
-        if (!alreadyOpen) {
-            return ArchiveDraft(
-                serviceName = parsed.serviceName.orEmpty(),
-                serviceDate = parsed.date ?: today,
-                lines = parsedLines,
-                photoPath = photoPath,
-                ocrText = rawText,
-            )
-        }
-        val keepLines = existing.lines.any { it.description.isNotBlank() || it.amount.isNotBlank() }
-        return existing.copy(
-            serviceName = existing.serviceName.ifBlank { parsed.serviceName.orEmpty() },
-            serviceDate = existing.serviceDate.ifBlank { parsed.date ?: today },
-            lines = if (keepLines) existing.lines else parsedLines,
-            photoPath = photoPath,
-            ocrText = rawText,
-        )
-    }
-
-    private fun linesFromParse(
-        parsed: ServiceReceiptTextParser.ParseResult,
-    ): List<ArchiveLineDraft> {
-        val items = parsed.lineItems
-        if (items.isNotEmpty()) {
-            return items.map { item ->
-                ArchiveLineDraft(
-                    description = item.description,
-                    amount = ArchiveDraft.formatAmount(item.amount),
-                )
-            }
-        }
-        return listOf(
-            ArchiveLineDraft(
-                description = parsed.descriptionHint.orEmpty(),
-                amount = ArchiveDraft.formatAmount(parsed.amount ?: 0.0),
-            ),
-        )
-    }
-
-    /** Saves receipt photo under [Application.getFilesDir]/receipts — app-private storage. */
-    private fun copyPhotoToProtectedStorage(uri: Uri): File {
-        val context = getApplication<Application>()
-        val dir = File(context.filesDir, "receipts").apply { mkdirs() }
-        val dest = File(dir, "receipt_${System.currentTimeMillis()}.jpg")
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            FileOutputStream(dest).use { output -> input.copyTo(output) }
-        } ?: error("Cannot open photo")
-        BitmapFactory.decodeFile(dest.absolutePath)
-            ?: error("Invalid image")
-        return dest
-    }
-
-    override fun onCleared() {
-        ocrService.close()
-        super.onCleared()
-    }
-
 }

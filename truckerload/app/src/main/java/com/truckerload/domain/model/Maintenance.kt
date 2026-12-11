@@ -37,6 +37,17 @@ data class MaintenanceArchiveEntry(
     fun toReceiptData(): ReceiptData = ReceiptData.fromArchive(this)
 }
 
+/**
+ * A photo attached to a service visit, kept as a plain file (no recognition).
+ * [id] is null for the single photo that older builds stored on the visit's rows.
+ */
+data class MaintenanceVisitPhoto(
+    val id: Long?,
+    val visitCreatedAt: Long,
+    val path: String,
+    val addedAt: Long = 0L,
+)
+
 /** Progress snapshot for a miles-based or date-based ТО task. */
 data class MaintenanceProgress(
     val task: MaintenanceTask,

@@ -5,6 +5,10 @@ package com.truckerload.presentation.screens.maintenance
 import com.truckerload.presentation.icons.AppIcons
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,12 +53,12 @@ import java.util.Locale
 internal fun AddArchiveDialog(
     draft: ArchiveDraft,
     isSaving: Boolean,
-    isProcessingPhoto: Boolean,
     errorKey: String?,
     onDismiss: () -> Unit,
     onChange: ((ArchiveDraft) -> ArchiveDraft) -> Unit,
     onSave: () -> Unit,
-    onScanPhoto: () -> Unit,
+    onAddPhoto: () -> Unit,
+    onRemovePhoto: (String) -> Unit,
 ) {
     val tc = LocalTruckColors.current
     var showDatePicker by remember { mutableStateOf(false) }
@@ -66,7 +69,14 @@ internal fun AddArchiveDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.dialogAboveIme(),
         containerColor = tc.CardBackground,
-        title = { Text(stringResource(R.string.maintenance_add_archive_title), color = tc.TextPrimary) },
+        title = {
+            Text(
+                stringResource(
+                    if (draft.isEditing) R.string.maintenance_edit_archive_title else R.string.maintenance_add_archive_title,
+                ),
+                color = tc.TextPrimary,
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.dialogBodyScroll(),
@@ -77,38 +87,6 @@ internal fun AddArchiveDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = tc.TextSecondary,
                 )
-                if (isProcessingPhoto) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    Text(
-                        text = stringResource(R.string.maintenance_ocr_processing),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = tc.TextSecondary,
-                    )
-                }
-                if (!draft.photoPath.isNullOrBlank()) {
-                    AsyncImage(
-                        model = File(draft.photoPath),
-                        contentDescription = stringResource(R.string.maintenance_receipt_photo),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(140.dp)
-                            .clip(MaterialTheme.shapes.medium),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                OutlinedButton(onClick = onScanPhoto, modifier = Modifier.fillMaxWidth()) {
-                    Icon(AppIcons.CameraAlt, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        stringResource(
-                            if (draft.photoPath.isNullOrBlank()) {
-                                R.string.maintenance_scan_receipt
-                            } else {
-                                R.string.maintenance_retake_photo
-                            },
-                        ),
-                    )
-                }
                 OutlinedTextField(
                     value = draft.serviceName,
                     onValueChange = { value -> onChange { it.copy(serviceName = value) } },
@@ -169,6 +147,13 @@ internal fun AddArchiveDialog(
                     Icon(AppIcons.Add, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.maintenance_add_line))
+                }
+                if (!draft.isEditing) {
+                    DraftPhotos(
+                        paths = draft.photoPaths,
+                        onAddPhoto = onAddPhoto,
+                        onRemovePhoto = onRemovePhoto,
+                    )
                 }
                 Text(
                     text = stringResource(R.string.maintenance_lines_total, total),
@@ -245,5 +230,46 @@ private fun ServiceLineRow(
                 )
             }
         }
+    }
+}
+
+/** Pictures chosen while the new-visit form is open. They are saved with the visit. */
+@Composable
+private fun DraftPhotos(
+    paths: List<String>,
+    onAddPhoto: () -> Unit,
+    onRemovePhoto: (String) -> Unit,
+) {
+    val tc = LocalTruckColors.current
+    if (paths.isNotEmpty()) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            itemsIndexed(paths, key = { _, path -> path }) { index, path ->
+                Box {
+                    AsyncImage(
+                        model = File(path),
+                        contentDescription = stringResource(R.string.maintenance_photo_thumb, index + 1),
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(MaterialTheme.shapes.medium),
+                        contentScale = ContentScale.Crop,
+                    )
+                    IconButton(
+                        onClick = { onRemovePhoto(path) },
+                        modifier = Modifier.align(Alignment.TopEnd).size(28.dp),
+                    ) {
+                        Icon(
+                            AppIcons.Close,
+                            contentDescription = stringResource(R.string.maintenance_remove_photo),
+                            tint = tc.AccentExpense,
+                        )
+                    }
+                }
+            }
+        }
+    }
+    OutlinedButton(onClick = onAddPhoto, modifier = Modifier.fillMaxWidth()) {
+        Icon(AppIcons.CameraAlt, contentDescription = null)
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.maintenance_add_photos))
     }
 }

@@ -35,6 +35,7 @@ object BackupSnapshotBuilder {
             diesel = diesel,
             maintenanceTasks = tasks.map { it.toBackup() },
             maintenanceArchive = archive.map { it.toBackup() },
+            maintenancePhotos = maintenanceDao.getAllPhotosOnce().map(BackupMaintenancePhoto::from),
             appSettings = settings,
             miscExpenses = db.miscExpenseDao().getAll().map(BackupMiscExpense::from),
             perDiemOverrides = db.perDiemDayOverrideDao().getAll().map(BackupPerDiemOverride::from),
@@ -50,6 +51,7 @@ object BackupSnapshotBuilder {
                 backup.diesel.isNotEmpty() ||
                 backup.maintenanceTasks.isNotEmpty() ||
                 backup.maintenanceArchive.isNotEmpty() ||
+                !backup.maintenancePhotos.isNullOrEmpty() ||
                 !backup.miscExpenses.isNullOrEmpty() ||
                 !backup.photos.isNullOrEmpty() ||
                 !backup.scans.isNullOrEmpty()

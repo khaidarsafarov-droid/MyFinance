@@ -1,7 +1,9 @@
 package com.truckerload.presentation.screens.maintenance
 
+import com.truckerload.domain.maintenance.MaintenanceVisit
 import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.money.Money
+import com.truckerload.domain.money.sum
 import com.truckerload.domain.model.MaintenanceReminderType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -29,14 +31,27 @@ data class ArchiveDraft(
     val serviceName: String = "",
     val serviceDate: String = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE),
     val lines: List<ArchiveLineDraft> = listOf(ArchiveLineDraft()),
+    /** The single photo older builds saved on the rows. Kept as is when a visit is edited. */
     val photoPath: String? = null,
-    val ocrText: String? = null,
+    /** Pictures added while the new-visit form is open; saved together with the visit. */
+    val photoPaths: List<String> = emptyList(),
+    /** Ids of the saved rows when an existing visit is being edited; empty for a new visit. */
+    val editingIds: List<Long> = emptyList(),
+    /** Keeps an edited visit's identity (visits are grouped by date + photo + createdAt). */
+    val createdAt: Long? = null,
 ) {
+    val isEditing: Boolean get() = editingIds.isNotEmpty()
+
     fun filledLines(): List<ArchiveLineDraft> =
         lines.filter { it.description.isNotBlank() || it.amount.isNotBlank() }
 
-    fun lineTotal(): Double =
-        filledLines().sumOf { it.parsedAmount()?.takeIf { amount -> amount >= 0 } ?: 0.0 }
+    /** Visit total in exact cents: invalid or negative prices count as zero until fixed. */
+    fun totalMoney(): Money =
+        filledLines()
+            .map { line -> Money.fromDollars(line.parsedAmount()?.takeIf { it >= 0 } ?: 0.0) }
+            .sum()
+
+    fun lineTotal(): Double = totalMoney().cents / 100.0
 
     fun validationError(): String? {
         val filled = filledLines()
@@ -49,7 +64,7 @@ data class ArchiveDraft(
         return null
     }
 
-    fun toEntries(createdAt: Long = System.currentTimeMillis()): List<MaintenanceArchiveEntry> {
+    fun toEntries(now: Long = System.currentTimeMillis()): List<MaintenanceArchiveEntry> {
         if (validationError() != null) return emptyList()
         return filledLines().map { line ->
             MaintenanceArchiveEntry(
@@ -58,13 +73,27 @@ data class ArchiveDraft(
                 description = line.description.trim(),
                 amount = Money.fromDollars(line.parsedAmount() ?: 0.0),
                 photoPath = photoPath,
-                ocrText = ocrText,
-                createdAt = createdAt,
+                createdAt = createdAt ?: now,
             )
         }
     }
 
     companion object {
+        /** Opens a saved visit for editing: every saved row becomes one editable item. */
+        fun fromVisit(visit: MaintenanceVisit): ArchiveDraft = ArchiveDraft(
+            serviceName = visit.shopName,
+            serviceDate = visit.serviceDate,
+            lines = visit.lines.map { line ->
+                ArchiveLineDraft(
+                    description = line.description,
+                    amount = formatAmount(line.amount.cents / 100.0),
+                )
+            }.ifEmpty { listOf(ArchiveLineDraft()) },
+            photoPath = visit.lines.firstNotNullOfOrNull { it.photoPath?.takeIf { path -> path.isNotBlank() } },
+            editingIds = visit.ids,
+            createdAt = visit.createdAt,
+        )
+
         fun formatAmount(value: Double): String =
             if (value > 0) String.format(Locale.US, "%.2f", value) else ""
     }

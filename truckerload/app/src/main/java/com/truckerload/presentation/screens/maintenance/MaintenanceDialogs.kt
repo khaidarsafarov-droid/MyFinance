@@ -8,6 +8,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import com.truckerload.domain.model.MaintenanceVisitPhoto
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,7 +48,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
-internal fun ReceiptSourceDialog(
+internal fun PhotoSourceDialog(
     onDismiss: () -> Unit,
     onCamera: () -> Unit,
     onGallery: () -> Unit,
@@ -52,12 +58,12 @@ internal fun ReceiptSourceDialog(
         onDismissRequest = onDismiss,
         containerColor = tc.CardBackground,
         title = {
-            Text(stringResource(R.string.maintenance_scan_source_title), color = tc.TextPrimary)
+            Text(stringResource(R.string.maintenance_photo_source_title), color = tc.TextPrimary)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = stringResource(R.string.maintenance_scan_source_hint),
+                    text = stringResource(R.string.maintenance_photo_source_hint),
                     color = tc.TextSecondary,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -82,11 +88,18 @@ internal fun ReceiptSourceDialog(
     )
 }
 
+/** Full-screen photos of one visit: swipe between them, delete the one on screen. */
 @Composable
-internal fun ReceiptPhotoViewerDialog(
-    path: String,
+internal fun MaintenancePhotoViewer(
+    photos: List<MaintenanceVisitPhoto>,
+    startPath: String,
+    onDelete: (MaintenanceVisitPhoto) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    if (photos.isEmpty()) return
+    val tc = LocalTruckColors.current
+    val start = photos.indexOfFirst { it.path == startPath }.coerceAtLeast(0)
+    val pagerState = rememberPagerState(initialPage = start, pageCount = { photos.size })
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -100,18 +113,45 @@ internal fun ReceiptPhotoViewerDialog(
                 .background(Color.Black)
                 .padding(8.dp),
         ) {
-            AsyncImage(
-                model = File(path),
-                contentDescription = stringResource(R.string.maintenance_receipt_photo),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .align(Alignment.Center),
-                contentScale = ContentScale.Fit,
-            )
+            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                AsyncImage(
+                    model = File(photos[page].path),
+                    contentDescription = stringResource(R.string.maintenance_photo_thumb, page + 1),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                )
+            }
             OverlayCloseButton(
                 onClick = onDismiss,
                 modifier = Modifier.align(Alignment.TopEnd),
             )
+            Text(
+                text = stringResource(
+                    R.string.maintenance_photo_counter,
+                    pagerState.currentPage + 1,
+                    photos.size,
+                ),
+                color = Color.White,
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .statusBarsPadding()
+                    .padding(12.dp),
+            )
+            IconButton(
+                onClick = { photos.getOrNull(pagerState.currentPage)?.let(onDelete) },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(12.dp)
+                    .background(tc.CardBackground.copy(alpha = 0.85f), CircleShape),
+            ) {
+                Icon(
+                    AppIcons.Delete,
+                    contentDescription = stringResource(R.string.maintenance_remove_photo),
+                    tint = tc.AccentExpense,
+                )
+            }
         }
     }
 }
