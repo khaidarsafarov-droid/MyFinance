@@ -325,4 +325,20 @@ class DieselSpreadsheetParserTest {
         assertEquals("", rows[0].getOrElse(1) { "" })
         assertEquals("Pilot", rows[1][0])
     }
+
+    @Test
+    fun parse_dropsABlankDateRowEvenWhenTheFileNameHasTheWeek() {
+        val bytes = MinimalXlsxBuilder.build(
+            headers = listOf("Date", "Location", "Gallons", "Amount"),
+            rows = listOf(
+                listOf("2026-08-18", "Pilot", "40.0", "150.00"),
+                listOf("", "Love's", "10.0", "40.00"),
+            ),
+        )
+        val result = DieselSpreadsheetParser.parse(bytes, "driver_2026-08-17-2026-08-23.xlsx")
+        assertEquals(1, result.fills.size)
+        assertEquals("Pilot", result.fills[0].location)
+        assertEquals("2026-08-18", result.fills[0].transactionDate)
+        assertEquals(150.00, result.fills[0].totalAmount, 0.01)
+    }
 }
