@@ -378,6 +378,7 @@
     <string name="camera_permission_denied">Camera permission denied</string>
     <string name="camera_open_settings">Open settings</string>
     <string name="camera_continue_without_photo">Continue without a photo</string>
+    <string name="camera_open_library">Open library</string>
     <string name="camera_shutter_cd">Shutter</string>
     <string name="camera_leave_session_title">Leave without the photos?</string>
     <string name="camera_leave_session_body">Photos already taken in this session will be kept until you finish or discard them. Leave the camera?</string>
@@ -424,6 +425,7 @@
     <string name="scanner_unavailable_msg">Google Play Services are required for the document scanner. Make sure they are installed and up to date.</string>
     <string name="scanner_update">Update</string>
     <string name="scanner_camera_fallback">📸 Scan with camera</string>
+    <string name="scanner_pick_photos">Choose photos of pages</string>
     <string name="no_text_found">No text found</string>
     <string name="scan_saved_to_phone">Saved to: %1$s</string>
     <string name="scan_delete_confirm">Delete this scan?</string>

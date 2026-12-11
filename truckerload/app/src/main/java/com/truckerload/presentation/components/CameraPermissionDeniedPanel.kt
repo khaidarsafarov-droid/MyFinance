@@ -34,6 +34,7 @@ fun openAppSettings(context: Context) {
 fun CameraPermissionDeniedPanel(
     onContinueWithoutPhoto: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenLibrary: (() -> Unit)? = null,
     message: String = stringResource(R.string.camera_permission_denied),
 ) {
     val context = LocalContext.current
@@ -53,6 +54,14 @@ fun CameraPermissionDeniedPanel(
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
             Text(stringResource(R.string.camera_open_settings))
+        }
+        if (onOpenLibrary != null) {
+            OutlinedButton(
+                onClick = onOpenLibrary,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.camera_open_library))
+            }
         }
         OutlinedButton(
             onClick = onContinueWithoutPhoto,

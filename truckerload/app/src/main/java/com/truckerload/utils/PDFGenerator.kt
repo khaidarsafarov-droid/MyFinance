@@ -1,9 +1,11 @@
 package com.truckerload.utils
 
 import android.content.Context
-import android.net.Uri
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.core.graphics.scale
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.multipdf.PDFMergerUtility
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -11,8 +13,9 @@ import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
-import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
 import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
+import com.truckerload.domain.ocr.OcrImageRules
+import com.truckerload.domain.ocr.PixelSize
 import java.io.File
 import java.io.FileOutputStream
 import java.time.Instant
@@ -29,6 +32,7 @@ class PDFGenerator(private val context: Context) {
     private val scansDir: File
         get() = MediaStorage.scansDir(context)
 
+    @Suppress("ktlint:standard:function-signature")
     fun buildScanFileName(
         timestamp: Long = System.currentTimeMillis(),
         tripId: String? = null,
@@ -88,16 +92,33 @@ class PDFGenerator(private val context: Context) {
         return dest
     }
 
+    /** Pages are stored as JPEG 75 with the longest edge at most 1600 px ([OcrImageRules], same as iOS). */
     private fun pageImage(doc: PDDocument, bytes: ByteArray): PDImageXObject? {
         val isJpeg = bytes.size > 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()
-        if (isJpeg) {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        val fits = maxOf(bounds.outWidth, bounds.outHeight) in 1..OcrImageRules.STORED_MAX_EDGE_PX
+        if (isJpeg && fits) {
             runCatching { return JPEGFactory.createFromByteArray(doc, bytes) }
         }
-        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+        val bitmap = decodeStored(bytes, bounds.outWidth, bounds.outHeight) ?: return null
         return try {
-            LosslessFactory.createFromImage(doc, bitmap)
+            JPEGFactory.createFromImage(doc, bitmap, OcrImageRules.STORED_JPEG_QUALITY / PERCENT)
         } finally {
             bitmap.recycle()
+        }
+    }
+
+    @Suppress("ReturnCount")
+    private fun decodeStored(bytes: ByteArray, width: Int, height: Int): Bitmap? {
+        var sample = 1
+        while (maxOf(width, height) / (sample * 2) >= OcrImageRules.STORED_MAX_EDGE_PX) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
+        val target = OcrImageRules.storedPixels(decoded.width, decoded.height)
+        if (target == PixelSize(decoded.width, decoded.height)) return decoded
+        return decoded.scale(target.width, target.height).also { scaled ->
+            if (scaled !== decoded) decoded.recycle()
         }
     }
 
@@ -115,10 +136,7 @@ class PDFGenerator(private val context: Context) {
         PDPageContentStream(doc, page).use { it.drawImage(image, x, y, w, h) }
     }
 
-    fun mergePdfFiles(
-        sources: List<File>,
-        fileName: String = buildScanFileName(),
-    ): File {
+    fun mergePdfFiles(sources: List<File>, fileName: String = buildScanFileName()): File {
         val existing = sources.filter { it.exists() }
         require(existing.isNotEmpty()) { "No PDF files to merge" }
         if (existing.size == 1) return existing.first()
@@ -144,6 +162,7 @@ class PDFGenerator(private val context: Context) {
     companion object {
         /** Same 0.5 inch margin the old layout used around scanned pages. */
         private const val PAGE_MARGIN = 36f
+        private const val PERCENT = 100f
         private const val MERGE_MEMORY_BYTES = 32L * 1024 * 1024
 
         // FIX: thread-safe scan filename — shared SimpleDateFormat is unsafe under concurrent saves
@@ -160,7 +179,4 @@ class PDFGenerator(private val context: Context) {
     }
 }
 
-data class SavedScanFile(
-    val file: File,
-    val pageCount: Int,
-)
+data class SavedScanFile(val file: File, val pageCount: Int)

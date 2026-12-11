@@ -116,7 +116,13 @@ fun MaintenanceScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (cameraDenied) {
-                CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
+                CameraPermissionDeniedPanel(
+                    onContinueWithoutPhoto = { cameraDenied = false },
+                    onOpenLibrary = {
+                        cameraDenied = false
+                        galleryLauncher.launch("image/*")
+                    },
+                )
             }
             MaintenanceReminderHost(taskSaved = viewModel.taskSaved)
             MaintenanceSummaryRow(

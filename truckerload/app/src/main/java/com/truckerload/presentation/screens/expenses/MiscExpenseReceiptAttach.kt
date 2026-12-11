@@ -173,7 +173,13 @@ fun MiscExpenseReceiptAttachSection(
         )
 
         if (cameraDenied) {
-            CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
+            CameraPermissionDeniedPanel(
+                onContinueWithoutPhoto = { cameraDenied = false },
+                onOpenLibrary = {
+                    cameraDenied = false
+                    galleryLauncher.launch("image/*")
+                },
+            )
         }
         FlowRow(
             modifier = Modifier.fillMaxWidth(),

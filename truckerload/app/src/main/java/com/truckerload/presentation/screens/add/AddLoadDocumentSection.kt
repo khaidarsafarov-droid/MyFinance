@@ -105,7 +105,13 @@ fun AddLoadDocumentSection(
                 color = tc.TextSecondary,
             )
             if (cameraDenied) {
-                CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
+                CameraPermissionDeniedPanel(
+                    onContinueWithoutPhoto = { cameraDenied = false },
+                    onOpenLibrary = {
+                        cameraDenied = false
+                        fileLauncher.launch(arrayOf("image/*", "application/pdf"))
+                    },
+                )
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),

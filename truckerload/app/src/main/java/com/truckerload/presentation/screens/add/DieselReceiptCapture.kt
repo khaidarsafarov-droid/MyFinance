@@ -115,7 +115,13 @@ fun DieselReceiptCaptureRow(enabled: Boolean, isScanning: Boolean, onImagePicked
         )
 
         if (cameraDenied) {
-            CameraPermissionDeniedPanel(onContinueWithoutPhoto = { cameraDenied = false })
+            CameraPermissionDeniedPanel(
+                onContinueWithoutPhoto = { cameraDenied = false },
+                onOpenLibrary = {
+                    cameraDenied = false
+                    galleryLauncher.launch("image/*")
+                },
+            )
         }
         Row(
             modifier = Modifier.fillMaxWidth(),

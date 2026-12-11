@@ -3,6 +3,7 @@ package com.truckerload.presentation.screens.scanner
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,7 @@ import com.truckerload.R
 import com.truckerload.utils.DocumentScannerService
 import kotlinx.coroutines.delay
 import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 @Composable
 fun ScannerFlowScreen(
@@ -60,6 +62,10 @@ fun ScannerFlowScreen(
             viewModel.onScanCancelled()
         }
     }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(MAX_PICKED_PAGES),
+    ) { uris -> viewModel.onPagesPicked(uris) }
 
     LaunchedEffect(uiState.scanLaunchKey) {
         if (uiState.scanLaunchKey > 0) launchScannerPending = true
@@ -239,6 +245,16 @@ fun ScannerFlowScreen(
                             ) {
                                 Text(stringResource(R.string.scanner_camera_fallback))
                             }
+                            OutlinedButton(
+                                onClick = {
+                                    galleryLauncher.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                    )
+                                },
+                                modifier = Modifier.padding(top = 8.dp),
+                            ) {
+                                Text(stringResource(R.string.scanner_pick_photos))
+                            }
                         }
                         Button(onClick = onFinished, modifier = Modifier.padding(top = 16.dp)) {
                             Text(stringResource(R.string.common_back))
@@ -272,6 +288,8 @@ fun ScannerFlowScreen(
         )
     }
 }
+
+private const val MAX_PICKED_PAGES = 20
 
 private fun launchDocumentScanner(
     activity: ComponentActivity?,

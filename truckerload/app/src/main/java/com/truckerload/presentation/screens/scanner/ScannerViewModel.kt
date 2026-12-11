@@ -1,10 +1,7 @@
 package com.truckerload.presentation.screens.scanner
-import android.database.sqlite.SQLiteException
-import java.io.IOException
-
-
 import android.app.Application
 import android.content.Intent
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -14,11 +11,11 @@ import com.truckerload.data.repository.ScanRepository
 import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.domain.model.ScanDocumentFinder
 import com.truckerload.utils.OCRService
+import com.truckerload.utils.OcrResult
 import com.truckerload.utils.PDFGenerator
+import com.truckerload.utils.SavedScanFile
 import com.truckerload.utils.StorageHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.io.File
-import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +26,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import javax.inject.Inject
 
 data class PendingScan(
     val file: File,
@@ -85,22 +85,46 @@ class ScannerViewModel @Inject constructor(
             }
             return
         }
+        processScan(
+            save = { timestamp ->
+                pdfGenerator.saveScanFromResult(
+                    result = result,
+                    timestamp = timestamp,
+                    tripId = attachTripId,
+                    loadDate = attachLoadDate,
+                )
+            },
+            recognize = { ocrService.recognizeScanResult(app, result) },
+        )
+    }
+
+    /**
+     * Offline fallback when the Play Services scanner is missing: picked photos become one PDF
+     * and go through the same OCR and review as a scan.
+     */
+    fun onPagesPicked(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        processScan(
+            save = { timestamp ->
+                val name = pdfGenerator.buildScanFileName(timestamp, attachTripId, attachLoadDate)
+                SavedScanFile(pdfGenerator.createPdfFromPageUris(uris, name), uris.size)
+            },
+            recognize = {
+                val pages = uris.map { ocrService.recognizeFromUri(app, it) }
+                val text = pages.joinToString(separator = "\n\n—\n\n") { it.text }.trim()
+                OcrResult(text, pages.any { it.usedRussianEngine })
+            },
+        )
+    }
+
+    private fun processScan(save: (Long) -> SavedScanFile, recognize: suspend () -> OcrResult) {
         if (_uiState.value.isProcessing) return
         viewModelScope.launch {
             _uiState.update { it.copy(isProcessing = true, errorKey = null) }
             try {
                 val timestamp = System.currentTimeMillis()
-                val saved = withContext(Dispatchers.IO) {
-                    pdfGenerator.saveScanFromResult(
-                        result = result,
-                        timestamp = timestamp,
-                        tripId = attachTripId,
-                        loadDate = attachLoadDate,
-                    )
-                }
-                val ocrResult = withContext(Dispatchers.IO) {
-                    ocrService.recognizeScanResult(app, result)
-                }
+                val saved = withContext(Dispatchers.IO) { save(timestamp) }
+                val ocrResult = withContext(Dispatchers.IO) { recognize() }
                 val newScan = PendingScan(
                     file = saved.file,
                     pageCount = saved.pageCount,
@@ -125,38 +149,23 @@ class ScannerViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: SQLiteException) {
-                _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        errorKey = if (it.sessionScans.isEmpty()) "scan_error" else "scan_error_keep",
-                    )
-                }
-            
+                onScanFailed()
             } catch (_: IOException) {
-                _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        errorKey = if (it.sessionScans.isEmpty()) "scan_error" else "scan_error_keep",
-                    )
-                }
-            
+                onScanFailed()
             } catch (_: IllegalArgumentException) {
-                _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        errorKey = if (it.sessionScans.isEmpty()) "scan_error" else "scan_error_keep",
-                    )
-                }
-            
+                onScanFailed()
             } catch (_: IllegalStateException) {
-                _uiState.update {
-                    it.copy(
-                        isProcessing = false,
-                        errorKey = if (it.sessionScans.isEmpty()) "scan_error" else "scan_error_keep",
-                    )
-                }
-            
+                onScanFailed()
             }
+        }
+    }
+
+    private fun onScanFailed() {
+        _uiState.update {
+            it.copy(
+                isProcessing = false,
+                errorKey = if (it.sessionScans.isEmpty()) "scan_error" else "scan_error_keep",
+            )
         }
     }
 
@@ -263,7 +272,6 @@ class ScannerViewModel @Inject constructor(
                         },
                     )
                 }
-            
             } catch (_: IOException) {
                 _uiState.update {
                     it.copy(
@@ -274,7 +282,6 @@ class ScannerViewModel @Inject constructor(
                         },
                     )
                 }
-            
             } catch (_: IllegalArgumentException) {
                 _uiState.update {
                     it.copy(
@@ -285,7 +292,6 @@ class ScannerViewModel @Inject constructor(
                         },
                     )
                 }
-            
             } catch (e: CancellationException) {
                 throw e
             } catch (_: IllegalStateException) {
@@ -298,13 +304,11 @@ class ScannerViewModel @Inject constructor(
                         },
                     )
                 }
-            
             }
         }
     }
 
-    private suspend fun persistPendingToApp(showSuccess: Boolean, finishAfter: Boolean = false) =
-        saveMutex.withLock {
+    private suspend fun persistPendingToApp(showSuccess: Boolean, finishAfter: Boolean = false) = saveMutex.withLock {
         val state = _uiState.value
         val pending = state.pendingScan ?: return@withLock
         if (pending.savedToDb) {
@@ -354,16 +358,12 @@ class ScannerViewModel @Inject constructor(
             throw e
         } catch (_: SQLiteException) {
             _uiState.update { it.copy(errorKey = "scan_error_keep") }
-        
         } catch (_: IOException) {
             _uiState.update { it.copy(errorKey = "scan_error_keep") }
-        
         } catch (_: IllegalArgumentException) {
             _uiState.update { it.copy(errorKey = "scan_error_keep") }
-        
         } catch (_: IllegalStateException) {
             _uiState.update { it.copy(errorKey = "scan_error_keep") }
-        
         }
     }
 

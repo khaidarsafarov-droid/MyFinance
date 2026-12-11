@@ -384,6 +384,7 @@
     <string name="camera_permission_denied">Нет разрешения на использование камеры</string>
     <string name="camera_open_settings">Открыть настройки</string>
     <string name="camera_continue_without_photo">Продолжить без фото</string>
+    <string name="camera_open_library">Открыть галерею</string>
     <string name="camera_shutter_cd">Затвор</string>
     <string name="camera_leave_session_title">Выйти без фото?</string>
     <string name="camera_leave_session_body">Снимки этой сессии сохранятся, пока вы не закончите или не удалите их. Выйти из камеры?</string>
@@ -430,6 +431,7 @@
     <string name="scanner_unavailable_msg">Для работы сканера нужны Google Play Services. Убедитесь, что они установлены и обновлены.</string>
     <string name="scanner_update">Обновить</string>
     <string name="scanner_camera_fallback">📸 Сканировать камерой</string>
+    <string name="scanner_pick_photos">Выбрать фото страниц</string>
     <string name="no_text_found">Текст не найден</string>
     <string name="scan_saved_to_phone">Сохранено: %1$s</string>
     <string name="scan_delete_confirm">Удалить этот скан?</string>
