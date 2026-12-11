@@ -13,7 +13,8 @@ internal object TaxExportSelection {
 
     fun miscForYear(expenses: List<MiscExpense>, year: Int): List<MiscExpense> {
         val prefix = "%04d-".format(year)
-        return expenses.filter { expense -> expense.date.startsWith(prefix) }
+        // Deductible = out-of-pocket (status none); pending and reimbursed stay out.
+        return expenses.filter { expense -> expense.date.startsWith(prefix) && expense.isOperatingCost }
     }
 
     fun isEmpty(input: AccountantWorkbookBuilder.Input, sections: Set<AccountantExportSection>): Boolean {

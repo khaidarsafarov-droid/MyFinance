@@ -10,6 +10,9 @@ enum class PremiumFeature {
     SCANNER,
     CAMERA,
     EXPORT,
+
+    /** Other-expenses CSV / receipt ZIP; mapped to the existing [EXPORT] entitlement. */
+    EXPENSE_EXPORT,
 }
 
 data class PremiumStatus(val subscribed: Boolean, val unlocked: Boolean) {

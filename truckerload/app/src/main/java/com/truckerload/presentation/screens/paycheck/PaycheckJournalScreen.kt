@@ -363,7 +363,7 @@ private fun DeleteConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun PaycheckMidnightTheme(content: @Composable () -> Unit) {
+internal fun PaycheckMidnightTheme(content: @Composable () -> Unit) {
     val oled = LocalOledDarkEnabled.current
     val scheme = remember(oled) { overlayOledIfNeeded(forestDarkColorScheme(), oled) }
     val trucks = remember(scheme) { truckPaletteFrom(scheme, SemanticColors.Dark) }
