@@ -26,26 +26,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.truckerload.domain.share.ShareImportDestination
-import com.truckerload.domain.share.SharedFileFormat
-import com.truckerload.share.ShareHandoffEffect
-import com.truckerload.share.ShareKeptFile
-import com.truckerload.share.contentUri
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.ingest.SavedAmount
+import com.truckerload.domain.share.ShareImportDestination
+import com.truckerload.domain.share.SharedFileFormat
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EditLoadSkeleton
 import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.rememberFormBack
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.scanner.ScanDuplicateBanner
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.presentation.utils.buttonTap
+import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.ShareKeptFile
+import com.truckerload.share.contentUri
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
 import com.truckerload.utils.formatDateForDisplay
 import com.truckerload.utils.formatDateTimeForDisplay
@@ -60,6 +62,7 @@ fun AddDieselScreen(
     val tc = LocalTruckColors.current
     val viewModel: AddDieselViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val duplicate by viewModel.duplicateOf.collectAsStateWithLifecycle()
     val context = LocalContext.current
     ShareHandoffEffect(ShareImportDestination.DIESEL_RECEIPT) { files ->
         openDieselReceipt(viewModel, context, files, def = false)
@@ -199,6 +202,7 @@ fun AddDieselScreen(
             ScreenPhase.Error -> ScreenLoadError(onRetry = viewModel::retryEditLoad)
             ScreenPhase.Empty, ScreenPhase.Content -> DieselEntryForm(
                 uiState = uiState,
+                duplicate = duplicate,
                 onOpenDate = {
                     datePickerThenTime = false
                     showDatePicker = true
@@ -219,6 +223,7 @@ fun AddDieselScreen(
 @Composable
 private fun DieselEntryForm(
     uiState: AddDieselUiState,
+    duplicate: SavedAmount?,
     onOpenDate: () -> Unit,
     onGallonsChange: (String) -> Unit,
     onPriceChange: (String) -> Unit,
@@ -234,6 +239,7 @@ private fun DieselEntryForm(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            duplicate?.let { ScanDuplicateBanner(it) }
             Text(
                 stringResource(R.string.add_diesel_date),
                 style = MaterialTheme.typography.titleSmall,

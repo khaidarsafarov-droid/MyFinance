@@ -3,6 +3,8 @@ package com.truckerload.sync.telegram
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.PaycheckRepository
 import com.truckerload.domain.finance.FinanceDates
+import com.truckerload.domain.ingest.SavedAmount
+import com.truckerload.domain.ingest.ScanDuplicateGuard
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Paycheck
 import com.truckerload.domain.money.Money
@@ -92,17 +94,16 @@ class TelegramJournalIngest(
         addedAt: Long = System.currentTimeMillis(),
     ): DieselOutcome {
         if (totalAmount <= 0) return DieselOutcome.InvalidAmount
-        val fingerprint = TelegramTextFingerprint.dieselFingerprint(rawText, fingerprintSalt)
-        val duplicate = dieselRepository.getAllDieselOnce().any { existing ->
-            TelegramTextFingerprint.dieselFingerprint(existing.rawExtractedText, fingerprintSalt) == fingerprint
-        }
-        if (duplicate) return DieselOutcome.Duplicate
-
-        val (weekNumber, year) = resolveWeek(dateHint, messageDateSeconds, WeekStartRuntime.diesel)
-        val (weekStart, weekEnd, weekLabel) = getWeekRange(weekNumber, year, WeekStartRuntime.diesel)
+        val existing = dieselRepository.getAllDieselOnce()
         // fillDate is the receipt (or message) day, not "now", or a last-week fill
         // lands in the current week.
         val recordedAt = dieselRecordedAtMillis(dateHint, messageDateSeconds, addedAt)
+        if (isDuplicateFill(existing, rawText, fingerprintSalt, recordedAt, totalAmount)) {
+            return DieselOutcome.Duplicate
+        }
+
+        val (weekNumber, year) = resolveWeek(dateHint, messageDateSeconds, WeekStartRuntime.diesel)
+        val (weekStart, weekEnd, weekLabel) = getWeekRange(weekNumber, year, WeekStartRuntime.diesel)
         dieselRepository.insertDiesel(
             Diesel(
                 id = 0,
@@ -122,6 +123,26 @@ class TelegramJournalIngest(
             ),
         )
         return DieselOutcome.Inserted(weekNumber, year, totalAmount)
+    }
+
+    /**
+     * The same receipt text, or (camera scan first, then the PDF sent to the bot) the same total on
+     * the same or the next day. Same rule as the scanner's warning and iOS `ScanDuplicateGuard`.
+     */
+    private fun isDuplicateFill(
+        existing: List<Diesel>,
+        rawText: String,
+        fingerprintSalt: String?,
+        recordedAt: Long,
+        totalAmount: Double,
+    ): Boolean {
+        val fingerprint = TelegramTextFingerprint.dieselFingerprint(rawText, fingerprintSalt)
+        val sameText = existing.any {
+            TelegramTextFingerprint.dieselFingerprint(it.rawExtractedText, fingerprintSalt) == fingerprint
+        }
+        val saved = existing.map { SavedAmount(it.id.toString(), it.businessDate, it.totalAmount.cents) }
+        val day = FinanceDates.localDateOf(recordedAt)
+        return sameText || ScanDuplicateGuard.find(day, Money.fromDollars(totalAmount).cents, saved) != null
     }
 
     private fun resolveWeek(
