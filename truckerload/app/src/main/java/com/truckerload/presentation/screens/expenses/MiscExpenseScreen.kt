@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.ingest.ExpenseScanSeed
+import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
@@ -72,20 +72,7 @@ fun MiscExpenseScreen(onBack: () -> Unit) {
         val viewModel: MiscExpenseViewModel = hiltViewModel()
         val ui by viewModel.uiState.collectAsStateWithLifecycle()
         val snackbarHostState = remember { SnackbarHostState() }
-        ShareHandoffEffect(ShareImportDestination.MISC_EXPENSES) { files ->
-            val uri = files.firstOrNull()?.contentUri(context) ?: return@ShareHandoffEffect
-            val path = withContext(Dispatchers.IO) { MiscExpenseReceiptStore.persistFromUri(context, uri) }
-                ?: return@ShareHandoffEffect
-            // A scan from the camera carries its recognized text: prefill the form from it.
-            val kept = files.first()
-            val text = kept.text
-            if (text.isBlank()) {
-                viewModel.openNewWithReceipt(path)
-            } else {
-                val seed = withContext(Dispatchers.Default) { ExpenseScanSeed.from(text) }
-                viewModel.openNewFromScan(path, seed, kept.displayName)
-            }
-        }
+        ExpenseHandoffEffect(viewModel)
         UndoDeleteEffect(viewModel, snackbarHostState)
         ExpenseSheets(ui, viewModel)
         SoftAppPageScaffold(
@@ -313,3 +300,23 @@ private fun toast(context: Context, res: Int) {
 }
 
 private const val CENTS = 100.0
+
+/** A file shared or scanned into Expenses opens a new expense with it as the receipt. */
+@Composable
+private fun ExpenseHandoffEffect(viewModel: MiscExpenseViewModel) {
+    val context = LocalContext.current
+    ShareHandoffEffect(ShareImportDestination.MISC_EXPENSES) { files ->
+        val uri = files.firstOrNull()?.contentUri(context) ?: return@ShareHandoffEffect
+        val path = withContext(Dispatchers.IO) { MiscExpenseReceiptStore.persistFromUri(context, uri) }
+            ?: return@ShareHandoffEffect
+        // A scan from the camera carries its recognized text: prefill the form from it.
+        val kept = files.first()
+        val text = kept.text
+        if (text.isBlank()) {
+            viewModel.openNewWithReceipt(path)
+        } else {
+            val seed = withContext(Dispatchers.Default) { ExpenseScanSeed.from(text) }
+            viewModel.openNewFromScan(path, seed, kept.displayName)
+        }
+    }
+}

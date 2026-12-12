@@ -25,9 +25,6 @@ import com.truckerload.utils.MaintenancePhotoStore
 import com.truckerload.utils.runCatchingCancellable
 import com.truckerload.utils.suspendRunCatching
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.io.File
-import java.time.LocalDate
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +40,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.time.LocalDate
+import javax.inject.Inject
 
 data class MaintenanceUiState(
     val loaded: Boolean = false,

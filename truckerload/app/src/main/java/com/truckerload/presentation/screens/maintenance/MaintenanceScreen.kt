@@ -38,9 +38,9 @@ import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.contentUri
 import com.truckerload.utils.MaintenancePhotoStore
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
