@@ -3829,56 +3829,56 @@
         <error line="49" column="53" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/utils/WeekUtils.kt">
-        <error line="12" column="95" source="standard:function-signature" />
-        <error line="17" column="73" source="standard:function-signature" />
-        <error line="29" column="5" source="standard:function-signature" />
+        <error line="13" column="95" source="standard:function-signature" />
+        <error line="18" column="73" source="standard:function-signature" />
         <error line="30" column="5" source="standard:function-signature" />
-        <error line="30" column="53" source="standard:function-signature" />
-        <error line="31" column="21" source="standard:function-signature" />
-        <error line="37" column="5" source="standard:function-signature" />
+        <error line="31" column="5" source="standard:function-signature" />
+        <error line="31" column="53" source="standard:function-signature" />
+        <error line="32" column="21" source="standard:function-signature" />
         <error line="38" column="5" source="standard:function-signature" />
         <error line="39" column="5" source="standard:function-signature" />
-        <error line="39" column="53" source="standard:function-signature" />
-        <error line="40" column="37" source="standard:function-signature" />
-        <error line="43" column="5" source="standard:function-signature" />
-        <error line="43" column="53" source="standard:function-signature" />
-        <error line="48" column="5" source="standard:function-signature" />
+        <error line="40" column="5" source="standard:function-signature" />
+        <error line="40" column="53" source="standard:function-signature" />
+        <error line="41" column="37" source="standard:function-signature" />
+        <error line="44" column="5" source="standard:function-signature" />
+        <error line="44" column="53" source="standard:function-signature" />
         <error line="49" column="5" source="standard:function-signature" />
         <error line="50" column="5" source="standard:function-signature" />
-        <error line="50" column="53" source="standard:function-signature" />
-        <error line="51" column="11" source="standard:function-signature" />
-        <error line="54" column="5" source="standard:function-signature" />
+        <error line="51" column="5" source="standard:function-signature" />
+        <error line="51" column="53" source="standard:function-signature" />
+        <error line="52" column="11" source="standard:function-signature" />
         <error line="55" column="5" source="standard:function-signature" />
         <error line="56" column="5" source="standard:function-signature" />
         <error line="57" column="5" source="standard:function-signature" />
-        <error line="57" column="53" source="standard:function-signature" />
-        <error line="58" column="21" source="standard:function-signature" />
-        <error line="61" column="5" source="standard:function-signature" />
-        <error line="61" column="53" source="standard:function-signature" />
-        <error line="66" column="5" source="standard:function-signature" />
-        <error line="66" column="53" source="standard:function-signature" />
-        <error line="75" column="5" source="standard:function-signature" />
-        <error line="75" column="53" source="standard:function-signature" />
-        <error line="80" column="5" source="standard:function-signature" />
-        <error line="80" column="53" source="standard:function-signature" />
-        <error line="84" column="78" source="standard:function-signature" />
-        <error line="92" column="5" source="standard:function-signature" />
+        <error line="58" column="5" source="standard:function-signature" />
+        <error line="58" column="53" source="standard:function-signature" />
+        <error line="59" column="21" source="standard:function-signature" />
+        <error line="62" column="5" source="standard:function-signature" />
+        <error line="62" column="53" source="standard:function-signature" />
+        <error line="67" column="5" source="standard:function-signature" />
+        <error line="67" column="53" source="standard:function-signature" />
+        <error line="76" column="5" source="standard:function-signature" />
+        <error line="76" column="53" source="standard:function-signature" />
+        <error line="81" column="5" source="standard:function-signature" />
+        <error line="81" column="53" source="standard:function-signature" />
+        <error line="85" column="78" source="standard:function-signature" />
         <error line="93" column="5" source="standard:function-signature" />
         <error line="94" column="5" source="standard:function-signature" />
-        <error line="94" column="53" source="standard:function-signature" />
-        <error line="95" column="10" source="standard:function-signature" />
-        <error line="99" column="5" source="standard:function-signature" />
+        <error line="95" column="5" source="standard:function-signature" />
+        <error line="95" column="53" source="standard:function-signature" />
+        <error line="96" column="10" source="standard:function-signature" />
         <error line="100" column="5" source="standard:function-signature" />
         <error line="101" column="5" source="standard:function-signature" />
-        <error line="101" column="53" source="standard:function-signature" />
-        <error line="102" column="10" source="standard:function-signature" />
-        <error line="113" column="5" source="standard:function-signature" />
-        <error line="113" column="53" source="standard:function-signature" />
-        <error line="162" column="30" source="standard:trailing-comma-on-call-site" />
-        <error line="238" column="5" source="standard:function-signature" />
-        <error line="239" column="5" source="standard:function-signature" />
-        <error line="239" column="53" source="standard:function-signature" />
-        <error line="240" column="21" source="standard:function-signature" />
+        <error line="102" column="5" source="standard:function-signature" />
+        <error line="102" column="53" source="standard:function-signature" />
+        <error line="103" column="10" source="standard:function-signature" />
+        <error line="114" column="5" source="standard:function-signature" />
+        <error line="114" column="53" source="standard:function-signature" />
+        <error line="163" column="30" source="standard:trailing-comma-on-call-site" />
+        <error line="241" column="5" source="standard:function-signature" />
+        <error line="242" column="5" source="standard:function-signature" />
+        <error line="242" column="53" source="standard:function-signature" />
+        <error line="243" column="21" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/utils/ocr/HybridOCRService.kt">
         <error line="20" column="56" source="standard:function-signature" />
