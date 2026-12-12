@@ -24,6 +24,10 @@ data class Diesel(
     val addedAt: Long,
     /** Fill (business) date `yyyy-MM-dd`; drives journal day, week, year and periods. */
     val fillDate: String = "",
+    /** Receipt image or PDF file name; null = none. Nullable so older backups (no field) read cleanly. */
+    val receiptFileName: String? = null,
+    val printedTotalCents: Long? = null,
+    val printedPricePerGallonMills: Long? = null,
 ) {
     /** Own business date: [fillDate], or (legacy rows only) the local date of [addedAt]. */
     val businessDate: String

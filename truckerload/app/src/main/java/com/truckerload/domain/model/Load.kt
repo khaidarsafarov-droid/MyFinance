@@ -53,6 +53,10 @@ data class Load(
     val originalRate: Money? = null,
     /** Loaded miles before the cancellation, restored by undo. Null when not cancelled. */
     val originalMiles: Double? = null,
+    /** First pickup day `yyyy-MM-dd` read from a document; null when unknown. */
+    val pickupDate: String? = null,
+    /** Rate confirmation file name; null = none. */
+    val rateConFileName: String? = null,
 ) {
     val isActiveDispute: Boolean get() = isDispute && !disputeCompleted
     val hadDispute: Boolean get() = isDispute && disputeCompleted

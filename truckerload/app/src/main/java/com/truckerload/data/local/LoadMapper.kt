@@ -51,6 +51,8 @@ fun LoadEntity.toDomain(stops: List<StopEntity> = emptyList(), penalties: List<P
         cancelledAt = cancelledAt,
         originalRate = originalRate?.let(Money::fromCents),
         originalMiles = originalMiles,
+        pickupDate = pickupDate,
+        rateConFileName = rateConFileName,
     )
 
 fun Load.toEntity(): LoadEntity {
@@ -93,6 +95,8 @@ fun Load.toEntity(): LoadEntity {
         cancelledAt = metrics.cancelledAt,
         originalRate = metrics.originalRate?.cents,
         originalMiles = metrics.originalMiles,
+        pickupDate = metrics.pickupDate,
+        rateConFileName = metrics.rateConFileName,
     )
 }
 

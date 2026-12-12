@@ -31,4 +31,10 @@ data class DieselEntity(
     /** Fill (business) date `yyyy-MM-dd` from the picker, importer or Telegram receipt. */
     @ColumnInfo(defaultValue = "")
     val fillDate: String = "",
+    /** Receipt image or PDF file name in the receipts folder; null = no receipt kept. */
+    val receiptFileName: String? = null,
+    /** Total the receipt printed, in cents; null when unknown. Kept beside [totalAmount] to show a mismatch. */
+    val printedTotalCents: Long? = null,
+    /** Price per gallon the receipt printed, in thousandths of a dollar; null when unknown. */
+    val printedPricePerGallonMills: Long? = null,
 )
