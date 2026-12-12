@@ -58,5 +58,15 @@ internal object DieselReceiptScan {
         return MiscExpenseReceiptStore.persistBareName(context, uri.toUri(), prefix = "rcpt")
     }
 
+    /**
+     * Files the receipt on the row: a fresh photo wins, else the receipt already on the row stays (an edit
+     * no longer drops it). [Diesel.sourceFileName] keeps the photo name too, for older readers. iOS parity:
+     * `DieselEditorView` saves the image as `receiptFileName`.
+     */
+    fun withReceipt(diesel: Diesel, freshReceipt: String?, existingReceipt: String?): Diesel = diesel.copy(
+        sourceFileName = freshReceipt ?: diesel.sourceFileName,
+        receiptFileName = freshReceipt ?: existingReceipt,
+    )
+
     private const val ISO_DATE_LENGTH = 10
 }

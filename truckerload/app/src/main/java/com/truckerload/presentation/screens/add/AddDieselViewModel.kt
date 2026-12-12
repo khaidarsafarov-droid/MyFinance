@@ -70,6 +70,7 @@ class AddDieselViewModel @Inject constructor(
             printedTotalText = savedStateHandle[KEY_PRINTED_TOTAL] ?: "",
             receiptUri = savedStateHandle[KEY_RECEIPT_URI],
             sourceFileName = savedStateHandle[KEY_SOURCE_FILE],
+            receiptFileName = savedStateHandle[KEY_RECEIPT_FILE],
             recordedAtMillis = savedStateHandle[KEY_RECORDED_AT_MILLIS] ?: System.currentTimeMillis(),
             originalAddedAt = savedStateHandle[KEY_ORIGINAL_ADDED_AT],
             weekNumber = savedStateHandle[KEY_WEEK_NUMBER] ?: initialWeekAndYear.first,
@@ -335,7 +336,9 @@ class AddDieselViewModel @Inject constructor(
                 withContext(Dispatchers.IO) {
                     // The receipt photo is audit proof: copy it into app storage, keep only its bare name.
                     val receipt = DieselReceiptScan.persistReceipt(getApplication(), state.receiptUri)
-                    dieselRepository.insertDiesel(diesel.copy(sourceFileName = receipt ?: state.sourceFileName))
+                    dieselRepository.insertDiesel(
+                        DieselReceiptScan.withReceipt(diesel, receipt, state.receiptFileName),
+                    )
                 }
                 lastUsedDefaultsStore.saveDieselAmount(paidTotal.cents / 100.0)
                 WidgetDataUpdater.updateWidgetData(getApplication())
@@ -347,6 +350,7 @@ class AddDieselViewModel @Inject constructor(
                 savedStateHandle[KEY_PRINTED_TOTAL] = ""
                 savedStateHandle[KEY_RECEIPT_URI] = null
                 savedStateHandle[KEY_SOURCE_FILE] = null
+                savedStateHandle[KEY_RECEIPT_FILE] = null
                 savedStateHandle[KEY_WEEK_NUMBER] = weekNumber
                 savedStateHandle[KEY_YEAR] = year
                 savedStateHandle[KEY_SHOW_SAVE_DIALOG] = false
@@ -360,6 +364,7 @@ class AddDieselViewModel @Inject constructor(
                         printedTotalText = "",
                         receiptUri = null,
                         sourceFileName = null,
+                        receiptFileName = null,
                         scanMessage = null,
                         weekNumber = weekNumber,
                         year = year,
@@ -486,6 +491,7 @@ class AddDieselViewModel @Inject constructor(
         val printed = DieselReceiptScan.printedTextForEdit(existing)
         savedStateHandle[KEY_PRINTED_TOTAL] = printed
         savedStateHandle[KEY_SOURCE_FILE] = existing.sourceFileName
+        savedStateHandle[KEY_RECEIPT_FILE] = existing.receiptFileName
         savedStateHandle[KEY_RECORDED_AT_MILLIS] = existing.pickerMillis()
         savedStateHandle[KEY_ORIGINAL_ADDED_AT] = existing.addedAt
         savedStateHandle[KEY_WEEK_NUMBER] = existing.weekNumber
@@ -500,6 +506,7 @@ class AddDieselViewModel @Inject constructor(
                 rawExtractedText = existing.rawExtractedText,
                 printedTotalText = printed,
                 sourceFileName = existing.sourceFileName,
+                receiptFileName = existing.receiptFileName,
                 recordedAtMillis = existing.pickerMillis(),
                 originalAddedAt = existing.addedAt,
                 weekNumber = existing.weekNumber,
@@ -554,6 +561,7 @@ class AddDieselViewModel @Inject constructor(
         private const val KEY_PRINTED_TOTAL = "add_diesel_printed_total"
         private const val KEY_RECEIPT_URI = "add_diesel_receipt_uri"
         private const val KEY_SOURCE_FILE = "add_diesel_source_file"
+        private const val KEY_RECEIPT_FILE = "add_diesel_receipt_file"
         private const val KEY_RECORDED_AT_MILLIS = "add_diesel_recorded_at_millis"
         private const val KEY_WEEK_NUMBER = "add_diesel_week_number"
         private const val KEY_YEAR = "add_diesel_year"

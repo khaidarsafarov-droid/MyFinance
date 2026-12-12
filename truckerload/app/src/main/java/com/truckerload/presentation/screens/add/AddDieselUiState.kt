@@ -19,6 +19,8 @@ data class AddDieselUiState(
     val receiptUri: String? = null,
     /** Bare receipt or import file name already on the row. */
     val sourceFileName: String? = null,
+    /** Receipt image or PDF already filed for the row (`Diesel.receiptFileName`), kept on edit. iOS parity. */
+    val receiptFileName: String? = null,
     val recordedAtMillis: Long = System.currentTimeMillis(),
     /** Insert stamp of the row being edited; never changed by an edit. */
     val originalAddedAt: Long? = null,
