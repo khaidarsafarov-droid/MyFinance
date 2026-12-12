@@ -11,6 +11,7 @@ import com.truckerload.data.repository.ScanRepository
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.normalizeTripId
+import com.truckerload.domain.parser.LoadPickupDate
 import com.truckerload.domain.parser.ManualLoadFactory
 import com.truckerload.domain.parser.PasteParseGap
 import com.truckerload.domain.parser.PasteParseHint
@@ -450,7 +451,7 @@ class AddLoadViewModel @Inject constructor(
     private fun persistLoad(load: Load, saveErrorFormatter: (String) -> String, onOptimisticInsert: ((Load) -> Unit)?) {
         viewModelScope.launch {
             try {
-                val typed = LoadDateRepair.ensureDate(load).withReportingWeek()
+                val typed = withDocumentPickupDate(LoadDateRepair.ensureDate(load)).withReportingWeek()
                 val existing = findExisting(typed.tripId)
                 if (pauseForExistingTrip(existing, typed)) return@launch
                 val persisted = storeResolvedLoad(existing, typed)
@@ -500,6 +501,14 @@ class AddLoadViewModel @Inject constructor(
         return updated
     }
 
+    /** A rate con or BOL keeps the pickup date printed on it; alarms start from that day. */
+    private fun withDocumentPickupDate(load: Load): Load {
+        if (_uiState.value.mode != AddLoadInputMode.DOCUMENT || load.pickupDate != null) return load
+        val now = System.currentTimeMillis()
+        val today = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        return load.copy(pickupDate = LoadPickupDate.fromDocument(_uiState.value.rawText, now, today))
+    }
+
     private fun failSave(saveErrorFormatter: (String) -> String, message: String) {
         _uiState.update { it.copy(isSaving = false, error = saveErrorFormatter(message)) }
     }
@@ -507,7 +516,15 @@ class AddLoadViewModel @Inject constructor(
     private fun showSaved(persisted: Load) {
         if (_uiState.value.mode == AddLoadInputMode.DOCUMENT) {
             val text = _uiState.value.rawText
-            viewModelScope.launch(Dispatchers.IO) { sourceDocument.attach(persisted.id, text, scanRepository) }
+            viewModelScope.launch(Dispatchers.IO) {
+                val fileName = sourceDocument.attach(persisted.id, text, scanRepository)
+                // The rate con file stays with the load (Room 51 `rateConFileName`).
+                if (fileName != null && persisted.rateConFileName == null) {
+                    loadRepository.getLoadById(persisted.id)?.let { saved ->
+                        loadRepository.updateLoad(saved.copy(rateConFileName = fileName))
+                    }
+                }
+            }
         } else {
             sourceDocument.clear()
         }

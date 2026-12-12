@@ -3,6 +3,7 @@ package com.truckerload.utils
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.StopType
 import com.truckerload.domain.model.effectiveFinishDate
+import com.truckerload.domain.parser.LoadPickupDate
 import com.truckerload.domain.week.WeekStartDay
 import com.truckerload.domain.week.WeekStartRuntime
 import java.util.Calendar
@@ -165,12 +166,14 @@ fun Load.withReportingWeek(): Load {
 
 /** First PU stop datetime (millis) or load.date at start of day. */
 fun getFirstPickUpMillis(load: Load): Long? {
+    // The stored pickup date (document imports) beats the load date as the day and year hint.
+    val day = LoadPickupDate.alarmDay(load)
     val fromStops = load.stops
         .filter { it.type == StopType.PU }
-        .mapNotNull { stopMillisForLoad(it.scheduledTime, load.date) }
+        .mapNotNull { stopMillisForLoad(it.scheduledTime, day) }
         .minOrNull()
     if (fromStops != null) return fromStops
-    return load.date.takeIf { it.length >= 10 }?.let { dateStringToStartOfDayMillis(it) }
+    return day.takeIf { it.length >= 10 }?.let { dateStringToStartOfDayMillis(it) }
 }
 
 /** Last DEL stop datetime (millis) or load.date at start of day. */
