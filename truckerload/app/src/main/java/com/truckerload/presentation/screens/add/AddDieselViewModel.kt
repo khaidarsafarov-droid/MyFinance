@@ -9,13 +9,8 @@
 )
 
 package com.truckerload.presentation.screens.add
-import kotlinx.coroutines.CancellationException
-
-import android.database.sqlite.SQLiteException
-import java.io.IOException
-
-
 import android.app.Application
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -23,29 +18,37 @@ import androidx.lifecycle.viewModelScope
 import com.truckerload.R
 import com.truckerload.data.preferences.LastUsedDefaultsStore
 import com.truckerload.data.repository.DieselRepository
+import com.truckerload.domain.ingest.SavedAmount
+import com.truckerload.domain.ingest.ScanDuplicateGuard
 import com.truckerload.domain.model.Diesel
-import com.truckerload.utils.formatIsoDate
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.parser.DieselReceiptExtractor
 import com.truckerload.domain.parser.ReviewDecision
 import com.truckerload.domain.share.ShareFuelLocation
+import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.utils.LocationHelper
 import com.truckerload.utils.OCRService
-import com.truckerload.utils.suspendRunCatching
 import com.truckerload.utils.applyUtcDatePickerDay
+import com.truckerload.utils.formatIsoDate
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekNumberAndYearFromTimestamp
 import com.truckerload.utils.getWeekRange
-import com.truckerload.domain.week.WeekStartRuntime
+import com.truckerload.utils.suspendRunCatching
 import com.truckerload.widget.WidgetDataUpdater
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.Calendar
 import javax.inject.Inject
 
@@ -80,6 +83,18 @@ class AddDieselViewModel @Inject constructor(
         ),
     )
     val uiState: StateFlow<AddDieselUiState> = _uiState.asStateFlow()
+
+    /**
+     * A saved fill with the same total on the same or the next day: the receipt was probably sent
+     * twice (camera scan, then shared from Telegram or another app). Same rule as iOS.
+     */
+    val duplicateOf: StateFlow<SavedAmount?> = combine(_uiState, dieselRepository.getAllDiesel()) { state, fills ->
+        val saved = fills
+            .filter { it.id != state.editingId }
+            .map { SavedAmount(it.id.toString(), it.businessDate, it.totalAmount.cents) }
+        ScanDuplicateGuard.find(formatIsoDate(state.recordedAtMillis), state.paidTotal?.cents, saved)
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(DUPLICATE_STOP_TIMEOUT_MS), null)
 
     init {
         val savedBaseline = savedStateHandle.get<String>(KEY_DRAFT)
@@ -546,6 +561,7 @@ class AddDieselViewModel @Inject constructor(
     }
 
     companion object {
+        private const val DUPLICATE_STOP_TIMEOUT_MS = 5_000L
         private const val KEY_GALLONS_TEXT = "add_diesel_gallons_text"
         private const val KEY_PRICE_TEXT = "add_diesel_price_text"
         private const val KEY_DISCOUNT_TEXT = "add_diesel_discount_text"
