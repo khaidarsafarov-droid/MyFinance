@@ -87,7 +87,7 @@ class MaintenanceDeleteConfirmTest {
                 Unit
             }
         }
-        viewModel = MaintenanceViewModel(RuntimeEnvironment.getApplication() as Application, repository)
+        viewModel = MaintenanceViewModel(RuntimeEnvironment.getApplication() as Application, repository, mock())
     }
 
     @After

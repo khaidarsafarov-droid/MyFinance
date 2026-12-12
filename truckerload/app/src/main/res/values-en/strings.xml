@@ -405,6 +405,8 @@
     <string name="scan_category_paycheck">Paycheck</string>
     <string name="scan_category_diesel">Diesel</string>
     <string name="scan_category_truck">Truck</string>
+    <string name="scan_category_maintenance">Repair</string>
+    <string name="scan_category_expense">Expense</string>
     <string name="scan_category_other">Other</string>
     <string name="scan_category_pick">What kind of paper is this?</string>
     <string name="scan_pages">Pages: %1$d</string>
@@ -1875,6 +1877,8 @@
     <string name="scan_create_load">Create load from scan</string>
     <string name="scan_create_diesel">Add diesel entry</string>
     <string name="scan_create_paycheck">Add paycheck</string>
+    <string name="scan_create_repair">Add repair</string>
+    <string name="scan_create_expense">Add expense</string>
     <string name="scan_save_document_only">Save as document only</string>
     <string name="scan_review_title">Recognized on the page</string>
     <string name="scan_review_fill_date">Fill date (drives Reports and Taxes)</string>

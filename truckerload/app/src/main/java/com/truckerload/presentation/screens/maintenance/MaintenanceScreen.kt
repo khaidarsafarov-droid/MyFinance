@@ -28,14 +28,18 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.ingest.MaintenanceScanSeed
 import com.truckerload.domain.maintenance.MaintenanceVisits
 import com.truckerload.domain.share.ShareImportDestination
+import com.truckerload.domain.share.SharedFileFormat
 import com.truckerload.presentation.components.CameraPermissionDeniedPanel
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.contentUri
 import com.truckerload.utils.MaintenancePhotoStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,6 +50,13 @@ fun MaintenanceScreen(onBack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // A photo shared to Maintenance is only stored: it opens a new visit with the picture attached.
     ShareHandoffEffect(ShareImportDestination.MAINTENANCE) { files ->
+        // A scanned shop invoice (PDF with recognized text) opens a prefilled repair visit instead.
+        val scanned = files.singleOrNull()?.takeIf { it.format == SharedFileFormat.PDF && it.text.isNotBlank() }
+        if (scanned != null) {
+            val seed = withContext(Dispatchers.Default) { MaintenanceScanSeed.from(scanned.text) }
+            viewModel.openNewVisitFromScan(seed, scanned.displayName)
+            return@ShareHandoffEffect
+        }
         val uris = files.mapNotNull { it.contentUri(context) }
         if (uris.isEmpty()) return@ShareHandoffEffect
         viewModel.attachSharedPhotos(uris)

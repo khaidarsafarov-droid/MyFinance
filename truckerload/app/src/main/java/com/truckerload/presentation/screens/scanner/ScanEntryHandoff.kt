@@ -26,6 +26,12 @@ object ScanEntryHandoff {
         ScanDocumentCategory.PAYCHECK ->
             Target(ShareImportDestination.ADD_PAYCHECK, Routes.ADD_PAYCHECK, R.string.scan_create_paycheck)
 
+        ScanDocumentCategory.MAINTENANCE ->
+            Target(ShareImportDestination.MAINTENANCE, Routes.MAINTENANCE, R.string.scan_create_repair)
+
+        ScanDocumentCategory.EXPENSE ->
+            Target(ShareImportDestination.MISC_EXPENSES, Routes.MISC_EXPENSES, R.string.scan_create_expense)
+
         else -> null
     }
 

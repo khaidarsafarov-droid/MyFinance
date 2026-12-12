@@ -95,6 +95,8 @@ data class ArchiveDraft(
     val editingIds: List<Long> = emptyList(),
     /** Keeps an edited visit's identity (visits are grouped by date + photo + createdAt). */
     val createdAt: Long? = null,
+    /** File name of the saved scan this new visit came from; linked to the visit on save. */
+    val scanFileName: String? = null,
 ) {
     val isEditing: Boolean get() = editingIds.isNotEmpty()
 

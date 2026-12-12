@@ -408,6 +408,8 @@
     <string name="scan_category_paycheck">Pago</string>
     <string name="scan_category_diesel">Diésel</string>
     <string name="scan_category_truck">Camión</string>
+    <string name="scan_category_maintenance">Reparación</string>
+    <string name="scan_category_expense">Gasto</string>
     <string name="scan_category_other">Otro</string>
     <string name="scan_category_pick">¿Qué tipo de papel es este?</string>
     <string name="scan_pages">Páginas: %1$d</string>
@@ -1896,6 +1898,8 @@
     <string name="scan_create_load">Crear carga desde el escaneo</string>
     <string name="scan_create_diesel">Añadir carga de diésel</string>
     <string name="scan_create_paycheck">Añadir nómina</string>
+    <string name="scan_create_repair">Añadir reparación</string>
+    <string name="scan_create_expense">Añadir gasto</string>
     <string name="scan_save_document_only">Guardar solo como documento</string>
     <string name="scan_review_title">Reconocido en la página</string>
     <string name="scan_review_fill_date">Fecha de carga (cuenta en Informes e Impuestos)</string>

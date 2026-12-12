@@ -26,16 +26,18 @@ class MiscExpenseRepository(
         dao.getAll().map { it.toDomain() }
     }
 
-    suspend fun upsert(expense: MiscExpense) = withContext(Dispatchers.IO) {
+    /** Saves [expense] and returns its row id (the new id for an insert). */
+    suspend fun upsert(expense: MiscExpense): Int = withContext(Dispatchers.IO) {
         if (expense.id > 0) {
             val previous = dao.getById(expense.id)?.toDomain()?.receiptFileName
             if (!previous.isNullOrBlank() && previous != expense.receiptFileName) {
                 MiscExpenseReceiptStore.deleteByName(appContext, previous)
             }
         }
-        dao.upsert(expense.toEntity())
+        val rowId = dao.upsert(expense.toEntity())
         effects.onBackupWorthyWrite()
         effects.onDataChanged()
+        if (expense.id > 0) expense.id else rowId.toInt()
     }
 
     suspend fun delete(id: Int) = withContext(Dispatchers.IO) {

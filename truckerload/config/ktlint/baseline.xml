@@ -734,10 +734,10 @@
         <error line="59" column="80" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/ScanRepository.kt">
-        <error line="14" column="5" source="standard:class-signature" />
-        <error line="14" column="33" source="standard:class-signature" />
-        <error line="19" column="47" source="standard:function-signature" />
-        <error line="22" column="69" source="standard:function-signature" />
+        <error line="15" column="5" source="standard:class-signature" />
+        <error line="15" column="33" source="standard:class-signature" />
+        <error line="20" column="47" source="standard:function-signature" />
+        <error line="23" column="69" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/WeekRepository.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2614,7 +2614,7 @@
         <error line="170" column="33" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/maintenance/MaintenanceDrafts.kt">
-        <error line="101" column="48" source="standard:function-signature" />
+        <error line="103" column="48" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/map/CrowdMapAggregator.kt">
         <error line="3" column="1" source="standard:import-ordering" />

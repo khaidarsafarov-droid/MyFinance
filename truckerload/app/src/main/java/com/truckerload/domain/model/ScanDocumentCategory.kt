@@ -6,6 +6,8 @@ enum class ScanDocumentCategory {
     PAYCHECK,
     DIESEL,
     TRUCK,
+    MAINTENANCE,
+    EXPENSE,
     OTHER,
     ;
 
@@ -87,6 +89,8 @@ object ScanDocumentFinder {
         ScanDocumentCategory.PAYCHECK,
         ScanDocumentCategory.DIESEL,
         ScanDocumentCategory.TRUCK,
+        ScanDocumentCategory.MAINTENANCE,
+        ScanDocumentCategory.EXPENSE,
     )
 
     private val keywords: Map<ScanDocumentCategory, List<String>> = mapOf(
@@ -140,6 +144,34 @@ object ScanDocumentFinder {
             "допуск",
             "медкниж",
         ),
+        ScanDocumentCategory.MAINTENANCE to listOf(
+            "repair order",
+            "work order",
+            "oil change",
+            "labor",
+            "parts",
+            "tire",
+            "tires",
+            "alignment",
+            "ремонт",
+            "запчаст",
+            "шиномонтаж",
+            "замена масла",
+        ),
+        ScanDocumentCategory.EXPENSE to listOf(
+            "lumper",
+            "toll",
+            "tolls",
+            "scale ticket",
+            "cat scale",
+            "parking",
+            "truck wash",
+            "shower",
+            "грузчик",
+            "стоянк",
+            "парковк",
+            "мойк",
+        ),
     )
 
     private val searchAliases: Map<ScanDocumentCategory, List<String>> = mapOf(
@@ -147,6 +179,8 @@ object ScanDocumentFinder {
         ScanDocumentCategory.PAYCHECK to listOf("зарплата", "paycheck", "settlement"),
         ScanDocumentCategory.DIESEL to listOf("дизель", "diesel", "fuel"),
         ScanDocumentCategory.TRUCK to listOf("машина", "truck", "insurance", "cdl"),
+        ScanDocumentCategory.MAINTENANCE to listOf("ремонт", "maintenance", "repair"),
+        ScanDocumentCategory.EXPENSE to listOf("расход", "expense", "lumper", "toll"),
         ScanDocumentCategory.OTHER to listOf("другое", "other"),
     )
 }
