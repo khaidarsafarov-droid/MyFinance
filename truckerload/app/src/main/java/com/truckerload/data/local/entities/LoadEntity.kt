@@ -72,4 +72,8 @@ data class LoadEntity(
     val originalRate: Long? = null,
     /** Loaded miles before the cancellation, for undo. */
     val originalMiles: Double? = null,
+    /** First pickup day `yyyy-MM-dd` read from a document; null for loads saved before this column. */
+    val pickupDate: String? = null,
+    /** Rate confirmation file name in the scans folder; null = none attached. */
+    val rateConFileName: String? = null,
 )

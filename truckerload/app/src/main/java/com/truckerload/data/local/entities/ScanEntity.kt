@@ -10,6 +10,7 @@ import androidx.room.PrimaryKey
         Index(value = ["timestamp"]),
         Index(value = ["loadId"]),
         Index(value = ["cloudSyncStatus"]),
+        Index(value = ["linkedEntityType", "linkedEntityId"]),
     ],
 )
 data class ScanEntity(
@@ -25,6 +26,9 @@ data class ScanEntity(
     val cloudMediaId: String? = null,
     val cloudSyncStatus: String = CLOUD_LOCAL,
     val cloudUpdatedAt: Long = 0,
+    /** What this scan is attached to: load, diesel, paycheck, maintenance or expense. Null = unlinked. */
+    val linkedEntityType: String? = null,
+    val linkedEntityId: String? = null,
 ) {
     companion object {
         const val CLOUD_LOCAL = "LOCAL"

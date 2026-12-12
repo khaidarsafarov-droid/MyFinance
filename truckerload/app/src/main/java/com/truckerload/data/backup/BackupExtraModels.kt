@@ -150,6 +150,9 @@ data class BackupScan(
     val ocrText: String = "",
     val loadId: String? = null,
     val category: String = "OTHER",
+    /** Null in backups that predate scan links. */
+    val linkedEntityType: String? = null,
+    val linkedEntityId: String? = null,
 ) {
     fun toEntity(loadIdOverride: String? = loadId) = ScanEntity(
         id = id,
@@ -161,6 +164,8 @@ data class BackupScan(
         ocrText = ocrText,
         loadId = loadIdOverride,
         category = category,
+        linkedEntityType = linkedEntityType,
+        linkedEntityId = linkedEntityId,
     )
 
     companion object {
@@ -174,6 +179,8 @@ data class BackupScan(
             ocrText = row.ocrText,
             loadId = row.loadId,
             category = row.category,
+            linkedEntityType = row.linkedEntityType,
+            linkedEntityId = row.linkedEntityId,
         )
     }
 }

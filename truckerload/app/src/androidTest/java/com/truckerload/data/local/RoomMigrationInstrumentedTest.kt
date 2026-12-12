@@ -16,7 +16,7 @@ import java.io.IOException
 
 /**
  * MigrationTestHelper coverage for Room forward path.
- * Exported schemas (28–50) are mounted as androidTest assets and used with
+ * Exported schemas (28–51) are mounted as androidTest assets and used with
  * [MigrationTestHelper.runMigrationsAndValidate].
  * Older start versions have no historical schema JSON, so those tests build a
  * fixture and apply migrations directly. The helper's boolean flag only
@@ -447,6 +447,36 @@ class RoomMigrationInstrumentedTest {
         }
     }
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate50To51_camscanLinkColumns() {
+        val db = helper.createDatabase(testDb, 50)
+        db.execSQL(
+            "INSERT INTO diesel (weekNumber, year, weekLabel, weekStartDate, weekEndDate, totalAmount, gallons, " +
+                "rawExtractedText, sourceFileName, addedAt, fillDate) " +
+                "VALUES (49, 2026, 'W49', '2026-11-29', '2026-12-05', 35000, 80.0, '', 'receipt.jpg', 1765000000000, '2026-12-01')",
+        )
+        db.execSQL(
+            "INSERT INTO scans (id, fileName, filePath, timestamp, fileSizeBytes, pageCount, ocrText, category, " +
+                "cloudSyncStatus, cloudUpdatedAt) VALUES ('s1', 'a.pdf', '/p/a.pdf', 1, 2, 1, '', 'OTHER', 'LOCAL', 0)",
+        )
+        db.close()
+        val migrated = helper.runMigrationsAndValidate(testDb, 51, true, MIGRATION_50_51)
+        migrated.query("SELECT totalAmount, receiptFileName, printedTotalCents, printedPricePerGallonMills FROM diesel").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(35000L, c.getLong(0))
+            assertEquals("receipt.jpg", c.getString(1))
+            assertTrue(c.isNull(2))
+            assertTrue(c.isNull(3))
+        }
+        migrated.query("SELECT category, linkedEntityType, linkedEntityId FROM scans").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("OTHER", c.getString(0))
+            assertTrue(c.isNull(1))
+            assertTrue(c.isNull(2))
+        }
+    }
+
     /** Every exported schema from 28 up to the current one is reached by the registered chain. */
     @Test
     @Throws(IOException::class)
@@ -454,7 +484,7 @@ class RoomMigrationInstrumentedTest {
         helper.createDatabase(testDb, 28).close()
         helper.runMigrationsAndValidate(
             testDb,
-            50,
+            51,
             true,
             *ALL_ROOM_MIGRATIONS.filter { it.startVersion >= 28 }.toTypedArray(),
         ).close()

@@ -22,6 +22,9 @@ fun DieselEntity.toDomain(): Diesel =
         sourceFileName = sourceFileName,
         addedAt = addedAt,
         fillDate = fillDate,
+        receiptFileName = receiptFileName,
+        printedTotalCents = printedTotalCents,
+        printedPricePerGallonMills = printedPricePerGallonMills,
     )
 
 fun Diesel.toEntity(): DieselEntity =
@@ -41,4 +44,7 @@ fun Diesel.toEntity(): DieselEntity =
         sourceFileName = sourceFileName,
         addedAt = addedAt,
         fillDate = fillDate,
+        receiptFileName = receiptFileName,
+        printedTotalCents = printedTotalCents,
+        printedPricePerGallonMills = printedPricePerGallonMills,
     )
