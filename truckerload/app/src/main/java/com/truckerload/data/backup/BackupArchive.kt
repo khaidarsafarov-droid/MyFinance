@@ -19,6 +19,8 @@ import java.util.zip.ZipOutputStream
 /**
  * Backup with media: a zip holding `backup.json` (the same JSON as a plain backup) first,
  * then `media/photos/<photoId>` and `media/scans/<scanId>` with each file's original bytes.
+ * Diesel receipts ride as `media/receipts/d<dieselId>` (rate-con files are scans already).
+ * An older build skips the prefixes it does not know, so the archive stays readable there.
  * Bytes are copied unchanged, so a JPEG keeps its EXIF (GPS, date, time).
  *
  * Writing and reading stream one entry at a time; memory use does not grow with the library.
@@ -32,6 +34,7 @@ object BackupArchive {
     private const val MAINTENANCE_PREFIX = "media/maintenance/"
     private const val MAINTENANCE_VISIT_PREFIX = "media/maintphotos/"
     private const val EXPENSE_PREFIX = "media/expenses/"
+    private const val DIESEL_RECEIPT_PREFIX = "media/receipts/"
     private const val BUFFER = 64 * 1024
 
     /** Ids become staging file names: a letter or digit first, then letters, digits, `-`, `_`, `.`. */
@@ -48,6 +51,7 @@ object BackupArchive {
         val scans: Map<String, File>,
         val maintenancePhotos: Map<String, File> = emptyMap(),
         val maintenanceVisitPhotos: Map<String, File> = emptyMap(),
+        /** Receipt files by entry id: `e<expenseId>` for expenses, `d<dieselId>` for fills. */
         val expensePhotos: Map<String, File> = emptyMap(),
     )
 
@@ -85,8 +89,20 @@ object BackupArchive {
             val path = receiptFile(name)?.absolutePath ?: return@mapNotNull null
             entry(EXPENSE_PREFIX, "e${row.id}", path)
         }
-        return photos + scans + maintenance + visitPhotos + expenses
+        return photos + scans + maintenance + visitPhotos + expenses + dieselReceipts(backup, receiptFile)
     }
+
+    /** Receipt photo or PDF of each fill, by the bare name on the row (same store as expense receipts). */
+    private fun dieselReceipts(backup: BackupData, receiptFile: (String) -> File?): List<MediaEntry> {
+        return backup.diesel.mapNotNull { row ->
+            val name = row.receiptFileName?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val path = receiptFile(name)?.absolutePath ?: return@mapNotNull null
+            entry(DIESEL_RECEIPT_PREFIX, dieselEntryId(row.id), path)
+        }
+    }
+
+    /** Zip entry id of the receipt of diesel row [rowId]. */
+    fun dieselEntryId(rowId: Int): String = "d$rowId"
 
     /** Zip entry id of photo [index] of maintenance row [rowId]. */
     fun maintenanceEntryId(rowId: Long, index: Int): String = if (index == 0) "m$rowId" else "m${rowId}_$index"
@@ -201,6 +217,10 @@ object BackupArchive {
 
                 name.startsWith(EXPENSE_PREFIX) ->
                     stage(zip, name.removePrefix(EXPENSE_PREFIX), File(staging, "e"), minFreeBytes)
+                        ?.let { expensePhotos[it.name] = it }
+
+                name.startsWith(DIESEL_RECEIPT_PREFIX) ->
+                    stage(zip, name.removePrefix(DIESEL_RECEIPT_PREFIX), File(staging, "d"), minFreeBytes)
                         ?.let { expensePhotos[it.name] = it }
             }
         }

@@ -107,9 +107,18 @@ object BackupRoomApplier {
             if (scan.id.isBlank()) return@forEach
             val existing = db.scanDao().getById(scan.id)
             if (existing != null) {
-                if (repairsPath(existing.filePath, scan.filePath)) {
-                    db.scanDao().insert(existing.copy(fileName = scan.fileName, filePath = scan.filePath))
+                val repaired = if (repairsPath(existing.filePath, scan.filePath)) {
+                    existing.copy(fileName = scan.fileName, filePath = scan.filePath)
+                } else {
+                    existing
                 }
+                // A scan linked on the other phone (or before a reinstall) gets the file's link; a local link stays.
+                val linked = if (existing.linkedEntityType == null && scan.linkedEntityType != null) {
+                    repaired.copy(linkedEntityType = scan.linkedEntityType, linkedEntityId = scan.linkedEntityId)
+                } else {
+                    repaired
+                }
+                if (linked != existing) db.scanDao().insert(linked)
                 return@forEach
             }
             val link = scan.loadId?.takeIf { it in restoredLoadIds }
