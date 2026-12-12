@@ -21,10 +21,9 @@ object LoadPickupDate {
 
     /** `yyyy-MM-dd` when [raw] starts with a real calendar day, else null. */
     fun valid(raw: String?): String? {
-        val day = raw?.trim()?.take(ISO_DAY_LENGTH) ?: return null
-        if (day.length != ISO_DAY_LENGTH) return null
+        val day = raw?.trim()?.take(ISO_DAY_LENGTH)?.takeIf { it.length == ISO_DAY_LENGTH }
         return try {
-            LocalDate.parse(day).toString()
+            day?.let { LocalDate.parse(it).toString() }
         } catch (_: DateTimeParseException) {
             null
         }
