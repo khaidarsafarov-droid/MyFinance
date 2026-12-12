@@ -63,8 +63,8 @@ android {
         applicationId = "com.truckorig"
         minSdk = 24
         targetSdk = 36
-        versionCode = 26
-        versionName = "1.6.5"
+        versionCode = 27
+        versionName = "1.6.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val localProps = Properties()
         rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { stream ->

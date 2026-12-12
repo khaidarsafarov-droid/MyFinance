@@ -9,6 +9,17 @@
 - Roadmap: `docs/KMP_IOS_ROADMAP.md`.
 - Maintenance (ТО): receipt recognition removed. A visit is entered by hand (any number of items, each with its own price, total shown) and can be edited. Each visit holds any number of photos from the camera or gallery; they are only stored (app-private, in backups), never read. Room schema 46 adds `maintenance_photos`.
 
+## [1.6.6] — unreleased (`versionCode` 27; Play Alpha already has 26)
+
+- Taxes screen: tax estimate, quarterly plan and payments, per diem sheet.
+- Rate map: $/mile by state, outbound and inbound, Week/Month/Quarter/YTD/All.
+- Camera and document scan: Repair and Expense categories, unified scan review, offline OCR, duplicate warning on review.
+- Load reminders start from the pickup date; document imports keep it; the rate confirmation file stays on the load.
+- Duplicate check for diesel receipts imported from Telegram or Share.
+- Diesel receipt photos saved with the fill-up.
+- Backups include scans, diesel receipt photos and scan links.
+- Redesigned Maintenance, Paycheck and Expenses/Reports screens; many parser and import fixes.
+
 ## [1.6.5] — unreleased (`versionCode` 26; Play Alpha already has 25)
 
 - Weekly goal: whole dollars, pace verdict, one-tap empty state, and loads · miles · $/mi.
