@@ -37,6 +37,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.domain.ingest.ExpenseScanSeed
 import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
@@ -74,7 +75,16 @@ fun MiscExpenseScreen(onBack: () -> Unit) {
         ShareHandoffEffect(ShareImportDestination.MISC_EXPENSES) { files ->
             val uri = files.firstOrNull()?.contentUri(context) ?: return@ShareHandoffEffect
             val path = withContext(Dispatchers.IO) { MiscExpenseReceiptStore.persistFromUri(context, uri) }
-            if (path != null) viewModel.openNewWithReceipt(path)
+                ?: return@ShareHandoffEffect
+            // A scan from the camera carries its recognized text: prefill the form from it.
+            val kept = files.first()
+            val text = kept.text
+            if (text.isBlank()) {
+                viewModel.openNewWithReceipt(path)
+            } else {
+                val seed = withContext(Dispatchers.Default) { ExpenseScanSeed.from(text) }
+                viewModel.openNewFromScan(path, seed, kept.displayName)
+            }
         }
         UndoDeleteEffect(viewModel, snackbarHostState)
         ExpenseSheets(ui, viewModel)

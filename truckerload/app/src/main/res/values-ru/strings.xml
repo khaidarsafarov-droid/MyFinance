@@ -411,6 +411,8 @@
     <string name="scan_category_paycheck">Зарплата</string>
     <string name="scan_category_diesel">Дизель</string>
     <string name="scan_category_truck">Машина</string>
+    <string name="scan_category_maintenance">Ремонт</string>
+    <string name="scan_category_expense">Расход</string>
     <string name="scan_category_other">Другое</string>
     <string name="scan_category_pick">Что это за бумага?</string>
     <string name="scan_pages">Страниц: %1$d</string>
@@ -1917,6 +1919,8 @@
     <string name="scan_create_load">Создать груз из скана</string>
     <string name="scan_create_diesel">Добавить заправку</string>
     <string name="scan_create_paycheck">Добавить зарплату</string>
+    <string name="scan_create_repair">Добавить ремонт</string>
+    <string name="scan_create_expense">Добавить расход</string>
     <string name="scan_save_document_only">Сохранить только документ</string>
     <string name="scan_review_title">Распознано на странице</string>
     <string name="scan_review_fill_date">Дата заправки (идёт в Отчёты и Налоги)</string>

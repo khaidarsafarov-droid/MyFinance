@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.truckerload.R
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.MiscExpenseRepository
+import com.truckerload.data.repository.ScanRepository
 import com.truckerload.di.ApplicationScope
 import com.truckerload.domain.expense.EXPENSE_PERIODS
 import com.truckerload.domain.expense.ExpenseFilter
@@ -17,6 +18,8 @@ import com.truckerload.domain.finance.ExpenseSummary
 import com.truckerload.domain.finance.FinanceDates
 import com.truckerload.domain.finance.PeriodKind
 import com.truckerload.domain.finance.ReimbStatus
+import com.truckerload.domain.ingest.ExpenseScanSeed
+import com.truckerload.domain.ingest.ScanLinkType
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.MiscExpense
 import com.truckerload.domain.money.Money
@@ -59,6 +62,8 @@ data class MiscExpenseEditorState(
     /** Path already saved in Room; used to avoid deleting it on Cancel. */
     val initialReceiptPhotoPath: String? = null,
     val createdAt: Long = 0L,
+    /** File name of the saved scan this new expense came from; linked to the expense on save. */
+    val scanFileName: String? = null,
     val error: MiscExpenseFields.Error? = null,
     val actionErrorRes: Int? = null,
 )
@@ -90,6 +95,7 @@ sealed interface MiscExpenseEvent {
 @HiltViewModel
 class MiscExpenseViewModel @Inject constructor(
     private val repository: MiscExpenseRepository,
+    private val scanRepository: ScanRepository,
     loadRepository: LoadRepository,
     @param:ApplicationContext private val appContext: Context,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
@@ -194,6 +200,23 @@ class MiscExpenseViewModel @Inject constructor(
         )
     }
 
+    /**
+     * Scan -> expense: the receipt read by [ExpenseScanSeed] fills amount, date, category and
+     * vendor; a lumper receipt starts as "Pending reimbursement". Every field stays editable.
+     */
+    fun openNewFromScan(path: String, seed: ExpenseScanSeed, scanFileName: String?) {
+        val category = seed.categoryKey?.let(ExpenseCategory::fromKey)
+        editor.value = MiscExpenseEditorState(
+            amountText = seed.totalCents?.let { Money(it).formatPlain() }.orEmpty(),
+            description = seed.vendor.orEmpty(),
+            dateIso = seed.date?.takeIf { it.isNotBlank() } ?: formatIsoDate(System.currentTimeMillis()),
+            category = category,
+            reimbStatus = if (seed.reimbursable) ReimbStatus.PENDING else ReimbStatus.NONE,
+            receiptPhotoPath = path,
+            scanFileName = scanFileName,
+        )
+    }
+
     fun openExisting(expense: MiscExpense) {
         val path = receiptPath(expense)
         editor.value = MiscExpenseEditorState(
@@ -263,7 +286,7 @@ class MiscExpenseViewModel @Inject constructor(
             TAG,
             onError = { editor.value = current.copy(actionErrorRes = R.string.misc_expense_save_failed) },
         ) {
-            repository.upsert(
+            val savedId = repository.upsert(
                 MiscExpense(
                     id = current.id,
                     amount = Money.fromDollars(amount),
@@ -278,6 +301,9 @@ class MiscExpenseViewModel @Inject constructor(
                     loadId = current.loadId,
                 ),
             )
+            current.scanFileName?.let { name ->
+                scanRepository.linkEntityByFileName(name, ScanLinkType.EXPENSE, savedId.toString())
+            }
             editor.value = null
             confirmDeleteId.value = null
         }

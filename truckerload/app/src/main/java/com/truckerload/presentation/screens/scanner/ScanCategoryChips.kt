@@ -19,6 +19,8 @@ fun ScanDocumentCategory.labelRes(): Int = when (this) {
     ScanDocumentCategory.PAYCHECK -> R.string.scan_category_paycheck
     ScanDocumentCategory.DIESEL -> R.string.scan_category_diesel
     ScanDocumentCategory.TRUCK -> R.string.scan_category_truck
+    ScanDocumentCategory.MAINTENANCE -> R.string.scan_category_maintenance
+    ScanDocumentCategory.EXPENSE -> R.string.scan_category_expense
     ScanDocumentCategory.OTHER -> R.string.scan_category_other
 }
 

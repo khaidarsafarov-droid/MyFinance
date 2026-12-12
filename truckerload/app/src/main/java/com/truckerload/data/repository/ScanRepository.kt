@@ -2,6 +2,7 @@ package com.truckerload.data.repository
 
 import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.local.entities.ScanEntity
+import com.truckerload.domain.ingest.ScanLinkType
 import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.domain.model.ScanDocumentFinder
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +69,13 @@ class ScanRepository(
             },
         )
         scanDao.insert(updated)
+    }
+
+    /** Links the saved scan named [fileName] to a record; false when there is no such scan. */
+    suspend fun linkEntityByFileName(fileName: String, type: ScanLinkType, entityId: String): Boolean {
+        val existing = scanDao.getByFileName(fileName) ?: return false
+        scanDao.insert(existing.copy(linkedEntityType = type.key, linkedEntityId = entityId))
+        return true
     }
 
     suspend fun updateScanCategory(scanId: String, category: ScanDocumentCategory) {

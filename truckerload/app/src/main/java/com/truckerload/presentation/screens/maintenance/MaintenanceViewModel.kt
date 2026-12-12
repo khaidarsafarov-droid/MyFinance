@@ -8,6 +8,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.repository.MaintenanceRepository
+import com.truckerload.data.repository.ScanRepository
+import com.truckerload.domain.ingest.MaintenanceScanSeed
+import com.truckerload.domain.ingest.ScanLinkType
 import com.truckerload.domain.maintenance.MaintenanceActions
 import com.truckerload.domain.maintenance.MaintenanceCategory
 import com.truckerload.domain.maintenance.MaintenanceVisits
@@ -15,12 +18,16 @@ import com.truckerload.domain.model.MaintenanceArchiveEntry
 import com.truckerload.domain.model.MaintenanceProgress
 import com.truckerload.domain.model.MaintenanceTask
 import com.truckerload.domain.model.MaintenanceVisitPhoto
+import com.truckerload.domain.money.Money
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.sync.MaintenanceReminderNotifier
 import com.truckerload.utils.MaintenancePhotoStore
 import com.truckerload.utils.runCatchingCancellable
 import com.truckerload.utils.suspendRunCatching
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,9 +43,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.time.LocalDate
-import javax.inject.Inject
 
 data class MaintenanceUiState(
     val loaded: Boolean = false,
@@ -104,6 +108,7 @@ private data class MaintenanceData(
 class MaintenanceViewModel @Inject constructor(
     app: Application,
     private val repository: MaintenanceRepository,
+    private val scanRepository: ScanRepository,
 ) : AndroidViewModel(app) {
 
     private val _formState = MutableStateFlow(MaintenanceUiState())
@@ -373,6 +378,24 @@ class MaintenanceViewModel @Inject constructor(
         }
     }
 
+    /** Scan -> repair: a new visit prefilled with the shop, date and total read from the invoice. */
+    fun openNewVisitFromScan(seed: MaintenanceScanSeed, scanFileName: String?) {
+        val amount = seed.totalCents?.let { Money(it).formatPlain() }.orEmpty()
+        val base = ArchiveDraft()
+        _formState.update {
+            it.copy(
+                showAddArchive = true,
+                archiveDraft = base.copy(
+                    serviceName = seed.vendor.orEmpty(),
+                    serviceDate = seed.date?.takeIf { day -> day.isNotBlank() } ?: base.serviceDate,
+                    lines = listOf(ArchiveLineDraft(amount = amount)),
+                    scanFileName = scanFileName,
+                ),
+                errorMessage = null,
+            )
+        }
+    }
+
     fun dismissAddArchive() {
         val draft = _formState.value.archiveDraft
         val unsaved = if (draft.isEditing) emptyList() else draft.photoPaths
@@ -411,6 +434,10 @@ class MaintenanceViewModel @Inject constructor(
                     repository.replaceVisit(draft.editingIds, entries)
                 } else {
                     repository.addVisit(entries, draft.photoPaths)
+                    draft.scanFileName?.let { name ->
+                        val visitKey = entries.first().createdAt.toString()
+                        scanRepository.linkEntityByFileName(name, ScanLinkType.MAINTENANCE, visitKey)
+                    }
                 }
             }
                 .onSuccess {
