@@ -21,9 +21,18 @@ class ScanEntryHandoffTest {
     }
 
     @Test
-    fun otherCategoriesStayDocumentsOnly() {
-        ScanDocumentCategory.entries
-            .filter { it !in setOf(ScanDocumentCategory.LOAD, ScanDocumentCategory.DIESEL, ScanDocumentCategory.PAYCHECK) }
-            .forEach { assertNull(it.name, ScanEntryHandoff.target(it)) }
+    fun repairAndExpenseScansOpenMaintenanceAndExpenses() {
+        val repair = ScanEntryHandoff.target(ScanDocumentCategory.MAINTENANCE)
+        assertEquals(Routes.MAINTENANCE, repair?.route)
+        assertEquals(ShareImportDestination.MAINTENANCE, repair?.destination)
+        val expense = ScanEntryHandoff.target(ScanDocumentCategory.EXPENSE)
+        assertEquals(Routes.MISC_EXPENSES, expense?.route)
+        assertEquals(ShareImportDestination.MISC_EXPENSES, expense?.destination)
+    }
+
+    @Test
+    fun truckAndOtherStayDocumentsOnly() {
+        assertNull(ScanEntryHandoff.target(ScanDocumentCategory.TRUCK))
+        assertNull(ScanEntryHandoff.target(ScanDocumentCategory.OTHER))
     }
 }
