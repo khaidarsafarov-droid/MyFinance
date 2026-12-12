@@ -2,6 +2,7 @@ package com.truckerload.data.backup
 
 import com.truckerload.domain.finance.FinanceDates
 import com.truckerload.domain.maintenance.MaintenancePhotoPaths
+import com.truckerload.domain.model.Diesel
 import com.truckerload.utils.StoredFileNames
 import com.truckerload.utils.VerifiedFileCopy
 import java.io.File
@@ -70,6 +71,10 @@ object BackupMediaPlacer {
                     maintenanceArchive = maintenance,
                     maintenancePhotos = visitPhotos,
                     miscExpenses = expenses,
+                    diesel = backup.diesel.map { row ->
+                        val staged = contents.expensePhotos[BackupArchive.dieselEntryId(row.id)]
+                        placeDieselReceipt(row, staged, targets, created)
+                    },
                 ),
                 created,
             )
@@ -77,6 +82,18 @@ object BackupMediaPlacer {
             discard(created)
             throw e
         }
+    }
+
+    /** Moves a fill's receipt into place; the row keeps a bare name (the receipt resolver also looks there). */
+    private fun placeDieselReceipt(row: Diesel, staged: File?, targets: Targets, created: MutableList<File>): Diesel {
+        if (staged == null) return row
+        val original = FinanceDates.receiptName(row.receiptFileName)
+        val file = settle(staged, targets.photosDir, original ?: "d${row.id}.jpg")
+        if (file.second) created += file.first
+        val placed = file.first.name
+        // An old row also names the photo in sourceFileName; keep the two in step.
+        val source = if (row.sourceFileName == row.receiptFileName) placed else row.sourceFileName
+        return row.copy(receiptFileName = placed, sourceFileName = source)
     }
 
     /** Moves every photo of one maintenance row (photoPath may list several, one per line) into place. */

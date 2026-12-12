@@ -35,18 +35,18 @@
     <file name="src/main/java/com/truckerload/data/backup/BackupRoomApplier.kt">
         <error line="77" column="9" source="standard:function-signature" />
         <error line="77" column="38" source="standard:function-signature" />
-        <error line="146" column="58" source="standard:function-signature" />
-        <error line="155" column="43" source="standard:wrapping" />
-        <error line="157" column="13" source="standard:wrapping" />
-        <error line="167" column="57" source="standard:function-signature" />
+        <error line="155" column="58" source="standard:function-signature" />
+        <error line="164" column="43" source="standard:wrapping" />
+        <error line="166" column="13" source="standard:wrapping" />
+        <error line="176" column="57" source="standard:function-signature" />
         <error line="74" column="9" source="standard:function-signature" />
         <error line="75" column="9" source="standard:function-signature" />
         <error line="76" column="9" source="standard:function-signature" />
         <error line="76" column="38" source="standard:function-signature" />
-        <error line="140" column="58" source="standard:function-signature" />
-        <error line="149" column="43" source="standard:wrapping" />
-        <error line="151" column="13" source="standard:wrapping" />
-        <error line="161" column="57" source="standard:function-signature" />
+        <error line="149" column="58" source="standard:function-signature" />
+        <error line="158" column="43" source="standard:wrapping" />
+        <error line="160" column="13" source="standard:wrapping" />
+        <error line="170" column="57" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/backup/BackupSnapshotBuilder.kt">
         <error line="73" column="1" source="standard:indent" />
