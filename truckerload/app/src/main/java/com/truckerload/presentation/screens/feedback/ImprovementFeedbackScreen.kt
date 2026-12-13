@@ -54,12 +54,6 @@ import com.truckerload.utils.ImprovementFeedbackSendResult
 import com.truckerload.utils.ImprovementFeedbackSender
 import kotlinx.coroutines.launch
 
-/** FORM: writing. MAIL_OPENED: back from the mail app; we cannot know whether Send was tapped. */
-internal enum class FeedbackStage {
-    FORM,
-    MAIL_OPENED,
-}
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 @Suppress("LongMethod")

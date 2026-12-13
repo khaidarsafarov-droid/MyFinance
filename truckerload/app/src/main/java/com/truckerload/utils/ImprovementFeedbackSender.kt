@@ -26,23 +26,24 @@ object ImprovementFeedbackSender {
             putExtra(Intent.EXTRA_TEXT, draft.body)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        if (mailto.resolveActivity(context.packageManager) != null && start(context, mailto)) {
-            return ImprovementFeedbackSendResult.OPENED_EMAIL
-        }
+        val opened = (mailto.resolveActivity(context.packageManager) != null && start(context, mailto)) ||
+            openMailChooser(context, draft)
+        return if (opened) ImprovementFeedbackSendResult.OPENED_EMAIL else ImprovementFeedbackSendResult.NO_EMAIL_APP
+    }
+
+    /** "message/rfc822" chooser for phones whose mail app does not answer mailto. False when none exists. */
+    private fun openMailChooser(context: Context, draft: ImprovementFeedbackMail.Draft): Boolean {
         val rfc822 = Intent(Intent.ACTION_SEND).apply {
             type = "message/rfc822"
             putExtra(Intent.EXTRA_EMAIL, arrayOf(draft.to))
             putExtra(Intent.EXTRA_SUBJECT, draft.subject)
             putExtra(Intent.EXTRA_TEXT, draft.body)
         }
-        val hasMailApp = context.packageManager.queryIntentActivities(rfc822, 0).isNotEmpty()
-        if (hasMailApp) {
-            val chooser = Intent.createChooser(rfc822, context.getString(R.string.improve_send)).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            if (start(context, chooser)) return ImprovementFeedbackSendResult.OPENED_EMAIL
+        if (context.packageManager.queryIntentActivities(rfc822, 0).isEmpty()) return false
+        val chooser = Intent.createChooser(rfc822, context.getString(R.string.improve_send)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        return ImprovementFeedbackSendResult.NO_EMAIL_APP
+        return start(context, chooser)
     }
 
     /** Puts the address, subject and body on the clipboard. Only on an explicit "Copy text" tap. */
