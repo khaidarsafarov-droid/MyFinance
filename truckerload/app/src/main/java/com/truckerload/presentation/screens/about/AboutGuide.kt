@@ -19,12 +19,8 @@ internal enum class AboutGuideCategory(val titleRes: Int) {
  * One numbered "How to use" section. Wording is shared with iOS (docs: guide-text).
  * [route] is the screen the "Open" button jumps to; null when there is no single screen.
  */
-internal data class AboutGuideSection(
-    val titleRes: Int,
-    val bodyRes: Int,
-    val category: AboutGuideCategory,
-    val route: String? = null,
-)
+@Suppress("MaxLineLength")
+internal data class AboutGuideSection(val title: Int, val body: Int, val category: AboutGuideCategory, val route: String? = null)
 
 internal val AboutGuideSections = listOf(
     AboutGuideSection(
@@ -131,11 +127,13 @@ internal object AboutGuideSearch {
     fun isExpanded(index: Int, query: String, opened: Set<Int>): Boolean = query.isNotBlank() || index in opened
 
     /** Visible section indexes grouped by category, in guide order; empty groups are dropped. */
-    fun grouped(visible: List<Int>): List<Pair<AboutGuideCategory, List<Int>>> =
-        AboutGuideCategory.entries.mapNotNull { category ->
-            val inGroup = visible.filter { AboutGuideSections[it].category == category }
+    fun grouped(visible: List<Int>): List<Pair<AboutGuideCategory, List<Int>>> {
+        val sections = AboutGuideSections
+        return AboutGuideCategory.entries.mapNotNull { category ->
+            val inGroup = visible.filter { sections[it].category == category }
             if (inGroup.isEmpty()) null else category to inGroup
         }
+    }
 
     private val WHITESPACE = Regex("\\s+")
 }

@@ -41,14 +41,9 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.BrandConstants
 
 /** One tappable About row: icon, title, optional value (support address). */
+@Suppress("MaxLineLength")
 @Composable
-internal fun AboutLinkRow(
-    icon: ImageVector,
-    title: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    value: String? = null,
-) {
+internal fun AboutLinkRow(icon: ImageVector, title: String, onClick: () -> Unit, modifier: Modifier = Modifier, value: String? = null) {
     val tc = LocalTruckColors.current
     Row(
         modifier = modifier
@@ -100,11 +95,9 @@ internal fun openStoreListing(context: Context): Boolean {
 }
 
 /** "TruckoRig 1.6.6 (27) • Android 15" for support chats; same shape as iOS. */
-internal fun aboutVersionInfo(
-    versionName: String,
-    versionCode: Int,
-    androidRelease: String = Build.VERSION.RELEASE,
-): String = "${BrandConstants.DISPLAY_NAME} $versionName ($versionCode) • Android $androidRelease"
+@Suppress("MaxLineLength")
+internal fun aboutVersionInfo(versionName: String, versionCode: Int, androidRelease: String = Build.VERSION.RELEASE): String =
+    "${BrandConstants.DISPLAY_NAME} $versionName ($versionCode) • Android $androidRelease"
 
 internal fun copyVersionInfo(context: Context, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return

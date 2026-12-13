@@ -16,11 +16,7 @@ object ImprovementFeedbackMail {
         BROKEN,
     }
 
-    data class Draft(
-        val to: String,
-        val subject: String,
-        val body: String,
-    )
+    data class Draft(val to: String, val subject: String, val body: String)
 
     /**
      * Empty text is rejected. The body ends with the app version, the Android version and the

@@ -64,11 +64,7 @@ import com.truckerload.presentation.components.TlTextButton as TextButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Suppress("LongMethod")
-fun AboutAppScreen(
-    onBack: () -> Unit,
-    onWriteImprove: () -> Unit = {},
-    onOpenRoute: (String) -> Unit = {},
-) {
+fun AboutAppScreen(onBack: () -> Unit, onWriteImprove: () -> Unit = {}, onOpenRoute: (String) -> Unit = {}) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -78,7 +74,7 @@ fun AboutAppScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var opened by rememberSaveable { mutableStateOf(emptyList<Int>()) }
     var licensesOpen by rememberSaveable { mutableStateOf(false) }
-    val texts = AboutGuideSections.map { stringResource(it.titleRes) to stringResource(it.bodyRes) }
+    val texts = AboutGuideSections.map { stringResource(it.title) to stringResource(it.body) }
     val visible = remember(texts, query, locale) { AboutGuideSearch.visibleIndexes(texts, query, locale) }
     val showMessage: (String) -> Unit = { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
     val linkFailed = stringResource(R.string.about_link_failed)
@@ -230,14 +226,9 @@ fun AboutAppScreen(
 
 private val LEADING_NUMBER = Regex("^\\d+\\.\\s*")
 
+@Suppress("MaxLineLength")
 @Composable
-private fun GuideSection(
-    title: String,
-    body: String,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    onOpen: (() -> Unit)? = null,
-) {
+private fun GuideSection(title: String, body: String, expanded: Boolean, onToggle: () -> Unit, onOpen: (() -> Unit)? = null) {
     val tc = LocalTruckColors.current
     val state = stringResource(if (expanded) R.string.about_guide_expanded else R.string.about_guide_collapsed)
     Column(modifier = Modifier.fillMaxWidth()) {

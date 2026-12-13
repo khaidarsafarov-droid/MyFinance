@@ -22,9 +22,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 private const val SELECTED_FILL_ALPHA = 0.18f
 
@@ -33,12 +33,7 @@ private const val SELECTED_FILL_ALPHA = 0.18f
  * translucent gold fill and gold text, so the solid gold stays reserved for the Send button.
  */
 @Composable
-internal fun FeedbackTopicChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun FeedbackTopicChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
     val tc = LocalTruckColors.current
     val gold = tc.AccentPrimary
@@ -66,12 +61,9 @@ internal fun FeedbackTopicChip(
 }
 
 /** Opt-in (on by default) for the app version, Android version and phone model lines. */
+@Suppress("MaxLineLength")
 @Composable
-internal fun FeedbackDiagnosticsToggle(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun FeedbackDiagnosticsToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val tc = LocalTruckColors.current
     Row(
         modifier = modifier
