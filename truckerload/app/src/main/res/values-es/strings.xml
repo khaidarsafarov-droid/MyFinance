@@ -210,7 +210,7 @@
     
 <string name="drawer_documents">Galería</string>
     <string name="drawer_about">Acerca de la app</string>
-    <string name="drawer_improve">Qué mejorar</string>
+    <string name="drawer_improve">Enviar comentarios</string>
     <string name="about_app_title">Acerca de la app</string>
     <string name="about_app_version">Versión %1$s (%2$d)</string>
     <string name="about_app_intro">Cómo usar TruckoRig: diario de cargas, reclamos, meta semanal, diésel, pagos, impuestos, mapa de tarifas, informes, galería, Telegram, widget y respaldos. Tu diario se guarda en este teléfono. Una copia sale de él solo cuando guardas o compartes un archivo de respaldo.</string>
@@ -245,14 +245,14 @@
     <string name="about_guide_settings_title">15. Ajustes y perfil</string>
     <string name="about_guide_settings_body">Ajustes cubre idioma, unidades, inicio de semana para cargas y diésel, tema, umbrales de RPM, sonidos, horas de silencio, bloqueo de la app, privacidad, Telegram, respaldos y Eliminar todos los datos. El perfil tiene la info del conductor. El menú izquierdo abre cada sección de la app.</string>
 
-    <string name="improve_title">Qué mejorar</string>
-    <string name="improve_intro">Cuéntanos qué agregar, qué mejorar, qué funciona o qué está roto. Tu mensaje le llega al desarrollador por correo.</string>
+    <string name="improve_title">Enviar comentarios</string>
+    <string name="improve_intro">Cuéntanos qué falla, qué mejorar, qué añadir o qué te gusta. Tu mensaje llega al desarrollador por correo.</string>
     <string name="improve_to">Correo: %1$s</string>
     <string name="improve_topic">Tema</string>
-    <string name="improve_topic_add">Agregar</string>
-    <string name="improve_topic_improve">Mejorar</string>
-    <string name="improve_topic_works">Funciona</string>
-    <string name="improve_topic_broken">Roto</string>
+    <string name="improve_topic_add">Nueva función</string>
+    <string name="improve_topic_improve">Mejora</string>
+    <string name="improve_topic_works">Me encanta</string>
+    <string name="improve_topic_broken">Error / no funciona</string>
     <string name="improve_message_label">Mensaje</string>
     <string name="improve_message_hint">Describe en breve qué quieres cambiar</string>
     <string name="improve_send">Enviar</string>

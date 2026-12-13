@@ -74,6 +74,7 @@ fun AboutAppScreen(onBack: () -> Unit, onWriteImprove: () -> Unit = {}, onOpenRo
     var query by rememberSaveable { mutableStateOf("") }
     var opened by rememberSaveable { mutableStateOf(emptyList<Int>()) }
     var licensesOpen by rememberSaveable { mutableStateOf(false) }
+    var whatsNewOpen by rememberSaveable { mutableStateOf(false) }
     val texts = AboutGuideSections.map { stringResource(it.title) to stringResource(it.body) }
     val visible = remember(texts, query, locale) { AboutGuideSearch.visibleIndexes(texts, query, locale) }
     val showMessage: (String) -> Unit = { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
@@ -122,6 +123,11 @@ fun AboutAppScreen(onBack: () -> Unit, onWriteImprove: () -> Unit = {}, onOpenRo
                     AboutSectionLabel(stringResource(R.string.about_quick_actions))
                     BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
                         Column {
+                            AboutLinkRow(
+                                icon = AppIcons.Info,
+                                title = stringResource(R.string.about_whats_new_title),
+                                onClick = { whatsNewOpen = true },
+                            )
                             AboutLinkRow(
                                 icon = AppIcons.Edit,
                                 title = stringResource(R.string.improve_title),
@@ -218,6 +224,9 @@ fun AboutAppScreen(onBack: () -> Unit, onWriteImprove: () -> Unit = {}, onOpenRo
                 }
             }
         }
+    }
+    if (whatsNewOpen) {
+        AboutWhatsNewSheet(onDismiss = { whatsNewOpen = false })
     }
     if (licensesOpen) {
         OpenSourceLicensesSheet(onDismiss = { licensesOpen = false })

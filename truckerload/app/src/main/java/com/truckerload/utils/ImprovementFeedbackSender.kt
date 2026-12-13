@@ -53,6 +53,13 @@ object ImprovementFeedbackSender {
         clipboard.setPrimaryClip(ClipData.newPlainText(BrandConstants.DISPLAY_NAME, text))
     }
 
+    /** Puts only the support address on the clipboard (the "Copy email address" fallback). */
+    fun copyAddress(context: Context) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val address = ImprovementFeedbackMail.SUPPORT_EMAIL
+        clipboard.setPrimaryClip(ClipData.newPlainText(BrandConstants.DISPLAY_NAME, address))
+    }
+
     /** Plain-text share sheet (messengers, web mail in a browser, notes). False when nothing can take it. */
     fun shareDraft(context: Context, draft: ImprovementFeedbackMail.Draft): Boolean {
         val send = Intent(Intent.ACTION_SEND).apply {

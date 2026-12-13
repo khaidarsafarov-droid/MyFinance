@@ -20,8 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.domain.feedback.ImprovementFeedbackMail
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
@@ -46,7 +48,8 @@ internal fun FeedbackTopicChip(label: String, selected: Boolean, onClick: () -> 
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) gold else brand.cardBorder),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -55,6 +58,7 @@ internal fun FeedbackTopicChip(label: String, selected: Boolean, onClick: () -> 
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 ),
                 color = if (selected) gold else tc.TextPrimary,
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -63,7 +67,12 @@ internal fun FeedbackTopicChip(label: String, selected: Boolean, onClick: () -> 
 /** Opt-in (on by default) for the app version, Android version and phone model lines. */
 @Suppress("MaxLineLength")
 @Composable
-internal fun FeedbackDiagnosticsToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+internal fun FeedbackDiagnosticsToggle(
+    checked: Boolean,
+    preview: String,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val tc = LocalTruckColors.current
     Row(
         modifier = modifier
@@ -84,7 +93,7 @@ internal fun FeedbackDiagnosticsToggle(checked: Boolean, onCheckedChange: (Boole
                 color = tc.TextPrimary,
             )
             Text(
-                text = stringResource(R.string.improve_diagnostics_note),
+                text = preview,
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
             )
@@ -116,4 +125,34 @@ internal fun FeedbackRateCard(onRate: () -> Unit, modifier: Modifier = Modifier)
             }
         }
     }
+}
+
+/** Topic chips in two columns (Bug / broken, Improvement / New feature, Love it). */
+@Composable
+internal fun FeedbackTopicGrid(
+    selected: ImprovementFeedbackMail.Topic,
+    onSelect: (ImprovementFeedbackMail.Topic) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ImprovementFeedbackMail.Topic.displayOrder.chunked(2).forEach { pair ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { option ->
+                    FeedbackTopicChip(
+                        label = stringResource(feedbackTopicLabelRes(option)),
+                        selected = selected == option,
+                        onClick = { onSelect(option) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+internal fun feedbackTopicLabelRes(topic: ImprovementFeedbackMail.Topic): Int = when (topic) {
+    ImprovementFeedbackMail.Topic.ADD -> R.string.improve_topic_add
+    ImprovementFeedbackMail.Topic.IMPROVE -> R.string.improve_topic_improve
+    ImprovementFeedbackMail.Topic.WORKS -> R.string.improve_topic_works
+    ImprovementFeedbackMail.Topic.BROKEN -> R.string.improve_topic_broken
 }

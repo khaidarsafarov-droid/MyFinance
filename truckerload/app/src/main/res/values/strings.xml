@@ -210,7 +210,7 @@
     
 <string name="drawer_documents">Gallery</string>
     <string name="drawer_about">About app</string>
-    <string name="drawer_improve">What to improve</string>
+    <string name="drawer_improve">Send feedback</string>
     <string name="about_app_title">About the app</string>
     <string name="about_app_version">Version %1$s (%2$d)</string>
     <string name="about_app_intro">How to use TruckoRig: load journal, disputes, weekly goal, diesel, paychecks, taxes, rate map, reports, gallery, Telegram, widget, and backups. Your journal is stored on this phone. A copy leaves it only when you save or share a backup file.</string>
@@ -245,14 +245,14 @@
     <string name="about_guide_settings_title">15. Settings and profile</string>
     <string name="about_guide_settings_body">Settings covers language, units, week start for loads and diesel, theme, RPM thresholds, sounds, quiet hours, app lock, privacy, Telegram, backups, and Delete all data. Profile holds driver info. The left menu opens every section of the app.</string>
 
-    <string name="improve_title">What to improve</string>
-    <string name="improve_intro">Tell us what to add, what to improve, what works, or what is broken. Your message goes to the developer by email.</string>
+    <string name="improve_title">Send feedback</string>
+    <string name="improve_intro">Tell us what is broken, what to improve, what to add, or what you love. Your message goes to the developer by email.</string>
     <string name="improve_to">Email: %1$s</string>
     <string name="improve_topic">Topic</string>
-    <string name="improve_topic_add">Add</string>
-    <string name="improve_topic_improve">Improve</string>
-    <string name="improve_topic_works">Works</string>
-    <string name="improve_topic_broken">Broken</string>
+    <string name="improve_topic_add">New feature</string>
+    <string name="improve_topic_improve">Improvement</string>
+    <string name="improve_topic_works">Love it</string>
+    <string name="improve_topic_broken">Bug / broken</string>
     <string name="improve_message_label">Message</string>
     <string name="improve_message_hint">Briefly describe what you want changed</string>
     <string name="improve_send">Send</string>

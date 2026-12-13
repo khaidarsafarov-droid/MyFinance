@@ -210,7 +210,7 @@
     
 <string name="drawer_documents">Галерея</string>
     <string name="drawer_about">О приложении</string>
-    <string name="drawer_improve">Что улучшить</string>
+    <string name="drawer_improve">Отправить отзыв</string>
     <string name="about_app_title">О приложении</string>
     <string name="about_app_version">Версия %1$s (%2$d)</string>
     <string name="about_app_intro">Как пользоваться TruckoRig: журнал грузов, диспут, цель недели, дизель, зарплата, налоги, карта ставок, отчёты, галерея, Telegram, виджет и бэкап. Журнал хранится на этом телефоне. Копия покидает его, только когда вы сохраняете бэкап-файл или делитесь им.</string>
@@ -245,14 +245,14 @@
     <string name="about_guide_settings_title">15. Настройки и профиль</string>
     <string name="about_guide_settings_body">В Настройках — язык, единицы, начало недели для грузов и дизеля, тема, пороги RPM, звуки, тихие часы, блокировка приложения, приватность, Telegram, бэкап и «Удалить все данные». Профиль — данные водителя. Меню слева открывает все разделы приложения.</string>
 
-    <string name="improve_title">Что улучшить</string>
-    <string name="improve_intro">Напишите, что добавить, что улучшить, что работает или что сломалось. Сообщение уйдёт разработчику на почту.</string>
+    <string name="improve_title">Отправить отзыв</string>
+    <string name="improve_intro">Напишите, что сломалось, что улучшить, что добавить или что нравится. Сообщение уйдёт разработчику на почту.</string>
     <string name="improve_to">Письмо: %1$s</string>
     <string name="improve_topic">Тема</string>
-    <string name="improve_topic_add">Добавить</string>
-    <string name="improve_topic_improve">Улучшить</string>
-    <string name="improve_topic_works">Работает</string>
-    <string name="improve_topic_broken">Не работает</string>
+    <string name="improve_topic_add">Новая функция</string>
+    <string name="improve_topic_improve">Улучшение</string>
+    <string name="improve_topic_works">Нравится</string>
+    <string name="improve_topic_broken">Ошибка</string>
     <string name="improve_message_label">Сообщение</string>
     <string name="improve_message_hint">Коротко опишите, что хотите изменить</string>
     <string name="improve_send">Отправить</string>

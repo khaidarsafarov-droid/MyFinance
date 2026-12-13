@@ -120,4 +120,49 @@ class ImprovementFeedbackMailTest {
         assertTrue(!draft.body.contains("Android 15"))
         assertTrue(!draft.body.contains("Pixel 8"))
     }
+
+    @Test
+    fun topics_displayOrderMatchesIos() {
+        assertEquals(
+            listOf(
+                ImprovementFeedbackMail.Topic.BROKEN,
+                ImprovementFeedbackMail.Topic.IMPROVE,
+                ImprovementFeedbackMail.Topic.ADD,
+                ImprovementFeedbackMail.Topic.WORKS,
+            ),
+            ImprovementFeedbackMail.Topic.displayOrder,
+        )
+        assertEquals(ImprovementFeedbackMail.Topic.entries.toSet(), ImprovementFeedbackMail.Topic.displayOrder.toSet())
+    }
+
+    @Test
+    fun onlyLoveItOffersStoreRating() {
+        assertTrue(ImprovementFeedbackMail.Topic.WORKS.offersStoreRating)
+        assertTrue(ImprovementFeedbackMail.Topic.entries.filter { it.offersStoreRating } == listOf(ImprovementFeedbackMail.Topic.WORKS))
+    }
+
+    @Test
+    fun diagnostics_includePlanAndLocaleInBodyAndPreview() {
+        val draft = ImprovementFeedbackMail.compose(
+            topic = ImprovementFeedbackMail.Topic.IMPROVE,
+            message = "Please add a thing",
+            topicLabel = "Improvement",
+            appVersion = "2.0 (120)",
+            androidRelease = "15 (API 35)",
+            topicLine = "Topic:",
+            deviceModel = "Pixel 8",
+            plan = "Premium",
+            locale = "en_US",
+        )!!
+        assertTrue(draft.body.contains("Plan: Premium"))
+        assertTrue(draft.body.contains("Locale: en_US"))
+        assertEquals(
+            "TruckoRig 2.0 (120) · Android 15 (API 35) · Pixel 8 · Plan: Premium · Locale: en_US",
+            ImprovementFeedbackMail.diagnosticsLine("2.0 (120)", "15 (API 35)", "Pixel 8", "Premium", "en_US"),
+        )
+        assertEquals(
+            "TruckoRig 2.0 (120) · Android 15",
+            ImprovementFeedbackMail.diagnosticsLine("2.0 (120)", "15"),
+        )
+    }
 }

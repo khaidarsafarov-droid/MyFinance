@@ -5,8 +5,8 @@ package com.truckerload.presentation.screens.feedback
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -35,11 +36,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.truckerload.BuildConfig
 import com.truckerload.R
 import com.truckerload.domain.feedback.ImprovementFeedbackMail
+import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
@@ -54,7 +58,7 @@ import com.truckerload.utils.ImprovementFeedbackSendResult
 import com.truckerload.utils.ImprovementFeedbackSender
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Suppress("LongMethod")
 fun ImprovementFeedbackScreen(
@@ -66,7 +70,13 @@ fun ImprovementFeedbackScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var topic by rememberSaveable { mutableStateOf(ImprovementFeedbackMail.Topic.IMPROVE) }
-    var message by rememberSaveable { mutableStateOf("") }
+    var message by rememberSaveable { mutableStateOf(FeedbackDraftStore.load(context)) }
+    val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
+    val plan = if (premium.allows(PremiumFeature.EXPORT)) "Premium" else "Free"
+    val localeTag = LocalConfiguration.current.locales[0].toString()
+    val appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+    val androidRelease = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
+    val device = ImprovementFeedbackMail.deviceModel(Build.MANUFACTURER, Build.MODEL)
     var emptyError by rememberSaveable { mutableStateOf(false) }
     var stage by rememberSaveable { mutableStateOf(FeedbackStage.FORM) }
     var awaitingReturn by rememberSaveable { mutableStateOf(false) }
@@ -110,7 +120,11 @@ fun ImprovementFeedbackScreen(
                 ) {
                     if (stage == FeedbackStage.MAIL_OPENED) {
                         FeedbackMailOpened(
-                            onDone = onBack,
+                            onDone = {
+                                FeedbackDraftStore.clear(context)
+                                message = ""
+                                onBack()
+                            },
                             onEdit = { stage = FeedbackStage.FORM },
                         )
                         return@Column
@@ -136,20 +150,8 @@ fun ImprovementFeedbackScreen(
                                 style = MaterialTheme.typography.titleSmall,
                                 color = tc.TextPrimary,
                             )
-                            FlowRow(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                ImprovementFeedbackMail.Topic.entries.forEach { option ->
-                                    FeedbackTopicChip(
-                                        label = stringResource(topicLabelRes(option)),
-                                        selected = topic == option,
-                                        onClick = { topic = option },
-                                    )
-                                }
-                            }
-                            if (topic == ImprovementFeedbackMail.Topic.WORKS) {
+                            FeedbackTopicGrid(selected = topic, onSelect = { topic = it })
+                            if (topic.offersStoreRating) {
                                 FeedbackRateCard(
                                     onRate = {
                                         if (!openStoreListing(context)) {
@@ -163,6 +165,7 @@ fun ImprovementFeedbackScreen(
                                 value = message,
                                 onValueChange = {
                                     message = it
+                                    FeedbackDraftStore.save(context, it)
                                     if (it.isNotBlank()) emptyError = false
                                 },
                                 modifier = Modifier
@@ -172,29 +175,38 @@ fun ImprovementFeedbackScreen(
                                 label = { Text(stringResource(R.string.improve_message_label)) },
                                 placeholder = { Text(stringResource(R.string.improve_message_hint)) },
                                 isError = emptyError,
-                                supportingText = if (emptyError) {
-                                    { Text(stringResource(R.string.improve_empty)) }
-                                } else {
-                                    null
+                                supportingText = {
+                                    Row(modifier = Modifier.fillMaxWidth()) {
+                                        if (emptyError) {
+                                            Text(stringResource(R.string.improve_empty), modifier = Modifier.weight(1f))
+                                        } else {
+                                            Spacer(Modifier.weight(1f))
+                                        }
+                                        Text(stringResource(R.string.improve_counter, message.length))
+                                    }
                                 },
                                 colors = AppTextFieldDefaults.outlined(),
                             )
                             FeedbackDiagnosticsToggle(
                                 checked = includeDiagnostics,
+                                preview = ImprovementFeedbackMail.diagnosticsLine(
+                                    appVersion, androidRelease, device, plan, localeTag,
+                                ),
                                 onCheckedChange = { includeDiagnostics = it },
                             )
                             Button(
                                 onClick = {
-                                    val device = ImprovementFeedbackMail.deviceModel(Build.MANUFACTURER, Build.MODEL)
                                     val draft = ImprovementFeedbackMail.compose(
                                         topic = topic,
                                         message = message,
-                                        topicLabel = resources.getString(topicLabelRes(topic)),
-                                        appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                                        androidRelease = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+                                        topicLabel = resources.getString(feedbackTopicLabelRes(topic)),
+                                        appVersion = appVersion,
+                                        androidRelease = androidRelease,
                                         topicLine = resources.getString(R.string.improve_mail_topic),
                                         deviceModel = device,
                                         includeDiagnostics = includeDiagnostics,
+                                        plan = plan,
+                                        locale = localeTag,
                                     )
                                     if (draft == null) {
                                         emptyError = true
@@ -231,6 +243,16 @@ fun ImprovementFeedbackScreen(
                     )
                 }
             },
+            onCopyAddress = {
+                ImprovementFeedbackSender.copyAddress(context)
+                noMailDraft = null
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        resources.getString(R.string.improve_copied_address, ImprovementFeedbackMail.SUPPORT_EMAIL),
+                        withDismissAction = true,
+                    )
+                }
+            },
             onShare = {
                 noMailDraft = null
                 if (!ImprovementFeedbackSender.shareDraft(context, draft)) {
@@ -245,7 +267,7 @@ fun ImprovementFeedbackScreen(
 }
 
 @Composable
-private fun NoMailAppDialog(onCopy: () -> Unit, onShare: () -> Unit, onDismiss: () -> Unit) {
+private fun NoMailAppDialog(onCopy: () -> Unit, onCopyAddress: () -> Unit, onShare: () -> Unit, onDismiss: () -> Unit) {
     val tc = LocalTruckColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -261,6 +283,7 @@ private fun NoMailAppDialog(onCopy: () -> Unit, onShare: () -> Unit, onDismiss: 
         },
         dismissButton = {
             Column(horizontalAlignment = Alignment.End) {
+                OutlinedButton(onClick = onCopyAddress) { Text(stringResource(R.string.improve_copy_address)) }
                 OutlinedButton(onClick = onShare) { Text(stringResource(R.string.improve_share_text)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
@@ -300,11 +323,4 @@ private fun FeedbackMailOpened(onDone: () -> Unit, onEdit: () -> Unit) {
             }
         }
     }
-}
-
-private fun topicLabelRes(topic: ImprovementFeedbackMail.Topic): Int = when (topic) {
-    ImprovementFeedbackMail.Topic.ADD -> R.string.improve_topic_add
-    ImprovementFeedbackMail.Topic.IMPROVE -> R.string.improve_topic_improve
-    ImprovementFeedbackMail.Topic.WORKS -> R.string.improve_topic_works
-    ImprovementFeedbackMail.Topic.BROKEN -> R.string.improve_topic_broken
 }

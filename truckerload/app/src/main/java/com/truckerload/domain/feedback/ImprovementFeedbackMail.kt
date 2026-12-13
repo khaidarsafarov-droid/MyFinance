@@ -14,6 +14,15 @@ object ImprovementFeedbackMail {
         IMPROVE,
         WORKS,
         BROKEN,
+        ;
+
+        /** "Love it" offers the store rating card (the note can still be sent). */
+        val offersStoreRating: Boolean get() = this == WORKS
+
+        companion object {
+            /** Chip order on both platforms: Bug / broken, Improvement, New feature, Love it. */
+            val displayOrder: List<Topic> = listOf(BROKEN, IMPROVE, ADD, WORKS)
+        }
     }
 
     data class Draft(val to: String, val subject: String, val body: String)
@@ -33,6 +42,8 @@ object ImprovementFeedbackMail {
         topicLine: String,
         deviceModel: String = "",
         includeDiagnostics: Boolean = true,
+        plan: String = "",
+        locale: String = "",
     ): Draft? {
         val text = message.trim()
         if (text.isEmpty()) return null
@@ -44,13 +55,38 @@ object ImprovementFeedbackMail {
             if (includeDiagnostics) {
                 appendLine()
                 appendLine("—")
-                appendLine("${BrandConstants.DISPLAY_NAME} $appVersion")
-                appendLine("Android $androidRelease")
-                if (deviceModel.isNotBlank()) appendLine(deviceModel.trim())
+                diagnosticsParts(appVersion, androidRelease, deviceModel, plan, locale).forEach { appendLine(it) }
             }
         }.trimEnd()
         return Draft(to = SUPPORT_EMAIL, subject = subject, body = body)
     }
+
+    /**
+     * App version, OS, phone model, plan and locale, in English key-value form so support can
+     * read them in any app language. Same parts as iOS.
+     */
+    fun diagnosticsParts(
+        appVersion: String,
+        androidRelease: String,
+        deviceModel: String = "",
+        plan: String = "",
+        locale: String = "",
+    ): List<String> = buildList {
+        add("${BrandConstants.DISPLAY_NAME} $appVersion")
+        add("Android $androidRelease")
+        if (deviceModel.isNotBlank()) add(deviceModel.trim())
+        if (plan.isNotBlank()) add("Plan: ${plan.trim()}")
+        if (locale.isNotBlank()) add("Locale: ${locale.trim()}")
+    }
+
+    /** One line for the preview under the diagnostics switch, e.g. "TruckoRig 1.6.6 (27) · Android 15 · Pixel 8". */
+    fun diagnosticsLine(
+        appVersion: String,
+        androidRelease: String,
+        deviceModel: String = "",
+        plan: String = "",
+        locale: String = "",
+    ): String = diagnosticsParts(appVersion, androidRelease, deviceModel, plan, locale).joinToString(" · ")
 
     /** "Samsung SM-S918U"; the maker is not repeated when the model already starts with it. */
     fun deviceModel(manufacturer: String, model: String): String {

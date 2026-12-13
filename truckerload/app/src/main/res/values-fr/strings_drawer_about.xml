@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="improve_diagnostics_note">La version de l\'app, la version d\'Android et le modèle du téléphone sont ajoutés pour vous répondre plus vite.</string>
     <string name="improve_no_mail_title">Aucune app de courriel trouvée</string>
     <string name="improve_no_mail_body">Envoyez votre message à %1$s depuis n\'importe quelle app : copiez le texte ou partagez-le.</string>
     <string name="improve_copy_text">Copier le texte</string>
@@ -33,5 +32,13 @@
     <string name="about_guide_cat_docs">Galerie, entretien et carte</string>
     <string name="about_guide_cat_setup">Réglages, widget et sauvegardes</string>
     <string name="improve_diagnostics_toggle">Inclure les infos de l\'app et du téléphone</string>
-    <string name="improve_rate_card">Ravi que TruckoRig vous aide sur la route ! Une note dans le store aide d\'autres chauffeurs à nous trouver.</string>
+    <string name="improve_rate_card">Ravi que TruckoRig vous aide sur la route ! Une note rapide sur le store aide d\'autres chauffeurs à nous trouver.</string>
+    <string name="improve_counter">%1$d caractères</string>
+    <string name="improve_copy_address">Copier l\'adresse e-mail</string>
+    <string name="improve_copied_address">Adresse e-mail copiée</string>
+    <string name="about_whats_new_title">Nouveautés</string>
+    <string name="about_whats_new_settings">Réglages : lignes plus claires, un interrupteur de copie auto avec l\'heure de la dernière copie et « Supprimer toutes les données » en bas.</string>
+    <string name="about_whats_new_gallery">Galerie : déplacez des fichiers vers un autre chargement, définissez le type d\'un scan, triez par date, voyez l\'espace utilisé et nettoyez les anciens fichiers.</string>
+    <string name="about_whats_new_feedback">Avis : sujets clairs, statut « envoyé » honnête et un moyen rapide de noter l\'app.</string>
+    <string name="about_whats_new_guide">Guide rapide : recherche, quatre groupes et liens directs vers chaque écran.</string>
 </resources>

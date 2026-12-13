@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="improve_diagnostics_note">Версия приложения, версия Android и модель телефона добавятся сами, чтобы мы быстрее ответили.</string>
     <string name="improve_no_mail_title">Почтовое приложение не найдено</string>
     <string name="improve_no_mail_body">Отправьте сообщение на %1$s из любого приложения: скопируйте текст или поделитесь им.</string>
     <string name="improve_copy_text">Скопировать текст</string>
@@ -33,5 +32,13 @@
     <string name="about_guide_cat_docs">Галерея, ТО и карта</string>
     <string name="about_guide_cat_setup">Настройки, виджет и копии</string>
     <string name="improve_diagnostics_toggle">Добавить данные о приложении и телефоне</string>
-    <string name="improve_rate_card">Рады, что TruckoRig помогает в пути! Оценка в магазине поможет другим водителям найти нас.</string>
+    <string name="improve_rate_card">Рады, что TruckoRig помогает в пути! Оценка в магазине приложений поможет другим водителям найти нас.</string>
+    <string name="improve_counter">Символов: %1$d</string>
+    <string name="improve_copy_address">Скопировать адрес</string>
+    <string name="improve_copied_address">Адрес скопирован</string>
+    <string name="about_whats_new_title">Что нового</string>
+    <string name="about_whats_new_settings">Настройки: понятные строки, переключатель автокопии со временем последней копии и «Удалить все данные» в самом низу.</string>
+    <string name="about_whats_new_gallery">Галерея: перенос файлов в другой груз, тип скана, сортировка по дате, занятое место и очистка старых файлов.</string>
+    <string name="about_whats_new_feedback">Отзыв: понятные темы, честный статус «отправлено» и быстрая оценка приложения.</string>
+    <string name="about_whats_new_guide">Справка: поиск, четыре раздела и переходы прямо на нужный экран.</string>
 </resources>

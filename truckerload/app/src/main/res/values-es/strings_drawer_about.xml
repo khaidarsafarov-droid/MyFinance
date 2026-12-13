@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="improve_diagnostics_note">Se agregan la versión de la app, la versión de Android y el modelo del teléfono para ayudarte más rápido.</string>
     <string name="improve_no_mail_title">No se encontró app de correo</string>
     <string name="improve_no_mail_body">Envía tu mensaje a %1$s desde cualquier app: copia el texto o compártelo.</string>
     <string name="improve_copy_text">Copiar texto</string>
@@ -33,5 +32,13 @@
     <string name="about_guide_cat_docs">Galería, mantenimiento y mapa</string>
     <string name="about_guide_cat_setup">Configuración, widget y copias</string>
     <string name="improve_diagnostics_toggle">Incluir datos de la app y del teléfono</string>
-    <string name="improve_rate_card">¡Nos alegra que TruckoRig te ayude en la ruta! Una calificación en la tienda ayuda a otros conductores a encontrarnos.</string>
+    <string name="improve_rate_card">¡Nos alegra que TruckoRig te ayude en la ruta! Una valoración rápida en la tienda ayuda a otros conductores a encontrarnos.</string>
+    <string name="improve_counter">%1$d caracteres</string>
+    <string name="improve_copy_address">Copiar dirección de correo</string>
+    <string name="improve_copied_address">Dirección de correo copiada</string>
+    <string name="about_whats_new_title">Novedades</string>
+    <string name="about_whats_new_settings">Ajustes: filas más claras, un interruptor de copia automática con la hora de la última copia y «Borrar todos los datos» al final.</string>
+    <string name="about_whats_new_gallery">Galería: mueve archivos a otra carga, define el tipo de un escaneo, ordena por fecha, ve el espacio usado y limpia archivos antiguos.</string>
+    <string name="about_whats_new_feedback">Comentarios: temas claros, estado «enviado» honesto y una forma rápida de valorar la app.</string>
+    <string name="about_whats_new_guide">Guía rápida: búsqueda, cuatro grupos y enlaces directos a cada pantalla.</string>
 </resources>
