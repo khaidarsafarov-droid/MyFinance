@@ -4,6 +4,9 @@ import com.truckerload.R
 import com.truckerload.presentation.navigation.Routes
 import java.util.Locale
 
+/** Same string as Routes.galleryPhotos(), kept literal so the guide list builds in plain JVM tests (no Uri). */
+private const val GALLERY_PHOTOS_ROUTE = "gallery/photos"
+
 /** The four guide groups (same order on iOS). */
 internal enum class AboutGuideCategory(val titleRes: Int) {
     LOADS(R.string.about_guide_cat_loads),
@@ -79,7 +82,7 @@ internal val AboutGuideSections = listOf(
         R.string.about_guide_docs_title,
         R.string.about_guide_docs_body,
         AboutGuideCategory.DOCS,
-        route = Routes.galleryPhotos(),
+        route = GALLERY_PHOTOS_ROUTE,
     ),
     AboutGuideSection(
         R.string.about_guide_tools_title,
