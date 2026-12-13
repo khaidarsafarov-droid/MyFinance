@@ -33,7 +33,7 @@
     <string name="about_guide_cat_setup">Réglages, widget et sauvegardes</string>
     <string name="improve_diagnostics_toggle">Inclure les infos de l\'app et du téléphone</string>
     <string name="improve_rate_card">Ravi que TruckoRig vous aide sur la route ! Une note rapide sur le store aide d\'autres chauffeurs à nous trouver.</string>
-    <string name="improve_counter">%1$d caractères</string>
+    <string name="improve_counter">Caractères : %1$d</string>
     <string name="improve_copy_address">Copier l\'adresse e-mail</string>
     <string name="improve_copied_address">Adresse e-mail copiée</string>
     <string name="about_whats_new_title">Nouveautés</string>

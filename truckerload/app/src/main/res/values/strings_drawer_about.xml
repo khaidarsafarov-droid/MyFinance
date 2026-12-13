@@ -33,7 +33,7 @@
     <string name="about_guide_cat_setup">Setup, widget and backups</string>
     <string name="improve_diagnostics_toggle">Include app and phone details</string>
     <string name="improve_rate_card">Glad TruckoRig helps on the road! A quick store rating helps other drivers find us.</string>
-    <string name="improve_counter">%1$d characters</string>
+    <string name="improve_counter">Characters: %1$d</string>
     <string name="improve_copy_address">Copy email address</string>
     <string name="improve_copied_address">Email address copied</string>
     <string name="about_whats_new_title">What\'s new</string>
