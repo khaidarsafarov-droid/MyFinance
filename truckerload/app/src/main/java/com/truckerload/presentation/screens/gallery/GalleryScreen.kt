@@ -1,6 +1,9 @@
 package com.truckerload.presentation.screens.gallery
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -59,6 +62,7 @@ import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.EmptyStateButton
+import com.truckerload.presentation.components.EmptyStateSecondaryButton
 import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.SoftAppPageScaffold
@@ -126,7 +130,15 @@ fun GalleryScreen(
     }
     val tab = if (uiState.phase == ScreenPhase.Loading) initialTab else uiState.tab
     var byLoadSheet by rememberSaveable { mutableStateOf(false) }
-    val storageLine = rememberGalleryStorageLine(uiState.items)
+    val allFiles = remember(uiState.photos, uiState.scans) { uiState.photos + uiState.scans }
+    val storageLine = rememberGalleryStorageLine(allFiles)
+    var cleanupSheet by rememberSaveable { mutableStateOf(false) }
+    val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+        viewModel.importFiles(context, GalleryKind.PHOTOS, uris)
+    }
+    val pickScans = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        viewModel.importFiles(context, GalleryKind.SCANS, uris)
+    }
     val phase = when (uiState.phase) {
         ScreenPhase.Loading, ScreenPhase.Error -> uiState.phase
         else -> if (cards.isEmpty()) ScreenPhase.Empty else ScreenPhase.Content
@@ -151,7 +163,24 @@ fun GalleryScreen(
         photoCount = uiState.photoCount,
         scanCount = uiState.scanCount,
         storageLine = storageLine,
+        onCleanUp = { cleanupSheet = true },
+        onCaptureOther = if (tab == GalleryKind.PHOTOS) onScan else onTakePhoto,
+        onImport = {
+            if (tab == GalleryKind.PHOTOS) {
+                pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            } else {
+                pickScans.launch(arrayOf("application/pdf", "image/*"))
+            }
+        },
     )
+    if (cleanupSheet) {
+        GalleryCleanupSheet(
+            photos = uiState.photos,
+            scans = uiState.scans,
+            onDelete = viewModel::deleteFiles,
+            onDismiss = { cleanupSheet = false },
+        )
+    }
     if (byLoadSheet) {
         GalleryLoadPickerSheet(
             title = stringResource(R.string.filter_by_load),
@@ -188,6 +217,9 @@ internal fun GalleryScreenContent(
     photoCount: Int? = null,
     scanCount: Int? = null,
     storageLine: String? = null,
+    onCleanUp: () -> Unit = {},
+    onCaptureOther: (() -> Unit)? = null,
+    onImport: (() -> Unit)? = null,
 ) {
     SoftAppPageScaffold(
         title = stringResource(R.string.drawer_documents),
@@ -209,12 +241,7 @@ internal fun GalleryScreenContent(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
             if (!storageLine.isNullOrBlank() && phase == ScreenPhase.Content) {
-                Text(
-                    text = storageLine,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LocalTruckColors.current.TextSecondary,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
-                )
+                GalleryStorageBar(line = storageLine, onCleanUp = onCleanUp)
             }
             Box(
                 modifier = Modifier
@@ -243,8 +270,7 @@ internal fun GalleryScreenContent(
                             message = stringResource(
                                 when {
                                     filteredEmpty -> R.string.gallery_empty_filter_body
-                                    tab == GalleryKind.PHOTOS -> R.string.empty_photos_message
-                                    else -> R.string.gallery_empty_scans_body
+                                    else -> R.string.gallery_empty_message
                                 },
                             ),
                             modifier = Modifier
@@ -265,7 +291,7 @@ internal fun GalleryScreenContent(
                                             if (tab == GalleryKind.PHOTOS) {
                                                 R.string.empty_take_photo
                                             } else {
-                                                R.string.scanner
+                                                R.string.gallery_action_scan
                                             },
                                         ),
                                         onClick = onCapture,
@@ -274,6 +300,34 @@ internal fun GalleryScreenContent(
                                         } else {
                                             AppIcons.DocumentScanner
                                         },
+                                    )
+                                }
+                            },
+                            secondaryAction = {
+                                if (!filteredEmpty && onCaptureOther != null) {
+                                    EmptyStateSecondaryButton(
+                                        label = stringResource(
+                                            if (tab == GalleryKind.PHOTOS) {
+                                                R.string.gallery_action_scan
+                                            } else {
+                                                R.string.empty_take_photo
+                                            },
+                                        ),
+                                        onClick = onCaptureOther,
+                                        icon = if (tab == GalleryKind.PHOTOS) {
+                                            AppIcons.DocumentScanner
+                                        } else {
+                                            AppIcons.PhotoCamera
+                                        },
+                                    )
+                                }
+                            },
+                            tertiaryAction = {
+                                if (!filteredEmpty && onImport != null) {
+                                    EmptyStateSecondaryButton(
+                                        label = stringResource(R.string.gallery_import),
+                                        onClick = onImport,
+                                        icon = AppIcons.PhotoLibrary,
                                     )
                                 }
                             },

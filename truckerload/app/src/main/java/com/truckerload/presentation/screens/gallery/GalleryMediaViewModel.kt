@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PhotoRepository
 import com.truckerload.data.repository.ScanRepository
+import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.reloadList
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -121,6 +122,11 @@ class GalleryMediaViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** Scan viewer ⋯ → Document type. */
+    fun setScanCategory(id: String, category: ScanDocumentCategory) {
+        viewModelScope.launch(Dispatchers.IO) { scanRepository.updateScanCategory(id, category) }
     }
 
     /** Re-links files to another load; null [loadId] leaves them unlinked. */

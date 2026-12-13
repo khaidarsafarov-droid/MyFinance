@@ -41,6 +41,7 @@ import androidx.compose.foundation.Image
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.ScreenLoadError
@@ -53,14 +54,13 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.SoftUiColors
 
 @Composable
-fun GalleryViewerScreen(
-    onBack: () -> Unit,
-    viewModel: GalleryMediaViewModel = hiltViewModel(),
-) {
+@Suppress("LongMethod")
+fun GalleryViewerScreen(onBack: () -> Unit, viewModel: GalleryMediaViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var pendingDelete by remember { mutableStateOf<GalleryMediaRef?>(null) }
     var pendingMove by remember { mutableStateOf<GalleryMediaRef?>(null) }
+    var pendingType by remember { mutableStateOf<GalleryMediaRef?>(null) }
     var seenContent by remember { mutableStateOf(false) }
     LaunchedEffect(state.phase) {
         if (state.phase == ScreenPhase.Content) seenContent = true
@@ -113,8 +113,19 @@ fun GalleryViewerScreen(
                 onShare = { item -> shareGalleryFiles(context, state.kind, listOf(item.filePath)) },
                 onDelete = { pendingDelete = it },
                 onMove = { pendingMove = it },
+                onDocumentType = if (state.kind == GalleryKind.SCANS) ({ pendingType = it }) else null,
             )
         }
+    }
+    pendingType?.let { scan ->
+        DocumentTypeDialog(
+            current = ScanDocumentCategory.fromStored(scan.category),
+            onPick = { category ->
+                pendingType = null
+                viewModel.setScanCategory(scan.id, category)
+            },
+            onDismiss = { pendingType = null },
+        )
     }
     pendingMove?.let { moving ->
         val move: (String?) -> Unit = { target ->
@@ -180,6 +191,7 @@ internal fun GalleryViewerContent(
     onShare: (GalleryMediaRef) -> Unit,
     onDelete: (GalleryMediaRef) -> Unit,
     onMove: ((GalleryMediaRef) -> Unit)? = null,
+    onDocumentType: ((GalleryMediaRef) -> Unit)? = null,
 ) {
     val brand = LocalBrandPalette.current
     val pagerState = rememberPagerState(pageCount = { items.size })
@@ -217,17 +229,14 @@ internal fun GalleryViewerContent(
             IconButton(onClick = { onShare(current) }) {
                 Icon(AppIcons.Share, contentDescription = stringResource(R.string.share), tint = brand.heroText)
             }
-            if (onMove != null) {
-                IconButton(onClick = { onMove(current) }) {
-                    Icon(
-                        AppIcons.ArrowForward,
-                        contentDescription = stringResource(R.string.gallery_move_to_load),
-                        tint = brand.heroText,
-                    )
-                }
-            }
             IconButton(onClick = { onDelete(current) }) {
                 Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = brand.heroText)
+            }
+            if (onMove != null || onDocumentType != null) {
+                GalleryViewerMoreMenu(
+                    onMove = onMove?.let { move -> { move(current) } },
+                    onDocumentType = onDocumentType?.let { type -> { type(current) } },
+                )
             }
         },
     ) { padding ->

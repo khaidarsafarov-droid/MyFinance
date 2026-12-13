@@ -9,4 +9,18 @@
     <string name="gallery_storage_line">Stockage : %1$s · fichiers : %2$d</string>
     <string name="gallery_pick_load_empty">Aucun chargement trouvé</string>
     <string name="gallery_unlinked_hint">Lier à un chargement : ouvrez, touchez Sélectionner, puis Déplacer</string>
+    <string name="gallery_clean_up">Nettoyer</string>
+    <string name="gallery_cleanup_storage_title">Espace sur cet appareil</string>
+    <string name="gallery_cleanup_total">Total</string>
+    <string name="gallery_cleanup_value">%1$s · %2$d fichiers</string>
+    <string name="gallery_cleanup_backup_first">Aucune sauvegarde ces 7 derniers jours. Faites-en une dans Réglages → Export et sauvegarde avant de supprimer.</string>
+    <string name="gallery_cleanup_old">Supprimer les fichiers de plus de 12 mois (%1$d, %2$s)</string>
+    <string name="gallery_cleanup_hint">Les fichiers sont retirés de leurs chargements et de cet appareil. Les chargements restent.</string>
+    <string name="gallery_cleanup_done">Fichiers supprimés : %1$d.</string>
+    <string name="gallery_cleanup_confirm_no_backup">Vous n\'avez pas de sauvegarde récente. Ces fichiers seront retirés de cet appareil et ne pourront pas être restaurés.</string>
+    <string name="gallery_doc_type">Type de document</string>
+    <string name="gallery_more">Plus</string>
+    <string name="gallery_import">Importer depuis l\'appareil</string>
+    <string name="gallery_action_scan">Scanner un document</string>
+    <string name="gallery_empty_message">Prenez une photo ou scannez un BOL, POD ou confirmation de tarif. Il apparaît ici, classé par chargement.</string>
 </resources>

@@ -9,4 +9,18 @@
     <string name="gallery_storage_line">Память: %1$s · файлов: %2$d</string>
     <string name="gallery_pick_load_empty">Грузы не найдены</string>
     <string name="gallery_unlinked_hint">Привязать к грузу: откройте, нажмите «Выбрать», затем «Перенести в груз»</string>
+    <string name="gallery_clean_up">Очистить</string>
+    <string name="gallery_cleanup_storage_title">Место на устройстве</string>
+    <string name="gallery_cleanup_total">Всего</string>
+    <string name="gallery_cleanup_value">%1$s · файлов: %2$d</string>
+    <string name="gallery_cleanup_backup_first">За последние 7 дней бэкапа нет. Сделайте его в Настройки → Экспорт и копии, прежде чем удалять.</string>
+    <string name="gallery_cleanup_old">Удалить файлы старше 12 месяцев (%1$d, %2$s)</string>
+    <string name="gallery_cleanup_hint">Файлы удаляются из грузов и с устройства. Сами грузы остаются.</string>
+    <string name="gallery_cleanup_done">Удалено файлов: %1$d.</string>
+    <string name="gallery_cleanup_confirm_no_backup">Свежего бэкапа нет. Файлы удалятся с устройства, восстановить их будет нельзя.</string>
+    <string name="gallery_doc_type">Тип документа</string>
+    <string name="gallery_more">Ещё</string>
+    <string name="gallery_import">Импорт с устройства</string>
+    <string name="gallery_action_scan">Сканировать документ</string>
+    <string name="gallery_empty_message">Сделайте фото или скан BOL, POD или рейт-конфирмейшена — он появится здесь, разложенный по грузам.</string>
 </resources>
