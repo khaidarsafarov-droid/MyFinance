@@ -1,6 +1,5 @@
 package com.truckerload.presentation.screens.about
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,19 +24,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
-import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.components.TlButton as Button
 
-/** One line of the "What's new" sheet. Same four topics as the iOS sheet. */
-internal data class WhatsNewItem(val icon: ImageVector, @StringRes val text: Int)
-
-internal val WhatsNewItems: List<WhatsNewItem> = listOf(
-    WhatsNewItem(AppIcons.Settings, R.string.about_whats_new_settings),
-    WhatsNewItem(AppIcons.PhotoLibrary, R.string.about_whats_new_gallery),
-    WhatsNewItem(AppIcons.Edit, R.string.about_whats_new_feedback),
-    WhatsNewItem(AppIcons.Search, R.string.about_whats_new_guide),
+/** Lines of the "What's new" sheet (icon, text). Same four topics as the iOS sheet. */
+internal val WhatsNewItems: List<Pair<ImageVector, Int>> = listOf(
+    AppIcons.Settings to R.string.about_whats_new_settings,
+    AppIcons.PhotoLibrary to R.string.about_whats_new_gallery,
+    AppIcons.Edit to R.string.about_whats_new_feedback,
+    AppIcons.Search to R.string.about_whats_new_guide,
 )
 
 /** About → What's new: a short list of what changed in the drawer screens, closed with Done. */
@@ -63,11 +60,11 @@ internal fun AboutWhatsNewSheet(onDismiss: () -> Unit) {
                 color = tc.TextPrimary,
                 modifier = Modifier.semantics { heading() },
             )
-            WhatsNewItems.forEach { item ->
+            WhatsNewItems.forEach { (icon, text) ->
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-                    Icon(item.icon, contentDescription = null, tint = tc.AccentPrimary, modifier = Modifier.size(24.dp))
+                    Icon(icon, contentDescription = null, tint = tc.AccentPrimary, modifier = Modifier.size(24.dp))
                     Text(
-                        text = stringResource(item.text),
+                        text = stringResource(text),
                         style = MaterialTheme.typography.bodyMedium,
                         color = tc.TextPrimary,
                         modifier = Modifier.weight(1f),

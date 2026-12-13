@@ -11,8 +11,7 @@ internal object FeedbackDraftStore {
     private const val PREFS = "feedback_draft"
     private const val KEY_MESSAGE = "message"
 
-    private fun prefs(context: Context) =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun load(context: Context): String = prefs(context).getString(KEY_MESSAGE, "").orEmpty()
 
