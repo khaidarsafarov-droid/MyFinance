@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.goal.GoalHeadline
 import com.truckerload.presentation.components.DashboardPremiumTag
+import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppSwitchDefaults
 import com.truckerload.presentation.theme.AppTextFieldDefaults
@@ -67,7 +68,8 @@ internal fun WeeklyGoalEditForm(
             enabled = formEnabled,
             label = { Text(stringResource(R.string.goal_target_amount)) },
             prefix = { Text(MoneyFormat.currencySymbol) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            keyboardOptions = formKeyboard(KeyboardType.Decimal, done = true),
+        keyboardActions = formKeyboardActions(),
             isError = goalError != null,
             supportingText = goalError?.let { error -> { Text(goalInputErrorText(error)) } },
             colors = AppTextFieldDefaults.outlined(),
@@ -151,7 +153,8 @@ private fun FixedCostsField(value: String, onValueChange: (String) -> Unit, enab
         enabled = enabled,
         label = { Text(stringResource(R.string.goal_fixed_costs_label)) },
         prefix = { Text(MoneyFormat.currencySymbol) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = formKeyboard(KeyboardType.Decimal, done = true),
+            keyboardActions = formKeyboardActions(),
         supportingText = { Text(stringResource(R.string.goal_fixed_costs_hint)) },
         colors = AppTextFieldDefaults.outlined(),
         singleLine = true,

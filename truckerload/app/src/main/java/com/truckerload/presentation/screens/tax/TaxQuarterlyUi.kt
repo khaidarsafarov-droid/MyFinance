@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +36,8 @@ import com.truckerload.domain.tax.QuarterlyPlan
 import com.truckerload.domain.tax.YearShifts
 import com.truckerload.presentation.components.TlOutlinedButton
 import com.truckerload.presentation.components.TlTextButton
+import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.FinanceCockpitColors
@@ -197,7 +198,8 @@ internal fun QuarterlyProfileSection(
             if (raw.isBlank() || cents != null) onPriorYear(cents, priorYearHighAgi)
         },
         label = { Text(stringResource(R.string.tax_profile_prior_tax, taxYear - 1)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = formKeyboard(KeyboardType.Decimal, done = true),
+        keyboardActions = formKeyboardActions(),
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         colors = AppTextFieldDefaults.outlined(),

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -29,6 +28,8 @@ import com.truckerload.domain.parser.DecimalInput
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.presentation.components.RpmColorLegend
+import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.components.TlButton as Button
@@ -80,7 +81,8 @@ internal fun SettingsRpmForm(modifier: Modifier = Modifier) {
                         ),
                     )
                 },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                keyboardOptions = formKeyboard(KeyboardType.Decimal),
+                keyboardActions = formKeyboardActions(),
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 colors = fieldColors,
@@ -102,7 +104,8 @@ internal fun SettingsRpmForm(modifier: Modifier = Modifier) {
                         ),
                     )
                 },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                keyboardOptions = formKeyboard(KeyboardType.Decimal, done = true),
+                keyboardActions = formKeyboardActions(),
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 colors = fieldColors,

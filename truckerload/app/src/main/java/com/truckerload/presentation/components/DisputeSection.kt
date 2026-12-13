@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
@@ -289,7 +288,8 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                     },
                     label = { Text(stringResource(R.string.dispute_amount_label)) },
                     prefix = { Text(MoneyFormat.currencySymbol) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = formKeyboard(KeyboardType.Decimal, done = true),
+                    keyboardActions = formKeyboardActions(),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     colors = AppTextFieldDefaults.outlined(),

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -161,7 +160,8 @@ fun PhoneWithCountryField(
                 label = { Text(stringResource(R.string.phone_national_number)) },
                 modifier = Modifier.weight(0.58f),
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                keyboardOptions = formKeyboard(KeyboardType.Phone, done = true),
+                keyboardActions = formKeyboardActions(),
                 colors = AppTextFieldDefaults.outlined(),
             )
         }

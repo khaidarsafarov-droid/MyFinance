@@ -23,6 +23,8 @@ fun formKeyboardActions(onDone: (() -> Unit)? = null): KeyboardActions {
         onNext = { focusManager.moveFocus(FocusDirection.Next) },
         onDone = {
             keyboard?.hide()
+            // Drop focus too, so the field stops holding the keyboard and system Back goes straight to the screen.
+            focusManager.clearFocus()
             onDone?.invoke()
         },
     )
