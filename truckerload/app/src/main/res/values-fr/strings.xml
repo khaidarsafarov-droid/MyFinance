@@ -18,7 +18,6 @@
     <string name="empty_paycheck_message">La paie de la semaine apparaît ici une fois ajoutée.</string>
     <string name="empty_expense_message">Péages, pesées et autres frais apparaissent ici.</string>
     <string name="empty_retry">Réessayer</string>
-    <string name="empty_photos_message">Les photos prises pour un chargement apparaissent ici.</string>
     <string name="screen_loading">Chargement</string>
     <string name="screen_error_title">Impossible de charger cet écran</string>
     <string name="screen_error_message">Un problème est survenu sur ce téléphone. Réessayez.</string>
@@ -349,7 +348,6 @@
     <string name="gallery_search_hint">Trip ID ou trajet</string>
     <string name="gallery_empty_photos">Aucune photo enregistrée</string>
     <string name="gallery_empty_scans">Aucune numérisation enregistrée</string>
-    <string name="gallery_empty_scans_body">Les numérisations d\'un chargement apparaissent ici.</string>
     <string name="gallery_empty_filter">Rien pour ce filtre</string>
     <string name="gallery_empty_filter_title">Rien ne correspond à ce filtre</string>
     <string name="gallery_empty_filter_body">Essayez une autre période ou une autre recherche.</string>
