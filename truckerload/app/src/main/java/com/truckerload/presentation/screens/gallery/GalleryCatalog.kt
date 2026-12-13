@@ -64,6 +64,15 @@ data class GalleryLoadCard(
     val newestTimestamp: Long,
 )
 
+/** One row of the load picker: a load with how many files of the current tab it holds. */
+data class GalleryLoadPick(
+    val loadKey: String,
+    val tripId: String,
+    val route: String,
+    val dateLabel: String,
+    val count: Int,
+)
+
 data class GalleryControls(
     val tab: GalleryKind = GalleryKind.PHOTOS,
     val filter: GalleryFilter = GalleryFilter.ALL,
@@ -123,6 +132,48 @@ object GalleryCatalog {
             cardMatches(card, grouped[card.loadKey].orEmpty(), needle, unlinkedLabel, locale, categoryLabels)
         }
     }
+
+    /**
+     * Loads for the "By load" and "Move to load" pickers, newest load first. [onlyWithMedia]
+     * keeps loads that already hold files of this tab; the query matches trip ID and route.
+     */
+    @Suppress("LongParameterList")
+    fun loadPicks(
+        items: List<GalleryMediaRef>,
+        loads: List<GalleryLoadInfo>,
+        query: String,
+        onlyWithMedia: Boolean,
+        locale: Locale = Locale.getDefault(),
+        excludeKey: String? = null,
+    ): List<GalleryLoadPick> {
+        val known = loads.mapTo(HashSet()) { it.id }
+        val counts = items.groupingBy { groupKey(it, known) }.eachCount()
+        val needle = query.trim().lowercase(locale)
+        return loads.asSequence()
+            .filter { it.id != excludeKey }
+            .map { info ->
+                GalleryLoadPick(
+                    loadKey = info.id,
+                    tripId = info.tripId.ifBlank { info.id.take(8) },
+                    route = displayRoute(info.origin, info.destination, info.route),
+                    dateLabel = if (info.dateIso.trim().length >= 10) formatIsoDate(info.dateIso, locale) else "",
+                    count = counts[info.id] ?: 0,
+                ) to info.dateIso
+            }
+            .filter { (pick, _) -> !onlyWithMedia || pick.count > 0 }
+            .filter { (pick, _) ->
+                needle.isEmpty() ||
+                    pick.tripId.lowercase(locale).contains(needle) ||
+                    pick.route.lowercase(locale).contains(needle)
+            }
+            .sortedByDescending { (_, iso) -> iso }
+            .map { (pick, _) -> pick }
+            .toList()
+    }
+
+    /** Newest first by default; [newestFirst] false flips the order inside a load. */
+    fun sorted(items: List<GalleryMediaRef>, newestFirst: Boolean): List<GalleryMediaRef> =
+        if (newestFirst) items.sortedByDescending { it.timestamp } else items.sortedBy { it.timestamp }
 
     fun itemsForLoad(items: List<GalleryMediaRef>, loadKey: String, knownLoadIds: Set<String>): List<GalleryMediaRef> =
         items.filter { groupKey(it, knownLoadIds) == loadKey }

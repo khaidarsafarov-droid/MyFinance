@@ -30,6 +30,9 @@ data class GalleryMediaUiState(
     val focusId: String? = null,
     val unlinked: Boolean = false,
     val phase: ScreenPhase = ScreenPhase.Loading,
+    /** Every load (for "Move to load") and every file of this kind (for the picker counts). */
+    val loads: List<GalleryLoadInfo> = emptyList(),
+    val allMedia: List<GalleryMediaRef> = emptyList(),
 )
 
 /**
@@ -66,7 +69,7 @@ class GalleryMediaViewModel @Inject constructor(
         }
         val source = if (kind == GalleryKind.PHOTOS) photoResult else scanResult
         if (source.isFailure) {
-            return@combine GalleryMediaUiState(kind = kind, phase = ScreenPhase.Error)
+            return@combine GalleryMediaUiState(kind = kind, phase = ScreenPhase.Error, loads = loadInfos)
         }
         val media = source.getOrDefault(emptyList())
         val known = loadInfos.mapTo(HashSet()) { it.id }
@@ -93,6 +96,8 @@ class GalleryMediaViewModel @Inject constructor(
                 missingFocus || items.isEmpty() -> ScreenPhase.Empty
                 else -> ScreenPhase.Content
             },
+            loads = loadInfos,
+            allMedia = media,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GalleryMediaUiState())
 
@@ -111,6 +116,19 @@ class GalleryMediaViewModel @Inject constructor(
                 when (kind) {
                     GalleryKind.PHOTOS -> photoRepository.deletePhoto(id)
                     GalleryKind.SCANS -> scanRepository.deleteScan(id)
+                }
+            }
+        }
+    }
+
+    /** Re-links files to another load; null [loadId] leaves them unlinked. */
+    fun move(ids: Collection<String>, kind: GalleryKind, loadId: String?) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            ids.forEach { id ->
+                when (kind) {
+                    GalleryKind.PHOTOS -> photoRepository.linkPhotoToLoad(id, loadId)
+                    GalleryKind.SCANS -> scanRepository.linkScanToLoad(id, loadId)
                 }
             }
         }

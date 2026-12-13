@@ -31,6 +31,8 @@ data class GalleryUiState(
     val items: List<GalleryMediaRef> = emptyList(),
     val loads: List<GalleryLoadInfo> = emptyList(),
     val phase: ScreenPhase = ScreenPhase.Loading,
+    val photoCount: Int = 0,
+    val scanCount: Int = 0,
 )
 
 @HiltViewModel
@@ -73,6 +75,8 @@ class GalleryViewModel @Inject constructor(
             items = source.getOrDefault(emptyList()),
             loads = loadInfos,
             phase = if (source.isFailure) ScreenPhase.Error else ScreenPhase.Content,
+            photoCount = photoResult.getOrNull()?.size ?: 0,
+            scanCount = scanResult.getOrNull()?.size ?: 0,
         )
     }.stateIn(
         viewModelScope,

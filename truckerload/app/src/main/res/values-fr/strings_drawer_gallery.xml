@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_move_to_load">Déplacer vers un chargement</string>
+    <string name="gallery_move_unlinked">Sans chargement lié</string>
+    <string name="gallery_moved">Déplacé</string>
+    <string name="gallery_select_all">Tout sélectionner</string>
+    <string name="gallery_sort_newest">Plus récents d\'abord</string>
+    <string name="gallery_sort_oldest">Plus anciens d\'abord</string>
+    <string name="gallery_storage_line">Stockage : %1$s · fichiers : %2$d</string>
+    <string name="gallery_pick_load_empty">Aucun chargement trouvé</string>
+    <string name="gallery_unlinked_hint">Lier à un chargement : ouvrez, touchez Sélectionner, puis Déplacer</string>
+</resources>

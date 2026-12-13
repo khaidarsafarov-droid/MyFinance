@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_move_to_load">Перенести в груз</string>
+    <string name="gallery_move_unlinked">Без привязки к грузу</string>
+    <string name="gallery_moved">Перенесено</string>
+    <string name="gallery_select_all">Выбрать все</string>
+    <string name="gallery_sort_newest">Сначала новые</string>
+    <string name="gallery_sort_oldest">Сначала старые</string>
+    <string name="gallery_storage_line">Память: %1$s · файлов: %2$d</string>
+    <string name="gallery_pick_load_empty">Грузы не найдены</string>
+    <string name="gallery_unlinked_hint">Привязать к грузу: откройте, нажмите «Выбрать», затем «Перенести в груз»</string>
+</resources>

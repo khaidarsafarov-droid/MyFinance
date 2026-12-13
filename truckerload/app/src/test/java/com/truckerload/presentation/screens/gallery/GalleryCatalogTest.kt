@@ -197,6 +197,42 @@ class GalleryCatalogTest {
         )
     }
 
+    @Test
+    fun loadPicks_countsFilesNewestLoadFirstAndFiltersByQuery() {
+        val loads = listOf(
+            load("l1", "T-1", "Garner, NC", "Dallas, TX", "2026-10-18"),
+            load("l2", "T-2", "Chicago, IL", "Atlanta, GA", "2026-10-20"),
+            load("l3", "T-3", "Reno, NV", "Boise, ID", "2026-10-19"),
+        )
+        val items = listOf(
+            media("a", "l1", 1L, "a.jpg"),
+            media("b", "l1", 2L, "b.jpg"),
+            media("c", "l2", 3L, "c.jpg"),
+            media("d", null, 4L, "d.jpg"),
+        )
+        val all = GalleryCatalog.loadPicks(items, loads, "", onlyWithMedia = false, locale = locale)
+        assertEquals(listOf("l2", "l3", "l1"), all.map { it.loadKey })
+        assertEquals(listOf(1, 0, 2), all.map { it.count })
+        val withMedia = GalleryCatalog.loadPicks(items, loads, "", onlyWithMedia = true, locale = locale)
+        assertEquals(listOf("l2", "l1"), withMedia.map { it.loadKey })
+        val dallas = GalleryCatalog.loadPicks(items, loads, "dallas", onlyWithMedia = false, locale = locale)
+        assertEquals(listOf("l1"), dallas.map { it.loadKey })
+        val withoutCurrent = GalleryCatalog.loadPicks(items, loads, "", false, locale, excludeKey = "l2")
+        assertEquals(listOf("l3", "l1"), withoutCurrent.map { it.loadKey })
+    }
+
+    @Test
+    fun sorted_flipsOrderInsideALoad() {
+        val items = listOf(media("old", "l1", 1L, "o.jpg"), media("new", "l1", 9L, "n.jpg"))
+        assertEquals(listOf("new", "old"), GalleryCatalog.sorted(items, newestFirst = true).map { it.id })
+        assertEquals(listOf("old", "new"), GalleryCatalog.sorted(items, newestFirst = false).map { it.id })
+    }
+
+    @Test
+    fun storageBytes_ignoresMissingFiles() {
+        assertEquals(0L, galleryStorageBytes(listOf(media("x", null, 1L, "missing-file.jpg"))))
+    }
+
     private fun load(id: String, trip: String, origin: String, destination: String, date: String) =
         GalleryLoadInfo(id, trip, origin, destination, "", date)
 

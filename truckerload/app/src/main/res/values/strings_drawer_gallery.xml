@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_move_to_load">Move to load</string>
+    <string name="gallery_move_unlinked">Not linked to a load</string>
+    <string name="gallery_moved">Moved</string>
+    <string name="gallery_select_all">Select all</string>
+    <string name="gallery_sort_newest">Newest first</string>
+    <string name="gallery_sort_oldest">Oldest first</string>
+    <string name="gallery_storage_line">Storage: %1$s · files: %2$d</string>
+    <string name="gallery_pick_load_empty">No loads found</string>
+    <string name="gallery_unlinked_hint">Link to a load: open, tap Select, then Move to load</string>
+</resources>

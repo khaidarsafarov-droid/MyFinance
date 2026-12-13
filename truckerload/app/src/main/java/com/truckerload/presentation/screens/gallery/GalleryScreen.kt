@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,9 +16,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,7 +34,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,8 +46,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +78,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Calendar
+
+private val LOAD_CARD_MIN_WIDTH = 340.dp
 
 @Composable
 fun GalleryScreen(
@@ -118,6 +124,8 @@ fun GalleryScreen(
         )
     }
     val tab = if (uiState.phase == ScreenPhase.Loading) initialTab else uiState.tab
+    var byLoadSheet by rememberSaveable { mutableStateOf(false) }
+    val storageLine = rememberGalleryStorageLine(uiState.items)
     val phase = when (uiState.phase) {
         ScreenPhase.Loading, ScreenPhase.Error -> uiState.phase
         else -> if (cards.isEmpty()) ScreenPhase.Empty else ScreenPhase.Content
@@ -131,12 +139,32 @@ fun GalleryScreen(
         filteredEmpty = uiState.items.isNotEmpty() && cards.isEmpty(),
         onBack = onBack,
         onTab = viewModel::setTab,
-        onFilter = viewModel::setFilter,
+        onFilter = { filter ->
+            viewModel.setFilter(filter)
+            if (filter == GalleryFilter.BY_LOAD) byLoadSheet = true
+        },
         onQuery = viewModel::setQuery,
         onRetry = viewModel::retry,
         onOpenLoad = { onOpenLoad(tab, it) },
         onCapture = if (tab == GalleryKind.PHOTOS) onTakePhoto else onScan,
+        photoCount = uiState.photoCount,
+        scanCount = uiState.scanCount,
+        storageLine = storageLine,
     )
+    if (byLoadSheet) {
+        GalleryLoadPickerSheet(
+            title = stringResource(R.string.filter_by_load),
+            kind = tab,
+            items = uiState.items,
+            loads = uiState.loads,
+            onlyWithMedia = true,
+            onPick = { key ->
+                byLoadSheet = false
+                onOpenLoad(tab, key)
+            },
+            onDismiss = { byLoadSheet = false },
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -155,6 +183,9 @@ internal fun GalleryScreenContent(
     onRetry: () -> Unit,
     onOpenLoad: (String) -> Unit,
     onCapture: () -> Unit,
+    photoCount: Int? = null,
+    scanCount: Int? = null,
+    storageLine: String? = null,
 ) {
     SoftAppPageScaffold(
         title = stringResource(R.string.drawer_documents),
@@ -168,13 +199,21 @@ internal fun GalleryScreenContent(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            GalleryTabRow(tab = tab, onTab = onTab)
+            GalleryTabRow(tab = tab, onTab = onTab, photoCount = photoCount, scanCount = scanCount)
             GalleryFilterRow(filter = filter, onFilter = onFilter)
             GallerySearchField(
                 value = query,
                 onValueChange = onQuery,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
+            if (!storageLine.isNullOrBlank() && phase == ScreenPhase.Content) {
+                Text(
+                    text = storageLine,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalTruckColors.current.TextSecondary,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
+                )
+            }
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -239,9 +278,11 @@ internal fun GalleryScreenContent(
                         )
                     }
 
-                    ScreenPhase.Content -> LazyColumn(
+                    ScreenPhase.Content -> LazyVerticalGrid(
+                        columns = GridCells.Adaptive(LOAD_CARD_MIN_WIDTH),
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(cards, key = { it.loadKey }, contentType = { "gallery-load" }) { card ->
@@ -259,25 +300,27 @@ internal fun GalleryScreenContent(
 }
 
 @Composable
-private fun GalleryTabRow(tab: GalleryKind, onTab: (GalleryKind) -> Unit) {
+private fun GalleryTabRow(tab: GalleryKind, onTab: (GalleryKind) -> Unit, photoCount: Int?, scanCount: Int?) {
     val brand = LocalBrandPalette.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .selectableGroup()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         GalleryKind.entries.forEach { kind ->
             val selected = kind == tab
-            val label = stringResource(
+            val name = stringResource(
                 if (kind == GalleryKind.PHOTOS) R.string.gallery_tab_photos else R.string.gallery_tab_scans,
             )
+            val count = if (kind == GalleryKind.PHOTOS) photoCount else scanCount
+            val label = if (count != null) "$name ($count)" else name
             Surface(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .semantics { this.selected = selected }
-                    .clickable { onTab(kind) },
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onTab(kind) }),
                 shape = RoundedCornerShape(50),
                 color = if (selected) brand.primary else brand.card,
                 contentColor = if (selected) brand.onPrimary else brand.textPrimary,
@@ -392,6 +435,14 @@ private fun GalleryLoadCardRow(card: GalleryLoadCard, kind: GalleryKind, onClick
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (card.loadKey == GalleryCatalog.UNLINKED) {
+                Text(
+                    text = stringResource(R.string.gallery_unlinked_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = tc.AccentPrimary,
+                )
+            }
             if (card.route.isNotBlank()) {
                 Text(
                     text = card.route,
