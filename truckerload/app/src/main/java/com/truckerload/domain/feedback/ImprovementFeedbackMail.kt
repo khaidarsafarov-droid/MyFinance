@@ -24,7 +24,8 @@ object ImprovementFeedbackMail {
 
     /**
      * Empty text is rejected. The body ends with the app version, the Android version and the
-     * phone model so a bug report can be answered without a second email.
+     * phone model so a bug report can be answered without a second email, unless the driver
+     * turned [includeDiagnostics] off.
      */
     @Suppress("LongParameterList", "MaxLineLength")
     fun compose(
@@ -35,6 +36,7 @@ object ImprovementFeedbackMail {
         androidRelease: String,
         topicLine: String,
         deviceModel: String = "",
+        includeDiagnostics: Boolean = true,
     ): Draft? {
         val text = message.trim()
         if (text.isEmpty()) return null
@@ -43,11 +45,13 @@ object ImprovementFeedbackMail {
             appendLine("$topicLine $topicLabel")
             appendLine()
             appendLine(text)
-            appendLine()
-            appendLine("—")
-            appendLine("${BrandConstants.DISPLAY_NAME} $appVersion")
-            appendLine("Android $androidRelease")
-            if (deviceModel.isNotBlank()) appendLine(deviceModel.trim())
+            if (includeDiagnostics) {
+                appendLine()
+                appendLine("—")
+                appendLine("${BrandConstants.DISPLAY_NAME} $appVersion")
+                appendLine("Android $androidRelease")
+                if (deviceModel.isNotBlank()) appendLine(deviceModel.trim())
+            }
         }.trimEnd()
         return Draft(to = SUPPORT_EMAIL, subject = subject, body = body)
     }

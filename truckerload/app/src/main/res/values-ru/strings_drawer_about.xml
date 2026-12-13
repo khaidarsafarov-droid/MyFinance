@@ -23,4 +23,15 @@
     <string name="about_guide_no_results">Ничего не найдено. Попробуйте другое слово.</string>
     <string name="about_guide_expanded">Развёрнуто</string>
     <string name="about_guide_collapsed">Свёрнуто</string>
+    <string name="about_quick_actions">Быстрые действия</string>
+    <string name="about_rate_app">Оценить TruckoRig ★</string>
+    <string name="about_version_copy_hint">нажмите, чтобы скопировать</string>
+    <string name="about_version_copied">Версия скопирована</string>
+    <string name="about_guide_open">Открыть: %1$s →</string>
+    <string name="about_guide_cat_loads">Грузы и диспетчер</string>
+    <string name="about_guide_cat_money">Деньги, дизель и налоги</string>
+    <string name="about_guide_cat_docs">Галерея, ТО и карта</string>
+    <string name="about_guide_cat_setup">Настройки, виджет и копии</string>
+    <string name="improve_diagnostics_toggle">Добавить данные о приложении и телефоне</string>
+    <string name="improve_rate_card">Рады, что TruckoRig помогает в пути! Оценка в магазине поможет другим водителям найти нас.</string>
 </resources>

@@ -48,7 +48,8 @@ object ImprovementFeedbackSender {
     /** Puts the address, subject and body on the clipboard. Only on an explicit "Copy text" tap. */
     fun copyDraft(context: Context, draft: ImprovementFeedbackMail.Draft) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText(BrandConstants.DISPLAY_NAME, ImprovementFeedbackMail.plainText(draft)))
+        val text = ImprovementFeedbackMail.plainText(draft)
+        clipboard.setPrimaryClip(ClipData.newPlainText(BrandConstants.DISPLAY_NAME, text))
     }
 
     /** Plain-text share sheet (messengers, web mail in a browser, notes). False when nothing can take it. */

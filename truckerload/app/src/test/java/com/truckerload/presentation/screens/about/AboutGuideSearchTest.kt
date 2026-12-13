@@ -49,4 +49,25 @@ class AboutGuideSearchTest {
     fun guideKeepsFifteenSections() {
         assertEquals(15, AboutGuideSections.size)
     }
+
+    @Test
+    fun grouped_keepsGuideOrderAndDropsEmptyCategories() {
+        val groups = AboutGuideSearch.grouped(listOf(0, 4, 14))
+        assertEquals(
+            listOf(AboutGuideCategory.LOADS, AboutGuideCategory.MONEY, AboutGuideCategory.SETUP),
+            groups.map { it.first },
+        )
+        assertEquals(listOf(listOf(0), listOf(4), listOf(14)), groups.map { it.second })
+    }
+
+    @Test
+    fun everySection_belongsToACategory_andGuideHasFifteenSections() {
+        assertEquals(15, AboutGuideSections.size)
+        assertEquals(15, AboutGuideSearch.grouped(AboutGuideSections.indices.toList()).sumOf { it.second.size })
+    }
+
+    @Test
+    fun versionInfo_matchesSupportFormat() {
+        assertEquals("TruckoRig 1.6.6 (27) • Android 15", aboutVersionInfo("1.6.6", 27, "15"))
+    }
 }

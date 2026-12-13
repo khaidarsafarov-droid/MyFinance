@@ -45,7 +45,7 @@ import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.components.verticalContentScroll
-import com.truckerload.presentation.theme.AppFilterChip
+import com.truckerload.presentation.screens.about.openStoreListing
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -78,6 +78,7 @@ fun ImprovementFeedbackScreen(
     var awaitingReturn by rememberSaveable { mutableStateOf(false) }
     var leftForMail by rememberSaveable { mutableStateOf(false) }
     var noMailDraft by remember { mutableStateOf<ImprovementFeedbackMail.Draft?>(null) }
+    var includeDiagnostics by rememberSaveable { mutableStateOf(true) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, awaitingReturn, leftForMail) {
         val observer = LifecycleEventObserver { _, event ->
@@ -147,12 +148,22 @@ fun ImprovementFeedbackScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 ImprovementFeedbackMail.Topic.entries.forEach { option ->
-                                    AppFilterChip(
+                                    FeedbackTopicChip(
+                                        label = stringResource(topicLabelRes(option)),
                                         selected = topic == option,
                                         onClick = { topic = option },
-                                        label = { Text(stringResource(topicLabelRes(option))) },
                                     )
                                 }
+                            }
+                            if (topic == ImprovementFeedbackMail.Topic.WORKS) {
+                                FeedbackRateCard(
+                                    onRate = {
+                                        if (!openStoreListing(context)) {
+                                            val failed = resources.getString(R.string.about_link_failed)
+                                            scope.launch { snackbarHostState.showSnackbar(failed) }
+                                        }
+                                    },
+                                )
                             }
                             OutlinedTextField(
                                 value = message,
@@ -167,17 +178,20 @@ fun ImprovementFeedbackScreen(
                                 label = { Text(stringResource(R.string.improve_message_label)) },
                                 placeholder = { Text(stringResource(R.string.improve_message_hint)) },
                                 isError = emptyError,
-                                supportingText = {
-                                    Text(
-                                        stringResource(
-                                            if (emptyError) R.string.improve_empty else R.string.improve_diagnostics_note,
-                                        ),
-                                    )
+                                supportingText = if (emptyError) {
+                                    { Text(stringResource(R.string.improve_empty)) }
+                                } else {
+                                    null
                                 },
                                 colors = AppTextFieldDefaults.outlined(),
                             )
+                            FeedbackDiagnosticsToggle(
+                                checked = includeDiagnostics,
+                                onCheckedChange = { includeDiagnostics = it },
+                            )
                             Button(
                                 onClick = {
+                                    val device = ImprovementFeedbackMail.deviceModel(Build.MANUFACTURER, Build.MODEL)
                                     val draft = ImprovementFeedbackMail.compose(
                                         topic = topic,
                                         message = message,
@@ -185,7 +199,8 @@ fun ImprovementFeedbackScreen(
                                         appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                                         androidRelease = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
                                         topicLine = resources.getString(R.string.improve_mail_topic),
-                                        deviceModel = ImprovementFeedbackMail.deviceModel(Build.MANUFACTURER, Build.MODEL),
+                                        deviceModel = device,
+                                        includeDiagnostics = includeDiagnostics,
                                     )
                                     if (draft == null) {
                                         emptyError = true

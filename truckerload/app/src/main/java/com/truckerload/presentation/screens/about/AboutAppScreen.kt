@@ -55,7 +55,7 @@ import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.TabletCenteredContent
 import kotlinx.coroutines.launch
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 /**
  * In-app how-to overview opened from the drawer «О приложении»: version, support address,
@@ -67,6 +67,7 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
 fun AboutAppScreen(
     onBack: () -> Unit,
     onWriteImprove: () -> Unit = {},
+    onOpenRoute: (String) -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
@@ -81,6 +82,8 @@ fun AboutAppScreen(
     val visible = remember(texts, query, locale) { AboutGuideSearch.visibleIndexes(texts, query, locale) }
     val showMessage: (String) -> Unit = { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
     val linkFailed = stringResource(R.string.about_link_failed)
+    val versionCopied = stringResource(R.string.about_version_copied)
+    val versionLine = stringResource(R.string.about_app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
     SoftAppPageScaffold(
         title = stringResource(R.string.about_app_title),
@@ -107,27 +110,44 @@ fun AboutAppScreen(
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                         color = tc.AccentPrimary,
                     )
-                    Text(
-                        text = stringResource(R.string.about_app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = tc.TextSecondary,
+                    AboutVersionLine(
+                        text = versionLine,
+                        onCopy = {
+                            val info = aboutVersionInfo(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+                            copyVersionInfo(context, info)
+                            showMessage(versionCopied)
+                        },
                     )
                     Text(
                         text = stringResource(R.string.about_app_intro),
                         style = MaterialTheme.typography.bodyLarge,
                         color = tc.TextPrimary,
                     )
+                    AboutSectionLabel(stringResource(R.string.about_quick_actions))
                     BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                        AboutLinkRow(
-                            icon = AppIcons.Email,
-                            title = stringResource(R.string.about_support),
-                            value = ImprovementFeedbackMail.SUPPORT_EMAIL,
-                            onClick = {
-                                if (!openSupportMail(context, ImprovementFeedbackMail.SUPPORT_EMAIL)) {
-                                    showMessage(resources.getString(R.string.about_no_mail_app, ImprovementFeedbackMail.SUPPORT_EMAIL))
-                                }
-                            },
-                        )
+                        Column {
+                            AboutLinkRow(
+                                icon = AppIcons.Edit,
+                                title = stringResource(R.string.improve_title),
+                                onClick = onWriteImprove,
+                            )
+                            AboutLinkRow(
+                                icon = AppIcons.Email,
+                                title = stringResource(R.string.about_support),
+                                value = ImprovementFeedbackMail.SUPPORT_EMAIL,
+                                onClick = {
+                                    if (!openSupportMail(context, ImprovementFeedbackMail.SUPPORT_EMAIL)) {
+                                        val mail = ImprovementFeedbackMail.SUPPORT_EMAIL
+                                        showMessage(resources.getString(R.string.about_no_mail_app, mail))
+                                    }
+                                },
+                            )
+                            AboutLinkRow(
+                                icon = AppIcons.Star,
+                                title = stringResource(R.string.about_rate_app),
+                                onClick = { if (!openStoreListing(context)) showMessage(linkFailed) },
+                            )
+                        }
                     }
 
                     Text(
@@ -146,7 +166,10 @@ fun AboutAppScreen(
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { query = "" }) {
-                                    Icon(AppIcons.Close, contentDescription = stringResource(R.string.about_guide_search_clear))
+                                    Icon(
+                                        AppIcons.Close,
+                                        contentDescription = stringResource(R.string.about_guide_search_clear),
+                                    )
                                 }
                             }
                         },
@@ -159,16 +182,21 @@ fun AboutAppScreen(
                             color = tc.TextSecondary,
                         )
                     }
-                    visible.forEach { index ->
-                        val (title, body) = texts[index]
-                        GuideSection(
-                            title = title,
-                            body = body,
-                            expanded = AboutGuideSearch.isExpanded(index, query, opened.toSet()),
-                            onToggle = {
-                                opened = if (index in opened) opened - index else opened + index
-                            },
-                        )
+                    AboutGuideSearch.grouped(visible).forEach { (category, indexes) ->
+                        AboutSectionLabel(stringResource(category.titleRes))
+                        indexes.forEach { index ->
+                            val (title, body) = texts[index]
+                            val route = AboutGuideSections[index].route
+                            GuideSection(
+                                title = title,
+                                body = body,
+                                expanded = AboutGuideSearch.isExpanded(index, query, opened.toSet()),
+                                onToggle = {
+                                    opened = if (index in opened) opened - index else opened + index
+                                },
+                                onOpen = route?.let { target -> { onOpenRoute(target) } },
+                            )
+                        }
                     }
 
                     BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -190,13 +218,6 @@ fun AboutAppScreen(
                             )
                         }
                     }
-
-                    OutlinedButton(
-                        onClick = onWriteImprove,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.improve_title))
-                    }
                     Spacer(Modifier.height(24.dp))
                 }
             }
@@ -207,12 +228,15 @@ fun AboutAppScreen(
     }
 }
 
+private val LEADING_NUMBER = Regex("^\\d+\\.\\s*")
+
 @Composable
 private fun GuideSection(
     title: String,
     body: String,
     expanded: Boolean,
     onToggle: () -> Unit,
+    onOpen: (() -> Unit)? = null,
 ) {
     val tc = LocalTruckColors.current
     val state = stringResource(if (expanded) R.string.about_guide_expanded else R.string.about_guide_collapsed)
@@ -243,12 +267,18 @@ private fun GuideSection(
             )
         }
         AnimatedVisibility(visible = expanded) {
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = tc.TextSecondary,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+            Column(modifier = Modifier.padding(bottom = 8.dp)) {
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = tc.TextSecondary,
+                )
+                if (onOpen != null) {
+                    TextButton(onClick = onOpen) {
+                        Text(stringResource(R.string.about_guide_open, title.replaceFirst(LEADING_NUMBER, "")))
+                    }
+                }
+            }
         }
     }
 }

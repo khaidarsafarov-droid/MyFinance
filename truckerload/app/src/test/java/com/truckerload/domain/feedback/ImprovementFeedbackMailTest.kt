@@ -101,4 +101,23 @@ class ImprovementFeedbackMailTest {
         val draft = ImprovementFeedbackMail.Draft("truckorig@gmail.com", "[TruckoRig] Works", "Hello")
         assertEquals("truckorig@gmail.com\n[TruckoRig] Works\n\nHello", ImprovementFeedbackMail.plainText(draft))
     }
+
+    @Test
+    fun compose_withoutDiagnostics_omitsVersionAndDevice() {
+        val draft = ImprovementFeedbackMail.compose(
+            topic = ImprovementFeedbackMail.Topic.WORKS,
+            message = "Love the RPM colors",
+            topicLabel = "Works",
+            appVersion = "2.0 (120)",
+            androidRelease = "15 (API 35)",
+            topicLine = "Topic:",
+            deviceModel = "Pixel 8",
+            includeDiagnostics = false,
+        )!!
+
+        assertTrue(draft.body.contains("Love the RPM colors"))
+        assertTrue(!draft.body.contains("2.0 (120)"))
+        assertTrue(!draft.body.contains("Android 15"))
+        assertTrue(!draft.body.contains("Pixel 8"))
+    }
 }

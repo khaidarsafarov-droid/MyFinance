@@ -23,4 +23,15 @@
     <string name="about_guide_no_results">Nothing found. Try another word.</string>
     <string name="about_guide_expanded">Expanded</string>
     <string name="about_guide_collapsed">Collapsed</string>
+    <string name="about_quick_actions">Quick actions</string>
+    <string name="about_rate_app">Rate TruckoRig ★</string>
+    <string name="about_version_copy_hint">tap to copy</string>
+    <string name="about_version_copied">Version info copied</string>
+    <string name="about_guide_open">Open: %1$s →</string>
+    <string name="about_guide_cat_loads">Loads and dispatch</string>
+    <string name="about_guide_cat_money">Money, diesel and taxes</string>
+    <string name="about_guide_cat_docs">Gallery, maintenance and map</string>
+    <string name="about_guide_cat_setup">Setup, widget and backups</string>
+    <string name="improve_diagnostics_toggle">Include app and phone details</string>
+    <string name="improve_rate_card">Glad TruckoRig helps on the road! A quick store rating helps other drivers find us.</string>
 </resources>

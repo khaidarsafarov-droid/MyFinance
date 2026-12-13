@@ -23,4 +23,15 @@
     <string name="about_guide_no_results">No se encontró nada. Prueba otra palabra.</string>
     <string name="about_guide_expanded">Expandido</string>
     <string name="about_guide_collapsed">Contraído</string>
+    <string name="about_quick_actions">Acciones rápidas</string>
+    <string name="about_rate_app">Calificar TruckoRig ★</string>
+    <string name="about_version_copy_hint">toca para copiar</string>
+    <string name="about_version_copied">Información de versión copiada</string>
+    <string name="about_guide_open">Abrir: %1$s →</string>
+    <string name="about_guide_cat_loads">Cargas y despacho</string>
+    <string name="about_guide_cat_money">Dinero, diésel e impuestos</string>
+    <string name="about_guide_cat_docs">Galería, mantenimiento y mapa</string>
+    <string name="about_guide_cat_setup">Configuración, widget y copias</string>
+    <string name="improve_diagnostics_toggle">Incluir datos de la app y del teléfono</string>
+    <string name="improve_rate_card">¡Nos alegra que TruckoRig te ayude en la ruta! Una calificación en la tienda ayuda a otros conductores a encontrarnos.</string>
 </resources>

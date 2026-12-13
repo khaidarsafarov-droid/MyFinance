@@ -1,8 +1,11 @@
 package com.truckerload.presentation.screens.about
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +29,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,6 +38,7 @@ import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.utils.BrandConstants
 
 /** One tappable About row: icon, title, optional value (support address). */
 @Composable
@@ -84,6 +89,52 @@ internal fun openSupportMail(context: Context, address: String): Boolean = start
     context,
     Intent(Intent.ACTION_SENDTO, "mailto:$address".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
 )
+
+/** Store listing: the Play Store app first, then the web page. False when neither opens. */
+internal fun openStoreListing(context: Context): Boolean {
+    val id = context.packageName
+    val market = Intent(Intent.ACTION_VIEW, "market://details?id=$id".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val web = Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$id".toUri())
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    return startOrFalse(context, market) || startOrFalse(context, web)
+}
+
+/** "TruckoRig 1.6.6 (27) • Android 15" for support chats; same shape as iOS. */
+internal fun aboutVersionInfo(
+    versionName: String,
+    versionCode: Int,
+    androidRelease: String = Build.VERSION.RELEASE,
+): String = "${BrandConstants.DISPLAY_NAME} $versionName ($versionCode) • Android $androidRelease"
+
+internal fun copyVersionInfo(context: Context, text: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(BrandConstants.DISPLAY_NAME, text))
+}
+
+/** Version line; a tap copies the version info (explicit user action, then a snackbar). */
+@Composable
+internal fun AboutVersionLine(text: String, onCopy: () -> Unit, modifier: Modifier = Modifier) {
+    val hint = stringResource(R.string.about_version_copy_hint)
+    Text(
+        text = "$text · $hint",
+        style = MaterialTheme.typography.bodySmall,
+        color = LocalTruckColors.current.TextSecondary,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onCopy)
+            .padding(vertical = 12.dp),
+    )
+}
+
+@Composable
+internal fun AboutSectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+        color = LocalTruckColors.current.TextSecondary,
+        modifier = modifier.semantics { heading() },
+    )
+}
 
 private fun startOrFalse(context: Context, intent: Intent): Boolean = try {
     context.startActivity(intent)
