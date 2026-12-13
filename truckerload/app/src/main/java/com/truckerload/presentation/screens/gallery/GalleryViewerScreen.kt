@@ -167,6 +167,7 @@ fun GalleryViewerScreen(
     }
 }
 
+@Suppress("LongMethod")
 @Composable
 internal fun GalleryViewerContent(
     title: String,

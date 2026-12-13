@@ -171,7 +171,7 @@ internal fun GallerySortPill(newestFirst: Boolean, onToggle: () -> Unit, modifie
             modifier = Modifier
                 .heightIn(min = 40.dp)
                 .toggleable(value = newestFirst, role = Role.Switch, onValueChange = { onToggle() }),
-            shape = RoundedCornerShape(50),
+            shape = RoundedCornerShape(percent = 50),
             color = brand.card,
             border = BorderStroke(1.dp, brand.cardBorder),
         ) {

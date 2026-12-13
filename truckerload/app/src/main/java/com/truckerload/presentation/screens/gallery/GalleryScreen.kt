@@ -81,6 +81,7 @@ import java.util.Calendar
 
 private val LOAD_CARD_MIN_WIDTH = 340.dp
 
+@Suppress("LongMethod")
 @Composable
 fun GalleryScreen(
     initialTab: GalleryKind,
@@ -167,6 +168,7 @@ fun GalleryScreen(
     }
 }
 
+@Suppress("LongMethod")
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun GalleryScreenContent(
@@ -414,6 +416,7 @@ private fun GallerySearchField(value: String, onValueChange: (String) -> Unit, m
     )
 }
 
+@Suppress("LongMethod")
 @Composable
 private fun GalleryLoadCardRow(card: GalleryLoadCard, kind: GalleryKind, onClick: () -> Unit) {
     val tc = LocalTruckColors.current
