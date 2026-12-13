@@ -77,8 +77,10 @@ class GalleryMediaViewModel @Inject constructor(
         val key = when {
             photoId != null -> media.find { it.id == photoId }?.let { GalleryCatalog.groupKey(it, known) }
                 ?: GalleryCatalog.UNLINKED
+
             scanId != null -> media.find { it.id == scanId }?.let { GalleryCatalog.groupKey(it, known) }
                 ?: GalleryCatalog.UNLINKED
+
             else -> explicitLoadKey ?: GalleryCatalog.UNLINKED
         }
         val items = GalleryCatalog.itemsForLoad(media, key, known)

@@ -65,13 +65,7 @@ data class GalleryLoadCard(
 )
 
 /** One row of the load picker: a load with how many files of the current tab it holds. */
-data class GalleryLoadPick(
-    val loadKey: String,
-    val tripId: String,
-    val route: String,
-    val dateLabel: String,
-    val count: Int,
-)
+data class GalleryLoadPick(val loadKey: String, val tripId: String, val route: String, val date: String, val count: Int)
 
 data class GalleryControls(
     val tab: GalleryKind = GalleryKind.PHOTOS,
@@ -156,7 +150,7 @@ object GalleryCatalog {
                     loadKey = info.id,
                     tripId = info.tripId.ifBlank { info.id.take(8) },
                     route = displayRoute(info.origin, info.destination, info.route),
-                    dateLabel = if (info.dateIso.trim().length >= 10) formatIsoDate(info.dateIso, locale) else "",
+                    date = if (info.dateIso.trim().length >= 10) formatIsoDate(info.dateIso, locale) else "",
                     count = counts[info.id] ?: 0,
                 ) to info.dateIso
             }

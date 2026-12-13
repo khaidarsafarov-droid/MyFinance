@@ -78,6 +78,7 @@ fun GalleryViewerScreen(
         ) { padding ->
             ScreenLoading(modifier = Modifier.padding(padding))
         }
+
         ScreenPhase.Error -> SoftAppPageScaffold(
             title = title,
             useDashboardHero = true,
@@ -87,6 +88,7 @@ fun GalleryViewerScreen(
         ) { padding ->
             ScreenLoadError(onRetry = viewModel::retry, modifier = Modifier.padding(padding))
         }
+
         ScreenPhase.Empty -> SoftAppPageScaffold(
             title = title,
             useDashboardHero = true,
@@ -101,6 +103,7 @@ fun GalleryViewerScreen(
                 modifier = Modifier.padding(padding),
             )
         }
+
         ScreenPhase.Content -> if (state.items.isNotEmpty()) {
             GalleryViewerContent(
                 title = title,
@@ -261,13 +264,9 @@ internal fun GalleryViewerContent(
     }
 }
 
+@Suppress("MaxLineLength")
 @Composable
-private fun ZoomableGalleryPage(
-    item: GalleryMediaRef,
-    scale: Float,
-    offset: Offset,
-    onTransform: (zoom: Float, pan: Offset) -> Unit,
-) {
+private fun ZoomableGalleryPage(item: GalleryMediaRef, scale: Float, offset: Offset, onTransform: (zoom: Float, pan: Offset) -> Unit) {
     val pdfPageCount = rememberPdfPageCount(item.filePath)
     var pdfPage by remember(item.id) { mutableStateOf(0) }
     val bitmap = rememberGalleryThumbnail(item.filePath, 1440, pageIndex = pdfPage)
@@ -361,9 +360,8 @@ internal fun BoxScope.PdfPageChrome(page: Int, pageCount: Int, onPage: (Int) -> 
  * Pinch always zooms. One-finger drags pan only while zoomed, so the pager
  * can still swipe between pages at the default scale.
  */
-private fun Modifier.galleryPinchZoom(
-    onTransform: (zoom: Float, pan: Offset, pointers: Int) -> Boolean,
-): Modifier = pointerInput(Unit) {
+@Suppress("MaxLineLength")
+private fun Modifier.galleryPinchZoom(onTransform: (zoom: Float, pan: Offset, pointers: Int) -> Boolean): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false)
         do {

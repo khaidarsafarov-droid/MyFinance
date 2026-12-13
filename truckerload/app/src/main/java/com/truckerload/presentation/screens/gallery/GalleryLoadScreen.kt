@@ -40,11 +40,7 @@ import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @Suppress("LongMethod", "MaxLineLength")
 @Composable
-fun GalleryLoadScreen(
-    onBack: () -> Unit,
-    onOpenItem: (String) -> Unit,
-    viewModel: GalleryMediaViewModel = hiltViewModel(),
-) {
+fun GalleryLoadScreen(onBack: () -> Unit, onOpenItem: (String) -> Unit, viewModel: GalleryMediaViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }

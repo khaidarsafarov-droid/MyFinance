@@ -115,7 +115,7 @@ internal fun GalleryLoadPickerSheet(
                     }
                     PickerRow(
                         title = pick.tripId,
-                        subtitle = listOf(pick.route, pick.dateLabel).filter { it.isNotBlank() }.joinToString(" · "),
+                        subtitle = listOf(pick.route, pick.date).filter { it.isNotBlank() }.joinToString(" · "),
                         trailing = count,
                         onClick = { onPick(pick.loadKey) },
                     )
