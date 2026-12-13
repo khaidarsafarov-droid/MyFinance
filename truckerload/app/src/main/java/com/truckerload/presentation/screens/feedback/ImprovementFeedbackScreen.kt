@@ -248,7 +248,7 @@ fun ImprovementFeedbackScreen(
                 noMailDraft = null
                 scope.launch {
                     snackbarHostState.showSnackbar(
-                        resources.getString(R.string.improve_copied_address, ImprovementFeedbackMail.SUPPORT_EMAIL),
+                        resources.getString(R.string.improve_copied_address),
                         withDismissAction = true,
                     )
                 }
