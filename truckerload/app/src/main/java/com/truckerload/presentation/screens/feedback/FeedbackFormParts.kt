@@ -28,12 +28,6 @@ import com.truckerload.presentation.theme.LocalTruckColors
 
 private const val SELECTED_FILL_ALPHA = 0.18f
 
-/** FORM: writing. MAIL_OPENED: back from the mail app; we cannot know whether Send was tapped. */
-internal enum class FeedbackStage {
-    FORM,
-    MAIL_OPENED,
-}
-
 /**
  * Topic pill. Unselected: navy card surface with the card border. Selected: gold outline,
  * translucent gold fill and gold text, so the solid gold stays reserved for the Send button.
