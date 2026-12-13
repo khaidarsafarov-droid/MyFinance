@@ -17,6 +17,7 @@ private const val PDF_MIME = "application/pdf"
  * Stored file name for an imported file: "import_<time>_<n>_<name>.<ext>". The time and the
  * index keep two files with the same display name from overwriting each other.
  */
+@Suppress("MaxLineLength")
 internal fun galleryImportName(displayName: String?, mimeType: String?, nowMillis: Long, index: Int, kind: GalleryKind): String {
     val raw = displayName.orEmpty().trim()
     val dot = raw.lastIndexOf('.')

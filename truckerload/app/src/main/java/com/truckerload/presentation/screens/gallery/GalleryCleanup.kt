@@ -21,18 +21,16 @@ object GalleryCleanup {
             add(Calendar.MONTH, -months)
         }.timeInMillis
 
-    fun olderThan(items: List<GalleryMediaRef>, cutoffMillis: Long): List<GalleryMediaRef> =
-        items.filter { it.timestamp < cutoffMillis }
+    @Suppress("MaxLineLength")
+    fun olderThan(items: List<GalleryMediaRef>, cutoff: Long): List<GalleryMediaRef> = items.filter { it.timestamp < cutoff }
 
     /** Clean up asks for a fresh backup first when there is none in the last [maxAgeDays] days. */
     fun needsBackup(lastBackupMillis: Long?, nowMillis: Long, maxAgeDays: Int = BACKUP_MAX_AGE_DAYS): Boolean =
         lastBackupMillis == null || nowMillis - lastBackupMillis > maxAgeDays * DAY_MS
 
-    fun usage(photos: List<GalleryMediaRef>, scans: List<GalleryMediaRef>, bytesOf: (GalleryMediaRef) -> Long): Usage =
-        Usage(
-            photoBytes = photos.sumOf(bytesOf),
-            photoCount = photos.size,
-            scanBytes = scans.sumOf(bytesOf),
-            scanCount = scans.size,
-        )
+    fun usage(photos: List<GalleryMediaRef>, scans: List<GalleryMediaRef>, bytesOf: (GalleryMediaRef) -> Long): Usage {
+        val photoBytes = photos.sumOf(bytesOf)
+        val scanBytes = scans.sumOf(bytesOf)
+        return Usage(photoBytes, photos.size, scanBytes, scans.size)
+    }
 }

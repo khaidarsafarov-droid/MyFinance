@@ -1,22 +1,21 @@
 package com.truckerload.presentation.screens.gallery
 
 import com.truckerload.utils.LastBackup
-import java.util.Calendar
-import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Calendar
+import java.util.TimeZone
 
 class GalleryCleanupTest {
     private val utc = TimeZone.getTimeZone("UTC")
 
-    private fun millis(year: Int, month: Int, day: Int): Long =
-        Calendar.getInstance(utc).apply {
-            clear()
-            set(year, month, day, 12, 0, 0)
-        }.timeInMillis
+    private fun millis(year: Int, month: Int, day: Int): Long = Calendar.getInstance(utc).apply {
+        clear()
+        set(year, month, day, 12, 0, 0)
+    }.timeInMillis
 
     private fun media(id: String, timestamp: Long) =
         GalleryMediaRef(id = id, loadId = null, timestamp = timestamp, filePath = "/x/$id", fileName = id)

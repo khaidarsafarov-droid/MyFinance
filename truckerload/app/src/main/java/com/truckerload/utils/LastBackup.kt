@@ -20,10 +20,11 @@ object LastBackup {
 
     /** Newest copy time, or null when there is none. Blocking I/O: call off the main thread. */
     fun newestMillis(context: Context): Long? {
-        val manual = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_MANUAL, 0L)
+        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val manual = prefs.getLong(KEY_MANUAL, 0L)
         val auto = BackupService.getAutoBackups(context).maxOfOrNull { it.lastModified() } ?: 0L
         return newest(manual, auto)
     }
 
-    internal fun newest(manualMillis: Long, autoMillis: Long): Long? = maxOf(manualMillis, autoMillis).takeIf { it > 0L }
+    internal fun newest(manual: Long, auto: Long): Long? = maxOf(manual, auto).takeIf { it > 0L }
 }

@@ -27,11 +27,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.model.ScanDocumentCategory
-import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.scanner.labelRes
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 /** ⋯ menu in the viewer: Move to load, and on scans the document type (same as iOS). */
 @Composable
@@ -69,6 +69,7 @@ internal fun GalleryViewerMoreMenu(onMove: (() -> Unit)?, onDocumentType: (() ->
 }
 
 /** The scan's document type: one tap picks it and closes the dialog. */
+@Suppress("MaxLineLength")
 @Composable
 internal fun DocumentTypeDialog(current: ScanDocumentCategory, onPick: (ScanDocumentCategory) -> Unit, onDismiss: () -> Unit) {
     val tc = LocalTruckColors.current
@@ -82,7 +83,11 @@ internal fun DocumentTypeDialog(current: ScanDocumentCategory, onPick: (ScanDocu
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .selectable(selected = category == current, role = Role.RadioButton, onClick = { onPick(category) })
+                            .selectable(
+                                selected = category == current,
+                                role = Role.RadioButton,
+                                onClick = { onPick(category) },
+                            )
                             .padding(horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

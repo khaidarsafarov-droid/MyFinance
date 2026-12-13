@@ -32,14 +32,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.LastBackup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 /** What the sheet shows, measured off the main thread. */
 private data class CleanupMeasure(
@@ -158,7 +158,7 @@ internal fun GalleryCleanupSheet(
                 }
             }
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.improve_done))
+                Text(stringResource(R.string.gallery_cleanup_done_button))
             }
         }
     }
@@ -168,7 +168,8 @@ internal fun GalleryCleanupSheet(
 private fun UsageRow(label: String, bytes: Long, count: Int, size: (Long) -> String) {
     val tc = LocalTruckColors.current
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = tc.TextPrimary, modifier = Modifier.weight(1f))
+        val style = MaterialTheme.typography.bodyMedium
+        Text(text = label, style = style, color = tc.TextPrimary, modifier = Modifier.weight(1f))
         Text(
             text = stringResource(R.string.gallery_cleanup_value, size(bytes), count),
             style = MaterialTheme.typography.bodyMedium,

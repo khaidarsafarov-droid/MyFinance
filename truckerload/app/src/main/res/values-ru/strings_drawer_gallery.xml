@@ -23,4 +23,5 @@
     <string name="gallery_import">Импорт с устройства</string>
     <string name="gallery_action_scan">Сканировать документ</string>
     <string name="gallery_empty_message">Сделайте фото или скан BOL, POD или рейт-конфирмейшена — он появится здесь, разложенный по грузам.</string>
+    <string name="gallery_cleanup_done_button">Готово</string>
 </resources>

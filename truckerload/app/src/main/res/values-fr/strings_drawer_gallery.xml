@@ -23,4 +23,5 @@
     <string name="gallery_import">Importer depuis l\'appareil</string>
     <string name="gallery_action_scan">Scanner un document</string>
     <string name="gallery_empty_message">Prenez une photo ou scannez un BOL, POD ou confirmation de tarif. Il apparaît ici, classé par chargement.</string>
+    <string name="gallery_cleanup_done_button">Terminé</string>
 </resources>

@@ -23,4 +23,5 @@
     <string name="gallery_import">Importar del dispositivo</string>
     <string name="gallery_action_scan">Escanear documento</string>
     <string name="gallery_empty_message">Haz una foto o escanea un BOL, POD o confirmación de tarifa. Aparece aquí, ordenado por carga.</string>
+    <string name="gallery_cleanup_done_button">Listo</string>
 </resources>
