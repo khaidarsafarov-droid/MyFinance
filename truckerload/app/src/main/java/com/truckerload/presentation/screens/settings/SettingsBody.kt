@@ -14,8 +14,10 @@ import com.truckerload.data.preferences.AppThemeMode
 import com.truckerload.presentation.icons.AppIcons
 
 @Composable
+@Suppress("LongMethod")
 internal fun SettingsBody(
     csvMark: SettingsPremiumMark,
+    csvSubtitle: String,
     telegramMark: SettingsPremiumMark,
     telegramSubtitle: String,
     languageValue: String,
@@ -53,10 +55,11 @@ internal fun SettingsBody(
             SettingsNavRow(
                 icon = AppIcons.TableChart,
                 title = stringResource(R.string.export_csv),
-                subtitle = stringResource(R.string.settings_row_csv_subtitle),
+                subtitle = csvSubtitle,
                 mark = csvMark,
                 onClick = onCsv,
             )
+            AutoBackupSettingsRow()
         }
 
         SettingsSectionHeader(stringResource(R.string.settings_section_appearance))
@@ -66,6 +69,7 @@ internal fun SettingsBody(
                 oledDark = oledDark,
                 dynamicColor = dynamicColor,
             )
+            WidgetSettingsRow()
             AccessibilitySettingsSection(reduceMotion = reduceMotion)
             FeedbackSettingsSection(settingsViewModel = settingsViewModel)
         }

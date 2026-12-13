@@ -861,7 +861,6 @@
     <string name="settings_vibration_subtitle">Toque breve</string>
     <string name="settings_notify_missing_subtitle">Si la semana no tiene cargas</string>
     <string name="settings_notify_maint_subtitle">Servicio y recambios</string>
-    <string name="settings_biometric_subtitle">Desbloqueo con huella</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play no pudo abrir la suscripción. Entra en Play Store e inténtalo de nuevo.</string>
     <string name="premium_locked_telegram">La importación de Telegram es Premium.</string>
@@ -975,7 +974,7 @@
     <string name="telegram_export_caption">📦 Exportación de cargas de TruckoRig del %s</string>
     <string name="file_received">📥 Archivo recibido. Se restauraron %d cargas.</string>
     <string name="export_actions_title">Exportación lista</string>
-    <string name="settings_backup_desc">CSV es una hoja de cargas. Una copia completa es un archivo .json, o un .zip si incluye fotos y escaneos. Se guarda en Downloads/TruckoRig cuando Android lo permite; si no, en la carpeta privada de la app, y se muestra la ruta real al guardar.</string>
+    <string name="settings_backup_desc">Una copia completa de tu diario: un archivo .json, o .zip si incluye fotos y escaneos. Se guarda en Descargas/TruckoRig cuando Android lo permite; si no, dentro de la app. La ubicación exacta se muestra al guardar.</string>
     <string name="settings_backup_saved">Respaldo: %1$d cargas → %2$s</string>
     <string name="settings_backup_error">No se pudo crear el archivo de respaldo</string>
     <string name="settings_backup_create">Crear archivo de respaldo</string>
@@ -993,7 +992,6 @@
     <string name="settings_oled_dark_title">Negro OLED</string>
     <string name="settings_dynamic_color_title">Colores dinámicos</string>
     <string name="settings_dynamic_color_desc">Los acentos siguen el tema del sistema (Material You / One UI). El contraste verificado de la aplicación deja de aplicarse si esto está activado.</string>
-    <string name="settings_biometric_unlock_label">Desbloqueo biométrico</string>
     <string name="settings_privacy_status_granted">Permitido</string>
     <string name="settings_privacy_status_denied">No otorgado</string>
     <string name="settings_notify_missing_week">Recordatorios de la semana pasada</string>
@@ -1436,8 +1434,6 @@
     <string name="edit_load_invalid_number">Ingresa un número válido</string>
     <string name="home_delete_failed">No se pudo eliminar la carga</string>
     <string name="ocr_image_disabled">OCR está desactivado: envía el texto de la carga o el recibo</string>
-    <string name="settings_cd_export_csv">Exportar CSV</string>
-    <string name="settings_cd_export_csv_locked">Exportar CSV, requiere Premium</string>
     <string name="tax_per_diem_hint">Los días de per diem siguen tus cargas. Toca un día en el calendario para agregarlo o quitarlo.</string>
     <string name="tax_per_diem_calendar_title">Calendario de per diem</string>
     <string name="tax_per_diem_calendar_subtitle">Días en ruta: %1$d · %2$s deducible</string>

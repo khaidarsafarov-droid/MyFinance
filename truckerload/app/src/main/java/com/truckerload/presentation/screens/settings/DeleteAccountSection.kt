@@ -1,6 +1,9 @@
 package com.truckerload.presentation.screens.settings
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
@@ -12,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,6 +31,10 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.utils.BackupService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private enum class DeleteStep {
     None,
@@ -35,19 +43,23 @@ private enum class DeleteStep {
 }
 
 @Composable
+@Suppress("LongMethod")
 fun DeleteAccountSection() {
     val viewModel: DeleteAccountViewModel = hiltViewModel()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val outcome by viewModel.outcome.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
+    val showMessage = LocalSettingsMessage.current
+    val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf(DeleteStep.None) }
+    var backupBusy by remember { mutableStateOf(false) }
+    var backupFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(outcome) {
         val current = outcome ?: return@LaunchedEffect
         if (current == DeleteAccountOutcome.Succeeded) step = DeleteStep.None
-        android.widget.Toast.makeText(
-            context,
+        showMessage(
             resources.getString(
                 if (current == DeleteAccountOutcome.Succeeded) {
                     R.string.settings_delete_account_success
@@ -55,8 +67,7 @@ fun DeleteAccountSection() {
                     R.string.settings_delete_account_error
                 },
             ),
-            android.widget.Toast.LENGTH_SHORT,
-        ).show()
+        )
         viewModel.consumeOutcome()
     }
 
@@ -71,9 +82,28 @@ fun DeleteAccountSection() {
     }
     if (step == DeleteStep.Backup) {
         DeleteBackupStepDialog(
-            busy = busy,
+            busy = busy || backupBusy,
+            backupFailed = backupFailed,
+            onBackupNow = {
+                scope.launch {
+                    backupBusy = true
+                    backupFailed = false
+                    val result = withContext(Dispatchers.IO) { BackupService.createManualBackup(context) }
+                    backupBusy = false
+                    if (result == null) {
+                        backupFailed = true
+                    } else {
+                        BackupService.shareBackupFile(context, result.save.uri, result.mimeType)
+                    }
+                }
+            },
             onContinue = { step = DeleteStep.Confirm },
-            onDismiss = { if (!busy) step = DeleteStep.None },
+            onDismiss = {
+                if (!busy && !backupBusy) {
+                    step = DeleteStep.None
+                    backupFailed = false
+                }
+            },
         )
     }
     if (step == DeleteStep.Confirm) {
@@ -86,7 +116,13 @@ fun DeleteAccountSection() {
 }
 
 @Composable
-private fun DeleteBackupStepDialog(busy: Boolean, onContinue: () -> Unit, onDismiss: () -> Unit) {
+private fun DeleteBackupStepDialog(
+    busy: Boolean,
+    backupFailed: Boolean,
+    onBackupNow: () -> Unit,
+    onContinue: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val tc = LocalTruckColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -94,7 +130,22 @@ private fun DeleteBackupStepDialog(busy: Boolean, onContinue: () -> Unit, onDism
             Text(stringResource(R.string.settings_delete_backup_step_title), color = tc.TextPrimary)
         },
         text = {
-            Text(stringResource(R.string.settings_delete_backup_step_message), color = tc.TextSecondary)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.settings_delete_backup_step_message), color = tc.TextSecondary)
+                OutlinedButton(enabled = !busy, onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) {
+                    if (busy) {
+                        CircularProgressIndicator(modifier = Modifier.size(size = 18.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(width = 8.dp))
+                    }
+                    Text(stringResource(R.string.settings_delete_backup_now))
+                }
+                if (backupFailed) {
+                    Text(
+                        text = stringResource(R.string.settings_backup_error),
+                        color = LocalSemanticColors.current.danger,
+                    )
+                }
+            }
         },
         confirmButton = {
             Button(enabled = !busy, onClick = onContinue) {

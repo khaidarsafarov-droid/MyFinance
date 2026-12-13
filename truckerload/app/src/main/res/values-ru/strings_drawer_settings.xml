@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_premium_price_unavailable">Не удалось загрузить цену из Google Play</string>
+    <string name="settings_premium_retry">Повторить</string>
+    <string name="settings_auto_backup_title">Автокопия</string>
+    <string name="settings_auto_backup_on">Вкл.</string>
+    <string name="settings_auto_backup_off">Выкл. Приложение само не делает копии.</string>
+    <string name="settings_auto_backup_none">Вкл. Копии ещё нет: она появится после следующего изменения.</string>
+    <string name="settings_auto_backup_last">Вкл. Последняя копия: %1$s</string>
+    <string name="settings_app_lock_title">Блокировка приложения</string>
+    <string name="settings_app_lock_subtitle">Отпечаток, лицо или PIN телефона при открытии TruckoRig</string>
+    <string name="settings_app_lock_unavailable_title">Сначала включите блокировку экрана</string>
+    <string name="settings_app_lock_unavailable_message">Включите PIN-код, графический ключ или отпечаток в Настройках телефона → Безопасность и попробуйте снова.</string>
+    <string name="settings_delete_backup_now">Сохранить копию сейчас</string>
+    <string name="settings_widget_title">Виджет на главном экране</string>
+    <string name="settings_widget_subtitle">Недельный gross, цель, камера, сканер и дизель</string>
+    <string name="settings_widget_manual">Нажмите и удерживайте пустое место на главном экране, выберите «Виджеты» и TruckoRig.</string>
+</resources>

@@ -41,6 +41,7 @@ private const val HERO_WASH_ALPHA = 0.16f
 private const val HERO_GRID_ALPHA = 0.12f
 
 @Composable
+@Suppress("LongMethod")
 internal fun SettingsPremiumHero(
     model: SettingsPremiumHeroModel,
     showBack: Boolean,
@@ -50,6 +51,7 @@ internal fun SettingsPremiumHero(
     onPurchase: () -> Unit,
     onRestore: () -> Unit,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
     footer: @Composable () -> Unit = {},
 ) {
     val brand = LocalBrandPalette.current
@@ -139,6 +141,7 @@ internal fun SettingsPremiumHero(
             purchasing = purchasing,
             onManage = onManage,
             onPurchase = onPurchase,
+            onRetry = onRetry,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
         )
         if (SettingsPremiumState.showsRestore(model.phase)) {
@@ -240,6 +243,7 @@ private fun heroTitle(model: SettingsPremiumHeroModel): String = when (model.pha
     SettingsPremiumPhase.FREE_MONTH -> stringResource(R.string.settings_premium_trial_title)
     SettingsPremiumPhase.PAID -> stringResource(R.string.premium_subscribe_paid, model.price.orEmpty())
     SettingsPremiumPhase.UNKNOWN -> stringResource(R.string.premium_price_loading)
+    SettingsPremiumPhase.UNAVAILABLE -> stringResource(R.string.settings_premium_price_unavailable)
 }
 
 @Composable
@@ -284,6 +288,7 @@ private fun HeroAction(
     purchasing: Boolean,
     onManage: () -> Unit,
     onPurchase: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val brand = LocalBrandPalette.current
@@ -293,7 +298,9 @@ private fun HeroAction(
         SettingsPremiumPhase.FREE_MONTH -> stringResource(R.string.settings_premium_try_free)
         SettingsPremiumPhase.PAID -> stringResource(R.string.premium_subscribe_paid, model.price.orEmpty())
         SettingsPremiumPhase.UNKNOWN -> stringResource(R.string.premium_price_loading)
+        SettingsPremiumPhase.UNAVAILABLE -> stringResource(R.string.settings_premium_retry)
     }
+    val retries = SettingsPremiumState.actionRetries(model.phase)
     val gold = model.phase == SettingsPremiumPhase.FREE_MONTH || model.phase == SettingsPremiumPhase.PAID
     val container = if (gold) {
         Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd))
@@ -309,13 +316,23 @@ private fun HeroAction(
             .background(container)
             .clickable(
                 role = Role.Button,
-                enabled = !purchasing && model.phase != SettingsPremiumPhase.UNKNOWN,
-                onClick = { if (active) onManage() else onPurchase() },
+                enabled = SettingsPremiumState.actionEnabled(model.phase, purchasing),
+                onClick = {
+                    when {
+                        retries -> onRetry()
+                        active -> onManage()
+                        else -> onPurchase()
+                    }
+                },
             )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (retries) {
+            Icon(AppIcons.Refresh, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
         if (gold) {
             Icon(AppIcons.WorkspacePremium, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))

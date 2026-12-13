@@ -79,6 +79,7 @@ object BackupService {
         pendingAutoBackupJob?.cancel()
         pendingAutoBackupJob = autoBackupScope.launch {
             delay(AUTO_BACKUP_DEBOUNCE_MS)
+            if (!AutoBackupPreference.isEnabled(appContext)) return@launch
             autoBackupMutex.withLock {
                 runCatching { createAutoBackup(appContext) }
                     .onFailure { e -> logFailure(TAG, "createAutoBackup failed", e) }

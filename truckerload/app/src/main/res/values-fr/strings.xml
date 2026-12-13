@@ -855,7 +855,6 @@
     <string name="settings_vibration_subtitle">Brève vibration</string>
     <string name="settings_notify_missing_subtitle">Lorsqu\'une semaine n\'a aucun chargement</string>
     <string name="settings_notify_maint_subtitle">Entretien et remplacements</string>
-    <string name="settings_biometric_subtitle">Déverrouiller par empreinte</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play n\'a pas pu ouvrir l\'abonnement. Connectez-vous au Play Store et réessayez.</string>
     <string name="premium_locked_telegram">L\'importation Telegram fait partie de Premium.</string>
@@ -968,7 +967,7 @@
     <string name="telegram_export_caption">📦 Exportation des chargements TruckoRig du %s</string>
     <string name="file_received">📥 Fichier reçu. %d chargements restaurés.</string>
     <string name="export_actions_title">Exportation prête</string>
-    <string name="settings_backup_desc">Le CSV est une feuille des chargements. Une copie complète est un fichier .json, ou un .zip s\'il contient des photos et des scans. Le fichier est enregistré dans Downloads/TruckoRig lorsque Android le permet ; sinon dans le dossier privé de l\'application, et le vrai chemin s\'affiche après l\'enregistrement.</string>
+    <string name="settings_backup_desc">Une copie complète de votre journal : un fichier .json, ou .zip s\'il contient des photos et des scans. Elle est enregistrée dans Téléchargements/TruckoRig quand Android le permet, sinon dans l\'app. L\'emplacement exact s\'affiche après l\'enregistrement.</string>
     <string name="settings_backup_saved">Sauvegarde : %1$d chargements → %2$s</string>
     <string name="settings_backup_error">Impossible de créer le fichier de sauvegarde</string>
     <string name="settings_backup_create">Créer un fichier de sauvegarde</string>
@@ -986,7 +985,6 @@
     <string name="settings_oled_dark_title">Noir OLED</string>
     <string name="settings_dynamic_color_title">Couleurs dynamiques</string>
     <string name="settings_dynamic_color_desc">Les accents suivent le thème du système (Material You / One UI). Le contraste vérifié de l\'application ne s\'applique plus lorsque cette option est activée.</string>
-    <string name="settings_biometric_unlock_label">Déverrouillage biométrique</string>
     <string name="settings_privacy_status_granted">Autorisé</string>
     <string name="settings_privacy_status_denied">Non accordé</string>
     <string name="settings_notify_missing_week">Rappels de la semaine précédente</string>
@@ -1429,8 +1427,6 @@
     <string name="edit_load_invalid_number">Entrez un nombre valide</string>
     <string name="home_delete_failed">Impossible de supprimer le chargement</string>
     <string name="ocr_image_disabled">OCR désactivé — envoyez le texte du chargement ou du reçu</string>
-    <string name="settings_cd_export_csv">Exporter CSV</string>
-    <string name="settings_cd_export_csv_locked">Exporter CSV, nécessite Premium</string>
     <string name="tax_per_diem_hint">Les jours de per diem suivent vos chargements. Appuyez sur un jour du calendrier pour l\'ajouter ou le retirer.</string>
     <string name="tax_per_diem_calendar_title">Calendrier de per diem</string>
     <string name="tax_per_diem_calendar_subtitle">Jours en service : %1$d · %2$s déductible</string>

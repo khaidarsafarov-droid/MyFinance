@@ -18,8 +18,11 @@ enum class SettingsPremiumPhase {
     /** Play returned only a paid price. */
     PAID,
 
-    /** Offer has not loaded, or Play sent no price. */
+    /** Offer is still loading. */
     UNKNOWN,
+
+    /** Play answered (or timed out) without a price. The hero offers a retry. */
+    UNAVAILABLE,
 }
 
 data class SettingsPremiumHeroModel(val phase: SettingsPremiumPhase, val price: String?, val renews: Boolean = true)
@@ -55,11 +58,12 @@ object SettingsPremiumState {
     private fun inactiveHero(offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean) = run {
         val price = if (offerLoaded) priceText(quote) else null
         val phase = when {
+            price == null && offerLoaded -> SettingsPremiumPhase.UNAVAILABLE
             price == null -> SettingsPremiumPhase.UNKNOWN
             hasStoreTrial(quote) -> SettingsPremiumPhase.FREE_MONTH
             else -> SettingsPremiumPhase.PAID
         }
-        SettingsPremiumHeroModel(phase, if (phase == SettingsPremiumPhase.UNKNOWN) null else price, renews)
+        SettingsPremiumHeroModel(phase, price, renews)
     }
 
     private fun hasStoreTrial(quote: PremiumOfferQuote?): Boolean {
@@ -76,6 +80,13 @@ object SettingsPremiumState {
 
     /** Restore must stay available when Play has not priced the offer yet. */
     fun showsRestore(phase: SettingsPremiumPhase): Boolean = phase != SettingsPremiumPhase.ACTIVE
+
+    /** The main hero button retries the Play price lookup instead of opening the paywall. */
+    fun actionRetries(phase: SettingsPremiumPhase): Boolean = phase == SettingsPremiumPhase.UNAVAILABLE
+
+    /** The main hero button is tappable in every phase except while the price is still loading. */
+    fun actionEnabled(phase: SettingsPremiumPhase, purchasing: Boolean): Boolean =
+        !purchasing && phase != SettingsPremiumPhase.UNKNOWN
 
     fun mark(premiumRow: Boolean, unlocked: Boolean): SettingsPremiumMark = when {
         !premiumRow -> SettingsPremiumMark.NONE

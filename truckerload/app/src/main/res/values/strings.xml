@@ -854,7 +854,6 @@
     <string name="settings_vibration_subtitle">Short haptic tap</string>
     <string name="settings_notify_missing_subtitle">When a week has no loads</string>
     <string name="settings_notify_maint_subtitle">Service and replacements</string>
-    <string name="settings_biometric_subtitle">Unlock with fingerprint</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play could not open the subscription. Sign in to the Play Store and try again.</string>
     <string name="premium_locked_telegram">Telegram import is part of Premium.</string>
@@ -965,7 +964,7 @@
     <string name="telegram_export_caption">📦 TruckoRig load export from %s</string>
     <string name="file_received">📥 File received. Restored %d loads.</string>
     <string name="export_actions_title">Export ready</string>
-    <string name="settings_backup_desc">CSV is a spreadsheet of loads. A full copy is a .json file, or a .zip if it includes photos and scans. It is saved to Downloads/TruckoRig when Android allows it; otherwise it is saved in the app private folder, and the real path is shown after you save.</string>
+    <string name="settings_backup_desc">A full copy of your journal: a .json file, or a .zip if it includes photos and scans. It is saved to Downloads/TruckoRig when Android allows it, otherwise inside the app. The exact place is shown after saving.</string>
     <string name="settings_backup_saved">Backup: %1$d loads → %2$s</string>
     <string name="settings_backup_error">Could not create backup file</string>
     <string name="settings_backup_create">Create backup file</string>
@@ -983,7 +982,6 @@
     <string name="settings_oled_dark_title">OLED black</string>
     <string name="settings_dynamic_color_title">Dynamic colors</string>
     <string name="settings_dynamic_color_desc">Accents follow the system theme (Material You / One UI). The app\'s checked contrast no longer applies when this is on.</string>
-    <string name="settings_biometric_unlock_label">Biometric unlock</string>
     <string name="settings_privacy_status_granted">Allowed</string>
     <string name="settings_privacy_status_denied">Not granted</string>
     <string name="settings_notify_missing_week">Last-week reminders</string>
@@ -1426,8 +1424,6 @@
     <string name="edit_load_invalid_number">Enter a valid number</string>
     <string name="home_delete_failed">Could not delete load</string>
     <string name="ocr_image_disabled">OCR is disabled — send load or receipt text</string>
-    <string name="settings_cd_export_csv">Export CSV</string>
-    <string name="settings_cd_export_csv_locked">Export CSV, requires Premium</string>
     <string name="tax_per_diem_hint">Per-diem days follow your loads. Tap a day on the calendar to add or remove it.</string>
     <string name="tax_per_diem_calendar_title">Per-diem calendar</string>
     <string name="tax_per_diem_calendar_subtitle">On-duty days: %1$d · %2$s deductible</string>

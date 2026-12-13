@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +44,7 @@ import com.truckerload.presentation.utils.TabletCenteredContent
 import com.truckerload.presentation.utils.useNavigationRail
 import com.truckerload.sync.LoadAlarmTimeFormat
 import com.truckerload.utils.AppLanguageManager
+import kotlinx.coroutines.launch
 import java.text.DateFormatSymbols
 
 @Composable
@@ -77,6 +82,12 @@ fun SettingsScreen(
     var paywallFor by remember { mutableStateOf<PremiumFeature?>(null) }
     val telegramChatId by settingsViewModel.telegramChatId.collectAsStateWithLifecycle()
     val telegramHasToken by settingsViewModel.telegramHasToken.collectAsStateWithLifecycle()
+    val exportState by settingsViewModel.exportState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val messageScope = rememberCoroutineScope()
+    val showMessage: (String) -> Unit = remember(snackbarHostState, messageScope) {
+        { message -> messageScope.launch { snackbarHostState.showSnackbar(message, withDismissAction = true) } }
+    }
     LaunchedEffect(detail) { settingsViewModel.refreshTelegramToken() }
     val telegramSubtitle = stringResource(
         TelegramRowStatus.subtitleRes(
@@ -147,72 +158,87 @@ fun SettingsScreen(
         if (premium.allows(feature)) detail = detailWhenUnlocked else paywallFor = feature
     }
 
-    Scaffold(
-        containerColor = page,
-        contentWindowInsets = if (tablet) WindowInsets.safeDrawing else WindowInsets(0),
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(page)
-                .padding(padding)
-                .verticalContentScroll(),
-        ) {
-            SettingsPremiumHeroHost(
-                showBack = showBack && !tablet,
-                onBack = onBack,
-            )
-            AnimatedVisibility(
-                visible = cardsShown,
-                enter = screenEnterAnimation(motionReduced),
+    CompositionLocalProvider(LocalSettingsMessage provides showMessage) {
+        Scaffold(
+            containerColor = page,
+            contentWindowInsets = if (tablet) WindowInsets.safeDrawing else WindowInsets(0),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(page)
+                    .padding(padding)
+                    .verticalContentScroll(),
             ) {
-                TabletCenteredContent {
-                    SettingsBody(
-                        csvMark = SettingsPremiumState.mark(true, premium.allows(PremiumFeature.EXPORT)),
-                        telegramMark = SettingsPremiumState.mark(true, premium.allows(PremiumFeature.TELEGRAM)),
-                        telegramSubtitle = telegramSubtitle,
-                        languageValue = languageValue,
-                        unitsValue = unitsValue,
-                        weekValue = weekValue,
-                        rpmSubtitle = rpmSubtitle,
-                        quietValue = quietValue,
-                        themeMode = themeMode,
-                        oledDark = oledDark,
-                        dynamicColor = dynamicColor,
-                        reduceMotion = reduceMotion,
-                        notifyMissingWeek = notifyMissingWeek,
-                        notifyMaintenance = notifyMaintenance,
-                        settingsViewModel = settingsViewModel,
-                        onBackup = { detail = SettingsDetail.DATA },
-                        onCsv = { openPremium(PremiumFeature.EXPORT, SettingsDetail.DATA) },
-                        onLanguage = onOpenLanguage,
-                        onUnits = onOpenUnits,
-                        onWeek = { detail = SettingsDetail.WEEK },
-                        onRpm = { detail = SettingsDetail.RPM },
-                        onTelegram = { openPremium(PremiumFeature.TELEGRAM, SettingsDetail.TELEGRAM) },
-                        onQuiet = { detail = SettingsDetail.QUIET },
-                        onPrivacy = { detail = SettingsDetail.PRIVACY },
-                    )
+                SettingsPremiumHeroHost(
+                    showBack = showBack && !tablet,
+                    onBack = onBack,
+                )
+                AnimatedVisibility(
+                    visible = cardsShown,
+                    enter = screenEnterAnimation(motionReduced),
+                ) {
+                    TabletCenteredContent {
+                        SettingsBody(
+                            csvMark = SettingsPremiumState.mark(true, premium.allows(PremiumFeature.EXPORT)),
+                            csvSubtitle = stringResource(
+                                if (exportState is SettingsViewModel.ExportState.Loading) {
+                                    R.string.exporting_loads
+                                } else {
+                                    R.string.settings_row_csv_subtitle
+                                },
+                            ),
+                            telegramMark = SettingsPremiumState.mark(true, premium.allows(PremiumFeature.TELEGRAM)),
+                            telegramSubtitle = telegramSubtitle,
+                            languageValue = languageValue,
+                            unitsValue = unitsValue,
+                            weekValue = weekValue,
+                            rpmSubtitle = rpmSubtitle,
+                            quietValue = quietValue,
+                            themeMode = themeMode,
+                            oledDark = oledDark,
+                            dynamicColor = dynamicColor,
+                            reduceMotion = reduceMotion,
+                            notifyMissingWeek = notifyMissingWeek,
+                            notifyMaintenance = notifyMaintenance,
+                            settingsViewModel = settingsViewModel,
+                            onBackup = { detail = SettingsDetail.DATA },
+                            onCsv = {
+                                when {
+                                    !premium.allows(PremiumFeature.EXPORT) -> paywallFor = PremiumFeature.EXPORT
+                                    exportState !is SettingsViewModel.ExportState.Loading -> settingsViewModel.exportCsv()
+                                }
+                            },
+                            onLanguage = onOpenLanguage,
+                            onUnits = onOpenUnits,
+                            onWeek = { detail = SettingsDetail.WEEK },
+                            onRpm = { detail = SettingsDetail.RPM },
+                            onTelegram = { openPremium(PremiumFeature.TELEGRAM, SettingsDetail.TELEGRAM) },
+                            onQuiet = { detail = SettingsDetail.QUIET },
+                            onPrivacy = { detail = SettingsDetail.PRIVACY },
+                        )
+                    }
                 }
+                Spacer(Modifier.height(if (tablet) 24.dp else 16.dp))
             }
-            Spacer(Modifier.height(if (tablet) 24.dp else 16.dp))
         }
-    }
 
-    detail?.let { open ->
-        SettingsDetailSheet(
-            detail = open,
-            loadsStart = loadWeekStartDay,
-            dieselStart = dieselWeekStartDay,
-            quietHoursEnabled = quietHoursEnabled,
-            quietHoursStart = quietHoursStart,
-            quietHoursEnd = quietHoursEnd,
-            settingsViewModel = settingsViewModel,
-            onOpenPrivacy = onOpenPrivacy,
-            onDismiss = { detail = null },
-        )
-    }
-    paywallFor?.let { feature ->
-        PremiumPaywallOverlay(feature = feature, onDismiss = { paywallFor = null })
+        detail?.let { open ->
+            SettingsDetailSheet(
+                detail = open,
+                loadsStart = loadWeekStartDay,
+                dieselStart = dieselWeekStartDay,
+                quietHoursEnabled = quietHoursEnabled,
+                quietHoursStart = quietHoursStart,
+                quietHoursEnd = quietHoursEnd,
+                onOpenPrivacy = onOpenPrivacy,
+                onDismiss = { detail = null },
+            )
+        }
+        paywallFor?.let { feature ->
+            PremiumPaywallOverlay(feature = feature, onDismiss = { paywallFor = null })
+        }
+        SettingsCsvExportResult(settingsViewModel = settingsViewModel)
     }
 }

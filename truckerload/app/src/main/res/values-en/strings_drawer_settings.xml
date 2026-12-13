@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_premium_price_unavailable">Couldn\'t load the Google Play price</string>
+    <string name="settings_premium_retry">Try again</string>
+    <string name="settings_auto_backup_title">Auto backup</string>
+    <string name="settings_auto_backup_on">On</string>
+    <string name="settings_auto_backup_off">Off. The app does not keep its own copies.</string>
+    <string name="settings_auto_backup_none">On. No copy yet: one is saved after your next change.</string>
+    <string name="settings_auto_backup_last">On. Last copy: %1$s</string>
+    <string name="settings_app_lock_title">App lock</string>
+    <string name="settings_app_lock_subtitle">Fingerprint, face, or phone PIN when you open TruckoRig</string>
+    <string name="settings_app_lock_unavailable_title">Set a screen lock first</string>
+    <string name="settings_app_lock_unavailable_message">Turn on a PIN, pattern, or fingerprint in phone Settings → Security, then try again.</string>
+    <string name="settings_delete_backup_now">Save a backup now</string>
+    <string name="settings_widget_title">Home-screen widget</string>
+    <string name="settings_widget_subtitle">Weekly gross, goal, camera, scanner, and diesel</string>
+    <string name="settings_widget_manual">Long-press an empty spot on the home screen, tap Widgets, and pick TruckoRig.</string>
+</resources>

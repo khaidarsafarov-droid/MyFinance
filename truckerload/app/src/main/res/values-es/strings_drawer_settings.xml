@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_premium_price_unavailable">No se pudo cargar el precio de Google Play</string>
+    <string name="settings_premium_retry">Reintentar</string>
+    <string name="settings_auto_backup_title">Copia automática</string>
+    <string name="settings_auto_backup_on">Activada</string>
+    <string name="settings_auto_backup_off">Desactivada. La app no guarda copias propias.</string>
+    <string name="settings_auto_backup_none">Activada. Aún no hay copia: se guarda tras tu próximo cambio.</string>
+    <string name="settings_auto_backup_last">Activada. Última copia: %1$s</string>
+    <string name="settings_app_lock_title">Bloqueo de la app</string>
+    <string name="settings_app_lock_subtitle">Huella, rostro o PIN del teléfono al abrir TruckoRig</string>
+    <string name="settings_app_lock_unavailable_title">Primero activa un bloqueo de pantalla</string>
+    <string name="settings_app_lock_unavailable_message">Activa un PIN, patrón o huella en Ajustes del teléfono → Seguridad y vuelve a intentarlo.</string>
+    <string name="settings_delete_backup_now">Guardar copia ahora</string>
+    <string name="settings_widget_title">Widget de la pantalla de inicio</string>
+    <string name="settings_widget_subtitle">Bruto semanal, meta, cámara, escáner y diésel</string>
+    <string name="settings_widget_manual">Mantén pulsado un espacio vacío de la pantalla de inicio, toca Widgets y elige TruckoRig.</string>
+</resources>

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
@@ -20,12 +21,14 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.FlashAuto
 import androidx.compose.material.icons.filled.FlashOff
@@ -35,6 +38,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.LocationOn
@@ -63,6 +67,7 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.outlined.BarChart as BarChartOutlinedIcon
 import androidx.compose.material.icons.outlined.Flag as FlagOutlinedIcon
@@ -83,7 +88,7 @@ object AppIcons {
     val AttachFile = Icons.Filled.Add
     val Backup = Icons.Filled.Refresh
     val BarChart = Icons.AutoMirrored.Filled.List
-    val BrightnessAuto = Icons.Filled.Settings
+    val BrightnessAuto = Icons.Filled.BrightnessAuto
     val Build = Icons.Filled.Build
     val CalendarMonth = Icons.Filled.DateRange
     val CameraAlt = Icons.Filled.CameraAlt
@@ -97,7 +102,7 @@ object AppIcons {
     val Cloud = Icons.Filled.Share
     val CloudUpload = Icons.Filled.Share
     val ContentPaste = Icons.Filled.Add
-    val DarkMode = Icons.Filled.Settings
+    val DarkMode = Icons.Filled.DarkMode
     val DateRange = Icons.Filled.DateRange
     val Delete = Icons.Filled.Delete
     val DeleteForever = Icons.Filled.Delete
@@ -123,7 +128,7 @@ object AppIcons {
     val Insights = Icons.Filled.BarChart
     val InsightsOutlined = Icons.Outlined.BarChartOutlinedIcon
     val Info = Icons.Filled.Info
-    val LightMode = Icons.Filled.Settings
+    val LightMode = Icons.Filled.LightMode
     val LocalGasStation = Icons.Filled.LocalGasStation
     val LocalShipping = Icons.Filled.LocalShipping
     val LocalShippingOutlined = Icons.Outlined.LocalShippingOutlinedIcon
@@ -141,6 +146,7 @@ object AppIcons {
     val PhoneVibrate = Icons.Filled.Vibration
     val Payments = Icons.Filled.Payments
     val Warning = Icons.Filled.Warning
+    val Widgets = Icons.Filled.Widgets
     val Person = Icons.Filled.Person
     val PersonOutlined = Icons.Outlined.PersonOutlinedIcon
     val Photo = Icons.Filled.Photo
@@ -174,5 +180,5 @@ object AppIcons {
 
     // Settings / accessibility
     val AccessibilityNew = Icons.Filled.Settings
-    val Fingerprint = Icons.Filled.Lock
+    val Fingerprint = Icons.Filled.Fingerprint
 }
