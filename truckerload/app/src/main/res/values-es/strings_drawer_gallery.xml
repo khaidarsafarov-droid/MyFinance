@@ -12,7 +12,7 @@
     <string name="gallery_clean_up">Limpiar</string>
     <string name="gallery_cleanup_storage_title">Espacio en este dispositivo</string>
     <string name="gallery_cleanup_total">Total</string>
-    <string name="gallery_cleanup_value">%1$s · %2$d archivos</string>
+    <string name="gallery_cleanup_value">%1$s · archivos: %2$d</string>
     <string name="gallery_cleanup_backup_first">No hay copia de seguridad en los últimos 7 días. Haz una en Ajustes → Exportar y copia antes de borrar.</string>
     <string name="gallery_cleanup_old">Borrar archivos de más de 12 meses (%1$d, %2$s)</string>
     <string name="gallery_cleanup_hint">Los archivos se quitan de sus cargas y de este dispositivo. Las cargas se quedan.</string>

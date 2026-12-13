@@ -12,7 +12,7 @@
     <string name="gallery_clean_up">Nettoyer</string>
     <string name="gallery_cleanup_storage_title">Espace sur cet appareil</string>
     <string name="gallery_cleanup_total">Total</string>
-    <string name="gallery_cleanup_value">%1$s · %2$d fichiers</string>
+    <string name="gallery_cleanup_value">%1$s · fichiers : %2$d</string>
     <string name="gallery_cleanup_backup_first">Aucune sauvegarde ces 7 derniers jours. Faites-en une dans Réglages → Export et sauvegarde avant de supprimer.</string>
     <string name="gallery_cleanup_old">Supprimer les fichiers de plus de 12 mois (%1$d, %2$s)</string>
     <string name="gallery_cleanup_hint">Les fichiers sont retirés de leurs chargements et de cet appareil. Les chargements restent.</string>
