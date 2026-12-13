@@ -34,8 +34,11 @@ internal fun AutoBackupSettingsRow(modifier: Modifier = Modifier) {
     }
     val subtitle = when (val status = AutoBackupStatus.resolve(enabled, lookup.done, lookup.newestMillis)) {
         AutoBackupStatus.On -> stringResource(R.string.settings_auto_backup_on)
+
         AutoBackupStatus.Off -> stringResource(R.string.settings_auto_backup_off)
+
         AutoBackupStatus.NoCopyYet -> stringResource(R.string.settings_auto_backup_none)
+
         is AutoBackupStatus.LastCopy -> stringResource(
             R.string.settings_auto_backup_last,
             AutoBackupStatus.formatTime(status.millis, locale),

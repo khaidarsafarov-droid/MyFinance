@@ -50,18 +50,23 @@ internal fun SettingsDetailSheet(
         ) {
             when (detail) {
                 SettingsDetail.DATA -> SettingsDataSection()
+
                 SettingsDetail.WEEK -> WeekStartSettingsSection(
                     loadsStart = loadsStart,
                     dieselStart = dieselStart,
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
+
                 SettingsDetail.RPM -> SettingsRpmForm()
+
                 SettingsDetail.TELEGRAM -> TelegramSettingsSection()
+
                 SettingsDetail.QUIET -> QuietHoursEditor(
                     quietHoursEnabled = quietHoursEnabled,
                     quietHoursStart = quietHoursStart,
                     quietHoursEnd = quietHoursEnd,
                 )
+
                 SettingsDetail.PRIVACY -> PrivacySettingsSection(
                     onOpenPrivacy = {
                         onDismiss()

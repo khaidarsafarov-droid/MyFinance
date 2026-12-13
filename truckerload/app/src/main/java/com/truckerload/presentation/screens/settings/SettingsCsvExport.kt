@@ -38,10 +38,12 @@ internal fun SettingsCsvExportResult(settingsViewModel: SettingsViewModel) {
                 exported = state.file
                 settingsViewModel.resetExportState()
             }
+
             is SettingsViewModel.ExportState.Error -> {
                 showMessage(csvExportErrorMessage(resources, state.message))
                 settingsViewModel.resetExportState()
             }
+
             else -> Unit
         }
     }

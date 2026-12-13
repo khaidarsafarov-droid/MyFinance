@@ -85,8 +85,9 @@ object SettingsPremiumState {
     fun actionRetries(phase: SettingsPremiumPhase): Boolean = phase == SettingsPremiumPhase.UNAVAILABLE
 
     /** The main hero button is tappable in every phase except while the price is still loading. */
-    fun actionEnabled(phase: SettingsPremiumPhase, purchasing: Boolean): Boolean =
-        !purchasing && phase != SettingsPremiumPhase.UNKNOWN
+    fun actionEnabled(phase: SettingsPremiumPhase, purchasing: Boolean): Boolean {
+        return !purchasing && phase != SettingsPremiumPhase.UNKNOWN
+    }
 
     fun mark(premiumRow: Boolean, unlocked: Boolean): SettingsPremiumMark = when {
         !premiumRow -> SettingsPremiumMark.NONE
