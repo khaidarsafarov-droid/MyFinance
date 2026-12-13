@@ -205,9 +205,10 @@ fun SettingsScreen(
                             settingsViewModel = settingsViewModel,
                             onBackup = { detail = SettingsDetail.DATA },
                             onCsv = {
+                                val exporting = exportState is SettingsViewModel.ExportState.Loading
                                 when {
                                     !premium.allows(PremiumFeature.EXPORT) -> paywallFor = PremiumFeature.EXPORT
-                                    exportState !is SettingsViewModel.ExportState.Loading -> settingsViewModel.exportCsv()
+                                    !exporting -> settingsViewModel.exportCsv()
                                 }
                             },
                             onLanguage = onOpenLanguage,

@@ -121,7 +121,11 @@ fun SettingsDataSection() {
                         val message = if (result.emptyJournal) {
                             resources.getString(R.string.settings_backup_saved_empty, result.save.displayPath)
                         } else {
-                            resources.getString(R.string.settings_backup_saved, result.loadCount, result.save.displayPath)
+                            resources.getString(
+                                R.string.settings_backup_saved,
+                                result.loadCount,
+                                result.save.displayPath,
+                            )
                         }
                         DataSheetNotice(message, error = false)
                     }

@@ -33,8 +33,9 @@ internal fun WidgetSettingsRow(modifier: Modifier = Modifier) {
 /** Asks the launcher to pin the wide widget. False when the launcher cannot do it. */
 internal fun requestWidgetPin(context: Context): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
-    val manager = context.getSystemService(AppWidgetManager::class.java) ?: return false
-    if (!manager.isRequestPinAppWidgetSupported) return false
+    val manager = context.getSystemService(AppWidgetManager::class.java)
     val provider = ComponentName(context, OneUiWideGlanceReceiver::class.java)
-    return runCatching { manager.requestPinAppWidget(provider, null, null) }.getOrDefault(false)
+    return manager != null &&
+        manager.isRequestPinAppWidgetSupported &&
+        runCatching { manager.requestPinAppWidget(provider, null, null) }.getOrDefault(false)
 }

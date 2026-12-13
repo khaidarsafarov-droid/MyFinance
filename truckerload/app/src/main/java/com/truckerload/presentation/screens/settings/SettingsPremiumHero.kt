@@ -283,6 +283,15 @@ private fun FeatureGrid(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun heroActionLabel(model: SettingsPremiumHeroModel): String = when (model.phase) {
+    SettingsPremiumPhase.ACTIVE -> stringResource(R.string.settings_premium_manage_short)
+    SettingsPremiumPhase.FREE_MONTH -> stringResource(R.string.settings_premium_try_free)
+    SettingsPremiumPhase.PAID -> stringResource(R.string.premium_subscribe_paid, model.price.orEmpty())
+    SettingsPremiumPhase.UNKNOWN -> stringResource(R.string.premium_price_loading)
+    SettingsPremiumPhase.UNAVAILABLE -> stringResource(R.string.settings_premium_retry)
+}
+
+@Composable
 private fun HeroAction(
     model: SettingsPremiumHeroModel,
     purchasing: Boolean,
@@ -293,13 +302,7 @@ private fun HeroAction(
 ) {
     val brand = LocalBrandPalette.current
     val active = model.phase == SettingsPremiumPhase.ACTIVE
-    val label = when (model.phase) {
-        SettingsPremiumPhase.ACTIVE -> stringResource(R.string.settings_premium_manage_short)
-        SettingsPremiumPhase.FREE_MONTH -> stringResource(R.string.settings_premium_try_free)
-        SettingsPremiumPhase.PAID -> stringResource(R.string.premium_subscribe_paid, model.price.orEmpty())
-        SettingsPremiumPhase.UNKNOWN -> stringResource(R.string.premium_price_loading)
-        SettingsPremiumPhase.UNAVAILABLE -> stringResource(R.string.settings_premium_retry)
-    }
+    val label = heroActionLabel(model)
     val retries = SettingsPremiumState.actionRetries(model.phase)
     val gold = model.phase == SettingsPremiumPhase.FREE_MONTH || model.phase == SettingsPremiumPhase.PAID
     val container = if (gold) {
