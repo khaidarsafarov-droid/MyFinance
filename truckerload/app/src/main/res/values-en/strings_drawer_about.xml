@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="improve_diagnostics_note">The app version, Android version, and phone model are added to help us answer faster.</string>
+    <string name="improve_no_mail_title">No mail app found</string>
+    <string name="improve_no_mail_body">Send your message to %1$s from any app: copy the text or share it.</string>
+    <string name="improve_copy_text">Copy text</string>
+    <string name="improve_share_text">Share</string>
+    <string name="improve_share_failed">No app can share this text.</string>
+    <string name="improve_mail_opened_title">Your mail app was opened</string>
+    <string name="improve_mail_opened_body">If you tapped Send there, thank you! Your message helps make the app better for drivers. If you didn\'t, your text is still here.</string>
+    <string name="improve_done">Done</string>
+    <string name="improve_edit_again">Edit message</string>
+    <string name="about_support">Support</string>
+    <string name="about_privacy_policy">Privacy Policy</string>
+    <string name="about_terms_of_use">Terms of Use</string>
+    <string name="about_licenses">Open-source licenses</string>
+    <string name="about_licenses_missing">The license text is not in this build.</string>
+    <string name="about_link_failed">No app can open this link.</string>
+    <string name="about_no_mail_app">No mail app found. Write to %1$s from any email app.</string>
+    <string name="about_guide_heading">How to use</string>
+    <string name="about_guide_search_hint">Search the guide (dispute, tax, backup…)</string>
+    <string name="about_guide_search_clear">Clear search</string>
+    <string name="about_guide_no_results">Nothing found. Try another word.</string>
+    <string name="about_guide_expanded">Expanded</string>
+    <string name="about_guide_collapsed">Collapsed</string>
+</resources>

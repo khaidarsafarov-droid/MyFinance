@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="improve_diagnostics_note">Версия приложения, версия Android и модель телефона добавятся сами, чтобы мы быстрее ответили.</string>
+    <string name="improve_no_mail_title">Почтовое приложение не найдено</string>
+    <string name="improve_no_mail_body">Отправьте сообщение на %1$s из любого приложения: скопируйте текст или поделитесь им.</string>
+    <string name="improve_copy_text">Скопировать текст</string>
+    <string name="improve_share_text">Поделиться</string>
+    <string name="improve_share_failed">Нет приложения, чтобы поделиться текстом.</string>
+    <string name="improve_mail_opened_title">Почта открыта</string>
+    <string name="improve_mail_opened_body">Если вы нажали «Отправить», спасибо! Ваше сообщение помогает делать приложение лучше для водителей. Если нет, текст остался здесь.</string>
+    <string name="improve_done">Готово</string>
+    <string name="improve_edit_again">Изменить сообщение</string>
+    <string name="about_support">Поддержка</string>
+    <string name="about_privacy_policy">Политика конфиденциальности</string>
+    <string name="about_terms_of_use">Условия использования</string>
+    <string name="about_licenses">Лицензии открытого ПО</string>
+    <string name="about_licenses_missing">В этой сборке нет текста лицензий.</string>
+    <string name="about_link_failed">Нет приложения, чтобы открыть ссылку.</string>
+    <string name="about_no_mail_app">Почтовое приложение не найдено. Напишите на %1$s из любой почты.</string>
+    <string name="about_guide_heading">Как пользоваться</string>
+    <string name="about_guide_search_hint">Поиск по справке (диспут, налоги, бэкап…)</string>
+    <string name="about_guide_search_clear">Очистить поиск</string>
+    <string name="about_guide_no_results">Ничего не найдено. Попробуйте другое слово.</string>
+    <string name="about_guide_expanded">Развёрнуто</string>
+    <string name="about_guide_collapsed">Свёрнуто</string>
+</resources>

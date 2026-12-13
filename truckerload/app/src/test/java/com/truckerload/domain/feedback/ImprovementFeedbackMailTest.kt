@@ -32,7 +32,7 @@ class ImprovementFeedbackMailTest {
             topicLine = "Topic:",
         )!!
 
-        assertEquals("Truckorig@gmail.com", draft.to)
+        assertEquals("truckorig@gmail.com", draft.to)
         assertEquals("[TruckoRig] Does not work", draft.subject)
         assertTrue(draft.body.contains("Topic: Does not work"))
         assertTrue(draft.body.contains("Diesel save button does nothing"))
@@ -48,10 +48,57 @@ class ImprovementFeedbackMailTest {
             body = "Please add DEF tracking",
         )
         val uri = ImprovementFeedbackMail.mailtoUriString(draft)
-        assertTrue(uri.startsWith("mailto:Truckorig@gmail.com?"))
+        assertTrue(uri.startsWith("mailto:truckorig@gmail.com?"))
         assertTrue(uri.contains("subject="))
         assertTrue(uri.contains("Need%20to%20add") || uri.contains("Need+to+add"))
         assertTrue(uri.contains("body="))
         assertTrue(uri.contains("DEF"))
+    }
+
+    @Test
+    fun supportAddress_isLowercaseLikeIos() {
+        assertEquals("truckorig@gmail.com", ImprovementFeedbackMail.SUPPORT_EMAIL)
+    }
+
+    @Test
+    fun compose_appendsDeviceModelWhenKnown() {
+        val draft = ImprovementFeedbackMail.compose(
+            topic = ImprovementFeedbackMail.Topic.IMPROVE,
+            message = "Bigger buttons",
+            topicLabel = "Improve",
+            appVersion = "2.0 (120)",
+            androidRelease = "15 (API 35)",
+            topicLine = "Topic:",
+            deviceModel = "Samsung SM-S918U",
+        )!!
+        assertTrue(draft.body.endsWith("Samsung SM-S918U"))
+        assertTrue(draft.body.contains("Android 15 (API 35)"))
+    }
+
+    @Test
+    fun compose_withoutDeviceModel_hasNoTrailingBlankLine() {
+        val draft = ImprovementFeedbackMail.compose(
+            topic = ImprovementFeedbackMail.Topic.WORKS,
+            message = "All good",
+            topicLabel = "Works",
+            appVersion = "2.0 (120)",
+            androidRelease = "14",
+            topicLine = "Topic:",
+        )!!
+        assertTrue(draft.body.endsWith("Android 14"))
+    }
+
+    @Test
+    fun deviceModel_doesNotRepeatTheMaker() {
+        assertEquals("Samsung SM-S918U", ImprovementFeedbackMail.deviceModel("samsung", "SM-S918U"))
+        assertEquals("Google Pixel 8", ImprovementFeedbackMail.deviceModel("Google", "Pixel 8"))
+        assertEquals("motorola edge", ImprovementFeedbackMail.deviceModel("motorola", "motorola edge"))
+        assertEquals("Xiaomi", ImprovementFeedbackMail.deviceModel("xiaomi", ""))
+    }
+
+    @Test
+    fun plainText_startsWithAddressThenSubjectThenBody() {
+        val draft = ImprovementFeedbackMail.Draft("truckorig@gmail.com", "[TruckoRig] Works", "Hello")
+        assertEquals("truckorig@gmail.com\n[TruckoRig] Works\n\nHello", ImprovementFeedbackMail.plainText(draft))
     }
 }

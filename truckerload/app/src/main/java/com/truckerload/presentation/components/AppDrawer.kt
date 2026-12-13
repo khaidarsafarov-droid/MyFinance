@@ -93,13 +93,13 @@ fun AppDrawerContent(
             DrawerSectionLabel(stringResource(R.string.drawer_section_data_entry))
             drawerEntry(DrawerDestination.CAMERA, R.string.camera, currentRoute, onNavigate, onClose)
             drawerEntry(DrawerDestination.SCANNER, R.string.scanner, currentRoute, onNavigate, onClose)
+            drawerEntry(DrawerDestination.DOCUMENTS, R.string.drawer_documents, currentRoute, onNavigate, onClose)
 
             DrawerSectionLabel(stringResource(R.string.drawer_section_maintenance))
             drawerEntry(DrawerDestination.MAINTENANCE, R.string.maintenance_title, currentRoute, onNavigate, onClose)
 
             DrawerSectionLabel(stringResource(R.string.drawer_section_app))
             drawerEntry(DrawerDestination.SETTINGS, R.string.nav_settings, currentRoute, onNavigate, onClose)
-            drawerEntry(DrawerDestination.DOCUMENTS, R.string.drawer_documents, currentRoute, onNavigate, onClose)
             drawerEntry(DrawerDestination.IMPROVE, R.string.drawer_improve, currentRoute, onNavigate, onClose)
             drawerEntry(DrawerDestination.ABOUT, R.string.drawer_about, currentRoute, onNavigate, onClose)
             }

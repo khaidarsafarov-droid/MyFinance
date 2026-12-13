@@ -10,8 +10,11 @@ import com.truckerload.R
 import com.truckerload.domain.feedback.ImprovementFeedbackMail
 
 enum class ImprovementFeedbackSendResult {
+    /** A mail app (or the mail chooser) was opened. Whether the driver tapped Send is unknown. */
     OPENED_EMAIL,
-    COPIED_FALLBACK,
+
+    /** No app on the phone handles email. The screen offers Copy text and Share instead. */
+    NO_EMAIL_APP,
 }
 
 object ImprovementFeedbackSender {
@@ -23,32 +26,50 @@ object ImprovementFeedbackSender {
             putExtra(Intent.EXTRA_TEXT, draft.body)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        if (mailto.resolveActivity(context.packageManager) != null) {
-            context.startActivity(mailto)
+        if (mailto.resolveActivity(context.packageManager) != null && start(context, mailto)) {
             return ImprovementFeedbackSendResult.OPENED_EMAIL
         }
-        val chooser = Intent(Intent.ACTION_SEND).apply {
+        val rfc822 = Intent(Intent.ACTION_SEND).apply {
             type = "message/rfc822"
             putExtra(Intent.EXTRA_EMAIL, arrayOf(draft.to))
             putExtra(Intent.EXTRA_SUBJECT, draft.subject)
             putExtra(Intent.EXTRA_TEXT, draft.body)
         }
-        return try {
-            context.startActivity(
-                Intent.createChooser(chooser, context.getString(R.string.improve_send)).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                },
-            )
-            ImprovementFeedbackSendResult.OPENED_EMAIL
-        } catch (_: ActivityNotFoundException) {
-            copyDraft(context, draft)
-            ImprovementFeedbackSendResult.COPIED_FALLBACK
+        val hasMailApp = context.packageManager.queryIntentActivities(rfc822, 0).isNotEmpty()
+        if (hasMailApp) {
+            val chooser = Intent.createChooser(rfc822, context.getString(R.string.improve_send)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            if (start(context, chooser)) return ImprovementFeedbackSendResult.OPENED_EMAIL
         }
+        return ImprovementFeedbackSendResult.NO_EMAIL_APP
     }
 
-    private fun copyDraft(context: Context, draft: ImprovementFeedbackMail.Draft) {
+    /** Puts the address, subject and body on the clipboard. Only on an explicit "Copy text" tap. */
+    fun copyDraft(context: Context, draft: ImprovementFeedbackMail.Draft) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val text = "${draft.to}\n${draft.subject}\n\n${draft.body}"
-        clipboard.setPrimaryClip(ClipData.newPlainText(BrandConstants.DISPLAY_NAME, text))
+        clipboard.setPrimaryClip(ClipData.newPlainText(BrandConstants.DISPLAY_NAME, ImprovementFeedbackMail.plainText(draft)))
+    }
+
+    /** Plain-text share sheet (messengers, web mail in a browser, notes). False when nothing can take it. */
+    fun shareDraft(context: Context, draft: ImprovementFeedbackMail.Draft): Boolean {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, draft.subject)
+            putExtra(Intent.EXTRA_TEXT, ImprovementFeedbackMail.plainText(draft))
+        }
+        val chooser = Intent.createChooser(send, context.getString(R.string.improve_share_text)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        return start(context, chooser)
+    }
+
+    private fun start(context: Context, intent: Intent): Boolean = try {
+        context.startActivity(intent)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
     }
 }

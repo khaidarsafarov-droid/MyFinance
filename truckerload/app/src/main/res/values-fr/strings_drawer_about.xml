@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="improve_diagnostics_note">La version de l\'app, la version d\'Android et le modèle du téléphone sont ajoutés pour vous répondre plus vite.</string>
+    <string name="improve_no_mail_title">Aucune app de courriel trouvée</string>
+    <string name="improve_no_mail_body">Envoyez votre message à %1$s depuis n\'importe quelle app : copiez le texte ou partagez-le.</string>
+    <string name="improve_copy_text">Copier le texte</string>
+    <string name="improve_share_text">Partager</string>
+    <string name="improve_share_failed">Aucune app ne peut partager ce texte.</string>
+    <string name="improve_mail_opened_title">Votre messagerie a été ouverte</string>
+    <string name="improve_mail_opened_body">Si vous avez touché Envoyer, merci ! Votre message aide à améliorer l\'app pour les chauffeurs. Sinon, votre texte est toujours ici.</string>
+    <string name="improve_done">Terminé</string>
+    <string name="improve_edit_again">Modifier le message</string>
+    <string name="about_support">Assistance</string>
+    <string name="about_privacy_policy">Politique de confidentialité</string>
+    <string name="about_terms_of_use">Conditions d\'utilisation</string>
+    <string name="about_licenses">Licences open source</string>
+    <string name="about_licenses_missing">Le texte des licences n\'est pas dans cette version.</string>
+    <string name="about_link_failed">Aucune app ne peut ouvrir ce lien.</string>
+    <string name="about_no_mail_app">Aucune app de courriel trouvée. Écrivez à %1$s depuis n\'importe quelle messagerie.</string>
+    <string name="about_guide_heading">Mode d\'emploi</string>
+    <string name="about_guide_search_hint">Rechercher dans le guide (litige, impôts, sauvegarde…)</string>
+    <string name="about_guide_search_clear">Effacer la recherche</string>
+    <string name="about_guide_no_results">Aucun résultat. Essayez un autre mot.</string>
+    <string name="about_guide_expanded">Développé</string>
+    <string name="about_guide_collapsed">Réduit</string>
+</resources>

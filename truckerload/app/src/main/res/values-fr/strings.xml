@@ -213,7 +213,7 @@
     <string name="drawer_improve">Quoi améliorer</string>
     <string name="about_app_title">À propos de l\'application</string>
     <string name="about_app_version">Version %1$s (%2$d)</string>
-    <string name="about_app_intro">Comment utiliser TruckoRig : journal des chargements, litiges, objectif hebdomadaire, diesel, chèques de paie, impôts, carte, rapports, Telegram, widget et sauvegardes.</string>
+    <string name="about_app_intro">Comment utiliser TruckoRig : journal des chargements, litiges, objectif hebdomadaire, diesel, chèques de paie, impôts, carte des tarifs, rapports, galerie, Telegram, widget et sauvegardes. Votre journal est stocké sur ce téléphone. Une copie n\'en sort que lorsque vous enregistrez ou partagez un fichier de sauvegarde.</string>
     <string name="about_guide_loads_title">1. Ajouter un chargement</string>
     <string name="about_guide_loads_body">Dans Accueil, appuyez sur Ajouter un chargement et choisissez une méthode : collez un message, remplissez le formulaire ou téléversez un fichier — photo, PDF ou autre document. Il faut un tarif supérieur à zéro et une adresse de cueillette ou de livraison. Enregistrez — le chargement apparaît dans le journal avec les miles et le RPM. Si le voyage n\'a pas encore commencé, vous pouvez régler une alarme de départ.</string>
     <string name="about_guide_home_title">2. Journal d\'accueil</string>
@@ -235,18 +235,18 @@
     <string name="about_guide_docs_title">10. Galerie, caméra et numériseur</string>
     <string name="about_guide_docs_body">Galerie regroupe les photos et les numérisations de chaque chargement — ouvrir, partager ou supprimer. Depuis une fiche de chargement ou le widget, vous pouvez prendre une photo ou numériser un document et le joindre à un chargement de cette semaine.</string>
     <string name="about_guide_tools_title">11. Entretien</string>
-    <string name="about_guide_tools_body">Menu → Entretien : rappels par miles ou par date (vidange et autres) et services terminés — ajoutez plusieurs lignes avec prix à la main ou photographiez un reçu; l\'application sépare chaque travail et le total.</string>
+    <string name="about_guide_tools_body">Menu → Entretien : rappels par miles ou par date (vidange et autres) et services terminés. Ajoutez chaque travail avec son prix à la main; l\'application calcule le total.</string>
     <string name="about_guide_widget_title">12. Widget</string>
     <string name="about_guide_widget_body">Ajoutez le widget TruckoRig à l\'écran d\'accueil : brut et objectif de la semaine, RPM, plus les boutons caméra, numériseur et Ajouter le diesel.</string>
     <string name="about_guide_telegram_title">13. Telegram</string>
     <string name="about_guide_telegram_body">Dans Paramètres, ajoutez un jeton de bot obtenu auprès de @BotFather. Le bot sur l\'appareil lit les messages et ajoute les chargements, les chèques de paie et le diesel au journal.</string>
     <string name="about_guide_backup_title">14. Sauvegarde</string>
-    <string name="about_guide_backup_body">Dans Paramètres, créez un fichier de sauvegarde, gardez-le en lieu sûr et restaurez-le lorsque vous changez d\'appareil.</string>
+    <string name="about_guide_backup_body">Dans Paramètres → Sauvegarde, créez un fichier de sauvegarde, gardez-le en lieu sûr (nuage, courriel ou ordinateur) et restaurez-le lorsque vous changez de téléphone. La sauvegarde auto garde aussi des copies récentes sur ce téléphone; Paramètres indique l\'heure de la dernière.</string>
     <string name="about_guide_settings_title">15. Paramètres et profil</string>
-    <string name="about_guide_settings_body">Paramètres couvre la langue, le thème, les seuils RPM, les sons, la confidentialité, Telegram et la sauvegarde. Le profil contient les renseignements du chauffeur. Le menu de gauche ouvre chaque section de l\'application.</string>
+    <string name="about_guide_settings_body">Paramètres couvre la langue, les unités, le début de semaine des chargements et du diesel, le thème, les seuils RPM, les sons, les heures calmes, le verrouillage de l\'app, la confidentialité, Telegram, les sauvegardes et Supprimer toutes les données. Le profil contient les renseignements du chauffeur. Le menu de gauche ouvre chaque section de l\'application.</string>
 
     <string name="improve_title">Quoi améliorer</string>
-    <string name="improve_intro">Dites-nous quoi ajouter, quoi améliorer, ce qui fonctionne ou ce qui est brisé. Nous recevons le message par courriel.</string>
+    <string name="improve_intro">Dites-nous quoi ajouter, quoi améliorer, ce qui fonctionne ou ce qui est cassé. Votre message part au développeur par courriel.</string>
     <string name="improve_to">Courriel : %1$s</string>
     <string name="improve_topic">Sujet</string>
     <string name="improve_topic_add">Ajouter</string>
@@ -257,11 +257,7 @@
     <string name="improve_message_hint">Décrivez brièvement ce que vous voulez changer</string>
     <string name="improve_send">Envoyer</string>
     <string name="improve_empty">Écrivez d\'abord un message</string>
-    <string name="improve_opened">Ouvrez votre application de courriel et appuyez sur envoyer</string>
-    <string name="improve_copied">Aucune application de courriel. Le texte est copié — collez-le dans un courriel à %1$s</string>
-    <string name="improve_thank_you">Merci d\'avoir partagé vos commentaires !</string>
-    <string name="improve_thank_you_body">Votre avis nous aide à améliorer l\'application pour les chauffeurs.</string>
-    <string name="improve_thank_you_close">Fermer</string>
+    <string name="improve_copied">Texte copié. Collez-le dans un courriel à %1$s.</string>
 
     <string name="goal_screen_title">Objectif hebdomadaire</string>
     <string name="goal_edit_target">Modifier l\'objectif</string>
