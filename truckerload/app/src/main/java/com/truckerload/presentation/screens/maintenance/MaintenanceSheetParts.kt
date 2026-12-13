@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -47,6 +46,8 @@ import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.presentation.components.TlTextButton as TextButton
+import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -118,7 +119,8 @@ internal fun MaintenanceTextField(
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it) } },
         supportingText = supporting?.let { { Text(it) } },
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        keyboardOptions = formKeyboard(keyboardType, done = true),
+        keyboardActions = formKeyboardActions(),
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
         colors = colors,
@@ -219,7 +221,8 @@ private fun ServiceLineRow(
             value = line.amount,
             onValueChange = onAmount,
             label = { Text(stringResource(R.string.maintenance_line_price)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            keyboardOptions = formKeyboard(KeyboardType.Decimal, done = true),
+            keyboardActions = formKeyboardActions(),
             modifier = Modifier.weight(1f),
             singleLine = true,
             colors = fieldColors,

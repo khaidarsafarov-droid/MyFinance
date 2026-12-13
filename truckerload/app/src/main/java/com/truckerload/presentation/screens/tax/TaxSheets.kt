@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +39,8 @@ import com.truckerload.domain.tax.TaxPayment
 import com.truckerload.presentation.components.LoadCalendarWithDots
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.components.TlTextButton
+import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
 import java.time.LocalDate
@@ -115,7 +116,8 @@ private fun PaymentField(value: String, onChange: (String) -> Unit, label: Strin
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        keyboardOptions = formKeyboard(keyboard, done = true),
+        keyboardActions = formKeyboardActions(),
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         colors = AppTextFieldDefaults.outlined(),

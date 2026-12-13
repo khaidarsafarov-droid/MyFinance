@@ -35,6 +35,8 @@ import com.truckerload.R
 import com.truckerload.domain.goal.GoalPlanTools
 import com.truckerload.domain.goal.GoalWeekRecord
 import com.truckerload.domain.money.Money
+import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -124,7 +126,8 @@ private fun OfferCheck(remaining: Money, offer: String, onOfferChange: (String) 
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.goal_need_offer_label)) },
         prefix = { Text(MoneyFormat.currencySymbol) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = formKeyboard(KeyboardType.Decimal, done = true),
+        keyboardActions = formKeyboardActions(),
         colors = AppTextFieldDefaults.outlined(),
         singleLine = true,
     )
