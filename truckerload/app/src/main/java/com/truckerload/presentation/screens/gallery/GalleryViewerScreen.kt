@@ -60,6 +60,7 @@ fun GalleryViewerScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var pendingDelete by remember { mutableStateOf<GalleryMediaRef?>(null) }
+    var pendingMove by remember { mutableStateOf<GalleryMediaRef?>(null) }
     var seenContent by remember { mutableStateOf(false) }
     LaunchedEffect(state.phase) {
         if (state.phase == ScreenPhase.Content) seenContent = true
@@ -108,8 +109,26 @@ fun GalleryViewerScreen(
                 onBack = onBack,
                 onShare = { item -> shareGalleryFiles(context, state.kind, listOf(item.filePath)) },
                 onDelete = { pendingDelete = it },
+                onMove = { pendingMove = it },
             )
         }
+    }
+    pendingMove?.let { moving ->
+        val move: (String?) -> Unit = { target ->
+            pendingMove = null
+            viewModel.move(listOf(moving.id), state.kind, target)
+        }
+        GalleryLoadPickerSheet(
+            title = stringResource(R.string.gallery_move_to_load),
+            kind = state.kind,
+            items = state.allMedia,
+            loads = state.loads,
+            onlyWithMedia = false,
+            onPick = { move(it) },
+            onDismiss = { pendingMove = null },
+            onUnlink = if (state.unlinked) null else ({ move(null) }),
+            excludeKey = state.loadKey,
+        )
     }
     val condemned = pendingDelete
     if (condemned != null) {
@@ -156,6 +175,7 @@ internal fun GalleryViewerContent(
     onBack: () -> Unit,
     onShare: (GalleryMediaRef) -> Unit,
     onDelete: (GalleryMediaRef) -> Unit,
+    onMove: ((GalleryMediaRef) -> Unit)? = null,
 ) {
     val brand = LocalBrandPalette.current
     val pagerState = rememberPagerState(pageCount = { items.size })
@@ -192,6 +212,15 @@ internal fun GalleryViewerContent(
             }
             IconButton(onClick = { onShare(current) }) {
                 Icon(AppIcons.Share, contentDescription = stringResource(R.string.share), tint = brand.heroText)
+            }
+            if (onMove != null) {
+                IconButton(onClick = { onMove(current) }) {
+                    Icon(
+                        AppIcons.ArrowForward,
+                        contentDescription = stringResource(R.string.gallery_move_to_load),
+                        tint = brand.heroText,
+                    )
+                }
             }
             IconButton(onClick = { onDelete(current) }) {
                 Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = brand.heroText)
