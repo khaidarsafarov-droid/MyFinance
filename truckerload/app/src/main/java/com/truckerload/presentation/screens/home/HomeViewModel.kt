@@ -322,7 +322,33 @@ class HomeViewModel @Inject constructor(
      * [tripId] comes from the card. Paged journals do not keep the row in memory, so a
      * lookup there would always store a null trip and let Telegram re-ingest it.
      */
-    fun requestDeleteLoad(loadId: String, tripId: String? = null) = deletes.request(loadId, tripId)
+    private val _deleteGuard = MutableStateFlow<DeleteGuardRequest?>(null)
+
+    /** Set when a swiped load has documents or an open dispute: the screen asks before deleting. */
+    val deleteGuard: StateFlow<DeleteGuardRequest?> = _deleteGuard.asStateFlow()
+
+    fun requestDeleteLoad(loadId: String, tripId: String? = null) {
+        if (loadId.isBlank()) return
+        viewModelScope.launch {
+            val guard = HomeDeleteGuard.check(app, loadId, tripId)
+            if (guard != null) {
+                _deleteGuard.value = guard
+            } else {
+                deletes.request(loadId, tripId)
+            }
+        }
+    }
+
+    fun cancelGuardedDelete() {
+        _deleteGuard.value = null
+    }
+
+    /** Confirmed in the dialog: delete now, still with the Undo snackbar. */
+    fun confirmGuardedDelete() {
+        val guard = _deleteGuard.value ?: return
+        _deleteGuard.value = null
+        deletes.request(guard.loadId, guard.tripId)
+    }
 
     /** First Room page has settled. An empty in-memory stub must not call this. */
     fun onRoomPagingInitialSettled() {

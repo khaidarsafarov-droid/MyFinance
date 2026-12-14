@@ -1900,4 +1900,11 @@
     <string name="home_checklist_dismiss">Hide quick setup</string>
     <string name="home_checklist_banner_next">Quick setup · %1$s · Next: %2$s</string>
     <string name="dispute_resolved">Dispute resolved</string>
+    <string name="common_retry">Retry</string>
+    <string name="home_delete_guard_title">Delete this load?</string>
+    <string name="home_delete_guard_dispute">This load has an open dispute. Delete it anyway?</string>
+    <plurals name="home_delete_guard_documents">
+        <item quantity="one">Delete load with %1$d document? The attached photos and scans will also be removed.</item>
+        <item quantity="other">Delete load with %1$d documents? The attached photos and scans will also be removed.</item>
+    </plurals>
 </resources>

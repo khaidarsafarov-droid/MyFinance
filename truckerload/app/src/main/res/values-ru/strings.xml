@@ -1942,4 +1942,13 @@
     <string name="home_checklist_dismiss">Скрыть быструю настройку</string>
     <string name="home_checklist_banner_next">Быстрая настройка · %1$s · Дальше: %2$s</string>
     <string name="dispute_resolved">Спор закрыт</string>
+    <string name="common_retry">Повторить</string>
+    <string name="home_delete_guard_title">Удалить этот груз?</string>
+    <string name="home_delete_guard_dispute">У этого груза открыт спор. Всё равно удалить?</string>
+    <plurals name="home_delete_guard_documents">
+        <item quantity="one">Удалить груз с %1$d документом? Прикреплённые фото и сканы тоже удалятся.</item>
+        <item quantity="few">Удалить груз с %1$d документами? Прикреплённые фото и сканы тоже удалятся.</item>
+        <item quantity="many">Удалить груз с %1$d документами? Прикреплённые фото и сканы тоже удалятся.</item>
+        <item quantity="other">Удалить груз с %1$d документами? Прикреплённые фото и сканы тоже удалятся.</item>
+    </plurals>
 </resources>

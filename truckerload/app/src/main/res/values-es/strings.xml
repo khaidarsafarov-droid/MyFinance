@@ -1921,4 +1921,11 @@
     <string name="home_checklist_dismiss">Ocultar configuración rápida</string>
     <string name="home_checklist_banner_next">Configuración rápida · %1$s · Siguiente: %2$s</string>
     <string name="dispute_resolved">Disputa resuelta</string>
+    <string name="common_retry">Reintentar</string>
+    <string name="home_delete_guard_title">¿Eliminar esta carga?</string>
+    <string name="home_delete_guard_dispute">Esta carga tiene una disputa abierta. ¿Eliminarla de todos modos?</string>
+    <plurals name="home_delete_guard_documents">
+        <item quantity="one">¿Eliminar la carga con %1$d documento? Las fotos y escaneos adjuntos también se eliminarán.</item>
+        <item quantity="other">¿Eliminar la carga con %1$d documentos? Las fotos y escaneos adjuntos también se eliminarán.</item>
+    </plurals>
 </resources>

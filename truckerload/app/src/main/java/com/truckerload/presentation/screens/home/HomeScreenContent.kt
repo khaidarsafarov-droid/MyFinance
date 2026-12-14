@@ -84,7 +84,6 @@ internal fun HomeScreenContent(
     useRoomPaging: Boolean,
     pagedLoads: LazyPagingItems<Load>?,
     onLoadClick: (String) -> Unit,
-    context: Context,
     onOpenCalendar: () -> Unit,
     onLoadCamera: (loadId: String, tripId: String, loadDate: String) -> Unit,
     onLoadScan: (loadId: String, tripId: String, loadDate: String) -> Unit,
@@ -113,10 +112,14 @@ internal fun HomeScreenContent(
     val swipeSettleGeneration by viewModel.swipeSettleGeneration.collectAsStateWithLifecycle()
     val deleteError by viewModel.deleteError.collectAsStateWithLifecycle()
     val tabletChrome = com.truckerload.presentation.utils.useNavigationRail()
-    LaunchedEffect(deleteError) {
-        val msg = deleteError ?: return@LaunchedEffect
-        android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
-        viewModel.clearDeleteError()
+    // Delete failures are reported by the Home snackbar (with Retry), not a toast.
+    val deleteGuard by viewModel.deleteGuard.collectAsStateWithLifecycle()
+    deleteGuard?.let { guard ->
+        HomeDeleteGuardDialog(
+            guard = guard,
+            onConfirm = viewModel::confirmGuardedDelete,
+            onDismiss = viewModel::cancelGuardedDelete,
+        )
     }
 
     fun onRefresh() {
