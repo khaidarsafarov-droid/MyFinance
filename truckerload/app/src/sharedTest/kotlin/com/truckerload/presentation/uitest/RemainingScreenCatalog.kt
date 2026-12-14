@@ -239,7 +239,7 @@ object RemainingScreenCatalog {
         rule.tapDescription(str(R.string.home_cd_search))
         rule.tapDescription(str(R.string.period_report_share))
         rule.tapDescription(str(R.string.privacy_badge_device_only))
-        assertTrue(menu && search && share && profile)
+        assertTrue(menu         assertTrue(menu && search && share && profile)        assertTrue(menu && search && share && profile) search         assertTrue(menu && search && share && profile)        assertTrue(menu && search && share && profile) share)
     }
 
     fun settingsSwitch(rule: ComposeContentTestRule) {
