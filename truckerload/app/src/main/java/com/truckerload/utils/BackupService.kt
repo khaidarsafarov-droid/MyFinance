@@ -238,6 +238,7 @@ object BackupService {
             )
         }
         saveCompanionBackup(appContext, fileName, json)
+        LastBackup.recordManual(appContext)
         return CreateResult(
             save = saveResult,
             loadCount = backup.loads.size,

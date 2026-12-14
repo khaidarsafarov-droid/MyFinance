@@ -41,6 +41,7 @@ import androidx.compose.foundation.Image
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.ScreenLoadError
@@ -53,13 +54,13 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.SoftUiColors
 
 @Composable
-fun GalleryViewerScreen(
-    onBack: () -> Unit,
-    viewModel: GalleryMediaViewModel = hiltViewModel(),
-) {
+@Suppress("LongMethod")
+fun GalleryViewerScreen(onBack: () -> Unit, viewModel: GalleryMediaViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var pendingDelete by remember { mutableStateOf<GalleryMediaRef?>(null) }
+    var pendingMove by remember { mutableStateOf<GalleryMediaRef?>(null) }
+    var pendingType by remember { mutableStateOf<GalleryMediaRef?>(null) }
     var seenContent by remember { mutableStateOf(false) }
     LaunchedEffect(state.phase) {
         if (state.phase == ScreenPhase.Content) seenContent = true
@@ -77,6 +78,7 @@ fun GalleryViewerScreen(
         ) { padding ->
             ScreenLoading(modifier = Modifier.padding(padding))
         }
+
         ScreenPhase.Error -> SoftAppPageScaffold(
             title = title,
             useDashboardHero = true,
@@ -86,6 +88,7 @@ fun GalleryViewerScreen(
         ) { padding ->
             ScreenLoadError(onRetry = viewModel::retry, modifier = Modifier.padding(padding))
         }
+
         ScreenPhase.Empty -> SoftAppPageScaffold(
             title = title,
             useDashboardHero = true,
@@ -100,6 +103,7 @@ fun GalleryViewerScreen(
                 modifier = Modifier.padding(padding),
             )
         }
+
         ScreenPhase.Content -> if (state.items.isNotEmpty()) {
             GalleryViewerContent(
                 title = title,
@@ -108,8 +112,37 @@ fun GalleryViewerScreen(
                 onBack = onBack,
                 onShare = { item -> shareGalleryFiles(context, state.kind, listOf(item.filePath)) },
                 onDelete = { pendingDelete = it },
+                onMove = { pendingMove = it },
+                onDocumentType = if (state.kind == GalleryKind.SCANS) ({ pendingType = it }) else null,
             )
         }
+    }
+    pendingType?.let { scan ->
+        DocumentTypeDialog(
+            current = ScanDocumentCategory.fromStored(scan.category),
+            onPick = { category ->
+                pendingType = null
+                viewModel.setScanCategory(scan.id, category)
+            },
+            onDismiss = { pendingType = null },
+        )
+    }
+    pendingMove?.let { moving ->
+        val move: (String?) -> Unit = { target ->
+            pendingMove = null
+            viewModel.move(listOf(moving.id), state.kind, target)
+        }
+        GalleryLoadPickerSheet(
+            title = stringResource(R.string.gallery_move_to_load),
+            kind = state.kind,
+            items = state.allMedia,
+            loads = state.loads,
+            onlyWithMedia = false,
+            onPick = { move(it) },
+            onDismiss = { pendingMove = null },
+            onUnlink = if (state.unlinked) null else ({ move(null) }),
+            excludeKey = state.loadKey,
+        )
     }
     val condemned = pendingDelete
     if (condemned != null) {
@@ -148,6 +181,7 @@ fun GalleryViewerScreen(
     }
 }
 
+@Suppress("LongMethod")
 @Composable
 internal fun GalleryViewerContent(
     title: String,
@@ -156,6 +190,8 @@ internal fun GalleryViewerContent(
     onBack: () -> Unit,
     onShare: (GalleryMediaRef) -> Unit,
     onDelete: (GalleryMediaRef) -> Unit,
+    onMove: ((GalleryMediaRef) -> Unit)? = null,
+    onDocumentType: ((GalleryMediaRef) -> Unit)? = null,
 ) {
     val brand = LocalBrandPalette.current
     val pagerState = rememberPagerState(pageCount = { items.size })
@@ -196,6 +232,12 @@ internal fun GalleryViewerContent(
             IconButton(onClick = { onDelete(current) }) {
                 Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = brand.heroText)
             }
+            if (onMove != null || onDocumentType != null) {
+                GalleryViewerMoreMenu(
+                    onMove = onMove?.let { move -> { move(current) } },
+                    onDocumentType = onDocumentType?.let { type -> { type(current) } },
+                )
+            }
         },
     ) { padding ->
         HorizontalPager(
@@ -231,13 +273,9 @@ internal fun GalleryViewerContent(
     }
 }
 
+@Suppress("MaxLineLength")
 @Composable
-private fun ZoomableGalleryPage(
-    item: GalleryMediaRef,
-    scale: Float,
-    offset: Offset,
-    onTransform: (zoom: Float, pan: Offset) -> Unit,
-) {
+private fun ZoomableGalleryPage(item: GalleryMediaRef, scale: Float, offset: Offset, onTransform: (zoom: Float, pan: Offset) -> Unit) {
     val pdfPageCount = rememberPdfPageCount(item.filePath)
     var pdfPage by remember(item.id) { mutableStateOf(0) }
     val bitmap = rememberGalleryThumbnail(item.filePath, 1440, pageIndex = pdfPage)
@@ -331,9 +369,8 @@ internal fun BoxScope.PdfPageChrome(page: Int, pageCount: Int, onPage: (Int) -> 
  * Pinch always zooms. One-finger drags pan only while zoomed, so the pager
  * can still swipe between pages at the default scale.
  */
-private fun Modifier.galleryPinchZoom(
-    onTransform: (zoom: Float, pan: Offset, pointers: Int) -> Boolean,
-): Modifier = pointerInput(Unit) {
+@Suppress("MaxLineLength")
+private fun Modifier.galleryPinchZoom(onTransform: (zoom: Float, pan: Offset, pointers: Int) -> Boolean): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false)
         do {

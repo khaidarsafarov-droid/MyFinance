@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PhotoRepository
 import com.truckerload.data.repository.ScanRepository
+import com.truckerload.domain.model.ScanDocumentCategory
 import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.reloadList
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +31,9 @@ data class GalleryMediaUiState(
     val focusId: String? = null,
     val unlinked: Boolean = false,
     val phase: ScreenPhase = ScreenPhase.Loading,
+    /** Every load (for "Move to load") and every file of this kind (for the picker counts). */
+    val loads: List<GalleryLoadInfo> = emptyList(),
+    val allMedia: List<GalleryMediaRef> = emptyList(),
 )
 
 /**
@@ -66,7 +70,7 @@ class GalleryMediaViewModel @Inject constructor(
         }
         val source = if (kind == GalleryKind.PHOTOS) photoResult else scanResult
         if (source.isFailure) {
-            return@combine GalleryMediaUiState(kind = kind, phase = ScreenPhase.Error)
+            return@combine GalleryMediaUiState(kind = kind, phase = ScreenPhase.Error, loads = loadInfos)
         }
         val media = source.getOrDefault(emptyList())
         val known = loadInfos.mapTo(HashSet()) { it.id }
@@ -74,8 +78,10 @@ class GalleryMediaViewModel @Inject constructor(
         val key = when {
             photoId != null -> media.find { it.id == photoId }?.let { GalleryCatalog.groupKey(it, known) }
                 ?: GalleryCatalog.UNLINKED
+
             scanId != null -> media.find { it.id == scanId }?.let { GalleryCatalog.groupKey(it, known) }
                 ?: GalleryCatalog.UNLINKED
+
             else -> explicitLoadKey ?: GalleryCatalog.UNLINKED
         }
         val items = GalleryCatalog.itemsForLoad(media, key, known)
@@ -93,6 +99,8 @@ class GalleryMediaViewModel @Inject constructor(
                 missingFocus || items.isEmpty() -> ScreenPhase.Empty
                 else -> ScreenPhase.Content
             },
+            loads = loadInfos,
+            allMedia = media,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GalleryMediaUiState())
 
@@ -111,6 +119,24 @@ class GalleryMediaViewModel @Inject constructor(
                 when (kind) {
                     GalleryKind.PHOTOS -> photoRepository.deletePhoto(id)
                     GalleryKind.SCANS -> scanRepository.deleteScan(id)
+                }
+            }
+        }
+    }
+
+    /** Scan viewer ⋯ → Document type. */
+    fun setScanCategory(id: String, category: ScanDocumentCategory) {
+        viewModelScope.launch(Dispatchers.IO) { scanRepository.updateScanCategory(id, category) }
+    }
+
+    /** Re-links files to another load; null [loadId] leaves them unlinked. */
+    fun move(ids: Collection<String>, kind: GalleryKind, loadId: String?) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            ids.forEach { id ->
+                when (kind) {
+                    GalleryKind.PHOTOS -> photoRepository.linkPhotoToLoad(id, loadId)
+                    GalleryKind.SCANS -> scanRepository.linkScanToLoad(id, loadId)
                 }
             }
         }

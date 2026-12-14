@@ -1,25 +1,13 @@
 package com.truckerload.presentation.screens.gallery
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -30,15 +18,13 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
@@ -49,7 +35,6 @@ import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
-import com.truckerload.presentation.utils.adaptiveGalleryMinCellSize
 import kotlinx.coroutines.launch
 import com.truckerload.presentation.components.TlTextButton as TextButton
 
@@ -63,6 +48,9 @@ fun GalleryLoadScreen(onBack: () -> Unit, onOpenItem: (String) -> Unit, viewMode
     var selecting by remember { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<String>() }
     var confirmDelete by remember { mutableStateOf(false) }
+    var newestFirst by rememberSaveable { mutableStateOf(true) }
+    var movePicker by remember { mutableStateOf(false) }
+    val shown = remember(state.items, newestFirst) { GalleryCatalog.sorted(state.items, newestFirst) }
     LaunchedEffect(state.items) {
         val ids = state.items.mapTo(HashSet()) { it.id }
         val dropped = selected.removeAll { it !in ids }
@@ -80,12 +68,13 @@ fun GalleryLoadScreen(onBack: () -> Unit, onOpenItem: (String) -> Unit, viewMode
         else -> state.title
     }
     val shareFailed = stringResource(R.string.gallery_share_failed)
+    val movedMessage = stringResource(R.string.gallery_moved)
     Box(modifier = Modifier.fillMaxSize()) {
         GalleryLoadGridContent(
             title = title,
             route = if (selecting) "" else state.route,
             kind = state.kind,
-            items = state.items,
+            items = shown,
             phase = state.phase,
             selecting = selecting,
             selectedIds = selected.toSet(),
@@ -115,10 +104,36 @@ fun GalleryLoadScreen(onBack: () -> Unit, onOpenItem: (String) -> Unit, viewMode
                 }
             },
             onDelete = { confirmDelete = true },
+            onSelectAll = {
+                selected.clear()
+                selected.addAll(state.items.map { it.id })
+            },
+            onMove = { movePicker = true },
+            newestFirst = newestFirst,
+            onToggleSort = { newestFirst = !newestFirst },
         )
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
+    if (movePicker) {
+        val move: (String?) -> Unit = { target ->
+            movePicker = false
+            viewModel.move(selected.toList(), state.kind, target)
+            clearSelection()
+            scope.launch { snackbarHostState.showSnackbar(movedMessage) }
+        }
+        GalleryLoadPickerSheet(
+            title = stringResource(R.string.gallery_move_to_load),
+            kind = state.kind,
+            items = state.allMedia,
+            loads = state.loads,
+            onlyWithMedia = false,
+            onPick = { move(it) },
+            onDismiss = { movePicker = false },
+            onUnlink = if (state.unlinked) null else ({ move(null) }),
+            excludeKey = state.loadKey,
         )
     }
     if (confirmDelete) {
@@ -168,6 +183,10 @@ internal fun GalleryLoadGridContent(
     onOpen: (String) -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
+    onSelectAll: () -> Unit = {},
+    onMove: () -> Unit = {},
+    newestFirst: Boolean = true,
+    onToggleSort: () -> Unit = {},
 ) {
     val brand = LocalBrandPalette.current
     SoftAppPageScaffold(
@@ -178,20 +197,9 @@ internal fun GalleryLoadGridContent(
         onBack = onBack,
         showPhoneMenu = false,
         actions = {
-            if (selecting && selectedIds.isNotEmpty()) {
-                IconButton(onClick = onShare) {
-                    Icon(
-                        AppIcons.Share,
-                        contentDescription = stringResource(R.string.share),
-                        tint = brand.heroText,
-                    )
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        AppIcons.Delete,
-                        contentDescription = stringResource(R.string.common_delete),
-                        tint = brand.heroText,
-                    )
+            if (selecting && selectedIds.size < items.size) {
+                TextButton(onClick = onSelectAll) {
+                    Text(stringResource(R.string.gallery_select_all), color = brand.heroText)
                 }
             } else if (!selecting && items.isNotEmpty()) {
                 IconButton(onClick = onStartSelect) {
@@ -204,6 +212,26 @@ internal fun GalleryLoadGridContent(
             }
         },
     ) { padding ->
+        if (phase == ScreenPhase.Content && selecting) {
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                GalleryGrid(
+                    kind = kind,
+                    items = items,
+                    selecting = true,
+                    selectedIds = selectedIds,
+                    onToggle = onToggle,
+                    onOpen = onOpen,
+                    modifier = Modifier.weight(1f),
+                )
+                GallerySelectionBar(
+                    enabled = selectedIds.isNotEmpty(),
+                    onShare = onShare,
+                    onMove = onMove,
+                    onDelete = onDelete,
+                )
+            }
+            return@SoftAppPageScaffold
+        }
         when (phase) {
             ScreenPhase.Loading -> ScreenLoading(modifier = Modifier.padding(padding))
 
@@ -218,61 +246,17 @@ internal fun GalleryLoadGridContent(
                 modifier = Modifier.padding(padding),
             )
 
-            ScreenPhase.Content -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(adaptiveGalleryMinCellSize()),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(items, key = { it.id }, contentType = { "gallery-item" }) { item ->
-                    val selected = item.id in selectedIds
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(1f)
-                            .combinedClickable(
-                                onClick = {
-                                    if (selecting) onToggle(item.id) else onOpen(item.id)
-                                },
-                                onLongClick = { onToggle(item.id) },
-                            ),
-                    ) {
-                        GalleryThumb(
-                            path = item.filePath,
-                            kind = kind,
-                            maxEdgePx = 384,
-                            contentDescription = item.fileName,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        if (selected) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.Black.copy(alpha = 0.35f)),
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(6.dp)
-                                    .size(26.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.72f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    AppIcons.Check,
-                                    contentDescription = null,
-                                    tint = brand.primary,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        }
-                    }
-                }
+            ScreenPhase.Content -> Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                GallerySortPill(newestFirst = newestFirst, onToggle = onToggleSort)
+                GalleryGrid(
+                    kind = kind,
+                    items = items,
+                    selecting = false,
+                    selectedIds = selectedIds,
+                    onToggle = onToggle,
+                    onOpen = onOpen,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

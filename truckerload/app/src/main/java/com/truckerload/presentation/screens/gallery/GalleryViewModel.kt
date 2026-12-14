@@ -1,5 +1,7 @@
 package com.truckerload.presentation.screens.gallery
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,12 +33,17 @@ data class GalleryUiState(
     val items: List<GalleryMediaRef> = emptyList(),
     val loads: List<GalleryLoadInfo> = emptyList(),
     val phase: ScreenPhase = ScreenPhase.Loading,
-)
+    val photos: List<GalleryMediaRef> = emptyList(),
+    val scans: List<GalleryMediaRef> = emptyList(),
+) {
+    val photoCount: Int get() = photos.size
+    val scanCount: Int get() = scans.size
+}
 
 @HiltViewModel
 class GalleryViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    photoRepository: PhotoRepository,
+    private val photoRepository: PhotoRepository,
     private val scanRepository: ScanRepository,
     loadRepository: LoadRepository,
 ) : ViewModel() {
@@ -73,6 +80,8 @@ class GalleryViewModel @Inject constructor(
             items = source.getOrDefault(emptyList()),
             loads = loadInfos,
             phase = if (source.isFailure) ScreenPhase.Error else ScreenPhase.Content,
+            photos = photoResult.getOrDefault(emptyList()),
+            scans = scanResult.getOrDefault(emptyList()),
         )
     }.stateIn(
         viewModelScope,
@@ -102,6 +111,27 @@ class GalleryViewModel @Inject constructor(
 
     fun setQuery(query: String) {
         controls.update { it.copy(query = query) }
+    }
+
+    /** Clean up: deletes these photos and scans, rows and files together. */
+    fun deleteFiles(photoIds: Collection<String>, scanIds: Collection<String>) {
+        if (photoIds.isEmpty() && scanIds.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            photoIds.forEach { photoRepository.deletePhoto(it) }
+            scanIds.forEach { scanRepository.deleteScan(it) }
+        }
+    }
+
+    /** Empty state "Import from device": copies the picked files in and shows the tab they landed on. */
+    fun importFiles(context: Context, kind: GalleryKind, uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        val appContext = context.applicationContext
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching { importIntoGallery(appContext, uris, kind, photoRepository, scanRepository) }
+            }
+            setTab(kind)
+        }
     }
 
     /** Saves a shared paper into the existing scans gallery under truck or other. */

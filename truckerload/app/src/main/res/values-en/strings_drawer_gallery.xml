@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_move_to_load">Move to load</string>
+    <string name="gallery_move_unlinked">Not linked to a load</string>
+    <string name="gallery_moved">Moved</string>
+    <string name="gallery_select_all">Select all</string>
+    <string name="gallery_sort_newest">Newest first</string>
+    <string name="gallery_sort_oldest">Oldest first</string>
+    <string name="gallery_storage_line">Storage: %1$s · files: %2$d</string>
+    <string name="gallery_pick_load_empty">No loads found</string>
+    <string name="gallery_unlinked_hint">Link to a load: open, tap Select, then Move to load</string>
+    <string name="gallery_clean_up">Clean up</string>
+    <string name="gallery_cleanup_storage_title">Storage on this device</string>
+    <string name="gallery_cleanup_total">Total</string>
+    <string name="gallery_cleanup_value">%1$s · files: %2$d</string>
+    <string name="gallery_cleanup_backup_first">No backup in the last 7 days. Make one in Settings → Export and backup before deleting.</string>
+    <string name="gallery_cleanup_old">Delete files older than 12 months (%1$d, %2$s)</string>
+    <string name="gallery_cleanup_hint">Files are removed from their loads and from this device. The loads themselves stay.</string>
+    <string name="gallery_cleanup_done">Deleted files: %1$d.</string>
+    <string name="gallery_cleanup_confirm_no_backup">You have no recent backup. These files are removed from this device and can\'t be restored.</string>
+    <string name="gallery_doc_type">Document type</string>
+    <string name="gallery_more">More</string>
+    <string name="gallery_import">Import from device</string>
+    <string name="gallery_action_scan">Scan document</string>
+    <string name="gallery_empty_message">Take a photo or scan a BOL, POD, or rate confirmation. It shows up here, filed by load.</string>
+    <string name="gallery_cleanup_done_button">Done</string>
+</resources>
