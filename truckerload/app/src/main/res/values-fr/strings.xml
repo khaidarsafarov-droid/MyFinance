@@ -1922,4 +1922,11 @@
     <string name="home_set_goal_sheet_hint">Montant de l’objectif ($)</string>
     <string name="home_set_goal_sheet_error">Saisissez un montant supérieur à 0</string>
     <string name="home_compact_cards">Cartes compactes</string>
+    <string name="home_calendar_tab_day">Jour</string>
+    <string name="home_calendar_tab_week">Semaine</string>
+    <string name="home_calendar_tab_range">Plage de dates</string>
+    <string name="home_calendar_range_pick_start">Touchez le premier jour</string>
+    <string name="home_calendar_range_pick_end">Touchez le dernier jour</string>
+    <string name="home_calendar_range_apply">Appliquer</string>
+    <string name="home_empty_date_range">Aucun chargement sur cette plage de dates</string>
 </resources>

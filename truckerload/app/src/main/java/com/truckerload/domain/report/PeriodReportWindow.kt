@@ -80,6 +80,7 @@ object PeriodReportWindowResolver {
             }
             LoadFilter.TODAY,
             LoadFilter.NOT_DELIVERED,
+            LoadFilter.DATE_RANGE,
             LoadFilter.YESTERDAY,
             LoadFilter.CALENDAR_DATE,
             LoadFilter.DISPUTE,

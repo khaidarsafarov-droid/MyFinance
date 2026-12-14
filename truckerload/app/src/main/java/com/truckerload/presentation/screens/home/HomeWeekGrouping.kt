@@ -23,6 +23,7 @@ object HomeWeekGrouping {
         LoadFilter.ALL,
         LoadFilter.CALENDAR_WEEK,
         LoadFilter.CALENDAR_DATE,
+        LoadFilter.DATE_RANGE,
         -> true
 
         else -> false

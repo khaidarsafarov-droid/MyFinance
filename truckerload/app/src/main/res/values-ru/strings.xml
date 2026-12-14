@@ -1954,4 +1954,11 @@
     <string name="home_set_goal_sheet_hint">Сумма цели ($)</string>
     <string name="home_set_goal_sheet_error">Введите сумму больше 0</string>
     <string name="home_compact_cards">Компактные карточки</string>
+    <string name="home_calendar_tab_day">День</string>
+    <string name="home_calendar_tab_week">Неделя</string>
+    <string name="home_calendar_tab_range">Период</string>
+    <string name="home_calendar_range_pick_start">Выберите первый день</string>
+    <string name="home_calendar_range_pick_end">Выберите последний день</string>
+    <string name="home_calendar_range_apply">Применить</string>
+    <string name="home_empty_date_range">Нет грузов за этот период</string>
 </resources>

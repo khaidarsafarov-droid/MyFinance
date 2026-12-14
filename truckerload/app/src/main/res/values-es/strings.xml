@@ -1929,4 +1929,11 @@
     <string name="home_set_goal_sheet_hint">Importe de la meta ($)</string>
     <string name="home_set_goal_sheet_error">Introduce un importe mayor que 0</string>
     <string name="home_compact_cards">Tarjetas compactas</string>
+    <string name="home_calendar_tab_day">Día</string>
+    <string name="home_calendar_tab_week">Semana</string>
+    <string name="home_calendar_tab_range">Rango de fechas</string>
+    <string name="home_calendar_range_pick_start">Toca el primer día</string>
+    <string name="home_calendar_range_pick_end">Toca el último día</string>
+    <string name="home_calendar_range_apply">Aplicar</string>
+    <string name="home_empty_date_range">No hay cargas en este rango de fechas</string>
 </resources>

@@ -36,7 +36,8 @@ internal fun HomeFilterChips(
 ) {
     val tc = LocalTruckColors.current
     val filter = uiState.filter
-    val custom = filter == LoadFilter.CALENDAR_DATE || filter == LoadFilter.CALENDAR_WEEK
+    val custom = filter == LoadFilter.CALENDAR_DATE || filter == LoadFilter.CALENDAR_WEEK ||
+        filter == LoadFilter.DATE_RANGE
     Row(
         modifier = modifier
             .fillMaxWidth()

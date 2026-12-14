@@ -190,6 +190,10 @@ fun HomeScreen(
                 showCalendar = false
             },
             onDismiss = { showCalendar = false },
+            onRangeSelect = { start, end, label ->
+                viewModel.selectDateRange(start, end, label)
+                showCalendar = false
+            },
         )
     }
 

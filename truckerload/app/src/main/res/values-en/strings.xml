@@ -1908,4 +1908,11 @@
     <string name="home_set_goal_sheet_hint">Goal amount ($)</string>
     <string name="home_set_goal_sheet_error">Enter an amount greater than 0</string>
     <string name="home_compact_cards">Compact cards</string>
+    <string name="home_calendar_tab_day">Day</string>
+    <string name="home_calendar_tab_week">Week</string>
+    <string name="home_calendar_tab_range">Date range</string>
+    <string name="home_calendar_range_pick_start">Tap the first day</string>
+    <string name="home_calendar_range_pick_end">Tap the last day</string>
+    <string name="home_calendar_range_apply">Apply</string>
+    <string name="home_empty_date_range">No loads in this date range</string>
 </resources>
