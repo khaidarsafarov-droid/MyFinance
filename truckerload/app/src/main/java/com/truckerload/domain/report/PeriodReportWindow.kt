@@ -78,6 +78,8 @@ object PeriodReportWindowResolver {
                     monthTitle = selection.selectedMonthLabel,
                 )
             }
+            LoadFilter.TODAY,
+            LoadFilter.NOT_DELIVERED,
             LoadFilter.YESTERDAY,
             LoadFilter.CALENDAR_DATE,
             LoadFilter.DISPUTE,
@@ -99,6 +101,7 @@ object PeriodReportWindowResolver {
             formatDate(requireNotNull(window.start)),
             formatDate(requireNotNull(window.end)),
         )
+
         PeriodReportKind.MONTH -> {
             val start = requireNotNull(window.start)
             val name = window.monthTitle.ifBlank {
@@ -112,10 +115,13 @@ object PeriodReportWindowResolver {
                 formatDate(requireNotNull(window.end)),
             )
         }
+
         PeriodReportKind.DAY -> window.dayTitle.ifBlank {
             formatDate(requireNotNull(window.start))
         }
+
         PeriodReportKind.DISPUTES -> templates.disputes
+
         PeriodReportKind.ALL -> {
             val year = window.calendarYear
             val start = window.start

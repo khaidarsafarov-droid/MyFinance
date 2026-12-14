@@ -1906,4 +1906,9 @@
     <string name="home_welcome_add">+ Ajouter votre premier chargement</string>
     <string name="home_welcome_paste">Coller depuis Amazon Relay</string>
     <string name="home_quick_scan">Scanner</string>
+    <string name="home_filter_today">Aujourd\'hui</string>
+    <string name="home_filter_not_delivered">Non livrés</string>
+    <string name="home_empty_today">Aucun chargement aujourd\'hui</string>
+    <string name="home_empty_not_delivered">Aucun chargement non livré</string>
+    <string name="home_filter_clear_custom">Effacer le filtre de date</string>
 </resources>

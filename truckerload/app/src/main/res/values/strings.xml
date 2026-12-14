@@ -1892,4 +1892,9 @@
     <string name="home_welcome_add">+ Add your first load</string>
     <string name="home_welcome_paste">Paste from Amazon Relay</string>
     <string name="home_quick_scan">Scan</string>
+    <string name="home_filter_today">Today</string>
+    <string name="home_filter_not_delivered">Not delivered</string>
+    <string name="home_empty_today">No loads today</string>
+    <string name="home_empty_not_delivered">No undelivered loads</string>
+    <string name="home_filter_clear_custom">Clear date filter</string>
 </resources>

@@ -280,35 +280,14 @@ internal fun HomeScreenContent(
                     )
                 }
 
-                val hasLoads = (paging != null && paging.itemCount > 0) ||
-                    (paging == null && listItems.isNotEmpty())
-                val showRecentHeader = hasLoads || periodSummary != null
-                if (periodSummary == null) {
+                if (totalLoadCount > 0) {
                     item(key = "period_filter", contentType = "filter") {
-                        HomePeriodFilterDropdown(
-                            currentFilter = uiState.filter,
-                            selectedYear = uiState.selectedYear,
-                            selectedDateLabel = uiState.selectedDateLabel,
-                            selectedWeekLabel = uiState.selectedWeekLabel,
-                            selectedMonthLabel = uiState.selectedMonthLabel,
-                            onFilterSelected = viewModel::setFilter,
-                            onOpenCalendar = onOpenCalendar,
-                            onOpenMonthPicker = { showMonthPicker = true },
-                            onSelectAllLoads = viewModel::selectAllLoads,
-                            modifier = Modifier.padding(bottom = 4.dp),
-                        )
-                    }
-                }
-
-                if (showRecentHeader) {
-                    item(key = "recent_header", contentType = "header") {
-                        HomeRecentHeader(
+                        HomeFilterChips(
                             uiState = uiState,
-                            showFilter = periodSummary != null,
                             onFilterSelected = viewModel::setFilter,
+                            onSelectAllLoads = viewModel::selectAllLoads,
                             onOpenCalendar = onOpenCalendar,
                             onOpenMonthPicker = { showMonthPicker = true },
-                            onSelectAllLoads = viewModel::selectAllLoads,
                         )
                     }
                 }

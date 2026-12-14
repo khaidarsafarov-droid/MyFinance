@@ -273,6 +273,8 @@ private fun filterLabel(filter: LoadFilter): String = when (filter) {
     LoadFilter.DISPUTE -> stringResource(R.string.home_filter_dispute)
     LoadFilter.CALENDAR_WEEK, LoadFilter.CALENDAR_DATE -> stringResource(R.string.home_filter_calendar)
     LoadFilter.ALL -> stringResource(R.string.home_filter_all_loads)
+    LoadFilter.TODAY -> stringResource(R.string.home_filter_today)
+    LoadFilter.NOT_DELIVERED -> stringResource(R.string.home_filter_not_delivered)
 }
 
 @Preview(name = "Light", showBackground = true)

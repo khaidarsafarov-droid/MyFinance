@@ -1934,4 +1934,9 @@
     <string name="home_welcome_add">+ Добавить первый груз</string>
     <string name="home_welcome_paste">Вставить из Amazon Relay</string>
     <string name="home_quick_scan">Скан</string>
+    <string name="home_filter_today">Сегодня</string>
+    <string name="home_filter_not_delivered">Не доставлено</string>
+    <string name="home_empty_today">Сегодня грузов нет</string>
+    <string name="home_empty_not_delivered">Нет недоставленных грузов</string>
+    <string name="home_filter_clear_custom">Сбросить выбор даты</string>
 </resources>

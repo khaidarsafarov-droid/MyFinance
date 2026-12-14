@@ -39,10 +39,22 @@ internal object HomeScopedLoadQuery {
         }
         LoadFilter.YESTERDAY ->
             loadRepository.getLoadsOverlappingDay(getYesterdayDate())
+        LoadFilter.TODAY -> loadRepository.getLoadsOverlappingDay(todayIso())
+
+        LoadFilter.NOT_DELIVERED -> loadRepository.watchLoads()
+
         LoadFilter.CALENDAR_DATE -> {
             val date = selectedDate
-            if (date.isNullOrBlank()) flowOf(emptyList())
-            else loadRepository.getLoadsOverlappingDay(date)
+            if (date.isNullOrBlank()) {
+                flowOf(emptyList())
+            } else {
+                loadRepository.getLoadsOverlappingDay(date)
+            }
         }
     }
+}
+
+private fun todayIso(): String {
+    val cal = Calendar.getInstance()
+    return "%04d-%02d-%02d".format(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
 }

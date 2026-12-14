@@ -7,6 +7,7 @@ import com.truckerload.domain.filter.LoadFilterUseCase
 import java.util.Calendar
 
 /** Builds the period totals header shown above the Home filter. */
+@Suppress("CyclomaticComplexMethod")
 internal fun buildPeriodSummaryHeader(
     state: HomeUiState,
     totals: LoadFilterUseCase.Totals,
@@ -34,6 +35,10 @@ internal fun buildPeriodSummaryHeader(
         LoadFilter.THIS_MONTH -> thisMonthLabel(state, app)
 
         LoadFilter.DISPUTE -> app.getString(R.string.home_filter_dispute)
+
+        LoadFilter.TODAY -> app.getString(R.string.home_filter_today)
+
+        LoadFilter.NOT_DELIVERED -> app.getString(R.string.home_filter_not_delivered)
 
         LoadFilter.ALL -> if (state.selectedYear != null) {
             (state.selectedYear ?: Calendar.getInstance().get(Calendar.YEAR)).toString()
