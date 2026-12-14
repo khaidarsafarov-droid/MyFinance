@@ -8,7 +8,7 @@ import javax.inject.Inject
 
 /** Weekly profit-goal amount for home and tablet dashboards. */
 @HiltViewModel
-class WeeklyProfitGoalViewModel @Inject constructor(store: WeeklyProfitGoalStore) : ViewModel() {
+class WeeklyProfitGoalViewModel @Inject constructor(private val store: WeeklyProfitGoalStore) : ViewModel() {
     val goalAmount: StateFlow<Double> = store.goalAmount
 
     /** Saves the weekly goal entered from the Home "Set goal" sheet. */
