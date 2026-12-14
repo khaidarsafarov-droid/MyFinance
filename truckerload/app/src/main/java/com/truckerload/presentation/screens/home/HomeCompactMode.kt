@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 
 /** Persisted "Compact cards" journal density. */
 internal object HomeCompactMode {
@@ -25,8 +26,6 @@ internal object HomeCompactMode {
         loaded = true
         context.applicationContext
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY, value)
-            .apply()
+            .edit { putBoolean(KEY, value) }
     }
 }
