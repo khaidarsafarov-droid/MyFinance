@@ -201,6 +201,7 @@ fun NavGraphBuilder.toolsNavGraph(
         AboutAppScreen(
             onBack = { navController.popBackStack() },
             onWriteImprove = { navController.navigate(Routes.IMPROVE) { launchSingleTop = true } },
+            onOpenRoute = { route -> navController.navigate(route) { launchSingleTop = true } },
         )
     }
     composable(

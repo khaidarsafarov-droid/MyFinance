@@ -29,6 +29,19 @@ class TabletSidebarDestinationsTest {
     }
 
     @Test
+    fun gallerySitsWithCameraAndScannerAndFeedbackIsOnTheRail() {
+        val tools = tabletRailToolItems.mapNotNull { it.drawer }
+        assertEquals(tools.indexOf(DrawerDestination.SCANNER) + 1, tools.indexOf(DrawerDestination.DOCUMENTS))
+        assertTrue(tools.indexOf(DrawerDestination.DOCUMENTS) < tools.indexOf(DrawerDestination.MAINTENANCE))
+        assertTrue(DrawerDestination.IMPROVE in tools)
+        val src = readSource("presentation/components/AppDrawer.kt")
+        val scanner = src.indexOf("DrawerDestination.SCANNER, R.string.scanner")
+        val gallery = src.indexOf("DrawerDestination.DOCUMENTS, R.string.drawer_documents")
+        assertTrue(scanner in 0 until gallery)
+        assertTrue(gallery < src.indexOf("DrawerDestination.MAINTENANCE, R.string.maintenance_title"))
+    }
+
+    @Test
     fun modalDrawerDisabledOnTablet() {
         assertFalse(
             shouldEnableModalNavigationDrawer(showMainNavigation = true, tabletChrome = true),

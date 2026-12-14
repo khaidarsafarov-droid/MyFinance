@@ -210,10 +210,10 @@
     
 <string name="drawer_documents">Gallery</string>
     <string name="drawer_about">About app</string>
-    <string name="drawer_improve">What to improve</string>
+    <string name="drawer_improve">Send feedback</string>
     <string name="about_app_title">About the app</string>
     <string name="about_app_version">Version %1$s (%2$d)</string>
-    <string name="about_app_intro">How to use TruckoRig: load journal, disputes, weekly goal, diesel, paychecks, taxes, map, reports, Telegram, widget, and backups.</string>
+    <string name="about_app_intro">How to use TruckoRig: load journal, disputes, weekly goal, diesel, paychecks, taxes, rate map, reports, gallery, Telegram, widget, and backups. Your journal is stored on this phone. A copy leaves it only when you save or share a backup file.</string>
     <string name="about_guide_loads_title">1. Add a load</string>
     <string name="about_guide_loads_body">On Home tap Add load and pick a method: paste a message, fill in the form, or upload any file — photo, PDF, or other document. You need a rate above zero and a pickup or delivery address. Save — the load appears in the journal with miles and RPM. If the trip has not started yet, you can set a start alarm.</string>
     <string name="about_guide_home_title">2. Home journal</string>
@@ -235,33 +235,29 @@
     <string name="about_guide_docs_title">10. Gallery, camera, and scanner</string>
     <string name="about_guide_docs_body">Gallery holds photos and scans for each load — open, share, or delete. From a load card or the widget you can take a photo or scan a document and attach it to a load from this week.</string>
     <string name="about_guide_tools_title">11. Maintenance</string>
-    <string name="about_guide_tools_body">Menu → Maintenance: reminders by miles or date (oil change and the like) and completed services — add several priced line items by hand or photograph a receipt; the app splits each job and the total.</string>
+    <string name="about_guide_tools_body">Menu → Maintenance: reminders by miles or date (oil change and the like) and completed services. Add each job with its price by hand; the app adds up the total.</string>
     <string name="about_guide_widget_title">12. Widget</string>
     <string name="about_guide_widget_body">Add the TruckoRig home-screen widget: weekly gross and goal, RPM, plus camera, scanner, and Add diesel buttons.</string>
     <string name="about_guide_telegram_title">13. Telegram</string>
     <string name="about_guide_telegram_body">In Settings add a bot token from @BotFather. The on-device bot reads messages and adds loads, paychecks, and diesel to the journal.</string>
     <string name="about_guide_backup_title">14. Backup</string>
-    <string name="about_guide_backup_body">In Settings create a backup file, keep it somewhere safe, and restore it when you change devices.</string>
+    <string name="about_guide_backup_body">In Settings → Backup create a backup file, keep it somewhere safe (cloud drive, email, or a computer), and restore it when you change phones. Auto backup also keeps recent copies on this phone; Settings shows when the last one was made.</string>
     <string name="about_guide_settings_title">15. Settings and profile</string>
-    <string name="about_guide_settings_body">Settings covers language, theme, RPM thresholds, sounds, privacy, Telegram, and backup. Profile holds driver info. The left menu opens every section of the app.</string>
+    <string name="about_guide_settings_body">Settings covers language, units, week start for loads and diesel, theme, RPM thresholds, sounds, quiet hours, app lock, privacy, Telegram, backups, and Delete all data. Profile holds driver info. The left menu opens every section of the app.</string>
 
-    <string name="improve_title">What to improve</string>
-    <string name="improve_intro">Tell us what to add, what to improve, what works, or what is broken. We receive the message by email.</string>
+    <string name="improve_title">Send feedback</string>
+    <string name="improve_intro">Tell us what is broken, what to improve, what to add, or what you love. Your message goes to the developer by email.</string>
     <string name="improve_to">Email: %1$s</string>
     <string name="improve_topic">Topic</string>
-    <string name="improve_topic_add">Add</string>
-    <string name="improve_topic_improve">Improve</string>
-    <string name="improve_topic_works">Works</string>
-    <string name="improve_topic_broken">Broken</string>
+    <string name="improve_topic_add">New feature</string>
+    <string name="improve_topic_improve">Improvement</string>
+    <string name="improve_topic_works">Love it</string>
+    <string name="improve_topic_broken">Bug / broken</string>
     <string name="improve_message_label">Message</string>
     <string name="improve_message_hint">Briefly describe what you want changed</string>
     <string name="improve_send">Send</string>
     <string name="improve_empty">Write a message first</string>
-    <string name="improve_opened">Open your mail app and tap send</string>
-    <string name="improve_copied">No mail app found. The text is copied — paste it into an email to %1$s</string>
-    <string name="improve_thank_you">Thank you for sharing your feedback!</string>
-    <string name="improve_thank_you_body">Your opinion helps us make the app better for drivers.</string>
-    <string name="improve_thank_you_close">Close</string>
+    <string name="improve_copied">Text copied. Paste it into an email to %1$s.</string>
 
     <string name="goal_screen_title">Weekly Goal</string>
     <string name="goal_edit_target">Edit Goal</string>

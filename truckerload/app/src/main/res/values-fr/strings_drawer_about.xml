@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="improve_no_mail_title">Aucune app de courriel trouvée</string>
+    <string name="improve_no_mail_body">Envoyez votre message à %1$s depuis n\'importe quelle app : copiez le texte ou partagez-le.</string>
+    <string name="improve_copy_text">Copier le texte</string>
+    <string name="improve_share_text">Partager</string>
+    <string name="improve_share_failed">Aucune app ne peut partager ce texte.</string>
+    <string name="improve_mail_opened_title">Votre messagerie a été ouverte</string>
+    <string name="improve_mail_opened_body">Si vous avez touché Envoyer, merci ! Votre message aide à améliorer l\'app pour les chauffeurs. Sinon, votre texte est toujours ici.</string>
+    <string name="improve_done">Terminé</string>
+    <string name="improve_edit_again">Modifier le message</string>
+    <string name="about_support">Assistance</string>
+    <string name="about_privacy_policy">Politique de confidentialité</string>
+    <string name="about_terms_of_use">Conditions d\'utilisation</string>
+    <string name="about_licenses">Licences open source</string>
+    <string name="about_licenses_missing">Le texte des licences n\'est pas dans cette version.</string>
+    <string name="about_link_failed">Aucune app ne peut ouvrir ce lien.</string>
+    <string name="about_no_mail_app">Aucune app de courriel trouvée. Écrivez à %1$s depuis n\'importe quelle messagerie.</string>
+    <string name="about_guide_heading">Mode d\'emploi</string>
+    <string name="about_guide_search_hint">Rechercher dans le guide (litige, impôts, sauvegarde…)</string>
+    <string name="about_guide_search_clear">Effacer la recherche</string>
+    <string name="about_guide_no_results">Aucun résultat. Essayez un autre mot.</string>
+    <string name="about_guide_expanded">Développé</string>
+    <string name="about_guide_collapsed">Réduit</string>
+    <string name="about_quick_actions">Actions rapides</string>
+    <string name="about_rate_app">Noter TruckoRig ★</string>
+    <string name="about_version_copy_hint">touchez pour copier</string>
+    <string name="about_version_copied">Infos de version copiées</string>
+    <string name="about_guide_open">Ouvrir : %1$s →</string>
+    <string name="about_guide_cat_loads">Chargements et répartition</string>
+    <string name="about_guide_cat_money">Argent, diesel et impôts</string>
+    <string name="about_guide_cat_docs">Galerie, entretien et carte</string>
+    <string name="about_guide_cat_setup">Réglages, widget et sauvegardes</string>
+    <string name="improve_diagnostics_toggle">Inclure les infos de l\'app et du téléphone</string>
+    <string name="improve_rate_card">Ravi que TruckoRig vous aide sur la route ! Une note rapide sur le store aide d\'autres chauffeurs à nous trouver.</string>
+    <string name="improve_counter">Caractères : %1$d</string>
+    <string name="improve_copy_address">Copier l\'adresse e-mail</string>
+    <string name="improve_copied_address">Adresse e-mail copiée</string>
+    <string name="about_whats_new_title">Nouveautés</string>
+    <string name="about_whats_new_settings">Réglages : lignes plus claires, un interrupteur de copie auto avec l\'heure de la dernière copie et « Supprimer toutes les données » en bas.</string>
+    <string name="about_whats_new_gallery">Galerie : déplacez des fichiers vers un autre chargement, définissez le type d\'un scan, triez par date, voyez l\'espace utilisé et nettoyez les anciens fichiers.</string>
+    <string name="about_whats_new_feedback">Avis : sujets clairs, statut « envoyé » honnête et un moyen rapide de noter l\'app.</string>
+    <string name="about_whats_new_guide">Guide rapide : recherche, quatre groupes et liens directs vers chaque écran.</string>
+</resources>

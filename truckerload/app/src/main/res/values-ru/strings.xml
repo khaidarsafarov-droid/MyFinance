@@ -210,10 +210,10 @@
     
 <string name="drawer_documents">Галерея</string>
     <string name="drawer_about">О приложении</string>
-    <string name="drawer_improve">Что улучшить</string>
+    <string name="drawer_improve">Отправить отзыв</string>
     <string name="about_app_title">О приложении</string>
     <string name="about_app_version">Версия %1$s (%2$d)</string>
-    <string name="about_app_intro">Как пользоваться TruckoRig: журнал грузов, диспут, цель недели, дизель, зарплата, налоги, карта, отчёты, Telegram, виджет и бэкап.</string>
+    <string name="about_app_intro">Как пользоваться TruckoRig: журнал грузов, диспут, цель недели, дизель, зарплата, налоги, карта ставок, отчёты, галерея, Telegram, виджет и бэкап. Журнал хранится на этом телефоне. Копия покидает его, только когда вы сохраняете бэкап-файл или делитесь им.</string>
     <string name="about_guide_loads_title">1. Добавить груз</string>
     <string name="about_guide_loads_body">На главном экране нажмите «Добавить груз» и выберите способ: вставить текст сообщения, заполнить форму или загрузить любой файл — фото, PDF и другие документы. Нужны ставка больше нуля и адрес погрузки или выгрузки. Сохраните — груз появится в журнале с милями и RPM. Если рейс ещё не начался, можно поставить будильник на старт.</string>
     <string name="about_guide_home_title">2. Журнал на главной</string>
@@ -235,33 +235,29 @@
     <string name="about_guide_docs_title">10. Галерея, камера и сканер</string>
     <string name="about_guide_docs_body">«Галерея» хранит фото и сканы по каждому грузу: открыть, поделиться или удалить. С карточки груза или виджета можно сразу сфотографировать или отсканировать документ и привязать его к грузу этой недели.</string>
     <string name="about_guide_tools_title">11. ТО</string>
-    <string name="about_guide_tools_body">Меню → «ТО»: напоминания по милям или дате (например, замена масла) и выполненные сервисы — добавьте несколько позиций с ценами вручную или сфотографируйте чек, приложение разберёт каждую работу и итог.</string>
+    <string name="about_guide_tools_body">Меню → «ТО»: напоминания по милям или дате (например, замена масла) и выполненные сервисы. Добавьте каждую работу с ценой вручную — приложение посчитает итог.</string>
     <string name="about_guide_widget_title">12. Виджет</string>
     <string name="about_guide_widget_body">На рабочий стол можно вынести виджет TruckoRig: гросс и цель недели, RPM, кнопки камеры, сканера и «Добавить дизель».</string>
     <string name="about_guide_telegram_title">13. Telegram</string>
     <string name="about_guide_telegram_body">В Настройках добавьте токен бота от @BotFather. Бот на телефоне читает сообщения и сам добавляет в журнал грузы, зарплату и дизель.</string>
     <string name="about_guide_backup_title">14. Резервная копия</string>
-    <string name="about_guide_backup_body">В Настройках создайте файл-бэкап, сохраните его в надёжном месте и восстановите при смене устройства.</string>
+    <string name="about_guide_backup_body">В Настройках → «Бэкап» создайте файл-копию, сохраните его в надёжном месте (облако, почта или компьютер) и восстановите при смене телефона. Автокопия дополнительно хранит последние копии на телефоне; в Настройках видно, когда сделана последняя.</string>
     <string name="about_guide_settings_title">15. Настройки и профиль</string>
-    <string name="about_guide_settings_body">В Настройках — язык, тема, пороги RPM, звуки, приватность, Telegram и бэкап. Профиль — данные водителя. Меню слева открывает все разделы приложения.</string>
+    <string name="about_guide_settings_body">В Настройках — язык, единицы, начало недели для грузов и дизеля, тема, пороги RPM, звуки, тихие часы, блокировка приложения, приватность, Telegram, бэкап и «Удалить все данные». Профиль — данные водителя. Меню слева открывает все разделы приложения.</string>
 
-    <string name="improve_title">Что улучшить</string>
-    <string name="improve_intro">Напишите, что добавить, что улучшить, что работает или что сломалось. Сообщение уйдёт нам на почту.</string>
+    <string name="improve_title">Отправить отзыв</string>
+    <string name="improve_intro">Напишите, что сломалось, что улучшить, что добавить или что нравится. Сообщение уйдёт разработчику на почту.</string>
     <string name="improve_to">Письмо: %1$s</string>
     <string name="improve_topic">Тема</string>
-    <string name="improve_topic_add">Добавить</string>
-    <string name="improve_topic_improve">Улучшить</string>
-    <string name="improve_topic_works">Работает</string>
-    <string name="improve_topic_broken">Не работает</string>
+    <string name="improve_topic_add">Новая функция</string>
+    <string name="improve_topic_improve">Улучшение</string>
+    <string name="improve_topic_works">Нравится</string>
+    <string name="improve_topic_broken">Ошибка</string>
     <string name="improve_message_label">Сообщение</string>
     <string name="improve_message_hint">Коротко опишите, что хотите изменить</string>
     <string name="improve_send">Отправить</string>
     <string name="improve_empty">Напишите сообщение</string>
-    <string name="improve_opened">Откройте почту и нажмите отправить</string>
-    <string name="improve_copied">Почтовое приложение не найдено. Текст скопирован — вставьте его в письмо на %1$s</string>
-    <string name="improve_thank_you">Спасибо, что поделились мнением!</string>
-    <string name="improve_thank_you_body">Ваш отзыв помогает нам делать приложение лучше для водителей.</string>
-    <string name="improve_thank_you_close">Закрыть</string>
+    <string name="improve_copied">Текст скопирован. Вставьте его в письмо на %1$s.</string>
 
     <string name="goal_screen_title">Цель недели</string>
     <string name="goal_edit_target">Изменить цель</string>

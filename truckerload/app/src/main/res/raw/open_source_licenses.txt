@@ -1,0 +1,26 @@
+TruckoRig for Android uses the open-source software and fonts below. Each is used under its own license. Full license texts are at the links shown.
+
+Apache License 2.0 — https://www.apache.org/licenses/LICENSE-2.0
+• Android Jetpack (AndroidX): Compose, Material 3, Navigation, Lifecycle, Room, Paging, WorkManager, DataStore, CameraX, Glance, Biometric, Security, ExifInterface, Profile Installer — The Android Open Source Project
+• Material Components for Android — Google LLC
+• Kotlin, kotlinx.coroutines, kotlinx.serialization — JetBrains s.r.o. and contributors
+• Dagger / Hilt — The Dagger Authors
+• Gson — Google LLC
+• OkHttp — Square, Inc.
+• Coil — Coil Contributors
+• Vico — Patryk Goworowski and Patrick Michalik
+• Android Maps Compose and Maps SDK for Android Utility Library — Google LLC
+• PdfBox-Android — Tom Roush, based on Apache PDFBox (The Apache Software Foundation)
+• Tesseract4Android — Robert Pösel; Tesseract OCR and its trained data — Google LLC and the Tesseract contributors
+• Ksoup — fleeksoft and contributors; a port of jsoup — Jonathan Hedley (MIT License)
+
+BSD-style licenses
+• SQLCipher for Android (Community Edition) — Zetetic LLC — https://www.zetetic.net/sqlcipher/license/
+• Leptonica (used by Tesseract) — Dan S. Bloomberg — http://leptonica.org/about-the-license.html
+
+SIL Open Font License 1.1 — https://openfontlicense.org
+• DM Sans — The DM Sans Project Authors
+• Space Mono — Google LLC / Colophon Foundry
+
+Google services
+• Google Play Billing Library, Google Play services (Maps, Location, Base), ML Kit Document Scanner and ML Kit Text Recognition are provided by Google LLC under the Android Software Development Kit License and the Google APIs Terms of Service. Map data and imagery are subject to the Google Maps Platform Terms of Service — https://cloud.google.com/maps-platform/terms

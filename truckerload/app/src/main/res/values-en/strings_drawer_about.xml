@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="improve_no_mail_title">No mail app found</string>
+    <string name="improve_no_mail_body">Send your message to %1$s from any app: copy the text or share it.</string>
+    <string name="improve_copy_text">Copy text</string>
+    <string name="improve_share_text">Share</string>
+    <string name="improve_share_failed">No app can share this text.</string>
+    <string name="improve_mail_opened_title">Your mail app was opened</string>
+    <string name="improve_mail_opened_body">If you tapped Send there, thank you! Your message helps make the app better for drivers. If you didn\'t, your text is still here.</string>
+    <string name="improve_done">Done</string>
+    <string name="improve_edit_again">Edit message</string>
+    <string name="about_support">Support</string>
+    <string name="about_privacy_policy">Privacy Policy</string>
+    <string name="about_terms_of_use">Terms of Use</string>
+    <string name="about_licenses">Open-source licenses</string>
+    <string name="about_licenses_missing">The license text is not in this build.</string>
+    <string name="about_link_failed">No app can open this link.</string>
+    <string name="about_no_mail_app">No mail app found. Write to %1$s from any email app.</string>
+    <string name="about_guide_heading">How to use</string>
+    <string name="about_guide_search_hint">Search the guide (dispute, tax, backup…)</string>
+    <string name="about_guide_search_clear">Clear search</string>
+    <string name="about_guide_no_results">Nothing found. Try another word.</string>
+    <string name="about_guide_expanded">Expanded</string>
+    <string name="about_guide_collapsed">Collapsed</string>
+    <string name="about_quick_actions">Quick actions</string>
+    <string name="about_rate_app">Rate TruckoRig ★</string>
+    <string name="about_version_copy_hint">tap to copy</string>
+    <string name="about_version_copied">Version info copied</string>
+    <string name="about_guide_open">Open: %1$s →</string>
+    <string name="about_guide_cat_loads">Loads and dispatch</string>
+    <string name="about_guide_cat_money">Money, diesel and taxes</string>
+    <string name="about_guide_cat_docs">Gallery, maintenance and map</string>
+    <string name="about_guide_cat_setup">Setup, widget and backups</string>
+    <string name="improve_diagnostics_toggle">Include app and phone details</string>
+    <string name="improve_rate_card">Glad TruckoRig helps on the road! A quick store rating helps other drivers find us.</string>
+    <string name="improve_counter">Characters: %1$d</string>
+    <string name="improve_copy_address">Copy email address</string>
+    <string name="improve_copied_address">Email address copied</string>
+    <string name="about_whats_new_title">What\'s new</string>
+    <string name="about_whats_new_settings">Settings: clearer rows, an auto-backup switch with the time of the last copy, and Delete all data at the bottom.</string>
+    <string name="about_whats_new_gallery">Gallery: move files to another load, set a scan\'s type, sort newest or oldest, see storage and clean up old files.</string>
+    <string name="about_whats_new_feedback">Send feedback: clear topics, honest “sent” status, and a quick way to rate the app.</string>
+    <string name="about_whats_new_guide">Quick guide: search, four groups, and links straight to each screen.</string>
+</resources>

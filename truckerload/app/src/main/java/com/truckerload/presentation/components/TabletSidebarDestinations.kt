@@ -40,12 +40,13 @@ internal val tabletRailToolItems: List<TabletRailSpec> = listOf(
         sectionLabelRes = R.string.drawer_section_data_entry,
     ),
     TabletRailSpec(drawer = DrawerDestination.SCANNER, labelRes = R.string.scanner),
+    // Gallery is a daily cab tool (BOLs, PODs, load photos): it sits with Camera and Scanner.
+    TabletRailSpec(drawer = DrawerDestination.DOCUMENTS, labelRes = R.string.drawer_documents),
     TabletRailSpec(
         drawer = DrawerDestination.MAINTENANCE,
         labelRes = R.string.maintenance_title,
         sectionLabelRes = R.string.drawer_section_maintenance,
     ),
-    TabletRailSpec(drawer = DrawerDestination.DOCUMENTS, labelRes = R.string.drawer_documents),
     TabletRailSpec(drawer = DrawerDestination.SETTINGS, labelRes = R.string.nav_settings),
     TabletRailSpec(drawer = DrawerDestination.IMPROVE, labelRes = R.string.drawer_improve),
     TabletRailSpec(drawer = DrawerDestination.ABOUT, labelRes = R.string.drawer_about),
