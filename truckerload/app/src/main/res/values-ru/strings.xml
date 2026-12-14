@@ -1933,4 +1933,5 @@
     <string name="home_welcome_body">Вставьте рейс из Amazon Relay или добавьте груз вручную, чтобы видеть ставку за милю и чистый доход за неделю.</string>
     <string name="home_welcome_add">+ Добавить первый груз</string>
     <string name="home_welcome_paste">Вставить из Amazon Relay</string>
+    <string name="home_quick_scan">Скан</string>
 </resources>

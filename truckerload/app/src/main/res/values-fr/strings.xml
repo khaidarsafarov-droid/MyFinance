@@ -1905,4 +1905,5 @@
     <string name="home_welcome_body">Collez un trajet Amazon Relay ou ajoutez un chargement à la main pour suivre le tarif par mile et le net hebdomadaire.</string>
     <string name="home_welcome_add">+ Ajouter votre premier chargement</string>
     <string name="home_welcome_paste">Coller depuis Amazon Relay</string>
+    <string name="home_quick_scan">Scanner</string>
 </resources>

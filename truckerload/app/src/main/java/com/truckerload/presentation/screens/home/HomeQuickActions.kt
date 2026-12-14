@@ -3,7 +3,6 @@ package com.truckerload.presentation.screens.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,7 +21,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
@@ -41,51 +39,47 @@ internal fun HomeQuickActionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = adaptiveHorizontalPadding(), vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = adaptiveHorizontalPadding(), vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        QuickTile(AppIcons.LocalGasStation, stringResource(R.string.home_quick_diesel), onDiesel, Modifier.weight(1f))
-        QuickTile(AppIcons.Payments, stringResource(R.string.home_quick_paycheck), onPaycheck, Modifier.weight(1f))
-        QuickTile(AppIcons.Receipt, stringResource(R.string.home_quick_expense), onExpense, Modifier.weight(1f))
-        QuickTile(AppIcons.DocumentScanner, stringResource(R.string.home_quick_scanner), onScanner, Modifier.weight(1f))
+        QuickCapsule(AppIcons.LocalGasStation, stringResource(R.string.home_quick_diesel), onDiesel)
+        QuickCapsule(AppIcons.Receipt, stringResource(R.string.home_quick_expense), onExpense)
+        QuickCapsule(AppIcons.DocumentScanner, stringResource(R.string.home_quick_scan), onScanner)
+        QuickCapsule(AppIcons.Payments, stringResource(R.string.home_quick_paycheck), onPaycheck)
     }
 }
 
+/** One compact capsule (42 dp): gold icon + 13-14 sp label. */
 @Composable
-private fun QuickTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun QuickCapsule(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
-    Column(
+    Row(
         modifier = modifier
+            .heightIn(min = 42.dp)
+            .pressScale()
+            .clip(RoundedCornerShape(percent = 50))
+            .background(cs.surface)
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = label
                 role = Role.Button
             }
-            .clickable(role = Role.Button, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .size(64.dp)
-                .pressScale()
-                .clip(RoundedCornerShape(22.dp))
-                .background(cs.surface),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = cs.primary,
-                modifier = Modifier.size(26.dp),
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = cs.primary,
+            modifier = Modifier.size(18.dp),
+        )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = cs.onSurface,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
