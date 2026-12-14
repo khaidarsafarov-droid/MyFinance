@@ -2,7 +2,7 @@ package com.truckerload.presentation.screens.home
 
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.model.Load
-import com.truckerload.domain.model.Money
+import com.truckerload.domain.money.Money
 import com.truckerload.domain.week.WeekStartDay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
