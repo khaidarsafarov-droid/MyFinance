@@ -230,7 +230,7 @@ object RemainingScreenCatalog {
                 openDrawer = { menu = true },
                 onSearchToggle = { search = true },
                 onShare = { share = true },
-                onAvatar = { profile = true },
+                onAvatar = {},
             )
         }
         rule.onNode(hasText(str(R.string.home_brand_title))).assertIsDisplayed()
