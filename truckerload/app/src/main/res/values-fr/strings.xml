@@ -1461,13 +1461,13 @@
     <string name="notification_permission_rationale_title">Restez informé</string>
     <string name="home_calendar_select_week">Choisir la semaine</string>
     <!-- Premiers pas, objectif, contraste -->
-    <string name="ux_activation_title">Premiers pas</string>
+    <string name="ux_activation_title">Configuration rapide</string>
     <string name="ux_activation_progress">%1$d sur %2$d</string>
     <string name="ux_activation_step_account">Compte créé</string>
-    <string name="ux_activation_step_profile">Profil rempli</string>
-    <string name="ux_activation_step_load">Premier chargement ajouté</string>
-    <string name="ux_activation_step_goal">Objectif hebdomadaire fixé</string>
-    <string name="ux_activation_step_diesel">Diesel enregistré</string>
+    <string name="ux_activation_step_profile">Ajoutez votre nom</string>
+    <string name="ux_activation_step_load">Ajoutez votre premier chargement</string>
+    <string name="ux_activation_step_goal">Définissez un objectif hebdo</string>
+    <string name="ux_activation_step_diesel">Enregistrez un plein</string>
     <string name="ux_loss_goal_behind">%1$s avant l\'objectif · %2$s</string>
     <string name="ux_loss_goal_unset">%1$s cette semaine. Vous pouvez fixer une cible si vous le souhaitez.</string>
     <string name="ux_loss_no_loads">La semaine est vide. Ajoutez un chargement lorsque vous en avez un.</string>
@@ -1911,4 +1911,6 @@
     <string name="home_empty_today">Aucun chargement aujourd\'hui</string>
     <string name="home_empty_not_delivered">Aucun chargement non livré</string>
     <string name="home_filter_clear_custom">Effacer le filtre de date</string>
+    <string name="home_checklist_dismiss">Masquer la configuration rapide</string>
+    <string name="home_checklist_banner_next">Configuration rapide · %1$s · Ensuite : %2$s</string>
 </resources>

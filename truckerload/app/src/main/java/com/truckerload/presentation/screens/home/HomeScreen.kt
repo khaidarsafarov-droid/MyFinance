@@ -332,7 +332,6 @@ fun HomeScreen(
                             profileComplete = profileComplete,
                             totalLoadCount = totalLoadCount.totalLoads,
                             hasDiesel = hasDiesel,
-                            isOffline = connectivity == ConnectivityStatus.Offline,
                             modifier = Modifier.weight(1f),
                         )
                     }

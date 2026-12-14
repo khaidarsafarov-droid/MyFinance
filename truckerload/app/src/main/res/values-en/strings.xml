@@ -1458,13 +1458,13 @@
     <string name="notification_permission_rationale_title">Stay up to date</string>
     <string name="home_calendar_select_week">Select week</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
-    <string name="ux_activation_title">First steps</string>
+    <string name="ux_activation_title">Quick setup</string>
     <string name="ux_activation_progress">%1$d of %2$d</string>
     <string name="ux_activation_step_account">Account created</string>
-    <string name="ux_activation_step_profile">Profile completed</string>
-    <string name="ux_activation_step_load">First load added</string>
-    <string name="ux_activation_step_goal">Weekly goal set</string>
-    <string name="ux_activation_step_diesel">Diesel logged</string>
+    <string name="ux_activation_step_profile">Add your name</string>
+    <string name="ux_activation_step_load">Add your first load</string>
+    <string name="ux_activation_step_goal">Set a weekly goal</string>
+    <string name="ux_activation_step_diesel">Log a fuel stop</string>
     <string name="ux_loss_goal_behind">%1$s to goal · %2$s</string>
     <string name="ux_loss_goal_unset">%1$s this week. You can set a target if you want.</string>
     <string name="ux_loss_no_loads">Week is empty. Add a load when you have one.</string>
@@ -1897,4 +1897,6 @@
     <string name="home_empty_today">No loads today</string>
     <string name="home_empty_not_delivered">No undelivered loads</string>
     <string name="home_filter_clear_custom">Clear date filter</string>
+    <string name="home_checklist_dismiss">Hide quick setup</string>
+    <string name="home_checklist_banner_next">Quick setup · %1$s · Next: %2$s</string>
 </resources>

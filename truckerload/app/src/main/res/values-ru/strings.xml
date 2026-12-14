@@ -1478,13 +1478,13 @@
     <string name="notification_permission_rationale_title">Будьте в курсе</string>
     <string name="home_calendar_select_week">Выбрать неделю</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
-    <string name="ux_activation_title">Первые шаги</string>
+    <string name="ux_activation_title">Быстрая настройка</string>
     <string name="ux_activation_progress">%1$d из %2$d</string>
     <string name="ux_activation_step_account">Аккаунт создан</string>
-    <string name="ux_activation_step_profile">Профиль заполнен</string>
-    <string name="ux_activation_step_load">Первый груз добавлен</string>
-    <string name="ux_activation_step_goal">Недельная цель задана</string>
-    <string name="ux_activation_step_diesel">Дизель учтён</string>
+    <string name="ux_activation_step_profile">Добавьте своё имя</string>
+    <string name="ux_activation_step_load">Добавьте первый груз</string>
+    <string name="ux_activation_step_goal">Задайте цель на неделю</string>
+    <string name="ux_activation_step_diesel">Запишите заправку</string>
     <string name="ux_loss_goal_behind">До цели %1$s · %2$s</string>
     <string name="ux_loss_goal_unset">За неделю %1$s. Можно задать цель — по желанию.</string>
     <string name="ux_loss_no_loads">Неделя пустая. Добавьте груз, когда он появится.</string>
@@ -1939,4 +1939,6 @@
     <string name="home_empty_today">Сегодня грузов нет</string>
     <string name="home_empty_not_delivered">Нет недоставленных грузов</string>
     <string name="home_filter_clear_custom">Сбросить выбор даты</string>
+    <string name="home_checklist_dismiss">Скрыть быструю настройку</string>
+    <string name="home_checklist_banner_next">Быстрая настройка · %1$s · Дальше: %2$s</string>
 </resources>

@@ -71,6 +71,7 @@ import java.util.Calendar
 import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongMethod")
 @Composable
 internal fun HomeScreenContent(
     paddingValues: PaddingValues,
@@ -102,7 +103,6 @@ internal fun HomeScreenContent(
     profileComplete: Boolean = true,
     totalLoadCount: Int = 0,
     hasDiesel: Boolean = false,
-    isOffline: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val tc = LocalTruckColors.current
@@ -276,7 +276,6 @@ internal fun HomeScreenContent(
                         profileComplete = profileComplete,
                         weeklyGoal = weeklyGoal,
                         hasDiesel = hasDiesel,
-                        isOffline = isOffline,
                     )
                 }
 

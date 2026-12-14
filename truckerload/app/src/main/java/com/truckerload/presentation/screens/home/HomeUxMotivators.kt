@@ -3,15 +3,22 @@ package com.truckerload.presentation.screens.home
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.truckerload.domain.ux.ActivationChecklistFactory
 import com.truckerload.domain.ux.ActivationStep
+import com.truckerload.domain.ux.ChecklistDisplay
+import com.truckerload.presentation.components.ActivationChecklistBanner
 import com.truckerload.presentation.components.ActivationChecklistCard
 
 /**
- * Newcomer-only next steps. The week hero lives in [PeriodSummarySection] so Home
- * has one place the eye lands first.
+ * "Quick setup" checklist. Full card while the journal has no loads, a one-line banner after the
+ * first load, hidden at 4 of 4 or after the driver closes it. Shown offline too (local-first).
  */
 @Composable
 fun HomeUxMotivators(
@@ -23,11 +30,10 @@ fun HomeUxMotivators(
     profileComplete: Boolean,
     weeklyGoal: Double,
     hasDiesel: Boolean = false,
-    isOffline: Boolean = false,
 ) {
-    // Offline banner on Home takes priority so the two messages are not stacked.
-    if (isOffline) return
-
+    val context = LocalContext.current
+    val dismissed = rememberChecklistDismissed()
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val hasLoad = totalLoadCount > 0
     val checklist = remember(profileComplete, weeklyGoal, hasLoad, hasDiesel) {
         ActivationChecklistFactory.build(
@@ -37,20 +43,23 @@ fun HomeUxMotivators(
             hasDiesel = hasDiesel,
         )
     }
-    if (checklist.allDone) return
+    val display = ChecklistDisplay.resolve(totalLoadCount, checklist.allDone, dismissed)
+    if (display == ChecklistDisplay.HIDDEN) return
+    val onStep: (ActivationStep) -> Unit = { step ->
+        when (step) {
+            ActivationStep.PROFILE_SETUP -> onOpenProfile()
+            ActivationStep.FIRST_LOAD -> onAddLoad()
+            ActivationStep.WEEKLY_GOAL -> onWeeklyGoal()
+            ActivationStep.FIRST_DIESEL -> onAddDiesel()
+        }
+    }
+    val close = { HomeChecklistDismiss.dismiss(context) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        ActivationChecklistCard(
-            checklist = checklist,
-            onStepClick = { step ->
-                when (step) {
-                    ActivationStep.ACCOUNT_READY -> Unit
-                    ActivationStep.PROFILE_SETUP -> onOpenProfile()
-                    ActivationStep.FIRST_LOAD -> onAddLoad()
-                    ActivationStep.WEEKLY_GOAL -> onWeeklyGoal()
-                    ActivationStep.FIRST_DIESEL -> onAddDiesel()
-                }
-            },
-        )
+        if (display == ChecklistDisplay.FULL || expanded) {
+            ActivationChecklistCard(checklist = checklist, onStepClick = onStep, onDismiss = close)
+        } else {
+            ActivationChecklistBanner(checklist = checklist, onClick = { expanded = true }, onDismiss = close)
+        }
     }
 }
