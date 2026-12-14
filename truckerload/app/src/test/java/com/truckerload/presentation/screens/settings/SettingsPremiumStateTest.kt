@@ -32,11 +32,11 @@ class SettingsPremiumStateTest {
             SettingsPremiumState.hero(subscribed = false, offerLoaded = false, quote = freeMonth).phase,
         )
         assertEquals(
-            SettingsPremiumPhase.UNKNOWN,
+            SettingsPremiumPhase.UNAVAILABLE,
             SettingsPremiumState.hero(subscribed = false, offerLoaded = true, quote = null).phase,
         )
         assertEquals(
-            SettingsPremiumPhase.UNKNOWN,
+            SettingsPremiumPhase.UNAVAILABLE,
             SettingsPremiumState.hero(
                 subscribed = false,
                 offerLoaded = true,
@@ -62,9 +62,25 @@ class SettingsPremiumStateTest {
     @Test
     fun restoreStaysAvailableUntilPremiumIsActive() {
         assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.UNKNOWN))
+        assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.UNAVAILABLE))
         assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.FREE_MONTH))
         assertTrue(SettingsPremiumState.showsRestore(SettingsPremiumPhase.PAID))
         assertFalse(SettingsPremiumState.showsRestore(SettingsPremiumPhase.ACTIVE))
+    }
+
+    @Test
+    fun hero_priceThatNeverArrivesOffersRetryInsteadOfEndlessLoading() {
+        val loading = SettingsPremiumState.hero(subscribed = false, offerLoaded = false, quote = null)
+        val failed = SettingsPremiumState.hero(subscribed = false, offerLoaded = true, quote = null)
+        assertEquals(SettingsPremiumPhase.UNKNOWN, loading.phase)
+        assertFalse(SettingsPremiumState.actionEnabled(loading.phase, purchasing = false))
+        assertFalse(SettingsPremiumState.actionRetries(loading.phase))
+        assertEquals(SettingsPremiumPhase.UNAVAILABLE, failed.phase)
+        assertNull(failed.price)
+        assertTrue(SettingsPremiumState.actionEnabled(failed.phase, purchasing = false))
+        assertTrue(SettingsPremiumState.actionRetries(failed.phase))
+        assertFalse(SettingsPremiumState.actionRetries(SettingsPremiumPhase.PAID))
+        assertFalse(SettingsPremiumState.actionEnabled(SettingsPremiumPhase.PAID, purchasing = true))
     }
 
     @Test

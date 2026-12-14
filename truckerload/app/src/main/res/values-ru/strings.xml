@@ -868,7 +868,6 @@
     <string name="settings_vibration_subtitle">Короткий отклик</string>
     <string name="settings_notify_missing_subtitle">Если неделя без грузов</string>
     <string name="settings_notify_maint_subtitle">Сервис и замены</string>
-    <string name="settings_biometric_subtitle">Вход по отпечатку</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play не открыл подписку. Войдите в Play Store и попробуйте ещё раз.</string>
     <string name="premium_locked_telegram">Импорт из Telegram входит в Premium.</string>
@@ -985,7 +984,7 @@
     <string name="telegram_export_caption">📦 Экспорт грузов TruckoRig от %s</string>
     <string name="file_received">📥 Файл получен. Восстановлено %d грузов.</string>
     <string name="export_actions_title">Экспорт готов</string>
-    <string name="settings_backup_desc">CSV — таблица грузов. Полная копия — файл .json или .zip, если в ней есть фото и сканы. Файл сохраняется в Загрузки/TruckoRig, если Android это позволяет; иначе — в папке приложения, и после сохранения показывается настоящий путь.</string>
+    <string name="settings_backup_desc">Полная копия журнала: файл .json или .zip, если в нём есть фото и сканы. Файл сохраняется в Загрузки/TruckoRig, если Android это позволяет, иначе внутри приложения. Точное место показывается после сохранения.</string>
     <string name="settings_backup_saved">Бэкап: %1$d грузов → %2$s</string>
     <string name="settings_backup_error">Не удалось создать файл бэкапа</string>
     <string name="settings_backup_create">Создать файл бэкапа</string>
@@ -1003,7 +1002,6 @@
     <string name="settings_oled_dark_title">OLED чёрный</string>
     <string name="settings_dynamic_color_title">Динамические цвета</string>
     <string name="settings_dynamic_color_desc">Акценты подстраиваются под тему системы (Material You / One UI). Проверенный контраст приложения при этом больше не действует.</string>
-    <string name="settings_biometric_unlock_label">Разблокировка по биометрии</string>
     <string name="settings_privacy_status_granted">Разрешено</string>
     <string name="settings_privacy_status_denied">Не выдано</string>
     <string name="settings_notify_missing_week">Напоминания о прошлой неделе</string>
@@ -1446,8 +1444,6 @@
     <string name="edit_load_invalid_number">Введите корректное число</string>
     <string name="home_delete_failed">Не удалось удалить груз</string>
     <string name="ocr_image_disabled">OCR отключён: отправьте текст груза или чека</string>
-    <string name="settings_cd_export_csv">Экспорт CSV</string>
-    <string name="settings_cd_export_csv_locked">Экспорт CSV, нужен Premium</string>
     <string name="tax_per_diem_hint">Дни суточных считаются по рейсам. В календаре ниже день можно добавить или убрать нажатием.</string>
     <string name="tax_per_diem_calendar_title">Календарь суточных</string>
     <string name="tax_per_diem_calendar_subtitle">Дней на рейсах: %1$d · к вычету %2$s</string>
