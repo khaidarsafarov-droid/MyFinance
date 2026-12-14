@@ -6,8 +6,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** A swiped load that needs a confirm dialog: it has documents or an open dispute. */
+@Suppress("MaxLineLength")
 data class DeleteGuardRequest(val loadId: String, val tripId: String?, val documentCount: Int, val activeDispute: Boolean)
 
+@Suppress("MaxLineLength")
 internal object HomeDeleteGuard {
     /** Null when the load can be deleted straight away with Undo. */
     suspend fun check(context: Context, loadId: String, tripId: String?): DeleteGuardRequest? = withContext(Dispatchers.IO) {
