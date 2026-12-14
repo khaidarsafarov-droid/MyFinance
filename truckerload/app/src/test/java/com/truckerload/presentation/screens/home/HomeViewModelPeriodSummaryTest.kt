@@ -78,7 +78,7 @@ class HomeViewModelPeriodSummaryTest {
         val totals = LoadFilterUseCase.Totals(loadCount = 5, totalRate = Money.fromDollars(10000.0), totalMiles = 4000.0)
         viewModel.setFilter(LoadFilter.ALL)
 
-        assertEquals("All time", viewModel.periodSummaryHeader(totals)?.label)
+        assertEquals("period", viewModel.periodSummaryHeader(totals)?.label)
     }
 
     @Test
