@@ -1911,4 +1911,5 @@
         <item quantity="one">%1$d load</item>
         <item quantity="other">%1$d loads</item>
     </plurals>
+    <string name="home_refresh_notice">Journal updated</string>
 </resources>

@@ -1957,4 +1957,5 @@
         <item quantity="many">%1$d грузов</item>
         <item quantity="other">%1$d груза</item>
     </plurals>
+    <string name="home_refresh_notice">Журнал обновлён</string>
 </resources>

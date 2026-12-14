@@ -394,6 +394,15 @@ class HomeViewModel @Inject constructor(
         _uiState.update { it.copy(isSearchExpanded = expanded) }
     }
 
+    private val _refreshNotice = MutableStateFlow(false)
+
+    /** Short "Journal updated" capsule shown after a pull-to-refresh finishes. */
+    val refreshNotice: StateFlow<Boolean> = _refreshNotice.asStateFlow()
+
+    fun dismissRefreshNotice() {
+        _refreshNotice.value = false
+    }
+
     fun refreshHome() {
         if (_isRefreshing.value) return
         viewModelScope.launch {
@@ -405,6 +414,7 @@ class HomeViewModel @Inject constructor(
                 delay(HomeRefreshPolicy.MIN_INDICATOR_MS)
             } finally {
                 _isRefreshing.value = false
+                _refreshNotice.value = true
             }
         }
     }

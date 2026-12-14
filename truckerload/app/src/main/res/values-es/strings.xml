@@ -1932,4 +1932,5 @@
         <item quantity="one">%1$d carga</item>
         <item quantity="other">%1$d cargas</item>
     </plurals>
+    <string name="home_refresh_notice">Diario actualizado</string>
 </resources>

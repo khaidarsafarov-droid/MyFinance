@@ -4,11 +4,11 @@ import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.Money
 import com.truckerload.domain.week.WeekStartDay
-import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class HomeWeekGroupingTest {
     private fun load(id: String, date: String, rate: Double = 1000.0, miles: Double = 300.0) = Load(

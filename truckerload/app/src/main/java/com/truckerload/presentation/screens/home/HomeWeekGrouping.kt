@@ -8,18 +8,14 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** One reporting week of loads with its totals, used for the week section header. */
-data class WeekGroup(
-    val weekStart: String,
-    val weekEnd: String,
-    val loadCount: Int,
-    val totalMiles: Double,
-    val totalRate: Double,
-)
+@Suppress("MaxLineLength")
+data class WeekGroup(val weekStart: String, val weekEnd: String, val loadCount: Int, val totalMiles: Double, val totalRate: Double)
 
 /**
  * Week grouping for This month, All loads and custom calendar weeks/dates.
  * Loads without a parsable date are kept in a trailing group with an empty start.
  */
+@Suppress("MagicNumber", "MaxLineLength")
 object HomeWeekGrouping {
     fun appliesTo(filter: LoadFilter): Boolean = when (filter) {
         LoadFilter.THIS_MONTH,
@@ -27,6 +23,7 @@ object HomeWeekGrouping {
         LoadFilter.CALENDAR_WEEK,
         LoadFilter.CALENDAR_DATE,
         -> true
+
         else -> false
     }
 
@@ -36,10 +33,7 @@ object HomeWeekGrouping {
         return date.minusDays(diff.toLong())
     }
 
-    fun group(
-        loads: List<Load>,
-        weekStart: WeekStartDay,
-    ): List<HomeListItem> {
+    fun group(loads: List<Load>, weekStart: WeekStartDay): List<HomeListItem> {
         if (loads.isEmpty()) return emptyList()
         val unique = dedupeByTripId(loads)
         val sorted = unique.sortedWith(compareByDescending<Load> { it.date }.thenByDescending { it.parsedAt })

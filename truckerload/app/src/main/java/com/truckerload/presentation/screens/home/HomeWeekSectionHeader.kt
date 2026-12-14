@@ -17,6 +17,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /** "Dec 4 - Dec 10 · 3 loads · 1,005 mi · $3,255" section header for week grouping. */
+@Suppress("MaxLineLength")
 @Composable
 internal fun WeekSectionHeader(group: WeekGroup) {
     val tc = LocalTruckColors.current

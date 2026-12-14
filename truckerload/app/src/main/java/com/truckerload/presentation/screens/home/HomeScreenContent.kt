@@ -420,6 +420,12 @@ internal fun HomeScreenContent(
                 isRefreshing = isRefreshing,
                 state = pullRefreshState,
             )
+            val refreshNotice by viewModel.refreshNotice.collectAsStateWithLifecycle()
+            HomeRefreshNotice(
+                visible = refreshNotice && !isRefreshing,
+                onDismiss = viewModel::dismissRefreshNotice,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
         }
     }
 }

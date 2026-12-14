@@ -1925,4 +1925,5 @@
         <item quantity="one">%1$d chargement</item>
         <item quantity="other">%1$d chargements</item>
     </plurals>
+    <string name="home_refresh_notice">Journal mis à jour</string>
 </resources>
