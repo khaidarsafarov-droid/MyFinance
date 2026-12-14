@@ -474,7 +474,6 @@
     <string name="home_load_word_one">carga</string>
     <string name="home_load_word_few">cargas</string>
     <string name="home_load_word_many">cargas</string>
-    <string name="home_year_selected_header">%1$d (%2$d %3$s)</string>
 
     <string name="finance_month_year_format">%1$s %2$d</string>
     <string name="finance_week_summary_short">%1$d cargas • $%2$s</string>
