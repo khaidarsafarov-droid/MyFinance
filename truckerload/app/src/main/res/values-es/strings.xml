@@ -1937,4 +1937,5 @@
     <string name="home_set_goal_sheet_title">Meta semanal</string>
     <string name="home_set_goal_sheet_hint">Importe de la meta ($)</string>
     <string name="home_set_goal_sheet_error">Introduce un importe mayor que 0</string>
+    <string name="home_compact_cards">Tarjetas compactas</string>
 </resources>

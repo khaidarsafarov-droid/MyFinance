@@ -1930,4 +1930,5 @@
     <string name="home_set_goal_sheet_title">Objectif hebdomadaire</string>
     <string name="home_set_goal_sheet_hint">Montant de l’objectif ($)</string>
     <string name="home_set_goal_sheet_error">Saisissez un montant supérieur à 0</string>
+    <string name="home_compact_cards">Cartes compactes</string>
 </resources>

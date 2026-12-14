@@ -108,6 +108,9 @@ internal fun HomeScreenContent(
     val paging = if (useRoomPaging) pagedLoads else null
     var showMonthPicker by remember { mutableStateOf(false) }
     var showSetGoalSheet by remember { mutableStateOf(false) }
+    val compactContext = LocalContext.current
+    LaunchedEffect(Unit) { HomeCompactMode.load(compactContext) }
+    val compactCards = HomeCompactMode.enabled
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val swipeSettleGeneration by viewModel.swipeSettleGeneration.collectAsStateWithLifecycle()
@@ -297,6 +300,12 @@ internal fun HomeScreenContent(
                             onOpenCalendar = onOpenCalendar,
                             onOpenMonthPicker = { showMonthPicker = true },
                         )
+                        if (totalLoadCount > COMPACT_TOGGLE_MIN_LOADS || compactCards) {
+                            HomeCompactToggle(
+                                compact = compactCards,
+                                onToggle = { HomeCompactMode.set(compactContext, !compactCards) },
+                            )
+                        }
                     }
                 }
 
@@ -348,6 +357,7 @@ internal fun HomeScreenContent(
                             onDelete = { id, tripId -> viewModel.requestDeleteLoad(id, tripId) },
                             onLoadCamera = onLoadCamera,
                             onLoadScan = onLoadScan,
+                            compact = compactCards,
                             modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
                         )
                     }
@@ -403,6 +413,7 @@ internal fun HomeScreenContent(
                                     onDelete = { id, tripId -> viewModel.requestDeleteLoad(id, tripId) },
                                     onLoadCamera = onLoadCamera,
                                     onLoadScan = onLoadScan,
+                                    compact = compactCards,
                                     modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
                                 )
                             }
@@ -415,6 +426,7 @@ internal fun HomeScreenContent(
                                 onDelete = { id, tripId -> viewModel.requestDeleteLoad(id, tripId) },
                                 onLoadCamera = onLoadCamera,
                                 onLoadScan = onLoadScan,
+                                compact = compactCards,
                                 modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
                             )
                         }
