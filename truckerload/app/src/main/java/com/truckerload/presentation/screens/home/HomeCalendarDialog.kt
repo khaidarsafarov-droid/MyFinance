@@ -56,7 +56,7 @@ internal fun dateRangeLabel(start: String, end: String): String = HomeWeekGroupi
 /** Calendar dialog collects [HomeViewModel.calendarDatesWithLoads] only while visible. */
 @Suppress("LongMethod")
 @Composable
-@Suppress("MaxLineLength")
+@Suppress("LongMethod", "MaxLineLength")
 internal fun HomeCalendarDialog(
     viewModel: HomeViewModel,
     calendarYear: Int,
