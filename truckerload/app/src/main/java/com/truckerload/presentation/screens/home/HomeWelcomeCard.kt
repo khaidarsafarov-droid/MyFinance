@@ -15,19 +15,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 /** Shown instead of the empty "$0" summary while the journal has no loads at all. */
 @Composable
-internal fun HomeWelcomeCard(
-    onAddLoad: () -> Unit,
-    onPasteRelay: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun HomeWelcomeCard(onAddLoad: () -> Unit, onPasteRelay: () -> Unit, modifier: Modifier = Modifier) {
     val tc = LocalTruckColors.current
     BentoGlassCard(
         modifier = modifier
