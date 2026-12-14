@@ -1501,6 +1501,7 @@
     <string name="settings_share_app_android_label">Android (Google Play):</string>
     <string name="settings_share_app_ios_label">iPhone (App Store):</string>
 
+<<<<<<< HEAD
     <string name="home_greeting_morning">Buenos días, %1$s</string>
     <string name="home_greeting_afternoon">Buenas tardes, %1$s</string>
     <string name="home_greeting_evening">Buenas noches, %1$s</string>
@@ -1508,6 +1509,9 @@
     <string name="home_greeting_afternoon_plain">Buenas tardes</string>
     <string name="home_greeting_evening_plain">Buenas noches</string>
     <string name="nav_home">Diario</string>
+=======
+    <string name="nav_home">Inicio</string>
+>>>>>>> origin/feature/home-p0
     <string name="nav_stats">Estadísticas</string>
     <string name="home_week_chip">Semana %1$d · %2$s</string>
     <string name="home_week_of_goal">de la meta %1$s</string>
