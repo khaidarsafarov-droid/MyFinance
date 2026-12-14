@@ -54,11 +54,10 @@ import com.truckerload.share.ShareImportBus
 import com.truckerload.share.ShareImportCopy
 import com.truckerload.share.ShareImportUndo
 import com.truckerload.share.ShareNoticeKind
-import com.truckerload.utils.getPreviousWeekNumberAndYear
-import com.truckerload.utils.getWeekRange
 import com.truckerload.widget.WidgetDeepLink
 import kotlinx.coroutines.delay
 
+@Suppress("UnusedParameter", "LongMethod")
 @Composable
 fun HomeScreen(
     onLoadClick: (String) -> Unit,
@@ -128,24 +127,6 @@ fun HomeScreen(
         if (!useRoomPaging) return@LaunchedEffect
         if (HomeInitialLoadGate.pagingRefreshSettled(refresh, pagingCount, pagingAppendEnd)) {
             viewModel.onRoomPagingInitialSettled()
-        }
-    }
-    val weekLabel = remember(
-        uiState.filter,
-        uiState.selectedDateLabel,
-        uiState.selectedWeekLabel,
-    ) {
-        when (uiState.filter) {
-            LoadFilter.CALENDAR_DATE -> uiState.selectedDateLabel
-
-            LoadFilter.CALENDAR_WEEK -> uiState.selectedWeekLabel
-
-            LoadFilter.LAST_WEEK -> {
-                val (week, year) = getPreviousWeekNumberAndYear()
-                getWeekRange(week, year).third
-            }
-
-            else -> ""
         }
     }
     val listItems = remember(
@@ -267,13 +248,9 @@ fun HomeScreen(
             topBar = {
                 if (!tabletChrome) {
                     HomeScreenTopBar(
-                        welcomeName = welcomeName,
-                        weekLabel = weekLabel,
-                        filter = uiState.filter,
                         openDrawer = openDrawer,
                         onSearchToggle = { viewModel.setSearchExpanded(!uiState.isSearchExpanded) },
                         onOpenPrivacy = onOpenPrivacy,
-                        onAvatar = onAvatar,
                         onShare = onSharePeriod,
                     )
                 }
