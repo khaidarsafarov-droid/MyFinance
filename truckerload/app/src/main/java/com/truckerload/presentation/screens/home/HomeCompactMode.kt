@@ -23,6 +23,10 @@ internal object HomeCompactMode {
     fun set(context: Context, value: Boolean) {
         enabled = value
         loaded = true
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, value).apply()
+        context.applicationContext
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY, value)
+            .apply()
     }
 }

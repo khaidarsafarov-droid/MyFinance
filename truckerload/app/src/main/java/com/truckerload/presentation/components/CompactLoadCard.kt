@@ -33,6 +33,7 @@ import com.truckerload.presentation.utils.MoneyFormat
  * Camera and scan stay available inside the load.
  */
 @Composable
+@Suppress("LongMethod")
 fun CompactLoadCard(card: LoadCardModel, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
     val tc = LocalTruckColors.current
