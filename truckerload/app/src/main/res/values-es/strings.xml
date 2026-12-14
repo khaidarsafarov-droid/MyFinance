@@ -1933,4 +1933,5 @@
         <item quantity="other">%1$d cargas</item>
     </plurals>
     <string name="home_refresh_notice">Diario actualizado</string>
+    <string name="home_summary_all_time">Todo el tiempo</string>
 </resources>

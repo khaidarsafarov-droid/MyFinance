@@ -1958,4 +1958,5 @@
         <item quantity="other">%1$d груза</item>
     </plurals>
     <string name="home_refresh_notice">Журнал обновлён</string>
+    <string name="home_summary_all_time">За всё время</string>
 </resources>

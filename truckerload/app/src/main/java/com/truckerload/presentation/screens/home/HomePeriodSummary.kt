@@ -43,7 +43,7 @@ internal fun buildPeriodSummaryHeader(
         LoadFilter.ALL -> if (state.selectedYear != null) {
             (state.selectedYear ?: Calendar.getInstance().get(Calendar.YEAR)).toString()
         } else {
-            null
+            app.getString(R.string.home_summary_all_time)
         }
     }
     return label?.let { HomeListItem.FilteredSectionHeader(it, totals) }

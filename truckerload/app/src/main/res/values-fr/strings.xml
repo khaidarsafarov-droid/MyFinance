@@ -1926,4 +1926,5 @@
         <item quantity="other">%1$d chargements</item>
     </plurals>
     <string name="home_refresh_notice">Journal mis à jour</string>
+    <string name="home_summary_all_time">Tout le temps</string>
 </resources>

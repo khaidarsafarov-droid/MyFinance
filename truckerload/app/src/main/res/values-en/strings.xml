@@ -1912,4 +1912,5 @@
         <item quantity="other">%1$d loads</item>
     </plurals>
     <string name="home_refresh_notice">Journal updated</string>
+    <string name="home_summary_all_time">All time</string>
 </resources>

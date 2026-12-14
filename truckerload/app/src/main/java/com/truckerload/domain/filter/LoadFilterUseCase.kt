@@ -95,7 +95,7 @@ class LoadFilterUseCase {
             }
 
             // Active and completed: a load that was disputed stays findable forever.
-            LoadFilter.DISPUTE -> list.filter { it.isDispute }
+            LoadFilter.DISPUTE -> list.filter { it.isDispute && !it.disputeCompleted }
         }
 
         return list.sortedWith(compareByDescending<Load> { it.date }.thenByDescending { it.parsedAt })

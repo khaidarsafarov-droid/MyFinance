@@ -128,7 +128,7 @@ interface LoadDao {
     )
     fun pagingSearchLoads(query: String): androidx.paging.PagingSource<Int, LoadEntity>
 
-    @Query("SELECT * FROM loads WHERE isDispute = 1 ORDER BY parsedAt DESC")
+    @Query("SELECT * FROM loads WHERE isDispute = 1 AND disputeCompleted = 0 ORDER BY parsedAt DESC")
     fun pagingDisputes(): androidx.paging.PagingSource<Int, LoadEntity>
 
     @Query("SELECT * FROM loads WHERE id = :loadId")
@@ -456,7 +456,7 @@ interface LoadDao {
             COALESCE(SUM(totalMiles + deadheadMiles), 0.0) AS totalMiles,
             COALESCE(SUM(totalRate), 0.0) AS totalRevenue
         FROM loads
-        WHERE isDispute = 1
+        WHERE isDispute = 1 AND disputeCompleted = 0
         """
     )
     fun watchDisputeLoadStats(): Flow<WeeklyLoadStatsAgg>
