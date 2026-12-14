@@ -43,6 +43,7 @@ sealed class HomeListItem {
     data class YearHeader(val section: YearSection) : HomeListItem()
     data class MonthHeader(val section: MonthSection) : HomeListItem()
     data class FilteredSectionHeader(val label: String, val totals: LoadFilterUseCase.Totals) : HomeListItem()
+    data class WeekHeader(val group: WeekGroup) : HomeListItem()
     data class LoadItem(val load: Load) : HomeListItem()
 }
 

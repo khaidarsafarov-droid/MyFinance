@@ -199,6 +199,19 @@ fun HomeScreen(
         }
     }
 
+    val deleteError by viewModel.deleteError.collectAsStateWithLifecycle()
+    val retryLabel = stringResource(R.string.common_retry)
+    LaunchedEffect(deleteError) {
+        val msg = deleteError ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = msg,
+            actionLabel = retryLabel,
+            duration = SnackbarDuration.Long,
+        )
+        viewModel.clearDeleteError()
+        if (result == SnackbarResult.ActionPerformed) viewModel.retryDeleteLoad()
+    }
+
     val undoLabel = stringResource(R.string.common_undo)
     val deletedLabel = stringResource(R.string.home_load_deleted_snackbar)
     LaunchedEffect(undoDeleteId) {
@@ -313,7 +326,6 @@ fun HomeScreen(
                             useRoomPaging = useRoomPaging,
                             pagedLoads = pagedLoads,
                             onLoadClick = onLoadClick,
-                            context = context,
                             onOpenCalendar = { openCalendarDialog() },
                             onLoadCamera = onLoadCamera,
                             onLoadScan = onLoadScan,
@@ -332,7 +344,6 @@ fun HomeScreen(
                             profileComplete = profileComplete,
                             totalLoadCount = totalLoadCount.totalLoads,
                             hasDiesel = hasDiesel,
-                            isOffline = connectivity == ConnectivityStatus.Offline,
                             modifier = Modifier.weight(1f),
                         )
                     }

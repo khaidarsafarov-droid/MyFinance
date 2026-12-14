@@ -426,7 +426,7 @@
 
     <string name="home_calendar_title">Load calendar</string>
     <string name="home_year_format">%1$d</string>
-    <string name="home_search_hint">Trip ID, city, or date (10/25/2023)…</string>
+    <string name="home_search_hint">Trip #, city, or date</string>
     <string name="home_journal_nothing_found">Nothing found</string>
     <string name="home_search_clear">Clear search</string>
     <string name="home_reset_filter">Reset filter</string>
@@ -1456,13 +1456,12 @@
     <string name="notification_permission_rationale_title">Stay up to date</string>
     <string name="home_calendar_select_week">Select week</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
-    <string name="ux_activation_title">First steps</string>
+    <string name="ux_activation_title">Quick setup</string>
     <string name="ux_activation_progress">%1$d of %2$d</string>
-    <string name="ux_activation_step_account">Account created</string>
-    <string name="ux_activation_step_profile">Profile completed</string>
-    <string name="ux_activation_step_load">First load added</string>
-    <string name="ux_activation_step_goal">Weekly goal set</string>
-    <string name="ux_activation_step_diesel">Diesel logged</string>
+    <string name="ux_activation_step_profile">Add your name</string>
+    <string name="ux_activation_step_load">Add your first load</string>
+    <string name="ux_activation_step_goal">Set a weekly goal</string>
+    <string name="ux_activation_step_diesel">Log a fuel stop</string>
     <string name="ux_loss_goal_behind">%1$s to goal · %2$s</string>
     <string name="ux_loss_goal_unset">%1$s this week. You can set a target if you want.</string>
     <string name="ux_loss_no_loads">Week is empty. Add a load when you have one.</string>
@@ -1491,7 +1490,7 @@
     <string name="settings_share_app_android_label">Android (Google Play):</string>
     <string name="settings_share_app_ios_label">iPhone (App Store):</string>
 
-    <string name="nav_home">Home</string>
+    <string name="nav_home">Journal</string>
     <string name="nav_stats">Stats</string>
     <string name="home_week_chip">Week %1$d · %2$s</string>
     <string name="home_week_of_goal">of %1$s goal</string>
@@ -1501,7 +1500,6 @@
     <string name="home_quick_diesel">Diesel</string>
     <string name="home_quick_paycheck">Paycheck</string>
     <string name="home_quick_expense">Expense</string>
-    <string name="home_quick_scanner">Scanner</string>
     <string name="rpm_badge_good">Good</string>
     <string name="rpm_badge_ok">OK</string>
     <string name="rpm_badge_low">Low</string>
@@ -1883,4 +1881,26 @@
     <string name="home_welcome_body">Paste an Amazon Relay trip or add a load by hand to track rate per mile and weekly net.</string>
     <string name="home_welcome_add">+ Add your first load</string>
     <string name="home_welcome_paste">Paste from Amazon Relay</string>
+    <string name="home_quick_scan">Scan</string>
+    <string name="home_filter_today">Today</string>
+    <string name="home_filter_not_delivered">Not delivered</string>
+    <string name="home_empty_today">No loads today</string>
+    <string name="home_empty_not_delivered">No undelivered loads</string>
+    <string name="home_filter_clear_custom">Clear date filter</string>
+    <string name="home_checklist_dismiss">Hide quick setup</string>
+    <string name="home_checklist_banner_next">Quick setup · %1$s · Next: %2$s</string>
+    <string name="dispute_resolved">Dispute resolved</string>
+    <string name="common_retry">Retry</string>
+    <string name="home_delete_guard_title">Delete this load?</string>
+    <string name="home_delete_guard_dispute">This load has an open dispute. Delete it anyway?</string>
+    <plurals name="home_delete_guard_documents">
+        <item quantity="one">Delete load with %1$d document? The attached photos and scans will also be removed.</item>
+        <item quantity="other">Delete load with %1$d documents? The attached photos and scans will also be removed.</item>
+    </plurals>
+    <plurals name="home_week_group_loads">
+        <item quantity="one">%1$d load</item>
+        <item quantity="other">%1$d loads</item>
+    </plurals>
+    <string name="home_refresh_notice">Journal updated</string>
+    <string name="home_summary_all_time">All time</string>
 </resources>

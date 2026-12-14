@@ -2583,10 +2583,10 @@
         <error line="39" column="5" source="standard:class-signature" />
         <error line="39" column="26" source="standard:class-signature" />
         <error line="39" column="26" source="standard:trailing-comma-on-declaration-site" />
-        <error line="66" column="5" source="standard:class-signature" />
         <error line="67" column="5" source="standard:class-signature" />
         <error line="68" column="5" source="standard:class-signature" />
-        <error line="68" column="50" source="standard:class-signature" />
+        <error line="69" column="5" source="standard:class-signature" />
+        <error line="69" column="50" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/home/TabletHomeSoftCards.kt">
         <error line="53" column="5" source="standard:function-signature" />

@@ -99,6 +99,7 @@ fun LoadCard(
     )
 }
 
+@Suppress("LongMethod")
 @Composable
 private fun LoadCardContent(
     card: LoadCardModel,
@@ -110,20 +111,23 @@ private fun LoadCardContent(
     onScanClick: (() -> Unit)?,
 ) {
     val tc = LocalTruckColors.current
-    val disputeStain = if (card.isDispute) tc.Danger else null
-    val disputeWash = if (card.isActiveDispute) 0.16f else 0.10f
+    // Active dispute: thin red left bar. Cancelled: thin amber left bar. Resolved dispute: no bar.
+    val statusBar = when {
+        card.isCancelled -> tc.Warning
+        card.isActiveDispute -> tc.Danger
+        else -> null
+    }
 
     val cardContent: @Composable () -> Unit = {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (disputeStain != null) {
+                    if (statusBar != null) {
                         Modifier.drawBehind {
-                            drawRect(disputeStain.copy(alpha = disputeWash))
                             drawRect(
-                                color = disputeStain,
-                                size = Size(6.dp.toPx(), size.height),
+                                color = statusBar,
+                                size = Size(3.dp.toPx(), size.height),
                             )
                         }
                     } else {
@@ -223,11 +227,11 @@ internal fun LoadCardSurface(onClick: () -> Unit, modifier: Modifier = Modifier,
 @Composable
 internal fun DisputeCardChip(hadDispute: Boolean, modifier: Modifier = Modifier) {
     val label = if (hadDispute) {
-        stringResource(R.string.dispute_was_dispute)
+        stringResource(R.string.dispute_resolved)
     } else {
         stringResource(R.string.dispute_active)
     }
-    val color = LocalTruckColors.current.Danger
+    val color = if (hadDispute) LocalTruckColors.current.TextSecondary else LocalTruckColors.current.Danger
     Row(
         modifier = modifier
             .clip(CircleShape)

@@ -46,7 +46,7 @@ class LoadFilterUseCaseMatrixTest {
             load("b", "2026-07-02"),
         )
         val filtered = useCase.filterLoads(loads, LoadFilter.DISPUTE, "", null, null, null, null)
-        assertEquals(listOf("a", "done"), filtered.map { it.id })
+        assertEquals(listOf("a"), filtered.map { it.id })
     }
 
     @Test

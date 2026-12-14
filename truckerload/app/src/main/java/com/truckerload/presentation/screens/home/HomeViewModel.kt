@@ -79,15 +79,17 @@ class HomeViewModel @Inject constructor(
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private val loadsFromDb: StateFlow<List<Load>> = _uiState
-        .map { Triple(it.filter, it.selectedDate, it.selectedMonthYear to it.selectedMonth) }
+        .map { listOf(it.filter, it.selectedDate, it.selectedMonthYear, it.selectedMonth, it.selectedWeekStart) }
         .distinctUntilChanged()
-        .flatMapLatest { (filter, selectedDate, month) ->
-            val (monthYear, monthNum) = month
+        .flatMapLatest { key ->
+            val filter = key[0] as LoadFilter
+            val selectedDate = key[1] as String?
             HomeScopedLoadQuery.observe(
                 filter = filter,
                 selectedDate = selectedDate,
-                selectedMonthYear = monthYear,
-                selectedMonth = monthNum,
+                selectedMonthYear = key[2] as Int?,
+                selectedMonth = key[3] as Int?,
+                selectedWeekStart = key[4] as String?,
                 loadRepository = loadRepository,
             )
         }
@@ -322,7 +324,35 @@ class HomeViewModel @Inject constructor(
      * [tripId] comes from the card. Paged journals do not keep the row in memory, so a
      * lookup there would always store a null trip and let Telegram re-ingest it.
      */
-    fun requestDeleteLoad(loadId: String, tripId: String? = null) = deletes.request(loadId, tripId)
+    private val _deleteGuard = MutableStateFlow<DeleteGuardRequest?>(null)
+
+    /** Set when a swiped load has documents or an open dispute: the screen asks before deleting. */
+    val deleteGuard: StateFlow<DeleteGuardRequest?> = _deleteGuard.asStateFlow()
+
+    fun requestDeleteLoad(loadId: String, tripId: String? = null) {
+        if (loadId.isBlank()) return
+        lastRequestedDelete = loadId to tripId
+        viewModelScope.launch {
+            val guard = HomeDeleteGuard.check(app, loadId, tripId)
+            if (guard != null) {
+                _deleteGuard.value = guard
+            } else {
+                deletes.request(loadId, tripId)
+            }
+        }
+    }
+
+    fun cancelGuardedDelete() {
+        _deleteGuard.value = null
+    }
+
+    /** Confirmed in the dialog: delete now, still with the Undo snackbar. */
+    fun confirmGuardedDelete() {
+        val guard = _deleteGuard.value ?: return
+        _deleteGuard.value = null
+        lastRequestedDelete = guard.loadId to guard.tripId
+        deletes.request(guard.loadId, guard.tripId)
+    }
 
     /** First Room page has settled. An empty in-memory stub must not call this. */
     fun onRoomPagingInitialSettled() {
@@ -334,6 +364,14 @@ class HomeViewModel @Inject constructor(
     fun undoDeleteLoad() = deletes.undo()
 
     fun dismissDeleteLoad() = deletes.dismiss()
+
+    private var lastRequestedDelete: Pair<String, String?>? = null
+
+    /** Retry the last requested delete after a failure snackbar. */
+    fun retryDeleteLoad() {
+        val last = lastRequestedDelete ?: return
+        deletes.request(last.first, last.second)
+    }
 
     fun clearDeleteError() = deletes.clearError()
 
@@ -356,6 +394,15 @@ class HomeViewModel @Inject constructor(
         _uiState.update { it.copy(isSearchExpanded = expanded) }
     }
 
+    private val _refreshNotice = MutableStateFlow(false)
+
+    /** Short "Journal updated" capsule shown after a pull-to-refresh finishes. */
+    val refreshNotice: StateFlow<Boolean> = _refreshNotice.asStateFlow()
+
+    fun dismissRefreshNotice() {
+        _refreshNotice.value = false
+    }
+
     fun refreshHome() {
         if (_isRefreshing.value) return
         viewModelScope.launch {
@@ -367,6 +414,7 @@ class HomeViewModel @Inject constructor(
                 delay(HomeRefreshPolicy.MIN_INDICATOR_MS)
             } finally {
                 _isRefreshing.value = false
+                _refreshNotice.value = true
             }
         }
     }
@@ -424,7 +472,7 @@ class HomeViewModel @Inject constructor(
     /** Плоский список для LazyColumn. */
     fun flattenedListItems(filteredLoads: List<Load>, totals: LoadFilterUseCase.Totals): List<HomeListItem> {
         val state = _uiState.value
-        return flattenedListItems(state.filter, state.selectedYear, filteredLoads)
+        return flattenedListItems(state.filter, state.selectedYear, filteredLoads, WeekStartRuntime.loads)
     }
 
     override fun onCleared() {

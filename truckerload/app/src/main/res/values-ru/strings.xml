@@ -432,7 +432,7 @@
 
     <string name="home_calendar_title">Календарь грузов</string>
     <string name="home_year_format">%1$d год</string>
-    <string name="home_search_hint">Trip ID, город или дата (25.10.2023)…</string>
+    <string name="home_search_hint">№ рейса, город или дата</string>
     <string name="home_journal_nothing_found">Ничего не найдено</string>
     <string name="home_search_clear">Очистить поиск</string>
     <string name="home_reset_filter">Сбросить фильтр</string>
@@ -1476,13 +1476,12 @@
     <string name="notification_permission_rationale_title">Будьте в курсе</string>
     <string name="home_calendar_select_week">Выбрать неделю</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
-    <string name="ux_activation_title">Первые шаги</string>
+    <string name="ux_activation_title">Быстрая настройка</string>
     <string name="ux_activation_progress">%1$d из %2$d</string>
-    <string name="ux_activation_step_account">Аккаунт создан</string>
-    <string name="ux_activation_step_profile">Профиль заполнен</string>
-    <string name="ux_activation_step_load">Первый груз добавлен</string>
-    <string name="ux_activation_step_goal">Недельная цель задана</string>
-    <string name="ux_activation_step_diesel">Дизель учтён</string>
+    <string name="ux_activation_step_profile">Добавьте своё имя</string>
+    <string name="ux_activation_step_load">Добавьте первый груз</string>
+    <string name="ux_activation_step_goal">Задайте цель на неделю</string>
+    <string name="ux_activation_step_diesel">Запишите заправку</string>
     <string name="ux_loss_goal_behind">До цели %1$s · %2$s</string>
     <string name="ux_loss_goal_unset">За неделю %1$s. Можно задать цель — по желанию.</string>
     <string name="ux_loss_no_loads">Неделя пустая. Добавьте груз, когда он появится.</string>
@@ -1511,7 +1510,7 @@
     <string name="settings_share_app_android_label">Android (Google Play):</string>
     <string name="settings_share_app_ios_label">iPhone (App Store):</string>
 
-    <string name="nav_home">Главная</string>
+    <string name="nav_home">Журнал</string>
     <string name="nav_stats">Статистика</string>
     <string name="home_week_chip">Неделя %1$d · %2$s</string>
     <string name="home_week_of_goal">из цели %1$s</string>
@@ -1521,7 +1520,6 @@
     <string name="home_quick_diesel">Дизель</string>
     <string name="home_quick_paycheck">Зарплата</string>
     <string name="home_quick_expense">Расход</string>
-    <string name="home_quick_scanner">Сканер</string>
     <string name="rpm_badge_good">Хорошо</string>
     <string name="rpm_badge_ok">Норма</string>
     <string name="rpm_badge_low">Низко</string>
@@ -1925,4 +1923,30 @@
     <string name="home_welcome_body">Вставьте рейс из Amazon Relay или добавьте груз вручную, чтобы видеть ставку за милю и чистый доход за неделю.</string>
     <string name="home_welcome_add">+ Добавить первый груз</string>
     <string name="home_welcome_paste">Вставить из Amazon Relay</string>
+    <string name="home_quick_scan">Скан</string>
+    <string name="home_filter_today">Сегодня</string>
+    <string name="home_filter_not_delivered">Не доставлено</string>
+    <string name="home_empty_today">Сегодня грузов нет</string>
+    <string name="home_empty_not_delivered">Нет недоставленных грузов</string>
+    <string name="home_filter_clear_custom">Сбросить выбор даты</string>
+    <string name="home_checklist_dismiss">Скрыть быструю настройку</string>
+    <string name="home_checklist_banner_next">Быстрая настройка · %1$s · Дальше: %2$s</string>
+    <string name="dispute_resolved">Спор закрыт</string>
+    <string name="common_retry">Повторить</string>
+    <string name="home_delete_guard_title">Удалить этот груз?</string>
+    <string name="home_delete_guard_dispute">У этого груза открыт спор. Всё равно удалить?</string>
+    <plurals name="home_delete_guard_documents">
+        <item quantity="one">Удалить груз с %1$d документом? Прикреплённые фото и сканы тоже удалятся.</item>
+        <item quantity="few">Удалить груз с %1$d документами? Прикреплённые фото и сканы тоже удалятся.</item>
+        <item quantity="many">Удалить груз с %1$d документами? Прикреплённые фото и сканы тоже удалятся.</item>
+        <item quantity="other">Удалить груз с %1$d документами? Прикреплённые фото и сканы тоже удалятся.</item>
+    </plurals>
+    <plurals name="home_week_group_loads">
+        <item quantity="one">%1$d груз</item>
+        <item quantity="few">%1$d груза</item>
+        <item quantity="many">%1$d грузов</item>
+        <item quantity="other">%1$d груза</item>
+    </plurals>
+    <string name="home_refresh_notice">Журнал обновлён</string>
+    <string name="home_summary_all_time">За всё время</string>
 </resources>

@@ -84,7 +84,6 @@ class HomeDashboardUiTest {
                             useRoomPaging = false,
                             pagedLoads = null,
                             onLoadClick = { loadOpened = true },
-                            context = app,
                             onOpenCalendar = { calendarOpened = true },
                             onOpenDiesel = { dieselOpened = true },
                             onOpenPaycheck = { paycheckOpened = true },
@@ -102,12 +101,12 @@ class HomeDashboardUiTest {
 
         composeRule.onNodeWithText("TruckoRig").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Only on this device").assertIsDisplayed()
-        composeRule.onNodeWithText("Recent loads").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("This week").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("#T-DEMO1", substring = true).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Diesel").performScrollTo().performClick()
         composeRule.onNodeWithText("Paycheck").performScrollTo().performClick()
         composeRule.onNodeWithText("Expense").performScrollTo().performClick()
-        composeRule.onNodeWithText("Scanner")
+        composeRule.onNodeWithText("Scan")
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()

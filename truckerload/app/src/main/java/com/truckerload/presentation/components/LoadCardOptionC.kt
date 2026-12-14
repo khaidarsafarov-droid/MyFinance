@@ -89,9 +89,6 @@ internal fun LoadCardOptionC(
         if (trip.isNotBlank()) "$dateLabel · $trip" else dateLabel
     }
     val rateText = remember(card.totalRate) { MoneyFormat.formatCurrency(card.totalRate, decimals = 0) }
-    val paceText = remember(card.pace) {
-        if (card.pace.isPositive()) MoneyFormat.formatCurrency(card.pace, decimals = 2) else ""
-    }
     val milesText = remember(card.drivenMiles, isMetric) {
         MoneyFormat.formatDistanceNumber(card.drivenMiles)
     }
@@ -117,7 +114,7 @@ internal fun LoadCardOptionC(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            if (card.rpmTier != null && card.rpm != null) {
+            if (card.rpmTier != null && card.rpm != null && !card.isCancelled) {
                 RpmValueBadge(rpmText = rpmText, tier = card.rpmTier)
             }
         }
@@ -149,19 +146,6 @@ internal fun LoadCardOptionC(
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (card.pace.isPositive() && !card.isCancelled) {
-                        Text(
-                            text = stringResource(
-                                R.string.load_card_per_day,
-                                paceText,
-                            ),
-                            color = brand.textSecondary,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                 }
                 if (onCameraClick != null || onScanClick != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -186,9 +170,7 @@ internal fun LoadCardOptionC(
             }
             RoutePair(
                 originCity = card.originCity,
-                originStreet = card.originStreet,
                 destCity = card.destCity,
-                destStreet = card.destStreet,
                 brand = brand,
             )
             FactsRow(
@@ -203,7 +185,7 @@ internal fun LoadCardOptionC(
 }
 
 @Composable
-private fun RoutePair(originCity: String, originStreet: String, destCity: String, destStreet: String, brand: BrandPalette) {
+private fun RoutePair(originCity: String, destCity: String, brand: BrandPalette) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             RouteMark(filled = false, color = brand.primary)
@@ -223,9 +205,7 @@ private fun RoutePair(originCity: String, originStreet: String, destCity: String
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             CityLine(originCity, brand)
-            StreetLine(originStreet, brand)
             CityLine(destCity, brand)
-            StreetLine(destStreet, brand)
         }
         Icon(
             imageVector = AppIcons.ChevronRight,
@@ -243,18 +223,6 @@ private fun CityLine(text: String, brand: BrandPalette) {
         color = brand.textPrimary,
         fontWeight = FontWeight.SemiBold,
         style = MaterialTheme.typography.titleSmall,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
-@Composable
-private fun StreetLine(text: String, brand: BrandPalette) {
-    if (text.isBlank()) return
-    Text(
-        text = text,
-        color = brand.textSecondary,
-        style = MaterialTheme.typography.bodySmall,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )

@@ -54,14 +54,21 @@ class LoadFilterUseCase {
                 }
             }
             LoadFilter.YESTERDAY -> list.filter { getYesterdayDate() in getLoadDateRange(it) }
+            LoadFilter.TODAY -> list.filter { todayDate() in getLoadDateRange(it) }
+
+            // Not cancelled and not marked delivered (no actual finish date).
+            LoadFilter.NOT_DELIVERED -> list.filter { !it.isCancelled && it.actualFinishDate.isNullOrBlank() }
+
             LoadFilter.THIS_WEEK -> {
                 val (week, year) = getCurrentWeekNumberAndYear()
                 list.filter { isLoadInWeek(it, week, year) }
             }
+
             LoadFilter.LAST_WEEK -> {
                 val (week, year) = getPreviousWeekNumberAndYear()
                 list.filter { isLoadInWeek(it, week, year) }
             }
+
             LoadFilter.THIS_MONTH -> {
                 val cal = Calendar.getInstance()
                 val year = selectedMonthYear ?: cal.get(Calendar.YEAR)
@@ -69,6 +76,7 @@ class LoadFilterUseCase {
                 val prefix = "%04d-%02d".format(year, month)
                 list.filter { load -> getLoadDateRange(load).any { it.startsWith(prefix) } }
             }
+
             LoadFilter.CALENDAR_WEEK -> {
                 if (selectedWeekStart != null) {
                     val (week, year) = getWeekNumberAndYearFromDate(selectedWeekStart)
@@ -77,6 +85,7 @@ class LoadFilterUseCase {
                     list
                 }
             }
+
             LoadFilter.CALENDAR_DATE -> {
                 if (selectedDate != null) {
                     list.filter { load -> selectedDate in getLoadDateRange(load) }
@@ -84,24 +93,24 @@ class LoadFilterUseCase {
                     list
                 }
             }
+
             // Active and completed: a load that was disputed stays findable forever.
-            LoadFilter.DISPUTE -> list.filter { it.isDispute }
+            LoadFilter.DISPUTE -> list.filter { it.isDispute && !it.disputeCompleted }
         }
 
         return list.sortedWith(compareByDescending<Load> { it.date }.thenByDescending { it.parsedAt })
     }
 
-    data class Totals(
-        val loadCount: Int,
-        val totalRate: Money,
-        val totalMiles: Double,
-        val avgRpm: Double = 0.0,
-    ) {
+    data class Totals(val loadCount: Int, val totalRate: Money, val totalMiles: Double, val avgRpm: Double = 0.0) {
         val avgRpmFormatted: String
             get() = if (totalMiles > 0) {
                 val perMile = totalRate.cents / 100.0 / totalMiles
                 if (com.truckerload.domain.units.DisplayUnits.isMetric) {
-                    "$${String.format(Locale.US, "%.2f", com.truckerload.domain.units.MeasurementUnits.displayRatePerDistance(perMile))} / km"
+                    "$${String.format(
+                        Locale.US,
+                        "%.2f",
+                        com.truckerload.domain.units.MeasurementUnits.displayRatePerDistance(perMile),
+                    )} / km"
                 } else {
                     "$${String.format(Locale.US, "%.2f", perMile)} / mi"
                 }
@@ -120,4 +129,9 @@ class LoadFilterUseCase {
             avgRpm = if (totalMiles > 0) totalRate.cents / 100.0 / totalMiles else 0.0,
         )
     }
+}
+
+private fun todayDate(): String {
+    val cal = Calendar.getInstance()
+    return "%04d-%02d-%02d".format(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
 }

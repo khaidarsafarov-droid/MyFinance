@@ -71,6 +71,7 @@ import java.util.Calendar
 import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongMethod")
 @Composable
 internal fun HomeScreenContent(
     paddingValues: PaddingValues,
@@ -83,7 +84,6 @@ internal fun HomeScreenContent(
     useRoomPaging: Boolean,
     pagedLoads: LazyPagingItems<Load>?,
     onLoadClick: (String) -> Unit,
-    context: Context,
     onOpenCalendar: () -> Unit,
     onLoadCamera: (loadId: String, tripId: String, loadDate: String) -> Unit,
     onLoadScan: (loadId: String, tripId: String, loadDate: String) -> Unit,
@@ -102,7 +102,6 @@ internal fun HomeScreenContent(
     profileComplete: Boolean = true,
     totalLoadCount: Int = 0,
     hasDiesel: Boolean = false,
-    isOffline: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val tc = LocalTruckColors.current
@@ -113,10 +112,14 @@ internal fun HomeScreenContent(
     val swipeSettleGeneration by viewModel.swipeSettleGeneration.collectAsStateWithLifecycle()
     val deleteError by viewModel.deleteError.collectAsStateWithLifecycle()
     val tabletChrome = com.truckerload.presentation.utils.useNavigationRail()
-    LaunchedEffect(deleteError) {
-        val msg = deleteError ?: return@LaunchedEffect
-        android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
-        viewModel.clearDeleteError()
+    // Delete failures are reported by the Home snackbar (with Retry), not a toast.
+    val deleteGuard by viewModel.deleteGuard.collectAsStateWithLifecycle()
+    deleteGuard?.let { guard ->
+        HomeDeleteGuardDialog(
+            guard = guard,
+            onConfirm = viewModel::confirmGuardedDelete,
+            onDismiss = viewModel::cancelGuardedDelete,
+        )
     }
 
     fun onRefresh() {
@@ -276,39 +279,17 @@ internal fun HomeScreenContent(
                         profileComplete = profileComplete,
                         weeklyGoal = weeklyGoal,
                         hasDiesel = hasDiesel,
-                        isOffline = isOffline,
                     )
                 }
 
-                val hasLoads = (paging != null && paging.itemCount > 0) ||
-                    (paging == null && listItems.isNotEmpty())
-                val showRecentHeader = hasLoads || periodSummary != null
-                if (periodSummary == null) {
+                if (totalLoadCount > 0) {
                     item(key = "period_filter", contentType = "filter") {
-                        HomePeriodFilterDropdown(
-                            currentFilter = uiState.filter,
-                            selectedYear = uiState.selectedYear,
-                            selectedDateLabel = uiState.selectedDateLabel,
-                            selectedWeekLabel = uiState.selectedWeekLabel,
-                            selectedMonthLabel = uiState.selectedMonthLabel,
-                            onFilterSelected = viewModel::setFilter,
-                            onOpenCalendar = onOpenCalendar,
-                            onOpenMonthPicker = { showMonthPicker = true },
-                            onSelectAllLoads = viewModel::selectAllLoads,
-                            modifier = Modifier.padding(bottom = 4.dp),
-                        )
-                    }
-                }
-
-                if (showRecentHeader) {
-                    item(key = "recent_header", contentType = "header") {
-                        HomeRecentHeader(
+                        HomeFilterChips(
                             uiState = uiState,
-                            showFilter = periodSummary != null,
                             onFilterSelected = viewModel::setFilter,
+                            onSelectAllLoads = viewModel::selectAllLoads,
                             onOpenCalendar = onOpenCalendar,
                             onOpenMonthPicker = { showMonthPicker = true },
-                            onSelectAllLoads = viewModel::selectAllLoads,
                         )
                     }
                 }
@@ -372,6 +353,8 @@ internal fun HomeScreenContent(
                                 is HomeGridRow.FullWidth -> when (val item = row.item) {
                                     is HomeListItem.YearHeader -> "year_${item.section.year}"
 
+                                    is HomeListItem.WeekHeader -> "week_${item.group.weekStart}"
+
                                     is HomeListItem.MonthHeader ->
                                         "month_${item.section.year}_${item.section.month}"
 
@@ -401,6 +384,8 @@ internal fun HomeScreenContent(
                                 is HomeListItem.YearHeader -> YearSectionHeader(section = item.section)
 
                                 is HomeListItem.MonthHeader -> MonthSectionHeader(section = item.section)
+
+                                is HomeListItem.WeekHeader -> WeekSectionHeader(group = item.group)
 
                                 is HomeListItem.FilteredSectionHeader -> Unit
 
@@ -434,6 +419,12 @@ internal fun HomeScreenContent(
                 modifier = Modifier.align(Alignment.TopCenter),
                 isRefreshing = isRefreshing,
                 state = pullRefreshState,
+            )
+            val refreshNotice by viewModel.refreshNotice.collectAsStateWithLifecycle()
+            HomeRefreshNotice(
+                visible = refreshNotice && !isRefreshing,
+                onDismiss = viewModel::dismissRefreshNotice,
+                modifier = Modifier.align(Alignment.TopCenter),
             )
         }
     }

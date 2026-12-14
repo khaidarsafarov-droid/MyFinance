@@ -195,21 +195,21 @@ class LoadFilterPeriodLogicTest {
         // Document intended HomeViewModel.usesRoomPaging contract in a pure unit test
         // by mirroring the when-expression.
         fun usesRoomPaging(filter: LoadFilter, selectedYear: Int?): Boolean {
-            if (filter == LoadFilter.ALL) return true
+            if (filter == LoadFilter.ALL || filter == LoadFilter.CALENDAR_WEEK) return false
             if (selectedYear != null) return false
             return when (filter) {
                 LoadFilter.THIS_WEEK,
                 LoadFilter.LAST_WEEK,
-                LoadFilter.CALENDAR_WEEK,
                 LoadFilter.DISPUTE,
                 -> true
+
                 else -> false
             }
         }
-        assertTrue(usesRoomPaging(LoadFilter.ALL, null))
-        assertTrue(usesRoomPaging(LoadFilter.ALL, 2025))
+        assertFalse(usesRoomPaging(LoadFilter.ALL, null))
+        assertFalse(usesRoomPaging(LoadFilter.ALL, 2025))
         assertTrue(usesRoomPaging(LoadFilter.THIS_WEEK, null))
-        assertTrue(usesRoomPaging(LoadFilter.CALENDAR_WEEK, null))
+        assertFalse(usesRoomPaging(LoadFilter.CALENDAR_WEEK, null))
         assertFalse(usesRoomPaging(LoadFilter.THIS_MONTH, null))
         assertFalse(usesRoomPaging(LoadFilter.CALENDAR_DATE, null))
         assertFalse(usesRoomPaging(LoadFilter.YESTERDAY, null))

@@ -74,11 +74,11 @@ class HomeViewModelPeriodSummaryTest {
     }
 
     @Test
-    fun periodSummaryHeader_allWithoutYear_returnsNull() {
+    fun periodSummaryHeader_allWithoutYear_isTitledAllTime() {
         val totals = LoadFilterUseCase.Totals(loadCount = 5, totalRate = Money.fromDollars(10000.0), totalMiles = 4000.0)
         viewModel.setFilter(LoadFilter.ALL)
 
-        assertNull(viewModel.periodSummaryHeader(totals))
+        assertEquals("period", viewModel.periodSummaryHeader(totals)?.label)
     }
 
     @Test
@@ -102,9 +102,9 @@ class HomeViewModelPeriodSummaryTest {
         val items = viewModel.flattenedListItems(loads, totals)
 
         assertTrue(items.none { it is HomeListItem.FilteredSectionHeader })
-        // Year totals live in PeriodSummarySection — list only shows months + loads.
+        // Year totals live in PeriodSummarySection — list only shows week headers + loads.
         assertTrue(items.none { it is HomeListItem.YearHeader })
-        assertTrue(items.any { it is HomeListItem.MonthHeader })
+        assertTrue(items.any { it is HomeListItem.WeekHeader })
         assertTrue(items.any { it is HomeListItem.LoadItem })
     }
 

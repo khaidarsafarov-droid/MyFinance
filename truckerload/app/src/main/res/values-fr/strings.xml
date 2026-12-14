@@ -429,7 +429,7 @@
 
     <string name="home_calendar_title">Calendrier des chargements</string>
     <string name="home_year_format">%1$d</string>
-    <string name="home_search_hint">Trip ID, ville ou date (10/25/2023)…</string>
+    <string name="home_search_hint">N° de trajet, ville ou date</string>
     <string name="home_journal_nothing_found">Aucun résultat</string>
     <string name="home_search_clear">Effacer la recherche</string>
     <string name="home_reset_filter">Réinitialiser le filtre</string>
@@ -1459,13 +1459,12 @@
     <string name="notification_permission_rationale_title">Restez informé</string>
     <string name="home_calendar_select_week">Choisir la semaine</string>
     <!-- Premiers pas, objectif, contraste -->
-    <string name="ux_activation_title">Premiers pas</string>
+    <string name="ux_activation_title">Configuration rapide</string>
     <string name="ux_activation_progress">%1$d sur %2$d</string>
-    <string name="ux_activation_step_account">Compte créé</string>
-    <string name="ux_activation_step_profile">Profil rempli</string>
-    <string name="ux_activation_step_load">Premier chargement ajouté</string>
-    <string name="ux_activation_step_goal">Objectif hebdomadaire fixé</string>
-    <string name="ux_activation_step_diesel">Diesel enregistré</string>
+    <string name="ux_activation_step_profile">Ajoutez votre nom</string>
+    <string name="ux_activation_step_load">Ajoutez votre premier chargement</string>
+    <string name="ux_activation_step_goal">Définissez un objectif hebdo</string>
+    <string name="ux_activation_step_diesel">Enregistrez un plein</string>
     <string name="ux_loss_goal_behind">%1$s avant l\'objectif · %2$s</string>
     <string name="ux_loss_goal_unset">%1$s cette semaine. Vous pouvez fixer une cible si vous le souhaitez.</string>
     <string name="ux_loss_no_loads">La semaine est vide. Ajoutez un chargement lorsque vous en avez un.</string>
@@ -1494,7 +1493,7 @@
     <string name="settings_share_app_android_label">Android (Google Play) :</string>
     <string name="settings_share_app_ios_label">iPhone (App Store) :</string>
 
-    <string name="nav_home">Accueil</string>
+    <string name="nav_home">Journal</string>
     <string name="nav_stats">Statistiques</string>
     <string name="home_week_chip">Semaine %1$d · %2$s</string>
     <string name="home_week_of_goal">sur l\'objectif de %1$s</string>
@@ -1504,7 +1503,6 @@
     <string name="home_quick_diesel">Diesel</string>
     <string name="home_quick_paycheck">Paie</string>
     <string name="home_quick_expense">Dépense</string>
-    <string name="home_quick_scanner">Numériser</string>
     <string name="rpm_badge_good">Bon</string>
     <string name="rpm_badge_ok">OK</string>
     <string name="rpm_badge_low">Faible</string>
@@ -1897,4 +1895,26 @@
     <string name="home_welcome_body">Collez un trajet Amazon Relay ou ajoutez un chargement à la main pour suivre le tarif par mile et le net hebdomadaire.</string>
     <string name="home_welcome_add">+ Ajouter votre premier chargement</string>
     <string name="home_welcome_paste">Coller depuis Amazon Relay</string>
+    <string name="home_quick_scan">Scanner</string>
+    <string name="home_filter_today">Aujourd\'hui</string>
+    <string name="home_filter_not_delivered">Non livrés</string>
+    <string name="home_empty_today">Aucun chargement aujourd\'hui</string>
+    <string name="home_empty_not_delivered">Aucun chargement non livré</string>
+    <string name="home_filter_clear_custom">Effacer le filtre de date</string>
+    <string name="home_checklist_dismiss">Masquer la configuration rapide</string>
+    <string name="home_checklist_banner_next">Configuration rapide · %1$s · Ensuite : %2$s</string>
+    <string name="dispute_resolved">Litige résolu</string>
+    <string name="common_retry">Réessayer</string>
+    <string name="home_delete_guard_title">Supprimer ce chargement ?</string>
+    <string name="home_delete_guard_dispute">Ce chargement a un litige ouvert. Le supprimer quand même ?</string>
+    <plurals name="home_delete_guard_documents">
+        <item quantity="one">Supprimer le chargement avec %1$d document ? Les photos et scans joints seront aussi supprimés.</item>
+        <item quantity="other">Supprimer le chargement avec %1$d documents ? Les photos et scans joints seront aussi supprimés.</item>
+    </plurals>
+    <plurals name="home_week_group_loads">
+        <item quantity="one">%1$d chargement</item>
+        <item quantity="other">%1$d chargements</item>
+    </plurals>
+    <string name="home_refresh_notice">Journal mis à jour</string>
+    <string name="home_summary_all_time">Tout le temps</string>
 </resources>
