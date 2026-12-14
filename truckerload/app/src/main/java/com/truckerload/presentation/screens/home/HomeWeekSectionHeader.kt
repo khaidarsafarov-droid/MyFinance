@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -22,7 +23,7 @@ import java.util.Locale
 @Composable
 internal fun WeekSectionHeader(group: WeekGroup) {
     val tc = LocalTruckColors.current
-    val locale = Locale.getDefault()
+    val locale = LocalLocale.current.platformLocale
     val range = HomeWeekGrouping.rangeLabel(group.weekStart, group.weekEnd, locale)
     val loads = pluralStringResource(R.plurals.home_week_group_loads, group.loadCount, group.loadCount)
     val miles = NumberFormat.getIntegerInstance(locale).format(group.totalMiles.toLong())
