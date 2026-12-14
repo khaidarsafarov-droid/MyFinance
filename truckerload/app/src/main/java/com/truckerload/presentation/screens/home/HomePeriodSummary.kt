@@ -40,6 +40,8 @@ internal fun buildPeriodSummaryHeader(
 
         LoadFilter.NOT_DELIVERED -> app.getString(R.string.home_filter_not_delivered)
 
+        LoadFilter.DATE_RANGE -> state.selectedWeekLabel.ifBlank { app.getString(R.string.home_calendar_tab_range) }
+
         LoadFilter.ALL -> if (state.selectedYear != null) {
             (state.selectedYear ?: Calendar.getInstance().get(Calendar.YEAR)).toString()
         } else {

@@ -190,6 +190,10 @@ fun HomeScreen(
                 showCalendar = false
             },
             onDismiss = { showCalendar = false },
+            onRangeSelect = { start, end, label ->
+                viewModel.selectDateRange(start, end, label)
+                showCalendar = false
+            },
         )
     }
 
@@ -249,6 +253,7 @@ fun HomeScreen(
     }
 
     val tabletChrome = com.truckerload.presentation.utils.useNavigationRail()
+    val homeListScrolled = remember { mutableStateOf(false) }
     val onSharePeriod = rememberHomePeriodShare(uiState, welcomeName)
     val highlightedLoadIds = shareNotice?.loads?.map { it.loadId }?.toSet().orEmpty()
 
@@ -269,8 +274,9 @@ fun HomeScreen(
                 }
             },
             floatingActionButton = {
-                if (!tabletChrome) {
+                if (!tabletChrome && totalLoadCount.totalLoads > 0) {
                     ExtendedFloatingActionButton(
+                        expanded = !homeListScrolled.value,
                         onClick = onAddLoad,
                         modifier = Modifier
                             .addLoadSharedBounds()
@@ -331,6 +337,7 @@ fun HomeScreen(
                             onLoadScan = onLoadScan,
                             onAddLoad = onAddLoad,
                             onOpenWeeklyGoal = onWeeklyGoal,
+                            onSaveWeeklyGoal = { amount -> goalVm.saveGoal(amount) },
                             onAddDiesel = onAddDiesel,
                             onOpenDiesel = onOpenDiesel,
                             onOpenPaycheck = onOpenPaycheck,
@@ -343,6 +350,7 @@ fun HomeScreen(
                             weeklyGoal = weeklyGoal,
                             profileComplete = profileComplete,
                             totalLoadCount = totalLoadCount.totalLoads,
+                            onListScrolled = { homeListScrolled.value = it },
                             hasDiesel = hasDiesel,
                             modifier = Modifier.weight(1f),
                         )

@@ -94,6 +94,7 @@ internal fun HomeLoadCardRow(
     onLoadCamera: (loadId: String, tripId: String, loadDate: String) -> Unit,
     onLoadScan: (loadId: String, tripId: String, loadDate: String) -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val horizontal = adaptiveHorizontalPadding()
     val enableSwipe = columns == 1
@@ -123,6 +124,7 @@ internal fun HomeLoadCardRow(
                 },
                 settleKey = settleKey,
                 enableSwipe = enableSwipe,
+                compact = compact,
             )
         }
         repeat(columns - cards.size) {

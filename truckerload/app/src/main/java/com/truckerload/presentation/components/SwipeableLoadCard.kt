@@ -40,6 +40,7 @@ import com.truckerload.presentation.theme.loadSharedBounds
 import com.truckerload.utils.FeedbackManager
 import kotlinx.coroutines.launch
 
+@Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeableLoadCard(
@@ -53,6 +54,7 @@ fun SwipeableLoadCard(
     settleKey: Any = Unit,
     /** Disable swipe-to-delete in multi-column tablet grids (gesture conflicts). */
     enableSwipe: Boolean = true,
+    compact: Boolean = false,
 ) {
     val brand = LocalBrandPalette.current
     val cardShape = remember { RoundedCornerShape(22.dp) }
@@ -79,13 +81,17 @@ fun SwipeableLoadCard(
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
         ) {
-            LoadCard(
-                card = card,
-                onClick = onClick,
-                wrapInCard = false,
-                onCameraClick = onCameraClick,
-                onScanClick = onScanClick,
-            )
+            if (compact) {
+                CompactLoadCard(card = card, onClick = onClick)
+            } else {
+                LoadCard(
+                    card = card,
+                    onClick = onClick,
+                    wrapInCard = false,
+                    onCameraClick = onCameraClick,
+                    onScanClick = onScanClick,
+                )
+            }
         }
         return
     }
@@ -159,13 +165,17 @@ fun SwipeableLoadCard(
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
         ) {
-            LoadCard(
-                card = card,
-                onClick = onClick,
-                wrapInCard = false,
-                onCameraClick = onCameraClick,
-                onScanClick = onScanClick,
-            )
+            if (compact) {
+                CompactLoadCard(card = card, onClick = onClick)
+            } else {
+                LoadCard(
+                    card = card,
+                    onClick = onClick,
+                    wrapInCard = false,
+                    onCameraClick = onCameraClick,
+                    onScanClick = onScanClick,
+                )
+            }
         }
     }
 }

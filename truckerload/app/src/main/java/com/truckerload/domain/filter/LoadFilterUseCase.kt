@@ -86,6 +86,16 @@ class LoadFilterUseCase {
                 }
             }
 
+            LoadFilter.DATE_RANGE -> {
+                val start = selectedWeekStart
+                val end = selectedWeekEnd ?: start
+                if (start != null && end != null) {
+                    list.filter { load -> getLoadDateRange(load).any { it in start..end } }
+                } else {
+                    list
+                }
+            }
+
             LoadFilter.CALENDAR_DATE -> {
                 if (selectedDate != null) {
                     list.filter { load -> selectedDate in getLoadDateRange(load) }

@@ -61,6 +61,7 @@ import com.truckerload.utils.GoalCelebrationStore
 import com.truckerload.utils.getCurrentWeekNumberAndYear
 import com.truckerload.utils.getWeekRange
 
+@Suppress("LongMethod")
 @Composable
 internal fun HomeWeekHero(
     periodLabel: String,
@@ -73,6 +74,7 @@ internal fun HomeWeekHero(
     summaryContentDescription: String,
     onOpenWeeklyGoal: () -> Unit,
     modifier: Modifier = Modifier,
+    onSetGoal: (() -> Unit)? = null,
 ) {
     val brand = LocalBrandPalette.current
     val onHero = brand.heroText
@@ -177,14 +179,16 @@ internal fun HomeWeekHero(
                 }
                 if (isThisWeek) HomeWeekEstNet(muted)
                 if (!showGoal && weeklyGoal <= 0.0 && gross.isPositive()) {
-                    Text(
-                        text = stringResource(R.string.ux_next_set_goal),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = onHero,
-                        modifier = Modifier
-                            .padding(top = 4.dp)
-                            .clip(SoftUiShapes.Chip),
-                    )
+                    if (isThisWeek && onSetGoal != null) {
+                        HomeSetGoalCapsule(onClick = onSetGoal)
+                    } else {
+                        Text(
+                            text = stringResource(R.string.ux_next_set_goal),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = onHero,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                 }
             }
             if (showGoal) {

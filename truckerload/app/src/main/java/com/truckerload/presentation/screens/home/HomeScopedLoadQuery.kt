@@ -25,6 +25,7 @@ internal object HomeScopedLoadQuery {
         selectedMonth: Int?,
         loadRepository: LoadRepository,
         selectedWeekStart: String? = null,
+        selectedWeekEnd: String? = null,
     ): Flow<List<Load>> = when (filter) {
         LoadFilter.THIS_WEEK,
         LoadFilter.LAST_WEEK,
@@ -39,6 +40,16 @@ internal object HomeScopedLoadQuery {
                 runCatching { java.time.LocalDate.parse(it).plusDays(6).toString() }.getOrNull()
             }
             if (start.isNullOrBlank() || end == null) {
+                flowOf(emptyList())
+            } else {
+                loadRepository.getLoadsOverlappingRange(start, end)
+            }
+        }
+
+        LoadFilter.DATE_RANGE -> {
+            val start = selectedWeekStart
+            val end = selectedWeekEnd ?: start
+            if (start.isNullOrBlank() || end.isNullOrBlank()) {
                 flowOf(emptyList())
             } else {
                 loadRepository.getLoadsOverlappingRange(start, end)

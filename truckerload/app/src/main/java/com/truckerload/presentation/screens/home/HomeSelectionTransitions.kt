@@ -26,6 +26,15 @@ internal fun HomeUiState.withCalendarWeek(start: String, end: String, label: Str
     selectedDateLabel = "",
 )
 
+internal fun HomeUiState.withDateRange(start: String, end: String, label: String) = clearedMonthSelection().copy(
+    filter = LoadFilter.DATE_RANGE,
+    selectedWeekStart = start,
+    selectedWeekEnd = end,
+    selectedWeekLabel = label,
+    selectedDate = null,
+    selectedDateLabel = "",
+)
+
 internal fun HomeUiState.withCalendarDate(date: String, label: String): HomeUiState = clearedMonthSelection().copy(
     filter = LoadFilter.CALENDAR_DATE,
     selectedDate = date,

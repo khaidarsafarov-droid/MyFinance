@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -60,7 +61,6 @@ import com.truckerload.presentation.components.OneUiLargeTitleHeader
 import com.truckerload.presentation.components.StatsCardSkeleton
 import com.truckerload.presentation.components.rememberLoadCards
 import com.truckerload.presentation.icons.AppIcons
-import com.truckerload.presentation.screens.privacy.PrivacyTrustBadge
 import com.truckerload.presentation.theme.BentoGlassScreenBackground
 import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -71,7 +71,7 @@ import java.util.Calendar
 import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("LongMethod")
+@Suppress("LongMethod", "UnusedParameter", "MagicNumber")
 @Composable
 internal fun HomeScreenContent(
     paddingValues: PaddingValues,
@@ -89,6 +89,7 @@ internal fun HomeScreenContent(
     onLoadScan: (loadId: String, tripId: String, loadDate: String) -> Unit,
     onAddLoad: () -> Unit = {},
     onOpenWeeklyGoal: () -> Unit = {},
+    onSaveWeeklyGoal: (Double) -> Unit = {},
     onAddDiesel: () -> Unit = {},
     onOpenDiesel: () -> Unit = onAddDiesel,
     onOpenPaycheck: () -> Unit = {},
@@ -103,10 +104,15 @@ internal fun HomeScreenContent(
     totalLoadCount: Int = 0,
     hasDiesel: Boolean = false,
     modifier: Modifier = Modifier,
+    onListScrolled: (Boolean) -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
     val paging = if (useRoomPaging) pagedLoads else null
     var showMonthPicker by remember { mutableStateOf(false) }
+    var showSetGoalSheet by remember { mutableStateOf(false) }
+    val compactContext = LocalContext.current
+    LaunchedEffect(Unit) { HomeCompactMode.load(compactContext) }
+    val compactCards = HomeCompactMode.enabled
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val swipeSettleGeneration by viewModel.swipeSettleGeneration.collectAsStateWithLifecycle()
@@ -146,6 +152,16 @@ internal fun HomeScreenContent(
                 viewModel.selectMonthWeek(year, month, weekNumber, weekYear)
             },
             onDismiss = { showMonthPicker = false },
+        )
+    }
+
+    if (showSetGoalSheet) {
+        HomeSetGoalSheet(
+            onSave = { amount ->
+                onSaveWeeklyGoal(amount)
+                showSetGoalSheet = false
+            },
+            onDismiss = { showSetGoalSheet = false },
         )
     }
 
@@ -196,6 +212,10 @@ internal fun HomeScreenContent(
 
     val pullRefreshState = rememberPullToRefreshState()
     val listState = rememberLazyListState()
+    val fabScrolled by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 48 }
+    }
+    LaunchedEffect(fabScrolled) { onListScrolled(fabScrolled) }
     // Only accept pull-to-refresh at the absolute top. Otherwise residual fling
     // velocity near the top is eaten by PTR and the list "spins" before settling.
     val pullToRefreshEnabled by remember {
@@ -228,12 +248,6 @@ internal fun HomeScreenContent(
             ) {
                 item(key = "search", contentType = "search") {
                     Column {
-                        if (tabletChrome) {
-                            PrivacyTrustBadge(
-                                onClick = onOpenPrivacy,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            )
-                        }
                         HomeJournalSearchField(
                             viewModel = viewModel,
                             placeholder = stringResource(R.string.home_search_hint),
@@ -256,6 +270,7 @@ internal fun HomeScreenContent(
                             currentFilter = uiState.filter,
                             weeklyGoal = weeklyGoal,
                             onOpenWeeklyGoal = onOpenWeeklyGoal,
+                            onSetGoal = { showSetGoalSheet = true },
                         )
                     }
                 }
@@ -291,6 +306,12 @@ internal fun HomeScreenContent(
                             onOpenCalendar = onOpenCalendar,
                             onOpenMonthPicker = { showMonthPicker = true },
                         )
+                        if (totalLoadCount > COMPACT_TOGGLE_MIN_LOADS || compactCards) {
+                            HomeCompactToggle(
+                                compact = compactCards,
+                                onToggle = { HomeCompactMode.set(compactContext, !compactCards) },
+                            )
+                        }
                     }
                 }
 
@@ -342,6 +363,7 @@ internal fun HomeScreenContent(
                             onDelete = { id, tripId -> viewModel.requestDeleteLoad(id, tripId) },
                             onLoadCamera = onLoadCamera,
                             onLoadScan = onLoadScan,
+                            compact = compactCards,
                             modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
                         )
                     }
@@ -397,6 +419,7 @@ internal fun HomeScreenContent(
                                     onDelete = { id, tripId -> viewModel.requestDeleteLoad(id, tripId) },
                                     onLoadCamera = onLoadCamera,
                                     onLoadScan = onLoadScan,
+                                    compact = compactCards,
                                     modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
                                 )
                             }
@@ -409,6 +432,7 @@ internal fun HomeScreenContent(
                                 onDelete = { id, tripId -> viewModel.requestDeleteLoad(id, tripId) },
                                 onLoadCamera = onLoadCamera,
                                 onLoadScan = onLoadScan,
+                                compact = compactCards,
                                 modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
                             )
                         }

@@ -79,7 +79,16 @@ class HomeViewModel @Inject constructor(
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private val loadsFromDb: StateFlow<List<Load>> = _uiState
-        .map { listOf(it.filter, it.selectedDate, it.selectedMonthYear, it.selectedMonth, it.selectedWeekStart) }
+        .map {
+            listOf(
+                it.filter,
+                it.selectedDate,
+                it.selectedMonthYear,
+                it.selectedMonth,
+                it.selectedWeekStart,
+                it.selectedWeekEnd,
+            )
+        }
         .distinctUntilChanged()
         .flatMapLatest { key ->
             val filter = key[0] as LoadFilter
@@ -90,6 +99,7 @@ class HomeViewModel @Inject constructor(
                 selectedMonthYear = key[2] as Int?,
                 selectedMonth = key[3] as Int?,
                 selectedWeekStart = key[4] as String?,
+                selectedWeekEnd = key[5] as String?,
                 loadRepository = loadRepository,
             )
         }
@@ -449,6 +459,11 @@ class HomeViewModel @Inject constructor(
 
     fun setSelectedYear(year: Int?) {
         _uiState.update { it.withArchiveYear(year) }
+    }
+
+    /** Inclusive date range [start, end] (ISO dates, start <= end). */
+    fun selectDateRange(start: String, end: String, label: String) {
+        _uiState.update { it.withDateRange(start, end, label) }
     }
 
     fun selectDate(date: String) {
