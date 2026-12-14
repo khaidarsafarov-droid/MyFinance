@@ -429,7 +429,7 @@
 
     <string name="home_calendar_title">Calendrier des chargements</string>
     <string name="home_year_format">%1$d</string>
-    <string name="home_search_hint">Trip ID, ville ou date (10/25/2023)…</string>
+    <string name="home_search_hint">N° de trajet, ville ou date</string>
     <string name="home_journal_nothing_found">Aucun résultat</string>
     <string name="home_search_clear">Effacer la recherche</string>
     <string name="home_reset_filter">Réinitialiser le filtre</string>
@@ -1502,7 +1502,7 @@
     <string name="home_greeting_morning_plain">Bonjour</string>
     <string name="home_greeting_afternoon_plain">Bon après-midi</string>
     <string name="home_greeting_evening_plain">Bonsoir</string>
-    <string name="nav_home">Accueil</string>
+    <string name="nav_home">Journal</string>
     <string name="nav_stats">Statistiques</string>
     <string name="home_week_chip">Semaine %1$d · %2$s</string>
     <string name="home_week_of_goal">sur l\'objectif de %1$s</string>

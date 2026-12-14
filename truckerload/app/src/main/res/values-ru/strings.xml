@@ -432,7 +432,7 @@
 
     <string name="home_calendar_title">Календарь грузов</string>
     <string name="home_year_format">%1$d год</string>
-    <string name="home_search_hint">Trip ID, город или дата (25.10.2023)…</string>
+    <string name="home_search_hint">№ рейса, город или дата</string>
     <string name="home_journal_nothing_found">Ничего не найдено</string>
     <string name="home_search_clear">Очистить поиск</string>
     <string name="home_reset_filter">Сбросить фильтр</string>
@@ -1519,7 +1519,7 @@
     <string name="home_greeting_morning_plain">Доброе утро</string>
     <string name="home_greeting_afternoon_plain">Добрый день</string>
     <string name="home_greeting_evening_plain">Добрый вечер</string>
-    <string name="nav_home">Главная</string>
+    <string name="nav_home">Журнал</string>
     <string name="nav_stats">Статистика</string>
     <string name="home_week_chip">Неделя %1$d · %2$s</string>
     <string name="home_week_of_goal">из цели %1$s</string>

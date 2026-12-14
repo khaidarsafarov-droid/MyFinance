@@ -426,7 +426,7 @@
 
     <string name="home_calendar_title">Load calendar</string>
     <string name="home_year_format">%1$d</string>
-    <string name="home_search_hint">Trip ID, city, or date (10/25/2023)…</string>
+    <string name="home_search_hint">Trip #, city, or date</string>
     <string name="home_journal_nothing_found">Nothing found</string>
     <string name="home_search_clear">Clear search</string>
     <string name="home_reset_filter">Reset filter</string>
@@ -1499,7 +1499,7 @@
     <string name="home_greeting_morning_plain">Good morning</string>
     <string name="home_greeting_afternoon_plain">Good afternoon</string>
     <string name="home_greeting_evening_plain">Good evening</string>
-    <string name="nav_home">Home</string>
+    <string name="nav_home">Journal</string>
     <string name="nav_stats">Stats</string>
     <string name="home_week_chip">Week %1$d · %2$s</string>
     <string name="home_week_of_goal">of %1$s goal</string>
