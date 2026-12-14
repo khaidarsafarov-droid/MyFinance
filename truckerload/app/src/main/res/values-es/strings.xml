@@ -1468,7 +1468,6 @@
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
     <string name="ux_activation_title">Configuración rápida</string>
     <string name="ux_activation_progress">%1$d de %2$d</string>
-    <string name="ux_activation_step_account">Cuenta creada</string>
     <string name="ux_activation_step_profile">Añade tu nombre</string>
     <string name="ux_activation_step_load">Añade tu primera carga</string>
     <string name="ux_activation_step_goal">Fija una meta semanal</string>

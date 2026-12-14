@@ -1461,7 +1461,6 @@
     <!-- Premiers pas, objectif, contraste -->
     <string name="ux_activation_title">Configuration rapide</string>
     <string name="ux_activation_progress">%1$d sur %2$d</string>
-    <string name="ux_activation_step_account">Compte créé</string>
     <string name="ux_activation_step_profile">Ajoutez votre nom</string>
     <string name="ux_activation_step_load">Ajoutez votre premier chargement</string>
     <string name="ux_activation_step_goal">Définissez un objectif hebdo</string>

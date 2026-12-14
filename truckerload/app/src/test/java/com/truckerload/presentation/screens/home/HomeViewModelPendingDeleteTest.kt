@@ -73,10 +73,11 @@ class HomeViewModelPendingDeleteTest {
      */
     private fun requestDelete(id: String, tripId: String? = null) {
         viewModel.requestDeleteLoad(id, tripId)
+        if (id.isBlank()) return
         val deadline = System.currentTimeMillis() + 5_000
         while (System.currentTimeMillis() < deadline &&
-            viewModel.undoDeleteLoadId.value == null &&
-            viewModel.deleteGuard.value == null
+            viewModel.deleteGuard.value == null &&
+            (id.isBlank() || id !in DeletedLoadLedger.pendingHardDeleteIds(app))
         ) {
             Thread.sleep(20)
         }
