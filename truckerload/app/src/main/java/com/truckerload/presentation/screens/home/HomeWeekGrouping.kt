@@ -2,6 +2,7 @@ package com.truckerload.presentation.screens.home
 
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.money.sum
 import com.truckerload.domain.week.WeekStartDay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter

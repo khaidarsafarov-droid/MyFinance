@@ -75,11 +75,11 @@ class HomeFontScaleUiTest {
             .resources.configuration.fontScale
         assertEquals(expectedScale, fontScale, 0.01f)
         composeRule.onNodeWithText("TruckoRig").assertIsDisplayed()
-        composeRule.onNodeWithText("Demo Driver", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Only on this device").assertIsDisplayed()
         composeRule.onNodeWithText("Home").assertIsDisplayed()
         composeRule.onNodeWithText("Stats").assertIsDisplayed()
         composeRule.onNodeWithText("Profile").assertIsDisplayed()
-        composeRule.onAllNodesWithContentDescription("Profile")[0].assertHasClickAction()
+        composeRule.onNodeWithContentDescription("Only on this device").assertHasClickAction()
         composeRule.onNodeWithText("Scanner").assertIsDisplayed().assertHasClickAction().performClick()
         composeRule.onNodeWithText("Diesel").assertIsDisplayed().assertHasClickAction()
         assertTrue(scannerOpened)
