@@ -54,7 +54,6 @@ internal fun nextRangeSelection(start: String?, end: String?, tapped: String): P
 internal fun dateRangeLabel(start: String, end: String): String = HomeWeekGrouping.rangeLabel(start, end)
 
 /** Calendar dialog collects [HomeViewModel.calendarDatesWithLoads] only while visible. */
-@Suppress("LongMethod")
 @Composable
 @Suppress("LongMethod", "MaxLineLength")
 internal fun HomeCalendarDialog(
