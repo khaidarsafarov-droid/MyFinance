@@ -10,19 +10,18 @@ data class DeleteGuardRequest(val loadId: String, val tripId: String?, val docum
 
 internal object HomeDeleteGuard {
     /** Null when the load can be deleted straight away with Undo. */
-    suspend fun check(context: Context, loadId: String, tripId: String?): DeleteGuardRequest? =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val db = AppDatabase.getInstanceForActiveUser(context.applicationContext) ?: return@runCatching null
-                val documents = db.photoDao().getPhotosByLoadIdOnce(loadId).size +
-                    db.scanDao().getScansByLoadIdOnce(loadId).size
-                val load = db.loadDao().getLoadById(loadId)
-                val dispute = load?.isDispute == true && !load.disputeCompleted
-                if (documents > 0 || dispute) {
-                    DeleteGuardRequest(loadId, tripId, documents, dispute)
-                } else {
-                    null
-                }
-            }.getOrNull()
-        }
+    suspend fun check(context: Context, loadId: String, tripId: String?): DeleteGuardRequest? = withContext(Dispatchers.IO) {
+        runCatching {
+            val db = AppDatabase.getInstanceForActiveUser(context.applicationContext) ?: return@runCatching null
+            val documents = db.photoDao().getPhotosByLoadIdOnce(loadId).size +
+                db.scanDao().getScansByLoadIdOnce(loadId).size
+            val load = db.loadDao().getLoadById(loadId)
+            val dispute = load?.isDispute == true && !load.disputeCompleted
+            if (documents > 0 || dispute) {
+                DeleteGuardRequest(loadId, tripId, documents, dispute)
+            } else {
+                null
+            }
+        }.getOrNull()
+    }
 }

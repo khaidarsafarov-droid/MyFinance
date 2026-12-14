@@ -329,6 +329,7 @@ class HomeViewModel @Inject constructor(
 
     fun requestDeleteLoad(loadId: String, tripId: String? = null) {
         if (loadId.isBlank()) return
+        lastRequestedDelete = loadId to tripId
         viewModelScope.launch {
             val guard = HomeDeleteGuard.check(app, loadId, tripId)
             if (guard != null) {
@@ -347,6 +348,7 @@ class HomeViewModel @Inject constructor(
     fun confirmGuardedDelete() {
         val guard = _deleteGuard.value ?: return
         _deleteGuard.value = null
+        lastRequestedDelete = guard.loadId to guard.tripId
         deletes.request(guard.loadId, guard.tripId)
     }
 
@@ -360,6 +362,14 @@ class HomeViewModel @Inject constructor(
     fun undoDeleteLoad() = deletes.undo()
 
     fun dismissDeleteLoad() = deletes.dismiss()
+
+    private var lastRequestedDelete: Pair<String, String?>? = null
+
+    /** Retry the last requested delete after a failure snackbar. */
+    fun retryDeleteLoad() {
+        val last = lastRequestedDelete ?: return
+        deletes.request(last.first, last.second)
+    }
 
     fun clearDeleteError() = deletes.clearError()
 

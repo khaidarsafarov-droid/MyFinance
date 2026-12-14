@@ -203,8 +203,13 @@ fun HomeScreen(
     val retryLabel = stringResource(R.string.common_retry)
     LaunchedEffect(deleteError) {
         val msg = deleteError ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(message = msg, actionLabel = retryLabel, duration = SnackbarDuration.Long)
+        val result = snackbarHostState.showSnackbar(
+            message = msg,
+            actionLabel = retryLabel,
+            duration = SnackbarDuration.Long,
+        )
         viewModel.clearDeleteError()
+        if (result == SnackbarResult.ActionPerformed) viewModel.retryDeleteLoad()
     }
 
     val undoLabel = stringResource(R.string.common_undo)

@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.truckerload.R
-import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 /** Asks before deleting a load that has attached documents or an open dispute. */
 @Composable
@@ -19,6 +19,7 @@ internal fun HomeDeleteGuardDialog(guard: DeleteGuardRequest, onConfirm: () -> U
             guard.documentCount,
             guard.documentCount,
         )
+
         else -> stringResource(R.string.home_delete_guard_dispute)
     }
     AlertDialog(
