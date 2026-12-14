@@ -1901,4 +1901,8 @@
     <string name="scan_duplicate_warning">Doublon possible : %1$s du %2$s est déjà enregistré. Vérifiez avant de l\'enregistrer à nouveau.</string>
     <string name="home_step_completed">Terminé</string>
     <string name="home_step_not_completed">Non terminé</string>
+    <string name="home_welcome_title">Commencez votre journal de chargements</string>
+    <string name="home_welcome_body">Collez un trajet Amazon Relay ou ajoutez un chargement à la main pour suivre le tarif par mile et le net hebdomadaire.</string>
+    <string name="home_welcome_add">+ Ajouter votre premier chargement</string>
+    <string name="home_welcome_paste">Coller depuis Amazon Relay</string>
 </resources>

@@ -1908,4 +1908,8 @@
     <string name="scan_duplicate_warning">Posible duplicado: %1$s del %2$s ya está guardado. Revísalo antes de guardarlo otra vez.</string>
     <string name="home_step_completed">Completado</string>
     <string name="home_step_not_completed">No completado</string>
+    <string name="home_welcome_title">Empieza tu diario de cargas</string>
+    <string name="home_welcome_body">Pega un viaje de Amazon Relay o añade una carga a mano para ver la tarifa por milla y el neto semanal.</string>
+    <string name="home_welcome_add">+ Añadir tu primera carga</string>
+    <string name="home_welcome_paste">Pegar desde Amazon Relay</string>
 </resources>

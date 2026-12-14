@@ -240,6 +240,12 @@ internal fun HomeScreenContent(
                     }
                 }
 
+                if (totalLoadCount == 0) {
+                    item(key = "welcome", contentType = "welcome") {
+                        HomeWelcomeCard(onAddLoad = onAddLoad, onPasteRelay = onAddLoad)
+                    }
+                }
+
                 periodSummary?.let { summary ->
                     item(key = "period_summary_${summary.label}", contentType = "summary") {
                         PeriodSummarySection(
@@ -310,7 +316,8 @@ internal fun HomeScreenContent(
                 val visibleItemCount = paging?.itemCount ?: listItems.size
                 val pagingRefreshLoading = paging != null &&
                     paging.loadState.refresh is LoadState.Loading
-                if (HomeRefreshPolicy.shouldShowEmptyJournal(visibleItemCount, pagingRefreshLoading)) {
+                val welcomeShown = totalLoadCount == 0 && searchQuery.isBlank()
+                if (!welcomeShown && HomeRefreshPolicy.shouldShowEmptyJournal(visibleItemCount, pagingRefreshLoading)) {
                     item(key = "empty_${uiState.filter}_${searchQuery.isNotBlank()}", contentType = "empty") {
                         HomeJournalEmptyContent(
                             filter = uiState.filter,
