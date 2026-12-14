@@ -433,7 +433,6 @@
     <string name="home_journal_nothing_found">No se encontró nada</string>
     <string name="home_search_clear">Borrar búsqueda</string>
     <string name="home_reset_filter">Restablecer filtro</string>
-    <string name="home_goal_ring_caption">del objetivo</string>
     <string name="home_week_hero_goal_cd">%1$s ganados, %2$s de un objetivo de %3$s</string>
     <string name="period_report_preparing">Preparando el informe…</string>
     <string name="unit_km">km</string>

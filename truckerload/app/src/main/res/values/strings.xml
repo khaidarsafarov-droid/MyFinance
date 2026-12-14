@@ -430,7 +430,6 @@
     <string name="home_journal_nothing_found">Nothing found</string>
     <string name="home_search_clear">Clear search</string>
     <string name="home_reset_filter">Reset filter</string>
-    <string name="home_goal_ring_caption">of goal</string>
     <string name="home_week_hero_goal_cd">%1$s earned, %2$s of a %3$s goal</string>
     <string name="period_report_preparing">Preparing report…</string>
     <string name="unit_km">km</string>
