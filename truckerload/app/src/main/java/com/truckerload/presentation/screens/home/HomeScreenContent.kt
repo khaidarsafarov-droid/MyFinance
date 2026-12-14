@@ -43,8 +43,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
@@ -218,7 +220,7 @@ internal fun HomeScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
-                contentPadding = PaddingValues(start = 0.dp, top = 0.dp, end = 0.dp, bottom = 88.dp),
+                contentPadding = PaddingValues(start = 0.dp, top = 0.dp, end = 0.dp, bottom = HomeBottomClearance),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item(key = "search", contentType = "search") {
@@ -235,6 +237,12 @@ internal fun HomeScreenContent(
                             visibleWhenBlank = uiState.isSearchExpanded,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         )
+                    }
+                }
+
+                if (totalLoadCount == 0) {
+                    item(key = "welcome", contentType = "welcome") {
+                        HomeWelcomeCard(onAddLoad = onAddLoad, onPasteRelay = onAddLoad)
                     }
                 }
 
@@ -308,7 +316,8 @@ internal fun HomeScreenContent(
                 val visibleItemCount = paging?.itemCount ?: listItems.size
                 val pagingRefreshLoading = paging != null &&
                     paging.loadState.refresh is LoadState.Loading
-                if (HomeRefreshPolicy.shouldShowEmptyJournal(visibleItemCount, pagingRefreshLoading)) {
+                val welcomeShown = totalLoadCount == 0 && searchQuery.isBlank()
+                if (!welcomeShown && HomeRefreshPolicy.shouldShowEmptyJournal(visibleItemCount, pagingRefreshLoading)) {
                     item(key = "empty_${uiState.filter}_${searchQuery.isNotBlank()}", contentType = "empty") {
                         HomeJournalEmptyContent(
                             filter = uiState.filter,
@@ -430,119 +439,62 @@ internal fun HomeScreenContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Compact one-row top bar (56 dp): [menu] TruckoRig + lock ... [search] [share]. */
 @Composable
+@Suppress("UnusedParameter")
 internal fun HomeScreenTopBar(
-    welcomeName: String,
-    weekLabel: String,
-    filter: LoadFilter,
+    welcomeName: String = "",
+    weekLabel: String = "",
+    filter: LoadFilter = LoadFilter.THIS_WEEK,
     openDrawer: () -> Unit,
     onSearchToggle: () -> Unit,
     onOpenPrivacy: () -> Unit = {},
-    onAvatar: () -> Unit = {},
     onShare: () -> Unit = {},
+    onAvatar: () -> Unit = {},
 ) {
-    val hour = AppTime.calendar().get(Calendar.HOUR_OF_DAY)
-    val greeting = if (welcomeName.isBlank()) {
-        stringResource(
-            when {
-                hour < 12 -> R.string.home_greeting_morning_plain
-                hour < 17 -> R.string.home_greeting_afternoon_plain
-                else -> R.string.home_greeting_evening_plain
-            },
-        )
-    } else {
-        stringResource(
-            when {
-                hour < 12 -> R.string.home_greeting_morning
-                hour < 17 -> R.string.home_greeting_afternoon
-                else -> R.string.home_greeting_evening
-            },
-            welcomeName,
-        )
-    }
-    val subtitle = weekLabel
-        .takeIf { it.isNotBlank() && filter != LoadFilter.THIS_WEEK }
-        ?.let { "$greeting · $it" }
-        ?: greeting
-    Column {
-        OneUiLargeTitleHeader(
-            title = stringResource(R.string.home_brand_title),
-            subtitle = subtitle,
-            navigationIcon = {
-                IconButton(onClick = openDrawer) {
-                    Icon(
-                        AppIcons.Menu,
-                        contentDescription = stringResource(R.string.common_menu),
-                        tint = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
-            },
-            actions = {
-                IconButton(
-                    onClick = onSearchToggle,
-                    modifier = Modifier.size(UiDimens.ToolbarTouchTarget),
-                ) {
-                    Icon(
-                        AppIcons.Search,
-                        contentDescription = stringResource(R.string.home_cd_search),
-                        tint = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
-                HomePeriodShareButton(onClick = onShare)
-                HomeAvatarButton(name = welcomeName, onClick = onAvatar)
-            },
-        )
-        PrivacyTrustBadge(
-            onClick = onOpenPrivacy,
-            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
-        )
-    }
-}
-
-@Composable
-private fun HomeAvatarButton(name: String, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val initials = name.trim()
-        .split(" ")
-        .filter { it.isNotBlank() }
-        .take(2)
-        .map { it.first().uppercaseChar() }
-        .joinToString("")
-    val profileLabel = stringResource(R.string.nav_profile)
-    Box(
+    val tc = LocalTruckColors.current
+    Row(
         modifier = Modifier
-            .padding(end = 12.dp)
-            .size(UiDimens.TouchTarget)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = profileLabel },
-        contentAlignment = Alignment.Center,
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(start = 4.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape),
-            shape = CircleShape,
-            color = cs.primaryContainer,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                if (initials.isEmpty()) {
-                    Icon(
-                        AppIcons.Person,
-                        contentDescription = null,
-                        tint = cs.onPrimaryContainer,
-                        modifier = Modifier.size(22.dp),
-                    )
-                } else {
-                    Text(
-                        text = initials,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = cs.onPrimaryContainer,
-                    )
-                }
-            }
+        IconButton(onClick = openDrawer) {
+            Icon(
+                AppIcons.Menu,
+                contentDescription = stringResource(R.string.common_menu),
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
         }
+        Text(
+            text = stringResource(R.string.home_brand_title),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.semantics { heading() },
+        )
+        IconButton(onClick = onOpenPrivacy) {
+            Icon(
+                AppIcons.Lock,
+                contentDescription = stringResource(R.string.privacy_badge_device_only),
+                tint = tc.AccentPrimary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        IconButton(
+            onClick = onSearchToggle,
+            modifier = Modifier.size(UiDimens.ToolbarTouchTarget),
+        ) {
+            Icon(
+                AppIcons.Search,
+                contentDescription = stringResource(R.string.home_cd_search),
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+        HomePeriodShareButton(onClick = onShare)
     }
 }
 

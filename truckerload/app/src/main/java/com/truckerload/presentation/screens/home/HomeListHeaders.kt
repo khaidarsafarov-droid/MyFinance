@@ -43,6 +43,8 @@ internal fun PeriodSummarySection(
     onOpenWeeklyGoal: () -> Unit = {},
 ) {
     val totals = header.totals
+    // An empty period shows the empty state instead of a "$0" summary card.
+    if (totals.loadCount == 0) return
     val grossLabel = MoneyFormat.formatCurrency(totals.totalRate, decimals = 0)
     val miles = MoneyFormat.formatMiles(totals.totalMiles)
     val rpmValue = if (totals.totalMiles > 0) {

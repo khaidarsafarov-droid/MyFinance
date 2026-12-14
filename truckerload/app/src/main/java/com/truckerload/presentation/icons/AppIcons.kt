@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Route
@@ -94,6 +95,7 @@ object AppIcons {
     val CameraAlt = Icons.Filled.CameraAlt
     val Check = Icons.Filled.Check
     val CheckCircle = Icons.Filled.CheckCircle
+    val RadioButtonUnchecked = Icons.Filled.RadioButtonUnchecked
     val ChevronLeft = Icons.AutoMirrored.Filled.KeyboardArrowLeft
     val ChevronRight = Icons.AutoMirrored.Filled.KeyboardArrowRight
     val CloudStorage = Icons.Filled.Cloud

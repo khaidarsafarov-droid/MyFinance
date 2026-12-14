@@ -14,34 +14,29 @@ internal fun buildPeriodSummaryHeader(
 ): HomeListItem.FilteredSectionHeader? {
     val label = when (state.filter) {
         LoadFilter.CALENDAR_DATE -> if (state.selectedDateLabel.isNotBlank()) {
-            formatFilterLabel(app, state.selectedDateLabel, totals.loadCount)
+            state.selectedDateLabel
         } else {
             null
         }
 
         LoadFilter.CALENDAR_WEEK -> if (state.selectedWeekLabel.isNotBlank()) {
-            formatFilterLabel(app, state.selectedWeekLabel, totals.loadCount)
+            state.selectedWeekLabel
         } else {
             null
         }
 
-        LoadFilter.YESTERDAY -> formatFilterLabel(app, app.getString(R.string.home_filter_yesterday), totals.loadCount)
+        LoadFilter.YESTERDAY -> app.getString(R.string.home_filter_yesterday)
 
-        LoadFilter.THIS_WEEK -> formatFilterLabel(app, app.getString(R.string.home_filter_this_week), totals.loadCount)
+        LoadFilter.THIS_WEEK -> app.getString(R.string.home_filter_this_week)
 
-        LoadFilter.LAST_WEEK -> formatFilterLabel(app, app.getString(R.string.home_filter_last_week), totals.loadCount)
+        LoadFilter.LAST_WEEK -> app.getString(R.string.home_filter_last_week)
 
-        LoadFilter.THIS_MONTH -> formatFilterLabel(app, thisMonthLabel(state, app), totals.loadCount)
+        LoadFilter.THIS_MONTH -> thisMonthLabel(state, app)
 
-        LoadFilter.DISPUTE -> formatFilterLabel(app, app.getString(R.string.home_filter_dispute), totals.loadCount)
+        LoadFilter.DISPUTE -> app.getString(R.string.home_filter_dispute)
 
         LoadFilter.ALL -> if (state.selectedYear != null) {
-            app.getString(
-                R.string.home_year_selected_header,
-                state.selectedYear ?: Calendar.getInstance().get(Calendar.YEAR),
-                totals.loadCount,
-                loadWord(app, totals.loadCount),
-            )
+            (state.selectedYear ?: Calendar.getInstance().get(Calendar.YEAR)).toString()
         } else {
             null
         }

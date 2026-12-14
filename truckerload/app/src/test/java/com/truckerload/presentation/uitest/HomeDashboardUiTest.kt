@@ -8,6 +8,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -100,7 +101,7 @@ class HomeDashboardUiTest {
         }
 
         composeRule.onNodeWithText("TruckoRig").assertIsDisplayed()
-        composeRule.onNodeWithText("Demo Driver", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Only on this device").assertIsDisplayed()
         composeRule.onNodeWithText("Recent loads").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("#T-DEMO1", substring = true).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Diesel").performScrollTo().performClick()

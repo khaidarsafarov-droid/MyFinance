@@ -222,7 +222,6 @@ object RemainingScreenCatalog {
         var menu = false
         var search = false
         var share = false
-        var profile = false
         show(rule, "home-chrome") {
             HomeScreenTopBar(
                 welcomeName = "Alex",
@@ -231,15 +230,15 @@ object RemainingScreenCatalog {
                 openDrawer = { menu = true },
                 onSearchToggle = { search = true },
                 onShare = { share = true },
-                onAvatar = { profile = true },
+                onAvatar = {},
             )
         }
         rule.onNode(hasText(str(R.string.home_brand_title))).assertIsDisplayed()
         rule.tapDescription(str(R.string.common_menu))
         rule.tapDescription(str(R.string.home_cd_search))
         rule.tapDescription(str(R.string.period_report_share))
-        rule.tapDescription(str(R.string.nav_profile))
-        assertTrue(menu && search && share && profile)
+        rule.tapDescription(str(R.string.privacy_badge_device_only))
+        assertTrue(menu && search && share)
     }
 
     fun settingsSwitch(rule: ComposeContentTestRule) {

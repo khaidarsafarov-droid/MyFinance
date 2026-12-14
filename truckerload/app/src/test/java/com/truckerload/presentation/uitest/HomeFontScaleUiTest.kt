@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.truckerload.domain.filter.LoadFilter
@@ -75,11 +76,11 @@ class HomeFontScaleUiTest {
             .resources.configuration.fontScale
         assertEquals(expectedScale, fontScale, 0.01f)
         composeRule.onNodeWithText("TruckoRig").assertIsDisplayed()
-        composeRule.onNodeWithText("Demo Driver", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Only on this device").assertIsDisplayed()
         composeRule.onNodeWithText("Home").assertIsDisplayed()
         composeRule.onNodeWithText("Stats").assertIsDisplayed()
         composeRule.onNodeWithText("Profile").assertIsDisplayed()
-        composeRule.onAllNodesWithContentDescription("Profile")[0].assertHasClickAction()
+        composeRule.onNodeWithContentDescription("Only on this device").assertHasClickAction()
         composeRule.onNodeWithText("Scanner").assertIsDisplayed().assertHasClickAction().performClick()
         composeRule.onNodeWithText("Diesel").assertIsDisplayed().assertHasClickAction()
         assertTrue(scannerOpened)

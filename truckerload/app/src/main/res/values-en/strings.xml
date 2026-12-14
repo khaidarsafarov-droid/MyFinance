@@ -430,7 +430,6 @@
     <string name="home_journal_nothing_found">Nothing found</string>
     <string name="home_search_clear">Clear search</string>
     <string name="home_reset_filter">Reset filter</string>
-    <string name="home_goal_ring_caption">of goal</string>
     <string name="home_week_hero_goal_cd">%1$s earned, %2$s of a %3$s goal</string>
     <string name="period_report_preparing">Preparing report…</string>
     <string name="unit_km">km</string>
@@ -472,7 +471,6 @@
     <string name="home_load_word_one">load</string>
     <string name="home_load_word_few">loads</string>
     <string name="home_load_word_many">loads</string>
-    <string name="home_year_selected_header">%1$d (%2$d %3$s)</string>
 
     <string name="finance_month_year_format">%1$s %2$d</string>
     <string name="finance_week_summary_short">%1$d loads • $%2$s</string>
@@ -1493,12 +1491,6 @@
     <string name="settings_share_app_android_label">Android (Google Play):</string>
     <string name="settings_share_app_ios_label">iPhone (App Store):</string>
 
-    <string name="home_greeting_morning">Good morning, %1$s</string>
-    <string name="home_greeting_afternoon">Good afternoon, %1$s</string>
-    <string name="home_greeting_evening">Good evening, %1$s</string>
-    <string name="home_greeting_morning_plain">Good morning</string>
-    <string name="home_greeting_afternoon_plain">Good afternoon</string>
-    <string name="home_greeting_evening_plain">Good evening</string>
     <string name="nav_home">Home</string>
     <string name="nav_stats">Stats</string>
     <string name="home_week_chip">Week %1$d · %2$s</string>
@@ -1885,4 +1877,10 @@
     <string name="scan_review_confirm_delivery">Only a pickup date was found. Check the delivery date.</string>
     <string name="scan_retake">Retake</string>
     <string name="scan_duplicate_warning">Possible duplicate: %1$s on %2$s is already saved. Check before you save it again.</string>
+    <string name="home_step_completed">Completed</string>
+    <string name="home_step_not_completed">Not completed</string>
+    <string name="home_welcome_title">Start your load journal</string>
+    <string name="home_welcome_body">Paste an Amazon Relay trip or add a load by hand to track rate per mile and weekly net.</string>
+    <string name="home_welcome_add">+ Add your first load</string>
+    <string name="home_welcome_paste">Paste from Amazon Relay</string>
 </resources>

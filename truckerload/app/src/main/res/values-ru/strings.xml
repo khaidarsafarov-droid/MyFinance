@@ -436,7 +436,6 @@
     <string name="home_journal_nothing_found">Ничего не найдено</string>
     <string name="home_search_clear">Очистить поиск</string>
     <string name="home_reset_filter">Сбросить фильтр</string>
-    <string name="home_goal_ring_caption">от цели</string>
     <string name="home_week_hero_goal_cd">Заработано %1$s, %2$s из цели %3$s</string>
     <string name="period_report_preparing">Готовим отчёт…</string>
     <string name="unit_km">км</string>
@@ -478,7 +477,6 @@
     <string name="home_load_word_one">груз</string>
     <string name="home_load_word_few">груза</string>
     <string name="home_load_word_many">грузов</string>
-    <string name="home_year_selected_header">%1$d год (%2$d %3$s)</string>
 
     <string name="finance_month_year_format">%1$s %2$d</string>
     <string name="finance_week_summary_short">%1$d грузов • $%2$s</string>
@@ -1513,12 +1511,6 @@
     <string name="settings_share_app_android_label">Android (Google Play):</string>
     <string name="settings_share_app_ios_label">iPhone (App Store):</string>
 
-    <string name="home_greeting_morning">Доброе утро, %1$s</string>
-    <string name="home_greeting_afternoon">Добрый день, %1$s</string>
-    <string name="home_greeting_evening">Добрый вечер, %1$s</string>
-    <string name="home_greeting_morning_plain">Доброе утро</string>
-    <string name="home_greeting_afternoon_plain">Добрый день</string>
-    <string name="home_greeting_evening_plain">Добрый вечер</string>
     <string name="nav_home">Главная</string>
     <string name="nav_stats">Статистика</string>
     <string name="home_week_chip">Неделя %1$d · %2$s</string>
@@ -1927,4 +1919,10 @@
     <string name="scan_review_confirm_delivery">Найдена только дата погрузки. Проверьте дату доставки.</string>
     <string name="scan_retake">Переснять</string>
     <string name="scan_duplicate_warning">Возможен дубликат: запись на %1$s от %2$s уже сохранена. Проверьте, прежде чем сохранять ещё раз.</string>
+    <string name="home_step_completed">Выполнено</string>
+    <string name="home_step_not_completed">Не выполнено</string>
+    <string name="home_welcome_title">Начните журнал грузов</string>
+    <string name="home_welcome_body">Вставьте рейс из Amazon Relay или добавьте груз вручную, чтобы видеть ставку за милю и чистый доход за неделю.</string>
+    <string name="home_welcome_add">+ Добавить первый груз</string>
+    <string name="home_welcome_paste">Вставить из Amazon Relay</string>
 </resources>
