@@ -5,7 +5,7 @@ import com.truckerload.data.local.AppDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** A load that needs a confirm dialog before deletion: it has documents or an open dispute. */
+/** A swiped load that needs a confirm dialog: it has documents or an open dispute. */
 data class DeleteGuardRequest(val loadId: String, val tripId: String?, val documentCount: Int, val activeDispute: Boolean)
 
 internal object HomeDeleteGuard {
