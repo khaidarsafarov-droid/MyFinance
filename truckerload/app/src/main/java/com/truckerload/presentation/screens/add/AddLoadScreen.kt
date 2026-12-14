@@ -34,7 +34,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -138,8 +140,10 @@ fun AddLoadScreen(
         if (pasteToken == 0) return@LaunchedEffect
         applyPastedPreview(viewModel, preview)
     }
+    val haptic = LocalHapticFeedback.current
     LaunchedEffect(uiState.savedLoad?.id, uiState.alarmPrompt != null) {
         if (uiState.savedLoad == null) return@LaunchedEffect
+        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
         if (uiState.alarmPrompt != null) {
             sawAlarm = true
             return@LaunchedEffect

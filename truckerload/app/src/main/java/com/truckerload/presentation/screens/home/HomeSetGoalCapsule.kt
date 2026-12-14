@@ -19,6 +19,7 @@ import com.truckerload.presentation.theme.LocalBrandPalette
 
 /** Gold "Set goal" capsule in the This week hero when no weekly goal is set yet. */
 @Composable
+@Suppress("MagicNumber")
 internal fun HomeSetGoalCapsule(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
     Surface(

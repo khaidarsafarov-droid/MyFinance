@@ -60,7 +60,6 @@ import com.truckerload.presentation.components.OneUiLargeTitleHeader
 import com.truckerload.presentation.components.StatsCardSkeleton
 import com.truckerload.presentation.components.rememberLoadCards
 import com.truckerload.presentation.icons.AppIcons
-import com.truckerload.presentation.screens.privacy.PrivacyTrustBadge
 import com.truckerload.presentation.theme.BentoGlassScreenBackground
 import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -71,7 +70,7 @@ import java.util.Calendar
 import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("LongMethod")
+@Suppress("LongMethod", "UnusedParameter")
 @Composable
 internal fun HomeScreenContent(
     paddingValues: PaddingValues,
@@ -240,12 +239,6 @@ internal fun HomeScreenContent(
             ) {
                 item(key = "search", contentType = "search") {
                     Column {
-                        if (tabletChrome) {
-                            PrivacyTrustBadge(
-                                onClick = onOpenPrivacy,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            )
-                        }
                         HomeJournalSearchField(
                             viewModel = viewModel,
                             placeholder = stringResource(R.string.home_search_hint),
