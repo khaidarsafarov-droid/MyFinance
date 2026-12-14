@@ -19,12 +19,12 @@ internal object HomeRoomPagingPolicy {
         !usesRoomPaging(filter, selectedYear)
 
     fun usesRoomPaging(filter: LoadFilter, selectedYear: Int?): Boolean {
-        if (filter == LoadFilter.ALL) return true
+        // ALL and calendar weeks are hydrated in memory so the list can show week headers.
+        if (filter == LoadFilter.ALL || filter == LoadFilter.CALENDAR_WEEK) return false
         if (selectedYear != null) return false
         return when (filter) {
             LoadFilter.THIS_WEEK,
             LoadFilter.LAST_WEEK,
-            LoadFilter.CALENDAR_WEEK,
             LoadFilter.DISPUTE,
             -> true
             else -> false

@@ -1928,4 +1928,8 @@
         <item quantity="one">¿Eliminar la carga con %1$d documento? Las fotos y escaneos adjuntos también se eliminarán.</item>
         <item quantity="other">¿Eliminar la carga con %1$d documentos? Las fotos y escaneos adjuntos también se eliminarán.</item>
     </plurals>
+    <plurals name="home_week_group_loads">
+        <item quantity="one">%1$d carga</item>
+        <item quantity="other">%1$d cargas</item>
+    </plurals>
 </resources>

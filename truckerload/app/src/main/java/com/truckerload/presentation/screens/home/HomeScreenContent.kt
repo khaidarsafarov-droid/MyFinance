@@ -353,6 +353,8 @@ internal fun HomeScreenContent(
                                 is HomeGridRow.FullWidth -> when (val item = row.item) {
                                     is HomeListItem.YearHeader -> "year_${item.section.year}"
 
+                                    is HomeListItem.WeekHeader -> "week_${item.group.weekStart}"
+
                                     is HomeListItem.MonthHeader ->
                                         "month_${item.section.year}_${item.section.month}"
 
@@ -382,6 +384,8 @@ internal fun HomeScreenContent(
                                 is HomeListItem.YearHeader -> YearSectionHeader(section = item.section)
 
                                 is HomeListItem.MonthHeader -> MonthSectionHeader(section = item.section)
+
+                                is HomeListItem.WeekHeader -> WeekSectionHeader(group = item.group)
 
                                 is HomeListItem.FilteredSectionHeader -> Unit
 

@@ -79,15 +79,17 @@ class HomeViewModel @Inject constructor(
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private val loadsFromDb: StateFlow<List<Load>> = _uiState
-        .map { Triple(it.filter, it.selectedDate, it.selectedMonthYear to it.selectedMonth) }
+        .map { listOf(it.filter, it.selectedDate, it.selectedMonthYear, it.selectedMonth, it.selectedWeekStart) }
         .distinctUntilChanged()
-        .flatMapLatest { (filter, selectedDate, month) ->
-            val (monthYear, monthNum) = month
+        .flatMapLatest { key ->
+            val filter = key[0] as LoadFilter
+            val selectedDate = key[1] as String?
             HomeScopedLoadQuery.observe(
                 filter = filter,
                 selectedDate = selectedDate,
-                selectedMonthYear = monthYear,
-                selectedMonth = monthNum,
+                selectedMonthYear = key[2] as Int?,
+                selectedMonth = key[3] as Int?,
+                selectedWeekStart = key[4] as String?,
                 loadRepository = loadRepository,
             )
         }
@@ -460,7 +462,7 @@ class HomeViewModel @Inject constructor(
     /** Плоский список для LazyColumn. */
     fun flattenedListItems(filteredLoads: List<Load>, totals: LoadFilterUseCase.Totals): List<HomeListItem> {
         val state = _uiState.value
-        return flattenedListItems(state.filter, state.selectedYear, filteredLoads)
+        return flattenedListItems(state.filter, state.selectedYear, filteredLoads, WeekStartRuntime.loads)
     }
 
     override fun onCleared() {

@@ -16,6 +16,7 @@ import java.util.Calendar
  * Day and month queries overlap the denormalized PU–DEL span so a trip
  * that started yesterday still appears on today's calendar day.
  */
+@Suppress("LongParameterList", "CyclomaticComplexMethod", "MagicNumber")
 internal object HomeScopedLoadQuery {
     fun observe(
         filter: LoadFilter,
@@ -23,13 +24,27 @@ internal object HomeScopedLoadQuery {
         selectedMonthYear: Int?,
         selectedMonth: Int?,
         loadRepository: LoadRepository,
+        selectedWeekStart: String? = null,
     ): Flow<List<Load>> = when (filter) {
         LoadFilter.THIS_WEEK,
         LoadFilter.LAST_WEEK,
-        LoadFilter.CALENDAR_WEEK,
         LoadFilter.DISPUTE,
-        LoadFilter.ALL,
         -> flowOf(emptyList())
+
+        LoadFilter.ALL -> loadRepository.watchLoads()
+
+        LoadFilter.CALENDAR_WEEK -> {
+            val start = selectedWeekStart
+            val end = start?.let {
+                runCatching { java.time.LocalDate.parse(it).plusDays(6).toString() }.getOrNull()
+            }
+            if (start.isNullOrBlank() || end == null) {
+                flowOf(emptyList())
+            } else {
+                loadRepository.getLoadsOverlappingRange(start, end)
+            }
+        }
+
         LoadFilter.THIS_MONTH -> {
             val cal = Calendar.getInstance()
             val year = selectedMonthYear ?: cal.get(Calendar.YEAR)
@@ -37,8 +52,10 @@ internal object HomeScopedLoadQuery {
             val (start, end) = getMonthRange(month, year)
             loadRepository.getLoadsOverlappingRange(start, end)
         }
+
         LoadFilter.YESTERDAY ->
             loadRepository.getLoadsOverlappingDay(getYesterdayDate())
+
         LoadFilter.TODAY -> loadRepository.getLoadsOverlappingDay(todayIso())
 
         LoadFilter.NOT_DELIVERED -> loadRepository.watchLoads()

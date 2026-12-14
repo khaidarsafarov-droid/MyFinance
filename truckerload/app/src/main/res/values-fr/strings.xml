@@ -1921,4 +1921,8 @@
         <item quantity="one">Supprimer le chargement avec %1$d document ? Les photos et scans joints seront aussi supprimés.</item>
         <item quantity="other">Supprimer le chargement avec %1$d documents ? Les photos et scans joints seront aussi supprimés.</item>
     </plurals>
+    <plurals name="home_week_group_loads">
+        <item quantity="one">%1$d chargement</item>
+        <item quantity="other">%1$d chargements</item>
+    </plurals>
 </resources>

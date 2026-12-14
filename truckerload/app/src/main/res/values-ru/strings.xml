@@ -1951,4 +1951,10 @@
         <item quantity="many">Удалить груз с %1$d документами? Прикреплённые фото и сканы тоже удалятся.</item>
         <item quantity="other">Удалить груз с %1$d документами? Прикреплённые фото и сканы тоже удалятся.</item>
     </plurals>
+    <plurals name="home_week_group_loads">
+        <item quantity="one">%1$d груз</item>
+        <item quantity="few">%1$d груза</item>
+        <item quantity="many">%1$d грузов</item>
+        <item quantity="other">%1$d груза</item>
+    </plurals>
 </resources>

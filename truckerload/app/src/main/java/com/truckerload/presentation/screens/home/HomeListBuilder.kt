@@ -5,6 +5,7 @@ import com.truckerload.R
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.money.sum
+import com.truckerload.domain.week.WeekStartDay
 import java.text.DateFormatSymbols
 import java.util.Locale
 
@@ -83,11 +84,16 @@ fun formatDateLabel(date: String): String {
 }
 
 /** Плоский список для LazyColumn. */
+@Suppress("ReturnCount")
 fun flattenedListItems(
     filter: LoadFilter,
     selectedYear: Int?,
     filteredLoads: List<Load>,
+    weekStart: WeekStartDay = WeekStartDay.DEFAULT,
 ): List<HomeListItem> {
+    if (HomeWeekGrouping.appliesTo(filter)) {
+        return HomeWeekGrouping.group(filteredLoads, weekStart)
+    }
     if (filter != LoadFilter.ALL) {
         return filteredLoads.map { HomeListItem.LoadItem(it) }
     }
