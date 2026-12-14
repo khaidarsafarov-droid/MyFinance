@@ -238,7 +238,7 @@ object RemainingScreenCatalog {
         rule.tapDescription(str(R.string.common_menu))
         rule.tapDescription(str(R.string.home_cd_search))
         rule.tapDescription(str(R.string.period_report_share))
-        rule.tapDescription(str(R.string.nav_profile))
+        rule.tapDescription(str(R.string.privacy_badge_device_only))
         assertTrue(menu && search && share && profile)
     }
 
