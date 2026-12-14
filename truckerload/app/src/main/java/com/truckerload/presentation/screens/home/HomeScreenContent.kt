@@ -422,11 +422,16 @@ internal fun HomeScreenContent(
 
 /** Compact one-row top bar (56 dp): [menu] TruckoRig + lock ... [search] [share]. */
 @Composable
+@Suppress("UnusedParameter")
 internal fun HomeScreenTopBar(
+    welcomeName: String = "",
+    weekLabel: String = "",
+    filter: LoadFilter = LoadFilter.THIS_WEEK,
     openDrawer: () -> Unit,
     onSearchToggle: () -> Unit,
     onOpenPrivacy: () -> Unit = {},
     onShare: () -> Unit = {},
+    onAvatar: () -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
     Row(
