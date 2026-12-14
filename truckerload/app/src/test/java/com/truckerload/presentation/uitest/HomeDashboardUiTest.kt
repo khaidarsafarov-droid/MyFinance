@@ -84,6 +84,7 @@ class HomeDashboardUiTest {
                             useRoomPaging = false,
                             pagedLoads = null,
                             onLoadClick = { loadOpened = true },
+                            context = app,
                             onOpenCalendar = { calendarOpened = true },
                             onOpenDiesel = { dieselOpened = true },
                             onOpenPaycheck = { paycheckOpened = true },
