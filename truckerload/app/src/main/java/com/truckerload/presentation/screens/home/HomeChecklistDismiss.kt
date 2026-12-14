@@ -15,8 +15,7 @@ internal object HomeChecklistDismiss {
     private const val KEY = "dismissed"
     private val state = MutableStateFlow<Boolean?>(null)
 
-    private fun prefs(context: Context) =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun dismissed(context: Context): Boolean = prefs(context).getBoolean(KEY, false)
 

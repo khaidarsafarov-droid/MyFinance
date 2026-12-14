@@ -1913,4 +1913,5 @@
     <string name="home_filter_clear_custom">Effacer le filtre de date</string>
     <string name="home_checklist_dismiss">Masquer la configuration rapide</string>
     <string name="home_checklist_banner_next">Configuration rapide · %1$s · Ensuite : %2$s</string>
+    <string name="dispute_resolved">Litige résolu</string>
 </resources>

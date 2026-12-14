@@ -1899,4 +1899,5 @@
     <string name="home_filter_clear_custom">Clear date filter</string>
     <string name="home_checklist_dismiss">Hide quick setup</string>
     <string name="home_checklist_banner_next">Quick setup · %1$s · Next: %2$s</string>
+    <string name="dispute_resolved">Dispute resolved</string>
 </resources>

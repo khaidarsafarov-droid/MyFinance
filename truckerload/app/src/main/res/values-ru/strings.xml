@@ -1941,4 +1941,5 @@
     <string name="home_filter_clear_custom">Сбросить выбор даты</string>
     <string name="home_checklist_dismiss">Скрыть быструю настройку</string>
     <string name="home_checklist_banner_next">Быстрая настройка · %1$s · Дальше: %2$s</string>
+    <string name="dispute_resolved">Спор закрыт</string>
 </resources>

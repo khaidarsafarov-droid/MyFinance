@@ -1920,4 +1920,5 @@
     <string name="home_filter_clear_custom">Quitar filtro de fecha</string>
     <string name="home_checklist_dismiss">Ocultar configuración rápida</string>
     <string name="home_checklist_banner_next">Configuración rápida · %1$s · Siguiente: %2$s</string>
+    <string name="dispute_resolved">Disputa resuelta</string>
 </resources>
