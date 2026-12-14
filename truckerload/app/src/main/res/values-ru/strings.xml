@@ -1478,7 +1478,6 @@
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
     <string name="ux_activation_title">Быстрая настройка</string>
     <string name="ux_activation_progress">%1$d из %2$d</string>
-    <string name="ux_activation_step_account">Аккаунт создан</string>
     <string name="ux_activation_step_profile">Добавьте своё имя</string>
     <string name="ux_activation_step_load">Добавьте первый груз</string>
     <string name="ux_activation_step_goal">Задайте цель на неделю</string>
