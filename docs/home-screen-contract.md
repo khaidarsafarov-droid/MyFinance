@@ -79,3 +79,14 @@ The FAB is hidden while the empty state already shows a big "Add" button. It col
 ## 9. Layout tokens
 topBar 56, quickAction 42, fab 56, hero radius 24, card radius 20, pill 999.
 Theme stays Midnight & Gold. Pricing stays $4.99/month, $49.99/year, 14-day trial.
+
+## 9. Android implementation notes (for iOS parity)
+- Filter chips: This week (default), Today, Last week, This month, All loads, Open disputes, Not delivered, plus a calendar button. A custom day/week shows a gold chip with × that returns to This week.
+- "Open disputes" lists active disputes only (dispute not completed).
+- "All loads" summary is titled "All time"; a selected archive year is titled with the year. A period with 0 loads shows no summary card.
+- Delete: swipe left deletes with an "Undo" snackbar for 5 s. If the load has photos/scans or an active dispute, a confirm dialog appears first ("Delete this load?"). A failed delete shows a snackbar with "Retry".
+- Pull-to-refresh shows a short "Journal updated" capsule.
+- Week grouping headers: "Dec 4 - Dec 10 · 3 loads · 1,005 mi · $3,255" in This month, All loads and a calendar week. Week start follows the loads week-start setting (default Sunday).
+- "Set goal" gold capsule in the This week hero when no goal is set opens a bottom sheet "Weekly goal" with "Save".
+- Compact cards: toggle "Compact cards" appears above the list when the journal has more than 20 loads; compact card is a two-line ~84 dp card (date · #trip, gross / route, miles or status), no camera/scan buttons on the card. Choice is remembered.
+- Haptics: confirm feedback when the weekly goal reaches 100% and after a load is saved.
