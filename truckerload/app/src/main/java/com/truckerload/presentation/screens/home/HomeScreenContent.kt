@@ -220,7 +220,7 @@ internal fun HomeScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
-                contentPadding = PaddingValues(start = 0.dp, top = 0.dp, end = 0.dp, bottom = 88.dp),
+                contentPadding = PaddingValues(start = 0.dp, top = 0.dp, end = 0.dp, bottom = HomeBottomClearance),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item(key = "search", contentType = "search") {
