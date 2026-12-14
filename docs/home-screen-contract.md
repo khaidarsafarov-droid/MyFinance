@@ -90,3 +90,9 @@ Theme stays Midnight & Gold. Pricing stays $4.99/month, $49.99/year, 14-day tria
 - "Set goal" gold capsule in the This week hero when no goal is set opens a bottom sheet "Weekly goal" with "Save".
 - Compact cards: toggle "Compact cards" appears above the list when the journal has more than 20 loads; compact card is a two-line ~84 dp card (date · #trip, gross / route, miles or status), no camera/scan buttons on the card. Choice is remembered.
 - Haptics: confirm feedback when the weekly goal reaches 100% and after a load is saved.
+
+## 10. Calendar sheet and date range (Android)
+- The calendar button opens a sheet with three tabs: Day / Week / Date range. Day tap selects that day; Week tap selects the reporting week of the tapped day; Date range uses two taps (start, then end, either order; a third tap starts over) and an Apply button.
+- The chosen day, week or range is shown as a gold chip with × that returns to This week.
+- Date ranges are grouped by week with the same week headers as This month / All loads.
+- Tab labels: "Day", "Week", "Date range". Buttons: "Apply", "Close".
