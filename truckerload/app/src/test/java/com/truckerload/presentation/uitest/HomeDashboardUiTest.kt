@@ -106,7 +106,7 @@ class HomeDashboardUiTest {
         composeRule.onNodeWithText("Diesel").performScrollTo().performClick()
         composeRule.onNodeWithText("Paycheck").performScrollTo().performClick()
         composeRule.onNodeWithText("Expense").performScrollTo().performClick()
-        composeRule.onNodeWithText("Scanner")
+        composeRule.onNodeWithText("Scan")
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()

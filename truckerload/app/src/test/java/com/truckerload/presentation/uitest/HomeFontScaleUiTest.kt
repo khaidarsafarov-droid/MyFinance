@@ -81,7 +81,7 @@ class HomeFontScaleUiTest {
         composeRule.onNodeWithText("Stats").assertIsDisplayed()
         composeRule.onNodeWithText("Profile").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Only on this device").assertHasClickAction()
-        composeRule.onNodeWithText("Scanner").assertIsDisplayed().assertHasClickAction().performClick()
+        composeRule.onNodeWithText("Scan").assertIsDisplayed().assertHasClickAction().performClick()
         composeRule.onNodeWithText("Diesel").assertIsDisplayed().assertHasClickAction()
         assertTrue(scannerOpened)
     }

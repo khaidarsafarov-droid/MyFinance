@@ -67,7 +67,7 @@ class HomeFilteredResultBuilderTest {
     }
 
     @Test
-    fun allFilterPrefersSqlTotalsAndHidesTheInMemoryList() {
+    fun allFilterPrefersSqlTotalsAndKeepsTheInMemoryListForWeekGrouping() {
         val sql = LoadFilterUseCase.Totals(9, Money.fromDollars(9000.0), 4500.0)
         val result = HomeFilteredResultBuilder.build(
             inputs(
@@ -78,7 +78,8 @@ class HomeFilteredResultBuilderTest {
             useCase,
         )
         assertEquals(sql, result.totals)
-        assertTrue(result.loads.isEmpty())
+        // All loads is hydrated in memory so the list can show week headers.
+        assertEquals(1, result.loads.size)
     }
 
     @Test
