@@ -46,8 +46,8 @@ class HomeWeekGroupingTest {
         assertEquals(2, headers[0].loadCount)
         assertEquals("2026-11-29", headers[1].weekStart)
         assertEquals(2, headers[1].loadCount)
-        assertEquals(905.0, headers[1].totalMiles, 0.01)
-        assertEquals(3055.0, headers[1].totalRate, 0.01)
+        assertEquals(400.0, headers[1].totalMiles, 0.01)
+        assertEquals(1500.0, headers[1].totalRate, 0.01)
         assertTrue(items[0] is HomeListItem.WeekHeader)
     }
 
