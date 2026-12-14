@@ -67,9 +67,24 @@ class HomeViewModelPendingDeleteTest {
         Dispatchers.resetMain()
     }
 
+    /**
+     * requestDeleteLoad checks attachments/disputes on Dispatchers.IO before the soft delete,
+     * so wait until the undo state (or the confirm guard) settles.
+     */
+    private fun requestDelete(id: String, tripId: String? = null) {
+        viewModel.requestDeleteLoad(id, tripId)
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline &&
+            viewModel.undoDeleteLoadId.value == null &&
+            viewModel.deleteGuard.value == null
+        ) {
+            Thread.sleep(20)
+        }
+    }
+
     @Test
     fun requestDeleteLoad_setsUndoDeleteLoadId() {
-        viewModel.requestDeleteLoad("load-1")
+        requestDelete("load-1")
         assertEquals("load-1", viewModel.undoDeleteLoadId.value)
         assertNull(viewModel.pendingDeleteConfirmId.value)
         assertTrue(deletedIds.isEmpty())
@@ -77,13 +92,13 @@ class HomeViewModelPendingDeleteTest {
 
     @Test
     fun requestDeleteLoad_blank_isIgnored() {
-        viewModel.requestDeleteLoad("  ")
+        requestDelete("  ")
         assertNull(viewModel.undoDeleteLoadId.value)
     }
 
     @Test
     fun undoDeleteLoad_clearsPendingAndBumpsSwipeGeneration() {
-        viewModel.requestDeleteLoad("load-1")
+        requestDelete("load-1")
         val genBefore = viewModel.swipeSettleGeneration.value
 
         viewModel.undoDeleteLoad()
@@ -95,7 +110,7 @@ class HomeViewModelPendingDeleteTest {
 
     @Test
     fun dismissDeleteLoad_undoesPendingSoftDelete() {
-        viewModel.requestDeleteLoad("load-1")
+        requestDelete("load-1")
         val genBefore = viewModel.swipeSettleGeneration.value
 
         viewModel.dismissDeleteLoad()
@@ -107,7 +122,7 @@ class HomeViewModelPendingDeleteTest {
 
     @Test
     fun confirmDeleteLoad_clearsPendingAndDeletes() = runTest(dispatcher) {
-        viewModel.requestDeleteLoad("load-1")
+        requestDelete("load-1")
 
         viewModel.confirmDeleteLoad()
 
@@ -126,7 +141,7 @@ class HomeViewModelPendingDeleteTest {
         loadRepository.stub {
             onBlocking { deleteLoad(any()) } doThrow SQLiteException("db locked")
         }
-        viewModel.requestDeleteLoad("load-1")
+        requestDelete("load-1")
 
         viewModel.confirmDeleteLoad()
 
@@ -136,7 +151,7 @@ class HomeViewModelPendingDeleteTest {
 
     @Test
     fun requestDeleteLoad_recordsTripIdFromTheCard() {
-        viewModel.requestDeleteLoad("load-trip", "T-116KYL6KW")
+        requestDelete("load-trip", "T-116KYL6KW")
 
         assertEquals("load-trip", viewModel.undoDeleteLoadId.value)
         assertTrue(DeletedLoadLedger.pendingHardDeleteIds(app).contains("load-trip"))
@@ -146,7 +161,7 @@ class HomeViewModelPendingDeleteTest {
 
     @Test
     fun undoDeleteLoad_clearsRecordedTripId() {
-        viewModel.requestDeleteLoad("load-undo-trip", "T-UNDO-116")
+        requestDelete("load-undo-trip", "T-UNDO-116")
 
         viewModel.undoDeleteLoad()
 
@@ -170,7 +185,7 @@ class HomeViewModelPendingDeleteTest {
 
     @Test
     fun leavingHome_commitsPendingDeleteSoItCannotReappear() = runTest(dispatcher) {
-        viewModel.requestDeleteLoad("load-1")
+        requestDelete("load-1")
         assertTrue(deletedIds.isEmpty())
 
         viewModel.commitPendingDeletesNow()
