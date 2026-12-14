@@ -249,6 +249,7 @@ fun HomeScreen(
     }
 
     val tabletChrome = com.truckerload.presentation.utils.useNavigationRail()
+    val homeListScrolled = remember { mutableStateOf(false) }
     val onSharePeriod = rememberHomePeriodShare(uiState, welcomeName)
     val highlightedLoadIds = shareNotice?.loads?.map { it.loadId }?.toSet().orEmpty()
 
@@ -269,8 +270,9 @@ fun HomeScreen(
                 }
             },
             floatingActionButton = {
-                if (!tabletChrome) {
+                if (!tabletChrome && totalLoadCount.totalLoads > 0) {
                     ExtendedFloatingActionButton(
+                        expanded = !homeListScrolled.value,
                         onClick = onAddLoad,
                         modifier = Modifier
                             .addLoadSharedBounds()
@@ -344,6 +346,7 @@ fun HomeScreen(
                             weeklyGoal = weeklyGoal,
                             profileComplete = profileComplete,
                             totalLoadCount = totalLoadCount.totalLoads,
+                            onListScrolled = { homeListScrolled.value = it },
                             hasDiesel = hasDiesel,
                             modifier = Modifier.weight(1f),
                         )

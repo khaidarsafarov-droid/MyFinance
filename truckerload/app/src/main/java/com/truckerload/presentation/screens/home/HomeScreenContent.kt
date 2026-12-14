@@ -71,7 +71,7 @@ import java.util.Calendar
 import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("LongMethod", "UnusedParameter")
+@Suppress("LongMethod", "UnusedParameter", "MagicNumber")
 @Composable
 internal fun HomeScreenContent(
     paddingValues: PaddingValues,
@@ -104,6 +104,7 @@ internal fun HomeScreenContent(
     totalLoadCount: Int = 0,
     hasDiesel: Boolean = false,
     modifier: Modifier = Modifier,
+    onListScrolled: (Boolean) -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
     val paging = if (useRoomPaging) pagedLoads else null
@@ -211,6 +212,10 @@ internal fun HomeScreenContent(
 
     val pullRefreshState = rememberPullToRefreshState()
     val listState = rememberLazyListState()
+    val fabScrolled by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 48 }
+    }
+    LaunchedEffect(fabScrolled) { onListScrolled(fabScrolled) }
     // Only accept pull-to-refresh at the absolute top. Otherwise residual fling
     // velocity near the top is eaten by PTR and the list "spins" before settling.
     val pullToRefreshEnabled by remember {
