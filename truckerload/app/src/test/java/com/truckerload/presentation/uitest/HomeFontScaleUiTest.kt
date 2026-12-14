@@ -76,7 +76,7 @@ class HomeFontScaleUiTest {
         assertEquals(expectedScale, fontScale, 0.01f)
         composeRule.onNodeWithText("TruckoRig").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Only on this device").assertIsDisplayed()
-        composeRule.onNodeWithText("Home").assertIsDisplayed()
+        composeRule.onNodeWithText("Journal").assertIsDisplayed()
         composeRule.onNodeWithText("Stats").assertIsDisplayed()
         composeRule.onNodeWithText("Profile").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Only on this device").assertHasClickAction()
