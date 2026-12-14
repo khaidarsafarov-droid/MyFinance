@@ -25,7 +25,7 @@ import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 
 /** The one filter row: chips in the shared order, then the calendar button. */
 @Composable
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "LongMethod")
 internal fun HomeFilterChips(
     uiState: HomeUiState,
     onFilterSelected: (LoadFilter) -> Unit,
@@ -60,7 +60,8 @@ internal fun HomeFilterChips(
                 onFilterSelected(LoadFilter.LAST_WEEK)
             }
             val monthLabel = uiState.selectedMonthLabel.takeIf { filter == LoadFilter.THIS_MONTH && it.isNotBlank() }
-            Chip(monthLabel ?: stringResource(R.string.home_filter_month), filter == LoadFilter.THIS_MONTH, onOpenMonthPicker)
+            val monthText = monthLabel ?: stringResource(R.string.home_filter_month)
+            Chip(monthText, filter == LoadFilter.THIS_MONTH, onOpenMonthPicker)
             val allLabel = uiState.selectedYear?.takeIf { filter == LoadFilter.ALL }?.let {
                 stringResource(R.string.home_year_format, it)
             }
@@ -72,11 +73,17 @@ internal fun HomeFilterChips(
                 onFilterSelected(LoadFilter.NOT_DELIVERED)
             }
             if (custom) {
-                val label = if (filter == LoadFilter.CALENDAR_DATE) uiState.selectedDateLabel else uiState.selectedWeekLabel
+                val label = if (filter == LoadFilter.CALENDAR_DATE) {
+                    uiState.selectedDateLabel
+                } else {
+                    uiState.selectedWeekLabel
+                }
                 FilterChip(
                     selected = true,
                     onClick = { onFilterSelected(LoadFilter.THIS_WEEK) },
-                    label = { Text(label.ifBlank { stringResource(R.string.home_filter_calendar) }) },
+                    label = {
+                        Text(label.ifBlank { stringResource(R.string.home_filter_calendar) })
+                    },
                     trailingIcon = {
                         Icon(AppIcons.Close, contentDescription = stringResource(R.string.home_filter_clear_custom))
                     },
