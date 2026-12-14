@@ -1927,4 +1927,6 @@
     <string name="scan_review_confirm_delivery">Найдена только дата погрузки. Проверьте дату доставки.</string>
     <string name="scan_retake">Переснять</string>
     <string name="scan_duplicate_warning">Возможен дубликат: запись на %1$s от %2$s уже сохранена. Проверьте, прежде чем сохранять ещё раз.</string>
+    <string name="home_step_completed">Выполнено</string>
+    <string name="home_step_not_completed">Не выполнено</string>
 </resources>

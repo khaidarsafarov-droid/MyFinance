@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,22 +16,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.ux.ActivationChecklist
 import com.truckerload.domain.ux.ActivationStep
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 
+@Suppress("LongMethod", "MaxLineLength")
 @Composable
-fun ActivationChecklistCard(
-    checklist: ActivationChecklist,
-    onStepClick: (ActivationStep) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun ActivationChecklistCard(checklist: ActivationChecklist, onStepClick: (ActivationStep) -> Unit, modifier: Modifier = Modifier) {
     if (checklist.allDone) return
     val tc = LocalTruckColors.current
     BentoGlassCard(
@@ -65,6 +67,9 @@ fun ActivationChecklistCard(
             )
             checklist.steps.forEach { (step, done) ->
                 val label = stringResource(stepLabelRes(step))
+                val state = stringResource(
+                    if (done) R.string.home_step_completed else R.string.home_step_not_completed,
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -75,14 +80,16 @@ fun ActivationChecklistCard(
                                 Modifier
                             },
                         )
-                        .padding(vertical = 2.dp),
+                        .padding(vertical = 2.dp)
+                        .semantics(mergeDescendants = true) { stateDescription = state },
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = if (done) "✓" else "○",
-                        color = if (done) tc.AccentProfit else tc.TextSecondary,
-                        fontWeight = FontWeight.Bold,
+                    Icon(
+                        imageVector = if (done) AppIcons.CheckCircle else AppIcons.RadioButtonUnchecked,
+                        contentDescription = null,
+                        tint = if (done) tc.AccentProfit else tc.TextSecondary,
+                        modifier = Modifier.size(20.dp),
                     )
                     Text(
                         text = label,
