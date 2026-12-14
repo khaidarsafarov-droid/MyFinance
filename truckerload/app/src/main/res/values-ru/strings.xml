@@ -1474,7 +1474,6 @@
     <string name="notification_permission_not_now">Не сейчас</string>
     <string name="notification_permission_continue">Продолжить</string>
     <string name="notification_permission_rationale_title">Будьте в курсе</string>
-    <string name="home_calendar_select_week">Выбрать неделю</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
     <string name="ux_activation_title">Быстрая настройка</string>
     <string name="ux_activation_progress">%1$d из %2$d</string>

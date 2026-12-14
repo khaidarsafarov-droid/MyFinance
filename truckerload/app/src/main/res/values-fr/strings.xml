@@ -1457,7 +1457,6 @@
     <string name="notification_permission_not_now">Pas maintenant</string>
     <string name="notification_permission_continue">Continuer</string>
     <string name="notification_permission_rationale_title">Restez informé</string>
-    <string name="home_calendar_select_week">Choisir la semaine</string>
     <!-- Premiers pas, objectif, contraste -->
     <string name="ux_activation_title">Configuration rapide</string>
     <string name="ux_activation_progress">%1$d sur %2$d</string>
