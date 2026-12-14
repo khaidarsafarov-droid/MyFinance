@@ -1959,4 +1959,8 @@
     </plurals>
     <string name="home_refresh_notice">Журнал обновлён</string>
     <string name="home_summary_all_time">За всё время</string>
+    <string name="home_set_goal_capsule">Задать цель</string>
+    <string name="home_set_goal_sheet_title">Цель на неделю</string>
+    <string name="home_set_goal_sheet_hint">Сумма цели ($)</string>
+    <string name="home_set_goal_sheet_error">Введите сумму больше 0</string>
 </resources>

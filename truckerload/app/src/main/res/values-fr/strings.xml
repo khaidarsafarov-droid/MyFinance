@@ -1927,4 +1927,8 @@
     </plurals>
     <string name="home_refresh_notice">Journal mis à jour</string>
     <string name="home_summary_all_time">Tout le temps</string>
+    <string name="home_set_goal_capsule">Définir l’objectif</string>
+    <string name="home_set_goal_sheet_title">Objectif hebdomadaire</string>
+    <string name="home_set_goal_sheet_hint">Montant de l’objectif ($)</string>
+    <string name="home_set_goal_sheet_error">Saisissez un montant supérieur à 0</string>
 </resources>

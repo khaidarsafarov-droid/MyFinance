@@ -89,6 +89,7 @@ internal fun HomeScreenContent(
     onLoadScan: (loadId: String, tripId: String, loadDate: String) -> Unit,
     onAddLoad: () -> Unit = {},
     onOpenWeeklyGoal: () -> Unit = {},
+    onSaveWeeklyGoal: (Double) -> Unit = {},
     onAddDiesel: () -> Unit = {},
     onOpenDiesel: () -> Unit = onAddDiesel,
     onOpenPaycheck: () -> Unit = {},
@@ -107,6 +108,7 @@ internal fun HomeScreenContent(
     val tc = LocalTruckColors.current
     val paging = if (useRoomPaging) pagedLoads else null
     var showMonthPicker by remember { mutableStateOf(false) }
+    var showSetGoalSheet by remember { mutableStateOf(false) }
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val swipeSettleGeneration by viewModel.swipeSettleGeneration.collectAsStateWithLifecycle()
@@ -146,6 +148,16 @@ internal fun HomeScreenContent(
                 viewModel.selectMonthWeek(year, month, weekNumber, weekYear)
             },
             onDismiss = { showMonthPicker = false },
+        )
+    }
+
+    if (showSetGoalSheet) {
+        HomeSetGoalSheet(
+            onSave = { amount ->
+                onSaveWeeklyGoal(amount)
+                showSetGoalSheet = false
+            },
+            onDismiss = { showSetGoalSheet = false },
         )
     }
 
@@ -256,6 +268,7 @@ internal fun HomeScreenContent(
                             currentFilter = uiState.filter,
                             weeklyGoal = weeklyGoal,
                             onOpenWeeklyGoal = onOpenWeeklyGoal,
+                            onSetGoal = { showSetGoalSheet = true },
                         )
                     }
                 }

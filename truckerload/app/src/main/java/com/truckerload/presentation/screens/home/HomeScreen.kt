@@ -331,6 +331,7 @@ fun HomeScreen(
                             onLoadScan = onLoadScan,
                             onAddLoad = onAddLoad,
                             onOpenWeeklyGoal = onWeeklyGoal,
+                            onSaveWeeklyGoal = { amount -> goalVm.saveGoal(amount) },
                             onAddDiesel = onAddDiesel,
                             onOpenDiesel = onOpenDiesel,
                             onOpenPaycheck = onOpenPaycheck,

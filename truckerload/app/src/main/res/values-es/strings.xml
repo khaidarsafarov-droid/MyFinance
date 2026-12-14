@@ -1934,4 +1934,8 @@
     </plurals>
     <string name="home_refresh_notice">Diario actualizado</string>
     <string name="home_summary_all_time">Todo el tiempo</string>
+    <string name="home_set_goal_capsule">Fijar meta</string>
+    <string name="home_set_goal_sheet_title">Meta semanal</string>
+    <string name="home_set_goal_sheet_hint">Importe de la meta ($)</string>
+    <string name="home_set_goal_sheet_error">Introduce un importe mayor que 0</string>
 </resources>

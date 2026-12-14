@@ -41,6 +41,7 @@ internal fun PeriodSummarySection(
     currentFilter: LoadFilter,
     weeklyGoal: Double = 0.0,
     onOpenWeeklyGoal: () -> Unit = {},
+    onSetGoal: (() -> Unit)? = null,
 ) {
     val totals = header.totals
     // An empty period shows the empty state instead of a "$0" summary card.
@@ -70,6 +71,7 @@ internal fun PeriodSummarySection(
         weeklyGoal = weeklyGoal,
         summaryContentDescription = summaryCd,
         onOpenWeeklyGoal = onOpenWeeklyGoal,
+        onSetGoal = onSetGoal,
     )
 }
 

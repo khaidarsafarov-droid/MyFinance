@@ -1913,4 +1913,8 @@
     </plurals>
     <string name="home_refresh_notice">Journal updated</string>
     <string name="home_summary_all_time">All time</string>
+    <string name="home_set_goal_capsule">Set goal</string>
+    <string name="home_set_goal_sheet_title">Weekly goal</string>
+    <string name="home_set_goal_sheet_hint">Goal amount ($)</string>
+    <string name="home_set_goal_sheet_error">Enter an amount greater than 0</string>
 </resources>
