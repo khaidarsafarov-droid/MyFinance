@@ -1491,12 +1491,6 @@
     <string name="settings_share_app_android_label">Android (Google Play):</string>
     <string name="settings_share_app_ios_label">iPhone (App Store):</string>
 
-    <string name="home_greeting_morning">Good morning, %1$s</string>
-    <string name="home_greeting_afternoon">Good afternoon, %1$s</string>
-    <string name="home_greeting_evening">Good evening, %1$s</string>
-    <string name="home_greeting_morning_plain">Good morning</string>
-    <string name="home_greeting_afternoon_plain">Good afternoon</string>
-    <string name="home_greeting_evening_plain">Good evening</string>
     <string name="nav_home">Home</string>
     <string name="nav_stats">Stats</string>
     <string name="home_week_chip">Week %1$d · %2$s</string>
