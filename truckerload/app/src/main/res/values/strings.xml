@@ -1500,7 +1500,6 @@
     <string name="home_quick_diesel">Diesel</string>
     <string name="home_quick_paycheck">Paycheck</string>
     <string name="home_quick_expense">Expense</string>
-    <string name="home_quick_scanner">Scanner</string>
     <string name="rpm_badge_good">Good</string>
     <string name="rpm_badge_ok">OK</string>
     <string name="rpm_badge_low">Low</string>

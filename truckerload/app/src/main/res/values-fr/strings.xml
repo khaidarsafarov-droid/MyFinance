@@ -1503,7 +1503,6 @@
     <string name="home_quick_diesel">Diesel</string>
     <string name="home_quick_paycheck">Paie</string>
     <string name="home_quick_expense">Dépense</string>
-    <string name="home_quick_scanner">Numériser</string>
     <string name="rpm_badge_good">Bon</string>
     <string name="rpm_badge_ok">OK</string>
     <string name="rpm_badge_low">Faible</string>

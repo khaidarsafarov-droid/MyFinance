@@ -1520,7 +1520,6 @@
     <string name="home_quick_diesel">Дизель</string>
     <string name="home_quick_paycheck">Зарплата</string>
     <string name="home_quick_expense">Расход</string>
-    <string name="home_quick_scanner">Сканер</string>
     <string name="rpm_badge_good">Хорошо</string>
     <string name="rpm_badge_ok">Норма</string>
     <string name="rpm_badge_low">Низко</string>
