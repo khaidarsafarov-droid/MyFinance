@@ -22,6 +22,7 @@ private const val NOTICE_VISIBLE_MS = 2_500L
 
 /** Capsule under the top bar confirming that pull-to-refresh updated the journal. */
 @Composable
+@Suppress("MagicNumber")
 internal fun HomeRefreshNotice(visible: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val tc = LocalTruckColors.current
     LaunchedEffect(visible) {
