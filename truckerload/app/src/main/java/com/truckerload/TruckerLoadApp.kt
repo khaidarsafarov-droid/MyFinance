@@ -290,6 +290,7 @@ class TruckerLoadApp : Application(), Configuration.Provider {
 
     /** Starts the in-process poller only in the foreground (see [TelegramBotPoller.start]). */
     private fun startTelegramForActiveUser() {
+        com.truckerload.sync.telegram.TelegramTokenHealth.install(this)
         val userId = authStore.currentUserIdOrNull() ?: return
         val tokenStore = TelegramTokenStore(this, userId)
         tokenStore.bootstrapFromBuildConfigIfEmpty()
@@ -363,7 +364,7 @@ class TruckerLoadApp : Application(), Configuration.Provider {
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             "smart_notifications",
             ExistingPeriodicWorkPolicy.KEEP,
-            request
+            request,
         )
     }
 

@@ -12,6 +12,7 @@ import com.truckerload.sync.telegram.PoisonDecision
 import com.truckerload.sync.telegram.TelegramApiClient
 import com.truckerload.sync.telegram.TelegramMessageParser
 import com.truckerload.sync.telegram.TelegramPollStatus
+import com.truckerload.sync.telegram.TelegramRetryPolicy
 import com.truckerload.sync.telegram.TelegramStateMachine
 import com.truckerload.sync.telegram.TelegramSyncRunResult
 import com.truckerload.sync.telegram.TelegramSyncScheduler
@@ -22,6 +23,7 @@ import com.truckerload.utils.logFailure
 import com.truckerload.utils.runCatchingCancellable
 import java.io.File
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 
 /**
  * Shared Telegram long-poll + parse + DB + reply coordinator for Worker and ForegroundService.
@@ -194,6 +196,9 @@ class TelegramBotSyncEngine(private val context: Context) {
                     LogRedactor.redactThrowable(failure),
                 )
                 if (poisonDecision(tries, MAX_POISON_RETRIES) == PoisonDecision.RETRY) {
+                    // Wait 5 s before the second try and 15 s before the third, instead of
+                    // retrying back to back on the next poll.
+                    delay(TelegramRetryPolicy.poisonBackoffMs(tries))
                     null
                 } else {
                     deadLetter(batch, update)
@@ -226,6 +231,7 @@ class TelegramBotSyncEngine(private val context: Context) {
         val nextDelaySeconds: Long,
         val error: String? = null,
         val pollLockContention: Boolean = false,
+        val retryAfterHonored: Boolean = false,
     )
 
     private fun TelegramSyncRunResult.toPublic() = SyncRunResult(
@@ -233,6 +239,7 @@ class TelegramBotSyncEngine(private val context: Context) {
         processedUpdates = processedUpdates,
         nextDelaySeconds = nextDelaySeconds,
         error = error,
+        retryAfterHonored = retryAfterHonored,
     )
 
     companion object {

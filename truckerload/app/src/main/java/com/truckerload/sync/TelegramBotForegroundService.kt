@@ -82,6 +82,7 @@ object TelegramBotForegroundService {
         }
         if (!access.isUnlocked()) return
         if (!canStart(context)) return
+        if (rejectedToken(context)) return
         // A background process start must not hold a long-poll open: the worker polls instead.
         if (!isProcessForeground()) return
         val app = context.applicationContext
@@ -111,6 +112,13 @@ object TelegramBotForegroundService {
         }
     }
 
+    /** Telegram answered 401 for the saved token: do not poll until a new token is saved. */
+    private fun rejectedToken(context: Context): Boolean {
+        val userId = AuthStore(context).currentUserIdOrNull() ?: return false
+        val token = runCatching { TelegramTokenStore(context, userId).getToken() }.getOrDefault("")
+        return com.truckerload.sync.telegram.TelegramTokenHealth.isRejected(context, token)
+    }
+
     fun stop(@Suppress("UNUSED_PARAMETER") context: Context) {
         startRequested.set(false)
         isRunningFlag.set(false)
@@ -125,6 +133,9 @@ object TelegramBotForegroundService {
      * switch to Telegram to forward a rate confirmation; after it the worker polls.
      */
     const val BACKGROUND_GRACE_MS = 2 * 60 * 1000L
+
+    /** Longest retry_after the poll loop waits for after HTTP 429. */
+    private const val MAX_RETRY_AFTER_DELAY_SECONDS = 15 * 60L
 
     /**
      * The app has been in the background for [BACKGROUND_GRACE_MS]. Stop the in-process
@@ -223,8 +234,18 @@ object TelegramBotForegroundService {
             else -> {
                 val result = engine.runOnce(token, expectedUserId = userId)
                 val delaySec = result.nextDelaySeconds.coerceIn(0, 60)
-                if (delaySec > 0L) delay(delaySec * 1000)
-                true
+                // A long retry_after on 429 is honored in full, not cut to one minute.
+                if (result.retryAfterHonored) {
+                    delay(result.nextDelaySeconds.coerceAtMost(MAX_RETRY_AFTER_DELAY_SECONDS) * 1000)
+                } else if (delaySec > 0L) {
+                    delay(delaySec * 1000)
+                }
+                if (com.truckerload.sync.telegram.TelegramTokenHealth.isRejected(app, token)) {
+                    Log.w(TAG, "Bot token rejected by Telegram (401) — stopping pollLoop")
+                    false
+                } else {
+                    true
+                }
             }
         }
         return keepPolling

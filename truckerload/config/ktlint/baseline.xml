@@ -3073,14 +3073,14 @@
     </file>
     <file name="src/main/java/com/truckerload/sync/TelegramBotSyncEngine.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="55" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="243" column="66" source="standard:function-signature" />
-        <error line="247" column="13" source="standard:function-signature" />
-        <error line="248" column="13" source="standard:function-signature" />
-        <error line="249" column="13" source="standard:function-signature" />
-        <error line="250" column="13" source="standard:function-signature" />
-        <error line="250" column="24" source="standard:function-signature" />
-        <error line="251" column="27" source="standard:function-signature" />
+        <error line="57" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="250" column="66" source="standard:function-signature" />
+        <error line="254" column="13" source="standard:function-signature" />
+        <error line="255" column="13" source="standard:function-signature" />
+        <error line="256" column="13" source="standard:function-signature" />
+        <error line="257" column="13" source="standard:function-signature" />
+        <error line="257" column="24" source="standard:function-signature" />
+        <error line="258" column="27" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/TelegramChatRestore.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -3187,12 +3187,12 @@
         <error line="51" column="9" source="standard:function-signature" />
         <error line="51" column="41" source="standard:function-signature" />
         <error line="60" column="84" source="standard:function-signature" />
-        <error line="87" column="73" source="standard:function-signature" />
-        <error line="91" column="13" source="standard:function-signature" />
-        <error line="92" column="13" source="standard:function-signature" />
-        <error line="93" column="13" source="standard:function-signature" />
-        <error line="94" column="13" source="standard:function-signature" />
-        <error line="94" column="24" source="standard:function-signature" />
+        <error line="91" column="73" source="standard:function-signature" />
+        <error line="95" column="13" source="standard:function-signature" />
+        <error line="96" column="13" source="standard:function-signature" />
+        <error line="97" column="13" source="standard:function-signature" />
+        <error line="98" column="13" source="standard:function-signature" />
+        <error line="98" column="24" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/telegram/TelegramFileTextExtractor.kt">
         <error line="16" column="9" source="standard:function-signature" />

@@ -22,6 +22,7 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 class TelegramApi(private val token: String) {
+    internal val botToken: String get() = token
 
     private val baseUrl get() = "https://api.telegram.org/bot$token"
 
@@ -113,6 +114,15 @@ class TelegramApi(private val token: String) {
         text: String,
         replyMarkup: JSONObject? = null,
         parseMode: String? = null,
+    ): Result<Long> = com.truckerload.sync.telegram.TelegramSendRetry.run(token) {
+        sendMessageOnce(chatId, text, replyMarkup, parseMode)
+    }
+
+    private suspend fun sendMessageOnce(
+        chatId: String,
+        text: String,
+        replyMarkup: JSONObject?,
+        parseMode: String?,
     ): Result<Long> = withContext(Dispatchers.IO) {
         if (token.isBlank()) return@withContext Result.failure(IllegalStateException("Bot token not set"))
         val body = FormBody.Builder()
@@ -166,6 +176,14 @@ class TelegramApi(private val token: String) {
         chatId: String,
         file: File,
         caption: String? = null
+    ): Result<Unit> = com.truckerload.sync.telegram.TelegramSendRetry.run(token) {
+        sendDocumentOnce(chatId, file, caption)
+    }
+
+    private suspend fun sendDocumentOnce(
+        chatId: String,
+        file: File,
+        caption: String?,
     ): Result<Unit> = withContext(Dispatchers.IO) {
         if (token.isBlank()) return@withContext Result.failure(IllegalStateException("Bot token not set"))
         if (!file.exists()) return@withContext Result.failure(IllegalStateException("File not found"))
