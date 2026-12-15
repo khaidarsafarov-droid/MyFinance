@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import com.truckerload.R
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.PaycheckRepository
+import com.truckerload.domain.ingest.ReceiptPreview
 import org.json.JSONArray
 import org.json.JSONObject
 
