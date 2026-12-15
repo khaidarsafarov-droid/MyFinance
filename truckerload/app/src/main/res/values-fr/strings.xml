@@ -1053,6 +1053,8 @@
     <string name="settings_telegram_ok">✅ Bot @%1$s — la clé fonctionne</string>
     <string name="settings_telegram_invalid">Clé invalide. Copiez la clé complète depuis @BotFather et réessayez.</string>
     <string name="settings_telegram_add_bot">Ajouter le bot</string>
+    <string name="settings_telegram_key_rejected">Clé refusée par Telegram. Collez un nouveau jeton depuis @BotFather.</string>
+    <string name="settings_telegram_paste_new_token">Coller un nouveau jeton</string>
     <string name="settings_telegram_change_token">Changer</string>
     <string name="settings_telegram_dialog_title">Clé du bot Telegram</string>
     <string name="settings_telegram_dialog_hint">Collez la clé de @BotFather. TruckoRig définira automatiquement le nom et l’icône du bot.</string>

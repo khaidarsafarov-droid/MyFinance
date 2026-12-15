@@ -1060,6 +1060,8 @@
     <string name="settings_telegram_ok">✅ Bot @%1$s — la clave funciona</string>
     <string name="settings_telegram_invalid">La clave no es válida. Cópiala completa desde @BotFather e inténtalo de nuevo.</string>
     <string name="settings_telegram_add_bot">Agregar bot</string>
+    <string name="settings_telegram_key_rejected">Telegram rechazó la clave. Pega un nuevo token de @BotFather.</string>
+    <string name="settings_telegram_paste_new_token">Pegar nuevo token</string>
     <string name="settings_telegram_change_token">Cambiar</string>
     <string name="settings_telegram_dialog_title">Clave del bot de Telegram</string>
     <string name="settings_telegram_dialog_hint">Pega la clave de @BotFather. TruckoRig configurará el nombre y el icono del bot automáticamente.</string>

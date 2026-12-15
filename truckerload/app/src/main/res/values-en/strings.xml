@@ -1050,6 +1050,8 @@
     <string name="settings_telegram_ok">✅ Bot @%1$s — key works</string>
     <string name="settings_telegram_invalid">Key didn’t work. Copy the full key from @BotFather and try again.</string>
     <string name="settings_telegram_add_bot">Add bot</string>
+    <string name="settings_telegram_key_rejected">Key rejected by Telegram. Paste a new token from @BotFather.</string>
+    <string name="settings_telegram_paste_new_token">Paste new token</string>
     <string name="settings_telegram_change_token">Change</string>
     <string name="settings_telegram_dialog_title">Telegram bot key</string>
     <string name="settings_telegram_dialog_hint">Paste the key from @BotFather. TruckoRig will set the bot’s name and icon automatically.</string>

@@ -11,6 +11,7 @@ import java.util.Date
 internal enum class TelegramBotState(@StringRes val labelRes: Int, val answers: Boolean) {
     PREMIUM_REQUIRED(R.string.settings_telegram_state_premium, false),
     NOT_CONNECTED(R.string.settings_telegram_status_not_connected, false),
+    KEY_REJECTED(R.string.settings_telegram_key_rejected, false),
     CHAT_NOT_LINKED(R.string.settings_telegram_state_chat, false),
     OFFLINE(R.string.settings_telegram_state_offline, false),
     ONLINE(R.string.settings_telegram_state_online, true),
@@ -23,9 +24,16 @@ internal enum class TelegramBotState(@StringRes val labelRes: Int, val answers: 
 /** Honest bot status: facts the app can check, never a promised polling interval. */
 internal object TelegramBotStatus {
     /** Priority: Premium, key, linked chat, internet. */
-    fun resolve(premium: Boolean, hasToken: Boolean, chatLinked: Boolean, online: Boolean): TelegramBotState = when {
+    fun resolve(
+        premium: Boolean,
+        hasToken: Boolean,
+        chatLinked: Boolean,
+        online: Boolean,
+        keyRejected: Boolean = false,
+    ): TelegramBotState = when {
         !premium -> TelegramBotState.PREMIUM_REQUIRED
         !hasToken -> TelegramBotState.NOT_CONNECTED
+        keyRejected -> TelegramBotState.KEY_REJECTED
         !chatLinked -> TelegramBotState.CHAT_NOT_LINKED
         !online -> TelegramBotState.OFFLINE
         else -> TelegramBotState.ONLINE
