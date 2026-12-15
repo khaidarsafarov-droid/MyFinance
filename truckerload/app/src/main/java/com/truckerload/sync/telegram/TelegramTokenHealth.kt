@@ -20,9 +20,9 @@ object TelegramTokenHealth {
         appContext = context.applicationContext
     }
 
-    internal fun fingerprint(token: String): String =
-        MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
-            .joinToString("") { "%02x".format(it) }
+    internal fun fingerprint(token: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(token.toByteArray())
+        .joinToString("") { "%02x".format(it) }
 
     fun reportUnauthorized(token: String) {
         val ctx = appContext ?: return
@@ -36,9 +36,8 @@ object TelegramTokenHealth {
 
     /** True when [token] is the same token Telegram rejected with 401. */
     fun isRejected(context: Context, token: String?): Boolean {
-        if (token.isNullOrBlank()) return false
         val stored = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_REJECTED_FP, null) ?: return false
-        return stored == fingerprint(token)
+            .getString(KEY_REJECTED_FP, null)
+        return !token.isNullOrBlank() && stored != null && stored == fingerprint(token)
     }
 }

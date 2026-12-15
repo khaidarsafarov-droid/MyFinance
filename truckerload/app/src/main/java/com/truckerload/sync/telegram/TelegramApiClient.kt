@@ -80,7 +80,7 @@ class TelegramApiClient(
             processedUpdates = 0,
             nextDelaySeconds = delay,
             error = LogRedactor.redact(e.message),
-            retryAfterHonored = TelegramRetryPolicy.httpCode(e.message) == 429,
+            retryAfterHonored = TelegramRetryPolicy.isRateLimited(e.message),
         )
     }
 
