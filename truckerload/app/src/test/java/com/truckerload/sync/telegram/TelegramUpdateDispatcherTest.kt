@@ -110,6 +110,7 @@ class TelegramUpdateDispatcherTest {
         send(text("777", "/start"))
         org.junit.Assert.assertNull(SettingsDataStore(context).getTelegramChatIdOnce())
         verify(apiClient).sendMessage("777", context.getString(R.string.sync_chat_pair_invalid_code))
+        Unit
     }
 
     @Test

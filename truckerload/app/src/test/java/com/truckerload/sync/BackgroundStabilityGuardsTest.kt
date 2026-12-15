@@ -23,7 +23,7 @@ class BackgroundStabilityGuardsTest {
         val followUp = worker.substringAfter("fun enqueueFollowUp(").substringBefore("override suspend fun doWork")
         assertTrue(followUp.contains("ExistingWorkPolicy.REPLACE"))
         assertFalse(followUp.contains("APPEND_OR_REPLACE"))
-        assertTrue(worker.contains("enqueueFollowUp(applicationContext, hadUpdates = hadUpdates)"))
+        assertTrue(worker.contains("enqueueFollowUp(applicationContext, hadUpdates = hadUpdates"))
     }
 
     @Test

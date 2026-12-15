@@ -1115,7 +1115,7 @@
     <string name="settings_telegram_last_check">Последняя проверка: %1$s</string>
     <string name="settings_telegram_last_check_never">Последняя проверка: ещё не было</string>
     <string name="telegram_onboarding_paired_delay">Пока TruckoRig открыт, бот отвечает за пару секунд. Когда приложение закрыто, телефон может откладывать фоновые проверки (Telegram хранит сообщения до 24 ч).</string>
-    <string name="telegram_bot_short_description">Личный бот TruckoRig на вашем телефоне. Когда приложение закрыто, фоновые проверки могут задерживаться; если бот долго молчит — откройте TruckoRig.</string>
+    <string name="telegram_bot_short_description">Личный бот TruckoRig. При закрытом приложении фоновые проверки могут задерживаться; если молчит — откройте TruckoRig.</string>
     <string name="telegram_bot_description">Разбирает rate confirmation, платёжки и чеки за топливо прямо на вашем телефоне — без сервера. Пока TruckoRig открыт, отвечает за секунды. Когда приложение закрыто, телефон может откладывать фоновые проверки (Telegram хранит сообщения до 24 ч).</string>
     <string name="settings_telegram_secure_storage_error">Не удалось безопасно сохранить ключ на этом телефоне. Перезапустите приложение и попробуйте снова.</string>
     <string name="settings_telegram_bot_loading">Загружаем данные бота…</string>

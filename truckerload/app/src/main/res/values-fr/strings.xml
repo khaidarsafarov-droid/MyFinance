@@ -1098,7 +1098,7 @@
     <string name="settings_telegram_last_check">Dernière vérification : %1$s</string>
     <string name="settings_telegram_last_check_never">Dernière vérification : pas encore</string>
     <string name="telegram_onboarding_paired_delay">Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est fermée, le téléphone peut retarder les vérifications en arrière-plan (Telegram garde les messages 24 h).</string>
-    <string name="telegram_bot_short_description">Bot personnel TruckoRig sur votre téléphone. Quand l’app est fermée, les vérifications en arrière-plan peuvent tarder ; s’il tarde, ouvrez TruckoRig.</string>
+    <string name="telegram_bot_short_description">Bot personnel TruckoRig. App fermée : les vérifications en arrière-plan peuvent tarder ; s’il tarde, ouvrez TruckoRig.</string>
     <string name="telegram_bot_description">Analyse confirmations de tarif, décomptes et reçus carburant sur votre téléphone, sans serveur. Répond en quelques secondes TruckoRig ouvert. Quand l’app est fermée, le téléphone peut retarder les vérifications en arrière-plan (Telegram garde les messages 24 h).</string>
     <string name="settings_telegram_secure_storage_error">Impossible d’enregistrer la clé de façon sécurisée sur ce téléphone. Redémarrez l’application et réessayez.</string>
     <string name="settings_telegram_bot_loading">Chargement des infos du bot…</string>

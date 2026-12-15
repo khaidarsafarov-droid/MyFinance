@@ -1105,7 +1105,7 @@
     <string name="settings_telegram_last_check">Última revisión: %1$s</string>
     <string name="settings_telegram_last_check_never">Última revisión: aún no</string>
     <string name="telegram_onboarding_paired_delay">Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfono puede retrasar las revisiones en segundo plano (Telegram guarda mensajes hasta 24 h).</string>
-    <string name="telegram_bot_short_description">Bot personal de TruckoRig en tu teléfono. Con la app cerrada, las revisiones en segundo plano pueden retrasarse; si tarda, abre TruckoRig.</string>
+    <string name="telegram_bot_short_description">Bot personal de TruckoRig. App cerrada: las revisiones en segundo plano pueden retrasarse; si tarda, abre TruckoRig.</string>
     <string name="telegram_bot_description">Analiza rate confirmations, liquidaciones y recibos de diésel en tu teléfono, sin servidor. Responde en segundos con TruckoRig abierto. Con la app cerrada, el teléfono puede retrasar las revisiones en segundo plano (Telegram guarda mensajes hasta 24 h).</string>
     <string name="settings_telegram_secure_storage_error">No se pudo guardar la clave de forma segura en este teléfono. Reinicia la app e inténtalo de nuevo.</string>
     <string name="settings_telegram_bot_loading">Cargando datos del bot…</string>

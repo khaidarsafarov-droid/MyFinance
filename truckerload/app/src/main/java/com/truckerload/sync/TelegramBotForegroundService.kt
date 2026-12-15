@@ -237,9 +237,7 @@ object TelegramBotForegroundService {
                 // A long retry_after on 429 is honored in full, not cut to one minute.
                 if (result.retryAfterHonored) {
                     delay(result.nextDelaySeconds.coerceAtMost(MAX_RETRY_AFTER_DELAY_SECONDS) * 1000)
-                } else if (delaySec > 0L) {
-                    delay(delaySec * 1000)
-                }
+                } else if (delaySec > 0L) delay(delaySec * 1000)
                 if (com.truckerload.sync.telegram.TelegramTokenHealth.isRejected(app, token)) {
                     Log.w(TAG, "Bot token rejected by Telegram (401) — stopping pollLoop")
                     false

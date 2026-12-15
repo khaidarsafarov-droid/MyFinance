@@ -1095,7 +1095,7 @@
     <string name="settings_telegram_last_check">Last check: %1$s</string>
     <string name="settings_telegram_last_check_never">Last check: none yet</string>
     <string name="telegram_onboarding_paired_delay">Replies take a few seconds while TruckoRig is open. When the app is closed, background checks may be delayed by the phone (Telegram keeps messages for 24 hours).</string>
-    <string name="telegram_bot_short_description">Personal TruckoRig bot on your phone. When the app is closed, background checks may be delayed; if quiet, open TruckoRig.</string>
+    <string name="telegram_bot_short_description">Personal TruckoRig bot. Closed app: background checks may be delayed; if quiet, open TruckoRig.</string>
     <string name="telegram_bot_description">Parses rate confirmations, settlements and fuel receipts right on your phone — no server. Replies in seconds while TruckoRig is open. When the app is closed, the phone may delay background checks (Telegram keeps messages for 24 hours).</string>
     <string name="settings_telegram_secure_storage_error">Couldn’t save the key securely on this phone. Restart the app and try again.</string>
     <string name="settings_telegram_bot_loading">Loading bot details…</string>
