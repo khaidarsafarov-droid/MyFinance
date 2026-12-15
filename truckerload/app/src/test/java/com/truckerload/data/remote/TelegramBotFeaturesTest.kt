@@ -23,7 +23,7 @@ class TelegramBotFeaturesTest {
                 add(array.getJSONObject(i).getString("command"))
             }
         }
-        assertEquals(listOf("start", "help", "status", "stats", "import", "cancel"), names)
+        assertEquals(listOf("start", "help", "status", "stats", "undo", "dedup", "export", "import", "cancel"), names)
     }
 
     @Test
