@@ -9,7 +9,9 @@ import com.truckerload.data.remote.TelegramBotFeatures
 import com.truckerload.data.repository.DieselRepository
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.data.repository.PaycheckRepository
+import com.truckerload.sync.TelegramBotSyncEngine
 import com.truckerload.sync.TelegramStatusMessages
+import com.truckerload.utils.CsvExporter
 import com.truckerload.sync.import.ImportCommandHandler
 import com.truckerload.sync.import.ImportSessionManager
 
@@ -62,6 +64,7 @@ class TelegramBotCommands(
                 )
                 apiClient.sendWithMenu(chatId, report)
             }
+            isCommand(resolved, "/export") -> exportLoads(chatId, loadRepository)
             isCommand(resolved, "/help_load") ->
                 apiClient.sendWithMenu(chatId, context.getString(R.string.sync_help_load))
             isCommand(resolved, "/help_pay") ->
@@ -80,6 +83,20 @@ class TelegramBotCommands(
                 apiClient.sendWithMenu(chatId, context.getString(R.string.sync_restore_manual_prompt))
             }
         }
+    }
+
+    /** /export: sends all loads as a CSV file through the existing export-send helper. */
+    private suspend fun exportLoads(chatId: String, loadRepository: LoadRepository) {
+        val loads = loadRepository.getAll()
+        if (loads.isEmpty()) {
+            apiClient.sendWithMenu(chatId, context.getString(R.string.sync_export_no_loads))
+            return
+        }
+        val file = CsvExporter.exportAllLoads(context, loads)
+        val id = chatId.toLongOrNull()
+        val sent = id != null &&
+            TelegramBotSyncEngine.sendFileToTelegram(context, apiClient.api().botToken, id, file).isSuccess
+        if (!sent) apiClient.sendWithMenu(chatId, context.getString(R.string.sync_export_failed))
     }
 
     private suspend fun cancel(

@@ -246,6 +246,11 @@ class TelegramUpdateDispatcher(
 
             isCommand(rawText, "/help_load") -> sendText(update.chatId, R.string.sync_help_load)
 
+            isCommand(rawText, "/export") -> {
+                exportLoads(update.chatId, call.loadRepository)
+                true
+            }
+
             isCommand(rawText, "/help_pay") -> sendText(update.chatId, R.string.sync_help_pay)
 
             isCommand(rawText, "/status") -> {
@@ -282,6 +287,20 @@ class TelegramUpdateDispatcher(
 
             else -> false
         }
+    }
+
+    /** /export: sends all loads as a CSV file through the existing export-send helper. */
+    private suspend fun exportLoads(chatId: String, loadRepository: LoadRepository) {
+        val loads = loadRepository.getAll()
+        if (loads.isEmpty()) {
+            sendText(chatId, R.string.sync_export_no_loads)
+            return
+        }
+        val file = com.truckerload.utils.CsvExporter.exportAllLoads(context, loads)
+        val id = chatId.toLongOrNull()
+        val sent = id != null &&
+            TelegramBotSyncEngine.sendFileToTelegram(context, apiClient.api().botToken, id, file).isSuccess
+        if (!sent) sendText(chatId, R.string.sync_export_failed)
     }
 
     private suspend fun sendText(chatId: String, @StringRes resId: Int): Boolean {

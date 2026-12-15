@@ -37,7 +37,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 object TelegramBotForegroundService {
     private const val TAG = "TelegramBotPoller"
-    private const val KEY_BOT_FEATURES_SETUP = "bot_features_setup_v5"
+    private const val KEY_BOT_FEATURES_SETUP = "bot_features_setup_v6"
     private val COMMAND_MENU_LANGUAGES = listOf("", "en", "ru", "es", "fr")
 
     // The poll keeps running after the app leaves the screen, often in a process the

@@ -1199,11 +1199,31 @@
     <string name="backup_restore_unbound_confirm">Replace journal</string>
     <string name="backup_restore_too_large">This backup is too large to restore on the device.</string>
     <string name="sync_unpaired_replayed">Imported %1$d message(s) saved before this chat was linked.</string>
-    <string name="sync_welcome">🚛 Welcome to TruckoRig!\n\nSend a rate confirmation from anywhere: WhatsApp, email, Amazon Relay, or a PDF. Copy the text or forward the file into this chat.\nAlso works: a settlement (Grand Total) or a fuel receipt (Total / gallons).\n\nThis bot runs right on your phone, with no server. Replies take a few seconds while TruckoRig is open. When the app is closed, background checks may be delayed by the phone (Telegram keeps messages for 24 hours). Want a reply right away? Just open TruckoRig.\n\n/help · /status · /import · /cancel</string>
-    <string name="sync_help">📋 How to use the TruckoRig bot\n\nSend a rate confirmation copied from any app — WhatsApp, email, Amazon Relay, or a PDF. This chat is just where you send it.\n\n1. A clear load saves automatically. The reply shows the trip, rate, miles, and cities.\n2. A settlement or fuel receipt asks you to confirm the amount. Tap the button or type the number.\n3. If the rate or a city is missing, the bot shows what it found and waits for the missing piece.\n\n/status — records in the app\n/stats — this week\n/import — bulk import\n/restore — reload messages the bot already saved\n/dedup — remove duplicates\n/cancel — stop import, restore, or a pending question\n/undo — remove the last load this chat saved\n/rate 2500 — correct that load rate\n/teach — remember a broker\'s load number and rate labels\n\nReplies take a few seconds while TruckoRig is open. When the app is closed, background checks may be delayed by the phone — open the app to catch up (Telegram keeps messages for 24 hours).</string>
+    <string name="sync_welcome">🚛 Welcome to TruckoRig!
+Send a rate confirmation (text, screenshot, or PDF) right here to log a load.
+Replies take a few seconds while TruckoRig is open. When the app is closed, background checks may be delayed by the phone (Telegram keeps messages for 24 hours).
+Type /help to see all commands.</string>
+    <string name="sync_help">📋 TruckoRig bot commands
+
+Send a rate confirmation, settlement, or fuel receipt (text, screenshot, or PDF) to save it.
+
+/status — records in the app
+/stats — this week
+/load — how to log a load
+/paycheck — how to log a paycheck
+/undo — remove the last load this chat saved
+/rate 2500 — correct that load rate
+/export — send all loads as a CSV file
+/import — bulk import
+/dedup — remove duplicates
+/cancel — stop import, restore, or a pending question
+
+Replies take a few seconds while TruckoRig is open. When the app is closed, background checks may be delayed by the phone (Telegram keeps messages for 24 hours).</string>
     <string name="sync_status">📊 TruckoRig status:\n• Loads: %1$d\n• Paychecks: %2$d\n• Diesel: %3$d\n\nBot is connected. Replies take a few seconds while TruckoRig is open. When the app is closed, background checks may be delayed by the phone (Telegram keeps messages for 24 hours). Forward new data — I will add it to the app.</string>
-    <string name="sync_help_load">📦 Load:\nCopy a rate confirmation from any app — WhatsApp, email, Amazon Relay — or send a photo, PDF, or DOCX.\nA clear load saves immediately. If the rate or a city is missing, the bot asks for that piece.</string>
-    <string name="sync_help_pay">💰 Paycheck / diesel / DEF:\nSend a photo or file. The bot shows the amount and other totals from the document. If it picked the wrong one, tap another or type your own, e.g. 4040.30.</string>
+    <string name="sync_export_no_loads">No loads to export yet.</string>
+    <string name="sync_export_failed">Could not send the export. Please try /export again.</string>
+    <string name="sync_help_load">📦 Forward a rate confirmation (text, screenshot, or PDF) right here to log a load.</string>
+    <string name="sync_help_pay">💰 Send a paycheck, settlement, or fuel receipt (photo, screenshot, or PDF) right here to log it.</string>
     <string name="sync_no_new_data">🔄 Connection established, but no new data found to sync.</string>
     <string name="sync_paycheck_not_found">🔄 Sync successful. No new paycheck data found (amount empty).</string>
     <string name="sync_paycheck_exists">Paycheck for week %1$d is already in the journal. Send a new one to add another.</string>

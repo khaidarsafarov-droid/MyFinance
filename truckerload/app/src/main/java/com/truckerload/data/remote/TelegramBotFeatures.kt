@@ -54,6 +54,11 @@ object TelegramBotFeatures {
             "Données dans l'appli",
         ),
         Cmd("stats", "Week totals", "Итоги за неделю", "Totales de la semana", "Totaux de la semaine"),
+        @Suppress("MaxLineLength")
+        Cmd("undo", "Remove the last saved load", "Удалить последний груз", "Quitar la última carga", "Supprimer le dernier chargement"),
+        Cmd("dedup", "Remove duplicates", "Удалить дубликаты", "Quitar duplicados", "Supprimer les doublons"),
+        @Suppress("MaxLineLength")
+        Cmd("export", "Export loads as CSV", "Экспорт грузов в CSV", "Exportar cargas a CSV", "Exporter les chargements en CSV"),
         Cmd("import", "Bulk import loads", "Массовый импорт грузов", "Importar cargas", "Importer des charges"),
         Cmd(
             "cancel",

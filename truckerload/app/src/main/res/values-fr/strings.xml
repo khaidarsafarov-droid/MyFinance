@@ -1202,11 +1202,31 @@
     <string name="backup_restore_unbound_confirm">Remplacer le journal</string>
     <string name="backup_restore_too_large">Cette sauvegarde est trop volumineuse pour être restaurée sur l\'appareil.</string>
     <string name="sync_unpaired_replayed">%1$d message(s) importé(s), enregistrés avant l’association de cette discussion.</string>
-    <string name="sync_welcome">🚛 Bienvenue dans TruckoRig !\n\nEnvoyez une confirmation de tarif depuis n\'importe où : WhatsApp, courriel, Amazon Relay ou un PDF. Copiez le texte ou transférez le fichier dans cette discussion.\nFonctionne aussi : un décompte (Grand Total) ou un reçu de carburant (Total / gallons).\n\nCe bot tourne sur votre téléphone, sans serveur. Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est fermée, le téléphone peut retarder les vérifications en arrière-plan (Telegram garde les messages 24 h). Besoin tout de suite ? Ouvrez TruckoRig.\n\n/help · /status · /import · /cancel</string>
-    <string name="sync_help">📋 Utiliser le bot TruckoRig\n\nEnvoyez une confirmation de tarif copiée depuis n\'importe quelle application — WhatsApp, courriel, Amazon Relay ou un PDF. Cette discussion sert seulement à l\'envoi.\n\n1. Un chargement clair est enregistré automatiquement. La réponse montre le voyage, le tarif, les miles et les villes.\n2. Un décompte ou un reçu de carburant demande de confirmer le montant. Appuyez sur le bouton ou tapez le nombre.\n3. Si le tarif ou une ville manque, le bot montre ce qu\'il a trouvé et attend la donnée manquante.\n\n/status — enregistrements dans l\'application\n/stats — cette semaine\n/import — importation groupée\n/restore — recharger les messages déjà enregistrés par le bot\n/dedup — supprimer les doublons\n/cancel — arrêter l\'importation, la restauration ou une question en cours\n/undo — supprimer le dernier chargement enregistré par cette discussion\n/rate 2500 — corriger le tarif de ce chargement\n/teach — mémoriser les libellés de numéro et de tarif d\'un courtier\n\nRéponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est fermée, le téléphone peut retarder les vérifications en arrière-plan : ouvrez l’app pour rattraper (Telegram garde les messages 24 h).</string>
+    <string name="sync_welcome">🚛 Bienvenue dans TruckoRig !
+Envoyez ici une confirmation de tarif (texte, capture d’écran ou PDF) pour enregistrer un chargement.
+Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est fermée, le téléphone peut retarder les vérifications en arrière-plan (Telegram garde les messages 24 h).
+Tapez /help pour voir toutes les commandes.</string>
+    <string name="sync_help">📋 Commandes du bot TruckoRig
+
+Envoyez une confirmation de tarif, un décompte ou un reçu de carburant (texte, capture d’écran ou PDF) pour l’enregistrer.
+
+/status — enregistrements dans l’application
+/stats — cette semaine
+/load — comment enregistrer un chargement
+/paycheck — comment enregistrer un chèque de paie
+/undo — supprimer le dernier chargement enregistré par cette discussion
+/rate 2500 — corriger le tarif de ce chargement
+/export — envoyer tous les chargements dans un fichier CSV
+/import — importation groupée
+/dedup — supprimer les doublons
+/cancel — arrêter l’importation, la restauration ou une question en cours
+
+Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est fermée, le téléphone peut retarder les vérifications en arrière-plan (Telegram garde les messages 24 h).</string>
     <string name="sync_status">📊 État TruckoRig :\n• Chargements : %1$d\n• Chèques de paie : %2$d\n• Diesel : %3$d\n\nLe bot est connecté. Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est fermée, le téléphone peut retarder les vérifications en arrière-plan (Telegram garde les messages 24 h). Transférez de nouvelles données — je les ajouterai à l’application.</string>
-    <string name="sync_help_load">📦 Chargement :\nCopiez une confirmation de tarif depuis n\'importe quelle application — WhatsApp, courriel, Amazon Relay — ou envoyez une photo, un PDF ou un DOCX.\nUn chargement clair est enregistré tout de suite. Si le tarif ou une ville manque, le bot demande cette donnée.</string>
-    <string name="sync_help_pay">💰 Chèque de paie / diesel / DEF :\nEnvoyez une photo ou un fichier. Le bot montre le montant et les autres totaux du document. S\'il a choisi le mauvais, appuyez sur un autre ou tapez le vôtre, p. ex. 4040.30.</string>
+    <string name="sync_export_no_loads">Aucun chargement à exporter pour le moment.</string>
+    <string name="sync_export_failed">Impossible d’envoyer l’exportation. Réessayez /export.</string>
+    <string name="sync_help_load">📦 Transférez ici une confirmation de tarif (texte, capture d’écran ou PDF) pour enregistrer un chargement.</string>
+    <string name="sync_help_pay">💰 Envoyez ici un chèque de paie, un décompte ou un reçu de carburant (photo, capture d’écran ou PDF) pour l’enregistrer.</string>
     <string name="sync_no_new_data">🔄 Connexion établie, mais aucune nouvelle donnée à synchroniser.</string>
     <string name="sync_paycheck_not_found">🔄 Synchronisation réussie. Aucune nouvelle donnée de paie (montant vide).</string>
     <string name="sync_paycheck_exists">Le chèque de paie de la semaine %1$d est déjà dans le journal. Envoyez-en un nouveau pour en ajouter un autre.</string>
