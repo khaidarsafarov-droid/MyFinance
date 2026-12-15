@@ -2,6 +2,8 @@
 
 package com.truckerload.sync.telegram
 
+import com.truckerload.sync.TelegramBotSyncEngine
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log

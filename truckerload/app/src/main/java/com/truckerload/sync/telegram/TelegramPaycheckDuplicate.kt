@@ -13,10 +13,7 @@ import org.json.JSONObject
  * A paycheck for a week that already has one is no longer blocked. The bot says the week is
  * taken and offers a "Save anyway" button; the pending paycheck is kept in prefs until tapped.
  */
-internal class TelegramPaycheckDuplicate(
-    private val context: Context,
-    private val apiClient: TelegramApiClient,
-) {
+internal class TelegramPaycheckDuplicate(private val context: Context, private val apiClient: TelegramApiClient) {
     suspend fun offer(chatId: String, weekNumber: Int, pending: PendingPaycheck, prefs: SharedPreferences) {
         PendingPaycheckStore(prefs).save(chatId, pending)
         apiClient.sendHtml(
@@ -36,6 +33,7 @@ internal class TelegramPaycheckDuplicate(
     }
 
     /** Returns false when [data] is not the Save anyway button. */
+    @Suppress("ReturnCount")
     suspend fun handleCallback(
         data: String,
         chatId: String,
@@ -68,6 +66,7 @@ internal class TelegramPaycheckDuplicate(
                 String.format(java.util.Locale.US, "%,.2f", outcome.netAmount),
                 outcome.weekNumber,
             )
+
             else -> context.getString(R.string.sync_paycheck_not_found)
         }
         apiClient.sendWithMenu(chatId, reply)
@@ -119,6 +118,7 @@ internal class PendingPaycheckStore(private val prefs: SharedPreferences) {
         prefs.edit(commit = true) { putString(KEY + chatId, json.toString()) }
     }
 
+    @Suppress("ReturnCount")
     fun load(chatId: String): PendingPaycheck? {
         val raw = prefs.getString(KEY + chatId, null) ?: return null
         val o = runCatching { JSONObject(raw) }.getOrNull() ?: return null

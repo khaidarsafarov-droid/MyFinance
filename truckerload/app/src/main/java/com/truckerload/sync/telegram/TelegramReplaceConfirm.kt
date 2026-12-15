@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.truckerload.R
+import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.Stop
@@ -67,7 +68,11 @@ internal class TelegramReplaceConfirm(private val context: Context, private val 
             apiClient.sendWithMenu(chatId, context.getString(R.string.sync_replace_kept, pending.first().tripId))
             return true
         }
-        val reply = TelegramLoadHandler(context, loadRepository).handleLoads(
+        val reply = TelegramLoadHandler(
+            context = context,
+            loadRepository = loadRepository,
+            settingsDataStore = SettingsDataStore(context),
+        ).handleLoads(
             loads = pending,
             rawMessage = pending.first().rawMessage,
             messageDateSeconds = null,
