@@ -1988,4 +1988,5 @@
     <string name="sync_replace_btn_keep">Оставить старый</string>
     <string name="sync_replace_kept">Старый груз %1$s оставлен. Ничего не изменено.</string>
     <string name="sync_replace_expired">Этот вопрос устарел. Пришлите документ ещё раз.</string>
+    <string name="sync_paycheck_save_anyway">Всё равно сохранить</string>
 </resources>

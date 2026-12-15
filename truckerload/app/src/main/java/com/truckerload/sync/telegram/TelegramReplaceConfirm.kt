@@ -20,24 +20,19 @@ import org.json.JSONObject
  * replaced silently. The bot asks with Replace / Keep old buttons and holds the parsed load
  * in prefs until the driver answers (or a newer document replaces the question).
  */
-internal class TelegramReplaceConfirm(
-    private val context: Context,
-    private val apiClient: TelegramApiClient,
-) {
+internal class TelegramReplaceConfirm(private val context: Context, private val apiClient: TelegramApiClient) {
+    data class Split(val ready: List<Load>, val asked: Boolean)
+
     /**
      * Splits [loads] into the ones that can be saved now and the ones that need a decision.
-     * Returns the reply for the saved part (may be empty) and whether a question was asked.
      */
-    suspend fun split(
-        chatId: String,
-        loads: List<Load>,
-        loadRepository: LoadRepository,
-        prefs: SharedPreferences,
-    ): Split {
+    @Suppress("MaxLineLength")
+    suspend fun split(chatId: String, loads: List<Load>, loadRepository: LoadRepository, prefs: SharedPreferences): Split {
         val ready = mutableListOf<Load>()
         val conflicts = mutableListOf<Pair<Load, Load>>()
         for (load in loads) {
-            val existing = load.tripId.takeIf { it.isNotBlank() }?.let { loadRepository.getByTripId(it) }
+            val trip = load.tripId.takeIf { it.isNotBlank() }
+            val existing = trip?.let { loadRepository.getByTripId(it) }
             if (existing != null && needsConfirmation(existing, load)) {
                 conflicts += existing to load
             } else {
@@ -57,15 +52,9 @@ internal class TelegramReplaceConfirm(
         return Split(ready = ready, asked = conflicts.isNotEmpty())
     }
 
-    data class Split(val ready: List<Load>, val asked: Boolean)
-
     /** Handles rp:replace / rp:keep. Returns false when [data] is not a replace-confirm button. */
-    suspend fun handleCallback(
-        data: String,
-        chatId: String,
-        loadRepository: LoadRepository,
-        prefs: SharedPreferences,
-    ): Boolean {
+    @Suppress("ReturnCount", "MaxLineLength")
+    suspend fun handleCallback(data: String, chatId: String, loadRepository: LoadRepository, prefs: SharedPreferences): Boolean {
         if (data != REPLACE && data != KEEP) return false
         val store = PendingReplaceStore(prefs)
         val pending = store.load(chatId)
@@ -93,14 +82,15 @@ internal class TelegramReplaceConfirm(
         return context.getString(R.string.sync_replace_confirm, incoming.tripId) + list
     }
 
-    private fun keyboard(): JSONObject = JSONObject().put(
-        "inline_keyboard",
-        JSONArray().put(
-            JSONArray()
-                .put(JSONObject().put("text", context.getString(R.string.sync_replace_btn_replace)).put("callback_data", REPLACE))
-                .put(JSONObject().put("text", context.getString(R.string.sync_replace_btn_keep)).put("callback_data", KEEP)),
-        ),
-    )
+    private fun keyboard(): JSONObject {
+        val replace = JSONObject()
+            .put("text", context.getString(R.string.sync_replace_btn_replace))
+            .put("callback_data", REPLACE)
+        val keep = JSONObject()
+            .put("text", context.getString(R.string.sync_replace_btn_keep))
+            .put("callback_data", KEEP)
+        return JSONObject().put("inline_keyboard", JSONArray().put(JSONArray().put(replace).put(keep)))
+    }
 
     companion object {
         const val REPLACE = "rp:replace"
@@ -128,6 +118,7 @@ internal class PendingReplaceStore(private val prefs: SharedPreferences) {
         }
     }
 
+    @Suppress("ReturnCount")
     fun load(chatId: String): List<Load> {
         val at = prefs.getLong(TIME + chatId, 0L)
         if (at != 0L && System.currentTimeMillis() - at > TTL_MS) return emptyList()
@@ -166,51 +157,27 @@ internal class PendingReplaceStore(private val prefs: SharedPreferences) {
             put("route", load.route)
             put("stopCount", load.stopCount)
             load.pickupDate?.let { put("pickupDate", it) }
-            put(
-                "stops",
-                JSONArray().apply {
-                    load.stops.forEach { s ->
-                        put(
-                            JSONObject()
-                                .put("id", s.id)
-                                .put("loadId", s.loadId)
-                                .put("stopNumber", s.stopNumber)
-                                .put("type", s.type.name)
-                                .put("puNumber", s.puNumber ?: JSONObject.NULL)
-                                .put("note", s.note ?: JSONObject.NULL)
-                                .put("scheduledTime", s.scheduledTime)
-                                .put("timezone", s.timezone)
-                                .put("facilityCode", s.facilityCode ?: JSONObject.NULL)
-                                .put("fullAddress", s.fullAddress)
-                                .put("city", s.city)
-                                .put("state", s.state)
-                                .put("zip", s.zip),
-                        )
-                    }
-                },
-            )
+            put("stops", JSONArray().apply { load.stops.forEach { put(encodeStop(it)) } })
         }
+
+        private fun encodeStop(s: Stop): JSONObject = JSONObject()
+            .put("id", s.id)
+            .put("loadId", s.loadId)
+            .put("stopNumber", s.stopNumber)
+            .put("type", s.type.name)
+            .put("puNumber", s.puNumber ?: JSONObject.NULL)
+            .put("note", s.note ?: JSONObject.NULL)
+            .put("scheduledTime", s.scheduledTime)
+            .put("timezone", s.timezone)
+            .put("facilityCode", s.facilityCode ?: JSONObject.NULL)
+            .put("fullAddress", s.fullAddress)
+            .put("city", s.city)
+            .put("state", s.state)
+            .put("zip", s.zip)
 
         fun decode(o: JSONObject): Load? = runCatching {
             val stopsJson = o.optJSONArray("stops") ?: JSONArray()
-            val stops = (0 until stopsJson.length()).map { i ->
-                val s = stopsJson.getJSONObject(i)
-                Stop(
-                    id = s.optInt("id"),
-                    loadId = s.optString("loadId"),
-                    stopNumber = s.optInt("stopNumber"),
-                    type = runCatching { StopType.valueOf(s.optString("type")) }.getOrDefault(StopType.PU),
-                    puNumber = s.optStringOrNull("puNumber"),
-                    note = s.optStringOrNull("note"),
-                    scheduledTime = s.optString("scheduledTime"),
-                    timezone = s.optString("timezone"),
-                    facilityCode = s.optStringOrNull("facilityCode"),
-                    fullAddress = s.optString("fullAddress"),
-                    city = s.optString("city"),
-                    state = s.optString("state"),
-                    zip = s.optString("zip"),
-                )
-            }
+            val stops = (0 until stopsJson.length()).map { i -> decodeStop(stopsJson.getJSONObject(i)) }
             Load(
                 id = o.optString("id"),
                 tripId = o.optString("tripId"),
@@ -233,7 +200,23 @@ internal class PendingReplaceStore(private val prefs: SharedPreferences) {
             )
         }.getOrNull()
 
-        private fun JSONObject.optStringOrNull(key: String): String? =
-            if (isNull(key) || !has(key)) null else optString(key)
+        private fun decodeStop(s: JSONObject): Stop = Stop(
+            id = s.optInt("id"),
+            loadId = s.optString("loadId"),
+            stopNumber = s.optInt("stopNumber"),
+            type = runCatching { StopType.valueOf(s.optString("type")) }.getOrDefault(StopType.PU),
+            puNumber = s.optStringOrNull("puNumber"),
+            note = s.optStringOrNull("note"),
+            scheduledTime = s.optString("scheduledTime"),
+            timezone = s.optString("timezone"),
+            facilityCode = s.optStringOrNull("facilityCode"),
+            fullAddress = s.optString("fullAddress"),
+            city = s.optString("city"),
+            state = s.optString("state"),
+            zip = s.optString("zip"),
+        )
+
+        @Suppress("MaxLineLength")
+        private fun JSONObject.optStringOrNull(key: String): String? = if (isNull(key) || !has(key)) null else optString(key)
     }
 }

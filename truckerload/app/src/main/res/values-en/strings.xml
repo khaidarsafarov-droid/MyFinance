@@ -1942,4 +1942,5 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="sync_replace_btn_keep">Keep old</string>
     <string name="sync_replace_kept">Kept the old load %1$s. Nothing changed.</string>
     <string name="sync_replace_expired">This question expired. Send the document again.</string>
+    <string name="sync_paycheck_save_anyway">Save anyway</string>
 </resources>

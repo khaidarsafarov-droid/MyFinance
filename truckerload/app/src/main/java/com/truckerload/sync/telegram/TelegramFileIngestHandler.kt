@@ -36,7 +36,7 @@ class TelegramFileIngestHandler(
     private val apiClient: TelegramApiClient,
     private val messageParser: TelegramMessageParser,
     private val extractor: TelegramFileTextExtractor = TelegramFileTextExtractor(context),
-    private val writer: TelegramReceiptWriter = TelegramReceiptWriter(context),
+    private val writer: TelegramReceiptWriter = TelegramReceiptWriter(context, apiClient),
     private val parseService: MessageParseService = MessageParseService(),
 ) {
     private val loadOutcomes by lazy {
@@ -149,6 +149,11 @@ class TelegramFileIngestHandler(
         if (TelegramReplaceConfirm(context, apiClient).handleCallback(data, chatId, loadRepository, replacePrefs())) {
             return
         }
+        if (TelegramPaycheckDuplicate(context, apiClient)
+                .handleCallback(data, chatId, paycheckRepository, dieselRepository, replacePrefs())
+        ) {
+            return
+        }
         val store = TelegramReceiptConfirmStore(prefs, context)
         if (data == TelegramReceiptKeyboard.CANCEL) {
             store.clear(chatId, discardFile = true)
@@ -179,9 +184,9 @@ class TelegramFileIngestHandler(
                 store.clear(chatId)
                 return
             }
-            val reply = writer.save(updated.kind, updated, paycheckRepository, dieselRepository, prefs)
+            val reply = writer.save(updated.kind, chatId, updated, paycheckRepository, dieselRepository, prefs)
             store.clear(chatId)
-            apiClient.sendWithMenu(chatId, reply)
+            if (reply.isNotBlank()) apiClient.sendWithMenu(chatId, reply)
             return
         }
         val kind = when (data) {
@@ -234,9 +239,9 @@ class TelegramFileIngestHandler(
             PaycheckSourceFiles.delete(context, preview.sourceFilePath)
             return
         }
-        val reply = writer.save(kind, preview, paycheckRepository, dieselRepository, prefs)
+        val reply = writer.save(kind, chatId, preview, paycheckRepository, dieselRepository, prefs)
         store.clear(chatId)
-        apiClient.sendWithMenu(chatId, reply)
+        if (reply.isNotBlank()) apiClient.sendWithMenu(chatId, reply)
     }
 
     /**
@@ -267,7 +272,7 @@ class TelegramFileIngestHandler(
                 rawMessage = rawMessage,
                 messageDateSeconds = messageDateSeconds,
             )
-            apiClient.sendWithMenu(chatId, reply)
+            if (reply.isNotBlank()) apiClient.sendWithMenu(chatId, reply)
         }
     }
 
@@ -445,8 +450,8 @@ class TelegramFileIngestHandler(
             savePickedLoad(chatId, updated, loadRepository)
             return true
         }
-        val reply = writer.save(updated.kind, updated, paycheckRepository, dieselRepository, prefs)
-        apiClient.sendWithMenu(chatId, reply)
+        val reply = writer.save(updated.kind, chatId, updated, paycheckRepository, dieselRepository, prefs)
+        if (reply.isNotBlank()) apiClient.sendWithMenu(chatId, reply)
         return true
     }
 

@@ -13,9 +13,11 @@ import java.util.Locale
 
 class TelegramReceiptWriter(
     private val context: Context,
+    private val apiClient: TelegramApiClient,
 ) {
     suspend fun save(
         kind: ReceiptKind,
+        chatId: String = "",
         preview: ReceiptPreview,
         paycheckRepository: PaycheckRepository,
         dieselRepository: DieselRepository,
@@ -23,7 +25,7 @@ class TelegramReceiptWriter(
     ): String {
         val ingest = TelegramJournalIngest(paycheckRepository, dieselRepository)
         return when (kind) {
-            ReceiptKind.PAYCHECK -> savePaycheck(preview, ingest)
+            ReceiptKind.PAYCHECK -> savePaycheck(preview, ingest, prefs, chatId)
             ReceiptKind.DIESEL, ReceiptKind.DEF -> {
                 val reply = saveFuel(kind, preview, ingest, prefs)
                 discardPaycheckFile(preview)
@@ -39,6 +41,8 @@ class TelegramReceiptWriter(
     private suspend fun savePaycheck(
         preview: ReceiptPreview,
         ingest: TelegramJournalIngest,
+        prefs: SharedPreferences,
+        chatId: String,
     ): String {
         val amount = preview.amount ?: run {
             discardPaycheckFile(preview)
@@ -61,8 +65,14 @@ class TelegramReceiptWriter(
                 context.getString(R.string.sync_paycheck_not_found)
             }
             is TelegramJournalIngest.PaycheckOutcome.AlreadyExists -> {
-                discardPaycheckFile(preview)
-                context.getString(R.string.sync_paycheck_exists, outcome.weekNumber)
+                // Keep the file: "Save anyway" still needs it. Offer the button instead of blocking.
+                TelegramPaycheckDuplicate(context, apiClient).offer(
+                    chatId = chatId,
+                    weekNumber = outcome.weekNumber,
+                    pending = PendingPaycheck.fromPreview(preview, amount),
+                    prefs = prefs,
+                )
+                ""
             }
             is TelegramJournalIngest.PaycheckOutcome.Inserted ->
                 context.getString(

@@ -1963,4 +1963,5 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="sync_replace_btn_keep">Mantener la anterior</string>
     <string name="sync_replace_kept">Se mantuvo la carga anterior %1$s. No cambió nada.</string>
     <string name="sync_replace_expired">Esta pregunta caducó. Envía el documento de nuevo.</string>
+    <string name="sync_paycheck_save_anyway">Guardar de todos modos</string>
 </resources>
