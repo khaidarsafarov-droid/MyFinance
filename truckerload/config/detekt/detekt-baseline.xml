@@ -233,7 +233,7 @@
     <ID>LongMethod:TelegramBotSyncEngine.kt$TelegramBotSyncEngine$private suspend fun runOnceLocked(token: String, expectedUserId: String?): SyncRunResult</ID>
     <ID>LongMethod:TelegramFileIngestHandler.kt$TelegramFileIngestHandler$suspend fun handleCallback( data: String, chatId: String, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, callbackQueryId: String?, )</ID>
     <ID>LongMethod:TelegramMessageParser.kt$TelegramMessageParser$suspend fun processManualRestoreMessage( text: String, messageDateSeconds: Long?, chatId: String, loadRepository: LoadRepository, stateMachine: TelegramStateMachine, ): String</ID>
-    <ID>LongMethod:TelegramMessageParser.kt$TelegramMessageParser$suspend fun processMessage( text: String, messageDateSeconds: Long?, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, )</ID>
+    <ID>LongMethod:TelegramMessageParser.kt$TelegramMessageParser$suspend fun processMessage( text: String, messageDateSeconds: Long?, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, ): String</ID>
     <ID>LongMethod:TelegramSettingsSection.kt$@Composable fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false)</ID>
     <ID>LongMethod:ThemeSettingsSection.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ThemeSettingsSection(selected: AppThemeMode, oledDark: Boolean, dynamicColor: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:ToolsNavGraph.kt$@OptIn(ExperimentalSharedTransitionApi::class) fun NavGraphBuilder.toolsNavGraph( navController: NavHostController, tablet: Boolean, reduceMotion: Boolean, sharedTransitionScope: SharedTransitionScope, )</ID>
@@ -1676,7 +1676,7 @@
     <ID>ReturnCount:TelegramMessageDate.kt$TelegramMessageDate$private fun isoDateToMillis(iso: String): Long?</ID>
     <ID>ReturnCount:TelegramMessageParser.kt$TelegramMessageParser$suspend fun importExportDocument( telegramApi: TelegramApi, update: TelegramUpdate, loadRepository: LoadRepository, ): String</ID>
     <ID>ReturnCount:TelegramMessageParser.kt$TelegramMessageParser$suspend fun processManualRestoreMessage( text: String, messageDateSeconds: Long?, chatId: String, loadRepository: LoadRepository, stateMachine: TelegramStateMachine, ): String</ID>
-    <ID>ReturnCount:TelegramMessageParser.kt$TelegramMessageParser$suspend fun processMessage( text: String, messageDateSeconds: Long?, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, )</ID>
+    <ID>ReturnCount:TelegramMessageParser.kt$TelegramMessageParser$suspend fun processMessage( text: String, messageDateSeconds: Long?, loadRepository: LoadRepository, paycheckRepository: PaycheckRepository, dieselRepository: DieselRepository, prefs: SharedPreferences, ): String</ID>
     <ID>ReturnCount:TelegramOnboardingStore.kt$TelegramOnboardingStore$fun shouldPrompt(context: Context): Boolean</ID>
     <ID>ReturnCount:TelegramPairing.kt$TelegramPairHint$fun markIfFirst(prefs: SharedPreferences, chatId: String): Boolean</ID>
     <ID>ReturnCount:TelegramReceiptChoice.kt$TelegramReceiptChoice$fun matchLabel( text: String, yes: String, typeOwn: String, cancel: String, load: String = "", diesel: String = "", defLabel: String = "", paycheck: String = "", ): Parsed?</ID>

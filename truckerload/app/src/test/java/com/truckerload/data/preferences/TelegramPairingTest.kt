@@ -5,7 +5,6 @@ import android.database.sqlite.SQLiteException
 import com.truckerload.data.local.KeystoreLockedException
 import com.truckerload.sync.telegram.PoisonDecision
 import com.truckerload.sync.telegram.TelegramPairHint
-import com.truckerload.sync.telegram.bareStartWindowOpen
 import com.truckerload.sync.telegram.isInfrastructureFailure
 import com.truckerload.sync.telegram.isStartCommand
 import com.truckerload.sync.telegram.poisonDecision
@@ -103,14 +102,6 @@ class TelegramPairingTest {
         assertFalse(shouldPairOnStart("/start", isCallbackQuery = true, chatType = "private"))
         assertFalse(shouldPairOnStart("/start", isCallbackQuery = false, chatType = "group"))
         assertFalse(shouldPairOnStart("Trip ID: T-1", isCallbackQuery = false, chatType = "private"))
-    }
-
-    @Test
-    fun bareStartWindowIsTenMinutes() {
-        val now = 1_000_000L
-        assertFalse(bareStartWindowOpen(untilMillis = now, nowMillis = now))
-        assertTrue(bareStartWindowOpen(untilMillis = now + 1, nowMillis = now))
-        assertFalse(bareStartWindowOpen(untilMillis = 0L, nowMillis = now))
     }
 
     @Test
