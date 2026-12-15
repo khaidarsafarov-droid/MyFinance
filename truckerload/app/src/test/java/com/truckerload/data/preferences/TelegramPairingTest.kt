@@ -77,12 +77,11 @@ class TelegramPairingTest {
         assertFalse(isStartCommand("hello"))
 
         assertFalse(shouldPairOnStart("/start", isCallbackQuery = false, chatType = "private"))
-        assertTrue(
+        assertFalse(
             shouldPairOnStart(
                 "/start",
                 isCallbackQuery = false,
                 chatType = "private",
-                bareWindowOpen = true,
             ),
         )
         assertTrue(
@@ -99,11 +98,10 @@ class TelegramPairingTest {
                 isCallbackQuery = false,
                 chatType = "private",
                 codeAccepted = false,
-                bareWindowOpen = true,
             ),
         )
-        assertFalse(shouldPairOnStart("/start", isCallbackQuery = true, chatType = "private", bareWindowOpen = true))
-        assertFalse(shouldPairOnStart("/start", isCallbackQuery = false, chatType = "group", bareWindowOpen = true))
+        assertFalse(shouldPairOnStart("/start", isCallbackQuery = true, chatType = "private"))
+        assertFalse(shouldPairOnStart("/start", isCallbackQuery = false, chatType = "group"))
         assertFalse(shouldPairOnStart("Trip ID: T-1", isCallbackQuery = false, chatType = "private"))
     }
 

@@ -141,10 +141,16 @@ class TelegramUpdateDispatcher(
                     call.chatRestore.persistIncoming(update)
                     TelegramPairingReplay.remember(call.prefs, update.updateId)
                 }
-                val hint = context.getString(R.string.sync_chat_pair_required)
+                // A /start without the valid code always gets the explicit "invalid code" reply.
+                val startAttempt = !update.isCallbackQuery && isStartCommand(update.text)
+                val hint = if (startAttempt) {
+                    context.getString(R.string.sync_chat_pair_invalid_code)
+                } else {
+                    context.getString(R.string.sync_chat_pair_required)
+                }
                 if (update.isCallbackQuery) {
                     answerCallback(update, hint)
-                } else if (TelegramPairHint.markIfFirst(call.prefs, update.chatId)) {
+                } else if (startAttempt || TelegramPairHint.markIfFirst(call.prefs, update.chatId)) {
                     runCatchingCancellable { apiClient.sendMessage(update.chatId, hint) }
                 }
                 true
@@ -540,7 +546,7 @@ class TelegramUpdateDispatcher(
             Log.w(TAG, "Rejected unauthorized chatId=$chatIdLong (bound=$bound)")
             return ChatGate.Foreign
         }
-        return if (acceptPairingStart(context, settings, update, chatIdLong)) {
+        return if (acceptPairingStart(settings, update, chatIdLong)) {
             ChatGate.JustPaired
         } else {
             Log.w(TAG, "Unpaired chatId=$chatIdLong — /start with the pairing code links this chat")

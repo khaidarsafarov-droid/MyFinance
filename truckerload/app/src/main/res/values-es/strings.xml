@@ -1195,6 +1195,7 @@
     <string name="sync_import_error_generic">La importación falló. Inténtalo de nuevo o envía otro archivo.</string>
     <string name="sync_update_skipped_error">Mensaje omitido por un error interno. Reenvíalo.</string>
     <string name="sync_chat_not_authorized">Este bot ya está vinculado a otro chat. Desvincúlalo en TruckoRig → Ajustes → Bot de Telegram.</string>
+    <string name="sync_chat_pair_invalid_code">El código de vinculación falta o no es válido. Abre TruckoRig → Ajustes → Bot de Telegram y pulsa «Abrir bot y vincular».</string>
     <string name="sync_chat_pair_required">Para vincular este chat, pulsa Iniciar en Telegram o envía /start.</string>
     <string name="settings_telegram_open_bot">Abrir bot y vincular</string>
     <string name="settings_telegram_pair_hint">Chat aún sin vincular. Toca el botón de abajo y pulsa Iniciar en Telegram (o envía /start %1$s).</string>

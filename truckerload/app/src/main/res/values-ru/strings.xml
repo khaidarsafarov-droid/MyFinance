@@ -1205,6 +1205,7 @@
     <string name="sync_import_error_generic">Не удалось импортировать. Попробуйте ещё раз или отправьте другой файл.</string>
     <string name="sync_update_skipped_error">Сообщение пропущено из‑за внутренней ошибки. Пришлите его ещё раз.</string>
     <string name="sync_chat_not_authorized">Этот бот уже привязан к другому чату. Отвяжите его в TruckoRig → Настройки → Telegram-бот.</string>
+    <string name="sync_chat_pair_invalid_code">Код привязки отсутствует или неверный. Откройте TruckoRig → Настройки → Telegram-бот и нажмите «Открыть бота и привязать».</string>
     <string name="sync_chat_pair_required">Чтобы привязать этот чат, нажмите «Запустить» в Telegram или отправьте /start.</string>
     <string name="settings_telegram_open_bot">Открыть бота и привязать</string>
     <string name="settings_telegram_pair_hint">Чат ещё не привязан. Нажмите кнопку ниже и в Telegram нажмите «Запустить» (или отправьте /start %1$s).</string>

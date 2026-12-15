@@ -1,9 +1,6 @@
 package com.truckerload.sync.telegram
 
-import android.content.Context
-import android.content.SharedPreferences
 import android.util.Log
-import androidx.core.content.edit
 import com.truckerload.data.local.KeystoreLockedException
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.remote.TelegramUpdate
@@ -25,78 +22,37 @@ internal fun telegramStartPayload(text: String): String? {
 }
 
 /**
- * How long a bare `/start` (Telegram's Start button, no code) may pair after the driver
- * taps "Open bot and pair" in the app. iOS should use the same 10-minute window.
- */
-internal const val TELEGRAM_BARE_START_WINDOW_MS = 10L * 60L * 1000L
-
-/**
- * A private `/start` pairs only when the code matches, or when it is a bare Start button
- * and [bareWindowOpen] is still inside [TELEGRAM_BARE_START_WINDOW_MS]. A wrong code does
- * not pair, even while that window is open. Group chats and callback taps never pair.
- */
-internal fun shouldPairOnStart(
-    text: String,
-    isCallbackQuery: Boolean,
-    chatType: String,
-    codeAccepted: Boolean = false,
-    bareWindowOpen: Boolean = false,
-): Boolean {
-    val isPrivate = chatType == "private" || chatType.isBlank()
-    val start = !isCallbackQuery && isPrivate && isStartCommand(text)
-    val bare = telegramStartPayload(text) == null
-    return start && if (bare) bareWindowOpen else codeAccepted
-}
-
-/** True while [untilMillis] is still in the future. */
-internal fun bareStartWindowOpen(untilMillis: Long, nowMillis: Long): Boolean = untilMillis > nowMillis
-
-/**
- * Shared by the settings button and the bot poller. A bare `/start` pairs only while this
- * window is open. Local-only; not a secret.
- */
-internal object TelegramPairWindow {
-    private const val PREFS = "telegram_pair_window"
-    private const val KEY_UNTIL = "until"
-
-    fun open(context: Context, nowMillis: Long = System.currentTimeMillis()) {
-        prefs(context).edit { putLong(KEY_UNTIL, nowMillis + TELEGRAM_BARE_START_WINDOW_MS) }
-    }
-
-    fun close(context: Context) {
-        prefs(context).edit { remove(KEY_UNTIL) }
-    }
-
-    fun isOpen(context: Context, nowMillis: Long = System.currentTimeMillis()): Boolean =
-        bareStartWindowOpen(prefs(context).getLong(KEY_UNTIL, 0L), nowMillis)
-
-    @Suppress("MaxLineLength")
-    private fun prefs(context: Context): SharedPreferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-}
-
-/**
- * Binds [chatId] when `/start` carries the current pairing code, or when it is a bare
- * Start during the window opened by the in-app button. A wrong code is not consumed
- * from a group or a callback, and it does not bind.
+ * A private `/start` pairs only when it carries the current 8-character pairing code.
+ * A bare `/start` (Telegram's Start button) never pairs, and a wrong code never pairs.
+ * Group chats and callback taps never pair.
  */
 @Suppress("MaxLineLength")
-internal suspend fun acceptPairingStart(context: Context, settings: SettingsDataStore, update: TelegramUpdate, chatId: Long): Boolean {
+internal fun shouldPairOnStart(text: String, isCallbackQuery: Boolean, chatType: String, codeAccepted: Boolean = false): Boolean {
+    val isPrivate = chatType == "private" || chatType.isBlank()
+    val start = !isCallbackQuery && isPrivate && isStartCommand(text)
+    val hasCode = telegramStartPayload(text) != null
+    return start && hasCode && codeAccepted
+}
+
+/**
+ * Binds [chatId] only when `/start` carries the current pairing code. A bare or wrong
+ * `/start` does not bind.
+ */
+@Suppress("MaxLineLength")
+internal suspend fun acceptPairingStart(settings: SettingsDataStore, update: TelegramUpdate, chatId: Long): Boolean {
     val privateStart = !update.isCallbackQuery &&
         (update.chatType == "private" || update.chatType.isBlank()) &&
         isStartCommand(update.text)
     val payload = if (privateStart) telegramStartPayload(update.text) else null
     val codeAccepted = payload?.let { settings.consumeTelegramPairingCode(it) } == true
-    val bareWindow = privateStart && payload == null && TelegramPairWindow.isOpen(context)
     val pair = shouldPairOnStart(
         text = update.text,
         isCallbackQuery = update.isCallbackQuery,
         chatType = update.chatType,
         codeAccepted = codeAccepted,
-        bareWindowOpen = bareWindow,
     )
     if (pair) {
         settings.saveTelegramChatId(chatId)
-        TelegramPairWindow.close(context)
         Log.i(TAG, "Paired Telegram chatId=$chatId via /start")
     }
     return pair

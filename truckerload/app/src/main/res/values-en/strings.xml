@@ -1185,6 +1185,7 @@
     <string name="sync_import_error_generic">Import failed. Try again, or send a different file.</string>
     <string name="sync_update_skipped_error">Message skipped due to an internal error. Please resend it.</string>
     <string name="sync_chat_not_authorized">This bot is already linked to another chat. Unlink it in TruckoRig → Settings → Telegram bot.</string>
+    <string name="sync_chat_pair_invalid_code">Invalid or missing link code. Open TruckoRig → Settings → Telegram bot and tap \'Open bot and link\'.</string>
     <string name="sync_chat_pair_required">To link this chat, press Start in Telegram or send /start.</string>
     <string name="settings_telegram_open_bot">Open bot and link</string>
     <string name="settings_telegram_pair_hint">Chat not linked yet. Tap the button below and press Start in Telegram (or send /start %1$s).</string>
