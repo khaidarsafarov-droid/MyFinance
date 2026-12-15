@@ -39,8 +39,7 @@ class TelegramReplayPaycheckDuplicateTest {
         Net Pay: ${'$'}2,750.25
     """.trimIndent()
 
-    private fun pendingPrefs() =
-        context.getSharedPreferences("telegram_replace_confirm", Context.MODE_PRIVATE)
+    private fun pendingPrefs() = context.getSharedPreferences("telegram_replace_confirm", Context.MODE_PRIVATE)
 
     @Before
     fun setUp() {
@@ -76,6 +75,5 @@ class TelegramReplayPaycheckDuplicateTest {
         assertEquals(context.getString(R.string.sync_paycheck_exists, weekOfReply(reply)), reply)
     }
 
-    private fun weekOfReply(reply: String): Int =
-        Regex("\\d+").findAll(reply).map { it.value.toInt() }.firstOrNull { it in 1..53 } ?: -1
+    private fun weekOfReply(reply: String): Int = Regex("\\d+").findAll(reply).map { it.value.toInt() }.firstOrNull { it in 1..53 } ?: -1
 }
