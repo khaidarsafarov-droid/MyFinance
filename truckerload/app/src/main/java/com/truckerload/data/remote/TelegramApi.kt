@@ -235,6 +235,7 @@ class TelegramApi(private val token: String) {
             val allowed = JSONArray().apply {
                 put("message")
                 put("callback_query")
+                put("edited_message")
             }
             val url = buildString {
                 append("$baseUrl/getUpdates?timeout=$timeoutSeconds")
@@ -329,6 +330,7 @@ class TelegramApi(private val token: String) {
         }
     }
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod", "ReturnCount")
     private fun parseUpdate(obj: JSONObject): TelegramUpdate? {
         val callback = obj.optJSONObject("callback_query")
         if (callback != null) {
@@ -344,9 +346,12 @@ class TelegramApi(private val token: String) {
             )
         }
 
-        // FIX: ignore edited_message — re-ingest was silently updating/replacing loads
+        // edited_message is parsed only to answer once with a "send it again" hint; it is never
+        // re-ingested, because re-ingest silently updated/replaced loads.
+        val edited = obj.optJSONObject("message") == null && obj.optJSONObject("edited_message") != null
         val msg = obj.optJSONObject("message")
             ?: obj.optJSONObject("channel_post")
+            ?: obj.optJSONObject("edited_message")
             ?: return null
 
         val chat = msg.optJSONObject("chat")
@@ -395,6 +400,7 @@ class TelegramApi(private val token: String) {
             documentFileSize = documentFileSize,
             photoFileId = photoFileId,
             messageDateSeconds = messageDateSeconds,
+            isEdited = edited,
         )
     }
 
@@ -513,7 +519,9 @@ data class TelegramUpdate(
     val photoFileId: String? = null,
     val messageDateSeconds: Long? = null,
     val callbackQueryId: String? = null,
-    val isCallbackQuery: Boolean = false
+    val isCallbackQuery: Boolean = false,
+    /** True for edited_message updates; the bot only replies with a hint for these. */
+    val isEdited: Boolean = false,
 )
 
 data class TelegramGetUpdatesResult(

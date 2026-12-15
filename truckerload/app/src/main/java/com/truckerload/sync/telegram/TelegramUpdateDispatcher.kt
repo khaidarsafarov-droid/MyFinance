@@ -88,6 +88,13 @@ class TelegramUpdateDispatcher(
     /** Stages run in a fixed order; a stage that handles the update ends the chain. */
     private suspend fun dispatch(incoming: UpdateCall) {
         val call = recoverCallbackChat(incoming)
+        if (call.update.isEdited) {
+            // Edits are never re-ingested (that created duplicates or silent replaces).
+            if (authorizeChat(call.update) == ChatGate.Accepted) {
+                apiClient.sendWithMenu(call.update.chatId, context.getString(R.string.sync_edited_message_hint))
+            }
+            return
+        }
         val gate = authorizeChat(call.update)
         if (!rejectIfNotAccepted(call, gate)) {
             acknowledgeAndStore(call)
