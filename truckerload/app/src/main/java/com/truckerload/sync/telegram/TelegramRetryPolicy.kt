@@ -20,8 +20,8 @@ object TelegramRetryPolicy {
     private const val POISON_BACKOFF_FIRST_MS = 5_000L
     private const val POISON_BACKOFF_SECOND_MS = 15_000L
 
-    private val HTTP_CODE = Regex("(?:failed:|error:)\s*(\d{3})")
-    private val RETRY_AFTER = Regex("\"retry_after\"\s*:\s*(\d+)")
+    private val HTTP_CODE = Regex("""(?:failed:|error:)\s*(\d{3})""")
+    private val RETRY_AFTER = Regex(""""retry_after"\s*:\s*(\d+)""")
 
     /** HTTP status from a TelegramApi failure message, or null for network errors. */
     fun httpCode(message: String?): Int? = message?.let { HTTP_CODE.find(it)?.groupValues?.get(1)?.toIntOrNull() }

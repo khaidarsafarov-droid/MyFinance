@@ -1,6 +1,8 @@
 package com.truckerload.sync.telegram
 
+import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.edit
 import com.truckerload.data.local.KeystoreLockedException
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.remote.TelegramUpdate
