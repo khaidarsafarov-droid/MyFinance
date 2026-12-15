@@ -1951,4 +1951,9 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="home_calendar_range_pick_end">Touchez le dernier jour</string>
     <string name="home_calendar_range_apply">Appliquer</string>
     <string name="home_empty_date_range">Aucun chargement sur cette plage de dates</string>
+    <string name="sync_replace_confirm">⚠️ Le chargement %1$s est déjà dans le journal avec des détails différents. Le remplacer par le nouveau ?</string>
+    <string name="sync_replace_btn_replace">Remplacer</string>
+    <string name="sync_replace_btn_keep">Garder l’ancien</string>
+    <string name="sync_replace_kept">L’ancien chargement %1$s est conservé. Rien n’a changé.</string>
+    <string name="sync_replace_expired">Cette question a expiré. Renvoyez le document.</string>
 </resources>

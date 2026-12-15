@@ -1937,4 +1937,9 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="home_calendar_range_pick_end">Tap the last day</string>
     <string name="home_calendar_range_apply">Apply</string>
     <string name="home_empty_date_range">No loads in this date range</string>
+    <string name="sync_replace_confirm">⚠️ Load %1$s is already in the journal with different details. Replace it with the new one?</string>
+    <string name="sync_replace_btn_replace">Replace</string>
+    <string name="sync_replace_btn_keep">Keep old</string>
+    <string name="sync_replace_kept">Kept the old load %1$s. Nothing changed.</string>
+    <string name="sync_replace_expired">This question expired. Send the document again.</string>
 </resources>

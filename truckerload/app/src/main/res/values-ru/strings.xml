@@ -1983,4 +1983,9 @@
     <string name="home_calendar_range_pick_end">Выберите последний день</string>
     <string name="home_calendar_range_apply">Применить</string>
     <string name="home_empty_date_range">Нет грузов за этот период</string>
+    <string name="sync_replace_confirm">⚠️ Груз %1$s уже есть в журнале, но данные отличаются. Заменить его новым?</string>
+    <string name="sync_replace_btn_replace">Заменить</string>
+    <string name="sync_replace_btn_keep">Оставить старый</string>
+    <string name="sync_replace_kept">Старый груз %1$s оставлен. Ничего не изменено.</string>
+    <string name="sync_replace_expired">Этот вопрос устарел. Пришлите документ ещё раз.</string>
 </resources>

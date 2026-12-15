@@ -1958,4 +1958,9 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="home_calendar_range_pick_end">Toca el último día</string>
     <string name="home_calendar_range_apply">Aplicar</string>
     <string name="home_empty_date_range">No hay cargas en este rango de fechas</string>
+    <string name="sync_replace_confirm">⚠️ La carga %1$s ya está en el diario con datos diferentes. ¿Reemplazarla por la nueva?</string>
+    <string name="sync_replace_btn_replace">Reemplazar</string>
+    <string name="sync_replace_btn_keep">Mantener la anterior</string>
+    <string name="sync_replace_kept">Se mantuvo la carga anterior %1$s. No cambió nada.</string>
+    <string name="sync_replace_expired">Esta pregunta caducó. Envía el documento de nuevo.</string>
 </resources>

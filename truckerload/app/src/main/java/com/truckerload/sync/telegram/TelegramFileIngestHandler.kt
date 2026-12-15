@@ -146,6 +146,9 @@ class TelegramFileIngestHandler(
             loadOutcomes.handleLoadReviewCallback(data, chatId, loadRepository, prefs)
             return
         }
+        if (TelegramReplaceConfirm(context, apiClient).handleCallback(data, chatId, loadRepository, replacePrefs())) {
+            return
+        }
         val store = TelegramReceiptConfirmStore(prefs, context)
         if (data == TelegramReceiptKeyboard.CANCEL) {
             store.clear(chatId, discardFile = true)
@@ -256,13 +259,20 @@ class TelegramFileIngestHandler(
         messageDateSeconds: Long?,
         loadRepository: LoadRepository,
     ) {
-        val reply = messageParser.telegramLoadHandler(loadRepository).handleLoads(
-            loads = loads,
-            rawMessage = rawMessage,
-            messageDateSeconds = messageDateSeconds,
-        )
-        apiClient.sendWithMenu(chatId, reply)
+        // Same Trip ID with different fields: ask Replace / Keep old instead of replacing silently.
+        val split = TelegramReplaceConfirm(context, apiClient).split(chatId, loads, loadRepository, replacePrefs())
+        if (split.ready.isNotEmpty()) {
+            val reply = messageParser.telegramLoadHandler(loadRepository).handleLoads(
+                loads = split.ready,
+                rawMessage = rawMessage,
+                messageDateSeconds = messageDateSeconds,
+            )
+            apiClient.sendWithMenu(chatId, reply)
+        }
     }
+
+    private fun replacePrefs(): SharedPreferences =
+        context.getSharedPreferences("telegram_replace_confirm", Context.MODE_PRIVATE)
 
     private fun loadFromPreview(preview: ReceiptPreview, referenceMillis: Long): Load? {
         val rate = preview.amount?.takeIf { it > 0 } ?: return null
