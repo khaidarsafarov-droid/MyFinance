@@ -32,6 +32,7 @@ object TelegramTokenActivator {
         }
         return runCatching {
             TelegramTokenStore(context).setToken(token)
+            com.truckerload.sync.telegram.TelegramTokenHealth.clear(context)
             // Name + logo must not depend on the foreground poller starting.
             runCatching { TelegramBotBranding.apply(context, token, forceName = true) }
             TelegramBotPoller.stop(context)

@@ -68,8 +68,11 @@ class TelegramApiClient(
      */
     fun mapGetUpdatesFailure(e: Throwable): TelegramSyncRunResult {
         Log.e(TAG, "getUpdates failed: ${LogRedactor.redact(e.message)}", LogRedactor.redactThrowable(e))
-        val delay = if (e.message?.contains("409") == true) 45L else 30L
-        if (TelegramAuthErrors.shouldStopService(e.message)) {
+        val base = if (e.message?.contains("409") == true) 45L else 30L
+        val delay = TelegramRetryPolicy.pollFailureDelaySeconds(e.message, base)
+        if (TelegramRetryPolicy.isUnauthorized(e.message) || TelegramAuthErrors.shouldStopService(e.message)) {
+            TelegramTokenHealth.install(context)
+            TelegramTokenHealth.reportUnauthorized(telegramApi.botToken)
             TelegramBotPoller.stop(context)
         }
         return TelegramSyncRunResult(
@@ -77,6 +80,7 @@ class TelegramApiClient(
             processedUpdates = 0,
             nextDelaySeconds = delay,
             error = LogRedactor.redact(e.message),
+            retryAfterHonored = TelegramRetryPolicy.isRateLimited(e.message),
         )
     }
 

@@ -46,6 +46,7 @@ internal object TelegramPairingReplay {
                 paycheckRepository = paycheckRepository,
                 dieselRepository = dieselRepository,
                 prefs = prefs,
+                chatId = chatId,
             )
         }
         return rows.size

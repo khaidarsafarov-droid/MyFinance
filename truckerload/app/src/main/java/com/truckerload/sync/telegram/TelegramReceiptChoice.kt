@@ -51,6 +51,8 @@ internal object TelegramReceiptChoice {
         if (text.isEmpty()) return null
         if (TelegramReceiptKeyboard.isReceiptCallback(text)) return text
         if (TelegramReceiptKeyboard.isLoadReviewCallback(text)) return text
+        if (TelegramReplaceConfirm.isReplaceCallback(text)) return text
+        if (TelegramPaycheckDuplicate.isPaycheckCallback(text)) return text
         return matchLabel(text, yes, typeOwn, cancel)?.toCallbackData()
     }
 }

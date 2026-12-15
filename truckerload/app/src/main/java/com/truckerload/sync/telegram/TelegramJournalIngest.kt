@@ -48,10 +48,11 @@ class TelegramJournalIngest(
         sourceFileName: String? = null,
         sourceFilePath: String? = null,
         addedAt: Long = System.currentTimeMillis(),
+        allowDuplicate: Boolean = false,
     ): PaycheckOutcome {
         if (netAmount <= 0) return PaycheckOutcome.InvalidAmount
         val (weekNumber, year) = resolveWeek(weekStartDateHint, messageDateSeconds, WeekStartRuntime.loads)
-        if (paycheckRepository.getPaycheckForWeek(weekNumber, year) != null) {
+        if (!allowDuplicate && paycheckRepository.getPaycheckForWeek(weekNumber, year) != null) {
             return PaycheckOutcome.AlreadyExists(weekNumber, year)
         }
         val (weekStart, weekEnd, weekLabel) = getWeekRange(weekNumber, year, WeekStartRuntime.loads)

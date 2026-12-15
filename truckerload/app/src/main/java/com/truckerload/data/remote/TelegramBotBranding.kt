@@ -37,7 +37,7 @@ object TelegramBotBranding {
     internal const val KEY_DESCRIPTIONS_LAST_FAILURE_MS = "bot_descriptions_last_failure_ms"
 
     /** Bump when the profile texts change so every bot gets the new ones once. */
-    internal const val DESCRIPTIONS_REVISION = "delay-hint-v1"
+    internal const val DESCRIPTIONS_REVISION = "honest-background-v2"
 
     /** After a failed push, wait this long before trying the profile texts again. */
     const val DESCRIPTIONS_RETRY_COOLDOWN_MS = 6L * 60L * 60L * 1000L

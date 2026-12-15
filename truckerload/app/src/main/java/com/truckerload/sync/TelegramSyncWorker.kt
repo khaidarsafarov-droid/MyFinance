@@ -148,6 +148,14 @@ class TelegramSyncWorker @AssistedInject constructor(
         }
     }
 
+    /** Telegram rejected this key (401): do not poll; Settings asks for a new token. */
+    private fun tokenRejected(context: android.content.Context, token: String): Boolean {
+        com.truckerload.sync.telegram.TelegramTokenHealth.install(context)
+        if (!com.truckerload.sync.telegram.TelegramTokenHealth.isRejected(context, token)) return false
+        Log.w("TelegramSync", "Bot token rejected by Telegram (401) - skip background poll")
+        return true
+    }
+
     override suspend fun doWork(): Result {
         if (!com.truckerload.data.premium.PremiumAccess.get(applicationContext).isUnlocked()) {
             Log.d("TelegramSync", "Premium locked — skip background poll")
@@ -170,6 +178,7 @@ class TelegramSyncWorker @AssistedInject constructor(
             Log.w("TelegramSync", "No bot token — skip background poll")
             return Result.success()
         }
+        if (tokenRejected(applicationContext, token)) return Result.success()
         runCatching { TelegramBotBranding.apply(applicationContext, token) }
         if (TelegramBotPoller.isRunning()) {
             // The poller holds the connection. Hand-off queues the next background poll.
@@ -177,10 +186,12 @@ class TelegramSyncWorker @AssistedInject constructor(
             return Result.success()
         }
         var hadUpdates = false
+        var retryAfterSeconds: Long? = null
         runReportedSuspending(
             block = {
                 val engine = TelegramBotSyncEngine(applicationContext)
                 val result = engine.runOnce(token, expectedUserId = userId)
+                if (result.retryAfterHonored) retryAfterSeconds = result.nextDelaySeconds
                 if (result.pollLockContention) {
                     Log.d("TelegramSync", "Poll lock contention — retry background poll")
                     return@runReportedSuspending Result.retry()
@@ -201,7 +212,8 @@ class TelegramSyncWorker @AssistedInject constructor(
         )?.let { return it }
         // The user may have opened the app during this run; the poller then owns the chain.
         if (!TelegramBotPoller.isRunning()) {
-            enqueueFollowUp(applicationContext, hadUpdates = hadUpdates)
+            // Honor Telegram's retry_after after HTTP 429 instead of polling again right away.
+            enqueueFollowUp(applicationContext, hadUpdates = hadUpdates, delaySeconds = retryAfterSeconds)
         }
         return Result.success()
     }

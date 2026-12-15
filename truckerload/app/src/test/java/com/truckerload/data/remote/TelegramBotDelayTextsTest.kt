@@ -52,8 +52,9 @@ class TelegramBotDelayTextsTest {
             val full = TelegramBotBranding.localized(context, code, R.string.telegram_bot_description)
             assertTrue("short[$code] ${short.length}", short.length in 1..TelegramBotBranding.SHORT_DESCRIPTION_MAX)
             assertTrue("full[$code] ${full.length}", full.length in 1..TelegramBotBranding.DESCRIPTION_MAX)
-            assertTrue("short[$code]", short.contains("2–3"))
-            assertTrue("full[$code]", full.contains("2–3"))
+            // No promised 2-3 min in background any more.
+            assertFalse("short[$code]", short.contains("2–3"))
+            assertFalse("full[$code]", full.contains("2–3"))
         }
         val ruShort = TelegramBotBranding.localized(context, "ru", R.string.telegram_bot_short_description)
         assertTrue(ruShort.contains("Личный бот"))
@@ -67,7 +68,8 @@ class TelegramBotDelayTextsTest {
         TelegramBotBranding.DESCRIPTION_LANGUAGES.forEach { code ->
             listOf(R.string.sync_welcome, R.string.sync_help, R.string.sync_status).forEach { id ->
                 val text = TelegramBotBranding.localized(context, code, id)
-                assertTrue("[$code] ${text.take(30)}", text.contains("2–3"))
+                assertFalse("[$code] ${text.take(30)}", text.contains("2–3"))
+                assertTrue("[$code] ${text.take(30)}", text.contains("24"))
             }
             listOf(R.string.sync_welcome, R.string.sync_help).forEach { id ->
                 assertTrue(TelegramBotBranding.localized(context, code, id).contains("24"))

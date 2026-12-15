@@ -2,6 +2,8 @@
 
 package com.truckerload.sync.telegram
 
+import com.truckerload.sync.TelegramBotSyncEngine
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -86,6 +88,13 @@ class TelegramUpdateDispatcher(
     /** Stages run in a fixed order; a stage that handles the update ends the chain. */
     private suspend fun dispatch(incoming: UpdateCall) {
         val call = recoverCallbackChat(incoming)
+        if (call.update.isEdited) {
+            // Edits are never re-ingested (that created duplicates or silent replaces).
+            if (authorizeChat(call.update) == ChatGate.Accepted) {
+                apiClient.sendWithMenu(call.update.chatId, context.getString(R.string.sync_edited_message_hint))
+            }
+            return
+        }
         val gate = authorizeChat(call.update)
         if (!rejectIfNotAccepted(call, gate)) {
             acknowledgeAndStore(call)
@@ -141,10 +150,16 @@ class TelegramUpdateDispatcher(
                     call.chatRestore.persistIncoming(update)
                     TelegramPairingReplay.remember(call.prefs, update.updateId)
                 }
-                val hint = context.getString(R.string.sync_chat_pair_required)
+                // A /start without the valid code always gets the explicit "invalid code" reply.
+                val startAttempt = !update.isCallbackQuery && isStartCommand(update.text)
+                val hint = if (startAttempt) {
+                    context.getString(R.string.sync_chat_pair_invalid_code)
+                } else {
+                    context.getString(R.string.sync_chat_pair_required)
+                }
                 if (update.isCallbackQuery) {
                     answerCallback(update, hint)
-                } else if (TelegramPairHint.markIfFirst(call.prefs, update.chatId)) {
+                } else if (startAttempt || TelegramPairHint.markIfFirst(call.prefs, update.chatId)) {
                     runCatchingCancellable { apiClient.sendMessage(update.chatId, hint) }
                 }
                 true
@@ -240,6 +255,11 @@ class TelegramUpdateDispatcher(
 
             isCommand(rawText, "/help_load") -> sendText(update.chatId, R.string.sync_help_load)
 
+            isCommand(rawText, "/export") -> {
+                exportLoads(update.chatId, call.loadRepository)
+                true
+            }
+
             isCommand(rawText, "/help_pay") -> sendText(update.chatId, R.string.sync_help_pay)
 
             isCommand(rawText, "/status") -> {
@@ -276,6 +296,20 @@ class TelegramUpdateDispatcher(
 
             else -> false
         }
+    }
+
+    /** /export: sends all loads as a CSV file through the existing export-send helper. */
+    private suspend fun exportLoads(chatId: String, loadRepository: LoadRepository) {
+        val loads = loadRepository.getAll()
+        if (loads.isEmpty()) {
+            sendText(chatId, R.string.sync_export_no_loads)
+            return
+        }
+        val file = com.truckerload.utils.CsvExporter.exportAllLoads(context, loads)
+        val id = chatId.toLongOrNull()
+        val sent = id != null &&
+            TelegramBotSyncEngine.sendFileToTelegram(context, apiClient.api().botToken, id, file).isSuccess
+        if (!sent) sendText(chatId, R.string.sync_export_failed)
     }
 
     private suspend fun sendText(chatId: String, @StringRes resId: Int): Boolean {
@@ -540,7 +574,7 @@ class TelegramUpdateDispatcher(
             Log.w(TAG, "Rejected unauthorized chatId=$chatIdLong (bound=$bound)")
             return ChatGate.Foreign
         }
-        return if (acceptPairingStart(context, settings, update, chatIdLong)) {
+        return if (acceptPairingStart(settings, update, chatIdLong)) {
             ChatGate.JustPaired
         } else {
             Log.w(TAG, "Unpaired chatId=$chatIdLong — /start with the pairing code links this chat")

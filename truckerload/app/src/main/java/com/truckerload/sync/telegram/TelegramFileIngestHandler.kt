@@ -36,7 +36,7 @@ class TelegramFileIngestHandler(
     private val apiClient: TelegramApiClient,
     private val messageParser: TelegramMessageParser,
     private val extractor: TelegramFileTextExtractor = TelegramFileTextExtractor(context),
-    private val writer: TelegramReceiptWriter = TelegramReceiptWriter(context),
+    private val writer: TelegramReceiptWriter = TelegramReceiptWriter(context, apiClient),
     private val parseService: MessageParseService = MessageParseService(),
 ) {
     private val loadOutcomes by lazy {
@@ -146,6 +146,14 @@ class TelegramFileIngestHandler(
             loadOutcomes.handleLoadReviewCallback(data, chatId, loadRepository, prefs)
             return
         }
+        if (TelegramReplaceConfirm(context, apiClient).handleCallback(data, chatId, loadRepository, replacePrefs())) {
+            return
+        }
+        if (TelegramPaycheckDuplicate(context, apiClient)
+                .handleCallback(data, chatId, paycheckRepository, dieselRepository, replacePrefs())
+        ) {
+            return
+        }
         val store = TelegramReceiptConfirmStore(prefs, context)
         if (data == TelegramReceiptKeyboard.CANCEL) {
             store.clear(chatId, discardFile = true)
@@ -176,9 +184,9 @@ class TelegramFileIngestHandler(
                 store.clear(chatId)
                 return
             }
-            val reply = writer.save(updated.kind, updated, paycheckRepository, dieselRepository, prefs)
+            val reply = writer.save(updated.kind, chatId, updated, paycheckRepository, dieselRepository, prefs)
             store.clear(chatId)
-            apiClient.sendWithMenu(chatId, reply)
+            if (reply.isNotBlank()) apiClient.sendWithMenu(chatId, reply)
             return
         }
         val kind = when (data) {
@@ -231,9 +239,9 @@ class TelegramFileIngestHandler(
             PaycheckSourceFiles.delete(context, preview.sourceFilePath)
             return
         }
-        val reply = writer.save(kind, preview, paycheckRepository, dieselRepository, prefs)
+        val reply = writer.save(kind, chatId, preview, paycheckRepository, dieselRepository, prefs)
         store.clear(chatId)
-        apiClient.sendWithMenu(chatId, reply)
+        if (reply.isNotBlank()) apiClient.sendWithMenu(chatId, reply)
     }
 
     /**
@@ -256,13 +264,20 @@ class TelegramFileIngestHandler(
         messageDateSeconds: Long?,
         loadRepository: LoadRepository,
     ) {
-        val reply = messageParser.telegramLoadHandler(loadRepository).handleLoads(
-            loads = loads,
-            rawMessage = rawMessage,
-            messageDateSeconds = messageDateSeconds,
-        )
-        apiClient.sendWithMenu(chatId, reply)
+        // Same Trip ID with different fields: ask Replace / Keep old instead of replacing silently.
+        val split = TelegramReplaceConfirm(context, apiClient).split(chatId, loads, loadRepository, replacePrefs())
+        if (split.ready.isNotEmpty()) {
+            val reply = messageParser.telegramLoadHandler(loadRepository).handleLoads(
+                loads = split.ready,
+                rawMessage = rawMessage,
+                messageDateSeconds = messageDateSeconds,
+            )
+            if (reply.isNotBlank()) apiClient.sendWithMenu(chatId, reply)
+        }
     }
+
+    private fun replacePrefs(): SharedPreferences =
+        context.getSharedPreferences("telegram_replace_confirm", Context.MODE_PRIVATE)
 
     private fun loadFromPreview(preview: ReceiptPreview, referenceMillis: Long): Load? {
         val rate = preview.amount?.takeIf { it > 0 } ?: return null
@@ -435,8 +450,8 @@ class TelegramFileIngestHandler(
             savePickedLoad(chatId, updated, loadRepository)
             return true
         }
-        val reply = writer.save(updated.kind, updated, paycheckRepository, dieselRepository, prefs)
-        apiClient.sendWithMenu(chatId, reply)
+        val reply = writer.save(updated.kind, chatId, updated, paycheckRepository, dieselRepository, prefs)
+        if (reply.isNotBlank()) apiClient.sendWithMenu(chatId, reply)
         return true
     }
 

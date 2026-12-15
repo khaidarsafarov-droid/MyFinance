@@ -76,6 +76,7 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
     val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
     var online by remember { mutableStateOf(true) }
     var lastCheckMs by remember { mutableStateOf(0L) }
+    var keyRejected by remember { mutableStateOf(false) }
 
     // Facts, re-read on every resume and every 10 s while the screen is in front.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -89,6 +90,10 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
                 }
                 online = TelegramBotPoller.hasNetwork(context)
                 lastCheckMs = withContext(Dispatchers.IO) { lastPollSuccessMs(context) }
+                keyRejected = withContext(Dispatchers.IO) {
+                    val token = runCatching { tokenStore.getToken() }.getOrDefault("")
+                    com.truckerload.sync.telegram.TelegramTokenHealth.isRejected(context, token)
+                }
                 delay(STATUS_REFRESH_MS)
             }
         }
@@ -98,6 +103,7 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
         hasToken = hasToken,
         chatLinked = pairedChatId != null,
         online = online,
+        keyRejected = keyRejected,
     )
 
     if (showTokenDialog) {
@@ -106,6 +112,7 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
             onSaved = {
                 hasToken = true
                 tokenRevision += 1
+                keyRejected = false
                 showTokenDialog = false
                 statusMessage = context.getString(R.string.settings_telegram_saved)
             },
@@ -150,12 +157,19 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
                             testing = false
                             statusMessage = when {
                                 health.ok -> {
+                                    com.truckerload.sync.telegram.TelegramTokenHealth.clear(context)
+                                    keyRejected = false
                                     TelegramBotPoller.stop(context)
                                     TelegramBotPoller.start(context)
                                     context.getString(R.string.settings_telegram_ok, health.username.orEmpty())
                                 }
 
-                                health.isUnauthorized -> context.getString(R.string.settings_telegram_invalid)
+                                health.isUnauthorized -> {
+                                    com.truckerload.sync.telegram.TelegramTokenHealth.reportUnauthorized(token)
+                                    keyRejected = true
+                                    TelegramBotPoller.stop(context)
+                                    context.getString(R.string.settings_telegram_key_rejected)
+                                }
 
                                 else -> context.getString(R.string.settings_telegram_bot_unreachable)
                             }
@@ -173,8 +187,15 @@ fun TelegramSettingsSection(initiallyDelayExpanded: Boolean = false) {
                 } else {
                     OutlinedButton(onClick = onTest, enabled = !testing, modifier = half, content = testLabel)
                 }
-                OutlinedButton(onClick = { showTokenDialog = true }, modifier = half) {
-                    Text(stringResource(R.string.settings_telegram_change_token))
+                // A rejected key: pasting a new one from @BotFather is the main action.
+                if (keyRejected) {
+                    Button(onClick = { showTokenDialog = true }, modifier = half) {
+                        Text(stringResource(R.string.settings_telegram_paste_new_token))
+                    }
+                } else {
+                    OutlinedButton(onClick = { showTokenDialog = true }, modifier = half) {
+                        Text(stringResource(R.string.settings_telegram_change_token))
+                    }
                 }
             }
             TelegramPairingBlock(onStatus = { statusMessage = it }, tokenRevision = tokenRevision)

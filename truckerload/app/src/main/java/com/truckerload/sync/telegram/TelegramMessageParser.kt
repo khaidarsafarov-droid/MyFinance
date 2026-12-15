@@ -9,6 +9,7 @@ import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.local.DeletedLoadLookupImpl
 import com.truckerload.data.repository.RoomLoadStore
 import com.truckerload.data.preferences.SettingsDataStore
+import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.remote.TelegramApi
 import com.truckerload.data.remote.TelegramUpdate
 import com.truckerload.data.repository.DieselRepository
@@ -19,6 +20,7 @@ import com.truckerload.domain.import.usecase.ImportLoadsUseCase
 import com.truckerload.domain.ingest.DocumentBytesDecoder
 import com.truckerload.domain.model.Diesel
 import com.truckerload.domain.model.Paycheck
+import com.truckerload.domain.model.PaycheckParseResult
 import com.truckerload.domain.parser.LoadParsingEngine
 import com.truckerload.domain.parser.LoadProcessor
 import com.truckerload.domain.parser.ParseInput
@@ -210,6 +212,34 @@ class TelegramMessageParser(
         }
     }
 
+    /** Chat of the replay being imported, so a duplicate paycheck can offer "Save anyway" there. */
+    private var replayChatId: String? = null
+
+    /** Duplicate week: offer "Save anyway" when the chat is known; returns the reply text (empty if offered). */
+    private suspend fun offerPaycheckSaveAnyway(
+        weekNumber: Int,
+        r: PaycheckParseResult,
+        text: String,
+        messageDateSeconds: Long?,
+    ): String {
+        val chatId = replayChatId ?: return context.getString(R.string.sync_paycheck_exists, weekNumber)
+        val api = TelegramApiClient.create(context, TelegramTokenStore(context).getToken())
+        TelegramPaycheckDuplicate(context, api).offer(
+            chatId = chatId,
+            weekNumber = weekNumber,
+            pending = PendingPaycheck(
+                netAmount = r.netAmount,
+                grossAmount = r.grossAmount,
+                driverName = r.driverName,
+                weekStartDateHint = r.weekStartDate,
+                messageDateSeconds = messageDateSeconds,
+                rawText = text,
+            ),
+            prefs = context.getSharedPreferences("telegram_replace_confirm", android.content.Context.MODE_PRIVATE),
+        )
+        return ""
+    }
+
     suspend fun processMessage(
         text: String,
         messageDateSeconds: Long?,
@@ -217,7 +247,9 @@ class TelegramMessageParser(
         paycheckRepository: PaycheckRepository,
         dieselRepository: DieselRepository,
         prefs: SharedPreferences,
+        chatId: String? = null,
     ): String {
+        replayChatId = chatId
         if (!PaycheckTextParser.looksLikePaycheck(text)) {
             LoadParsingEngine.parse(
                 ParseInput.TelegramMessage(
@@ -251,7 +283,7 @@ class TelegramMessageParser(
                     TelegramJournalIngest.PaycheckOutcome.InvalidAmount ->
                         context.getString(R.string.sync_paycheck_not_found)
                     is TelegramJournalIngest.PaycheckOutcome.AlreadyExists ->
-                        context.getString(R.string.sync_paycheck_exists, outcome.weekNumber)
+                        offerPaycheckSaveAnyway(outcome.weekNumber, r, text, messageDateSeconds)
                     is TelegramJournalIngest.PaycheckOutcome.Inserted ->
                         context.getString(
                             R.string.sync_last_paycheck,

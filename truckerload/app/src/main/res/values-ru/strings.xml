@@ -1070,6 +1070,8 @@
     <string name="settings_telegram_ok">✅ Бот @%1$s — ключ рабочий</string>
     <string name="settings_telegram_invalid">Ключ не подошёл. Скопируйте его ещё раз целиком у @BotFather и попробуйте снова.</string>
     <string name="settings_telegram_add_bot">Добавить бота</string>
+    <string name="settings_telegram_key_rejected">Telegram отклонил ключ. Вставьте новый токен от @BotFather.</string>
+    <string name="settings_telegram_paste_new_token">Вставить новый токен</string>
     <string name="settings_telegram_change_token">Изменить</string>
     <string name="settings_telegram_dialog_title">Ключ Telegram-бота</string>
     <string name="settings_telegram_dialog_hint">Вставьте ключ от @BotFather. TruckoRig сам задаст боту имя и иконку.</string>
@@ -1103,18 +1105,18 @@
     <string name="telegram_onboarding_paired_done">Готово! Чат привязан — теперь можно присылать грузы боту.</string>
     <string name="telegram_onboarding_done">Готово</string>
     <string name="settings_telegram_status_not_connected">Бот не подключён</string>
-    <string name="settings_telegram_delay_note">Бот на телефоне: при открытом TruckoRig — за пару секунд, в фоне обычно до 2–3 мин. Когда телефон спит — дольше.</string>
+    <string name="settings_telegram_delay_note">Пока TruckoRig открыт, бот отвечает за пару секунд. Когда приложение закрыто, Android проверяет Telegram в фоне, но телефон может откладывать эти проверки (Telegram хранит сообщения до 24 ч).</string>
     <string name="settings_telegram_delay_link">Почему бывает задержка?</string>
-    <string name="settings_telegram_delay_details">Бот работает на телефоне (нужен Premium), без сервера. Пока TruckoRig открыт и 2 мин после — ответ за секунды, в фоне обычно до 2–3 мин. В экономии батареи или когда телефон спит без зарядки — дольше. Без интернета Telegram хранит сообщения до 24 ч. Если ответа долго нет — просто откройте TruckoRig.</string>
+    <string name="settings_telegram_delay_details">Бот работает на телефоне (нужен Premium), без сервера. Пока TruckoRig открыт и 2 мин после — ответ за секунды. Когда приложение закрыто, Android проверяет Telegram в фоне, но экономия батареи или спящий телефон могут отложить проверку. Без интернета Telegram хранит сообщения до 24 ч. Если ответа долго нет — просто откройте TruckoRig.</string>
     <string name="settings_telegram_state_premium">Нужен Premium</string>
     <string name="settings_telegram_state_chat">Чат не привязан — нажмите «Старт» в боте</string>
     <string name="settings_telegram_state_offline">Нет интернета — подхватит, когда появится сеть</string>
     <string name="settings_telegram_state_online">На связи</string>
     <string name="settings_telegram_last_check">Последняя проверка: %1$s</string>
     <string name="settings_telegram_last_check_never">Последняя проверка: ещё не было</string>
-    <string name="telegram_onboarding_paired_delay">В открытом TruckoRig бот отвечает за секунды, в фоне обычно до 2–3 мин.</string>
-    <string name="telegram_bot_short_description">Личный бот TruckoRig на вашем телефоне. В фоне обычно отвечает до 2–3 мин; если долго молчит — откройте TruckoRig.</string>
-    <string name="telegram_bot_description">Разбирает rate confirmation, платёжки и чеки за топливо прямо на вашем телефоне — без сервера. Пока TruckoRig открыт, отвечает за секунды; в фоне обычно до 2–3 мин (в спящем режиме дольше).</string>
+    <string name="telegram_onboarding_paired_delay">Пока TruckoRig открыт, бот отвечает за пару секунд. Когда приложение закрыто, телефон может откладывать фоновые проверки (Telegram хранит сообщения до 24 ч).</string>
+    <string name="telegram_bot_short_description">Личный бот TruckoRig. При закрытом приложении фоновые проверки могут задерживаться; если молчит — откройте TruckoRig.</string>
+    <string name="telegram_bot_description">Разбирает rate confirmation, платёжки и чеки за топливо прямо на вашем телефоне — без сервера. Пока TruckoRig открыт, отвечает за секунды. Когда приложение закрыто, телефон может откладывать фоновые проверки (Telegram хранит сообщения до 24 ч).</string>
     <string name="settings_telegram_secure_storage_error">Не удалось безопасно сохранить ключ на этом телефоне. Перезапустите приложение и попробуйте снова.</string>
     <string name="settings_telegram_bot_loading">Загружаем данные бота…</string>
     <string name="settings_telegram_bot_unreachable">Не удалось связаться с Telegram. Проверьте интернет и попробуйте снова.</string>
@@ -1205,6 +1207,7 @@
     <string name="sync_import_error_generic">Не удалось импортировать. Попробуйте ещё раз или отправьте другой файл.</string>
     <string name="sync_update_skipped_error">Сообщение пропущено из‑за внутренней ошибки. Пришлите его ещё раз.</string>
     <string name="sync_chat_not_authorized">Этот бот уже привязан к другому чату. Отвяжите его в TruckoRig → Настройки → Telegram-бот.</string>
+    <string name="sync_chat_pair_invalid_code">Код привязки отсутствует или неверный. Откройте TruckoRig → Настройки → Telegram-бот и нажмите «Открыть бота и привязать».</string>
     <string name="sync_chat_pair_required">Чтобы привязать этот чат, нажмите «Запустить» в Telegram или отправьте /start.</string>
     <string name="settings_telegram_open_bot">Открыть бота и привязать</string>
     <string name="settings_telegram_pair_hint">Чат ещё не привязан. Нажмите кнопку ниже и в Telegram нажмите «Запустить» (или отправьте /start %1$s).</string>
@@ -1216,11 +1219,31 @@
     <string name="backup_restore_unbound_confirm">Заменить журнал</string>
     <string name="backup_restore_too_large">Файл слишком большой для восстановления на устройстве.</string>
     <string name="sync_unpaired_replayed">Импортировано сообщений, сохранённых до привязки чата: %1$d.</string>
-    <string name="sync_welcome">🚛 Добро пожаловать в TruckoRig!\n\nПришлите rate confirmation откуда угодно: WhatsApp, почта, Amazon Relay или PDF. Скопируйте текст или перешлите файл в этот чат.\nТакже: платёжка (Grand Total) или чек за топливо (Total / gallons).\n\nБот работает прямо на вашем телефоне, без сервера. Пока TruckoRig открыт — отвечает за пару секунд, в фоне обычно до 2–3 мин. Если телефон долго спит или включена экономия батареи, ответ придёт позже (Telegram хранит сообщения до 24 ч). Нужен ответ сразу — просто откройте TruckoRig.\n\n/help · /status · /import · /cancel</string>
-    <string name="sync_help">📋 Как пользоваться ботом TruckoRig\n\nПришлите rate confirmation из любого приложения — WhatsApp, почта, Amazon Relay или PDF. Telegram здесь только чат с ботом.\n\n1. Понятный груз сохраняется автоматически. В ответе будут рейс, ставка, мили и города.\n2. Платёжка или чек за топливо просят подтвердить сумму. Нажмите кнопку или напишите число.\n3. Если нет ставки или города, бот покажет, что уже нашёл, и подождёт недостающее.\n\n/status — сколько записей в приложении\n/stats — эта неделя\n/import — массовый импорт\n/restore — заново загрузить сообщения, которые бот уже сохранил\n/dedup — удалить дубликаты\n/cancel — остановить импорт, восстановление или вопрос\n/undo — удалить последний груз, который сохранил этот чат\n/rate 2500 — исправить ставку этого груза\n/teach — запомнить подписи номера груза и ставки у брокера\n\nБот работает на телефоне: при открытом TruckoRig отвечает за секунды, в фоне обычно до 2–3 мин. В экономии батареи или спящем режиме — дольше; если ответа долго нет, откройте приложение. Telegram хранит сообщения до 24 ч.</string>
-    <string name="sync_status">📊 Статус TruckoRig:\n• Грузов: %1$d\n• Зарплат: %2$d\n• Дизель: %3$d\n\nБот на связи. В открытом приложении отвечает за секунды, в фоне обычно до 2–3 мин. Перешлите новые данные — бот добавит их в приложение.</string>
-    <string name="sync_help_load">📦 Груз:\nСкопируйте rate confirmation из любого приложения — WhatsApp, почта, Amazon Relay — или пришлите фото, PDF или DOCX.\nПонятный груз сохраняется сразу. Если нет ставки или города, бот спросит только это.</string>
-    <string name="sync_help_pay">💰 Зарплата / дизель / DEF:\nПришлите фото или файл стейтмента. Бот покажет сумму и другие цифры с документа. Если взял не ту — нажмите другую или напишите свою, например 4040.30.</string>
+    <string name="sync_welcome">🚛 Добро пожаловать в TruckoRig!
+Пришлите сюда rate confirmation (текст, скриншот или PDF), чтобы записать груз.
+Пока TruckoRig открыт, бот отвечает за пару секунд. Когда приложение закрыто, телефон может откладывать фоновые проверки (Telegram хранит сообщения до 24 ч).
+Все команды — /help.</string>
+    <string name="sync_help">📋 Команды бота TruckoRig
+
+Пришлите rate confirmation, платёжку или чек за топливо (текст, скриншот или PDF), и бот сохранит.
+
+/status — сколько записей в приложении
+/stats — эта неделя
+/load — как записать груз
+/paycheck — как записать зарплату
+/undo — удалить последний груз, который сохранил этот чат
+/rate 2500 — исправить ставку этого груза
+/export — прислать все грузы файлом CSV
+/import — массовый импорт
+/dedup — удалить дубликаты
+/cancel — остановить импорт, восстановление или вопрос
+
+Пока TruckoRig открыт, бот отвечает за пару секунд. Когда приложение закрыто, телефон может откладывать фоновые проверки (Telegram хранит сообщения до 24 ч).</string>
+    <string name="sync_status">📊 Статус TruckoRig:\n• Грузов: %1$d\n• Зарплат: %2$d\n• Дизель: %3$d\n\nБот на связи. Пока TruckoRig открыт, бот отвечает за пару секунд. Когда приложение закрыто, телефон может откладывать фоновые проверки (Telegram хранит сообщения до 24 ч). Перешлите новые данные — бот добавит их в приложение.</string>
+    <string name="sync_export_no_loads">Пока нет грузов для экспорта.</string>
+    <string name="sync_export_failed">Не удалось отправить экспорт. Попробуйте /export ещё раз.</string>
+    <string name="sync_help_load">📦 Перешлите сюда rate confirmation (текст, скриншот или PDF), чтобы записать груз.</string>
+    <string name="sync_help_pay">💰 Пришлите сюда зарплату, платёжку или чек за топливо (фото, скриншот или PDF), чтобы записать.</string>
     <string name="sync_no_new_data">🔄 Связь установлена, но новых данных для синхронизации не обнаружено.</string>
     <string name="sync_paycheck_not_found">🔄 Синхронизация прошла успешно. Новых данных о зарплате не обнаружено (сумма пуста).</string>
     <string name="sync_paycheck_exists">Зарплата за неделю %1$d уже есть в журнале. Отправьте новую, чтобы добавить ещё одну.</string>
@@ -1269,7 +1292,7 @@
     <string name="sync_teach_ask_rate">Пришлите итоговую ставку точно как в тексте, например 2500.00.</string>
     <string name="sync_teach_saved">Сохранил. В следующий раз документ с «%1$s» и «%2$s» читается по этим подписям. Amazon Relay и известные брокеры по-прежнему первые.</string>
     <string name="sync_teach_miss">Не нашёл это в тексте. Пришлите ещё раз, как напечатано.</string>
-    <string name="sync_receipt_empty_ocr">Не удалось прочитать текст из файла. Пришлите чёткий скриншот или текст груза либо введите вручную в приложении.</string>
+    <string name="sync_receipt_empty_ocr">❓ Не удалось прочитать это как груз. Пришлите чёткий скриншот или текст груза либо введите вручную в приложении.</string>
     <string name="sync_parse_failed">❓ Не удалось распознать как груз, зарплату или дизель. Отправьте текст с Trip ID / Grand Total / fuel Total. /help — подсказка.</string>
     <string name="sync_restore_manual_prompt">🔄 Отправьте старые сообщения с грузами (по одному или несколько).\n\nДля выхода: /cancel</string>
     <string name="sync_restore_manual_added">✅ Груз #%1$s добавлен: %2$.0f миль за $%3$s</string>
@@ -1960,4 +1983,11 @@
     <string name="home_calendar_range_pick_end">Выберите последний день</string>
     <string name="home_calendar_range_apply">Применить</string>
     <string name="home_empty_date_range">Нет грузов за этот период</string>
+    <string name="sync_replace_confirm">⚠️ Груз %1$s уже есть в журнале, но данные отличаются. Заменить его новым?</string>
+    <string name="sync_replace_btn_replace">Заменить</string>
+    <string name="sync_replace_btn_keep">Оставить старый</string>
+    <string name="sync_replace_kept">Старый груз %1$s оставлен. Ничего не изменено.</string>
+    <string name="sync_replace_expired">Этот вопрос устарел. Пришлите документ ещё раз.</string>
+    <string name="sync_paycheck_save_anyway">Всё равно сохранить</string>
+    <string name="sync_edited_message_hint">✏️ Я не применяю правки к уже отправленному сообщению. Пришлите исправленный груз или документ ещё раз новым сообщением.</string>
 </resources>

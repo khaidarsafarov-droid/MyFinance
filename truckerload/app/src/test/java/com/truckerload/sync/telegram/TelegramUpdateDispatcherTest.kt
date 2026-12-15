@@ -42,7 +42,6 @@ class TelegramUpdateDispatcherTest {
         context = RuntimeEnvironment.getApplication()
         prefs = context.getSharedPreferences("dispatcher-test", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
-        TelegramPairWindow.close(context)
         runBlocking { SettingsDataStore(context).clearTelegramChatId() }
         apiClient = mock()
         dispatcher = TelegramUpdateDispatcher(context, apiClient, TelegramMessageParser(context))
@@ -85,7 +84,6 @@ class TelegramUpdateDispatcherTest {
     fun wrongStartCodeDoesNotPairEvenInsideTheWindow() = runBlocking {
         val store = SettingsDataStore(context)
         val code = store.getOrCreateTelegramPairingCode()
-        TelegramPairWindow.open(context)
         send(text("777", "/start NOT-THE-CODE"))
         org.junit.Assert.assertNull(store.getTelegramChatIdOnce())
         org.junit.Assert.assertTrue(store.consumeTelegramPairingCode(code))
@@ -107,10 +105,12 @@ class TelegramUpdateDispatcherTest {
     }
 
     @Test
-    fun bareStartInsideTheWindowBinds() = runBlocking {
-        TelegramPairWindow.open(context)
+    fun bareStartNeverBinds() = runBlocking {
+        SettingsDataStore(context).getOrCreateTelegramPairingCode()
         send(text("777", "/start"))
-        org.junit.Assert.assertEquals(777L, SettingsDataStore(context).getTelegramChatIdOnce())
+        org.junit.Assert.assertNull(SettingsDataStore(context).getTelegramChatIdOnce())
+        verify(apiClient).sendMessage("777", context.getString(R.string.sync_chat_pair_invalid_code))
+        Unit
     }
 
     @Test

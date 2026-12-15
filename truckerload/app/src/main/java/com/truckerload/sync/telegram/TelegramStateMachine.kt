@@ -27,4 +27,6 @@ data class TelegramSyncRunResult(
     val processedUpdates: Int,
     val nextDelaySeconds: Long,
     val error: String? = null,
+    /** Set when getUpdates answered 429 and [nextDelaySeconds] is its retry_after. */
+    val retryAfterHonored: Boolean = false,
 )

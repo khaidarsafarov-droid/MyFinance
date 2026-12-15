@@ -51,7 +51,7 @@ class TelegramBatteryPolicyTest {
         assertTrue(pollerBranch.contains("return Result.success()"))
         val tail = doWork.substringAfter("?.let { return it }")
         assertTrue(tail.contains("if (!TelegramBotPoller.isRunning())"))
-        assertTrue(tail.contains("enqueueFollowUp(applicationContext, hadUpdates = hadUpdates)"))
+        assertTrue(tail.contains("enqueueFollowUp(applicationContext, hadUpdates = hadUpdates"))
     }
 
     @Test

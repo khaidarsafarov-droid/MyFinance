@@ -35,7 +35,6 @@ import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.remote.TelegramBotHealth
 import com.truckerload.data.remote.TelegramBotTokenFingerprint
 import com.truckerload.presentation.theme.LocalTruckColors
-import com.truckerload.sync.telegram.TelegramPairWindow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -128,7 +127,6 @@ internal fun TelegramPairingPrompt(
     when {
         lookup == BotLookup.READY && botUsername != null && code != null -> Button(
             onClick = {
-                TelegramPairWindow.open(context)
                 val link = Uri.parse("https://t.me/$botUsername?start=$code")
                 runCatching {
                     context.startActivity(
