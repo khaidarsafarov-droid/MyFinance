@@ -3242,33 +3242,33 @@
     </file>
     <file name="src/main/java/com/truckerload/sync/telegram/TelegramMessageParser.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="59" column="9" source="standard:function-signature" />
-        <error line="60" column="9" source="standard:function-signature" />
-        <error line="60" column="34" source="standard:function-signature" />
-        <error line="84" column="9" source="standard:function-signature" />
-        <error line="85" column="9" source="standard:function-signature" />
-        <error line="85" column="34" source="standard:function-signature" />
-        <error line="123" column="47" source="standard:function-signature" />
-        <error line="129" column="83" source="standard:function-signature" />
-        <error line="190" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="191" column="45" source="standard:trailing-comma-on-declaration-site" />
-        <error line="196" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="228" column="1" source="standard:indent" />
-        <error line="229" column="1" source="standard:indent" />
-        <error line="230" column="1" source="standard:indent" />
-        <error line="231" column="1" source="standard:indent" />
-        <error line="232" column="1" source="standard:indent" />
-        <error line="233" column="1" source="standard:indent" />
-        <error line="234" column="1" source="standard:indent" />
-        <error line="235" column="1" source="standard:indent" />
-        <error line="253" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="255" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="280" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="282" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="295" column="9" source="standard:function-signature" />
-        <error line="296" column="9" source="standard:function-signature" />
-        <error line="297" column="9" source="standard:function-signature" />
-        <error line="297" column="40" source="standard:function-signature" />
+        <error line="61" column="9" source="standard:function-signature" />
+        <error line="62" column="9" source="standard:function-signature" />
+        <error line="62" column="34" source="standard:function-signature" />
+        <error line="86" column="9" source="standard:function-signature" />
+        <error line="87" column="9" source="standard:function-signature" />
+        <error line="87" column="34" source="standard:function-signature" />
+        <error line="125" column="47" source="standard:function-signature" />
+        <error line="131" column="83" source="standard:function-signature" />
+        <error line="192" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="193" column="45" source="standard:trailing-comma-on-declaration-site" />
+        <error line="198" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="261" column="1" source="standard:indent" />
+        <error line="262" column="1" source="standard:indent" />
+        <error line="263" column="1" source="standard:indent" />
+        <error line="264" column="1" source="standard:indent" />
+        <error line="265" column="1" source="standard:indent" />
+        <error line="266" column="1" source="standard:indent" />
+        <error line="267" column="1" source="standard:indent" />
+        <error line="268" column="1" source="standard:indent" />
+        <error line="286" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="288" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="313" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="315" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="328" column="9" source="standard:function-signature" />
+        <error line="329" column="9" source="standard:function-signature" />
+        <error line="330" column="9" source="standard:function-signature" />
+        <error line="330" column="40" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/telegram/TelegramRatePartAsk.kt">
         <error line="17" column="5" source="standard:class-signature" />
