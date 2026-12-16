@@ -52,9 +52,7 @@ class OnboardingGateViewModel @Inject constructor(
 
     fun onSetupCompleted() {
         _needsSetup.value = false
-        // SharedPreferences read is cheap; keep it synchronous so the next frame
-        // already knows whether Telegram onboarding should show (no gate flash).
-        _needsTelegramOnboarding.value = telegramShouldPrompt()
+        viewModelScope.launch { _needsTelegramOnboarding.value = telegramShouldPrompt() }
     }
 
     fun onTelegramOnboardingFinished() {
@@ -90,6 +88,9 @@ class OnboardingGateViewModel @Inject constructor(
         _needsTelegramOnboarding.value = telegramShouldPrompt()
     }
 
-    private fun telegramShouldPrompt(): Boolean = TelegramOnboardingStore(appContext, authStore.currentUserIdOrNull())
-        .shouldPrompt(appContext)
+    /** GB-137 area 3 #12: SecurePreferences off the main thread, keyed by the signed-in user id flow. */
+    private suspend fun telegramShouldPrompt(): Boolean = withContext(Dispatchers.IO) {
+        val userId = authStore.userId.value ?: authStore.currentUserIdOrNull()
+        TelegramOnboardingStore(appContext, userId).shouldPrompt(appContext)
+    }
 }

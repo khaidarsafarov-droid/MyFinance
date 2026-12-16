@@ -2,17 +2,13 @@
 
 package com.truckerload.presentation
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.os.Trace
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -28,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.data.local.DatabaseStartup
@@ -92,7 +87,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         handleIncomingIntent(intent)
         WidgetDataUpdater.updateWidgetData(applicationContext)
-        requestNotificationPermissionIfNeeded()
         enableEdgeToEdge()
         FeedbackManager.init(applicationContext)
 
@@ -129,9 +123,13 @@ class MainActivity : AppCompatActivity() {
                         }
                         session = deps
                         TelegramBotPoller.stopForLogout(applicationContext)
-                        val tokenStore = TelegramTokenStore(applicationContext, activeUserId)
-                        tokenStore.bootstrapFromBuildConfigIfEmpty()
-                        if (tokenStore.hasToken()) {
+                        // GB-137 area 3 #12: SecurePreferences reads stay off the main thread.
+                        val hasToken = withContext(Dispatchers.IO) {
+                            val tokenStore = TelegramTokenStore(applicationContext, activeUserId)
+                            tokenStore.bootstrapFromBuildConfigIfEmpty()
+                            tokenStore.hasToken()
+                        }
+                        if (hasToken) {
                             TelegramBotPoller.start(applicationContext)
                         }
                         sessionReady = true
@@ -298,27 +296,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val granted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == PackageManager.PERMISSION_GRANTED
-        if (granted) return
-        AlertDialog.Builder(this)
-            .setTitle(R.string.notification_permission_rationale_title)
-            .setMessage(R.string.notification_permission_rationale)
-            .setPositiveButton(R.string.notification_permission_continue) { _, _ ->
-                requestPermissions(
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    REQ_POST_NOTIFICATIONS,
-                )
-            }
-            .setNegativeButton(R.string.notification_permission_not_now, null)
-            .setCancelable(true)
-            .show()
-    }
-
     /**
      * One-shot per account: date + inflated-miles repairs.
      * Traced; slow runs (>500ms) reported to Crashlytics as slow_session_repair.
@@ -352,6 +329,5 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_MAINTENANCE_DONE_TASK = "truckerload.maintenance.done_task"
         const val ROUTE_ADD_LOAD = "add_load"
         const val ROUTE_JOURNAL_THIS_WEEK = WidgetDeepLink.ROUTE_JOURNAL_THIS_WEEK
-        private const val REQ_POST_NOTIFICATIONS = 1001
     }
 }
