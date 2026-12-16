@@ -44,7 +44,8 @@ object PaywallCopy {
     }
 
     /** Trial headline while the offer is still loading, and whenever a day trial is on the plan. */
-    fun trialHeadline(loaded: Boolean, timeline: PaywallTimeline?): Boolean = !loaded || timeline != null
+    // GB-137 area 6 #5: no trial promise until Play answers; loading shows the neutral "TruckoRig Premium".
+    fun trialHeadline(loaded: Boolean, timeline: PaywallTimeline?): Boolean = loaded && timeline != null
 
     fun cta(loaded: Boolean, freeTrialPeriod: String?): PaywallCta = when {
         !loaded -> PaywallCta.LOADING

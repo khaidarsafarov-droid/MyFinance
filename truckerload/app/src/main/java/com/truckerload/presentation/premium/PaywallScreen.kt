@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,8 +68,13 @@ fun PremiumGate(
     val status by access.status.collectAsStateWithLifecycle()
     // -1 until the journal answers, so a driver with loads never sees the plain pane flash.
     val loads by rememberJournalLoadCount(initial = -1)
+    val ready by access.readyState.collectAsStateWithLifecycle()
     when {
         status.allows(feature) -> content()
+
+        // GB-137 area 6 #1: the cached subscription is read off the main thread; until then show
+        // nothing rather than flashing the paywall at a paying driver.
+        !ready -> Box(modifier = Modifier.fillMaxSize())
 
         // Locked Premium with a journal: the driver's own numbers stay on screen, blurred and inert.
         // An empty journal has nothing to blur and gets the plain paywall.
@@ -254,7 +260,6 @@ private fun fullSubhead(loaded: Boolean, timeline: PaywallTimeline?): String? =
 @Composable
 private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, background: Color) {
     val brand = LocalBrandPalette.current
-    val access = rememberPremiumAccess()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -272,9 +277,7 @@ private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, backgro
             color = brand.textSecondary,
         )
         PaywallLegalLinks()
-        TextButton(onClick = { access.refresh() }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.premium_restore))
-        }
+        PremiumRestoreButton()
     }
 }
 
@@ -300,9 +303,7 @@ fun PremiumSettingsBanner() {
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
             )
-            TextButton(onClick = { access.refresh() }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.premium_restore))
-            }
+            PremiumRestoreButton()
             PremiumPurchaseButton(modifier = Modifier.fillMaxWidth())
         }
     }
@@ -362,9 +363,19 @@ internal fun PremiumPurchaseButton(
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         val buttonMod = Modifier.fillMaxWidth()
         if (filled) {
-            TlButton(onClick = ::startPurchase, enabled = !buying, modifier = buttonMod) { Text(text) }
+            TlButton(
+                onClick = ::startPurchase,
+                // GB-137 area 6 #5: no purchase until Play has answered with the offer.
+                enabled = !buying && offer.loaded,
+                modifier = buttonMod,
+            ) { Text(text) }
         } else {
-            TextButton(onClick = ::startPurchase, enabled = !buying, modifier = buttonMod) { Text(text) }
+            TextButton(
+                onClick = ::startPurchase,
+                // GB-137 area 6 #5: no purchase until Play has answered with the offer.
+                enabled = !buying && offer.loaded,
+                modifier = buttonMod,
+            ) { Text(text) }
         }
         PendingPurchaseNote()
     }

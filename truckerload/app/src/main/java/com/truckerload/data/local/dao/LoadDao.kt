@@ -158,6 +158,12 @@ interface LoadDao {
     fun getLoadsByWeek(weekNumber: Int, year: Int): Flow<List<LoadEntity>>
 
     @Query(
+        "UPDATE loads SET broker = :broker, pickupWindow = :pickupWindow, " +
+            "deliveryWindow = :deliveryWindow WHERE id = :loadId",
+    )
+    suspend fun updateBookingDetails(loadId: String, broker: String?, pickupWindow: String?, deliveryWindow: String?)
+
+    @Query(
         """
         UPDATE loads SET
             tripId = :tripId,

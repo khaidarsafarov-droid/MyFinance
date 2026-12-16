@@ -1,25 +1,34 @@
 package com.truckerload.domain.notifications
 
 /**
- * Quiet hours. Stored values of 0..23 are legacy clock hours (treated as HH:00);
- * 24..1439 are minutes from midnight, so 22:30 is 1350.
+ * Quiet hours, always handled as minutes from midnight (0..1439), so 22:30 is 1350 and 00:15 is 15.
+ *
+ * Older builds stored clock hours (0..23) under the legacy keys; [fromLegacyStorage] converts those once
+ * when they are read. Current values live under separate minute keys, so 00:00–00:23 is never mistaken
+ * for a whole hour.
  */
 object QuietHours {
     const val MINUTES_PER_HOUR = 60
     const val MINUTES_IN_DAY = 24 * MINUTES_PER_HOUR
     const val DEFAULT_START_HOUR = 22
     const val DEFAULT_END_HOUR = 7
+    const val DEFAULT_START_MINUTES = DEFAULT_START_HOUR * MINUTES_PER_HOUR
+    const val DEFAULT_END_MINUTES = DEFAULT_END_HOUR * MINUTES_PER_HOUR
 
-    fun toMinutes(stored: Int): Int = when {
+    /** Legacy storage and old backups: 0..23 were clock hours, 24..1439 minutes. */
+    fun fromLegacyStorage(stored: Int): Int = when {
         stored in 0..23 -> stored * MINUTES_PER_HOUR
-        else -> stored.coerceIn(0, MINUTES_IN_DAY - 1)
+        else -> normalize(stored)
     }
 
-    fun isActive(nowHourOrMinutes: Int, startHourOrMinutes: Int, endHourOrMinutes: Int, enabled: Boolean): Boolean {
+    fun normalize(minutes: Int): Int = minutes.coerceIn(0, MINUTES_IN_DAY - 1)
+
+    /** All three arguments are minutes from midnight; no hour heuristic is applied. */
+    fun isActive(nowMinutes: Int, startMinutes: Int, endMinutes: Int, enabled: Boolean): Boolean {
         if (!enabled) return false
-        val now = toMinutes(nowHourOrMinutes)
-        val start = toMinutes(startHourOrMinutes)
-        val end = toMinutes(endHourOrMinutes)
+        val now = normalize(nowMinutes)
+        val start = normalize(startMinutes)
+        val end = normalize(endMinutes)
         return when {
             start == end -> true
             start < end -> now in start until end
@@ -27,13 +36,13 @@ object QuietHours {
         }
     }
 
-    fun label(stored: Int): String {
-        val minutes = toMinutes(stored)
+    fun label(minutes: Int): String {
+        val m = normalize(minutes)
         return String.format(
             java.util.Locale.US,
             "%02d:%02d",
-            minutes / MINUTES_PER_HOUR,
-            minutes % MINUTES_PER_HOUR,
+            m / MINUTES_PER_HOUR,
+            m % MINUTES_PER_HOUR,
         )
     }
 }
