@@ -938,7 +938,7 @@
     <string name="settings_green_threshold_error">Entrez un nombre pour le seuil vert</string>
     <string name="settings_rpm_threshold_negative">Les seuils ne peuvent pas être négatifs</string>
     <string name="settings_rpm_threshold_order">Le seuil rouge ne peut pas dépasser le vert</string>
-    <string name="settings_data_title">Exportation et sauvegarde</string>
+    <string name="settings_data_title">Fichier de sauvegarde</string>
     <string name="export_csv">Exporter en CSV</string>
     <string name="settings_sound_title">Sons</string>
     <string name="settings_vibration_title">Vibration</string>

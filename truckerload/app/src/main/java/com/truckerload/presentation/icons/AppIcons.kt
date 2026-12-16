@@ -61,6 +61,7 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
@@ -87,7 +88,7 @@ object AppIcons {
     val ArrowForward = Icons.AutoMirrored.Filled.ArrowForward
     val Assignment = Icons.AutoMirrored.Filled.List
     val AttachFile = Icons.Filled.Add
-    val Backup = Icons.Filled.Refresh
+    val Backup = Icons.Filled.SaveAlt
     val BarChart = Icons.AutoMirrored.Filled.List
     val BrightnessAuto = Icons.Filled.BrightnessAuto
     val Build = Icons.Filled.Build

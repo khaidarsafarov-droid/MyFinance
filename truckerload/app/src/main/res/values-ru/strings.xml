@@ -955,7 +955,7 @@
     <string name="settings_green_threshold_error">Введите число для зелёного порога</string>
     <string name="settings_rpm_threshold_negative">Пороги не могут быть отрицательными</string>
     <string name="settings_rpm_threshold_order">Красный порог не может быть больше зелёного</string>
-    <string name="settings_data_title">Экспорт и копии</string>
+    <string name="settings_data_title">Файл резервной копии</string>
     <string name="export_csv">Экспортировать в CSV</string>
     <string name="settings_sound_title">Звуки</string>
     <string name="settings_vibration_title">Вибрация</string>

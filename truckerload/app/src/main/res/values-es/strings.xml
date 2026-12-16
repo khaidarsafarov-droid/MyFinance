@@ -945,7 +945,7 @@
     <string name="settings_green_threshold_error">Ingresa un número para el umbral verde</string>
     <string name="settings_rpm_threshold_negative">Los umbrales no pueden ser negativos</string>
     <string name="settings_rpm_threshold_order">El umbral rojo no puede ser mayor que el verde</string>
-    <string name="settings_data_title">Exportar y respaldar</string>
+    <string name="settings_data_title">Archivo de copia</string>
     <string name="export_csv">Exportar a CSV</string>
     <string name="settings_sound_title">Sonidos</string>
     <string name="settings_vibration_title">Vibración</string>

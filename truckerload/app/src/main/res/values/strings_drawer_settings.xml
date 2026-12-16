@@ -3,10 +3,10 @@
     <string name="settings_premium_price_unavailable">Couldn\'t load the Google Play price</string>
     <string name="settings_premium_retry">Try again</string>
     <string name="settings_auto_backup_title">Auto backup</string>
-    <string name="settings_auto_backup_on">On</string>
+    <string name="settings_auto_backup_on">On, this phone only</string>
     <string name="settings_auto_backup_off">Off. The app does not keep its own copies.</string>
-    <string name="settings_auto_backup_none">On. No copy yet: one is saved after your next change.</string>
-    <string name="settings_auto_backup_last">On. Last copy: %1$s</string>
+    <string name="settings_auto_backup_none">On, this phone only. No copy yet: one is saved after your next change.</string>
+    <string name="settings_auto_backup_last">On, this phone only. Last copy: %1$s</string>
     <string name="settings_app_lock_title">App lock</string>
     <string name="settings_app_lock_subtitle">Fingerprint, face, or phone PIN when you open TruckoRig</string>
     <string name="settings_app_lock_unavailable_title">Set a screen lock first</string>

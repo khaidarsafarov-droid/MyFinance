@@ -3,10 +3,10 @@
     <string name="settings_premium_price_unavailable">Impossible de charger le prix Google Play</string>
     <string name="settings_premium_retry">Réessayer</string>
     <string name="settings_auto_backup_title">Sauvegarde auto</string>
-    <string name="settings_auto_backup_on">Activée</string>
+    <string name="settings_auto_backup_on">Activée, sur ce téléphone uniquement</string>
     <string name="settings_auto_backup_off">Désactivée. L\'app ne garde pas de copies.</string>
-    <string name="settings_auto_backup_none">Activée. Aucune copie pour l\'instant : elle est créée après votre prochaine modification.</string>
-    <string name="settings_auto_backup_last">Activée. Dernière copie : %1$s</string>
+    <string name="settings_auto_backup_none">Activée, sur ce téléphone uniquement. Aucune copie pour l\'instant : elle est créée après votre prochaine modification.</string>
+    <string name="settings_auto_backup_last">Activée, sur ce téléphone uniquement. Dernière copie : %1$s</string>
     <string name="settings_app_lock_title">Verrouillage de l\'app</string>
     <string name="settings_app_lock_subtitle">Empreinte, visage ou code du téléphone à l\'ouverture de TruckoRig</string>
     <string name="settings_app_lock_unavailable_title">Activez d\'abord un verrouillage d\'écran</string>

@@ -935,7 +935,7 @@
     <string name="settings_green_threshold_error">Enter a number for the green threshold</string>
     <string name="settings_rpm_threshold_negative">Thresholds cannot be negative</string>
     <string name="settings_rpm_threshold_order">Red threshold cannot be greater than green</string>
-    <string name="settings_data_title">Export and backup</string>
+    <string name="settings_data_title">Backup file</string>
     <string name="export_csv">Export to CSV</string>
     <string name="settings_sound_title">Sounds</string>
     <string name="settings_vibration_title">Vibration</string>
