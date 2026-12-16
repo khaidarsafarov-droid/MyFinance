@@ -43,7 +43,7 @@ class AddLoadReviewSupportTest {
         )
         val review = prepared(flags = setOf(ReviewFlag.REVISED))
 
-        val next = state.withReview(review, fallbackDate = "2026-12-16", error = "check")
+        val next = state.withReview(review, today = "2026-12-16", error = "check")
 
         assertEquals(AddLoadInputMode.MANUAL, next.mode)
         assertEquals("2026-12-01", next.manual.date)

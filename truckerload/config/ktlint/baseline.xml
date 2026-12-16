@@ -142,11 +142,11 @@
     <file name="src/main/java/com/truckerload/data/local/LoadMapper.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="17" column="117" source="standard:function-signature" />
-        <error line="103" column="34" source="standard:function-signature" />
-        <error line="117" column="18" source="standard:trailing-comma-on-call-site" />
-        <error line="120" column="48" source="standard:function-signature" />
-        <error line="134" column="18" source="standard:trailing-comma-on-call-site" />
-        <error line="137" column="40" source="standard:function-signature" />
+        <error line="109" column="34" source="standard:function-signature" />
+        <error line="123" column="18" source="standard:trailing-comma-on-call-site" />
+        <error line="126" column="48" source="standard:function-signature" />
+        <error line="140" column="18" source="standard:trailing-comma-on-call-site" />
+        <error line="143" column="40" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/MaintenanceMapper.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -205,25 +205,25 @@
         <error line="140" column="12" source="standard:argument-list-wrapping" />
         <error line="140" column="140" source="standard:max-line-length" />
         <error line="140" column="201" source="standard:argument-list-wrapping" />
-        <error line="192" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="255" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="295" column="9" source="standard:function-signature" />
-        <error line="296" column="9" source="standard:function-signature" />
-        <error line="297" column="9" source="standard:function-signature" />
-        <error line="298" column="9" source="standard:function-signature" />
-        <error line="298" column="25" source="standard:function-signature" />
-        <error line="332" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="351" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="368" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="383" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="403" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="416" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="427" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="439" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="448" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="460" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="472" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="487" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="198" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="261" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="301" column="9" source="standard:function-signature" />
+        <error line="302" column="9" source="standard:function-signature" />
+        <error line="303" column="9" source="standard:function-signature" />
+        <error line="304" column="9" source="standard:function-signature" />
+        <error line="304" column="25" source="standard:function-signature" />
+        <error line="338" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="357" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="374" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="389" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="409" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="422" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="433" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="445" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="454" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="466" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="478" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="493" column="12" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/dao/MediaSyncQueueDao.kt">
         <error line="42" column="9" source="standard:function-signature" />
@@ -668,11 +668,11 @@
         <error line="350" column="9" source="standard:function-signature" />
         <error line="351" column="9" source="standard:function-signature" />
         <error line="351" column="40" source="standard:function-signature" />
-        <error line="528" column="9" source="standard:function-signature" />
         <error line="529" column="9" source="standard:function-signature" />
         <error line="530" column="9" source="standard:function-signature" />
-        <error line="530" column="38" source="standard:function-signature" />
-        <error line="531" column="26" source="standard:function-signature" />
+        <error line="531" column="9" source="standard:function-signature" />
+        <error line="531" column="38" source="standard:function-signature" />
+        <error line="532" column="26" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/LoadRepositorySync.kt">
         <error line="17" column="5" source="standard:class-signature" />
@@ -2389,19 +2389,19 @@
         <error line="38" column="40" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/edit/EditLoadForm.kt">
+        <error line="92" column="9" source="standard:function-signature" />
+        <error line="93" column="9" source="standard:function-signature" />
         <error line="94" column="9" source="standard:function-signature" />
         <error line="95" column="9" source="standard:function-signature" />
-        <error line="96" column="9" source="standard:function-signature" />
-        <error line="97" column="9" source="standard:function-signature" />
-        <error line="97" column="30" source="standard:function-signature" />
-        <error line="98" column="28" source="standard:function-signature" />
+        <error line="95" column="30" source="standard:function-signature" />
+        <error line="96" column="28" source="standard:function-signature" />
+        <error line="114" column="9" source="standard:function-signature" />
+        <error line="115" column="9" source="standard:function-signature" />
         <error line="116" column="9" source="standard:function-signature" />
         <error line="117" column="9" source="standard:function-signature" />
+        <error line="117" column="25" source="standard:function-signature" />
         <error line="118" column="9" source="standard:function-signature" />
-        <error line="119" column="9" source="standard:function-signature" />
-        <error line="119" column="25" source="standard:function-signature" />
-        <error line="120" column="9" source="standard:function-signature" />
-        <error line="120" column="38" source="standard:function-signature" />
+        <error line="118" column="38" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/edit/EditLoadViewModel.kt">
         <error line="2" column="1" source="standard:import-ordering" />

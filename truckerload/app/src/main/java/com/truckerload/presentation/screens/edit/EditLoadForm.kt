@@ -52,15 +52,13 @@ object EditLoadForm {
         return if (metric) MeasurementUnits.formatInput(display) else plainMiles(display)
     }
 
-    /** Blank when the load has no empty miles, so the field shows its label instead of "0". */
-    fun deadheadText(miles: Double, metric: Boolean): String {
-        return if (miles > 0.0) milesText(miles, metric) else ""
-    }
+    /** Blank when the load has no empty miles, so the field shows its label. */
+    fun deadheadText(miles: Double, metric: Boolean): String = if (miles > 0.0) milesText(miles, metric) else ""
 
-    private fun fieldsOk(original: Load, form: EditLoadFormState, metric: Boolean): Boolean =
-        rateOk(original, form.totalRate) &&
-            milesOk(original, form.totalMiles, metric) &&
-            deadheadOk(original, form.deadhead, metric)
+    private fun fieldsOk(original: Load, form: EditLoadFormState, metric: Boolean): Boolean {
+        val distanceOk = milesOk(original, form.totalMiles, metric) && deadheadOk(original, form.deadhead, metric)
+        return rateOk(original, form.totalRate) && distanceOk
+    }
 
     private fun deadheadOk(original: Load, text: String, metric: Boolean): Boolean {
         if (text.isBlank() || text == deadheadText(original.deadheadMiles, metric)) return true

@@ -12,12 +12,8 @@ internal fun needsReview(prepared: PreparedLoadText): Boolean =
     prepared.review.flags.isNotEmpty() || prepared.review.lowConfidence.isNotEmpty()
 
 /** The Manual form filled from [prepared], with the review card and an optional banner message. */
-internal fun AddLoadUiState.withReview(
-    prepared: PreparedLoadText,
-    fallbackDate: String,
-    error: String?,
-): AddLoadUiState {
-    val fields = ManualLoadFields.fromDraft(prepared.draft, manual.date.ifBlank { fallbackDate })
+internal fun AddLoadUiState.withReview(prepared: PreparedLoadText, today: String, error: String?): AddLoadUiState {
+    val fields = ManualLoadFields.fromDraft(prepared.draft, manual.date.ifBlank { today })
     return copy(
         isSaving = false,
         mode = AddLoadInputMode.MANUAL,
