@@ -1998,4 +1998,8 @@
     <string name="edit_penalty_amount">Сумма штрафа</string>
     <string name="edit_penalty_add">Добавить штраф</string>
     <string name="edit_penalty_remove">Удалить штраф %1$s</string>
+    <string name="stop_navigate">Маршрут</string>
+    <string name="stop_copy">Копировать</string>
+    <string name="stop_copied">Стоп скопирован</string>
+    <string name="stop_no_maps_app">Нет приложения карт</string>
 </resources>

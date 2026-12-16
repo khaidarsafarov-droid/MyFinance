@@ -1966,4 +1966,8 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="edit_penalty_amount">Montant de la pénalité</string>
     <string name="edit_penalty_add">Ajouter une pénalité</string>
     <string name="edit_penalty_remove">Supprimer la pénalité %1$s</string>
+    <string name="stop_navigate">Itinéraire</string>
+    <string name="stop_copy">Copier</string>
+    <string name="stop_copied">Arrêt copié</string>
+    <string name="stop_no_maps_app">Aucune app de cartes</string>
 </resources>

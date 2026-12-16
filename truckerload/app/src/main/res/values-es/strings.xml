@@ -1973,4 +1973,8 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="edit_penalty_amount">Importe de la penalización</string>
     <string name="edit_penalty_add">Añadir penalización</string>
     <string name="edit_penalty_remove">Quitar penalización %1$s</string>
+    <string name="stop_navigate">Navegar</string>
+    <string name="stop_copy">Copiar</string>
+    <string name="stop_copied">Parada copiada</string>
+    <string name="stop_no_maps_app">No hay app de mapas</string>
 </resources>

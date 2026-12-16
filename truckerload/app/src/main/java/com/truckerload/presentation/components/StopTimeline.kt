@@ -56,6 +56,7 @@ private fun StopTimelineEntry(stop: Stop, unspecified: String) {
             style = MaterialTheme.typography.labelMedium,
         )
         StopAddressLines(stop = stop, unspecified = unspecified)
+        StopActionsRow(stop)
     }
 }
 

@@ -1952,4 +1952,8 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="edit_penalty_amount">Penalty amount</string>
     <string name="edit_penalty_add">Add penalty</string>
     <string name="edit_penalty_remove">Remove penalty %1$s</string>
+    <string name="stop_navigate">Navigate</string>
+    <string name="stop_copy">Copy</string>
+    <string name="stop_copied">Stop copied</string>
+    <string name="stop_no_maps_app">No maps app found</string>
 </resources>
