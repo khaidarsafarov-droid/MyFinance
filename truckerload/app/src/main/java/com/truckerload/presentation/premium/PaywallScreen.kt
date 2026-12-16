@@ -72,7 +72,7 @@ fun PremiumGate(
 
         // Locked Premium with a journal: the driver's own numbers stay on screen, blurred and inert.
         // An empty journal has nothing to blur and gets the plain paywall.
-        blurTeaser && loads != 0 -> PremiumBlurTeaser(feature = feature, onBack = onBack, content = content)
+        blurTeaser && loads != 0 -> PremiumBlurTeaser(feature, loads = loads, onBack = onBack, content = content)
 
         else -> PaywallScreen(feature = feature, onBack = onBack)
     }

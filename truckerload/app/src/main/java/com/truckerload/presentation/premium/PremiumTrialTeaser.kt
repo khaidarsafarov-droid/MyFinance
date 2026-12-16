@@ -47,11 +47,12 @@ import kotlinx.coroutines.withContext
  * The real screen, blurred and untouchable, with one gold card on top: «Посчитано по вашим
  * N грузам — открыть в Premium». Nothing is hidden from the driver's data elsewhere; the
  * journal stays free. Before Android 12 (no blur) a denser scrim hides the numbers.
+ * [loads] comes from the gate's own count, so a second Room subscription can't flash the fallback (6#11).
  */
 @Composable
-fun PremiumBlurTeaser(feature: PremiumFeature, onBack: () -> Unit, content: @Composable () -> Unit) {
+fun PremiumBlurTeaser(feature: PremiumFeature, loads: Int, onBack: () -> Unit, content: @Composable () -> Unit) {
     val brand = LocalBrandPalette.current
-    val counts by rememberJournalLoadCount()
+    val counts = loads.coerceAtLeast(0)
     var paywall by remember { mutableStateOf(false) }
     val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     Box(modifier = Modifier.fillMaxSize()) {
