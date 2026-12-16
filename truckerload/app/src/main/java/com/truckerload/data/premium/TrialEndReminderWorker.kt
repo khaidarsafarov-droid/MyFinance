@@ -66,7 +66,7 @@ class TrialEndReminderWorker @AssistedInject constructor(
         val quietDelay = settingsDataStore.quietDelayMillis()
         if (quietDelay != null) {
             // Quiet hours: ring when they end instead of waking the driver (7#9).
-            enqueue(app, now + quietDelay, now, ExistingWorkPolicy.APPEND_OR_REPLACE)
+            enqueueAfter(app, quietDelay)
             return Result.success()
         }
         postNotification(app, state.trialEndMillis, state.formattedPrice)
@@ -90,12 +90,7 @@ class TrialEndReminderWorker @AssistedInject constructor(
             ) == PackageManager.PERMISSION_GRANTED
         }
 
-        fun enqueue(
-            context: Context,
-            triggerAtMillis: Long,
-            nowMillis: Long,
-            policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE,
-        ) {
+        fun enqueue(context: Context, triggerAtMillis: Long, nowMillis: Long) {
             val delay = (triggerAtMillis - nowMillis).coerceAtLeast(0L)
             val request = OneTimeWorkRequestBuilder<TrialEndReminderWorker>()
                 .setInitialDelay(delay, TimeUnit.MILLISECONDS)
@@ -103,9 +98,18 @@ class TrialEndReminderWorker @AssistedInject constructor(
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 WORK_NAME,
-                policy,
+                ExistingWorkPolicy.REPLACE,
                 request,
             )
+        }
+
+        /** Re-runs this reminder after [delayMillis] from inside the running worker (quiet hours). */
+        private fun enqueueAfter(context: Context, delayMillis: Long) {
+            val request = OneTimeWorkRequestBuilder<TrialEndReminderWorker>()
+                .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
+                .addTag(WORK_NAME)
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
         }
 
         fun cancel(context: Context) {

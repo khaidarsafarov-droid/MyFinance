@@ -38,7 +38,7 @@ fun rememberNotificationPermissionAsk(): () -> Unit {
             body = stringResource(R.string.notification_permission_rationale),
             onContinue = {
                 show = false
-                if (NotificationPermissionAsk.canRequest(context)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && NotificationPermissionAsk.canRequest(context)) {
                     launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
                     openAppNotificationSettings(context)
