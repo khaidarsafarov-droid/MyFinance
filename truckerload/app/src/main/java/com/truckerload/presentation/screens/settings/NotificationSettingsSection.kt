@@ -183,7 +183,7 @@ private fun QuietTimeRow(label: String, stored: Int, onChange: (Int) -> Unit) {
     val is24Hour = DateFormat.is24HourFormat(context)
     val locale = LocalLocale.current.platformLocale
     var showPicker by remember { mutableStateOf(false) }
-    val minutes = QuietHours.toMinutes(stored)
+    val minutes = QuietHours.normalize(stored)
     val clock = LoadAlarmTimeFormat.formatMinutes(minutes, is24Hour, locale)
     Row(
         modifier = Modifier

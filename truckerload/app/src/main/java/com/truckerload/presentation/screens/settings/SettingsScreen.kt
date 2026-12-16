@@ -130,7 +130,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val is24Hour = DateFormat.is24HourFormat(context)
     val quietClock: (Int) -> String = { stored ->
-        LoadAlarmTimeFormat.formatMinutes(QuietHours.toMinutes(stored), is24Hour, locale)
+        LoadAlarmTimeFormat.formatMinutes(QuietHours.normalize(stored), is24Hour, locale)
     }
     val quietValue = if (quietHoursEnabled) {
         stringResource(

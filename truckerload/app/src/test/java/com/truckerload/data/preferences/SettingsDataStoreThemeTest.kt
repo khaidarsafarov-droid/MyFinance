@@ -52,8 +52,8 @@ class SettingsDataStoreThemeTest {
         store.saveReduceMotion(true)
         store.saveOledDark(true)
         store.saveQuietHoursEnabled(true)
-        store.saveQuietHoursStart(21)
-        store.saveQuietHoursEnd(6)
+        store.saveQuietHoursStart(21 * 60)
+        store.saveQuietHoursEnd(6 * 60)
         store.saveNotifyMissingWeek(false)
         store.saveNotifyMaintenance(false)
 

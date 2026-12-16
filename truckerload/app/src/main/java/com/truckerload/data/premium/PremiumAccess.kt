@@ -56,6 +56,10 @@ class PremiumAccess private constructor(context: Context) {
     private var billing: BillingManager? = null
 
     private val ready = CompletableDeferred<Unit>()
+    private val readyFlow = MutableStateFlow(false)
+
+    /** True once the cached Play answer is loaded, so a paying driver never sees a paywall flash. */
+    val readyState: StateFlow<Boolean> = readyFlow
     private val opening = ThreadLocal<Boolean>()
 
     val status: StateFlow<PremiumStatus> = subscribedState
@@ -111,6 +115,12 @@ class PremiumAccess private constructor(context: Context) {
         ready.await()
         return withContext(Dispatchers.IO) { billing?.refreshKnown() }
     }
+
+    /**
+     * Restore purchases with an answer for the driver (GB-137 area 6 #3): a fresh Play query,
+     * then active, not found, or offline when Play did not answer.
+     */
+    suspend fun restore(): PremiumRestoreResult = PremiumRestoreResult.from(refreshKnown())
 
     /** Active store subscription, including the store's free trial. Workers (Telegram) use this too. */
     fun isUnlocked(): Boolean {
@@ -171,6 +181,7 @@ class PremiumAccess private constructor(context: Context) {
         } finally {
             opening.set(false)
             if (!ready.isCompleted) ready.complete(Unit)
+            readyFlow.value = true
         }
     }
 
@@ -205,6 +216,21 @@ class PremiumAccess private constructor(context: Context) {
             return synchronized(this) {
                 instance ?: PremiumAccess(context.applicationContext).also { instance = it }
             }
+        }
+    }
+}
+
+enum class PremiumRestoreResult {
+    ACTIVE,
+    NOT_FOUND,
+    OFFLINE,
+    ;
+
+    companion object {
+        fun from(playAnswer: Boolean?): PremiumRestoreResult = when (playAnswer) {
+            true -> ACTIVE
+            false -> NOT_FOUND
+            null -> OFFLINE
         }
     }
 }
