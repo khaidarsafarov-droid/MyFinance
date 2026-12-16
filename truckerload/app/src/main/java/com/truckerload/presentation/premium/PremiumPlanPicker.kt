@@ -76,44 +76,34 @@ fun PremiumPlanPicker(quote: PremiumOfferQuote?, selected: PremiumPlan, onSelect
             yearly = PlanChoice(yearly, badge, perMonth, PaywallPlanMath.charged(yearly, locale)),
             monthly = PlanChoice(monthly, null, null, PaywallPlanMath.charged(monthly, locale)),
             selected = selected,
-            onSelect = onSelect,
+            pick = onSelect,
         )
     }
 }
 
-private data class PlanChoice(
-    val quote: PremiumPlanQuote,
-    val badge: String?,
-    val perMonth: String?,
-    val price: String?,
-)
+private data class PlanChoice(val plan: PremiumPlanQuote, val badge: String?, val perMonth: String?, val price: String?)
 
 @Composable
-private fun PlanChoices(
-    yearly: PlanChoice,
-    monthly: PlanChoice,
-    selected: PremiumPlan,
-    onSelect: (PremiumPlan) -> Unit,
-) {
+private fun PlanChoices(yearly: PlanChoice, monthly: PlanChoice, selected: PremiumPlan, pick: (PremiumPlan) -> Unit) {
     // Large fonts stack the plans so prices never wrap mid-number (6#14).
     val stacked = LocalDensity.current.fontScale > STACKED_FONT_SCALE
     val cards: @Composable (Modifier) -> Unit = { cardModifier ->
         PlanCard(
-            plan = yearly.quote,
+            plan = yearly.plan,
             selected = selected == PremiumPlan.YEARLY,
             badge = yearly.badge,
             perMonth = yearly.perMonth,
             priceText = yearly.price,
-            onClick = { onSelect(PremiumPlan.YEARLY) },
+            onClick = { pick(PremiumPlan.YEARLY) },
             modifier = cardModifier,
         )
         PlanCard(
-            plan = monthly.quote,
+            plan = monthly.plan,
             selected = selected == PremiumPlan.MONTHLY,
             badge = null,
             perMonth = null,
             priceText = monthly.price,
-            onClick = { onSelect(PremiumPlan.MONTHLY) },
+            onClick = { pick(PremiumPlan.MONTHLY) },
             modifier = cardModifier,
         )
     }
