@@ -76,13 +76,16 @@ object BackupArchive {
         }
         // photoPath may list several photos, one per line. The first keeps the old entry name
         // `m<rowId>`; the others are `m<rowId>_<index>`.
+        // Every row of a visit lists the visit's photos, and visit-photo rows name them again:
+        // each file goes into the zip once (GB-137 area 5 #6).
+        val packed = HashSet<String>()
         val maintenance = backup.maintenanceArchive.flatMap { row ->
             MaintenancePhotoPaths.split(row.photoPath).mapIndexedNotNull { index, path ->
-                entry(MAINTENANCE_PREFIX, maintenanceEntryId(row.id, index), path)
+                if (packed.add(path)) entry(MAINTENANCE_PREFIX, maintenanceEntryId(row.id, index), path) else null
             }
         }
         val visitPhotos = backup.maintenancePhotos.orEmpty().mapNotNull { row ->
-            entry(MAINTENANCE_VISIT_PREFIX, "mp${row.id}", row.path)
+            if (packed.add(row.path)) entry(MAINTENANCE_VISIT_PREFIX, "mp${row.id}", row.path) else null
         }
         val expenses = backup.miscExpenses.orEmpty().mapNotNull { row ->
             val name = row.receiptFileName ?: row.receiptPhotoPath ?: return@mapNotNull null

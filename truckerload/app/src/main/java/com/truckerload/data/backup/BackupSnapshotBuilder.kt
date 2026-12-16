@@ -48,6 +48,8 @@ object BackupSnapshotBuilder {
             diesel = diesel,
             maintenanceTasks = tasks.map { it.toBackup() },
             maintenanceArchive = archive.map { it.toBackup() },
+            // GB-137 area 5 #6: keep the visit-photo rows (id, visit, addedAt). The files ride once in the zip.
+            maintenancePhotos = storedPhotos.map(BackupMaintenancePhoto::from),
             odometerCalibration = maintenanceDao.getCalibration()?.toDomain()?.let(BackupOdometerCalibration::from),
             appSettings = settings,
             miscExpenses = db.miscExpenseDao().getAll().map(BackupMiscExpense::from),

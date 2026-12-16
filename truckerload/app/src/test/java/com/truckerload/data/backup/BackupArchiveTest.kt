@@ -84,6 +84,21 @@ class BackupArchiveTest {
     }
 
     @Test
+    fun visitPhotoListedOnSeveralRowsIsPackedOnce() {
+        val photo = tmp.newFile("visit.jpg").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val backup = BackupData(
+            maintenanceArchive = listOf(
+                BackupMaintenanceArchive(id = 1, photoPath = photo.absolutePath, createdAt = 10),
+                BackupMaintenanceArchive(id = 2, photoPath = photo.absolutePath, createdAt = 10),
+            ),
+            maintenancePhotos = listOf(BackupMaintenancePhoto(id = 7, visitCreatedAt = 10, path = photo.absolutePath)),
+        )
+        val media = BackupArchive.mediaEntries(backup)
+        assertEquals(1, media.size)
+        assertEquals(photo, media.single().file)
+    }
+
+    @Test
     fun entryNamesNeverBecomePaths() {
         val out = ByteArrayOutputStream()
         ZipOutputStream(out).use { zip ->
