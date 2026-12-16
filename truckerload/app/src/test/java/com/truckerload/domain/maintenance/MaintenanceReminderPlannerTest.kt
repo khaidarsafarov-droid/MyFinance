@@ -266,7 +266,7 @@ class MaintenanceReminderPlannerTest {
             zone = zone,
             milesDue = emptyMap(),
             states = emptyMap(),
-            quiet = MaintenanceReminderPlanner.QuietWindow(enabled = true, startHour = 22, endHour = 7),
+            quiet = MaintenanceReminderPlanner.QuietWindow(enabled = true, startMinutes = 22 * 60, endMinutes = 7 * 60),
         )
         assertFalse(evaluation.plans.single().notify)
         val expected = ZonedDateTime.of(2026, 10, 29, 7, 0, 0, 0, zone).toInstant().toEpochMilli()

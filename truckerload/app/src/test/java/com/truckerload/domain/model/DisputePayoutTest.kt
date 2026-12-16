@@ -83,6 +83,33 @@ class DisputePayoutTest {
     }
 
     @Test
+    fun changedAmountAfterApplied_replacesOldAmount() {
+        val settled = sample(totalRate = 2250.0, amount = 250.0, apply = true)
+            .copy(disputeCompleted = true, disputeAmountApplied = true)
+        val next = DisputePayout.settleFrom(settled, settled.copy(disputeAmount = Money.fromDollars(400.0)))
+        assertEquals(Money.fromDollars(2400.0), next.totalRate)
+        assertTrue(next.disputeAmountApplied)
+    }
+
+    @Test
+    fun turningOffAddToLoadAfterApplied_subtractsAmount() {
+        val settled = sample(totalRate = 2250.0, amount = 250.0, apply = true)
+            .copy(disputeCompleted = true, disputeAmountApplied = true)
+        val next = DisputePayout.settleFrom(settled, settled.copy(disputeApplyToLoad = false))
+        assertEquals(Money.fromDollars(2000.0), next.totalRate)
+        assertFalse(next.disputeAmountApplied)
+    }
+
+    @Test
+    fun clearedAmountAfterApplied_subtractsOldAmount() {
+        val settled = sample(totalRate = 2250.0, amount = 250.0, apply = true)
+            .copy(disputeCompleted = true, disputeAmountApplied = true)
+        val next = DisputePayout.settleFrom(settled, settled.copy(disputeAmount = null))
+        assertEquals(Money.fromDollars(2000.0), next.totalRate)
+        assertFalse(next.disputeAmountApplied)
+    }
+
+    @Test
     fun parseDisputeMoney_acceptsCommaAndBlank() {
         assertEquals(Money.fromDollars(250.0), parseDisputeMoney("250")!!)
         assertEquals(Money.fromDollars(250.5), parseDisputeMoney("250,5")!!)
@@ -90,11 +117,7 @@ class DisputePayoutTest {
         assertNull(parseDisputeMoney("."))
     }
 
-    private fun sample(
-        totalRate: Double,
-        amount: Double?,
-        apply: Boolean,
-    ) = Load(
+    private fun sample(totalRate: Double, amount: Double?, apply: Boolean) = Load(
         id = "1",
         tripId = "T-1",
         date = "2026-08-23",

@@ -7,7 +7,6 @@
     <string name="p0_01_premium_save_badge">Économisez %1$d%%</string>
     <string name="p0_01_premium_price_failed">Impossible de charger le prix Google Play.</string>
     <string name="p0_01_premium_price_retry">Réessayer</string>
-    <string name="p0_01_premium_subscribe">S\'abonner</string>
     <plurals name="p0_01_premium_trial_badge">
         <item quantity="one">%d jour d\'essai</item>
         <item quantity="many">%d jours d\'essai</item>

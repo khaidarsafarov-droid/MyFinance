@@ -20,6 +20,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -65,6 +66,7 @@ import com.truckerload.presentation.startup.DatabaseStartupFailed
 import com.truckerload.presentation.startup.DatabaseStartupLoading
 import com.truckerload.presentation.theme.TruckerLoadTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import java.io.File
 import java.io.FileOutputStream
@@ -104,6 +106,10 @@ object ReleaseControlCatalog {
         rule.onNodeWithText(str(R.string.db_startup_failed_title)).assertIsDisplayed()
         rule.tap(str(R.string.db_startup_retry))
         rule.tap(str(R.string.db_startup_recover))
+        // GB-137 area 3 #4: Recover asks first; the dialog's confirm button runs it.
+        assertFalse(recover)
+        rule.onNodeWithText(str(R.string.db_startup_recover_confirm_body)).assertIsDisplayed()
+        rule.onAllNodes(hasText(str(R.string.db_startup_recover)) and hasClickAction()).onLast().performClick()
         assertTrue(retry)
         assertTrue(recover)
     }

@@ -8,6 +8,7 @@ import com.truckerload.domain.model.lastDelDateFromStops
 import com.truckerload.domain.model.withRouteMetrics
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.truckerload.domain.money.Money
@@ -220,6 +221,22 @@ class LoadYieldCalculatorTest {
         val edited = base.copy(actualFinishDate = "2026-07-18").withRouteMetrics()
         assertEquals(2.0, edited.durationDays, 0.001)
         assertTrue(edited.pace > base.pace)
+    }
+
+    @Test
+    fun hasMeasuredDuration_falseForUnfinishedLoadWithoutStopTimes() {
+        assertFalse(LoadYieldCalculator.hasMeasuredDuration(sampleLoad()))
+    }
+
+    @Test
+    fun hasMeasuredDuration_trueWithStopTimesOrFinishOrCancel() {
+        val stops = listOf(
+            stop(StopType.PU, "2026-07-17 05:58", "Atlanta", "GA"),
+            stop(StopType.DEL, "2026-07-20 18:00", "Aurora", "CO"),
+        )
+        assertTrue(LoadYieldCalculator.hasMeasuredDuration(sampleLoad(stops = stops)))
+        assertTrue(LoadYieldCalculator.hasMeasuredDuration(sampleLoad().copy(actualFinishDate = "2026-07-18")))
+        assertTrue(LoadYieldCalculator.hasMeasuredDuration(sampleLoad().copy(isCancelled = true)))
     }
 
     private fun stop(type: StopType, scheduledTime: String, city: String, state: String) = Stop(

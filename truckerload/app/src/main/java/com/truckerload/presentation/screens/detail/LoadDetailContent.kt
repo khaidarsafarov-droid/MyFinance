@@ -1,11 +1,13 @@
 package com.truckerload.presentation.screens.detail
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +42,7 @@ internal fun LoadDetailLoadedContent(
     modifier: Modifier = Modifier,
     onCancelLoad: () -> Unit = {},
     onRestoreLoad: () -> Unit = {},
+    onImportFile: (Uri, String?) -> Unit = { _, _ -> },
 ) {
     Column(
         modifier = modifier
@@ -65,6 +68,7 @@ internal fun LoadDetailLoadedContent(
             onCancelLoad = onCancelLoad,
         )
         LoadDetailStopsSection(stops = load.stops)
+        LoadDetailPenaltiesSection(load = load)
         LoadDetailMediaSection(
             photos = photos,
             scans = scans,
@@ -73,6 +77,7 @@ internal fun LoadDetailLoadedContent(
             onScanner = onScanner,
             onScanClick = onScanClick,
         )
+        LoadDetailPacketActions(photos = photos, scans = scans, onImportFile = onImportFile)
         LoadDetailRawMessageCard(rawMessage = load.rawMessage, loadId = load.id)
     }
 }
@@ -94,12 +99,15 @@ private fun LoadDetailRawMessageCard(rawMessage: String, loadId: String) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            // GB-137 area 2 #13: confirmation numbers and gate codes can be copied from the source text.
+            SelectionContainer {
+                Text(
+                    body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
             if (truncated) {
                 TextButton(onClick = { expanded = !expanded }) {
                     Text(
