@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="profile_loads_caption_plural">
+        <item quantity="one">carga</item>
+        <item quantity="many">cargas</item>
+        <item quantity="other">cargas</item>
+    </plurals>
+    <plurals name="profile_miles_caption_plural">
+        <item quantity="one">milla</item>
+        <item quantity="many">millas</item>
+        <item quantity="other">millas</item>
+    </plurals>
+    <plurals name="profile_miles_caption_km_plural">
+        <item quantity="one">kilómetro</item>
+        <item quantity="many">kilómetros</item>
+        <item quantity="other">kilómetros</item>
+    </plurals>
+</resources>

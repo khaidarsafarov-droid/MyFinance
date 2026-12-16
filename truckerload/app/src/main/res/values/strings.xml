@@ -1411,8 +1411,6 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="profile_empty_title">No loads yet</string>
     <string name="profile_empty_hint">Add the first load — income, miles, and RPM will show up here.</string>
     <string name="profile_totals_title">Lifetime totals</string>
-    <string name="profile_loads_caption">loads</string>
-    <string name="profile_miles_caption">miles</string>
     <string name="profile_account_title">Account</string>
     <string name="profile_name_missing">Not set</string>
     <string name="profile_name_add">Add</string>
@@ -1584,7 +1582,6 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="rpm_legend_red_km">Low: under \$%1$.2f per kilometer</string>
     <string name="rpm_legend_yellow_km">OK: \$%1$.2f–\$%2$.2f per kilometer</string>
     <string name="rpm_legend_green_km">Good: over \$%1$.2f per kilometer</string>
-    <string name="profile_miles_caption_km">kilometers</string>
     <string name="sync_stats_km">📊 Statistics:\nTotal loads: %1$d\nThis week: %2$d\nWeekly gross: $%3$s\nWeekly kilometers: %4$s</string>
     <string name="sync_restore_manual_added_km">✅ Load #%1$s added: %2$.0f km for $%3$s</string>
     <string name="workbook_col_distance_km">km</string>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="profile_loads_caption_plural">
+        <item quantity="one">load</item>
+        <item quantity="other">loads</item>
+    </plurals>
+    <plurals name="profile_miles_caption_plural">
+        <item quantity="one">mile</item>
+        <item quantity="other">miles</item>
+    </plurals>
+    <plurals name="profile_miles_caption_km_plural">
+        <item quantity="one">kilometer</item>
+        <item quantity="other">kilometers</item>
+    </plurals>
+</resources>

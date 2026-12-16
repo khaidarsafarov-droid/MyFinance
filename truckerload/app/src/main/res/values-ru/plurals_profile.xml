@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="profile_loads_caption_plural">
+        <item quantity="one">груз</item>
+        <item quantity="few">груза</item>
+        <item quantity="many">грузов</item>
+        <item quantity="other">груза</item>
+    </plurals>
+    <plurals name="profile_miles_caption_plural">
+        <item quantity="one">миля</item>
+        <item quantity="few">мили</item>
+        <item quantity="many">миль</item>
+        <item quantity="other">мили</item>
+    </plurals>
+    <plurals name="profile_miles_caption_km_plural">
+        <item quantity="one">километр</item>
+        <item quantity="few">километра</item>
+        <item quantity="many">километров</item>
+        <item quantity="other">километра</item>
+    </plurals>
+</resources>

@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,11 @@ private val TileShape = RoundedCornerShape(20.dp)
 @Composable
 internal fun ProfileTotals(loads: Int, miles: Int) {
     val distanceUnit by DisplayUnits.current.collectAsStateWithLifecycle()
+    val distanceCaption = if (distanceUnit.isMetric) {
+        R.plurals.profile_miles_caption_km_plural
+    } else {
+        R.plurals.profile_miles_caption_plural
+    }
     ProfileSectionHeader(stringResource(R.string.profile_totals_title))
     Row(
         modifier = Modifier
@@ -52,15 +58,13 @@ internal fun ProfileTotals(loads: Int, miles: Int) {
         TotalTile(
             icon = AppIcons.LocalShipping,
             value = MoneyFormat.formatNumber(loads.toDouble()),
-            caption = stringResource(R.string.profile_loads_caption),
+            caption = pluralStringResource(R.plurals.profile_loads_caption_plural, loads),
             modifier = Modifier.weight(1f),
         )
         TotalTile(
             icon = AppIcons.Route,
             value = MoneyFormat.formatDistanceNumber(miles.toDouble()),
-            caption = stringResource(
-                if (distanceUnit.isMetric) R.string.profile_miles_caption_km else R.string.profile_miles_caption,
-            ),
+            caption = pluralStringResource(distanceCaption, miles),
             modifier = Modifier.weight(1f),
         )
     }
