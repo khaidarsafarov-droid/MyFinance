@@ -1991,4 +1991,8 @@
     <string name="sync_paycheck_save_anyway">Всё равно сохранить</string>
     <string name="sync_edited_message_hint">✏️ Я не применяю правки к уже отправленному сообщению. Пришлите исправленный груз или документ ещё раз новым сообщением.</string>
     <string name="add_load_review_flags">Проверьте отмеченные поля перед сохранением.</string>
+    <string name="add_load_broker">Брокер</string>
+    <string name="add_load_pickup_time">Время погрузки</string>
+    <string name="add_load_delivery_time">Время выгрузки</string>
+    <string name="add_load_time_window_hint">08:00-12:00</string>
 </resources>

@@ -85,6 +85,7 @@ fun AddLoadManualForm(
     equipment: EquipmentType? = null,
     onEquipment: (EquipmentType?) -> Unit = {},
     onDeadhead: (String) -> Unit = {},
+    onBooking: (BookingText) -> Unit = {},
     showPasteBanner: Boolean = false,
     onPaste: () -> Unit = {},
     isPasting: Boolean = false,
@@ -375,6 +376,7 @@ fun AddLoadManualForm(
                         colors = colors,
                     )
                     DeadheadField(fields.deadhead, onDeadhead, colors)
+                    BookingFields(fields.booking, onBooking, colors)
                     EquipmentTypeChipRow(
                         selected = equipment,
                         onSelect = onEquipment,

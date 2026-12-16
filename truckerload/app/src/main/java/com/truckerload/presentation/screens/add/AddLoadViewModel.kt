@@ -132,6 +132,8 @@ class AddLoadViewModel @Inject constructor(
     fun setManualMiles(value: String) = updateManual { it.copy(miles = value) }
 
     fun setManualDeadhead(value: String) = updateManual { it.copy(deadhead = value) }
+
+    fun setManualBooking(value: BookingText) = updateManual { it.copy(booking = value) }
     fun setManualPoint(index: Int, value: String) = updateManual { it.withPoint(index, value) }
     fun addManualPoint() = updateManual { it.addPoint() }
     fun removeManualPoint(index: Int) = updateManual { it.removePoint(index) }
@@ -396,7 +398,7 @@ class AddLoadViewModel @Inject constructor(
                 } else {
                     ""
                 },
-            ).withDeadhead(fields),
+            ).withManualExtras(fields),
             saveErrorFormatter,
             onOptimisticInsert,
         )

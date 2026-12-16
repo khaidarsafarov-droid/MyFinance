@@ -1945,4 +1945,8 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="sync_paycheck_save_anyway">Save anyway</string>
     <string name="sync_edited_message_hint">✏️ I don\'t apply edits to a message that was already sent. Please send the corrected load or document again as a new message.</string>
     <string name="add_load_review_flags">Check the highlighted fields before saving.</string>
+    <string name="add_load_broker">Broker</string>
+    <string name="add_load_pickup_time">Pickup time</string>
+    <string name="add_load_delivery_time">Delivery time</string>
+    <string name="add_load_time_window_hint">08:00-12:00</string>
 </resources>

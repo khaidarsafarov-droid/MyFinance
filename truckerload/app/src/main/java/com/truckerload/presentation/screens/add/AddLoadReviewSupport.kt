@@ -14,6 +14,7 @@ internal fun needsReview(prepared: PreparedLoadText): Boolean =
 /** The Manual form filled from [prepared], with the review card and an optional banner message. */
 internal fun AddLoadUiState.withReview(prepared: PreparedLoadText, today: String, error: String?): AddLoadUiState {
     val fields = ManualLoadFields.fromDraft(prepared.draft, manual.date.ifBlank { today })
+        .copy(booking = BookingText.fromReview(prepared.review))
     return copy(
         isSaving = false,
         mode = AddLoadInputMode.MANUAL,
@@ -28,6 +29,7 @@ internal fun AddLoadUiState.withReview(prepared: PreparedLoadText, today: String
     )
 }
 
-/** Empty miles typed on the Manual form (display unit), stored on the new load (GB-137 area 1 #11). */
-internal fun Load.withDeadhead(fields: ManualLoadFields): Load =
-    copy(deadheadMiles = DeadheadMiles.normalize(MeasurementUnits.storedDistance(fields.parsedDeadhead())))
+/** Empty miles (display unit), broker and appointment times typed on the Manual form (GB-137 area 1 #11, #12). */
+internal fun Load.withManualExtras(fields: ManualLoadFields): Load = fields.booking.applyTo(
+    copy(deadheadMiles = DeadheadMiles.normalize(MeasurementUnits.storedDistance(fields.parsedDeadhead()))),
+)

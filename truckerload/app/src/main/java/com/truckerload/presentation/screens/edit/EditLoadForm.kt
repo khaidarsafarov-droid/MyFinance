@@ -14,6 +14,7 @@ import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.MoneyInput
 import com.truckerload.domain.parser.DecimalInput
 import com.truckerload.domain.units.MeasurementUnits
+import com.truckerload.presentation.screens.add.BookingText
 import com.truckerload.utils.withReportingWeek
 import java.time.Instant
 import java.time.ZoneId
@@ -31,6 +32,8 @@ data class EditLoadFormState(
     val disputeLoad: Load,
     /** Empty miles to the pickup in the display unit (GB-137 area 1 #11). Blank means none. */
     val deadhead: String = "",
+    /** Broker and appointment times (GB-137 area 1 #12). */
+    val booking: BookingText = BookingText(),
 )
 
 /**
@@ -54,6 +57,10 @@ object EditLoadForm {
 
     /** Blank when the load has no empty miles, so the field shows its label. */
     fun deadheadText(miles: Double, metric: Boolean): String = if (miles > 0.0) milesText(miles, metric) else ""
+
+    /** Untouched booking text keeps the stored values exactly. */
+    private fun withBooking(original: Load, booking: BookingText): Load =
+        if (booking == BookingText.of(original)) original else booking.applyTo(original)
 
     private fun fieldsOk(original: Load, form: EditLoadFormState, metric: Boolean): Boolean {
         val distanceOk = milesOk(original, form.totalMiles, metric) && deadheadOk(original, form.deadhead, metric)
@@ -104,6 +111,7 @@ object EditLoadForm {
         equipmentType = load.equipmentType,
         disputeLoad = load,
         deadhead = deadheadText(load.deadheadMiles, metric),
+        booking = BookingText.of(load),
     )
 
     /**
@@ -119,7 +127,7 @@ object EditLoadForm {
     ): Load? {
         if (!fieldsOk(original, form, metric)) return null
         val dispute = form.disputeLoad
-        var next = original.copy(
+        var next = withBooking(original, form.booking).copy(
             tripId = if (form.tripId.isBlank() || form.tripId == original.tripId) {
                 original.tripId
             } else {

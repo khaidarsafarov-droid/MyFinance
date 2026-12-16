@@ -22,6 +22,8 @@ data class ManualLoadFields(
     val extraPoints: List<String> = emptyList(),
     /** Empty miles driven to the pickup (GB-137 area 1 #11), in the display unit. */
     val deadhead: String = "",
+    /** Broker and appointment times (GB-137 area 1 #12). */
+    val booking: BookingText = BookingText(),
 ) {
     fun parsedRate(): Double? = DecimalInput.parse(rate)
 

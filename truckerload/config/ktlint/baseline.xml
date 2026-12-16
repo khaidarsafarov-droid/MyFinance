@@ -2184,12 +2184,12 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadMode.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="48" column="37" source="standard:function-signature" />
-        <error line="53" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="54" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="56" column="53" source="standard:multiline-if-else" />
-        <error line="57" column="18" source="standard:multiline-if-else" />
-        <error line="76" column="46" source="standard:function-signature" />
+        <error line="50" column="37" source="standard:function-signature" />
+        <error line="55" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="56" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="58" column="53" source="standard:multiline-if-else" />
+        <error line="59" column="18" source="standard:multiline-if-else" />
+        <error line="78" column="46" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadModeSelector.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2389,58 +2389,58 @@
         <error line="38" column="40" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/edit/EditLoadForm.kt">
-        <error line="92" column="9" source="standard:function-signature" />
-        <error line="93" column="9" source="standard:function-signature" />
-        <error line="94" column="9" source="standard:function-signature" />
-        <error line="95" column="9" source="standard:function-signature" />
-        <error line="95" column="30" source="standard:function-signature" />
-        <error line="96" column="28" source="standard:function-signature" />
-        <error line="114" column="9" source="standard:function-signature" />
-        <error line="115" column="9" source="standard:function-signature" />
-        <error line="116" column="9" source="standard:function-signature" />
-        <error line="117" column="9" source="standard:function-signature" />
-        <error line="117" column="25" source="standard:function-signature" />
-        <error line="118" column="9" source="standard:function-signature" />
-        <error line="118" column="38" source="standard:function-signature" />
+        <error line="99" column="9" source="standard:function-signature" />
+        <error line="100" column="9" source="standard:function-signature" />
+        <error line="101" column="9" source="standard:function-signature" />
+        <error line="102" column="9" source="standard:function-signature" />
+        <error line="102" column="30" source="standard:function-signature" />
+        <error line="103" column="28" source="standard:function-signature" />
+        <error line="122" column="9" source="standard:function-signature" />
+        <error line="123" column="9" source="standard:function-signature" />
+        <error line="124" column="9" source="standard:function-signature" />
+        <error line="125" column="9" source="standard:function-signature" />
+        <error line="125" column="25" source="standard:function-signature" />
+        <error line="126" column="9" source="standard:function-signature" />
+        <error line="126" column="38" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/edit/EditLoadViewModel.kt">
-        <error line="2" column="1" source="standard:import-ordering" />
+        <error line="3" column="1" source="standard:import-ordering" />
         <error line="5" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="171" column="9" source="standard:function-signature" />
-        <error line="172" column="9" source="standard:function-signature" />
-        <error line="172" column="47" source="standard:function-signature" />
-        <error line="232" column="1" source="standard:no-trailing-spaces" />
-        <error line="232" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="175" column="9" source="standard:function-signature" />
+        <error line="176" column="9" source="standard:function-signature" />
+        <error line="176" column="47" source="standard:function-signature" />
         <error line="237" column="1" source="standard:no-trailing-spaces" />
         <error line="237" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="242" column="1" source="standard:no-trailing-spaces" />
         <error line="242" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="247" column="1" source="standard:no-trailing-spaces" />
         <error line="247" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="318" column="1" source="standard:no-trailing-spaces" />
-        <error line="318" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="252" column="1" source="standard:no-trailing-spaces" />
+        <error line="252" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="324" column="1" source="standard:no-trailing-spaces" />
         <error line="324" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="330" column="1" source="standard:no-trailing-spaces" />
         <error line="330" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="336" column="1" source="standard:no-trailing-spaces" />
         <error line="336" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="233" column="1" source="standard:no-trailing-spaces" />
-        <error line="233" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="342" column="1" source="standard:no-trailing-spaces" />
+        <error line="342" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="238" column="1" source="standard:no-trailing-spaces" />
         <error line="238" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="243" column="1" source="standard:no-trailing-spaces" />
         <error line="243" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="248" column="1" source="standard:no-trailing-spaces" />
         <error line="248" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="319" column="1" source="standard:no-trailing-spaces" />
-        <error line="319" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="253" column="1" source="standard:no-trailing-spaces" />
+        <error line="253" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="325" column="1" source="standard:no-trailing-spaces" />
         <error line="325" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="331" column="1" source="standard:no-trailing-spaces" />
         <error line="331" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="337" column="1" source="standard:no-trailing-spaces" />
         <error line="337" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="343" column="1" source="standard:no-trailing-spaces" />
+        <error line="343" column="13" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/gallery/GalleryCatalog.kt">
         <error line="23" column="53" source="standard:function-signature" />

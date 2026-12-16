@@ -1,14 +1,9 @@
 package com.truckerload.presentation.screens.edit
-import android.database.sqlite.SQLiteException
-import java.io.IOException
-
-
 import android.app.Application
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.truckerload.R
 import com.truckerload.data.preferences.SettingsDataStore
@@ -19,15 +14,19 @@ import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.lastDelDateFromStops
 import com.truckerload.domain.model.lastDelDateTimeFromStops
 import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.presentation.screens.add.BookingText
 import com.truckerload.presentation.screens.add.FormDraft
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.time.LocalDate
+import javax.inject.Inject
 
 data class EditLoadUiState(
     val isLoading: Boolean = true,
@@ -45,6 +44,7 @@ data class EditLoadUiState(
     val equipmentType: EquipmentType? = null,
     val disputeLoad: Load? = null,
     val deadhead: String = "",
+    val booking: BookingText = BookingText(),
     val focusFinish: Boolean = false,
     val focusMiles: Boolean = false,
     val isSaving: Boolean = false,
@@ -64,7 +64,7 @@ data class EditLoadUiState(
         pointB = pointB,
         equipment = equipmentType?.name.orEmpty(),
         dispute = disputeLoad,
-    ) + "|deadhead=" + deadhead
+    ) + "|deadhead=" + deadhead + "|" + booking
 
     val isDirty: Boolean
         get() = FormDraft.isDirty(draftBaseline, draftSignature())
@@ -150,6 +150,10 @@ class EditLoadViewModel @Inject constructor(
         _uiState.update { it.copy(deadhead = value, saveError = null) }
     }
 
+    fun setBooking(value: BookingText) {
+        _uiState.update { it.copy(booking = value, saveError = null) }
+    }
+
     fun setPointB(value: String) {
         savedStateHandle[KEY_B] = value
         _uiState.update { it.copy(pointB = value, saveError = null) }
@@ -187,6 +191,7 @@ class EditLoadViewModel @Inject constructor(
                 equipmentType = state.equipmentType,
                 disputeLoad = state.disputeLoad ?: original,
                 deadhead = state.deadhead,
+                booking = state.booking,
             ),
             metric = DisplayUnits.isMetric,
             nowMillis = System.currentTimeMillis(),
@@ -302,6 +307,7 @@ class EditLoadViewModel @Inject constructor(
                         equipmentType = loaded.equipmentType,
                         disputeLoad = loaded,
                         deadhead = deadhead,
+                        booking = BookingText.of(loaded),
                         focusFinish = focusFinish,
                     )
                     val baseline = savedStateHandle.get<String>(KEY_DRAFT) ?: opened.draftSignature().also {

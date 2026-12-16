@@ -48,6 +48,7 @@ import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.components.rememberBlurGate
 import com.truckerload.presentation.components.rememberFormBack
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.add.BookingFields
 import com.truckerload.presentation.screens.add.DeadheadField
 import com.truckerload.presentation.screens.add.EquipmentTypeChipRow
 import com.truckerload.presentation.theme.AppTextFieldDefaults
@@ -289,6 +290,7 @@ fun EditLoadScreen(
                             colors = fieldColors,
                         )
                         DeadheadField(uiState.deadhead, viewModel::setDeadhead, fieldColors)
+                        BookingFields(uiState.booking, viewModel::setBooking, fieldColors)
                         OutlinedTextField(
                             value = uiState.pointA,
                             onValueChange = viewModel::setPointA,

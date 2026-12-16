@@ -1966,4 +1966,8 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="sync_paycheck_save_anyway">Guardar de todos modos</string>
     <string name="sync_edited_message_hint">✏️ No aplico ediciones a un mensaje ya enviado. Envía de nuevo la carga o el documento corregido como un mensaje nuevo.</string>
     <string name="add_load_review_flags">Revisa los campos marcados antes de guardar.</string>
+    <string name="add_load_broker">Bróker</string>
+    <string name="add_load_pickup_time">Hora de carga</string>
+    <string name="add_load_delivery_time">Hora de entrega</string>
+    <string name="add_load_time_window_hint">08:00-12:00</string>
 </resources>
