@@ -6,14 +6,15 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -37,6 +39,7 @@ import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.domain.premium.PremiumPlanQuote
 import com.truckerload.domain.premium.TrialPeriod
 import com.truckerload.domain.premium.TrialPeriodUnit
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 
 /** Selected plan survives rotation. Yearly until the driver picks monthly. */
@@ -69,38 +72,73 @@ fun PremiumPlanPicker(quote: PremiumOfferQuote?, selected: PremiumPlan, onSelect
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
         )
+        PlanChoices(
+            yearly = PlanChoice(yearly, badge, perMonth, PaywallPlanMath.charged(yearly, locale)),
+            monthly = PlanChoice(monthly, null, null, PaywallPlanMath.charged(monthly, locale)),
+            selected = selected,
+            onSelect = onSelect,
+        )
+    }
+}
+
+private data class PlanChoice(
+    val quote: PremiumPlanQuote,
+    val badge: String?,
+    val perMonth: String?,
+    val price: String?,
+)
+
+@Composable
+private fun PlanChoices(
+    yearly: PlanChoice,
+    monthly: PlanChoice,
+    selected: PremiumPlan,
+    onSelect: (PremiumPlan) -> Unit,
+) {
+    // Large fonts stack the plans so prices never wrap mid-number (6#14).
+    val stacked = LocalDensity.current.fontScale > STACKED_FONT_SCALE
+    val cards: @Composable (Modifier) -> Unit = { cardModifier ->
+        PlanCard(
+            plan = yearly.quote,
+            selected = selected == PremiumPlan.YEARLY,
+            badge = yearly.badge,
+            perMonth = yearly.perMonth,
+            priceText = yearly.price,
+            onClick = { onSelect(PremiumPlan.YEARLY) },
+            modifier = cardModifier,
+        )
+        PlanCard(
+            plan = monthly.quote,
+            selected = selected == PremiumPlan.MONTHLY,
+            badge = null,
+            perMonth = null,
+            priceText = monthly.price,
+            onClick = { onSelect(PremiumPlan.MONTHLY) },
+            modifier = cardModifier,
+        )
+    }
+    if (stacked) {
+        Column(
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) { cards(Modifier.fillMaxWidth()) }
+    } else {
         Row(
             modifier = Modifier.fillMaxWidth().selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            PlanCard(
-                plan = yearly,
-                selected = selected == PremiumPlan.YEARLY,
-                badge = badge,
-                perMonth = perMonth,
-                priceText = PaywallPlanMath.charged(yearly, locale),
-                onClick = { onSelect(PremiumPlan.YEARLY) },
-            )
-            PlanCard(
-                plan = monthly,
-                selected = selected == PremiumPlan.MONTHLY,
-                badge = null,
-                perMonth = null,
-                priceText = PaywallPlanMath.charged(monthly, locale),
-                onClick = { onSelect(PremiumPlan.MONTHLY) },
-            )
-        }
+        ) { cards(Modifier.weight(1f)) }
     }
 }
 
 @Composable
-private fun RowScope.PlanCard(
+private fun PlanCard(
     plan: PremiumPlanQuote,
     selected: Boolean,
     badge: String?,
     perMonth: String?,
     priceText: String?,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val brand = LocalBrandPalette.current
     val yearly = plan.plan == PremiumPlan.YEARLY
@@ -112,8 +150,7 @@ private fun RowScope.PlanCard(
         BorderStroke(1.dp, brand.cardBorder)
     }
     Column(
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .heightIn(min = 88.dp)
             .clip(shape)
             .background(brand.card)
@@ -123,6 +160,14 @@ private fun RowScope.PlanCard(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalAlignment = Alignment.Start,
     ) {
+        if (selected) {
+            Icon(
+                AppIcons.CheckCircle,
+                contentDescription = null,
+                tint = brand.goldStart,
+                modifier = Modifier.size(20.dp).align(Alignment.End),
+            )
+        }
         PlanCardCopy(
             yearly = yearly,
             priceRes = priceRes,
@@ -199,3 +244,5 @@ internal fun trialLabel(isoPeriod: String?): String? {
     }
     return pluralStringResource(res, period.count, period.count)
 }
+
+private const val STACKED_FONT_SCALE = 1.25f
