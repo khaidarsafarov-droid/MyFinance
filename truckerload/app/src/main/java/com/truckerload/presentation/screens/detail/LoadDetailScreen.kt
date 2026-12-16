@@ -57,6 +57,7 @@ fun LoadDetailScreen(
     onCamera: (loadId: String, tripId: String, loadDate: String) -> Unit = { _, _, _ -> },
     onScanner: (loadId: String, tripId: String, loadDate: String) -> Unit = { _, _, _ -> },
     onOpenPrivacy: () -> Unit = {},
+    showBack: Boolean = true,
 ) {
     val viewModel: LoadDetailViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -90,7 +91,7 @@ fun LoadDetailScreen(
             DashboardHero(
                 title = stringResource(R.string.load_detail_title),
                 subtitle = trip?.let { stringResource(R.string.load_detail_trip_line, it) },
-                showBack = true,
+                showBack = showBack,
                 onBack = onBack,
                 modifier = Modifier.focusAfterNavigate(
                     key = loadId,

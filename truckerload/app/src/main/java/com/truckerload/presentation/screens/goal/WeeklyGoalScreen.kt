@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.goal
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -252,7 +253,11 @@ private fun GoalColumns(sections: GoalSections, modifier: Modifier = Modifier) {
     val bottomGap = if (useNavigationRail()) 24.dp else 96.dp
     if (useTwoPaneLayout()) {
         // Tablet: hero, helper and history on the left; the day plan stays visible on the right.
-        Row(modifier = modifier.background(brand.page)) {
+        // A gutter between the columns and the same top edge for both (8#14).
+        Row(
+            modifier = modifier.background(brand.page).padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
             Column(modifier = Modifier.weight(1f).verticalContentScroll()) {
                 sections.hero()
                 Spacer(Modifier.height(16.dp))
@@ -261,7 +266,6 @@ private fun GoalColumns(sections: GoalSections, modifier: Modifier = Modifier) {
                 Spacer(Modifier.height(bottomGap))
             }
             Column(modifier = Modifier.weight(1f).verticalContentScroll()) {
-                Spacer(Modifier.height(16.dp))
                 sections.plan()
                 Spacer(Modifier.height(bottomGap))
             }
