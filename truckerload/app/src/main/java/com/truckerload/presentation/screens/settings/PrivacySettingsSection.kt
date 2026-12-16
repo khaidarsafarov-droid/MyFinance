@@ -38,11 +38,7 @@ import com.truckerload.presentation.utils.buttonTap
 import com.truckerload.utils.RuntimePermissionSnapshot
 
 @Composable
-fun PrivacySettingsSection(
-    modifier: Modifier = Modifier,
-    onOpenPrivacy: () -> Unit = {},
-    showOpenRow: Boolean = true,
-) {
+fun PrivacySettingsSection(modifier: Modifier = Modifier, onOpenPrivacy: () -> Unit = {}, showOpenRow: Boolean = true) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     val lifecycleOwner = LocalLifecycleOwner.current

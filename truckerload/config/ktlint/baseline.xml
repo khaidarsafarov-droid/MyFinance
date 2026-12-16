@@ -2755,14 +2755,14 @@
         <error line="42" column="5" source="standard:function-signature" />
         <error line="43" column="5" source="standard:function-signature" />
         <error line="43" column="36" source="standard:function-signature" />
-        <error line="173" column="5" source="standard:function-signature" />
-        <error line="174" column="5" source="standard:function-signature" />
-        <error line="175" column="5" source="standard:function-signature" />
-        <error line="176" column="5" source="standard:function-signature" />
-        <error line="176" column="22" source="standard:function-signature" />
-        <error line="206" column="62" source="standard:function-signature" />
-        <error line="208" column="22" source="standard:multiline-if-else" />
-        <error line="209" column="14" source="standard:multiline-if-else" />
+        <error line="169" column="5" source="standard:function-signature" />
+        <error line="170" column="5" source="standard:function-signature" />
+        <error line="171" column="5" source="standard:function-signature" />
+        <error line="172" column="5" source="standard:function-signature" />
+        <error line="172" column="22" source="standard:function-signature" />
+        <error line="202" column="62" source="standard:function-signature" />
+        <error line="204" column="22" source="standard:multiline-if-else" />
+        <error line="205" column="14" source="standard:multiline-if-else" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/settings/SettingsDetailSheet.kt">
         <error line="54" column="1" source="standard:blank-line-between-when-conditions" />
