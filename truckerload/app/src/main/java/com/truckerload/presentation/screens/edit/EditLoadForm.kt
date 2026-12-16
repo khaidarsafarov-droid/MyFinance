@@ -15,6 +15,7 @@ import com.truckerload.domain.money.MoneyInput
 import com.truckerload.domain.parser.DecimalInput
 import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.presentation.screens.add.BookingText
+import com.truckerload.presentation.screens.add.withStopTypes
 import com.truckerload.utils.withReportingWeek
 import java.time.Instant
 import java.time.ZoneId
@@ -34,6 +35,8 @@ data class EditLoadFormState(
     val deadhead: String = "",
     /** Broker and appointment times (GB-137 area 1 #12). */
     val booking: BookingText = BookingText(),
+    /** Edited stop list (middle stops and PU / DEL); null keeps the stored stops. */
+    val stops: List<Stop>? = null,
 )
 
 /**
@@ -61,6 +64,11 @@ object EditLoadForm {
     /** Untouched booking text keeps the stored values exactly. */
     private fun withBooking(original: Load, booking: BookingText): Load =
         if (booking == BookingText.of(original)) original else booking.applyTo(original)
+
+    private fun withStops(next: Load, stops: List<Stop>?): Load {
+        if (stops == null || stops == next.stops) return next
+        return next.copy(stops = stops).withStopTypes(stops.map { it.type })
+    }
 
     private fun fieldsOk(original: Load, form: EditLoadFormState, metric: Boolean): Boolean {
         val distanceOk = milesOk(original, form.totalMiles, metric) && deadheadOk(original, form.deadhead, metric)
@@ -148,7 +156,7 @@ object EditLoadForm {
             disputeApplyToLoad = dispute.disputeApplyToLoad,
             disputeAmountApplied = dispute.disputeAmountApplied,
         )
-        next = DisputePayout.settleFrom(original, next)
+        next = withStops(DisputePayout.settleFrom(original, next), form.stops)
         val scheduleChanged = next.actualFinishDate != original.actualFinishDate ||
             next.date != original.date ||
             next.stops != original.stops

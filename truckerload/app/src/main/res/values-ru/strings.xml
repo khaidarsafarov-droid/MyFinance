@@ -1998,4 +1998,6 @@
     <string name="add_load_stop_pu">ПОГР</string>
     <string name="add_load_stop_del">ВЫГР</string>
     <string name="add_load_stop_type_toggle">Точка %1$s: погрузка или выгрузка</string>
+    <string name="edit_load_middle_stops">Промежуточные стопы</string>
+    <string name="edit_load_stop_address">Адрес стопа %1$d</string>
 </resources>

@@ -291,6 +291,7 @@ fun EditLoadScreen(
                         )
                         DeadheadField(uiState.deadhead, viewModel::setDeadhead, fieldColors)
                         BookingFields(uiState.booking, viewModel::setBooking, fieldColors)
+                        EditStopsSection(uiState.stops, viewModel::setStops, fieldColors)
                         OutlinedTextField(
                             value = uiState.pointA,
                             onValueChange = viewModel::setPointA,

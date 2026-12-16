@@ -1973,4 +1973,6 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="add_load_stop_pu">CARGA</string>
     <string name="add_load_stop_del">ENTR</string>
     <string name="add_load_stop_type_toggle">Parada %1$s: cambiar carga o entrega</string>
+    <string name="edit_load_middle_stops">Paradas intermedias</string>
+    <string name="edit_load_stop_address">Dirección de la parada %1$d</string>
 </resources>

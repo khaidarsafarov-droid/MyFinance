@@ -11,6 +11,7 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.model.ActualFinishDate
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.lastDelDateFromStops
 import com.truckerload.domain.model.lastDelDateTimeFromStops
 import com.truckerload.domain.units.DisplayUnits
@@ -45,6 +46,7 @@ data class EditLoadUiState(
     val disputeLoad: Load? = null,
     val deadhead: String = "",
     val booking: BookingText = BookingText(),
+    val stops: List<Stop> = emptyList(),
     val focusFinish: Boolean = false,
     val focusMiles: Boolean = false,
     val isSaving: Boolean = false,
@@ -64,7 +66,7 @@ data class EditLoadUiState(
         pointB = pointB,
         equipment = equipmentType?.name.orEmpty(),
         dispute = disputeLoad,
-    ) + "|deadhead=" + deadhead + "|" + booking
+    ) + "|deadhead=" + deadhead + "|" + booking + "|stops=" + StopEdits.signature(stops)
 
     val isDirty: Boolean
         get() = FormDraft.isDirty(draftBaseline, draftSignature())
@@ -150,6 +152,10 @@ class EditLoadViewModel @Inject constructor(
         _uiState.update { it.copy(deadhead = value, saveError = null) }
     }
 
+    fun setStops(value: List<Stop>) {
+        _uiState.update { it.copy(stops = value, saveError = null) }
+    }
+
     fun setBooking(value: BookingText) {
         _uiState.update { it.copy(booking = value, saveError = null) }
     }
@@ -192,6 +198,7 @@ class EditLoadViewModel @Inject constructor(
                 disputeLoad = state.disputeLoad ?: original,
                 deadhead = state.deadhead,
                 booking = state.booking,
+                stops = state.stops.takeIf { it.isNotEmpty() },
             ),
             metric = DisplayUnits.isMetric,
             nowMillis = System.currentTimeMillis(),
@@ -308,6 +315,7 @@ class EditLoadViewModel @Inject constructor(
                         disputeLoad = loaded,
                         deadhead = deadhead,
                         booking = BookingText.of(loaded),
+                        stops = loaded.stops,
                         focusFinish = focusFinish,
                     )
                     val baseline = savedStateHandle.get<String>(KEY_DRAFT) ?: opened.draftSignature().also {

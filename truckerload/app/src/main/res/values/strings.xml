@@ -1952,4 +1952,6 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="add_load_stop_pu">PU</string>
     <string name="add_load_stop_del">DEL</string>
     <string name="add_load_stop_type_toggle">Stop %1$s: switch pickup or delivery</string>
+    <string name="edit_load_middle_stops">Stops in between</string>
+    <string name="edit_load_stop_address">Stop %1$d address</string>
 </resources>
