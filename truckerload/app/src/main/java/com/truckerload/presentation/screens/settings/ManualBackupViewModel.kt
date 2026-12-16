@@ -17,9 +17,7 @@ import javax.inject.Inject
  * sheet away no longer kills the write halfway through the zip (5#9).
  */
 @HiltViewModel
-class ManualBackupViewModel @Inject constructor(
-    @ApplicationContext private val appContext: Context,
-) : ViewModel() {
+class ManualBackupViewModel @Inject constructor(@ApplicationContext private val appContext: Context) : ViewModel() {
 
     sealed interface Outcome {
         data object Failed : Outcome

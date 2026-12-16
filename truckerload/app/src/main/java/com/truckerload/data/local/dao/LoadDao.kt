@@ -56,11 +56,11 @@ interface LoadDao {
     @Query("SELECT COUNT(*) FROM loads")
     suspend fun countLoads(): Int
 
-    /** Oldest save time in the journal. */
     /** Newest edit in the journal; restore warns when it is later than the backup (5#7). */
     @Query("SELECT MAX(updatedAt) FROM loads")
     suspend fun newestUpdatedAt(): Long?
 
+    /** Oldest save time in the journal. */
     @Query("SELECT MIN(parsedAt) FROM loads")
     suspend fun oldestParsedAt(): Long?
 
