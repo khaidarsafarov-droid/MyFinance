@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.auth
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -173,7 +175,10 @@ private fun savingsLabel(plan: PremiumPlan, quote: PremiumOfferQuote?, catalog: 
 private fun PremiumCta(status: TelegramPremiumLoad, offer: PremiumOfferUiState, plan: PremiumPlan, retry: () -> Unit) {
     when (status) {
         TelegramPremiumLoad.LOADING -> {
-            CircularProgressIndicator(color = LocalBrandPalette.current.primary)
+            // GB-137 area 3 #16: centred under the plan cards instead of hugging the left edge.
+            Box(modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = LocalBrandPalette.current.primary)
+            }
         }
 
         TelegramPremiumLoad.FAILED -> {

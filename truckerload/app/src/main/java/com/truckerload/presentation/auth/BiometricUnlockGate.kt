@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +29,7 @@ import com.truckerload.R
 import com.truckerload.data.preferences.AuthProvider
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.BiometricUnlockStore
+import com.truckerload.presentation.components.AppBrandLogo
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.TruckColorPalette
@@ -205,6 +208,7 @@ private fun LockedCopy(error: String?, show: Boolean, retry: () -> Unit, signIn:
         verticalArrangement = Arrangement.spacedBy(space = 16.dp),
         modifier = Modifier.padding(all = 24.dp),
     ) {
+        AppBrandLogo(size = 72.dp)
         Text(
             text = stringResource(R.string.biometric_unlock_title),
             style = MaterialTheme.typography.titleLarge,
@@ -218,8 +222,10 @@ private fun LockedCopy(error: String?, show: Boolean, retry: () -> Unit, signIn:
         error?.let {
             Text(text = it, color = tc.AccentExpense, style = MaterialTheme.typography.bodySmall)
         }
-        Button(onClick = retry) {
-            Text(stringResource(R.string.biometric_unlock_retry))
+        // GB-137 area 3 #14: full-width 56dp button; "Try again" only after a failed attempt.
+        Button(onClick = retry, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            val label = if (error == null) R.string.biometric_unlock_action else R.string.biometric_unlock_retry
+            Text(stringResource(label))
         }
         if (show) {
             TextButton(onClick = signIn) {
