@@ -265,7 +265,11 @@ private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, backgro
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer, plan = plan)
+        if (offer.failed) {
+            PaywallPriceRetry(onRetry = offer::retry)
+        } else {
+            PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer, plan = plan)
+        }
         Text(
             premiumTermsText(plan, offer),
             style = MaterialTheme.typography.labelSmall,
@@ -275,6 +279,19 @@ private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, backgro
         TextButton(onClick = { access.refresh() }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.premium_restore))
         }
+    }
+}
+
+/** Price failed or timed out: say so and offer one tap to ask Play again (6#8). */
+@Composable
+private fun PaywallPriceRetry(onRetry: () -> Unit) {
+    Text(
+        text = stringResource(R.string.settings_premium_price_unavailable),
+        style = MaterialTheme.typography.bodyMedium,
+        color = LocalBrandPalette.current.textSecondary,
+    )
+    TlButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.settings_premium_retry))
     }
 }
 
