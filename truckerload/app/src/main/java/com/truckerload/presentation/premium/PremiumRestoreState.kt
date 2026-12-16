@@ -60,9 +60,9 @@ fun rememberPremiumRestore(): PremiumRestoreState {
 }
 
 @Composable
-fun PremiumRestoreButton(modifier: Modifier = Modifier.fillMaxWidth()) {
+fun PremiumRestoreButton(modifier: Modifier = Modifier) {
     val restore = rememberPremiumRestore()
-    TlTextButton(onClick = restore::restore, enabled = !restore.running, modifier = modifier) {
+    TlTextButton(onClick = restore::restore, enabled = !restore.running, modifier = modifier.fillMaxWidth()) {
         Text(
             stringResource(
                 if (restore.running) R.string.premium_restore_checking else R.string.premium_restore,
