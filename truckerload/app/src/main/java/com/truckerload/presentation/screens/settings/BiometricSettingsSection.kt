@@ -27,7 +27,8 @@ import com.truckerload.presentation.components.TlButton as Button
 
 /**
  * Settings → Security: the app lock (fingerprint, face, or the phone PIN/pattern).
- * Matches iOS: the row is always shown; with no screen lock set up the switch explains what to do.
+ * Matches iOS: the row is always shown; with no screen lock set up the switch explains what to do,
+ * and turning the lock off never needs a prompt the phone can no longer show.
  */
 @Composable
 fun BiometricSettingsSection(modifier: Modifier = Modifier) {
@@ -36,7 +37,8 @@ fun BiometricSettingsSection(modifier: Modifier = Modifier) {
     val showMessage = LocalSettingsMessage.current
     val viewModel: BiometricSettingsViewModel = hiltViewModel()
     val enabled by viewModel.enabled.collectAsStateWithLifecycle()
-    val checked = enabled ?: return
+    // Draw the row at once (off while the store loads) so it doesn't pop in and shift the screen (4#18).
+    val checked = enabled ?: false
     var unavailable by remember { mutableStateOf(false) }
 
     SettingsSwitchRow(
@@ -45,6 +47,12 @@ fun BiometricSettingsSection(modifier: Modifier = Modifier) {
         subtitle = stringResource(R.string.settings_app_lock_subtitle),
         checked = checked,
         onCheckedChange = { value ->
+            if (enabled == null) return@SettingsSwitchRow
+            if (!value && !canOpenAppLock(context)) {
+                // Screen lock was removed while the app stayed open: there is nothing to prompt with (4#7).
+                viewModel.setEnabled(false)
+                return@SettingsSwitchRow
+            }
             if (value && !canOpenAppLock(context)) {
                 unavailable = true
                 return@SettingsSwitchRow
