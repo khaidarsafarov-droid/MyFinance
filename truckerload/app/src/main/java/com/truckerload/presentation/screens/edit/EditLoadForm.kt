@@ -57,6 +57,11 @@ object EditLoadForm {
         return if (miles > 0.0) milesText(miles, metric) else ""
     }
 
+    private fun fieldsOk(original: Load, form: EditLoadFormState, metric: Boolean): Boolean =
+        rateOk(original, form.totalRate) &&
+            milesOk(original, form.totalMiles, metric) &&
+            deadheadOk(original, form.deadhead, metric)
+
     private fun deadheadOk(original: Load, text: String, metric: Boolean): Boolean {
         if (text.isBlank() || text == deadheadText(original.deadheadMiles, metric)) return true
         return (DecimalInput.parse(text) ?: -1.0) >= 0.0
@@ -65,7 +70,8 @@ object EditLoadForm {
     private fun resolveDeadhead(original: Load, text: String, metric: Boolean): Double {
         if (text == deadheadText(original.deadheadMiles, metric)) return original.deadheadMiles
         val parsed = if (text.isBlank()) 0.0 else DecimalInput.parse(text)
-        return parsed?.let { DeadheadMiles.normalize(MeasurementUnits.storedDistance(it, metric)) } ?: original.deadheadMiles
+        val stored = parsed?.let { MeasurementUnits.storedDistance(it, metric) } ?: original.deadheadMiles
+        return DeadheadMiles.normalize(stored)
     }
 
     fun finishText(load: Load, focusFinish: Boolean, nowMillis: Long): String {
@@ -113,10 +119,7 @@ object EditLoadForm {
         nowMillis: Long,
         focusFinish: Boolean = false,
     ): Load? {
-        val fieldsOk = rateOk(original, form.totalRate) &&
-            milesOk(original, form.totalMiles, metric) &&
-            deadheadOk(original, form.deadhead, metric)
-        if (!fieldsOk) return null
+        if (!fieldsOk(original, form, metric)) return null
         val dispute = form.disputeLoad
         var next = original.copy(
             tripId = if (form.tripId.isBlank() || form.tripId == original.tripId) {

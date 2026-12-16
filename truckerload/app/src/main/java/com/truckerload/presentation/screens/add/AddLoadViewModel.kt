@@ -347,12 +347,11 @@ class AddLoadViewModel @Inject constructor(
     }
 
     private suspend fun fillManualFromPartial(value: String, generation: Int): Boolean {
-        if (_uiState.value.mode != AddLoadInputMode.MANUAL) return false
-        val prepared = background.extract(value)
+        val prepared = if (_uiState.value.mode == AddLoadInputMode.MANUAL) background.extract(value) else null
         val stale = generation != previewGeneration || _uiState.value.rawText != value
-        if (stale || prepared == null || prepared.draft.isEmpty()) return false
-        _uiState.update { it.withReview(prepared, todayIso(), error = null) }
-        return true
+        val usable = prepared?.takeUnless { stale || it.draft.isEmpty() }
+        usable?.let { found -> _uiState.update { it.withReview(found, todayIso(), error = null) } }
+        return usable != null
     }
 
     private fun saveManual(
@@ -388,7 +387,6 @@ class AddLoadViewModel @Inject constructor(
                 date = fields.date,
                 rate = rate,
                 miles = com.truckerload.domain.units.MeasurementUnits.storedDistance(fields.parsedMiles()),
-                deadheadMiles = com.truckerload.domain.units.MeasurementUnits.storedDistance(fields.parsedDeadhead()),
                 pointA = fields.pointA,
                 pointB = fields.pointB,
                 extraPoints = fields.extraPoints,
@@ -398,7 +396,7 @@ class AddLoadViewModel @Inject constructor(
                 } else {
                     ""
                 },
-            ),
+            ).withDeadhead(fields),
             saveErrorFormatter,
             onOptimisticInsert,
         )

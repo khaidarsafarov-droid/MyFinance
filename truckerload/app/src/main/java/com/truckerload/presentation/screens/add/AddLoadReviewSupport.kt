@@ -1,5 +1,9 @@
 package com.truckerload.presentation.screens.add
 
+import com.truckerload.domain.model.DeadheadMiles
+import com.truckerload.domain.model.Load
+import com.truckerload.domain.units.MeasurementUnits
+
 /**
  * GB-137 area 1 #7 / #8: imported, pasted, and partially parsed text all land in the same
  * Manual review form with the analyzer's flags, instead of saving straight past them.
@@ -27,3 +31,7 @@ internal fun AddLoadUiState.withReview(
         error = error,
     )
 }
+
+/** Empty miles typed on the Manual form (display unit), stored on the new load (GB-137 area 1 #11). */
+internal fun Load.withDeadhead(fields: ManualLoadFields): Load =
+    copy(deadheadMiles = DeadheadMiles.normalize(MeasurementUnits.storedDistance(fields.parsedDeadhead())))

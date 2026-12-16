@@ -27,7 +27,6 @@ object ManualLoadFactory {
         rawMessage: String = "",
         nowMillis: Long = System.currentTimeMillis(),
         equipmentType: EquipmentType? = null,
-        deadheadMiles: Double = 0.0,
     ): Load {
         val filled = (listOf(pointA, pointB) + extraPoints)
             .map { it.trim() }
@@ -51,7 +50,6 @@ object ManualLoadFactory {
             date = resolvedDate,
             totalRate = rateMoney,
             totalMiles = sanitizedMiles,
-            deadheadMiles = deadheadMiles.coerceAtLeast(0.0),
             pointA = originText,
             pointB = destText,
             puCount = stops.count { it.type == StopType.PU },

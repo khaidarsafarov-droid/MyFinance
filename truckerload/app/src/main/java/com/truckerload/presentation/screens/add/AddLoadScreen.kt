@@ -348,7 +348,6 @@ fun AddLoadScreen(
                             onRate = viewModel::setManualRate,
                             onMiles = viewModel::setManualMiles,
                             onDeadhead = viewModel::setManualDeadhead,
-                        onDeadhead = viewModel::setManualDeadhead,
                             onPointChange = viewModel::setManualPoint,
                             onAddPoint = viewModel::addManualPoint,
                             onRemovePoint = viewModel::removeManualPoint,

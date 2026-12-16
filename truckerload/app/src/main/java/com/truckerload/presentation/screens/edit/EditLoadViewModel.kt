@@ -64,8 +64,7 @@ data class EditLoadUiState(
         pointB = pointB,
         equipment = equipmentType?.name.orEmpty(),
         dispute = disputeLoad,
-        deadhead = deadhead,
-    )
+    ) + "|deadhead=" + deadhead
 
     val isDirty: Boolean
         get() = FormDraft.isDirty(draftBaseline, draftSignature())
