@@ -24,11 +24,7 @@ import com.truckerload.presentation.theme.BentoGlassTheme
  * Broker and appointment times typed on Add/Edit (GB-137 area 1 #12). Stored as Load.broker,
  * Load.pickupWindow and Load.deliveryWindow; a window is "HH:mm" or "HH:mm-HH:mm" free text.
  */
-data class BookingText(
-    val broker: String = "",
-    val pickupWindow: String = "",
-    val deliveryWindow: String = "",
-) {
+data class BookingText(val broker: String = "", val pickupWindow: String = "", val deliveryWindow: String = "") {
     fun applyTo(load: Load): Load = load.copy(
         broker = clean(broker),
         pickupWindow = clean(pickupWindow),
@@ -50,8 +46,7 @@ data class BookingText(
             windowValue(review?.deliveryWindow),
         )
 
-        internal fun windowValue(window: TimeWindowText?): String =
-            listOfNotNull(window?.start, window?.end).joinToString("-")
+        private fun windowValue(w: TimeWindowText?): String = listOfNotNull(w?.start, w?.end).joinToString("-")
 
         private fun clean(text: String): String? = text.trim().take(MAX_LENGTH).ifBlank { null }
     }
