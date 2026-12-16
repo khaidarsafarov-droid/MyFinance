@@ -84,6 +84,7 @@ fun AddLoadManualForm(
     onSubmit: () -> Unit = {},
     equipment: EquipmentType? = null,
     onEquipment: (EquipmentType?) -> Unit = {},
+    onDeadhead: (String) -> Unit = {},
     showPasteBanner: Boolean = false,
     onPaste: () -> Unit = {},
     isPasting: Boolean = false,
@@ -373,6 +374,7 @@ fun AddLoadManualForm(
                         shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
                         colors = colors,
                     )
+                    DeadheadField(fields.deadhead, onDeadhead, colors)
                     EquipmentTypeChipRow(
                         selected = equipment,
                         onSelect = onEquipment,

@@ -20,10 +20,14 @@ data class ManualLoadFields(
     val pointB: String = "",
     /** Extra stops after B: C, D, E, … */
     val extraPoints: List<String> = emptyList(),
+    /** Empty miles driven to the pickup (GB-137 area 1 #11), in the display unit. */
+    val deadhead: String = "",
 ) {
     fun parsedRate(): Double? = DecimalInput.parse(rate)
 
     fun parsedMiles(): Double = DecimalInput.parse(miles) ?: 0.0
+
+    fun parsedDeadhead(): Double = DecimalInput.parse(deadhead)?.coerceAtLeast(0.0) ?: 0.0
 
     fun allPoints(): List<String> = listOf(pointA, pointB) + extraPoints
 

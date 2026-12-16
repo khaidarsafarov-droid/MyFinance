@@ -86,4 +86,35 @@ class ManualLoadFactoryTest {
         assertEquals("Austin, TX", load.stops[0].fullAddress)
         assertEquals("Dallas, TX", load.stops[1].fullAddress)
     }
+
+    @Test
+    fun deadheadIsStoredOnTheLoadAndAddedToDrivenMiles() {
+        val load = ManualLoadFactory.build(
+            tripId = "T1",
+            date = "2026-08-17",
+            rate = 2500.0,
+            miles = 850.0,
+            pointA = "Garner, NC",
+            pointB = "Dallas, TX",
+            deadheadMiles = 120.0,
+        )
+
+        assertEquals(120.0, load.deadheadMiles, 0.01)
+        assertEquals(850.0, load.totalMiles, 0.01)
+    }
+
+    @Test
+    fun negativeDeadheadIsIgnored() {
+        val load = ManualLoadFactory.build(
+            tripId = "T1",
+            date = "2026-08-17",
+            rate = 2500.0,
+            miles = 850.0,
+            pointA = "Garner, NC",
+            pointB = "Dallas, TX",
+            deadheadMiles = -5.0,
+        )
+
+        assertEquals(0.0, load.deadheadMiles, 0.0)
+    }
 }

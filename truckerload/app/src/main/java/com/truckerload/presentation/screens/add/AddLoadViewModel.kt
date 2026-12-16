@@ -130,6 +130,8 @@ class AddLoadViewModel @Inject constructor(
     fun setManualDate(value: String) = updateManual { it.copy(date = value) }
     fun setManualRate(value: String) = updateManual { it.copy(rate = value) }
     fun setManualMiles(value: String) = updateManual { it.copy(miles = value) }
+
+    fun setManualDeadhead(value: String) = updateManual { it.copy(deadhead = value) }
     fun setManualPoint(index: Int, value: String) = updateManual { it.withPoint(index, value) }
     fun addManualPoint() = updateManual { it.addPoint() }
     fun removeManualPoint(index: Int) = updateManual { it.removePoint(index) }
@@ -386,6 +388,7 @@ class AddLoadViewModel @Inject constructor(
                 date = fields.date,
                 rate = rate,
                 miles = com.truckerload.domain.units.MeasurementUnits.storedDistance(fields.parsedMiles()),
+                deadheadMiles = com.truckerload.domain.units.MeasurementUnits.storedDistance(fields.parsedDeadhead()),
                 pointA = fields.pointA,
                 pointB = fields.pointB,
                 extraPoints = fields.extraPoints,
