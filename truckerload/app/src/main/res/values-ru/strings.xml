@@ -1991,4 +1991,5 @@
     <string name="sync_paycheck_save_anyway">Всё равно сохранить</string>
     <string name="sync_edited_message_hint">✏️ Я не применяю правки к уже отправленному сообщению. Пришлите исправленный груз или документ ещё раз новым сообщением.</string>
     <string name="load_detail_media_empty">К этому грузу пока ничего не прикреплено.</string>
+    <string name="load_detail_marked_delivered">Отмечено как доставлено. Нажмите «Доставлен», чтобы изменить время.</string>
 </resources>

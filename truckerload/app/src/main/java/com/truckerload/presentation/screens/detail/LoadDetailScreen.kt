@@ -63,6 +63,7 @@ fun LoadDetailScreen(
     val linkedPhotos by viewModel.linkedPhotos.collectAsStateWithLifecycle()
     val linkedScans by viewModel.linkedScans.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val deliveredMessage = stringResource(R.string.load_detail_marked_delivered)
     val deleteFailed = stringResource(R.string.load_delete_failed)
     val saveErrorEmpty = stringResource(R.string.common_save_error, "")
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
@@ -142,7 +143,13 @@ fun LoadDetailScreen(
                     photos = linkedPhotos,
                     scans = linkedScans,
                     onEditMiles = onEditMiles,
-                    onEditFinish = onEditFinish,
+                    onEditFinish = {
+                        if (l.actualFinishDate.isNullOrBlank()) {
+                            viewModel.completeNow(deliveredMessage, saveErrorEmpty)
+                        } else {
+                            onEditFinish()
+                        }
+                    },
                     onSaveDeadhead = { miles -> viewModel.setDeadheadMiles(miles, saveErrorEmpty) },
                     onDisputeChanged = { updated -> viewModel.updateDispute(updated, saveErrorEmpty) },
                     onPhotoClick = onPhotoClick,

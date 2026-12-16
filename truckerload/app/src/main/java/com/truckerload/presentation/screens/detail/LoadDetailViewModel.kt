@@ -16,8 +16,9 @@ import com.truckerload.domain.model.DeadheadMiles
 import com.truckerload.domain.model.DisputePayout
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.LoadCancellation
-import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.withRouteMetrics
+import com.truckerload.domain.money.Money
+import com.truckerload.presentation.screens.edit.EditLoadForm
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -211,7 +212,14 @@ class LoadDetailViewModel @Inject constructor(
         }
     }
 
-    fun setActualFinishDate(isoDate: String?, saveErrorFallback: String) {
+    /** GB-137 area 2 #6: one tap marks the load delivered at the last DEL time, or now. */
+    fun completeNow(doneMessage: String, saveErrorFallback: String) {
+        val load = _uiState.value.load ?: return
+        val finish = EditLoadForm.finishText(load, focusFinish = true, nowMillis = System.currentTimeMillis())
+        setActualFinishDate(finish, saveErrorFallback, doneMessage)
+    }
+
+    fun setActualFinishDate(isoDate: String?, saveErrorFallback: String, doneMessage: String? = null) {
         viewModelScope.launch {
             persistMutex.withLock {
                 try {
@@ -226,6 +234,7 @@ class LoadDetailViewModel @Inject constructor(
                     loadRepository.updateLoad(next)
                     val reloaded = loadRepository.getLoadById(loadId)?.withRouteMetrics() ?: next
                     _uiState.update { it.copy(load = reloaded) }
+                    doneMessage?.let { eventsChannel.send(LoadDetailEvent.Message(it)) }
                 } catch (e: SQLiteException) {
                     eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 } catch (e: IOException) {

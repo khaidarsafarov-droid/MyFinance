@@ -123,7 +123,8 @@ private fun ActiveLoadChips(load: Load, onFinish: () -> Unit, onDispute: () -> U
         label = stringResource(
             if (delivered) R.string.load_detail_chip_delivered else R.string.load_detail_chip_complete,
         ),
-        filled = delivered,
+        // The next step for a load in transit, so it is the accent chip (GB-137 area 2 #6).
+        filled = true,
         onClick = onFinish,
     )
     DetailInfoChip(
