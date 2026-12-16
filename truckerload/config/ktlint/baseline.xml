@@ -199,31 +199,31 @@
         <error line="45" column="9" source="standard:function-signature" />
         <error line="46" column="9" source="standard:function-signature" />
         <error line="46" column="20" source="standard:function-signature" />
-        <error line="112" column="9" source="standard:function-signature" />
-        <error line="113" column="9" source="standard:function-signature" />
-        <error line="113" column="25" source="standard:function-signature" />
-        <error line="140" column="12" source="standard:argument-list-wrapping" />
-        <error line="140" column="140" source="standard:max-line-length" />
-        <error line="140" column="201" source="standard:argument-list-wrapping" />
-        <error line="192" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="255" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="295" column="9" source="standard:function-signature" />
-        <error line="296" column="9" source="standard:function-signature" />
-        <error line="297" column="9" source="standard:function-signature" />
-        <error line="298" column="9" source="standard:function-signature" />
-        <error line="298" column="25" source="standard:function-signature" />
-        <error line="332" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="351" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="368" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="383" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="403" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="416" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="427" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="439" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="448" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="460" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="472" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="487" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="116" column="9" source="standard:function-signature" />
+        <error line="117" column="9" source="standard:function-signature" />
+        <error line="117" column="25" source="standard:function-signature" />
+        <error line="144" column="12" source="standard:argument-list-wrapping" />
+        <error line="144" column="140" source="standard:max-line-length" />
+        <error line="144" column="201" source="standard:argument-list-wrapping" />
+        <error line="196" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="259" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="299" column="9" source="standard:function-signature" />
+        <error line="300" column="9" source="standard:function-signature" />
+        <error line="301" column="9" source="standard:function-signature" />
+        <error line="302" column="9" source="standard:function-signature" />
+        <error line="302" column="25" source="standard:function-signature" />
+        <error line="336" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="355" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="372" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="387" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="407" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="420" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="431" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="443" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="452" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="464" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="476" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="491" column="12" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/dao/MediaSyncQueueDao.kt">
         <error line="42" column="9" source="standard:function-signature" />

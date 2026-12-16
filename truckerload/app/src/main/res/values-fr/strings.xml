@@ -1959,4 +1959,7 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="sync_paycheck_save_anyway">Enregistrer quand même</string>
     <string name="sync_edited_message_hint">✏️ Je n’applique pas les modifications d’un message déjà envoyé. Renvoyez le chargement ou le document corrigé dans un nouveau message.</string>
     <string name="backup_restore_generic_failure">Impossible de lire cette sauvegarde. Réessayez ou choisissez un autre fichier.</string>
+    <string name="backup_restore_preview_date">Sauvegarde du %1$s</string>
+    <string name="backup_restore_preview_media">Avec photos et numérisations.</string>
+    <string name="backup_restore_local_newer">Ce téléphone a des modifications plus récentes que cette sauvegarde. La restauration les effacera.</string>
 </resources>

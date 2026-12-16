@@ -472,7 +472,8 @@ object BackupService {
         val activeUserId = AuthStore(app).currentUserIdOrNull()
         if (backup.accountId.isNullOrBlank()) {
             if (!allowUnboundAccount) return Result.failure(BackupRestoreException.UnboundAccount())
-        } else if (!activeUserId.isNullOrBlank() && backup.accountId != activeUserId) {
+        } else if (!allowUnboundAccount && !activeUserId.isNullOrBlank() && backup.accountId != activeUserId) {
+            // Another install's id (e.g. iOS local_dev): the driver confirms it like an unbound file (5#10).
             return Result.failure(BackupRestoreException.WrongAccount())
         }
         val snapshot = try {

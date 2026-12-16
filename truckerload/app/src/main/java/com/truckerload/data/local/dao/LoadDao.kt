@@ -57,6 +57,10 @@ interface LoadDao {
     suspend fun countLoads(): Int
 
     /** Oldest save time in the journal. */
+    /** Newest edit in the journal; restore warns when it is later than the backup (5#7). */
+    @Query("SELECT MAX(updatedAt) FROM loads")
+    suspend fun newestUpdatedAt(): Long?
+
     @Query("SELECT MIN(parsedAt) FROM loads")
     suspend fun oldestParsedAt(): Long?
 

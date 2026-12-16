@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.truckerload.data.backup.BackupRestoreErrors
 import com.truckerload.data.backup.BackupRestoreException
 import com.truckerload.data.backup.BackupRestorePreview
+import com.truckerload.data.local.AppDatabase
+import com.truckerload.data.preferences.AuthStore
 import com.truckerload.utils.BackupService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -117,13 +119,23 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
         }
     }
 
-    private fun readyOrFinished(file: File): Prompt = BackupService.peekFile(file).fold(
-        onSuccess = { preview -> Prompt.Ready(file.absolutePath, preview) },
+    private suspend fun readyOrFinished(file: File): Prompt = BackupService.peekFile(file).fold(
+        onSuccess = { preview -> Prompt.Ready(file.absolutePath, withLocalFacts(preview)) },
         onFailure = { error ->
             file.delete()
             Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error), isError = true)
         },
     )
+
+    /** Foreign account and "journal here is newer" are checked before anything is unpacked. */
+    private suspend fun withLocalFacts(preview: BackupRestorePreview) = withContext(Dispatchers.IO) {
+        val activeId = AuthStore(appContext).currentUserIdOrNull()
+        val foreign = !preview.accountId.isNullOrBlank() && !activeId.isNullOrBlank() && preview.accountId != activeId
+        val newest = runCatching { AppDatabase.getInstanceForActiveUser(appContext)?.loadDao()?.newestUpdatedAt() }
+            .getOrNull()
+        val localNewer = newest != null && preview.exportedAtMillis > 0 && newest > preview.exportedAtMillis
+        preview.copy(unbound = preview.unbound || foreign, localNewer = localNewer)
+    }
 
     private fun stage(uri: Uri): Result<File> = runCatching {
         val staged = File(appContext.cacheDir, "pending-restore.bin")

@@ -1991,4 +1991,7 @@
     <string name="sync_paycheck_save_anyway">Всё равно сохранить</string>
     <string name="sync_edited_message_hint">✏️ Я не применяю правки к уже отправленному сообщению. Пришлите исправленный груз или документ ещё раз новым сообщением.</string>
     <string name="backup_restore_generic_failure">Не удалось прочитать копию. Попробуйте ещё раз или выберите другой файл.</string>
+    <string name="backup_restore_preview_date">Копия от %1$s</string>
+    <string name="backup_restore_preview_media">С фото и сканами.</string>
+    <string name="backup_restore_local_newer">На этом телефоне есть изменения новее этой копии. После восстановления они пропадут.</string>
 </resources>

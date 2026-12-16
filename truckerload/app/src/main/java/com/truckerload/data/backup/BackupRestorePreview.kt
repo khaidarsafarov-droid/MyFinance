@@ -2,7 +2,8 @@ package com.truckerload.data.backup
 
 /**
  * Counts shown before a restore replaces the journal.
- * [unbound]: the file has no account id, so restore needs the "another device" confirmation first (5#17).
+ * [unbound]: no account id, or another install's id, so restore asks the "another device" question first (5#17, 5#10).
+ * [accountId] is the file's own id; [localNewer] is set when this phone has edits after the backup (5#7).
  */
 data class BackupRestorePreview(
     val loads: Int,
@@ -11,6 +12,8 @@ data class BackupRestorePreview(
     val exportedAtMillis: Long,
     val archive: Boolean,
     val unbound: Boolean = false,
+    val accountId: String? = null,
+    val localNewer: Boolean = false,
 ) {
     companion object {
         fun from(data: BackupData, archive: Boolean): BackupRestorePreview = BackupRestorePreview(
@@ -20,6 +23,7 @@ data class BackupRestorePreview(
             exportedAtMillis = data.exportedAt,
             archive = archive,
             unbound = data.accountId.isNullOrBlank(),
+            accountId = data.accountId,
         )
     }
 }

@@ -1945,4 +1945,7 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="sync_paycheck_save_anyway">Save anyway</string>
     <string name="sync_edited_message_hint">✏️ I don\'t apply edits to a message that was already sent. Please send the corrected load or document again as a new message.</string>
     <string name="backup_restore_generic_failure">Couldn\'t read this backup. Try again or pick another file.</string>
+    <string name="backup_restore_preview_date">Backup from %1$s</string>
+    <string name="backup_restore_preview_media">Includes photos and scans.</string>
+    <string name="backup_restore_local_newer">This phone has changes newer than this backup. Restoring will lose them.</string>
 </resources>
