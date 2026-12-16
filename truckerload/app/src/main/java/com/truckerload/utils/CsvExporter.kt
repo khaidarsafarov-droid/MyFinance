@@ -3,7 +3,6 @@ package com.truckerload.utils
 import android.content.Context
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.withRouteMetrics
-import com.truckerload.domain.parser.ParseUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -27,11 +26,8 @@ object CsvExporter {
     fun formatLoadCsvRow(load: Load): String {
         val metrics = load.withRouteMetrics()
         val rate = metrics.totalRate.cents / 100.0
-        // FIX: sanitize typo miles so export RPM matches Room-mapped journal values
-        val miles = ParseUtils.sanitizeLoadedMiles(metrics.totalMiles, metrics.totalRate) +
-            metrics.deadheadMiles.coerceAtLeast(0.0)
-        // A cancelled load's TONU over deadhead is not a lane rate.
-        val rpm = if (miles > 0 && !metrics.isCancelled) rate / miles else 0.0
+        val miles = LoadExportMath.drivenMiles(metrics)
+        val rpm = LoadExportMath.ratePerMile(metrics, miles)
         val stops = metrics.stops.size.takeIf { it > 0 } ?: (metrics.puCount + metrics.delCount)
         return listOf(
             escape(metrics.tripId),

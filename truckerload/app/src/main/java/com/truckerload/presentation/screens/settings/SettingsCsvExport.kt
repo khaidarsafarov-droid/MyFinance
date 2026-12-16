@@ -56,16 +56,21 @@ internal fun SettingsCsvExportResult(settingsViewModel: SettingsViewModel) {
         confirmButton = {
             Button(
                 onClick = {
+                    settingsViewModel.shareExport(file, context)
+                    exported = null
+                },
+            ) {
+                Text(stringResource(R.string.share))
+            }
+        },
+        dismissButton = {
+            OutlinedButton(
+                onClick = {
                     settingsViewModel.openExportsFolder(file, context)
                     exported = null
                 },
             ) {
                 Text(stringResource(R.string.open_folder))
-            }
-        },
-        dismissButton = {
-            OutlinedButton(onClick = { exported = null }) {
-                Text(stringResource(R.string.common_ok))
             }
         },
     )

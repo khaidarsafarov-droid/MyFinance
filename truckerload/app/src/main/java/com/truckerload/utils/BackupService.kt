@@ -1,6 +1,8 @@
 @file:Suppress("ktlint")
 
 package com.truckerload.utils
+import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.database.sqlite.SQLiteException
 import java.io.IOException
 
@@ -257,11 +259,18 @@ object BackupService {
             putExtra(Intent.EXTRA_TITLE, appContext.getString(R.string.settings_backup_share_title))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            clipData = ClipData.newRawUri(appContext.getString(R.string.settings_backup_share_title), uri)
         }
-        appContext.startActivity(
-            Intent.createChooser(intent, appContext.getString(R.string.settings_backup_share_title))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        val chooser = Intent.createChooser(intent, appContext.getString(R.string.settings_backup_share_title)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            clipData = intent.clipData
+        }
+        try {
+            appContext.startActivity(chooser)
+        } catch (_: ActivityNotFoundException) {
+            Log.w(TAG, "no app can receive the backup file")
+        }
     }
 
     fun shareNoteText(context: Context, visibleText: String) {
