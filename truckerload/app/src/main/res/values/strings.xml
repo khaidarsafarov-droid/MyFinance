@@ -198,7 +198,7 @@
     <string name="home_cd_search">Search</string>
     <string name="home_cd_bot_active">Telegram bot active</string>
     <string name="home_cd_bot_inactive">Telegram bot inactive</string>
-    <string name="connectivity_offline_banner">Offline — all your data is on this phone</string>
+    <string name="connectivity_offline_banner">Offline — all your data is on this device</string>
     <string name="nav_profile">Profile</string>
     <string name="nav_more">More</string>
     <string name="nav_profile_due_badge">Profile, %1$d maintenance tasks due</string>

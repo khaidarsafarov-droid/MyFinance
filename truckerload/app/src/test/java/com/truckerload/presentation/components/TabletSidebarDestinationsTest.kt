@@ -11,10 +11,13 @@ import org.junit.Test
 class TabletSidebarDestinationsTest {
 
     @Test
-    fun statsTabHighlightsAnalyticsAndMapOnTabletRail() {
-        assertTrue(isRailDestinationSelected(Routes.ANALYTICS, Routes.STATS))
-        assertTrue(isRailDestinationSelected(Routes.MAP, Routes.STATS))
+    fun statsTabDoesNotDoubleHighlightAnalyticsOrMap() {
+        assertTrue(isRailDestinationSelected(Routes.STATS, Routes.STATS))
+        assertFalse(isRailDestinationSelected(Routes.ANALYTICS, Routes.STATS))
+        assertFalse(isRailDestinationSelected(Routes.MAP, Routes.STATS))
         assertFalse(isRailDestinationSelected(Routes.HOME, Routes.STATS))
+        assertTrue(isDrawerDestinationSelected(Routes.ANALYTICS, DrawerDestination.REPORTS))
+        assertTrue(isDrawerDestinationSelected(Routes.MAP, DrawerDestination.MAP))
     }
 
     @Test
