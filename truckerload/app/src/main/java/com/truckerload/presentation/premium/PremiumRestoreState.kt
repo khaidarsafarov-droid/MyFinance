@@ -17,7 +17,9 @@ import androidx.compose.ui.res.stringResource
 import com.truckerload.R
 import com.truckerload.data.premium.PremiumRestoreResult
 import com.truckerload.presentation.components.TlTextButton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Restore purchases with visible progress and a result message (GB-137 area 6 #3). */
 @Stable
@@ -47,8 +49,11 @@ fun rememberPremiumRestore(): PremiumRestoreState {
             state.running = true
             scope.launch {
                 val result = runCatching { access.restore() }.getOrDefault(PremiumRestoreResult.OFFLINE)
-                state.running = false
-                Toast.makeText(context, resources.getString(restoreMessage(result)), Toast.LENGTH_LONG).show()
+                // Toasts need a Looper thread; the restore call may resume elsewhere.
+                withContext(Dispatchers.Main) {
+                    state.running = false
+                    Toast.makeText(context, resources.getString(restoreMessage(result)), Toast.LENGTH_LONG).show()
+                }
             }
         }
     }
