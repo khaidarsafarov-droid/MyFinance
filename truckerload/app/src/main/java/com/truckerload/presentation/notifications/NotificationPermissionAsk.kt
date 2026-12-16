@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,8 +39,7 @@ fun rememberNotificationPermissionAsk(): () -> Unit {
             body = stringResource(R.string.notification_permission_rationale),
             onContinue = {
                 show = false
-                val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                if (modern && NotificationPermissionAsk.canRequest(context)) {
+                if (NotificationPermissionAsk.canRequest(context)) {
                     launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
                     openAppNotificationSettings(context)
@@ -57,7 +57,8 @@ internal object NotificationPermissionAsk {
 
     fun needed(context: Context): Boolean = !NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-    /** True while the system permission dialog can still appear. */
+    /** True while the system permission dialog can still appear (Android 13+ only). */
+    @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)
     fun canRequest(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
