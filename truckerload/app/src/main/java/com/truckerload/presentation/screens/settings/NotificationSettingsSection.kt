@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.text.format.DateFormat
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -144,13 +143,14 @@ private fun QuietHoursNotificationsOffWarning(onOpen: () -> Unit) {
 private fun rememberOpenNotificationSettings(): () -> Unit {
     val context = LocalContext.current
     val failed = stringResource(R.string.settings_open_system_notifications_failed)
+    val showMessage = LocalSettingsMessage.current
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
         if (!granted || !enabled) {
             if (!openAppNotificationSettings(context)) {
-                Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+                showMessage(failed)
             }
         }
     }
@@ -161,7 +161,7 @@ private fun rememberOpenNotificationSettings(): () -> Unit {
         ) {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else if (!openAppNotificationSettings(context)) {
-            Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+            showMessage(failed)
         }
     }
 }
