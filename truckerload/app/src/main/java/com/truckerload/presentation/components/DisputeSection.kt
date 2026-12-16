@@ -25,10 +25,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +75,16 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
     var amountText by remember(load.id) {
         mutableStateOf(formatDisputeAmountInput(load.disputeAmount))
     }
+    // GB-137 area 2 #2: a typed but unsaved amount is kept when the driver leaves the section
+    // (Back, Cancel load, closing the card) instead of being dropped silently.
+    val latestText by rememberUpdatedState(amountText)
+    val latestLoad by rememberUpdatedState(load)
+    val latestOnChanged by rememberUpdatedState(onDisputeChanged)
+    DisposableEffect(load.id) {
+        onDispose {
+            pendingDisputeAmount(latestText, latestLoad)?.let(latestOnChanged)
+        }
+    }
 
     if (showDatePicker) {
         val todayIso = remember {
@@ -109,8 +121,7 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                                     isDispute = true,
                                     disputeResponseDate = date,
                                     disputeCompleted = false,
-                                    disputeAmount = parseDisputeMoney(amountText)
-                                        ?: load.disputeAmount,
+                                    disputeAmount = disputeAmountFrom(amountText, load.disputeAmount),
                                 ),
                             )
                         }
@@ -304,8 +315,7 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                             onCheckedChange = { checked ->
                                 onDisputeChanged(
                                     load.copy(
-                                        disputeAmount = parseDisputeMoney(amountText)
-                                            ?: load.disputeAmount,
+                                        disputeAmount = disputeAmountFrom(amountText, load.disputeAmount),
                                         disputeApplyToLoad = checked,
                                     ),
                                 )
@@ -322,7 +332,7 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
             if (amountText != formatDisputeAmountInput(load.disputeAmount)) {
                 TextButton(
                     onClick = {
-                        onDisputeChanged(load.copy(disputeAmount = parseDisputeMoney(amountText)))
+                        onDisputeChanged(load.copy(disputeAmount = disputeAmountFrom(amountText, load.disputeAmount)))
                     },
                 ) { Text(stringResource(R.string.common_save)) }
             }
@@ -332,8 +342,7 @@ fun DisputeSection(load: Load, onDisputeChanged: (Load) -> Unit, modifier: Modif
                     onDisputeChanged(
                         load.copy(
                             disputeCompleted = completed,
-                            disputeAmount = parseDisputeMoney(amountText)
-                                ?: load.disputeAmount,
+                            disputeAmount = disputeAmountFrom(amountText, load.disputeAmount),
                             updatedAt = System.currentTimeMillis(),
                         ),
                     )
@@ -393,6 +402,17 @@ fun DisputeBadge(label: String, color: Color, modifier: Modifier = Modifier) {
 }
 
 internal fun parseDisputeMoney(raw: String): Money? = MoneyInput.parse(raw)?.takeIf { it.cents >= 0L }
+
+/** Blank clears the amount; text that is not money keeps the saved amount; anything else is the new amount. */
+internal fun disputeAmountFrom(text: String, saved: Money?): Money? =
+    if (text.isBlank()) null else parseDisputeMoney(text) ?: saved
+
+/** The load to save when the section closes with an edited amount, or null when nothing changed. */
+internal fun pendingDisputeAmount(text: String, load: Load): Load? {
+    if (!load.isDispute || text == formatDisputeAmountInput(load.disputeAmount)) return null
+    val amount = disputeAmountFrom(text, load.disputeAmount)
+    return if (amount == load.disputeAmount) null else load.copy(disputeAmount = amount)
+}
 
 internal fun formatDisputeAmountInput(amount: Money?): String {
     if (amount == null) return ""
