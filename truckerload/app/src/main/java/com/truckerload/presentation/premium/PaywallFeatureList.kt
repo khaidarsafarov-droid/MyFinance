@@ -93,23 +93,9 @@ private enum class ShortBullet { WEEK, RATE, EXPORT, PHOTO, SCAN }
 
 @Composable
 private fun shortBullets(feature: PremiumFeature?): List<Bullet> {
-    val order = when (feature) {
-        PremiumFeature.EXPORT, PremiumFeature.EXPENSE_EXPORT -> listOf(
-            ShortBullet.EXPORT,
-            ShortBullet.WEEK,
-            ShortBullet.RATE,
-            ShortBullet.PHOTO,
-            ShortBullet.SCAN,
-        )
-
-        else -> listOf(
-            ShortBullet.WEEK,
-            ShortBullet.RATE,
-            ShortBullet.EXPORT,
-            ShortBullet.PHOTO,
-            ShortBullet.SCAN,
-        )
-    }
+    // The feature that opened the paywall leads the list (6#7); the rest keep the usual order.
+    val lead = leadBullet(feature)
+    val order = if (lead == null) DEFAULT_BULLETS else listOf(lead) + (DEFAULT_BULLETS - lead)
     return order.map { bullet ->
         when (bullet) {
             ShortBullet.WEEK -> Bullet(AppIcons.Flag, stringResource(R.string.paywall_short_week))
@@ -119,6 +105,23 @@ private fun shortBullets(feature: PremiumFeature?): List<Bullet> {
             ShortBullet.SCAN -> Bullet(AppIcons.DocumentScanner, stringResource(R.string.paywall_short_scan))
         }
     }
+}
+
+private val DEFAULT_BULLETS = listOf(
+    ShortBullet.WEEK,
+    ShortBullet.RATE,
+    ShortBullet.EXPORT,
+    ShortBullet.PHOTO,
+    ShortBullet.SCAN,
+)
+
+private fun leadBullet(feature: PremiumFeature?): ShortBullet? = when (feature) {
+    PremiumFeature.EXPORT, PremiumFeature.EXPENSE_EXPORT, PremiumFeature.TAX -> ShortBullet.EXPORT
+    PremiumFeature.SCANNER -> ShortBullet.SCAN
+    PremiumFeature.CAMERA -> ShortBullet.PHOTO
+    PremiumFeature.ANALYTICS, PremiumFeature.MAP -> ShortBullet.RATE
+    PremiumFeature.WEEKLY_GOAL -> ShortBullet.WEEK
+    PremiumFeature.TELEGRAM, null -> null
 }
 
 private data class Bullet(val icon: ImageVector, val text: String)

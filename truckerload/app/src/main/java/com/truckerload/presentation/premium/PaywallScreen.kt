@@ -178,7 +178,8 @@ private fun PaywallScroll(
                 Text(stringResource(lead), style = MaterialTheme.typography.bodyLarge, color = textColor)
             }
             if (full && timeline != null) PaywallTimelineBlock(timeline, zeroPrice)
-            if (!full) PaywallBullets(feature)
+            // Benefits show on every paywall, even while the price loads or fails (6#6).
+            PaywallBullets(feature)
             if (full) {
                 Text(
                     stringResource(R.string.paywall_privacy_line),
@@ -186,10 +187,8 @@ private fun PaywallScroll(
                     color = mutedColor,
                 )
             }
+            // The header arrow is the only way back; no second "Back" in the scroll (6#9).
             PremiumPlanPicker(quote = offer.quote, selected = selected, onSelect = onSelect)
-            TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.common_back))
-            }
         }
     }
 }
