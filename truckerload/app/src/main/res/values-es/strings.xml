@@ -1984,4 +1984,21 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="edit_load_date_invalid">Escribe la fecha de la carga como AAAA-MM-DD o elígela en el calendario.</string>
     <string name="edit_load_trip_id_taken">El Trip ID %1$s ya está en el diario. Abre esa carga para editarla.</string>
     <string name="edit_load_pick_date">Elegir fecha de la carga</string>
+    <string name="load_detail_media_empty">Todavía no hay nada adjunto a esta carga.</string>
+    <string name="load_detail_marked_delivered">Marcada como entregada. Toca Entregado para cambiar la hora.</string>
+    <string name="load_penalties">Penalizaciones</string>
+    <string name="load_net_after_penalties">Neto tras penalizaciones</string>
+    <string name="edit_penalty_reason">Motivo de la penalización</string>
+    <string name="edit_penalty_amount">Importe de la penalización</string>
+    <string name="edit_penalty_add">Añadir penalización</string>
+    <string name="edit_penalty_remove">Quitar penalización %1$s</string>
+    <string name="stop_navigate">Navegar</string>
+    <string name="stop_copy">Copiar</string>
+    <string name="stop_copied">Parada copiada</string>
+    <string name="stop_no_maps_app">No hay app de mapas</string>
+    <string name="load_detail_import_file">Archivo / PDF</string>
+    <string name="load_detail_share_packet">Enviar paquete</string>
+    <string name="load_detail_packet_empty">Aún no hay documentos para enviar</string>
+    <string name="load_detail_import_done">Archivo adjuntado</string>
+    <string name="load_detail_import_failed">No se pudo adjuntar el archivo</string>
 </resources>

@@ -11,6 +11,7 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.model.ActualFinishDate
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.model.Penalty
 import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.lastDelDateFromStops
 import com.truckerload.domain.model.lastDelDateTimeFromStops
@@ -47,6 +48,7 @@ data class EditLoadUiState(
     val deadhead: String = "",
     val booking: BookingText = BookingText(),
     val stops: List<Stop> = emptyList(),
+    val penalties: List<Penalty> = emptyList(),
     val focusFinish: Boolean = false,
     val focusMiles: Boolean = false,
     val isSaving: Boolean = false,
@@ -66,7 +68,8 @@ data class EditLoadUiState(
         pointB = pointB,
         equipment = equipmentType?.name.orEmpty(),
         dispute = disputeLoad,
-    ) + "|deadhead=" + deadhead + "|" + booking + "|stops=" + StopEdits.signature(stops)
+    ) + "|deadhead=" + deadhead + "|" + booking + "|stops=" + StopEdits.signature(stops) +
+        "|penalties=" + PenaltyEdits.signature(penalties)
 
     val isDirty: Boolean
         get() = FormDraft.isDirty(draftBaseline, draftSignature())
@@ -160,6 +163,10 @@ class EditLoadViewModel @Inject constructor(
         _uiState.update { it.copy(booking = value, saveError = null) }
     }
 
+    fun setPenalties(value: List<Penalty>) {
+        _uiState.update { it.copy(penalties = value, saveError = null) }
+    }
+
     fun setPointB(value: String) {
         savedStateHandle[KEY_B] = value
         _uiState.update { it.copy(pointB = value, saveError = null) }
@@ -232,6 +239,7 @@ class EditLoadViewModel @Inject constructor(
                 deadhead = state.deadhead,
                 booking = state.booking,
                 stops = state.stops.takeIf { it.isNotEmpty() },
+                penalties = state.penalties,
             ),
             metric = DisplayUnits.isMetric,
             nowMillis = System.currentTimeMillis(),
@@ -336,6 +344,7 @@ class EditLoadViewModel @Inject constructor(
                         deadhead = deadhead,
                         booking = BookingText.of(loaded),
                         stops = loaded.stops,
+                        penalties = loaded.penalties,
                         focusFinish = focusFinish,
                     )
                     val baseline = savedStateHandle.get<String>(KEY_DRAFT) ?: opened.draftSignature().also {

@@ -325,6 +325,16 @@ fun EditLoadScreen(
                         )
                     }
                 }
+                uiState.original?.let { original ->
+                    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+                        EditPenaltiesSection(
+                            list = uiState.penalties,
+                            id = original.id,
+                            onEdit = viewModel::setPenalties,
+                            colors = AppTextFieldDefaults.outlined(),
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }

@@ -1977,4 +1977,21 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="edit_load_date_invalid">Saisissez la date du chargement au format AAAA-MM-JJ ou choisissez-la dans le calendrier.</string>
     <string name="edit_load_trip_id_taken">Le Trip ID %1$s est déjà dans le journal. Ouvrez ce chargement pour le modifier.</string>
     <string name="edit_load_pick_date">Choisir la date du chargement</string>
+    <string name="load_detail_media_empty">Rien n\'est encore joint à ce chargement.</string>
+    <string name="load_detail_marked_delivered">Marqué livré. Touchez Livré pour changer l\'heure.</string>
+    <string name="load_penalties">Pénalités</string>
+    <string name="load_net_after_penalties">Net après pénalités</string>
+    <string name="edit_penalty_reason">Motif de la pénalité</string>
+    <string name="edit_penalty_amount">Montant de la pénalité</string>
+    <string name="edit_penalty_add">Ajouter une pénalité</string>
+    <string name="edit_penalty_remove">Supprimer la pénalité %1$s</string>
+    <string name="stop_navigate">Itinéraire</string>
+    <string name="stop_copy">Copier</string>
+    <string name="stop_copied">Arrêt copié</string>
+    <string name="stop_no_maps_app">Aucune app de cartes</string>
+    <string name="load_detail_import_file">Fichier / PDF</string>
+    <string name="load_detail_share_packet">Envoyer le dossier</string>
+    <string name="load_detail_packet_empty">Aucun document à envoyer</string>
+    <string name="load_detail_import_done">Fichier joint</string>
+    <string name="load_detail_import_failed">Impossible de joindre le fichier</string>
 </resources>

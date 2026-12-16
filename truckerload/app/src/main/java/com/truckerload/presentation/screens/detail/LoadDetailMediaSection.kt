@@ -86,6 +86,14 @@ internal fun LoadDetailMediaSection(
                     )
                 }
             }
+            if (photos.isEmpty() && scans.isEmpty()) {
+                // GB-137 area 2 #12: say so instead of leaving a gap under the buttons.
+                Text(
+                    text = stringResource(R.string.load_detail_media_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (photos.isNotEmpty()) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(photos, key = { it.id }, contentType = { "photo" }) { photo ->

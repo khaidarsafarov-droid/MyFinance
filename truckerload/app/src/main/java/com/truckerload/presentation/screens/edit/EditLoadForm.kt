@@ -5,6 +5,7 @@ import com.truckerload.domain.model.DeadheadMiles
 import com.truckerload.domain.model.DisputePayout
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.model.Penalty
 import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.StopType
 import com.truckerload.domain.model.lastDelDateTimeFromStops
@@ -37,6 +38,8 @@ data class EditLoadFormState(
     val booking: BookingText = BookingText(),
     /** Edited stop list (middle stops and PU / DEL); null keeps the stored stops. */
     val stops: List<Stop>? = null,
+    /** Penalties as edited; null keeps the stored list (GB-137 area 2 #8). */
+    val penalties: List<Penalty>? = null,
 )
 
 /**
@@ -120,6 +123,7 @@ object EditLoadForm {
         disputeLoad = load,
         deadhead = deadheadText(load.deadheadMiles, metric),
         booking = BookingText.of(load),
+        penalties = load.penalties,
     )
 
     /** Save error for a form that [apply] refused: a broken date, otherwise a bad number. */
@@ -149,7 +153,7 @@ object EditLoadForm {
         if (!fieldsOk(original, form, metric)) return null
         if (!loadDateOk(form.loadDate)) return null
         val dispute = form.disputeLoad
-        var next = withBooking(original, form.booking).copy(
+        var next = withPenalties(withBooking(original, form.booking), form.penalties).copy(
             tripId = if (form.tripId.isBlank() || form.tripId == original.tripId) {
                 original.tripId
             } else {
@@ -203,6 +207,9 @@ object EditLoadForm {
         if (next == original) return original
         return next.copy(updatedAt = nowMillis)
     }
+
+    private fun withPenalties(original: Load, penalties: List<Penalty>?): Load =
+        if (penalties == null || penalties == original.penalties) original else original.copy(penalties = penalties)
 
     private fun rateOk(original: Load, text: String): Boolean {
         if (text == moneyText(original.totalRate)) return true
