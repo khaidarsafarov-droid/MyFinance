@@ -254,7 +254,6 @@ private fun fullSubhead(loaded: Boolean, timeline: PaywallTimeline?): String? =
 @Composable
 private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, background: Color) {
     val brand = LocalBrandPalette.current
-    val access = rememberPremiumAccess()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -272,9 +271,7 @@ private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, backgro
             color = brand.textSecondary,
         )
         PaywallLegalLinks()
-        TextButton(onClick = { access.refresh() }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.premium_restore))
-        }
+        PremiumRestoreButton()
     }
 }
 
@@ -300,9 +297,7 @@ fun PremiumSettingsBanner() {
                 style = MaterialTheme.typography.bodySmall,
                 color = tc.TextSecondary,
             )
-            TextButton(onClick = { access.refresh() }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.premium_restore))
-            }
+            PremiumRestoreButton()
             PremiumPurchaseButton(modifier = Modifier.fillMaxWidth())
         }
     }

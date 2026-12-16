@@ -112,6 +112,12 @@ class PremiumAccess private constructor(context: Context) {
         return withContext(Dispatchers.IO) { billing?.refreshKnown() }
     }
 
+    /**
+     * Restore purchases with an answer for the driver (GB-137 area 6 #3): a fresh Play query,
+     * then active, not found, or offline when Play did not answer.
+     */
+    suspend fun restore(): PremiumRestoreResult = PremiumRestoreResult.from(refreshKnown())
+
     /** Active store subscription, including the store's free trial. Workers (Telegram) use this too. */
     fun isUnlocked(): Boolean {
         awaitReadyIfOffMain()
@@ -205,6 +211,21 @@ class PremiumAccess private constructor(context: Context) {
             return synchronized(this) {
                 instance ?: PremiumAccess(context.applicationContext).also { instance = it }
             }
+        }
+    }
+}
+
+enum class PremiumRestoreResult {
+    ACTIVE,
+    NOT_FOUND,
+    OFFLINE,
+    ;
+
+    companion object {
+        fun from(playAnswer: Boolean?): PremiumRestoreResult = when (playAnswer) {
+            true -> ACTIVE
+            false -> NOT_FOUND
+            null -> OFFLINE
         }
     }
 }

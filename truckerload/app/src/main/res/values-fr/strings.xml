@@ -1960,4 +1960,8 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="sync_edited_message_hint">✏️ Je n’applique pas les modifications d’un message déjà envoyé. Renvoyez le chargement ou le document corrigé dans un nouveau message.</string>
     <string name="db_startup_recover_confirm_title">Récupérer le journal ?</string>
     <string name="db_startup_recover_confirm_body">Remplacer le journal qui n\'a pas pu s\'ouvrir par la copie de sauvegarde trouvée sur ce téléphone ?</string>
+    <string name="premium_restore_checking">Vérification de Google Play…</string>
+    <string name="premium_restore_active">Premium restauré. Merci pour votre soutien !</string>
+    <string name="premium_restore_not_found">Aucun abonnement actif trouvé pour ce compte Google.</string>
+    <string name="premium_restore_offline">Impossible de joindre Google Play. Vérifiez la connexion et réessayez.</string>
 </resources>

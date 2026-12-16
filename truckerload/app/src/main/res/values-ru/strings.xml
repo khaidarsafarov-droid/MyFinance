@@ -1992,4 +1992,8 @@
     <string name="sync_edited_message_hint">✏️ Я не применяю правки к уже отправленному сообщению. Пришлите исправленный груз или документ ещё раз новым сообщением.</string>
     <string name="db_startup_recover_confirm_title">Восстановить журнал?</string>
     <string name="db_startup_recover_confirm_body">Заменить журнал, который не открылся, резервной копией, найденной на этом телефоне?</string>
+    <string name="premium_restore_checking">Проверяю Google Play…</string>
+    <string name="premium_restore_active">Premium восстановлен. Спасибо за поддержку!</string>
+    <string name="premium_restore_not_found">Активная подписка для этого аккаунта Google не найдена.</string>
+    <string name="premium_restore_offline">Не удалось связаться с Google Play. Проверьте связь и попробуйте снова.</string>
 </resources>

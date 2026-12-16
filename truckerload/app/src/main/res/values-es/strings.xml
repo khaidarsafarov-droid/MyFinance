@@ -1967,4 +1967,8 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="sync_edited_message_hint">✏️ No aplico ediciones a un mensaje ya enviado. Envía de nuevo la carga o el documento corregido como un mensaje nuevo.</string>
     <string name="db_startup_recover_confirm_title">¿Recuperar el diario?</string>
     <string name="db_startup_recover_confirm_body">¿Reemplazar el diario que no se pudo abrir con la copia de seguridad encontrada en este teléfono?</string>
+    <string name="premium_restore_checking">Comprobando Google Play…</string>
+    <string name="premium_restore_active">Premium restaurado. ¡Gracias por tu apoyo!</string>
+    <string name="premium_restore_not_found">No se encontró ninguna suscripción activa para esta cuenta de Google.</string>
+    <string name="premium_restore_offline">No se pudo conectar con Google Play. Revisa la conexión e inténtalo de nuevo.</string>
 </resources>
