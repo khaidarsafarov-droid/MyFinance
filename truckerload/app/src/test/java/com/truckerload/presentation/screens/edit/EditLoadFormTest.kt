@@ -169,6 +169,17 @@ class EditLoadFormTest {
         )
     }
 
+    @Test
+    fun penalties_addedOnEditAreSavedAndUntouchedListKeepsLoad() {
+        val original = storedLoad()
+        val form = EditLoadForm.fromLoad(original)
+        assertEquals(original, EditLoadForm.apply(original, form, nowMillis = 9_000L))
+
+        val fine = Penalty(0, original.id, "Late", Money.fromDollars(100.0))
+        val saved = EditLoadForm.apply(original, form.copy(penalties = original.penalties + fine), nowMillis = 9_000L)
+        assertEquals(original.penalties + fine, saved!!.penalties)
+    }
+
     private fun storedLoad(): Load = Load(
         id = "load-1",
         tripId = "t-116KYL6KW",

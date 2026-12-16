@@ -66,6 +66,7 @@ internal fun LoadDetailLoadedContent(
             onCancelLoad = onCancelLoad,
         )
         LoadDetailStopsSection(stops = load.stops)
+        LoadDetailPenaltiesSection(load = load)
         LoadDetailMediaSection(
             photos = photos,
             scans = scans,

@@ -4,6 +4,7 @@ import com.truckerload.domain.model.ActualFinishDate
 import com.truckerload.domain.model.DisputePayout
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.model.Penalty
 import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.StopType
 import com.truckerload.domain.model.lastDelDateTimeFromStops
@@ -28,6 +29,8 @@ data class EditLoadFormState(
     val pointB: String,
     val equipmentType: EquipmentType?,
     val disputeLoad: Load,
+    /** Penalties as edited; null keeps the stored list (GB-137 area 2 #8). */
+    val penalties: List<Penalty>? = null,
 )
 
 /**
@@ -80,6 +83,7 @@ object EditLoadForm {
         pointB = load.pointB,
         equipmentType = load.equipmentType,
         disputeLoad = load,
+        penalties = load.penalties,
     )
 
     /**
@@ -95,7 +99,7 @@ object EditLoadForm {
     ): Load? {
         if (!rateOk(original, form.totalRate) || !milesOk(original, form.totalMiles, metric)) return null
         val dispute = form.disputeLoad
-        var next = original.copy(
+        var next = withPenalties(original, form.penalties).copy(
             tripId = if (form.tripId.isBlank() || form.tripId == original.tripId) {
                 original.tripId
             } else {
@@ -148,6 +152,9 @@ object EditLoadForm {
         if (next == original) return original
         return next.copy(updatedAt = nowMillis)
     }
+
+    private fun withPenalties(original: Load, penalties: List<Penalty>?): Load =
+        if (penalties == null || penalties == original.penalties) original else original.copy(penalties = penalties)
 
     private fun rateOk(original: Load, text: String): Boolean {
         if (text == moneyText(original.totalRate)) return true

@@ -16,6 +16,7 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.model.ActualFinishDate
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.model.Penalty
 import com.truckerload.domain.model.lastDelDateFromStops
 import com.truckerload.domain.model.lastDelDateTimeFromStops
 import com.truckerload.domain.units.DisplayUnits
@@ -44,6 +45,7 @@ data class EditLoadUiState(
     val pointB: String = "",
     val equipmentType: EquipmentType? = null,
     val disputeLoad: Load? = null,
+    val penalties: List<Penalty> = emptyList(),
     val focusFinish: Boolean = false,
     val focusMiles: Boolean = false,
     val isSaving: Boolean = false,
@@ -63,7 +65,7 @@ data class EditLoadUiState(
         pointB = pointB,
         equipment = equipmentType?.name.orEmpty(),
         dispute = disputeLoad,
-    )
+    ) + "|penalties=" + PenaltyEdits.signature(penalties)
 
     val isDirty: Boolean
         get() = FormDraft.isDirty(draftBaseline, draftSignature())
@@ -144,6 +146,10 @@ class EditLoadViewModel @Inject constructor(
         _uiState.update { it.copy(pointA = value, saveError = null) }
     }
 
+    fun setPenalties(value: List<Penalty>) {
+        _uiState.update { it.copy(penalties = value, saveError = null) }
+    }
+
     fun setPointB(value: String) {
         savedStateHandle[KEY_B] = value
         _uiState.update { it.copy(pointB = value, saveError = null) }
@@ -180,6 +186,7 @@ class EditLoadViewModel @Inject constructor(
                 pointB = state.pointB,
                 equipmentType = state.equipmentType,
                 disputeLoad = state.disputeLoad ?: original,
+                penalties = state.penalties,
             ),
             metric = DisplayUnits.isMetric,
             nowMillis = System.currentTimeMillis(),
@@ -292,6 +299,7 @@ class EditLoadViewModel @Inject constructor(
                         pointB = pointB,
                         equipmentType = loaded.equipmentType,
                         disputeLoad = loaded,
+                        penalties = loaded.penalties,
                         focusFinish = focusFinish,
                     )
                     val baseline = savedStateHandle.get<String>(KEY_DRAFT) ?: opened.draftSignature().also {
