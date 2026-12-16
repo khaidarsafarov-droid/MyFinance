@@ -13,6 +13,6 @@
         <item quantity="many">%d jours d\'essai</item>
         <item quantity="other">%d jours d\'essai</item>
     </plurals>
-    <string name="p0_01_db_startup_failed_body_recoverable">TruckoRig n\'a pas pu ouvrir le journal sur ce téléphone. Vos charges sont toujours ici. Réessayer rouvre le même journal. Récupérer cherche un autre journal déjà stocké sur cet appareil. Rien n\'est téléchargé depuis le cloud. Si une copie est trouvée, elle peut remplacer celle qui n\'a pas pu s\'ouvrir.</string>
-    <string name="p0_01_db_startup_failed_body_blocked">TruckoRig n\'a pas pu ouvrir le journal sur ce téléphone. Vos charges sont toujours ici. Récupérer cherche un autre journal déjà stocké sur cet appareil. Rien n\'est téléchargé depuis le cloud. Si une copie est trouvée, elle peut remplacer celle qui n\'a pas pu s\'ouvrir.</string>
+    <string name="p0_01_db_startup_failed_body_recoverable">Vos charges sont toujours sur ce téléphone.\n\n« Réessayer » rouvre votre journal actuel. « Récupérer le journal » cherche une copie de secours sur ce téléphone (pas depuis le cloud).</string>
+    <string name="p0_01_db_startup_failed_body_blocked">Vos charges sont toujours sur ce téléphone.\n\n« Récupérer le journal » cherche une copie de secours sur ce téléphone (pas depuis le cloud).</string>
 </resources>

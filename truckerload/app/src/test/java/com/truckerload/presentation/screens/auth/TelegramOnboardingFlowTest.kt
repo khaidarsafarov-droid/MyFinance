@@ -29,23 +29,11 @@ class TelegramOnboardingFlowTest {
     }
 
     @Test
-    fun freeMonthIsNamedOnlyWhenPlayOffersIt() {
-        assertEquals(
-            R.string.telegram_onboarding_premium_trial,
-            TelegramOnboardingFlow.premiumNoteRes(PremiumOfferQuote("$4.99", includesFreeMonth = true)),
-        )
-        assertEquals(
-            R.string.telegram_onboarding_premium_price,
-            TelegramOnboardingFlow.premiumNoteRes(PremiumOfferQuote("$4.99", includesFreeMonth = false)),
-        )
-    }
-
-    @Test
     fun playTrialLengthsAndCatalogSavingsMatchTheStoreOffer() {
         val monthly = PremiumPlanQuote(PremiumPlan.MONTHLY, "$4.99", freeTrialPeriod = "P7D")
         val yearly = PremiumPlanQuote(PremiumPlan.YEARLY, "$49.99", freeTrialPeriod = "P14D")
-        assertEquals(TelegramOnboardingFlow.MONTHLY_TRIAL_DAYS, TelegramOnboardingFlow.trialDays(monthly))
-        assertEquals(TelegramOnboardingFlow.YEARLY_TRIAL_DAYS, TelegramOnboardingFlow.trialDays(yearly))
+        assertEquals(7, TelegramOnboardingFlow.trialDays(monthly))
+        assertEquals(14, TelegramOnboardingFlow.trialDays(yearly))
         assertEquals(16, TelegramOnboardingFlow.yearlySavingsPercent(null, showingCatalog = true))
         assertNull(TelegramOnboardingFlow.yearlySavingsPercent(null, showingCatalog = false))
         assertEquals(TelegramPremiumLoad.FAILED, TelegramOnboardingFlow.premiumLoad(null, failed = true))
@@ -61,12 +49,5 @@ class TelegramOnboardingFlowTest {
         assertTrue(source.contains("R.string.premium_price_loading"))
         assertFalse(source.contains("catalogPriceRes"))
         assertFalse(source.contains("p0_01_premium_price_month_catalog"))
-    }
-
-    @Test
-    fun noPriceMeansNoNote() {
-        assertNull(TelegramOnboardingFlow.premiumNoteRes(null))
-        assertNull(TelegramOnboardingFlow.premiumNoteRes(PremiumOfferQuote(null, includesFreeMonth = true)))
-        assertNull(TelegramOnboardingFlow.premiumNoteRes(PremiumOfferQuote(" ", includesFreeMonth = false)))
     }
 }

@@ -82,8 +82,12 @@ class OnboardingGateViewModel @Inject constructor(
         }
         val needsSetup = registrationService.needsRequiredOnboarding() ||
             profileRepository.needsProfileSetup()
-        _needsSetup.value = needsSetup
-        _needsTelegramOnboarding.value = if (needsSetup) false else telegramShouldPrompt()
+        if (needsSetup) {
+            // GB-137 area 3 #17: profiles from the old sign-up flow are finished silently (iOS has no such screen).
+            withContext(Dispatchers.IO) { runCatching { registrationService.completeLegacySilently() } }
+        }
+        _needsSetup.value = false
+        _needsTelegramOnboarding.value = telegramShouldPrompt()
     }
 
     private fun telegramShouldPrompt(): Boolean = TelegramOnboardingStore(appContext, authStore.currentUserIdOrNull())

@@ -79,7 +79,8 @@ private fun PremiumStepBody(quote: PremiumOfferQuote?, failed: Boolean, onRetry:
         style = MaterialTheme.typography.bodyMedium,
         color = tc.TextPrimary,
     )
-    PremiumPlanToggle(quote = quote, selected = plan, onSelect = { plan = it })
+    val failed = status == TelegramPremiumLoad.FAILED
+    PlanToggle(quote = quote, failed = failed, plan = plan, pick = { plan = it })
     PremiumCta(status = status, offer = offer, plan = plan, retry = onRetry)
     TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.telegram_onboarding_later), color = tc.TextSecondary)
@@ -92,20 +93,22 @@ private fun PremiumStepBody(quote: PremiumOfferQuote?, failed: Boolean, onRetry:
 }
 
 @Composable
-private fun PremiumPlanToggle(quote: PremiumOfferQuote?, selected: PremiumPlan, onSelect: (PremiumPlan) -> Unit) {
+private fun PlanToggle(quote: PremiumOfferQuote?, failed: Boolean, plan: PremiumPlan, pick: (PremiumPlan) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(space = 8.dp)) {
         PremiumPlanCard(
             plan = PremiumPlan.MONTHLY,
             quote = quote,
-            selected = selected == PremiumPlan.MONTHLY,
-            onClick = { onSelect(PremiumPlan.MONTHLY) },
+            failed = failed,
+            selected = plan == PremiumPlan.MONTHLY,
+            onClick = { pick(PremiumPlan.MONTHLY) },
             modifier = Modifier.weight(1f),
         )
         PremiumPlanCard(
             plan = PremiumPlan.YEARLY,
             quote = quote,
-            selected = selected == PremiumPlan.YEARLY,
-            onClick = { onSelect(PremiumPlan.YEARLY) },
+            failed = failed,
+            selected = plan == PremiumPlan.YEARLY,
+            onClick = { pick(PremiumPlan.YEARLY) },
             modifier = Modifier.weight(1f),
         )
     }
@@ -115,6 +118,7 @@ private fun PremiumPlanToggle(quote: PremiumOfferQuote?, selected: PremiumPlan, 
 private fun PremiumPlanCard(
     plan: PremiumPlan,
     quote: PremiumOfferQuote?,
+    failed: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -123,7 +127,8 @@ private fun PremiumPlanCard(
     val price = if (playPrice != null) {
         stringResource(TelegramOnboardingFlow.priceWithPeriodRes(plan), playPrice)
     } else {
-        stringResource(R.string.premium_price_loading)
+        // GB-137 area 3 #10: after a Play error the cards stop saying "Loading" next to Retry.
+        stringResource(if (failed) R.string.premium_price_unavailable else R.string.premium_price_loading)
     }
     val trial = TelegramOnboardingFlow.trialDays(quote?.plan(plan))
     val savings = savingsLabel(plan, quote, catalog = false)

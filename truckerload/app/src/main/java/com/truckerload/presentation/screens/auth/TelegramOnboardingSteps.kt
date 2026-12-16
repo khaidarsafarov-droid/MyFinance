@@ -68,7 +68,7 @@ internal fun TelegramOnboardingTokenStep(onSaved: () -> Unit, onLater: () -> Uni
         Text(stringResource(R.string.telegram_onboarding_later), color = tc.TextSecondary)
     }
     Text(
-        text = stringResource(R.string.telegram_onboarding_skip_hint),
+        text = stringResource(R.string.telegram_onboarding_skip_hint_subscribed),
         style = MaterialTheme.typography.bodySmall,
         color = tc.TextSecondary,
     )
