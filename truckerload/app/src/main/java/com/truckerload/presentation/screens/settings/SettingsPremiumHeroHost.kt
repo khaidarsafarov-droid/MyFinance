@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
+import com.truckerload.presentation.premium.rememberPremiumRestore
 import com.truckerload.utils.findActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
@@ -23,6 +24,7 @@ private const val OFFER_TIMEOUT_MS = 15_000L
 internal fun SettingsPremiumHeroHost(showBack: Boolean, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val access = rememberPremiumAccess()
+    val restore = rememberPremiumRestore()
     val subscribed by access.isSubscribed.collectAsStateWithLifecycle()
     val renews by access.autoRenews.collectAsStateWithLifecycle()
     var loaded by remember { mutableStateOf(false) }
@@ -50,7 +52,7 @@ internal fun SettingsPremiumHeroHost(showBack: Boolean, onBack: () -> Unit, modi
             access.openSubscriptionManagement(activity)
         },
         onPurchase = { paywallOpen = true },
-        onRestore = { access.refresh() },
+        onRestore = restore::restore,
         onRetry = { attempt += 1 },
         modifier = modifier,
         footer = {

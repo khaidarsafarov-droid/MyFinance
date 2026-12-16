@@ -2000,4 +2000,13 @@
     <string name="add_load_stop_type_toggle">Точка %1$s: погрузка или выгрузка</string>
     <string name="edit_load_middle_stops">Промежуточные стопы</string>
     <string name="edit_load_stop_address">Адрес (стоп %1$d)</string>
+    <string name="db_startup_recover_confirm_title">Восстановить журнал?</string>
+    <string name="db_startup_recover_confirm_body">Заменить журнал, который не открылся, резервной копией, найденной на этом телефоне?</string>
+    <string name="premium_restore_checking">Проверяю Google Play…</string>
+    <string name="premium_restore_active">Premium восстановлен. Спасибо за поддержку!</string>
+    <string name="premium_restore_not_found">Активная подписка для этого аккаунта Google не найдена.</string>
+    <string name="premium_restore_offline">Не удалось связаться с Google Play. Проверьте связь и попробуйте снова.</string>
+    <string name="edit_load_date_invalid">Введите дату груза в формате ГГГГ-ММ-ДД или выберите её в календаре.</string>
+    <string name="edit_load_trip_id_taken">Trip ID %1$s уже есть в журнале. Откройте тот груз, чтобы изменить его.</string>
+    <string name="edit_load_pick_date">Выбрать дату груза</string>
 </resources>

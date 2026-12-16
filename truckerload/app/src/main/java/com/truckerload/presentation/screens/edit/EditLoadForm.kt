@@ -122,6 +122,19 @@ object EditLoadForm {
         booking = BookingText.of(load),
     )
 
+    /** Save error for a form that [apply] refused: a broken date, otherwise a bad number. */
+    fun invalidMessageRes(loadDate: String): Int = if (loadDateOk(loadDate)) {
+        com.truckerload.R.string.edit_load_invalid_number
+    } else {
+        com.truckerload.R.string.edit_load_date_invalid
+    }
+
+    /** GB-137 area 1 #6: blank keeps the stored date; anything else must be a real ISO day (YYYY-MM-DD). */
+    fun loadDateOk(text: String): Boolean {
+        val trimmed = text.trim()
+        return trimmed.isEmpty() || runCatching { java.time.LocalDate.parse(trimmed) }.isSuccess
+    }
+
     /**
      * @return null when the rate or miles text cannot be saved.
      * Unedited money, miles, dates, points, dispute, notes, and derived metrics stay as stored.
@@ -134,6 +147,7 @@ object EditLoadForm {
         focusFinish: Boolean = false,
     ): Load? {
         if (!fieldsOk(original, form, metric)) return null
+        if (!loadDateOk(form.loadDate)) return null
         val dispute = form.disputeLoad
         var next = withBooking(original, form.booking).copy(
             tripId = if (form.tripId.isBlank() || form.tripId == original.tripId) {
@@ -141,7 +155,7 @@ object EditLoadForm {
             } else {
                 normalizeTripId(form.tripId)
             },
-            date = form.loadDate.ifBlank { original.date },
+            date = form.loadDate.trim().ifBlank { original.date },
             totalRate = resolveRate(original, form.totalRate),
             totalMiles = resolveMiles(original, form.totalMiles, metric),
             deadheadMiles = resolveDeadhead(original, form.deadhead, metric),

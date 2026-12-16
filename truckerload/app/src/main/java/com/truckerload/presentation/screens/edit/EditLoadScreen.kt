@@ -225,16 +225,10 @@ fun EditLoadScreen(
                                 focusRequester = finishFocusRequester,
                             )
                         }
-                        OutlinedTextField(
+                        EditLoadDateField(
                             value = uiState.loadDate,
                             onValueChange = viewModel::setLoadDate,
-                            label = { Text(stringResource(R.string.edit_load_date_label)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            keyboardOptions = formKeyboard(KeyboardType.Text),
-                            keyboardActions = formKeyboardActions(),
-                            shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
-                            colors = fieldColors,
+                            fieldColors = fieldColors,
                         )
                         if (!uiState.focusFinish) {
                             FinishDateField(

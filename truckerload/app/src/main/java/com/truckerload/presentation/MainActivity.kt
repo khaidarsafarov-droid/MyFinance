@@ -34,7 +34,6 @@ import com.truckerload.R
 import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.data.local.DbState
 import com.truckerload.data.preferences.AppThemeMode
-import com.truckerload.data.preferences.AuthProvider
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.domain.week.WeekStartRuntime
@@ -219,9 +218,18 @@ class MainActivity : AppCompatActivity() {
                                     val biometricStore = remember {
                                         com.truckerload.data.preferences.BiometricUnlockStore(applicationContext)
                                     }
-                                    val gateEnabled = authStore.authProvider() ==
-                                        AuthProvider.EMAIL &&
-                                        biometricStore.isEnabled()
+                                    // GB-137 area 3 #1: App Lock applies to local accounts too, not only email.
+                                    val lockChanges by com.truckerload.data.preferences.BiometricUnlockStore.changes
+                                        .collectAsStateWithLifecycle()
+                                    val gateEnabled = remember(lockChanges) { biometricStore.isEnabled() }
+                                    // GB-137 area 4 #2: keep income and loads out of the Recents preview.
+                                    LaunchedEffect(gateEnabled) {
+                                        if (gateEnabled) {
+                                            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                                        } else {
+                                            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                                        }
+                                    }
                                     com.truckerload.presentation.auth.BiometricUnlockGate(
                                         enabled = gateEnabled,
                                         onSignInWithPassword = {

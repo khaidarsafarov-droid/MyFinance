@@ -26,8 +26,11 @@ import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.components.TlOutlinedButton
+import com.truckerload.presentation.premium.PaywallLegalLinks
 import com.truckerload.presentation.premium.PremiumOfferUiState
 import com.truckerload.presentation.premium.PremiumPurchaseButton
+import com.truckerload.presentation.premium.PremiumRestoreButton
+import com.truckerload.presentation.premium.premiumTermsText
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.premium.rememberPremiumPlan
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -190,14 +193,22 @@ private fun PremiumCta(status: TelegramPremiumLoad, offer: PremiumOfferUiState, 
         }
 
         TelegramPremiumLoad.READY -> {
+            // GB-137 area 6 #2: Play subscription rules. The CTA shows the real trial/price, with the
+            // auto-renew terms, Terms and Privacy, and Restore on the same screen as the buy button.
             PremiumPurchaseButton(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 offer = offer,
                 plan = plan,
-                label = stringResource(R.string.p0_01_premium_subscribe),
+            )
+            Text(
+                text = premiumTermsText(plan, offer),
+                style = MaterialTheme.typography.labelSmall,
+                color = LocalTruckColors.current.TextSecondary,
             )
         }
     }
+    PaywallLegalLinks()
+    PremiumRestoreButton()
 }
 
 private fun playOffer(quote: PremiumOfferQuote?): PremiumOfferUiState = PremiumOfferUiState().also {

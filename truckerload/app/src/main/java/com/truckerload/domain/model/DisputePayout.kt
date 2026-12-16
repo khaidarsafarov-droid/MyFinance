@@ -25,8 +25,10 @@ object DisputePayout {
             )
         }
         if (previous.disputeCompleted) {
+            val newer = incoming.updatedAt > previous.updatedAt
             return previous.copy(
                 disputeAmount = incoming.disputeAmount ?: previous.disputeAmount,
+                disputeApplyToLoad = if (newer) incoming.disputeApplyToLoad else previous.disputeApplyToLoad,
             )
         }
         return incoming.copy(totalRate = previous.totalRate)
@@ -48,9 +50,7 @@ object DisputePayout {
             }
             return next.copy(disputeAmountApplied = false)
         }
-        if (previous.disputeAmountApplied) {
-            return next.copy(disputeAmountApplied = true)
-        }
+        if (previous.disputeAmountApplied) return resettleApplied(previous, next)
         val amount = next.disputeAmount ?: Money.ZERO
         if (!next.disputeApplyToLoad || !amount.isPositive()) {
             return next.copy(disputeAmountApplied = false)
@@ -59,5 +59,23 @@ object DisputePayout {
             totalRate = next.totalRate + amount,
             disputeAmountApplied = true,
         )
+    }
+
+    /**
+     * GB-137 area 2 #1: the dispute amount was already added to the rate. If the amount changed or
+     * "Add to load" was turned off, take the old amount back out first, then add the new one if wanted.
+     */
+    private fun resettleApplied(previous: Load, next: Load): Load {
+        val prevAmount = previous.disputeAmount ?: Money.ZERO
+        val nextAmount = next.disputeAmount ?: Money.ZERO
+        if (next.disputeApplyToLoad && nextAmount == prevAmount) {
+            return next.copy(disputeAmountApplied = true)
+        }
+        val base = (next.totalRate - prevAmount).coerceAtLeast(Money.ZERO)
+        return if (next.disputeApplyToLoad && nextAmount.isPositive()) {
+            next.copy(totalRate = base + nextAmount, disputeAmountApplied = true)
+        } else {
+            next.copy(totalRate = base, disputeAmountApplied = false)
+        }
     }
 }

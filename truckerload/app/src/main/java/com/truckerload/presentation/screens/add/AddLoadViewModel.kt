@@ -512,20 +512,12 @@ class AddLoadViewModel @Inject constructor(
         _uiState.update { it.copy(isSaving = false, error = saveErrorFormatter(message)) }
     }
 
-    private fun showSaved(persisted: Load) {
-        if (_uiState.value.mode == AddLoadInputMode.DOCUMENT) {
-            val text = _uiState.value.rawText
-            viewModelScope.launch(Dispatchers.IO) {
-                val fileName = sourceDocument.attach(persisted.id, text, scanRepository)
-                // The rate con file stays with the load (Room 51 `rateConFileName`).
-                if (fileName != null && persisted.rateConFileName == null) {
-                    loadRepository.getLoadById(persisted.id)?.let { saved ->
-                        loadRepository.updateLoad(saved.copy(rateConFileName = fileName))
-                    }
-                }
-            }
+    private suspend fun showSaved(stored: Load) {
+        val persisted = if (_uiState.value.mode == AddLoadInputMode.DOCUMENT) {
+            sourceDocument.attachBeforeClose(stored, _uiState.value.rawText, scanRepository, loadRepository)
         } else {
             sourceDocument.clear()
+            stored
         }
         pendingTripUpdate = null
         rawWriteJob?.cancel()

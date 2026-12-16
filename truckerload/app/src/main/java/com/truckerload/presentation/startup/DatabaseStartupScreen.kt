@@ -19,14 +19,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.presentation.components.AdaptiveAlertDialog
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.components.TlOutlinedButton
+import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.theme.BrandPalettes
 import com.truckerload.presentation.theme.LocalBrandPalette
 
@@ -78,12 +84,35 @@ internal fun databaseStartupFailedBody(recoverable: Boolean): Int = if (recovera
 
 @Composable
 private fun StartupActions(recoverable: Boolean, onRetry: () -> Unit, onRecover: () -> Unit) {
+    // GB-137 area 3 #4: Recover replaces the journal file, so it asks first (same as iOS).
+    var confirmRecover by rememberSaveable { mutableStateOf(false) }
+    val askRecover = { confirmRecover = true }
     if (recoverable) {
         StartupPrimaryButton(label = stringResource(R.string.db_startup_retry), onClick = onRetry)
         Spacer(modifier = Modifier.height(height = 12.dp))
-        StartupSecondaryButton(label = stringResource(R.string.db_startup_recover), onClick = onRecover)
+        StartupSecondaryButton(label = stringResource(R.string.db_startup_recover), onClick = askRecover)
     } else {
-        StartupPrimaryButton(label = stringResource(R.string.db_startup_recover), onClick = onRecover)
+        StartupPrimaryButton(label = stringResource(R.string.db_startup_recover), onClick = askRecover)
+    }
+    if (confirmRecover) {
+        AdaptiveAlertDialog(
+            onDismissRequest = { confirmRecover = false },
+            title = { Text(text = stringResource(R.string.db_startup_recover_confirm_title)) },
+            text = { Text(text = stringResource(R.string.db_startup_recover_confirm_body)) },
+            confirmButton = {
+                TlTextButton(
+                    onClick = {
+                        confirmRecover = false
+                        onRecover()
+                    },
+                ) { Text(text = stringResource(R.string.db_startup_recover)) }
+            },
+            dismissButton = {
+                TlTextButton(onClick = { confirmRecover = false }) {
+                    Text(text = stringResource(R.string.common_cancel))
+                }
+            },
+        )
     }
 }
 

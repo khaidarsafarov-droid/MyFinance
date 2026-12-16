@@ -177,6 +177,39 @@ class EditLoadViewModel @Inject constructor(
         _uiState.update { it.copy(saved = false) }
     }
 
+    /** GB-137 area 1 #6: a changed Trip ID must not collide with another load in the journal. */
+    private suspend fun tripIdTaken(original: Load, updated: Load): Boolean = updated.tripId != original.tripId &&
+        loadRepository.getByTripId(updated.tripId)?.let { it.id != original.id } == true
+
+    /** Writes the edit unless the new Trip ID belongs to another load (GB-137 area 1 #6). */
+    private suspend fun persistEdit(original: Load, updated: Load, onOptimisticUpdate: ((Load) -> Unit)?) {
+        if (tripIdTaken(original, updated)) {
+            _uiState.update {
+                it.copy(
+                    isSaving = false,
+                    saveError = getApplication<Application>()
+                        .getString(R.string.edit_load_trip_id_taken, updated.tripId),
+                )
+            }
+            return
+        }
+        loadRepository.updateLoad(updated, recomputeDerived = false)
+        updated.equipmentType?.let { settingsDataStore.saveLastEquipmentType(it) }
+        val reloaded = loadRepository.getLoadById(loadId) ?: updated
+        onOptimisticUpdate?.invoke(reloaded)
+        _uiState.update {
+            it.copy(
+                isSaving = false,
+                saved = true,
+                original = reloaded,
+                finishDate = reloaded.actualFinishDate
+                    ?: reloaded.lastDelDateTimeFromStops().orEmpty(),
+                lastDelDate = reloaded.lastDelDateFromStops(),
+                disputeLoad = reloaded,
+            )
+        }
+    }
+
     fun save(
         saveErrorFormatter: (String) -> String,
         onOptimisticUpdate: ((Load) -> Unit)?,
@@ -205,9 +238,10 @@ class EditLoadViewModel @Inject constructor(
             focusFinish = state.focusFinish,
         )
         if (updated == null) {
+            val message = EditLoadForm.invalidMessageRes(state.loadDate)
             _uiState.update {
                 it.copy(
-                    saveError = getApplication<Application>().getString(R.string.edit_load_invalid_number),
+                    saveError = getApplication<Application>().getString(message),
                     showFieldErrors = true,
                     fieldErrorNonce = it.fieldErrorNonce + 1,
                 )
@@ -221,21 +255,7 @@ class EditLoadViewModel @Inject constructor(
         _uiState.update { it.copy(isSaving = true, saveError = null) }
         viewModelScope.launch {
             try {
-                loadRepository.updateLoad(updated, recomputeDerived = false)
-                updated.equipmentType?.let { settingsDataStore.saveLastEquipmentType(it) }
-                val reloaded = loadRepository.getLoadById(loadId) ?: updated
-                onOptimisticUpdate?.invoke(reloaded)
-                _uiState.update {
-                    it.copy(
-                        isSaving = false,
-                        saved = true,
-                        original = reloaded,
-                        finishDate = reloaded.actualFinishDate
-                            ?: reloaded.lastDelDateTimeFromStops().orEmpty(),
-                        lastDelDate = reloaded.lastDelDateFromStops(),
-                        disputeLoad = reloaded,
-                    )
-                }
+                persistEdit(original, updated, onOptimisticUpdate)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: SQLiteException) {
