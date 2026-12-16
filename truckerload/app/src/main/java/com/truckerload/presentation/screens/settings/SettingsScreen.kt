@@ -79,7 +79,7 @@ fun SettingsScreen(
     val brandPage = com.truckerload.presentation.theme.LocalBrandPalette.current.page
     val page = if (LocalOledDarkEnabled.current) SoftUiColors.BackgroundOled else brandPage
 
-    var detail by remember { mutableStateOf<SettingsDetail?>(null) }
+    var detail by remember { mutableStateOf(SettingsLaunch.takeInitialDetail()) }
     var paywallFor by remember { mutableStateOf<PremiumFeature?>(null) }
     val telegramChatId by settingsViewModel.telegramChatId.collectAsStateWithLifecycle()
     val telegramHasToken by settingsViewModel.telegramHasToken.collectAsStateWithLifecycle()
