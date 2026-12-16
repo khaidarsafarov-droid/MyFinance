@@ -42,6 +42,7 @@ class DisputeAmountInputTest {
         year = 2026,
         rawMessage = "",
         parsedAt = 1L,
+        updatedAt = 1L,
         isDispute = true,
         disputeAmount = amount?.let { Money.fromDollars(it) },
     )
