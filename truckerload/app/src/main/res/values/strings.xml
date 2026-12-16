@@ -1944,4 +1944,5 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="sync_replace_expired">This question expired. Send the document again.</string>
     <string name="sync_paycheck_save_anyway">Save anyway</string>
     <string name="sync_edited_message_hint">✏️ I don\'t apply edits to a message that was already sent. Please send the corrected load or document again as a new message.</string>
+    <string name="load_detail_media_empty">Nothing attached to this load yet.</string>
 </resources>

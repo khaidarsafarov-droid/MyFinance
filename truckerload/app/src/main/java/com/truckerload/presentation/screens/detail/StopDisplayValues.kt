@@ -50,4 +50,21 @@ internal fun addressRepeatsCityLine(fullAddress: String?, cityLine: String): Boo
     return same || prefix
 }
 
+/**
+ * Street part of [fullAddress] for the first address line (GB-137 area 2 #4): a trailing
+ * ", Garner, NC 27529" (or ", Garner, NC") that the city line already shows is cut off.
+ * Null when the whole address is the city line.
+ */
+internal fun stopStreetLine(fullAddress: String?, cityLine: String): String? {
+    val address = fullAddress?.trim()?.replace(WHITESPACE, " ").orEmpty()
+    val city = cityLine.trim().replace(WHITESPACE, " ")
+    val cityState = city.substringBeforeLast(' ').takeIf { city.lastOrNull()?.isDigit() == true && ' ' in city }
+    val suffix = listOfNotNull(city, cityState)
+        .filter { it.isNotEmpty() }
+        .map { ", $it" }
+        .firstOrNull { address.endsWith(it, ignoreCase = true) && address.length > it.length }
+    val street = if (suffix == null) address else address.dropLast(suffix.length).trimEnd(',', ' ')
+    return street.takeUnless { it.isEmpty() || addressRepeatsCityLine(fullAddress, cityLine) }
+}
+
 private val WHITESPACE = Regex("\\s+")
