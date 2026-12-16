@@ -844,7 +844,7 @@
     <string name="settings_motion_subtitle">Shorter transitions</string>
     <string name="settings_sound_subtitle">On add and at the goal</string>
     <string name="settings_vibration_subtitle">Short haptic tap</string>
-    <string name="settings_notify_missing_subtitle">When a week has no loads</string>
+    <string name="settings_notify_missing_subtitle">When last week has no paycheck or diesel</string>
     <string name="settings_notify_maint_subtitle">Service and replacements</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play could not open the subscription. Sign in to the Play Store and try again.</string>
@@ -1178,7 +1178,6 @@
     <string name="notify_add_diesel_title">Add diesel</string>
     <string name="notify_missing_week_body">No data for week %1$d</string>
     <string name="notify_channel_missing_name">Missing data</string>
-    <string name="notify_channel_alerts_name">Reminders</string>
 
     <string name="sync_processing">Got your message. Reading it now.</string>
     <string name="sync_maintenance_receipt_in_app">Add maintenance receipts in the app, on the Maintenance screen.</string>

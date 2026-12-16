@@ -858,7 +858,7 @@
     <string name="settings_motion_subtitle">Короче переходы</string>
     <string name="settings_sound_subtitle">При добавлении и у цели</string>
     <string name="settings_vibration_subtitle">Короткий отклик</string>
-    <string name="settings_notify_missing_subtitle">Если неделя без грузов</string>
+    <string name="settings_notify_missing_subtitle">Если за прошлую неделю нет зарплаты или дизеля</string>
     <string name="settings_notify_maint_subtitle">Сервис и замены</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play не открыл подписку. Войдите в Play Store и попробуйте ещё раз.</string>
@@ -1198,7 +1198,6 @@
     <string name="notify_add_diesel_title">Добавьте дизель</string>
     <string name="notify_missing_week_body">Нет данных за неделю %1$d</string>
     <string name="notify_channel_missing_name">Отсутствующие данные</string>
-    <string name="notify_channel_alerts_name">Напоминания</string>
 
     <string name="sync_processing">Сообщение получил. Сейчас читаю.</string>
     <string name="sync_maintenance_receipt_in_app">Чеки ТО добавляйте в приложении, на экране «ТО».</string>

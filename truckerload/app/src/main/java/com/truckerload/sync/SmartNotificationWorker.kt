@@ -167,13 +167,8 @@ class SmartNotificationWorker @AssistedInject constructor(
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply { setShowBadge(true) }
             )
-            nm.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ALERTS,
-                    applicationContext.getString(R.string.notify_channel_alerts_name),
-                    NotificationManager.IMPORTANCE_DEFAULT
-                ).apply { setShowBadge(true) }
-            )
+            // Nothing posts to the old alerts channel; remove it from system settings (7#14).
+            nm.deleteNotificationChannel(CHANNEL_ALERTS)
         }
     }
 }

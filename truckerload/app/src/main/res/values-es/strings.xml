@@ -851,7 +851,7 @@
     <string name="settings_motion_subtitle">Transiciones más cortas</string>
     <string name="settings_sound_subtitle">Al añadir y al llegar a la meta</string>
     <string name="settings_vibration_subtitle">Toque breve</string>
-    <string name="settings_notify_missing_subtitle">Si la semana no tiene cargas</string>
+    <string name="settings_notify_missing_subtitle">Si la semana pasada no tiene pago ni diésel</string>
     <string name="settings_notify_maint_subtitle">Servicio y recambios</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play no pudo abrir la suscripción. Entra en Play Store e inténtalo de nuevo.</string>
@@ -1188,7 +1188,6 @@
     <string name="notify_add_diesel_title">Agregar diésel</string>
     <string name="notify_missing_week_body">No hay datos de la semana %1$d</string>
     <string name="notify_channel_missing_name">Datos faltantes</string>
-    <string name="notify_channel_alerts_name">Recordatorios</string>
 
     <string name="sync_processing">Mensaje recibido. Lo leo ahora.</string>
     <string name="sync_maintenance_receipt_in_app">Agrega los recibos de mantenimiento en la app, en la pantalla Mantenimiento.</string>

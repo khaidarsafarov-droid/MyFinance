@@ -49,10 +49,13 @@ class LoadAlarmReceiver : BroadcastReceiver() {
         private const val NOTIFY_SLOT = 0x0FFF
         private const val TAG = "LoadAlarm"
 
-        fun show(context: Context, entry: LoadAlarmStore.Entry, urgent: Boolean): Boolean =
-            runCatching { post(context, entry, urgent) }
+        // With notifications off the alarm stays stored instead of counting as delivered (7#13).
+        fun show(context: Context, entry: LoadAlarmStore.Entry, urgent: Boolean): Boolean {
+            if (!MissingWeekNotifications.canPost(context)) return false
+            return runCatching { post(context, entry, urgent) }
                 .onFailure { error -> Log.w(TAG, "notification not posted", error) }
                 .getOrDefault(false)
+        }
 
         internal fun formatPickupLabel(
             pickupMillis: Long,
@@ -133,8 +136,14 @@ class LoadAlarmReceiver : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val manager = context.getSystemService(NotificationManager::class.java) ?: return
             manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+            val existing = manager.getNotificationChannel(CHANNEL_ID)
+            if (existing == null) {
                 createAlarmChannel(context, manager)
+            } else {
+                // Keeps the channel name in the current app language (7#14).
+                existing.name = context.getString(R.string.load_alarm_channel_name)
+                existing.description = context.getString(R.string.load_alarm_channel_desc)
+                manager.createNotificationChannel(existing)
             }
         }
 
