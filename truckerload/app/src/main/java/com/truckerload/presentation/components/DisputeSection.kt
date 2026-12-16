@@ -404,8 +404,10 @@ fun DisputeBadge(label: String, color: Color, modifier: Modifier = Modifier) {
 internal fun parseDisputeMoney(raw: String): Money? = MoneyInput.parse(raw)?.takeIf { it.cents >= 0L }
 
 /** Blank clears the amount; text that is not money keeps the saved amount; anything else is the new amount. */
-internal fun disputeAmountFrom(text: String, saved: Money?): Money? =
-    if (text.isBlank()) null else parseDisputeMoney(text) ?: saved
+internal fun disputeAmountFrom(text: String, saved: Money?): Money? {
+    if (text.isBlank()) return null
+    return parseDisputeMoney(text) ?: saved
+}
 
 /** The load to save when the section closes with an edited amount, or null when nothing changed. */
 internal fun pendingDisputeAmount(text: String, load: Load): Load? {

@@ -2406,9 +2406,25 @@
     <file name="src/main/java/com/truckerload/presentation/screens/edit/EditLoadViewModel.kt">
         <error line="2" column="1" source="standard:import-ordering" />
         <error line="5" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="198" column="9" source="standard:function-signature" />
         <error line="199" column="9" source="standard:function-signature" />
-        <error line="200" column="9" source="standard:function-signature" />
-        <error line="200" column="47" source="standard:function-signature" />
+        <error line="199" column="47" source="standard:function-signature" />
+        <error line="245" column="1" source="standard:no-trailing-spaces" />
+        <error line="245" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="250" column="1" source="standard:no-trailing-spaces" />
+        <error line="250" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="255" column="1" source="standard:no-trailing-spaces" />
+        <error line="255" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="260" column="1" source="standard:no-trailing-spaces" />
+        <error line="260" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="328" column="1" source="standard:no-trailing-spaces" />
+        <error line="328" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="334" column="1" source="standard:no-trailing-spaces" />
+        <error line="334" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="340" column="1" source="standard:no-trailing-spaces" />
+        <error line="340" column="13" source="standard:no-blank-line-before-rbrace" />
+        <error line="346" column="1" source="standard:no-trailing-spaces" />
+        <error line="346" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="246" column="1" source="standard:no-trailing-spaces" />
         <error line="246" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="251" column="1" source="standard:no-trailing-spaces" />
@@ -2425,22 +2441,6 @@
         <error line="341" column="13" source="standard:no-blank-line-before-rbrace" />
         <error line="347" column="1" source="standard:no-trailing-spaces" />
         <error line="347" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="247" column="1" source="standard:no-trailing-spaces" />
-        <error line="247" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="252" column="1" source="standard:no-trailing-spaces" />
-        <error line="252" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="257" column="1" source="standard:no-trailing-spaces" />
-        <error line="257" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="262" column="1" source="standard:no-trailing-spaces" />
-        <error line="262" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="330" column="1" source="standard:no-trailing-spaces" />
-        <error line="330" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="336" column="1" source="standard:no-trailing-spaces" />
-        <error line="336" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="342" column="1" source="standard:no-trailing-spaces" />
-        <error line="342" column="13" source="standard:no-blank-line-before-rbrace" />
-        <error line="348" column="1" source="standard:no-trailing-spaces" />
-        <error line="348" column="13" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/gallery/GalleryCatalog.kt">
         <error line="23" column="53" source="standard:function-signature" />

@@ -162,9 +162,8 @@ class EditLoadViewModel @Inject constructor(
     }
 
     /** GB-137 area 1 #6: a changed Trip ID must not collide with another load in the journal. */
-    private suspend fun tripIdTaken(original: Load, updated: Load): Boolean =
-        updated.tripId != original.tripId &&
-            loadRepository.getByTripId(updated.tripId)?.let { it.id != original.id } == true
+    private suspend fun tripIdTaken(original: Load, updated: Load): Boolean = updated.tripId != original.tripId &&
+        loadRepository.getByTripId(updated.tripId)?.let { it.id != original.id } == true
 
     /** Writes the edit unless the new Trip ID belongs to another load (GB-137 area 1 #6). */
     private suspend fun persistEdit(original: Load, updated: Load, onOptimisticUpdate: ((Load) -> Unit)?) {
