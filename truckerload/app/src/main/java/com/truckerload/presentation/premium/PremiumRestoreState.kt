@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.truckerload.R
 import com.truckerload.data.premium.PremiumRestoreResult
@@ -39,6 +40,7 @@ internal fun restoreMessage(result: PremiumRestoreResult): Int = when (result) {
 fun rememberPremiumRestore(): PremiumRestoreState {
     val access = rememberPremiumAccess()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     return remember(access) {
         PremiumRestoreState { state ->
@@ -46,7 +48,7 @@ fun rememberPremiumRestore(): PremiumRestoreState {
             scope.launch {
                 val result = runCatching { access.restore() }.getOrDefault(PremiumRestoreResult.OFFLINE)
                 state.running = false
-                Toast.makeText(context, context.getString(restoreMessage(result)), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, resources.getString(restoreMessage(result)), Toast.LENGTH_LONG).show()
             }
         }
     }
