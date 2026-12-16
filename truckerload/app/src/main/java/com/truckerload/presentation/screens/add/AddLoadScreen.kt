@@ -200,7 +200,6 @@ fun AddLoadScreen(
         )
     }
 
-
     uiState.confirmIncomplete?.let { pending ->
         AddLoadConfirmIncompleteDialog(
             completeness = pending,
