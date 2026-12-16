@@ -238,11 +238,11 @@ private fun StatusLine(model: SettingsPremiumHeroModel, muted: Color, modifier: 
     }
 }
 
+// The button already carries the price or "Loading…"; the title must not repeat it (6#10).
 @Composable
 private fun heroTitle(model: SettingsPremiumHeroModel): String = when (model.phase) {
     SettingsPremiumPhase.ACTIVE -> stringResource(R.string.premium_title)
     SettingsPremiumPhase.FREE_MONTH -> stringResource(R.string.settings_premium_trial_title)
-    // The button already carries the price or "Loading…"; the title must not repeat it (6#10).
     SettingsPremiumPhase.PAID, SettingsPremiumPhase.UNKNOWN -> stringResource(R.string.premium_title)
     SettingsPremiumPhase.UNAVAILABLE -> stringResource(R.string.settings_premium_price_unavailable)
 }

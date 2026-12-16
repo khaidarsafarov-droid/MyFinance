@@ -10,8 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.truckerload.domain.premium.PremiumOfferPrice
 import com.truckerload.domain.premium.PremiumOfferQuote
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.cancellation.CancellationException
 
 /** The Play offer as one screen sees it: not asked yet, or Play's answer (null when Play was silent). */
 @Stable
