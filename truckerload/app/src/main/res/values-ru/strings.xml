@@ -1990,4 +1990,6 @@
     <string name="sync_replace_expired">Этот вопрос устарел. Пришлите документ ещё раз.</string>
     <string name="sync_paycheck_save_anyway">Всё равно сохранить</string>
     <string name="sync_edited_message_hint">✏️ Я не применяю правки к уже отправленному сообщению. Пришлите исправленный груз или документ ещё раз новым сообщением.</string>
+    <string name="settings_row_about">О приложении, гид и документы</string>
+    <string name="settings_row_about_subtitle">Отзыв, руководство, конфиденциальность, условия</string>
 </resources>

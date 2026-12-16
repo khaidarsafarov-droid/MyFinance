@@ -55,6 +55,7 @@ fun SettingsScreen(
     onOpenLanguage: () -> Unit = {},
     onOpenUnits: () -> Unit = {},
     motionSettled: Boolean = true,
+    onOpenAbout: () -> Unit = {},
 ) {
     val settingsViewModel: SettingsViewModel = hiltViewModel()
     val settings by settingsViewModel.settingsSnapshot.collectAsStateWithLifecycle()
@@ -218,6 +219,7 @@ fun SettingsScreen(
                             onTelegram = { openPremium(PremiumFeature.TELEGRAM, SettingsDetail.TELEGRAM) },
                             onQuiet = { detail = SettingsDetail.QUIET },
                             onPrivacy = { detail = SettingsDetail.PRIVACY },
+                            onAbout = onOpenAbout,
                         )
                     }
                 }
