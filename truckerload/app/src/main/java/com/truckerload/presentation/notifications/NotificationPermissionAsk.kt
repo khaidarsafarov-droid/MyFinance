@@ -38,7 +38,8 @@ fun rememberNotificationPermissionAsk(): () -> Unit {
             body = stringResource(R.string.notification_permission_rationale),
             onContinue = {
                 show = false
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && NotificationPermissionAsk.canRequest(context)) {
+                val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                if (modern && NotificationPermissionAsk.canRequest(context)) {
                     launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
                     openAppNotificationSettings(context)
