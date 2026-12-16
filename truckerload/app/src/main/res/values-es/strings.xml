@@ -1969,4 +1969,6 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="settings_row_about_subtitle">Comentarios, guía, privacidad, términos</string>
     <string name="profile_home_state">Estado de residencia</string>
     <string name="profile_home_state_unset">Sin indicar</string>
+    <string name="settings_language_system">Idioma del sistema</string>
+    <string name="settings_language_system_desc">Igual que el teléfono</string>
 </resources>

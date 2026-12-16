@@ -3,6 +3,7 @@
 package com.truckerload.data.preferences
 
 import android.content.Context
+import androidx.core.content.edit as editShared
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -424,6 +425,12 @@ class SettingsDataStore(context: Context) {
     suspend fun getExplicitLanguageOnce(): AppLanguage? {
         val ordinal = appContext.settingsDataStore.data.first()[KEY_LANGUAGE] ?: return null
         return AppLanguage.fromOrdinal(ordinal)
+    }
+
+    /** "System language": forget the in-app choice (and the old prefs tag) so the phone's language wins. */
+    suspend fun clearLanguage() {
+        appContext.settingsDataStore.edit { prefs -> prefs.remove(KEY_LANGUAGE) }
+        appContext.getSharedPreferences(SYNC_PREFS_NAME, Context.MODE_PRIVATE).editShared { remove(KEY_LANGUAGE_TAG) }
     }
 
     suspend fun saveLanguage(language: AppLanguage) {

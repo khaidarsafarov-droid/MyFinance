@@ -46,11 +46,21 @@ fun LanguageSelectionScreen(onBack: () -> Unit, showBack: Boolean = true) {
     val tabletChrome = useNavigationRail()
 
     LanguageSelectionContent(
-        selectedCode = AppLanguageManager.getCurrentLanguageCode(),
+        selectedCode = if (AppLanguageManager.isFollowingSystem()) {
+            AppLanguageManager.SYSTEM_CODE
+        } else {
+            AppLanguageManager.getCurrentLanguageCode()
+        },
         showBack = showBack && !tabletChrome,
         onBack = onBack,
         onSelect = { item ->
-            if (item.code == AppLanguageManager.getCurrentLanguageCode()) return@LanguageSelectionContent
+            if (item.code == AppLanguageManager.SYSTEM_CODE && AppLanguageManager.isFollowingSystem()) {
+                return@LanguageSelectionContent
+            }
+            val current = AppLanguageManager.getCurrentLanguageCode()
+            if (!AppLanguageManager.isFollowingSystem() && item.code == current) {
+                return@LanguageSelectionContent
+            }
             prefs.setLanguage(item.code)
         },
     )
@@ -65,7 +75,13 @@ internal fun LanguageSelectionContent(
     showBack: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val languages = AppLanguageManager.getSupportedLanguages()
+    // "System language" first, like iOS; no national flags (4#8).
+    val languages = listOf(
+        LanguageItem(
+            code = AppLanguageManager.SYSTEM_CODE,
+            nativeName = stringResource(R.string.settings_language_system),
+        ),
+    ) + AppLanguageManager.getSupportedLanguages()
     SoftAppPageScaffold(
         title = stringResource(R.string.settings_language_title),
         showBack = showBack,
@@ -129,7 +145,6 @@ private fun LanguageOptionCard(item: LanguageItem, selected: Boolean, onClick: (
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(text = item.flagEmoji, style = MaterialTheme.typography.headlineSmall)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.nativeName,
@@ -137,7 +152,11 @@ private fun LanguageOptionCard(item: LanguageItem, selected: Boolean, onClick: (
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = item.code.uppercase(),
+                    text = if (item.code == AppLanguageManager.SYSTEM_CODE) {
+                        stringResource(R.string.settings_language_system_desc)
+                    } else {
+                        item.code.uppercase()
+                    },
                     color = tc.TextSecondary,
                     style = MaterialTheme.typography.labelMedium,
                 )

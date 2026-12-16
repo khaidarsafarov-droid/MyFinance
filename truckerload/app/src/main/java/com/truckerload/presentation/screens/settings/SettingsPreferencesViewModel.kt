@@ -121,10 +121,12 @@ class SettingsPreferencesViewModel @Inject constructor(
 
     fun setLanguage(code: String) {
         viewModelScope.launch {
-            settings.saveLanguage(AppLanguage.fromTag(code))
+            val followSystem = AppLanguageManager.isSystemCode(code)
+            if (followSystem) settings.clearLanguage() else settings.saveLanguage(AppLanguage.fromTag(code))
             AppLanguageManager.setLanguage(code)
             val explicit = settings.getExplicitDistanceUnitOnce()
-            DisplayUnits.install(DistanceUnitPolicy.resolve(explicit, code))
+            val resolved = if (followSystem) AppLanguageManager.getCurrentLanguageCode() else code
+            DisplayUnits.install(DistanceUnitPolicy.resolve(explicit, resolved))
             WidgetRefresh.refreshAndUpdateAsync(appContext)
         }
     }

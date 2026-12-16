@@ -31,8 +31,8 @@ import com.truckerload.R
 import com.truckerload.domain.notifications.QuietHours
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.units.DisplayUnits
-import com.truckerload.domain.units.DistanceUnitPolicy
 import com.truckerload.domain.units.MeasurementUnits
+import com.truckerload.domain.week.WeekStartDay
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
@@ -102,28 +102,30 @@ fun SettingsScreen(
         if (motionSettled) cardsShown = true
     }
 
-    val languageValue = AppLanguageManager.getSupportedLanguages()
-        .firstOrNull { it.code == AppLanguageManager.getCurrentLanguageCode() }
-        ?.nativeName
-        ?: stringResource(R.string.settings_language_en)
+    val languageValue = if (AppLanguageManager.isFollowingSystem()) {
+        stringResource(R.string.settings_language_system)
+    } else {
+        AppLanguageManager.getSupportedLanguages()
+            .firstOrNull { it.code == AppLanguageManager.getCurrentLanguageCode() }
+            ?.nativeName
+            ?: stringResource(R.string.settings_language_en)
+    }
+    // One source of truth: the same unit the RPM row uses (4#17).
     val unitsValue = stringResource(
-        if (
-            DistanceUnitPolicy.resolve(
-                settings.explicitDistanceUnit,
-                AppLanguageManager.getCurrentLanguageCode(),
-            ).isMetric
-        ) {
-            R.string.settings_units_kilometers
-        } else {
-            R.string.settings_units_miles
-        },
+        if (distanceUnit.isMetric) R.string.settings_units_kilometers else R.string.settings_units_miles,
     )
-    val weekValue = remember(locale, loadWeekStartDay) {
-        DateFormatSymbols(locale).shortWeekdays
-            .getOrNull(loadWeekStartDay.calendarDay)
+    // Both days when loads and diesel start the week differently, like iOS ("Mon / Sun").
+    val weekValue = remember(locale, loadWeekStartDay, dieselWeekStartDay) {
+        val names = DateFormatSymbols(locale).shortWeekdays
+        fun day(start: WeekStartDay): String = names.getOrNull(start.calendarDay)
             .orEmpty()
             .replace(".", "")
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+        if (loadWeekStartDay == dieselWeekStartDay) {
+            day(loadWeekStartDay)
+        } else {
+            day(loadWeekStartDay) + " / " + day(dieselWeekStartDay)
+        }
     }
     val context = LocalContext.current
     val is24Hour = DateFormat.is24HourFormat(context)

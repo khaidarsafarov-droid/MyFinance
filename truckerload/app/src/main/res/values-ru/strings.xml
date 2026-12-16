@@ -1994,4 +1994,6 @@
     <string name="settings_row_about_subtitle">Отзыв, руководство, конфиденциальность, условия</string>
     <string name="profile_home_state">Домашний штат</string>
     <string name="profile_home_state_unset">Не указан</string>
+    <string name="settings_language_system">Системный язык</string>
+    <string name="settings_language_system_desc">Как в телефоне</string>
 </resources>

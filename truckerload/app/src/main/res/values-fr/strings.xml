@@ -1962,4 +1962,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="settings_row_about_subtitle">Avis, guide, confidentialité, conditions</string>
     <string name="profile_home_state">État de résidence</string>
     <string name="profile_home_state_unset">Non défini</string>
+    <string name="settings_language_system">Langue du système</string>
+    <string name="settings_language_system_desc">Comme le téléphone</string>
 </resources>
