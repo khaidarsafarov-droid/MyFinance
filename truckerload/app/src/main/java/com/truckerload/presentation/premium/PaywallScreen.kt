@@ -362,9 +362,19 @@ internal fun PremiumPurchaseButton(
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         val buttonMod = Modifier.fillMaxWidth()
         if (filled) {
-            TlButton(onClick = ::startPurchase, enabled = !buying, modifier = buttonMod) { Text(text) }
+            TlButton(
+                onClick = ::startPurchase,
+                // GB-137 area 6 #5: no purchase until Play has answered with the offer.
+                enabled = !buying && offer.loaded,
+                modifier = buttonMod,
+            ) { Text(text) }
         } else {
-            TextButton(onClick = ::startPurchase, enabled = !buying, modifier = buttonMod) { Text(text) }
+            TextButton(
+                onClick = ::startPurchase,
+                // GB-137 area 6 #5: no purchase until Play has answered with the offer.
+                enabled = !buying && offer.loaded,
+                modifier = buttonMod,
+            ) { Text(text) }
         }
         PendingPurchaseNote()
     }
