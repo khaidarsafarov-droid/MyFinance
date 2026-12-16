@@ -2,6 +2,10 @@ package com.truckerload.presentation.screens.settings
 
 import android.content.Context
 import android.net.Uri
+import android.os.Build
+import android.os.StatFs
+import android.os.storage.StorageManager
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.truckerload.data.backup.BackupArchive
@@ -147,7 +151,7 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
                 // 32 MB (BackupArchive.readJson). The archive itself is bounded by free space.
                 limit = RestoreStagingLimit.maxBytes(
                     isZip = BackupArchive.isZip(buffer.copyOf(count)),
-                    usableBytes = appContext.cacheDir.usableSpace,
+                    usableBytes = cacheFreeBytes(),
                 )
             }
             total += count
@@ -157,6 +161,19 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
             }
             output.write(buffer, 0, count)
         }
+    }
+
+    /** Free bytes for staging, counting cache the system can clear for us (API 26+). */
+    private fun cacheFreeBytes(): Long {
+        val dir = appContext.cacheDir
+        val allocatable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) allocatableBytes(dir) else null
+        return allocatable ?: StatFs(dir.path).availableBytes
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun allocatableBytes(dir: File): Long? {
+        val storage = appContext.getSystemService(StorageManager::class.java)
+        return storage?.let { runCatching { it.getAllocatableBytes(it.getUuidForPath(dir)) }.getOrNull() }
     }
 
     private companion object {
