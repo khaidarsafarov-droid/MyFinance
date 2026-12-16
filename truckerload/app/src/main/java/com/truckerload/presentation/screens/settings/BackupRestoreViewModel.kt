@@ -67,6 +67,11 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
             else -> null
         }
         if (path == null || preview == null) return
+        if (preview.unbound && !allowUnbound) {
+            // Ask before unpacking: otherwise the zip is unpacked, rolled back and unpacked again (5#17).
+            _prompt.value = Prompt.Unbound(path, preview)
+            return
+        }
         viewModelScope.launch {
             _prompt.value = Prompt.Running
             val result = withContext(Dispatchers.IO) {
