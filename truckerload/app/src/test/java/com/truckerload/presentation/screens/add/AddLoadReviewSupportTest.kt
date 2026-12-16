@@ -14,10 +14,10 @@ import org.junit.Test
 class AddLoadReviewSupportTest {
     private val draft = LoadDraftFields(rate = "2500", pointA = "Dallas, TX", pointB = "Atlanta, GA")
 
-    private fun prepared(
-        flags: Set<ReviewFlag> = emptySet(),
-        confidence: Map<LoadField, FieldConfidence> = emptyMap(),
-    ) = PreparedLoadText("text", draft, LoadReview(confidence, flags, null, null, null))
+    private fun prepared(flags: Set<ReviewFlag> = emptySet(), low: Set<LoadField> = emptySet()): PreparedLoadText {
+        val confidence = low.associateWith { FieldConfidence.LOW }
+        return PreparedLoadText("text", draft, LoadReview(confidence, flags, null, null, null))
+    }
 
     @Test
     fun cleanParseSkipsReview() {
@@ -31,7 +31,7 @@ class AddLoadReviewSupportTest {
 
     @Test
     fun lowConfidenceFieldRoutesPasteToReview() {
-        assertTrue(needsReview(prepared(confidence = mapOf(LoadField.RATE to FieldConfidence.LOW))))
+        assertTrue(needsReview(prepared(low = setOf(LoadField.RATE))))
     }
 
     @Test
