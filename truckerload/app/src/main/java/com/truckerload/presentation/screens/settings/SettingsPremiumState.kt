@@ -66,7 +66,8 @@ object SettingsPremiumState {
         SettingsPremiumHeroModel(phase, price, renews)
     }
 
-    private fun hasStoreTrial(quote: PremiumOfferQuote?): Boolean {
+    /** Store trial on the offer (free month flag or a Play trial period). Shared with Profile. */
+    fun hasStoreTrial(quote: PremiumOfferQuote?): Boolean {
         val period = quote?.monthly?.freeTrialPeriod ?: quote?.plans?.firstOrNull()?.freeTrialPeriod
         return quote?.includesFreeMonth == true || TrialPeriod.parse(period) != null
     }

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Keeps the last profile so returning to the screen does not flash the spinner. */
 internal val ProfileUiSharing: SharingStarted = SharingStarted.WhileSubscribed(
@@ -82,7 +83,8 @@ class ProfileViewModel @Inject constructor(
             profileRepository.maybeMarkSetupCompleteFromExistingProfile()
         }
         viewModelScope.launch {
-            val quote = runCatching { premium.loadOffer() }.getOrNull()
+            // A stuck Play connection must not leave the price spinner forever (4#16).
+            val quote = runCatching { withTimeoutOrNull(OFFER_TIMEOUT_MS) { premium.loadOffer() } }.getOrNull()
             offer.value = quote
             offerLoaded.value = true
         }
@@ -113,3 +115,5 @@ class ProfileViewModel @Inject constructor(
         }
     }
 }
+
+private const val OFFER_TIMEOUT_MS = 15_000L

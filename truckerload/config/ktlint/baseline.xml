@@ -2818,9 +2818,9 @@
         <error line="75" column="35" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/social/ProfileHeroState.kt">
-        <error line="22" column="5" source="standard:class-signature" />
         <error line="23" column="5" source="standard:class-signature" />
-        <error line="23" column="24" source="standard:class-signature" />
+        <error line="24" column="5" source="standard:class-signature" />
+        <error line="24" column="24" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/social/ProfilePreview.kt">
         <error line="21" column="5" source="standard:function-signature" />
