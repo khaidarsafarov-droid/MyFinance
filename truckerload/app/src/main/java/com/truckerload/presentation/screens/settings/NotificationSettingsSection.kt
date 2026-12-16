@@ -43,7 +43,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.truckerload.R
 import com.truckerload.domain.notifications.QuietHours
-import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.midnightTimePickerColors
 import com.truckerload.presentation.utils.openAppNotificationSettings
@@ -69,12 +68,13 @@ fun NotificationSettingsSection(notifyMissingWeek: Boolean, notifyMaintenance: B
             checked = notifyMaintenance,
             onCheckedChange = prefs::setNotifyMaintenance,
         )
-        TlTextButton(onClick = openNotifications) {
-            Text(
-                text = stringResource(R.string.settings_open_system_notifications),
-                color = LocalTruckColors.current.AccentPrimary,
-            )
-        }
+        // Same row grid as the switches above, not a loose text button (4#19).
+        SettingsNavRow(
+            icon = com.truckerload.presentation.icons.AppIcons.OpenInNew,
+            title = stringResource(R.string.settings_open_system_notifications),
+            subtitle = null,
+            onClick = openNotifications,
+        )
     }
 }
 
@@ -105,7 +105,7 @@ internal fun QuietHoursEditor(quietHoursEnabled: Boolean, quietHoursStart: Int, 
             QuietHoursNotificationsOffWarning(onOpen = openNotifications)
         }
         SettingsSwitchRow(
-            icon = com.truckerload.presentation.icons.AppIcons.Schedule,
+            icon = com.truckerload.presentation.icons.AppIcons.Bedtime,
             title = stringResource(R.string.settings_quiet_hours_title),
             subtitle = stringResource(R.string.settings_quiet_hours_desc),
             checked = quietHoursEnabled,
