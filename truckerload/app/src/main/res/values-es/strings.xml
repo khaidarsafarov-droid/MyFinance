@@ -1969,7 +1969,7 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="add_load_broker">Bróker</string>
     <string name="add_load_pickup_time">Hora de carga</string>
     <string name="add_load_delivery_time">Hora de entrega</string>
-    <string name="add_load_time_window_hint">08:00-12:00</string>
+    <string name="add_load_time_window_hint">08:00–12:00</string>
     <string name="add_load_stop_pu">CARGA</string>
     <string name="add_load_stop_del">ENTR</string>
     <string name="add_load_stop_type_toggle">Parada %1$s: cambiar carga o entrega</string>
