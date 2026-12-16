@@ -1967,5 +1967,5 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="add_load_stop_del">LIVR</string>
     <string name="add_load_stop_type_toggle">Arrêt %1$s : chargement ou livraison</string>
     <string name="edit_load_middle_stops">Arrêts intermédiaires</string>
-    <string name="edit_load_stop_address">Adresse de l’arrêt %1$d</string>
+    <string name="edit_load_stop_address">Adresse (arrêt %1$d)</string>
 </resources>
