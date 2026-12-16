@@ -1492,9 +1492,7 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Другое</string>
-    <string name="notification_permission_rationale">TruckerLoad может присылать уведомления о зарплате, дизеле и ТО. На следующем шаге разрешите уведомления.</string>
-    <string name="notification_permission_not_now">Не сейчас</string>
-    <string name="notification_permission_continue">Продолжить</string>
+    <string name="notification_permission_rationale">TruckoRig может присылать уведомления о зарплате, дизеле и ТО. На следующем шаге разрешите уведомления.</string>
     <string name="notification_permission_rationale_title">Будьте в курсе</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
     <string name="ux_activation_title">Быстрая настройка</string>
@@ -1989,4 +1987,5 @@
     <string name="sync_replace_expired">Этот вопрос устарел. Пришлите документ ещё раз.</string>
     <string name="sync_paycheck_save_anyway">Всё равно сохранить</string>
     <string name="sync_edited_message_hint">✏️ Я не применяю правки к уже отправленному сообщению. Пришлите исправленный груз или документ ещё раз новым сообщением.</string>
+    <string name="load_alarm_snooze_15">Отложить на 15 мин</string>
 </resources>

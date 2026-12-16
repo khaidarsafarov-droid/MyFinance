@@ -55,6 +55,7 @@ import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.motion.SAVE_CONFIRM_HOLD_MS
 import com.truckerload.presentation.motion.rememberMotionEnabled
+import com.truckerload.presentation.notifications.rememberNotificationPermissionAsk
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -154,12 +155,16 @@ fun AddLoadScreen(
     }
 
     val prompt = uiState.alarmPrompt
+    val askNotifications = rememberNotificationPermissionAsk()
     if (prompt != null && !prompt.showCustomPicker) {
         AddLoadAlarmOfferDialog(
             tripId = prompt.tripId,
             pickupMillis = prompt.pickupMillis,
             availablePresets = prompt.availablePresets,
-            onPreset = { preset -> onAlarmScheduled(viewModel.schedulePresetAlarm(preset)) },
+            onPreset = { preset ->
+                onAlarmScheduled(viewModel.schedulePresetAlarm(preset))
+                askNotifications()
+            },
             onCustom = viewModel::showCustomAlarmPicker,
             onDismiss = viewModel::dismissAlarmPrompt,
         )
@@ -170,6 +175,7 @@ fun AddLoadScreen(
             error = prompt.customError,
             onConfirm = { triggerAt ->
                 onAlarmScheduled(viewModel.scheduleCustomAlarm(triggerAt, invalidCustomTime))
+                askNotifications()
             },
             onDismiss = viewModel::hideCustomAlarmPicker,
         )

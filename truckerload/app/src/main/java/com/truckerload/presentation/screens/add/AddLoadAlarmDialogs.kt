@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.presentation.components.TlButton
+import com.truckerload.presentation.components.TlOutlinedButton
 import com.truckerload.presentation.components.dialogBodyMaxHeightDp
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.midnightTimePickerColors
@@ -78,7 +80,7 @@ fun AddLoadAlarmOfferDialog(
         text = {
             Column(
                 modifier = Modifier.dialogScroll(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(message)
                 availablePresets.forEach { preset ->
@@ -115,8 +117,13 @@ private fun PresetButton(
     val alarmLabel = remember(alarmAt, is24Hour, locale) {
         LoadAlarmTimeFormat.format(alarmAt, zone, locale, is24Hour)
     }
-    TextButton(onClick = { onPreset(preset) }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.load_alarm_option_with_time, name, alarmLabel))
+    // Full-width 48 dp buttons are easy to hit in a moving cab; 2 h is the suggested one (7#17).
+    val label = stringResource(R.string.load_alarm_option_with_time, name, alarmLabel)
+    val buttonModifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+    if (preset == LoadAlarmPlanner.Preset.TWO_HOURS) {
+        TlButton(onClick = { onPreset(preset) }, modifier = buttonModifier) { Text(label) }
+    } else {
+        TlOutlinedButton(onClick = { onPreset(preset) }, modifier = buttonModifier) { Text(label) }
     }
 }
 

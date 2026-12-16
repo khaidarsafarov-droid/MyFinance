@@ -1475,9 +1475,7 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="equipment_cargo_van">Fourgonnette</string>
     <string name="equipment_car_hauler">Porte-autos</string>
     <string name="equipment_other">Autre</string>
-    <string name="notification_permission_rationale">TruckerLoad peut vous prévenir pour la paie, le diesel et l\'entretien. Autorisez les notifications à l\'étape suivante.</string>
-    <string name="notification_permission_not_now">Pas maintenant</string>
-    <string name="notification_permission_continue">Continuer</string>
+    <string name="notification_permission_rationale">TruckoRig peut vous prévenir pour la paie, le diesel et l\'entretien. Autorisez les notifications à l\'étape suivante.</string>
     <string name="notification_permission_rationale_title">Restez informé</string>
     <!-- Premiers pas, objectif, contraste -->
     <string name="ux_activation_title">Configuration rapide</string>
@@ -1957,4 +1955,5 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="sync_replace_expired">Cette question a expiré. Renvoyez le document.</string>
     <string name="sync_paycheck_save_anyway">Enregistrer quand même</string>
     <string name="sync_edited_message_hint">✏️ Je n’applique pas les modifications d’un message déjà envoyé. Renvoyez le chargement ou le document corrigé dans un nouveau message.</string>
+    <string name="load_alarm_snooze_15">Reporter de 15 min</string>
 </resources>

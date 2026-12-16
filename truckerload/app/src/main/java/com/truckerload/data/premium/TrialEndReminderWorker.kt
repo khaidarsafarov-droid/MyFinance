@@ -18,6 +18,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.truckerload.R
+import com.truckerload.data.preferences.SettingsDataStore
+import com.truckerload.data.preferences.quietDelayMillis
 import com.truckerload.domain.premium.PremiumOfferPrice
 import com.truckerload.domain.premium.PremiumPolicy
 import com.truckerload.domain.premium.TrialReminderPolicy
@@ -38,6 +40,7 @@ import java.util.concurrent.TimeUnit
 class TrialEndReminderWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
+    private val settingsDataStore: SettingsDataStore,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -58,6 +61,12 @@ class TrialEndReminderWorker @AssistedInject constructor(
         if (!decision.postNotification) return Result.success()
         if (!canPost(app)) {
             store.clearSchedule()
+            return Result.success()
+        }
+        val quietDelay = settingsDataStore.quietDelayMillis()
+        if (quietDelay != null) {
+            // Quiet hours: ring when they end instead of waking the driver (7#9).
+            enqueue(app, now + quietDelay, now, ExistingWorkPolicy.APPEND_OR_REPLACE)
             return Result.success()
         }
         postNotification(app, state.trialEndMillis, state.formattedPrice)
@@ -81,7 +90,12 @@ class TrialEndReminderWorker @AssistedInject constructor(
             ) == PackageManager.PERMISSION_GRANTED
         }
 
-        fun enqueue(context: Context, triggerAtMillis: Long, nowMillis: Long) {
+        fun enqueue(
+            context: Context,
+            triggerAtMillis: Long,
+            nowMillis: Long,
+            policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE,
+        ) {
             val delay = (triggerAtMillis - nowMillis).coerceAtLeast(0L)
             val request = OneTimeWorkRequestBuilder<TrialEndReminderWorker>()
                 .setInitialDelay(delay, TimeUnit.MILLISECONDS)
@@ -89,7 +103,7 @@ class TrialEndReminderWorker @AssistedInject constructor(
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 WORK_NAME,
-                ExistingWorkPolicy.REPLACE,
+                policy,
                 request,
             )
         }
