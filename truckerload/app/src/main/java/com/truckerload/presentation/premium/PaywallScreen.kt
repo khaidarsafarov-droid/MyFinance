@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,8 +68,13 @@ fun PremiumGate(
     val status by access.status.collectAsStateWithLifecycle()
     // -1 until the journal answers, so a driver with loads never sees the plain pane flash.
     val loads by rememberJournalLoadCount(initial = -1)
+    val ready by access.readyState.collectAsStateWithLifecycle()
     when {
         status.allows(feature) -> content()
+
+        // GB-137 area 6 #1: the cached subscription is read off the main thread; until then show
+        // nothing rather than flashing the paywall at a paying driver.
+        !ready -> Box(modifier = Modifier.fillMaxSize())
 
         // Locked Premium with a journal: the driver's own numbers stay on screen, blurred and inert.
         // An empty journal has nothing to blur and gets the plain paywall.

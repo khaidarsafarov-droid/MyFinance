@@ -56,6 +56,10 @@ class PremiumAccess private constructor(context: Context) {
     private var billing: BillingManager? = null
 
     private val ready = CompletableDeferred<Unit>()
+    private val readyFlow = MutableStateFlow(false)
+
+    /** True once the cached Play answer is loaded, so a paying driver never sees a paywall flash. */
+    val readyState: StateFlow<Boolean> = readyFlow
     private val opening = ThreadLocal<Boolean>()
 
     val status: StateFlow<PremiumStatus> = subscribedState
@@ -177,6 +181,7 @@ class PremiumAccess private constructor(context: Context) {
         } finally {
             opening.set(false)
             if (!ready.isCompleted) ready.complete(Unit)
+            readyFlow.value = true
         }
     }
 
