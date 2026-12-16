@@ -16,7 +16,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.truckerload.R
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.screens.settings.RpmThresholdsViewModel
@@ -58,17 +56,12 @@ fun ProfileScreen(
     val page = if (LocalOledDarkEnabled.current) SoftUiColors.BackgroundOled else LocalBrandPalette.current.page
     val listState = rememberLazyListState()
     var nameOpen by remember { mutableStateOf(false) }
-    var nameScroll by remember { mutableIntStateOf(0) }
     var paywallOpen by remember { mutableStateOf(false) }
     var cardsShown by remember { mutableStateOf(motionSettled) }
     val context = LocalContext.current
     val access = rememberPremiumAccess()
     LaunchedEffect(motionSettled) {
         if (motionSettled) cardsShown = true
-    }
-    LaunchedEffect(nameOpen, nameScroll, cardsShown) {
-        if (!nameOpen || !cardsShown) return@LaunchedEffect
-        if (reduceMotion) listState.scrollToItem(2) else listState.animateScrollToItem(2)
     }
 
     Scaffold(
@@ -111,7 +104,6 @@ fun ProfileScreen(
                     onBack = onBack,
                     onEditName = {
                         nameOpen = true
-                        nameScroll += 1
                     },
                     onAddLoad = onAddLoad,
                 )
@@ -132,7 +124,6 @@ fun ProfileScreen(
                                 premiumPrice = uiState.premiumPrice,
                                 onEditName = {
                                     nameOpen = true
-                                    nameScroll += 1
                                 },
                                 onOpenSettings = onOpenSettings,
                                 onPremium = {
@@ -148,25 +139,6 @@ fun ProfileScreen(
                     }
                 }
             }
-            if (nameOpen) {
-                item(key = "name", contentType = "form") {
-                    TabletCenteredContent {
-                        Column {
-                            ProfileSectionHeader(stringResource(R.string.profile_editing))
-                            ProfileCard {
-                                ProfileNameSection(
-                                    givenName = uiState.givenName,
-                                    familyName = uiState.familyName,
-                                    message = uiState.nameMessage,
-                                    messageIsError = uiState.nameMessageIsError,
-                                    onSave = viewModel::saveName,
-                                )
-                                HomeStateField(code = profile.homeState, onPick = viewModel::saveHomeState)
-                            }
-                        }
-                    }
-                }
-            }
             item(key = "details", contentType = "summary") {
                 TabletCenteredContent {
                     ProfileFilledDetails(profile)
@@ -177,5 +149,15 @@ fun ProfileScreen(
     }
     if (paywallOpen) {
         PremiumPaywallOverlay(feature = null, onDismiss = { paywallOpen = false })
+    }
+    val editing = profile
+    if (nameOpen && editing != null) {
+        ProfileEditorSheet(
+            uiState = uiState,
+            homeState = editing.homeState,
+            onSaveName = viewModel::saveName,
+            onPickHomeState = viewModel::saveHomeState,
+            onDismiss = { nameOpen = false },
+        )
     }
 }

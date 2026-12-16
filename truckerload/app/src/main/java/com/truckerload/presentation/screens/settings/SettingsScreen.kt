@@ -220,7 +220,7 @@ fun SettingsScreen(
                             onRpm = { detail = SettingsDetail.RPM },
                             onTelegram = { openPremium(PremiumFeature.TELEGRAM, SettingsDetail.TELEGRAM) },
                             onQuiet = { detail = SettingsDetail.QUIET },
-                            onPrivacy = { detail = SettingsDetail.PRIVACY },
+                            onPrivacy = onOpenPrivacy,
                             onAbout = onOpenAbout,
                         )
                     }
