@@ -1473,7 +1473,7 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Other</string>
-    <string name="notification_permission_rationale">TruckerLoad can notify you about paychecks, diesel, and maintenance. Allow notifications in the next step.</string>
+    <string name="notification_permission_rationale">TruckoRig can notify you about paychecks, diesel, and maintenance. Allow notifications in the next step.</string>
     <string name="notification_permission_not_now">Not now</string>
     <string name="notification_permission_continue">Continue</string>
     <string name="notification_permission_rationale_title">Stay up to date</string>
@@ -1946,4 +1946,6 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="sync_edited_message_hint">✏️ I don\'t apply edits to a message that was already sent. Please send the corrected load or document again as a new message.</string>
     <string name="settings_row_about">About, guide &amp; legal</string>
     <string name="settings_row_about_subtitle">Feedback, user guide, privacy policy, terms</string>
+    <string name="profile_home_state">Home state</string>
+    <string name="profile_home_state_unset">Not set</string>
 </resources>

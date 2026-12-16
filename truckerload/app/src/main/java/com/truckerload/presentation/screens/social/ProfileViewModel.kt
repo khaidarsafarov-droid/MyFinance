@@ -105,4 +105,11 @@ class ProfileViewModel @Inject constructor(
                 }
         }
     }
+
+    fun saveHomeState(code: String) {
+        viewModelScope.launch {
+            runCatching { profileRepository.updateHomeState(code) }
+                .onFailure { nameFeedback.value = app.getString(R.string.social_error_save_profile) to true }
+        }
+    }
 }

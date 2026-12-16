@@ -161,6 +161,7 @@ fun ProfileScreen(
                                     messageIsError = uiState.nameMessageIsError,
                                     onSave = viewModel::saveName,
                                 )
+                                HomeStateField(code = profile.homeState, onPick = viewModel::saveHomeState)
                             }
                         }
                     }

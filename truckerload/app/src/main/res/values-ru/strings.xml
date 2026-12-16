@@ -1493,7 +1493,7 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Другое</string>
-    <string name="notification_permission_rationale">TruckerLoad может присылать уведомления о зарплате, дизеле и ТО. На следующем шаге разрешите уведомления.</string>
+    <string name="notification_permission_rationale">TruckoRig может присылать уведомления о зарплате, дизеле и ТО. На следующем шаге разрешите уведомления.</string>
     <string name="notification_permission_not_now">Не сейчас</string>
     <string name="notification_permission_continue">Продолжить</string>
     <string name="notification_permission_rationale_title">Будьте в курсе</string>
@@ -1992,4 +1992,6 @@
     <string name="sync_edited_message_hint">✏️ Я не применяю правки к уже отправленному сообщению. Пришлите исправленный груз или документ ещё раз новым сообщением.</string>
     <string name="settings_row_about">О приложении, гид и документы</string>
     <string name="settings_row_about_subtitle">Отзыв, руководство, конфиденциальность, условия</string>
+    <string name="profile_home_state">Домашний штат</string>
+    <string name="profile_home_state_unset">Не указан</string>
 </resources>
