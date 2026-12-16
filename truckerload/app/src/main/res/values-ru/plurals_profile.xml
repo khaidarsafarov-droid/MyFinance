@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <plurals name="profile_loads_caption_plural">
+<!-- Caption under the big number tile: the number is drawn separately, so no %d here. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <plurals name="profile_loads_caption_plural" tools:ignore="ImpliedQuantity">
         <item quantity="one">груз</item>
         <item quantity="few">груза</item>
         <item quantity="many">грузов</item>
         <item quantity="other">груза</item>
     </plurals>
-    <plurals name="profile_miles_caption_plural">
+    <plurals name="profile_miles_caption_plural" tools:ignore="ImpliedQuantity">
         <item quantity="one">миля</item>
         <item quantity="few">мили</item>
         <item quantity="many">миль</item>
         <item quantity="other">мили</item>
     </plurals>
-    <plurals name="profile_miles_caption_km_plural">
+    <plurals name="profile_miles_caption_km_plural" tools:ignore="ImpliedQuantity">
         <item quantity="one">километр</item>
         <item quantity="few">километра</item>
         <item quantity="many">километров</item>
