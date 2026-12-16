@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.truckerload.R
 import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.StopType
@@ -63,7 +64,7 @@ internal fun StopActionsRow(stop: Stop) {
 }
 
 private fun openMaps(context: Context, query: String, noMaps: String) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(query)))
+    val intent = Intent(Intent.ACTION_VIEW, ("geo:0,0?q=" + Uri.encode(query)).toUri())
     try {
         context.startActivity(intent)
     } catch (_: ActivityNotFoundException) {
