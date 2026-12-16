@@ -161,6 +161,13 @@ class EditLoadViewModel @Inject constructor(
         _uiState.update { it.copy(saved = false) }
     }
 
+    /** GB-137 area 1 #6: a changed Trip ID must not collide with another load in the journal. */
+    private suspend fun tripIdTaken(original: Load, updated: Load): Boolean {
+        if (updated.tripId == original.tripId) return false
+        val other = loadRepository.getByTripId(updated.tripId) ?: return false
+        return other.id != original.id
+    }
+
     fun save(
         saveErrorFormatter: (String) -> String,
         onOptimisticUpdate: ((Load) -> Unit)?,
@@ -186,9 +193,14 @@ class EditLoadViewModel @Inject constructor(
             focusFinish = state.focusFinish,
         )
         if (updated == null) {
+            val message = if (EditLoadForm.loadDateOk(state.loadDate)) {
+                R.string.edit_load_invalid_number
+            } else {
+                R.string.edit_load_date_invalid
+            }
             _uiState.update {
                 it.copy(
-                    saveError = getApplication<Application>().getString(R.string.edit_load_invalid_number),
+                    saveError = getApplication<Application>().getString(message),
                     showFieldErrors = true,
                     fieldErrorNonce = it.fieldErrorNonce + 1,
                 )
@@ -202,6 +214,16 @@ class EditLoadViewModel @Inject constructor(
         _uiState.update { it.copy(isSaving = true, saveError = null) }
         viewModelScope.launch {
             try {
+                if (tripIdTaken(original, updated)) {
+                    _uiState.update {
+                        it.copy(
+                            isSaving = false,
+                            saveError = getApplication<Application>()
+                                .getString(R.string.edit_load_trip_id_taken, updated.tripId),
+                        )
+                    }
+                    return@launch
+                }
                 loadRepository.updateLoad(updated, recomputeDerived = false)
                 updated.equipmentType?.let { settingsDataStore.saveLastEquipmentType(it) }
                 val reloaded = loadRepository.getLoadById(loadId) ?: updated

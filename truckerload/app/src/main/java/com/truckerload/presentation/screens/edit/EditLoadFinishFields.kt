@@ -37,6 +37,7 @@ import com.truckerload.domain.model.ActualFinishDate
 import com.truckerload.presentation.components.formKeyboard
 import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
@@ -174,5 +175,48 @@ fun FinishDateField(
                 )
             }
         }
+    }
+}
+
+/**
+ * Load date with a calendar button (GB-137 area 1 #6). Typing stays possible, but a value that is not
+ * YYYY-MM-DD shows an error right away and the save is refused.
+ */
+@Composable
+fun EditLoadDateField(value: String, onValueChange: (String) -> Unit, fieldColors: TextFieldColors) {
+    var showPicker by remember { mutableStateOf(false) }
+    val invalid = !EditLoadForm.loadDateOk(value)
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(R.string.edit_load_date_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        isError = invalid,
+        supportingText = if (invalid) {
+            { Text(stringResource(R.string.edit_load_date_invalid)) }
+        } else {
+            null
+        },
+        trailingIcon = {
+            IconButton(onClick = { showPicker = true }) {
+                Icon(AppIcons.DateRange, contentDescription = stringResource(R.string.edit_load_pick_date))
+            }
+        },
+        keyboardOptions = formKeyboard(KeyboardType.Text),
+        keyboardActions = formKeyboardActions(),
+        shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
+        colors = fieldColors,
+    )
+    if (showPicker) {
+        JournalDatePickerDialog(
+            recordedAtMillis = System.currentTimeMillis(),
+            initialDateMillis = dateStringToUtcDatePickerMillis(value.trim()) ?: System.currentTimeMillis(),
+            onDismiss = { showPicker = false },
+            onConfirm = { millis ->
+                showPicker = false
+                onValueChange(utcDatePickerMillisToDateString(millis))
+            },
+        )
     }
 }

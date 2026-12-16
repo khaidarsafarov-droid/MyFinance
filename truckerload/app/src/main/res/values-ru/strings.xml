@@ -1996,4 +1996,7 @@
     <string name="premium_restore_active">Premium восстановлен. Спасибо за поддержку!</string>
     <string name="premium_restore_not_found">Активная подписка для этого аккаунта Google не найдена.</string>
     <string name="premium_restore_offline">Не удалось связаться с Google Play. Проверьте связь и попробуйте снова.</string>
+    <string name="edit_load_date_invalid">Введите дату груза в формате ГГГГ-ММ-ДД или выберите её в календаре.</string>
+    <string name="edit_load_trip_id_taken">Trip ID %1$s уже есть в журнале. Откройте тот груз, чтобы изменить его.</string>
+    <string name="edit_load_pick_date">Выбрать дату груза</string>
 </resources>

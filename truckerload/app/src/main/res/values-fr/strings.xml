@@ -1964,4 +1964,7 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="premium_restore_active">Premium restauré. Merci pour votre soutien !</string>
     <string name="premium_restore_not_found">Aucun abonnement actif trouvé pour ce compte Google.</string>
     <string name="premium_restore_offline">Impossible de joindre Google Play. Vérifiez la connexion et réessayez.</string>
+    <string name="edit_load_date_invalid">Saisissez la date du chargement au format AAAA-MM-JJ ou choisissez-la dans le calendrier.</string>
+    <string name="edit_load_trip_id_taken">Le Trip ID %1$s est déjà dans le journal. Ouvrez ce chargement pour le modifier.</string>
+    <string name="edit_load_pick_date">Choisir la date du chargement</string>
 </resources>
