@@ -327,6 +327,8 @@ class AddLoadViewModel @Inject constructor(
                     }
                 }
                 .onFailure {
+                    // GB-137 area 1 #7: Paste on the Manual tab fills whatever was recognized.
+                    if (fillManualFromPartial(value, generation)) return@launch
                     _uiState.update {
                         it.copy(
                             previewLoad = null,
@@ -342,6 +344,15 @@ class AddLoadViewModel @Inject constructor(
         }
     }
 
+    private suspend fun fillManualFromPartial(value: String, generation: Int): Boolean {
+        if (_uiState.value.mode != AddLoadInputMode.MANUAL) return false
+        val prepared = background.extract(value)
+        val stale = generation != previewGeneration || _uiState.value.rawText != value
+        if (stale || prepared == null || prepared.draft.isEmpty()) return false
+        _uiState.update { it.withReview(prepared, todayIso(), error = null) }
+        return true
+    }
+
     private fun saveManual(
         saveErrorFormatter: (String) -> String,
         onOptimisticInsert: ((Load) -> Unit)?,
@@ -349,22 +360,15 @@ class AddLoadViewModel @Inject constructor(
     ) {
         val fields = _uiState.value.manual
         val rate = fields.parsedRate() ?: 0.0
-        if (rate <= 0.0) {
+        // GB-137 area 1 #13: required-field errors show only under the fields, both at once.
+        if (rate <= 0.0 || fields.filledPoints().isEmpty()) {
             _uiState.update {
                 it.copy(
                     isSaving = false,
-                    error = getApplication<Application>().getString(com.truckerload.R.string.field_error_amount_example),
+                    error = null,
                     showFieldErrors = true,
                     fieldErrorNonce = it.fieldErrorNonce + 1,
-                )
-            }
-            return
-        }
-        if (fields.filledPoints().isEmpty()) {
-            _uiState.update {
-                it.copy(
-                    isSaving = false,
-                    error = getApplication<Application>().getString(com.truckerload.R.string.add_load_manual_address_required),
+                    completeness = fields.completeness(),
                 )
             }
             return
@@ -412,40 +416,31 @@ class AddLoadViewModel @Inject constructor(
                 background.parse(text)
             }
             if (parseResult.isSuccess) {
-                persistLoad(parseResult.getOrThrow(), saveErrorFormatter, onOptimisticInsert)
+                // GB-137 area 1 #8: the Paste tab runs the same review as an import before saving.
+                val prepared = background.extract(text)
+                if (prepared != null && needsReview(prepared)) {
+                    showReview(prepared, com.truckerload.R.string.add_load_review_flags)
+                } else {
+                    persistLoad(parseResult.getOrThrow(), saveErrorFormatter, onOptimisticInsert)
+                }
             } else {
                 fallBackToReview(text, parseFailedFallback)
             }
         }
     }
 
-    /**
-     * Pasted text that does not parse into a full load is not an error: keep whatever
-     * fields were recognized and let the driver complete and confirm them.
-     */
+    /** Unparsed paste is not an error: keep what was recognized and let the driver finish it. */
     private suspend fun fallBackToReview(text: String, parseFailedFallback: String) {
-        val prepared = background.extract(text)
-        if (prepared == null || prepared.draft.isEmpty()) {
+        val prepared = background.extract(text)?.takeUnless { it.draft.isEmpty() }
+        if (prepared == null) {
             _uiState.update { it.copy(isSaving = false, error = parseFailedFallback) }
-            return
+        } else {
+            showReview(prepared, com.truckerload.R.string.add_load_review_needed)
         }
-        val fields = ManualLoadFields.fromDraft(
-            prepared.draft,
-            _uiState.value.manual.date.ifBlank { todayIso() },
-        )
-        _uiState.update {
-            it.copy(
-                isSaving = false,
-                mode = AddLoadInputMode.MANUAL,
-                manual = fields,
-                completeness = fields.completeness(),
-                review = prepared.review,
-                confirmIncomplete = null,
-                error = getApplication<Application>().getString(
-                    com.truckerload.R.string.add_load_review_needed,
-                ),
-            )
-        }
+    }
+
+    private fun showReview(prepared: PreparedLoadText, messageRes: Int) {
+        _uiState.update { it.withReview(prepared, todayIso(), getApplication<Application>().getString(messageRes)) }
     }
 
     private fun persistLoad(load: Load, saveErrorFormatter: (String) -> String, onOptimisticInsert: ((Load) -> Unit)?) {

@@ -389,7 +389,8 @@ fun AddLoadScreen(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            uiState.error?.let {
+            // The Manual tab already shows this message in its paste banner (GB-137 area 1 #13).
+            uiState.error?.takeIf { uiState.mode != AddLoadInputMode.MANUAL }?.let {
                 Text(it, color = tc.AccentExpense, modifier = Modifier.padding(top = 8.dp))
             }
         }

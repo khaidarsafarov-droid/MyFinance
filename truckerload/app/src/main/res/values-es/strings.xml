@@ -1965,4 +1965,5 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="sync_replace_expired">Esta pregunta caducó. Envía el documento de nuevo.</string>
     <string name="sync_paycheck_save_anyway">Guardar de todos modos</string>
     <string name="sync_edited_message_hint">✏️ No aplico ediciones a un mensaje ya enviado. Envía de nuevo la carga o el documento corregido como un mensaje nuevo.</string>
+    <string name="add_load_review_flags">Revisa los campos marcados antes de guardar.</string>
 </resources>

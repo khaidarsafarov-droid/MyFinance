@@ -1,0 +1,29 @@
+package com.truckerload.presentation.screens.add
+
+/**
+ * GB-137 area 1 #7 / #8: imported, pasted, and partially parsed text all land in the same
+ * Manual review form with the analyzer's flags, instead of saving straight past them.
+ */
+internal fun needsReview(prepared: PreparedLoadText): Boolean =
+    prepared.review.flags.isNotEmpty() || prepared.review.lowConfidence.isNotEmpty()
+
+/** The Manual form filled from [prepared], with the review card and an optional banner message. */
+internal fun AddLoadUiState.withReview(
+    prepared: PreparedLoadText,
+    fallbackDate: String,
+    error: String?,
+): AddLoadUiState {
+    val fields = ManualLoadFields.fromDraft(prepared.draft, manual.date.ifBlank { fallbackDate })
+    return copy(
+        isSaving = false,
+        mode = AddLoadInputMode.MANUAL,
+        manual = fields,
+        completeness = fields.completeness(),
+        review = prepared.review,
+        confirmIncomplete = null,
+        previewLoad = null,
+        previewHint = null,
+        isParsingPreview = false,
+        error = error,
+    )
+}
