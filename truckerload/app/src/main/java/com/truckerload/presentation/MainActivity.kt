@@ -45,6 +45,8 @@ import com.truckerload.presentation.components.LegacyAbsorbDialog
 import com.truckerload.sync.SessionTeardown
 import com.truckerload.presentation.navigation.AuthNavHost
 import com.truckerload.presentation.navigation.NavGraph
+import com.truckerload.presentation.navigation.OnboardingGateViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.truckerload.presentation.startup.DatabaseStartupFailed
 import com.truckerload.presentation.startup.DatabaseStartupLoading
 import com.truckerload.presentation.theme.TruckerLoadTheme
@@ -242,12 +244,18 @@ class MainActivity : AppCompatActivity() {
                                                 onDeepLinkHandled = { deepLinkRoute = null },
                                             )
                                         }
-                                        AutoRestoreDialog(loadRepository = deps.loadRepository)
-                                        LegacyAbsorbDialog(
-                                            onSessionRebuilt = { rebuilt ->
-                                                session = rebuilt
-                                            },
-                                        )
+                                        // GB-137 area 3 #9: restore prompts wait until the first-run gates are done.
+                                        val gate: OnboardingGateViewModel = hiltViewModel()
+                                        val setupPending by gate.needsSetup.collectAsStateWithLifecycle()
+                                        val tgPending by gate.needsTelegramOnboarding.collectAsStateWithLifecycle()
+                                        if (setupPending == false && tgPending == false) {
+                                            AutoRestoreDialog(loadRepository = deps.loadRepository)
+                                            LegacyAbsorbDialog(
+                                                onSessionRebuilt = { rebuilt ->
+                                                    session = rebuilt
+                                                },
+                                            )
+                                        }
                                     }
                                 }
                             }
