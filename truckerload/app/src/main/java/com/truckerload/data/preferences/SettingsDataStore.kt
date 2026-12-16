@@ -44,6 +44,8 @@ private val KEY_OLED_DARK = booleanPreferencesKey("oled_dark")
 private val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
 private val KEY_QUIET_HOURS_ENABLED = booleanPreferencesKey("quiet_hours_enabled")
 private val KEY_QUIET_HOURS_START = intPreferencesKey("quiet_hours_start")
+private const val QUIET_START_MINUTES = "quiet_hours_start_min"
+private const val QUIET_END_MINUTES = "quiet_hours_end_min"
 private val KEY_QUIET_HOURS_END = intPreferencesKey("quiet_hours_end")
 private val KEY_NOTIFY_MISSING_WEEK = booleanPreferencesKey("notify_missing_week")
 private val KEY_NOTIFY_MAINTENANCE = booleanPreferencesKey("notify_maintenance")
@@ -134,15 +136,11 @@ class SettingsDataStore(context: Context) {
     }
 
     val quietHoursStart: Flow<Int> = appContext.settingsDataStore.data.map { prefs ->
-        QuietHours.toMinutes(
-            accountScopedInt(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, default = 22),
-        )
+        quietMinutes(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, QuietHours.DEFAULT_START_HOUR)
     }
 
     val quietHoursEnd: Flow<Int> = appContext.settingsDataStore.data.map { prefs ->
-        QuietHours.toMinutes(
-            accountScopedInt(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, default = 7),
-        )
+        quietMinutes(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, QuietHours.DEFAULT_END_HOUR)
     }
 
     val notifyMissingWeek: Flow<Boolean> = appContext.settingsDataStore.data.map { prefs ->
@@ -186,8 +184,8 @@ class SettingsDataStore(context: Context) {
         dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: false,
         reduceMotion = prefs[KEY_REDUCE_MOTION] ?: false,
         quietHoursEnabled = accountScopedBool(prefs, "quiet_hours_enabled", KEY_QUIET_HOURS_ENABLED, false),
-        quietHoursStart = QuietHours.toMinutes(accountScopedInt(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, 22)),
-        quietHoursEnd = QuietHours.toMinutes(accountScopedInt(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, 7)),
+        quietHoursStart = quietMinutes(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, QuietHours.DEFAULT_START_HOUR),
+        quietHoursEnd = quietMinutes(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, QuietHours.DEFAULT_END_HOUR),
         notifyMissingWeek = accountScopedBool(prefs, "notify_missing_week", KEY_NOTIFY_MISSING_WEEK, true),
         notifyMaintenance = accountScopedBool(prefs, "notify_maintenance", KEY_NOTIFY_MAINTENANCE, true),
         loadWeekStartDay = WeekStartDay.fromCalendarDay(
@@ -222,6 +220,17 @@ class SettingsDataStore(context: Context) {
             return prefs[legacy] ?: default
         }
         return prefs[legacy] ?: default
+    }
+
+    /**
+     * Quiet-hours bound in minutes. Exact minute keys win; otherwise the legacy key (clock hours in old
+     * builds) is converted once with [QuietHours.fromLegacyStorage].
+     */
+    private fun quietMinutes(prefs: Preferences, legacyBase: String, legacy: Preferences.Key<Int>, defaultHour: Int): Int {
+        val minuteBase = if (legacyBase == "quiet_hours_start") QUIET_START_MINUTES else QUIET_END_MINUTES
+        val account = accountPart()
+        prefs[intKey(minuteBase, account)]?.let { return QuietHours.normalize(it) }
+        return QuietHours.fromLegacyStorage(accountScopedInt(prefs, legacyBase, legacy, defaultHour))
     }
 
     private fun accountScopedInt(
@@ -515,19 +524,21 @@ class SettingsDataStore(context: Context) {
 
     suspend fun getQuietHoursStartOnce(): Int = quietHoursStart.first()
 
-    suspend fun saveQuietHoursStart(hour: Int) {
+    /** [minutes] is minutes from midnight (0..1439). */
+    suspend fun saveQuietHoursStart(minutes: Int) {
         val account = accountPart()
         appContext.settingsDataStore.edit { prefs ->
-            prefs[intKey("quiet_hours_start", account)] = QuietHours.toMinutes(hour)
+            prefs[intKey(QUIET_START_MINUTES, account)] = QuietHours.normalize(minutes)
         }
     }
 
     suspend fun getQuietHoursEndOnce(): Int = quietHoursEnd.first()
 
-    suspend fun saveQuietHoursEnd(hour: Int) {
+    /** [minutes] is minutes from midnight (0..1439). */
+    suspend fun saveQuietHoursEnd(minutes: Int) {
         val account = accountPart()
         appContext.settingsDataStore.edit { prefs ->
-            prefs[intKey("quiet_hours_end", account)] = QuietHours.toMinutes(hour)
+            prefs[intKey(QUIET_END_MINUTES, account)] = QuietHours.normalize(minutes)
         }
     }
 

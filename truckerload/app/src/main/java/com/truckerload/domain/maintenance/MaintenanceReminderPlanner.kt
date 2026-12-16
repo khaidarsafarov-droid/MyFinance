@@ -40,8 +40,8 @@ object MaintenanceReminderPlanner {
 
     data class QuietWindow(
         val enabled: Boolean = false,
-        val startHour: Int = 22,
-        val endHour: Int = 7,
+        val startMinutes: Int = QuietHours.DEFAULT_START_MINUTES,
+        val endMinutes: Int = QuietHours.DEFAULT_END_MINUTES,
     )
 
     data class FireState(
@@ -254,9 +254,9 @@ object MaintenanceReminderPlanner {
         repeat(4) {
             val zNow = Instant.ofEpochMilli(t).atZone(zone)
             val nowMinutes = zNow.hour * QuietHours.MINUTES_PER_HOUR + zNow.minute
-            if (!QuietHours.isActive(nowMinutes, quiet.startHour, quiet.endHour, true)) return t
+            if (!QuietHours.isActive(nowMinutes, quiet.startMinutes, quiet.endMinutes, true)) return t
             val zdt = Instant.ofEpochMilli(t).atZone(zone)
-            val endMinutes = QuietHours.toMinutes(quiet.endHour)
+            val endMinutes = QuietHours.normalize(quiet.endMinutes)
             val endHourOfDay = endMinutes / QuietHours.MINUTES_PER_HOUR
             val endMinuteOfHour = endMinutes % QuietHours.MINUTES_PER_HOUR
             var end = zdt.toLocalDate().atTime(endHourOfDay, endMinuteOfHour).atZone(zone)
