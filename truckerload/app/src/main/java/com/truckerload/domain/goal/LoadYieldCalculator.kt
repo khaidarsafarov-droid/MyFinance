@@ -1,8 +1,9 @@
 package com.truckerload.domain.goal
 
-import com.truckerload.domain.money.Money
 import com.truckerload.domain.model.ActualFinishDate
 import com.truckerload.domain.model.Load
+import com.truckerload.domain.model.StopType
+import com.truckerload.domain.money.Money
 import com.truckerload.utils.getFirstPickUpMillis
 import com.truckerload.utils.getLastDeliveryMillis
 import java.time.LocalDate
@@ -34,6 +35,15 @@ object LoadYieldCalculator {
         val days = ceil((endMs - startMs) / MS_PER_DAY).toInt()
         return days.coerceAtLeast(1).toDouble()
     }
+
+    /**
+     * True when [computeActiveDurationDays] is measured, not its one-day fallback: the load is
+     * cancelled, finished, or has a scheduled delivery time (GB-137 area 2 #10). Without one the
+     * end falls back to the load date and an unfinished trip would read as "1 day".
+     */
+    fun hasMeasuredDuration(load: Load): Boolean = load.isCancelled ||
+        !load.actualFinishDate.isNullOrBlank() ||
+        load.stops.any { it.type == StopType.DEL && it.scheduledTime.isNotBlank() }
 
     /**
      * Active days for one load.
