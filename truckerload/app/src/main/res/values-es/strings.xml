@@ -1965,6 +1965,16 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="sync_replace_expired">Esta pregunta caducó. Envía el documento de nuevo.</string>
     <string name="sync_paycheck_save_anyway">Guardar de todos modos</string>
     <string name="sync_edited_message_hint">✏️ No aplico ediciones a un mensaje ya enviado. Envía de nuevo la carga o el documento corregido como un mensaje nuevo.</string>
+    <string name="add_load_review_flags">Revisa los campos marcados antes de guardar.</string>
+    <string name="add_load_broker">Bróker</string>
+    <string name="add_load_pickup_time">Hora de carga</string>
+    <string name="add_load_delivery_time">Hora de entrega</string>
+    <string name="add_load_time_window_hint">08:00–12:00</string>
+    <string name="add_load_stop_pu">CARGA</string>
+    <string name="add_load_stop_del">ENTR</string>
+    <string name="add_load_stop_type_toggle">Parada %1$s: cambiar carga o entrega</string>
+    <string name="edit_load_middle_stops">Paradas intermedias</string>
+    <string name="edit_load_stop_address">Dirección (parada %1$d)</string>
     <string name="db_startup_recover_confirm_title">¿Recuperar el diario?</string>
     <string name="db_startup_recover_confirm_body">¿Reemplazar el diario que no se pudo abrir con la copia de seguridad encontrada en este teléfono?</string>
     <string name="premium_restore_checking">Comprobando Google Play…</string>

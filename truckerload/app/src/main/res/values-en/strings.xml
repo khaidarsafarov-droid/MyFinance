@@ -1944,6 +1944,16 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="sync_replace_expired">This question expired. Send the document again.</string>
     <string name="sync_paycheck_save_anyway">Save anyway</string>
     <string name="sync_edited_message_hint">✏️ I don\'t apply edits to a message that was already sent. Please send the corrected load or document again as a new message.</string>
+    <string name="add_load_review_flags">Check the highlighted fields before saving.</string>
+    <string name="add_load_broker">Broker</string>
+    <string name="add_load_pickup_time">Pickup time</string>
+    <string name="add_load_delivery_time">Delivery time</string>
+    <string name="add_load_time_window_hint">08:00–12:00</string>
+    <string name="add_load_stop_pu">PU</string>
+    <string name="add_load_stop_del">DEL</string>
+    <string name="add_load_stop_type_toggle">Stop %1$s: switch pickup or delivery</string>
+    <string name="edit_load_middle_stops">Stops in between</string>
+    <string name="edit_load_stop_address">Address (stop %1$d)</string>
     <string name="db_startup_recover_confirm_title">Recover journal?</string>
     <string name="db_startup_recover_confirm_body">Replace the journal that failed to open with the backup copy found on this phone?</string>
     <string name="premium_restore_checking">Checking Google Play…</string>

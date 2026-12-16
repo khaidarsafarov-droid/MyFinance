@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.edit
 
 import com.truckerload.domain.model.ActualFinishDate
+import com.truckerload.domain.model.DeadheadMiles
 import com.truckerload.domain.model.DisputePayout
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
@@ -13,6 +14,8 @@ import com.truckerload.domain.money.Money
 import com.truckerload.domain.money.MoneyInput
 import com.truckerload.domain.parser.DecimalInput
 import com.truckerload.domain.units.MeasurementUnits
+import com.truckerload.presentation.screens.add.BookingText
+import com.truckerload.presentation.screens.add.withStopTypes
 import com.truckerload.utils.withReportingWeek
 import java.time.Instant
 import java.time.ZoneId
@@ -28,6 +31,12 @@ data class EditLoadFormState(
     val pointB: String,
     val equipmentType: EquipmentType?,
     val disputeLoad: Load,
+    /** Empty miles to the pickup in the display unit (GB-137 area 1 #11). Blank means none. */
+    val deadhead: String = "",
+    /** Broker and appointment times (GB-137 area 1 #12). */
+    val booking: BookingText = BookingText(),
+    /** Edited stop list (middle stops and PU / DEL); null keeps the stored stops. */
+    val stops: List<Stop>? = null,
 )
 
 /**
@@ -47,6 +56,35 @@ object EditLoadForm {
         if (!miles.isFinite()) return ""
         val display = MeasurementUnits.displayDistance(miles, metric)
         return if (metric) MeasurementUnits.formatInput(display) else plainMiles(display)
+    }
+
+    /** Blank when the load has no empty miles, so the field shows its label. */
+    fun deadheadText(miles: Double, metric: Boolean): String = if (miles > 0.0) milesText(miles, metric) else ""
+
+    /** Untouched booking text keeps the stored values exactly. */
+    private fun withBooking(original: Load, booking: BookingText): Load =
+        if (booking == BookingText.of(original)) original else booking.applyTo(original)
+
+    private fun withStops(next: Load, stops: List<Stop>?): Load {
+        if (stops == null || stops == next.stops) return next
+        return next.copy(stops = stops).withStopTypes(stops.map { it.type })
+    }
+
+    private fun fieldsOk(original: Load, form: EditLoadFormState, metric: Boolean): Boolean {
+        val distanceOk = milesOk(original, form.totalMiles, metric) && deadheadOk(original, form.deadhead, metric)
+        return rateOk(original, form.totalRate) && distanceOk
+    }
+
+    private fun deadheadOk(original: Load, text: String, metric: Boolean): Boolean {
+        if (text.isBlank() || text == deadheadText(original.deadheadMiles, metric)) return true
+        return (DecimalInput.parse(text) ?: -1.0) >= 0.0
+    }
+
+    private fun resolveDeadhead(original: Load, text: String, metric: Boolean): Double {
+        if (text == deadheadText(original.deadheadMiles, metric)) return original.deadheadMiles
+        val parsed = if (text.isBlank()) 0.0 else DecimalInput.parse(text)
+        val stored = parsed?.let { MeasurementUnits.storedDistance(it, metric) } ?: original.deadheadMiles
+        return DeadheadMiles.normalize(stored)
     }
 
     fun finishText(load: Load, focusFinish: Boolean, nowMillis: Long): String {
@@ -80,6 +118,8 @@ object EditLoadForm {
         pointB = load.pointB,
         equipmentType = load.equipmentType,
         disputeLoad = load,
+        deadhead = deadheadText(load.deadheadMiles, metric),
+        booking = BookingText.of(load),
     )
 
     /** Save error for a form that [apply] refused: a broken date, otherwise a bad number. */
@@ -106,10 +146,10 @@ object EditLoadForm {
         nowMillis: Long,
         focusFinish: Boolean = false,
     ): Load? {
-        if (!rateOk(original, form.totalRate) || !milesOk(original, form.totalMiles, metric)) return null
+        if (!fieldsOk(original, form, metric)) return null
         if (!loadDateOk(form.loadDate)) return null
         val dispute = form.disputeLoad
-        var next = original.copy(
+        var next = withBooking(original, form.booking).copy(
             tripId = if (form.tripId.isBlank() || form.tripId == original.tripId) {
                 original.tripId
             } else {
@@ -118,6 +158,7 @@ object EditLoadForm {
             date = form.loadDate.trim().ifBlank { original.date },
             totalRate = resolveRate(original, form.totalRate),
             totalMiles = resolveMiles(original, form.totalMiles, metric),
+            deadheadMiles = resolveDeadhead(original, form.deadhead, metric),
             pointA = form.pointA,
             pointB = form.pointB,
             equipmentType = form.equipmentType,
@@ -129,7 +170,7 @@ object EditLoadForm {
             disputeApplyToLoad = dispute.disputeApplyToLoad,
             disputeAmountApplied = dispute.disputeAmountApplied,
         )
-        next = DisputePayout.settleFrom(original, next)
+        next = withStops(DisputePayout.settleFrom(original, next), form.stops)
         val scheduleChanged = next.actualFinishDate != original.actualFinishDate ||
             next.date != original.date ||
             next.stops != original.stops

@@ -84,6 +84,9 @@ fun AddLoadManualForm(
     onSubmit: () -> Unit = {},
     equipment: EquipmentType? = null,
     onEquipment: (EquipmentType?) -> Unit = {},
+    onDeadhead: (String) -> Unit = {},
+    onBooking: (BookingText) -> Unit = {},
+    onTogglePointType: (Int) -> Unit = {},
     showPasteBanner: Boolean = false,
     onPaste: () -> Unit = {},
     isPasting: Boolean = false,
@@ -121,6 +124,7 @@ fun AddLoadManualForm(
     val milesError = FieldErrors.milesRes(fields.miles)
     val showRate = rateGate.visibleRes(rateError, showFieldErrors)
     val showMiles = milesGate.visibleRes(milesError, showFieldErrors)
+    val showStopsError = showFieldErrors && fields.filledPoints().isEmpty()
     var moreOpen by rememberSaveable { mutableStateOf(false) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     val today = remember { isoToday() }
@@ -163,6 +167,7 @@ fun AddLoadManualForm(
         points.forEachIndexed { index, value ->
             val letter = ManualLoadFields.pointLetter(index)
             val lastPoint = index == points.lastIndex
+            val stopError = R.string.add_load_manual_address_required.takeIf { index == 0 && showStopsError }
             val pointOutline = when {
                 index == 0 -> outline(LoadField.PICKUP, value, required = true)
                 lastPoint -> outline(LoadField.DELIVERY, value, required = true)
@@ -181,6 +186,8 @@ fun AddLoadManualForm(
                         Icon(AppIcons.Place, contentDescription = null, tint = cs.primary)
                     },
                     modifier = Modifier.weight(1f).then(pointOutline),
+                    isError = stopError != null,
+                    supportingText = errorSupport(stopError),
                     singleLine = true,
                     keyboardOptions = formKeyboard(KeyboardType.Text, done = lastPoint),
                     keyboardActions = formKeyboardActions(
@@ -189,6 +196,7 @@ fun AddLoadManualForm(
                     shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
                     colors = colors,
                 )
+                StopTypeToggle(fields.typeAt(index), letter) { onTogglePointType(index) }
                 if (index >= ManualLoadFields.MIN_ROUTE_POINTS) {
                     IconButton(
                         onClick = { onRemovePoint(index) },
@@ -369,6 +377,8 @@ fun AddLoadManualForm(
                         shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
                         colors = colors,
                     )
+                    DeadheadField(fields.deadhead, onDeadhead, colors)
+                    BookingFields(fields.booking, onBooking, colors)
                     EquipmentTypeChipRow(
                         selected = equipment,
                         onSelect = onEquipment,

@@ -48,6 +48,8 @@ import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.components.rememberBlurGate
 import com.truckerload.presentation.components.rememberFormBack
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.add.BookingFields
+import com.truckerload.presentation.screens.add.DeadheadField
 import com.truckerload.presentation.screens.add.EquipmentTypeChipRow
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.BentoGlassCard
@@ -281,6 +283,9 @@ fun EditLoadScreen(
                             shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
                             colors = fieldColors,
                         )
+                        DeadheadField(uiState.deadhead, viewModel::setDeadhead, fieldColors)
+                        BookingFields(uiState.booking, viewModel::setBooking, fieldColors)
+                        EditStopsSection(uiState.stops, viewModel::setStops, fieldColors)
                         OutlinedTextField(
                             value = uiState.pointA,
                             onValueChange = viewModel::setPointA,

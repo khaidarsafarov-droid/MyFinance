@@ -1990,6 +1990,16 @@
     <string name="sync_replace_expired">Этот вопрос устарел. Пришлите документ ещё раз.</string>
     <string name="sync_paycheck_save_anyway">Всё равно сохранить</string>
     <string name="sync_edited_message_hint">✏️ Я не применяю правки к уже отправленному сообщению. Пришлите исправленный груз или документ ещё раз новым сообщением.</string>
+    <string name="add_load_review_flags">Проверьте отмеченные поля перед сохранением.</string>
+    <string name="add_load_broker">Брокер</string>
+    <string name="add_load_pickup_time">Время погрузки</string>
+    <string name="add_load_delivery_time">Время выгрузки</string>
+    <string name="add_load_time_window_hint">08:00–12:00</string>
+    <string name="add_load_stop_pu">ПОГР</string>
+    <string name="add_load_stop_del">ВЫГР</string>
+    <string name="add_load_stop_type_toggle">Точка %1$s: погрузка или выгрузка</string>
+    <string name="edit_load_middle_stops">Промежуточные стопы</string>
+    <string name="edit_load_stop_address">Адрес (стоп %1$d)</string>
     <string name="db_startup_recover_confirm_title">Восстановить журнал?</string>
     <string name="db_startup_recover_confirm_body">Заменить журнал, который не открылся, резервной копией, найденной на этом телефоне?</string>
     <string name="premium_restore_checking">Проверяю Google Play…</string>
