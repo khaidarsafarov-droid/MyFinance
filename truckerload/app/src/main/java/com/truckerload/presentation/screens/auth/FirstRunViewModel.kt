@@ -1,12 +1,16 @@
 package com.truckerload.presentation.screens.auth
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.truckerload.R
+import com.truckerload.data.preferences.AccountIds
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.LocalDeviceOnboarding
+import com.truckerload.data.preferences.TelegramOnboardingStore
 import com.truckerload.data.preferences.UserProfileStore
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +29,11 @@ data class FirstRunUiState(
 )
 
 @HiltViewModel
-class FirstRunViewModel @Inject constructor(auth: AuthStore, profile: UserProfileStore) : ViewModel() {
+class FirstRunViewModel @Inject constructor(
+    auth: AuthStore,
+    profile: UserProfileStore,
+    @ApplicationContext private val appContext: Context,
+) : ViewModel() {
     private val authStore = auth
     private val userProfileStore = profile
 
@@ -61,6 +69,9 @@ class FirstRunViewModel @Inject constructor(auth: AuthStore, profile: UserProfil
         viewModelScope.launch {
             val saved = withContext(Dispatchers.IO) {
                 runCatching {
+                    // GB-137 area 3 #7: Skip opens the journal straight away, like iOS. The bot can be
+                    // connected later from Settings or the Quick setup card.
+                    if (skip) TelegramOnboardingStore(appContext, AccountIds.LOCAL_DEV).markCompleted()
                     LocalDeviceOnboarding.complete(
                         authStore = authStore,
                         userProfileStore = userProfileStore,

@@ -259,7 +259,7 @@ object ReleaseControlCatalog {
     fun firstRunSkip(rule: ComposeContentTestRule) {
         val auth = AuthStore(appContext())
         auth.logout()
-        val viewModel = FirstRunViewModel(auth, UserProfileStore(appContext()))
+        val viewModel = FirstRunViewModel(auth, UserProfileStore(appContext()), appContext())
         show(rule, "first-run") {
             FirstRunNameScreen(viewModel)
         }
@@ -273,7 +273,7 @@ object ReleaseControlCatalog {
         val auth = AuthStore(appContext())
         auth.logout()
         val profile = UserProfileStore(appContext())
-        val viewModel = FirstRunViewModel(auth, profile)
+        val viewModel = FirstRunViewModel(auth, profile, appContext())
         show(rule, "first-run-named") {
             FirstRunNameScreen(viewModel)
         }

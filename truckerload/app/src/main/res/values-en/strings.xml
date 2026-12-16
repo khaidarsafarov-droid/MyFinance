@@ -80,7 +80,7 @@
 
     <string name="first_run_title">What’s your name?</string>
     <string name="first_run_skip">Skip</string>
-    <string name="first_run_name_required">Enter your first name</string>
+    <string name="first_run_name_required">Enter your first or last name</string>
     <string name="home_brand_title">TruckoRig</string>
     <string name="tablet_detail_empty_title">Select a load</string>
     <string name="tablet_detail_empty_body">Tap a load in the list to see its details</string>
@@ -1074,8 +1074,6 @@
     <string name="first_run_subtitle">Only for your reports on this phone. You can fill this in later.</string>
     <string name="telegram_onboarding_premium_title">The bot is part of Premium</string>
     <string name="telegram_onboarding_premium_body">The load journal is free. Telegram import needs TruckoRig Premium — subscribe now or later.</string>
-    <string name="telegram_onboarding_premium_trial">Google Play starts you with a free trial, then %1$s/month. Cancel anytime.</string>
-    <string name="telegram_onboarding_premium_price">Subscription: %1$s/month through Google Play. Cancel anytime.</string>
     <string name="telegram_onboarding_later">Later</string>
     <string name="settings_telegram_paste">Paste</string>
     <string name="telegram_onboarding_pair_title">Key saved. One last step</string>
@@ -1354,16 +1352,9 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="profile_name_section_hint">Goes into files you share from My numbers.</string>
     <string name="profile_name_saved">Name saved</string>
     <string name="profile_name_required">Enter a first or last name</string>
-    <string name="profile_setup_title">Profile setup</string>
-    <string name="profile_setup_next">Next</string>
     <string name="profile_setup_name_required">Enter your name</string>
     <string name="profile_setup_phone_required">Enter your phone number</string>
     <string name="profile_setup_country_required">Select your country</string>
-    <string name="reg_step_basic">Name and activity type</string>
-    <string name="reg_role_label">Activity type</string>
-    <string name="reg_role_owner">Owner-operator</string>
-    <string name="reg_role_hired">Hired driver</string>
-    <string name="reg_role_dispatcher">Dispatcher</string>
     <string name="permission_rationale_continue">Continue</string>
     <string name="permission_rationale_not_now">Not now</string>
     <string name="settings_delete_account_title">Delete all data</string>
@@ -1380,10 +1371,6 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="biometric_unlock_failed">Not recognized. Try again</string>
     <string name="biometric_unlock_no_screen_lock">Screen lock is off on this phone. Turn on a PIN or fingerprint in phone settings, or sign in with your password.</string>
     <string name="biometric_unlock_sign_in_password">Sign in with password</string>
-    <string name="biometric_opt_in_title">Quick unlock</string>
-    <string name="biometric_opt_in_message">Use fingerprint or Face unlock to unlock the app after sign-in?</string>
-    <string name="biometric_opt_in_enable">Enable</string>
-    <string name="biometric_opt_in_skip">Not now</string>
     <string name="settings_privacy_data_title">Your data</string>
     <string name="settings_privacy_data_loads">Loads, paychecks, and diesel are stored locally on your device.</string>
     <string name="privacy_screen_title">Privacy</string>
@@ -1429,7 +1416,6 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="social_reputation_short">rep</string>
     <string name="experience_years">years of experience</string>
     <string name="about_me">About me</string>
-    <string name="social_display_name">Name</string>
     <string name="social_favorite_routes">Favorite routes</string>
     <string name="social_territory">Territory</string>
     <string name="social_max_radius">Radius</string>
@@ -1473,10 +1459,6 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Other</string>
-    <string name="notification_permission_rationale">TruckerLoad can notify you about paychecks, diesel, and maintenance. Allow notifications in the next step.</string>
-    <string name="notification_permission_not_now">Not now</string>
-    <string name="notification_permission_continue">Continue</string>
-    <string name="notification_permission_rationale_title">Stay up to date</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
     <string name="ux_activation_title">Quick setup</string>
     <string name="ux_activation_progress">%1$d of %2$d</string>
@@ -1716,7 +1698,6 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
         <item quantity="other">%d loads</item>
     </plurals>
     <string name="improve_mail_topic">Topic:</string>
-    <string name="profile_setup_save_failed">Couldn\'t save your profile.</string>
     <string name="settings_week_start_recalc_title">Change week start?</string>
     <string name="settings_week_start_recalc_body">Week numbers in the journal, diesel log, and paychecks will be recalculated.</string>
     <string name="settings_week_start_recalc_confirm">Change</string>
@@ -1980,4 +1961,7 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="load_detail_packet_empty">No documents to send yet</string>
     <string name="load_detail_import_done">File attached</string>
     <string name="load_detail_import_failed">Couldn\'t attach the file</string>
+    <string name="biometric_unlock_action">Unlock</string>
+    <string name="premium_price_unavailable">Price unavailable</string>
+    <string name="telegram_onboarding_skip_hint_subscribed">You can connect the bot later in Settings → Telegram bot.</string>
 </resources>

@@ -81,7 +81,7 @@
 
     <string name="first_run_title">Quel est votre nom ?</string>
     <string name="first_run_skip">Passer</string>
-    <string name="first_run_name_required">Entrez votre prénom</string>
+    <string name="first_run_name_required">Saisissez votre prénom ou votre nom</string>
     <string name="home_brand_title">TruckoRig</string>
     <string name="tablet_detail_empty_title">Sélectionnez un chargement</string>
     <string name="tablet_detail_empty_body">Appuyez sur un chargement dans la liste pour voir le détail</string>
@@ -1077,8 +1077,6 @@
     <string name="first_run_subtitle">Uniquement pour vos rapports sur ce téléphone. Modifiable plus tard.</string>
     <string name="telegram_onboarding_premium_title">Le bot est inclus dans Premium</string>
     <string name="telegram_onboarding_premium_body">Le journal des chargements est gratuit. L’import depuis Telegram nécessite TruckoRig Premium : abonnez-vous maintenant ou plus tard.</string>
-    <string name="telegram_onboarding_premium_trial">Google Play vous offre un essai gratuit, puis %1$s/mois. Résiliable à tout moment.</string>
-    <string name="telegram_onboarding_premium_price">Abonnement : %1$s/mois via Google Play. Résiliable à tout moment.</string>
     <string name="telegram_onboarding_later">Plus tard</string>
     <string name="settings_telegram_paste">Coller</string>
     <string name="telegram_onboarding_pair_title">Clé enregistrée. Plus qu’une étape</string>
@@ -1357,16 +1355,9 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="profile_name_section_hint">Inscrits dans les fichiers que vous partagez depuis Mes chiffres.</string>
     <string name="profile_name_saved">Nom enregistré</string>
     <string name="profile_name_required">Entrez un prénom ou un nom</string>
-    <string name="profile_setup_title">Configuration du profil</string>
-    <string name="profile_setup_next">Suivant</string>
     <string name="profile_setup_name_required">Entrez votre nom</string>
     <string name="profile_setup_phone_required">Entrez votre numéro de téléphone</string>
     <string name="profile_setup_country_required">Sélectionnez votre pays</string>
-    <string name="reg_step_basic">Nom et type d\'activité</string>
-    <string name="reg_role_label">Type d\'activité</string>
-    <string name="reg_role_owner">Propriétaire-exploitant</string>
-    <string name="reg_role_hired">Chauffeur salarié</string>
-    <string name="reg_role_dispatcher">Répartiteur</string>
     <string name="permission_rationale_continue">Continuer</string>
     <string name="permission_rationale_not_now">Pas maintenant</string>
     <string name="settings_delete_account_title">Supprimer toutes les données</string>
@@ -1383,10 +1374,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="biometric_unlock_failed">Non reconnu. Réessayez</string>
     <string name="biometric_unlock_no_screen_lock">Le verrouillage d’écran est désactivé. Activez un code ou l’empreinte dans les réglages du téléphone, ou connectez-vous avec votre mot de passe.</string>
     <string name="biometric_unlock_sign_in_password">Se connecter avec le mot de passe</string>
-    <string name="biometric_opt_in_title">Déverrouillage rapide</string>
-    <string name="biometric_opt_in_message">Utiliser l\'empreinte ou le déverrouillage facial pour déverrouiller l\'application après la connexion ?</string>
-    <string name="biometric_opt_in_enable">Activer</string>
-    <string name="biometric_opt_in_skip">Pas maintenant</string>
     <string name="settings_privacy_data_title">Vos données</string>
     <string name="settings_privacy_data_loads">Les chargements, les chèques de paie et le diesel sont stockés localement sur votre appareil.</string>
     <string name="privacy_screen_title">Confidentialité</string>
@@ -1432,7 +1419,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="social_reputation_short">rép.</string>
     <string name="experience_years">années d\'expérience</string>
     <string name="about_me">À propos de moi</string>
-    <string name="social_display_name">Nom</string>
     <string name="social_favorite_routes">Trajets favoris</string>
     <string name="social_territory">Territoire</string>
     <string name="social_max_radius">Rayon</string>
@@ -1476,10 +1462,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="equipment_cargo_van">Fourgonnette</string>
     <string name="equipment_car_hauler">Porte-autos</string>
     <string name="equipment_other">Autre</string>
-    <string name="notification_permission_rationale">TruckerLoad peut vous prévenir pour la paie, le diesel et l\'entretien. Autorisez les notifications à l\'étape suivante.</string>
-    <string name="notification_permission_not_now">Pas maintenant</string>
-    <string name="notification_permission_continue">Continuer</string>
-    <string name="notification_permission_rationale_title">Restez informé</string>
     <!-- Premiers pas, objectif, contraste -->
     <string name="ux_activation_title">Configuration rapide</string>
     <string name="ux_activation_progress">%1$d sur %2$d</string>
@@ -1723,7 +1705,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
         <item quantity="other">%d chargements</item>
     </plurals>
     <string name="improve_mail_topic">Objet :</string>
-    <string name="profile_setup_save_failed">Impossible d\'enregistrer le profil.</string>
     <string name="settings_week_start_recalc_title">Changer le début de la semaine ?</string>
     <string name="settings_week_start_recalc_body">Les numéros de semaine du journal, du diesel et des chèques de paie seront recalculés.</string>
     <string name="settings_week_start_recalc_confirm">Changer</string>
@@ -1994,4 +1975,7 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="load_detail_packet_empty">Aucun document à envoyer</string>
     <string name="load_detail_import_done">Fichier joint</string>
     <string name="load_detail_import_failed">Impossible de joindre le fichier</string>
+    <string name="biometric_unlock_action">Déverrouiller</string>
+    <string name="premium_price_unavailable">Prix indisponible</string>
+    <string name="telegram_onboarding_skip_hint_subscribed">Vous pourrez connecter le bot plus tard dans Réglages → Bot Telegram.</string>
 </resources>
