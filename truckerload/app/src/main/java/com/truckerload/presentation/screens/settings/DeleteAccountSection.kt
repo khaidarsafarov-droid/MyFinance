@@ -15,7 +15,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,9 +31,6 @@ import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.BackupService
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private enum class DeleteStep {
     None,
@@ -51,10 +47,24 @@ fun DeleteAccountSection() {
     val context = LocalContext.current
     val resources = LocalResources.current
     val showMessage = LocalSettingsMessage.current
-    val scope = rememberCoroutineScope()
+    // Own key: the Data sheet and the delete step must not both react to one backup.
+    val backupViewModel: ManualBackupViewModel = hiltViewModel(key = "delete_step_backup")
+    val backupBusy by backupViewModel.busy.collectAsStateWithLifecycle()
+    val backupOutcome by backupViewModel.outcome.collectAsStateWithLifecycle()
     var step by remember { mutableStateOf(DeleteStep.None) }
-    var backupBusy by remember { mutableStateOf(false) }
     var backupFailed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(backupOutcome) {
+        when (val current = backupOutcome) {
+            null -> return@LaunchedEffect
+
+            ManualBackupViewModel.Outcome.Failed -> backupFailed = true
+
+            is ManualBackupViewModel.Outcome.Saved ->
+                BackupService.shareBackupFile(context, current.result.save.uri, current.result.mimeType)
+        }
+        backupViewModel.consume()
+    }
 
     LaunchedEffect(outcome) {
         val current = outcome ?: return@LaunchedEffect
@@ -85,17 +95,8 @@ fun DeleteAccountSection() {
             busy = busy || backupBusy,
             backupFailed = backupFailed,
             onBackupNow = {
-                scope.launch {
-                    backupBusy = true
-                    backupFailed = false
-                    val result = withContext(Dispatchers.IO) { BackupService.createManualBackup(context) }
-                    backupBusy = false
-                    if (result == null) {
-                        backupFailed = true
-                    } else {
-                        BackupService.shareBackupFile(context, result.save.uri, result.mimeType)
-                    }
-                }
+                backupFailed = false
+                backupViewModel.create()
             },
             onContinue = { step = DeleteStep.Confirm },
             onDismiss = {

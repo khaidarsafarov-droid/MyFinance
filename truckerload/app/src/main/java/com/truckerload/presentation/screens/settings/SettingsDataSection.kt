@@ -19,7 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,9 +38,6 @@ import com.truckerload.presentation.theme.BentoGlassSection
 import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.BackupService
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
@@ -58,8 +54,10 @@ fun SettingsDataSection() {
     val tc = LocalTruckColors.current
     val context = LocalContext.current
     val resources = LocalResources.current
-    val scope = rememberCoroutineScope()
-    var backupBusy by remember { mutableStateOf(false) }
+    // Own key: the Data sheet and the delete step must not both react to one backup.
+    val backupViewModel: ManualBackupViewModel = hiltViewModel(key = "data_sheet_backup")
+    val backupBusy by backupViewModel.busy.collectAsStateWithLifecycle()
+    val backupOutcome by backupViewModel.outcome.collectAsStateWithLifecycle()
     var notice by remember { mutableStateOf<DataSheetNotice?>(null) }
     val restoreViewModel: BackupRestoreViewModel = hiltViewModel()
     val restorePrompt by restoreViewModel.prompt.collectAsStateWithLifecycle()
@@ -70,6 +68,21 @@ fun SettingsDataSection() {
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) restoreViewModel.preview(uri)
+    }
+
+    LaunchedEffect(backupOutcome) {
+        val outcome = backupOutcome ?: return@LaunchedEffect
+        notice = when (outcome) {
+            ManualBackupViewModel.Outcome.Failed ->
+                DataSheetNotice(resources.getString(R.string.settings_backup_error), error = true)
+
+            is ManualBackupViewModel.Outcome.Saved -> {
+                val result = outcome.result
+                BackupService.shareBackupFile(context, result.save.uri, result.mimeType)
+                DataSheetNotice(backupSavedMessage(resources, result), error = false)
+            }
+        }
+        backupViewModel.consume()
     }
 
     LaunchedEffect(restorePrompt) {
@@ -108,29 +121,8 @@ fun SettingsDataSection() {
         Button(
             onClick = {
                 if (backupBusy || restoreBusy) return@Button
-                scope.launch {
-                    backupBusy = true
-                    notice = null
-                    val result = withContext(Dispatchers.IO) {
-                        BackupService.createManualBackup(context)
-                    }
-                    backupBusy = false
-                    notice = if (result == null) {
-                        DataSheetNotice(resources.getString(R.string.settings_backup_error), error = true)
-                    } else {
-                        BackupService.shareBackupFile(context, result.save.uri, result.mimeType)
-                        val message = if (result.emptyJournal) {
-                            resources.getString(R.string.settings_backup_saved_empty, result.save.displayPath)
-                        } else {
-                            resources.getString(
-                                R.string.settings_backup_saved,
-                                result.loadCount,
-                                result.save.displayPath,
-                            )
-                        }
-                        DataSheetNotice(message, error = false)
-                    }
-                }
+                notice = null
+                backupViewModel.create()
             },
             enabled = !backupBusy && !restoreBusy,
             modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -174,3 +166,10 @@ fun SettingsDataSection() {
         )
     }
 }
+
+private fun backupSavedMessage(resources: android.content.res.Resources, result: BackupService.CreateResult): String =
+    if (result.emptyJournal) {
+        resources.getString(R.string.settings_backup_saved_empty, result.save.displayPath)
+    } else {
+        resources.getString(R.string.settings_backup_saved, result.loadCount, result.save.displayPath)
+    }
