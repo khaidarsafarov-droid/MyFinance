@@ -44,6 +44,7 @@ data class EditLoadUiState(
     val pointB: String = "",
     val equipmentType: EquipmentType? = null,
     val disputeLoad: Load? = null,
+    val deadhead: String = "",
     val focusFinish: Boolean = false,
     val focusMiles: Boolean = false,
     val isSaving: Boolean = false,
@@ -63,6 +64,7 @@ data class EditLoadUiState(
         pointB = pointB,
         equipment = equipmentType?.name.orEmpty(),
         dispute = disputeLoad,
+        deadhead = deadhead,
     )
 
     val isDirty: Boolean
@@ -144,6 +146,11 @@ class EditLoadViewModel @Inject constructor(
         _uiState.update { it.copy(pointA = value, saveError = null) }
     }
 
+    fun setDeadhead(value: String) {
+        savedStateHandle[KEY_DEADHEAD] = value
+        _uiState.update { it.copy(deadhead = value, saveError = null) }
+    }
+
     fun setPointB(value: String) {
         savedStateHandle[KEY_B] = value
         _uiState.update { it.copy(pointB = value, saveError = null) }
@@ -180,6 +187,7 @@ class EditLoadViewModel @Inject constructor(
                 pointB = state.pointB,
                 equipmentType = state.equipmentType,
                 disputeLoad = state.disputeLoad ?: original,
+                deadhead = state.deadhead,
             ),
             metric = DisplayUnits.isMetric,
             nowMillis = System.currentTimeMillis(),
@@ -278,6 +286,8 @@ class EditLoadViewModel @Inject constructor(
                     ?: EditLoadForm.milesText(loaded.totalMiles, DisplayUnits.isMetric)
                 val pointA = savedStateHandle[KEY_A] ?: loaded.pointA
                 val pointB = savedStateHandle[KEY_B] ?: loaded.pointB
+                val deadhead = savedStateHandle[KEY_DEADHEAD]
+                    ?: EditLoadForm.deadheadText(loaded.deadheadMiles, DisplayUnits.isMetric)
                 _uiState.update { state ->
                     val opened = state.copy(
                         isLoading = false,
@@ -292,6 +302,7 @@ class EditLoadViewModel @Inject constructor(
                         pointB = pointB,
                         equipmentType = loaded.equipmentType,
                         disputeLoad = loaded,
+                        deadhead = deadhead,
                         focusFinish = focusFinish,
                     )
                     val baseline = savedStateHandle.get<String>(KEY_DRAFT) ?: opened.draftSignature().also {
@@ -337,6 +348,7 @@ class EditLoadViewModel @Inject constructor(
         private const val KEY_MILES = "edit_total_miles"
         private const val KEY_A = "edit_point_a"
         private const val KEY_B = "edit_point_b"
+        private const val KEY_DEADHEAD = "edit_deadhead"
         private const val KEY_DRAFT = "edit_load_draft_baseline"
     }
 }

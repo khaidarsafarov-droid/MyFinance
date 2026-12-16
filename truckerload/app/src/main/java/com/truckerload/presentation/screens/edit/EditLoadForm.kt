@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.edit
 
 import com.truckerload.domain.model.ActualFinishDate
+import com.truckerload.domain.model.DeadheadMiles
 import com.truckerload.domain.model.DisputePayout
 import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
@@ -28,6 +29,8 @@ data class EditLoadFormState(
     val pointB: String,
     val equipmentType: EquipmentType?,
     val disputeLoad: Load,
+    /** Empty miles to the pickup in the display unit (GB-137 area 1 #11). Blank means none. */
+    val deadhead: String = "",
 )
 
 /**
@@ -47,6 +50,22 @@ object EditLoadForm {
         if (!miles.isFinite()) return ""
         val display = MeasurementUnits.displayDistance(miles, metric)
         return if (metric) MeasurementUnits.formatInput(display) else plainMiles(display)
+    }
+
+    /** Blank when the load has no empty miles, so the field shows its label instead of "0". */
+    fun deadheadText(miles: Double, metric: Boolean): String {
+        return if (miles > 0.0) milesText(miles, metric) else ""
+    }
+
+    private fun deadheadOk(original: Load, text: String, metric: Boolean): Boolean {
+        if (text.isBlank() || text == deadheadText(original.deadheadMiles, metric)) return true
+        return (DecimalInput.parse(text) ?: -1.0) >= 0.0
+    }
+
+    private fun resolveDeadhead(original: Load, text: String, metric: Boolean): Double {
+        if (text == deadheadText(original.deadheadMiles, metric)) return original.deadheadMiles
+        val parsed = if (text.isBlank()) 0.0 else DecimalInput.parse(text)
+        return parsed?.let { DeadheadMiles.normalize(MeasurementUnits.storedDistance(it, metric)) } ?: original.deadheadMiles
     }
 
     fun finishText(load: Load, focusFinish: Boolean, nowMillis: Long): String {
@@ -80,6 +99,7 @@ object EditLoadForm {
         pointB = load.pointB,
         equipmentType = load.equipmentType,
         disputeLoad = load,
+        deadhead = deadheadText(load.deadheadMiles, metric),
     )
 
     /**
@@ -93,7 +113,10 @@ object EditLoadForm {
         nowMillis: Long,
         focusFinish: Boolean = false,
     ): Load? {
-        if (!rateOk(original, form.totalRate) || !milesOk(original, form.totalMiles, metric)) return null
+        val fieldsOk = rateOk(original, form.totalRate) &&
+            milesOk(original, form.totalMiles, metric) &&
+            deadheadOk(original, form.deadhead, metric)
+        if (!fieldsOk) return null
         val dispute = form.disputeLoad
         var next = original.copy(
             tripId = if (form.tripId.isBlank() || form.tripId == original.tripId) {
@@ -104,6 +127,7 @@ object EditLoadForm {
             date = form.loadDate.ifBlank { original.date },
             totalRate = resolveRate(original, form.totalRate),
             totalMiles = resolveMiles(original, form.totalMiles, metric),
+            deadheadMiles = resolveDeadhead(original, form.deadhead, metric),
             pointA = form.pointA,
             pointB = form.pointB,
             equipmentType = form.equipmentType,

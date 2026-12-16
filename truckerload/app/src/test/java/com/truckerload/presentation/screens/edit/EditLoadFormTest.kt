@@ -169,6 +169,27 @@ class EditLoadFormTest {
         )
     }
 
+    @Test
+    fun deadhead_editedValueIsStoredAndBlankClearsIt() {
+        val original = storedLoad()
+        val form = EditLoadForm.fromLoad(original)
+        assertEquals("12.25", form.deadhead)
+
+        val edited = EditLoadForm.apply(original, form.copy(deadhead = "80"), nowMillis = 9_000L)
+        assertEquals(80.0, edited!!.deadheadMiles, 0.001)
+
+        val cleared = EditLoadForm.apply(original, form.copy(deadhead = ""), nowMillis = 9_000L)
+        assertEquals(0.0, cleared!!.deadheadMiles, 0.0)
+    }
+
+    @Test
+    fun deadhead_invalidTextBlocksSave() {
+        val original = storedLoad()
+        val form = EditLoadForm.fromLoad(original).copy(deadhead = "abc")
+
+        assertNull(EditLoadForm.apply(original, form, nowMillis = 9_000L))
+    }
+
     private fun storedLoad(): Load = Load(
         id = "load-1",
         tripId = "t-116KYL6KW",

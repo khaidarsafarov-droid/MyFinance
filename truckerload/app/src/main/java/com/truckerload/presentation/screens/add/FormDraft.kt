@@ -83,6 +83,7 @@ object FormDraft {
         pointB: String,
         equipment: String,
         dispute: Load?,
+        deadhead: String = "",
     ): String = signature(
         tripId,
         loadDate,
@@ -92,6 +93,7 @@ object FormDraft {
         pointA,
         pointB,
         equipment,
+        deadhead,
         dispute?.let {
             listOf(
                 it.isDispute,
