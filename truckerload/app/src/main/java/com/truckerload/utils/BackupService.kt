@@ -49,6 +49,7 @@ object BackupService {
 
     private const val PREFS = "backup_companion"
     private const val DEFAULT_KEEP_COUNT = 5
+    private const val COMPANION_KEEP_COUNT = 5
     private const val TAG = "BackupRestore"
     private const val AUTO_BACKUP_DEBOUNCE_MS = 45_000L
     /** Cap a user-picked restore so a huge file cannot exhaust the only device copy. */
@@ -413,6 +414,17 @@ object BackupService {
         companionPrefs(context, userId).edit {
             putString(txtFileName, companion.absolutePath)
         }
+        pruneCompanionBackups(context, userId, dir)
+    }
+
+    /** Manual backups each leave a companion copy; keep only the newest few (5#16). */
+    private fun pruneCompanionBackups(context: Context, userId: String, dir: File) {
+        val stale = tlbFiles(dir).sortedByDescending { it.lastModified() }.drop(COMPANION_KEEP_COUNT)
+        if (stale.isEmpty()) return
+        val gone = stale.filter { runCatching { it.delete() }.getOrDefault(false) }.map { it.absolutePath }.toSet()
+        val prefs = companionPrefs(context, userId)
+        val keys = prefs.all.filterValues { it is String && it in gone }.keys
+        if (keys.isNotEmpty()) prefs.edit { keys.forEach(::remove) }
     }
 
     private fun companionPrefs(context: Context, userId: String) =
