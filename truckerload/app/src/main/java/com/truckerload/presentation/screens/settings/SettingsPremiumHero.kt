@@ -151,7 +151,8 @@ internal fun SettingsPremiumHero(
                     .padding(start = 20.dp, end = 12.dp, top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (model.price != null) {
+                // "Then $X" only makes sense after a free trial (6#10).
+                if (model.price != null && model.phase == SettingsPremiumPhase.FREE_MONTH) {
                     Text(
                         text = stringResource(R.string.settings_premium_then_price, model.price),
                         color = muted,
@@ -241,8 +242,8 @@ private fun StatusLine(model: SettingsPremiumHeroModel, muted: Color, modifier: 
 private fun heroTitle(model: SettingsPremiumHeroModel): String = when (model.phase) {
     SettingsPremiumPhase.ACTIVE -> stringResource(R.string.premium_title)
     SettingsPremiumPhase.FREE_MONTH -> stringResource(R.string.settings_premium_trial_title)
-    SettingsPremiumPhase.PAID -> stringResource(R.string.premium_subscribe_paid, model.price.orEmpty())
-    SettingsPremiumPhase.UNKNOWN -> stringResource(R.string.premium_price_loading)
+    // The button already carries the price or "Loading…"; the title must not repeat it (6#10).
+    SettingsPremiumPhase.PAID, SettingsPremiumPhase.UNKNOWN -> stringResource(R.string.premium_title)
     SettingsPremiumPhase.UNAVAILABLE -> stringResource(R.string.settings_premium_price_unavailable)
 }
 
