@@ -4,10 +4,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
-data class LanguageItem(
-    val code: String,
-    val nativeName: String,
-)
+data class LanguageItem(val code: String, val nativeName: String)
 
 /**
  * Per-app language via AndroidX [AppCompatDelegate.setApplicationLocales].
