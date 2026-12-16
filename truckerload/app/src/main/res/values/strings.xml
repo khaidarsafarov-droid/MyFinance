@@ -1944,4 +1944,13 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="sync_replace_expired">This question expired. Send the document again.</string>
     <string name="sync_paycheck_save_anyway">Save anyway</string>
     <string name="sync_edited_message_hint">✏️ I don\'t apply edits to a message that was already sent. Please send the corrected load or document again as a new message.</string>
+    <string name="db_startup_recover_confirm_title">Recover journal?</string>
+    <string name="db_startup_recover_confirm_body">Replace the journal that failed to open with the backup copy found on this phone?</string>
+    <string name="premium_restore_checking">Checking Google Play…</string>
+    <string name="premium_restore_active">Premium restored. Thanks for your support!</string>
+    <string name="premium_restore_not_found">No active subscription found for this Google account.</string>
+    <string name="premium_restore_offline">Couldn\'t reach Google Play. Check the connection and try again.</string>
+    <string name="edit_load_date_invalid">Enter the load date as YYYY-MM-DD or pick it from the calendar.</string>
+    <string name="edit_load_trip_id_taken">Trip ID %1$s is already in the journal. Open that load to edit it.</string>
+    <string name="edit_load_pick_date">Pick load date</string>
 </resources>

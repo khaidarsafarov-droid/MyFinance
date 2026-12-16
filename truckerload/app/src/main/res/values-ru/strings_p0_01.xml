@@ -7,7 +7,6 @@
     <string name="p0_01_premium_save_badge">Выгода %1$d%%</string>
     <string name="p0_01_premium_price_failed">Не удалось загрузить цену из Google Play.</string>
     <string name="p0_01_premium_price_retry">Повторить</string>
-    <string name="p0_01_premium_subscribe">Оформить</string>
     <plurals name="p0_01_premium_trial_badge">
         <item quantity="one">%d день бесплатно</item>
         <item quantity="few">%d дня бесплатно</item>

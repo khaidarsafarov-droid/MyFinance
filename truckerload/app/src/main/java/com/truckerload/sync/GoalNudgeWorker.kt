@@ -55,7 +55,7 @@ class GoalNudgeWorker @AssistedInject constructor(
         // The Thursday push is the load helper, a Premium tool (the 14-day trial counts as unlocked).
         val slot = GoalNudgePlanner.slot(now)?.takeIf { it != GoalNudgeSlot.THURSDAY || paceUnlocked() }
         val planPrefs = GoalPlanPrefs(applicationContext)
-        if (slot != null && mayPost(planPrefs, now.hour)) {
+        if (slot != null && mayPost(planPrefs, now.hour * QuietHours.MINUTES_PER_HOUR + now.minute)) {
             runReportedSuspending(
                 block = { check(slot, now, planPrefs) },
                 onFailure = { e -> logFailure(TAG, "goal nudge failed", e) },
@@ -66,11 +66,11 @@ class GoalNudgeWorker @AssistedInject constructor(
 
     private fun paceUnlocked(): Boolean = PremiumAccess.get(applicationContext).isUnlocked()
 
-    private suspend fun mayPost(planPrefs: GoalPlanPrefs, hour: Int): Boolean {
+    private suspend fun mayPost(planPrefs: GoalPlanPrefs, nowMinutes: Int): Boolean {
         val allowed = planPrefs.nudgesEnabled.value && MissingWeekNotifications.canPost(applicationContext)
         if (!allowed) return false
         val quiet = QuietHours.isActive(
-            hour,
+            nowMinutes,
             settingsDataStore.getQuietHoursStartOnce(),
             settingsDataStore.getQuietHoursEndOnce(),
             settingsDataStore.getQuietHoursEnabledOnce(),

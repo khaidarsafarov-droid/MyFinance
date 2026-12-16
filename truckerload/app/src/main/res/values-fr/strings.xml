@@ -1958,4 +1958,13 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="sync_replace_expired">Cette question a expiré. Renvoyez le document.</string>
     <string name="sync_paycheck_save_anyway">Enregistrer quand même</string>
     <string name="sync_edited_message_hint">✏️ Je n’applique pas les modifications d’un message déjà envoyé. Renvoyez le chargement ou le document corrigé dans un nouveau message.</string>
+    <string name="db_startup_recover_confirm_title">Récupérer le journal ?</string>
+    <string name="db_startup_recover_confirm_body">Remplacer le journal qui n\'a pas pu s\'ouvrir par la copie de sauvegarde trouvée sur ce téléphone ?</string>
+    <string name="premium_restore_checking">Vérification de Google Play…</string>
+    <string name="premium_restore_active">Premium restauré. Merci pour votre soutien !</string>
+    <string name="premium_restore_not_found">Aucun abonnement actif trouvé pour ce compte Google.</string>
+    <string name="premium_restore_offline">Impossible de joindre Google Play. Vérifiez la connexion et réessayez.</string>
+    <string name="edit_load_date_invalid">Saisissez la date du chargement au format AAAA-MM-JJ ou choisissez-la dans le calendrier.</string>
+    <string name="edit_load_trip_id_taken">Le Trip ID %1$s est déjà dans le journal. Ouvrez ce chargement pour le modifier.</string>
+    <string name="edit_load_pick_date">Choisir la date du chargement</string>
 </resources>

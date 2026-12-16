@@ -58,9 +58,12 @@ internal fun LoadDetailActionChips(
                 onDispute = { showDispute = !showDispute },
                 onCancel = onCancelLoad,
             )
+        } else if (load.isDispute) {
+            // GB-137 area 2 #3: a cancelled load can still carry an open dispute (e.g. unpaid TONU).
+            DisputeChip(load = load, onClick = { showDispute = !showDispute })
         }
     }
-    if (showDispute && !load.isCancelled) {
+    if (showDispute && (!load.isCancelled || load.isDispute)) {
         BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
             DisputeSection(
                 load = load,
@@ -112,7 +115,7 @@ private fun DistanceChips(load: Load, onEditMiles: () -> Unit, onEditDeadhead: (
     )
 }
 
-/** Delivery, dispute, and "load cancelled" chips; hidden once the load is cancelled. */
+/** Delivery, dispute, and "load cancelled" chips; a cancelled load keeps only its dispute chip. */
 @Composable
 private fun ActiveLoadChips(load: Load, onFinish: () -> Unit, onDispute: () -> Unit, onCancel: () -> Unit) {
     val delivered = !load.actualFinishDate.isNullOrBlank()
@@ -123,6 +126,16 @@ private fun ActiveLoadChips(load: Load, onFinish: () -> Unit, onDispute: () -> U
         filled = delivered,
         onClick = onFinish,
     )
+    DisputeChip(load = load, onClick = onDispute)
+    DetailInfoChip(
+        label = stringResource(R.string.load_cancel_action),
+        filled = false,
+        onClick = onCancel,
+    )
+}
+
+@Composable
+private fun DisputeChip(load: Load, onClick: () -> Unit) {
     DetailInfoChip(
         label = when {
             load.isActiveDispute -> stringResource(R.string.load_detail_chip_dispute_open)
@@ -130,12 +143,7 @@ private fun ActiveLoadChips(load: Load, onFinish: () -> Unit, onDispute: () -> U
             else -> stringResource(R.string.load_detail_chip_add_dispute)
         },
         filled = load.isDispute,
-        onClick = onDispute,
-    )
-    DetailInfoChip(
-        label = stringResource(R.string.load_cancel_action),
-        filled = false,
-        onClick = onCancel,
+        onClick = onClick,
     )
 }
 
