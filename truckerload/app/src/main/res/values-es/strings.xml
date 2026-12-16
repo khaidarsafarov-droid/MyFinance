@@ -1977,4 +1977,9 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="stop_copy">Copiar</string>
     <string name="stop_copied">Parada copiada</string>
     <string name="stop_no_maps_app">No hay app de mapas</string>
+    <string name="load_detail_import_file">Archivo / PDF</string>
+    <string name="load_detail_share_packet">Enviar paquete</string>
+    <string name="load_detail_packet_empty">Aún no hay documentos para enviar</string>
+    <string name="load_detail_import_done">Archivo adjuntado</string>
+    <string name="load_detail_import_failed">No se pudo adjuntar el archivo</string>
 </resources>

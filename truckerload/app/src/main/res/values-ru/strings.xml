@@ -2002,4 +2002,9 @@
     <string name="stop_copy">Копировать</string>
     <string name="stop_copied">Стоп скопирован</string>
     <string name="stop_no_maps_app">Нет приложения карт</string>
+    <string name="load_detail_import_file">Файл / PDF</string>
+    <string name="load_detail_share_packet">Отправить пакет</string>
+    <string name="load_detail_packet_empty">Пока нет документов для отправки</string>
+    <string name="load_detail_import_done">Файл прикреплён</string>
+    <string name="load_detail_import_failed">Не удалось прикрепить файл</string>
 </resources>

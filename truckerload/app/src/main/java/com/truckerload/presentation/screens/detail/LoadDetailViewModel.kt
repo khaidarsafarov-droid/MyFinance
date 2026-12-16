@@ -18,9 +18,11 @@ import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.LoadCancellation
 import com.truckerload.domain.model.withRouteMetrics
 import com.truckerload.domain.money.Money
+import com.truckerload.presentation.screens.add.LoadSourceDocument
 import com.truckerload.presentation.screens.edit.EditLoadForm
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +36,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
@@ -209,6 +212,16 @@ class LoadDetailViewModel @Inject constructor(
                     eventsChannel.send(LoadDetailEvent.Message(e.message ?: saveErrorFallback))
                 }
             }
+        }
+    }
+
+    /** Copies a picked PDF or image into Documents and links it to this load (GB-137 area 2 #7). */
+    fun importDocument(uri: Uri, mimeType: String?, doneMessage: String, failedMessage: String) {
+        viewModelScope.launch {
+            val doc = LoadSourceDocument(getApplication())
+            doc.stage(uri, mimeType, null)
+            val name = withContext(Dispatchers.IO) { doc.attach(loadId, "", scanRepository) }
+            eventsChannel.send(LoadDetailEvent.Message(if (name != null) doneMessage else failedMessage))
         }
     }
 

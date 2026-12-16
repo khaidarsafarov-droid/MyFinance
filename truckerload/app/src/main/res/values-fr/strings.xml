@@ -1970,4 +1970,9 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="stop_copy">Copier</string>
     <string name="stop_copied">Arrêt copié</string>
     <string name="stop_no_maps_app">Aucune app de cartes</string>
+    <string name="load_detail_import_file">Fichier / PDF</string>
+    <string name="load_detail_share_packet">Envoyer le dossier</string>
+    <string name="load_detail_packet_empty">Aucun document à envoyer</string>
+    <string name="load_detail_import_done">Fichier joint</string>
+    <string name="load_detail_import_failed">Impossible de joindre le fichier</string>
 </resources>

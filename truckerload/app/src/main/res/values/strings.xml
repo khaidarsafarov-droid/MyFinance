@@ -1956,4 +1956,9 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="stop_copy">Copy</string>
     <string name="stop_copied">Stop copied</string>
     <string name="stop_no_maps_app">No maps app found</string>
+    <string name="load_detail_import_file">File / PDF</string>
+    <string name="load_detail_share_packet">Send packet</string>
+    <string name="load_detail_packet_empty">No documents to send yet</string>
+    <string name="load_detail_import_done">File attached</string>
+    <string name="load_detail_import_failed">Couldn\'t attach the file</string>
 </resources>

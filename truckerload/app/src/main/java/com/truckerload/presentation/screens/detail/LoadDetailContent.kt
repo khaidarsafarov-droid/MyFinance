@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.detail
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +42,7 @@ internal fun LoadDetailLoadedContent(
     modifier: Modifier = Modifier,
     onCancelLoad: () -> Unit = {},
     onRestoreLoad: () -> Unit = {},
+    onImportFile: (Uri, String?) -> Unit = { _, _ -> },
 ) {
     Column(
         modifier = modifier
@@ -75,6 +77,7 @@ internal fun LoadDetailLoadedContent(
             onScanner = onScanner,
             onScanClick = onScanClick,
         )
+        LoadDetailPacketActions(photos = photos, scans = scans, onImportFile = onImportFile)
         LoadDetailRawMessageCard(rawMessage = load.rawMessage, loadId = load.id)
     }
 }

@@ -66,6 +66,8 @@ fun LoadDetailScreen(
     val deliveredMessage = stringResource(R.string.load_detail_marked_delivered)
     val deleteFailed = stringResource(R.string.load_delete_failed)
     val saveErrorEmpty = stringResource(R.string.common_save_error, "")
+    val importDone = stringResource(R.string.load_detail_import_done)
+    val importFailed = stringResource(R.string.load_detail_import_failed)
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
     var showCancelDialog by rememberSaveable { mutableStateOf(false) }
     var cancelDialogAt by rememberSaveable { mutableStateOf(0L) }
@@ -156,6 +158,7 @@ fun LoadDetailScreen(
                     onCamera = { onCamera(l.id, l.tripId, l.date) },
                     onScanner = { onScanner(l.id, l.tripId, l.date) },
                     onScanClick = { scan -> onScanClick(scan.id) },
+                    onImportFile = { uri, mime -> viewModel.importDocument(uri, mime, importDone, importFailed) },
                     onCancelLoad = {
                         cancelDialogAt = System.currentTimeMillis()
                         showCancelDialog = true
