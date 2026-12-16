@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.truckerload.data.backup.BackupArchive
 import com.truckerload.data.backup.BackupRestoreErrors
 import com.truckerload.data.backup.BackupRestoreException
 import com.truckerload.data.backup.BackupRestorePreview
@@ -134,12 +135,23 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
 
     private fun writeCapped(source: InputStream, output: OutputStream, dest: File) {
         val buffer = ByteArray(COPY_BUFFER)
-        var total = 0
+        var total = 0L
+        var limit = RestoreStagingLimit.JSON_MAX_BYTES
+        var sniffed = false
         while (true) {
             val count = source.read(buffer)
             if (count < 0) break
+            if (!sniffed && count > 0) {
+                sniffed = true
+                // GB-137 area 5 #2: a .zip carries photos and scans; only its backup.json is capped at
+                // 32 MB (BackupArchive.readJson). The archive itself is bounded by free space.
+                limit = RestoreStagingLimit.maxBytes(
+                    isZip = BackupArchive.isZip(buffer.copyOf(count)),
+                    usableBytes = appContext.cacheDir.usableSpace,
+                )
+            }
             total += count
-            if (total > MAX_STAGED_BYTES) {
+            if (total > limit) {
                 dest.delete()
                 throw BackupRestoreException.TooLarge()
             }
@@ -148,7 +160,21 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
     }
 
     private companion object {
-        const val MAX_STAGED_BYTES = 32 * 1024 * 1024
         const val COPY_BUFFER = 8192
+    }
+}
+
+/** How much of a picked restore file may be copied into the cache before restoring. */
+internal object RestoreStagingLimit {
+    /** A plain JSON backup (and the backup.json inside a .zip) stays capped at 32 MB. */
+    const val JSON_MAX_BYTES: Long = 32L * 1024 * 1024
+
+    /** Upper bound for a .zip with media, so a broken picker stream cannot fill the disk. */
+    const val ZIP_MAX_BYTES: Long = 2L * 1024 * 1024 * 1024
+
+    fun maxBytes(isZip: Boolean, usableBytes: Long): Long {
+        if (!isZip) return JSON_MAX_BYTES
+        val room = (usableBytes - BackupArchive.MIN_FREE_BYTES).coerceAtLeast(0L)
+        return minOf(ZIP_MAX_BYTES, room)
     }
 }
