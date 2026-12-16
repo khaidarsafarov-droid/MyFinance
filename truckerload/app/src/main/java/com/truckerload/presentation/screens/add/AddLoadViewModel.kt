@@ -28,6 +28,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -513,16 +514,25 @@ class AddLoadViewModel @Inject constructor(
         _uiState.update { it.copy(isSaving = false, error = saveErrorFormatter(message)) }
     }
 
-    private fun showSaved(persisted: Load) {
+    private suspend fun showSaved(stored: Load) {
+        var persisted = stored
         if (_uiState.value.mode == AddLoadInputMode.DOCUMENT) {
             val text = _uiState.value.rawText
-            viewModelScope.launch(Dispatchers.IO) {
-                val fileName = sourceDocument.attach(persisted.id, text, scanRepository)
+            // GB-137 area 1 #3: copy the rate con before savedLoad closes the screen. NonCancellable so
+            // leaving the screen (viewModelScope cancelled) cannot cut a multi-page PDF copy in half.
+            persisted = withContext(Dispatchers.IO + NonCancellable) {
+                val fileName = sourceDocument.attach(stored.id, text, scanRepository)
                 // The rate con file stays with the load (Room 51 `rateConFileName`).
-                if (fileName != null && persisted.rateConFileName == null) {
-                    loadRepository.getLoadById(persisted.id)?.let { saved ->
-                        loadRepository.updateLoad(saved.copy(rateConFileName = fileName))
-                    }
+                val saved = if (fileName != null && stored.rateConFileName == null) {
+                    loadRepository.getLoadById(stored.id)
+                } else {
+                    null
+                }
+                if (saved != null) {
+                    loadRepository.updateLoad(saved.copy(rateConFileName = fileName))
+                    stored.copy(rateConFileName = fileName)
+                } else {
+                    stored
                 }
             }
         } else {
