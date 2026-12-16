@@ -74,7 +74,8 @@ fun SettingsDataSection() {
 
     LaunchedEffect(restorePrompt) {
         val finished = restorePrompt as? BackupRestoreViewModel.Prompt.Finished ?: return@LaunchedEffect
-        notice = DataSheetNotice(finished.message, error = false)
+        // Restore failures get the danger colour, not the plain notice style (5#10).
+        notice = DataSheetNotice(finished.message, error = finished.isError)
         restoreViewModel.dismiss()
     }
 

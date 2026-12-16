@@ -34,7 +34,7 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
         data class Ready(val path: String, val preview: BackupRestorePreview) : Prompt
         data class Unbound(val path: String, val preview: BackupRestorePreview) : Prompt
         data object Running : Prompt
-        data class Finished(val message: String) : Prompt
+        data class Finished(val message: String, val isError: Boolean = false) : Prompt
     }
 
     private val _prompt = MutableStateFlow<Prompt>(Prompt.Idle)
@@ -47,7 +47,9 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
             val staged = withContext(Dispatchers.IO) { stage(uri) }
             _prompt.value = staged.fold(
                 onSuccess = { file -> readyOrFinished(file) },
-                onFailure = { error -> Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error)) },
+                onFailure = { error ->
+                    Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error), isError = true)
+                },
             )
         }
     }
@@ -84,7 +86,7 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
                         Prompt.Unbound(path, preview)
                     } else {
                         File(path).delete()
-                        Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
+                        Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error), isError = true)
                     }
                 },
             )
@@ -114,7 +116,7 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
         onSuccess = { preview -> Prompt.Ready(file.absolutePath, preview) },
         onFailure = { error ->
             file.delete()
-            Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
+            Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error), isError = true)
         },
     )
 
