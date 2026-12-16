@@ -117,11 +117,7 @@ class DisputePayoutTest {
         assertNull(parseDisputeMoney("."))
     }
 
-    private fun sample(
-        totalRate: Double,
-        amount: Double?,
-        apply: Boolean,
-    ) = Load(
+    private fun sample(totalRate: Double, amount: Double?, apply: Boolean) = Load(
         id = "1",
         tripId = "T-1",
         date = "2026-08-23",
