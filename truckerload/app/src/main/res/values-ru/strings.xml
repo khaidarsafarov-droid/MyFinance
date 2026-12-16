@@ -1995,4 +1995,7 @@
     <string name="add_load_pickup_time">Время погрузки</string>
     <string name="add_load_delivery_time">Время выгрузки</string>
     <string name="add_load_time_window_hint">08:00-12:00</string>
+    <string name="add_load_stop_pu">ПОГР</string>
+    <string name="add_load_stop_del">ВЫГР</string>
+    <string name="add_load_stop_type_toggle">Точка %1$s: погрузка или выгрузка</string>
 </resources>

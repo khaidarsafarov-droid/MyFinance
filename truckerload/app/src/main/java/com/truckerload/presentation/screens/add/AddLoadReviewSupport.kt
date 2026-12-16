@@ -32,4 +32,4 @@ internal fun AddLoadUiState.withReview(prepared: PreparedLoadText, today: String
 /** Empty miles (display unit), broker and appointment times typed on the Manual form (GB-137 area 1 #11, #12). */
 internal fun Load.withManualExtras(fields: ManualLoadFields): Load = fields.booking.applyTo(
     copy(deadheadMiles = DeadheadMiles.normalize(MeasurementUnits.storedDistance(fields.parsedDeadhead()))),
-)
+).withStopTypes(fields.filledPointTypes())

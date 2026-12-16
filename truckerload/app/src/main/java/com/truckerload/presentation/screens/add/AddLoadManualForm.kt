@@ -86,6 +86,7 @@ fun AddLoadManualForm(
     onEquipment: (EquipmentType?) -> Unit = {},
     onDeadhead: (String) -> Unit = {},
     onBooking: (BookingText) -> Unit = {},
+    onTogglePointType: (Int) -> Unit = {},
     showPasteBanner: Boolean = false,
     onPaste: () -> Unit = {},
     isPasting: Boolean = false,
@@ -195,6 +196,7 @@ fun AddLoadManualForm(
                     shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
                     colors = colors,
                 )
+                StopTypeToggle(fields.typeAt(index), letter) { onTogglePointType(index) }
                 if (index >= ManualLoadFields.MIN_ROUTE_POINTS) {
                     IconButton(
                         onClick = { onRemovePoint(index) },

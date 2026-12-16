@@ -1,9 +1,10 @@
 package com.truckerload.presentation.screens.add
 
+import com.truckerload.domain.model.StopType
+import com.truckerload.domain.parser.DecimalInput
 import com.truckerload.domain.parser.LoadCompleteness
 import com.truckerload.domain.parser.LoadCompletenessChecker
 import com.truckerload.domain.parser.LoadDraftFields
-import com.truckerload.domain.parser.DecimalInput
 
 enum class AddLoadInputMode {
     PASTE,
@@ -24,7 +25,20 @@ data class ManualLoadFields(
     val deadhead: String = "",
     /** Broker and appointment times (GB-137 area 1 #12). */
     val booking: BookingText = BookingText(),
+    /** Route point indexes that are pickups; the rest are deliveries (GB-137 area 1 #11). */
+    val pickupPoints: Set<Int> = setOf(0),
 ) {
+    fun typeAt(index: Int): StopType = if (index in pickupPoints) StopType.PU else StopType.DEL
+
+    fun toggleType(index: Int): ManualLoadFields =
+        copy(pickupPoints = if (index in pickupPoints) pickupPoints - index else pickupPoints + index)
+
+    /** Types of the filled points, matching the stops the factory builds. */
+    fun filledPointTypes(): List<StopType> {
+        val points = allPoints()
+        return points.indices.filter { points[it].isNotBlank() }.map(::typeAt)
+    }
+
     fun parsedRate(): Double? = DecimalInput.parse(rate)
 
     fun parsedMiles(): Double = DecimalInput.parse(miles) ?: 0.0
@@ -68,7 +82,14 @@ data class ManualLoadFields(
     fun removePoint(index: Int): ManualLoadFields {
         val extraIndex = index - MIN_ROUTE_POINTS
         if (extraIndex !in extraPoints.indices) return this
-        return copy(extraPoints = extraPoints.filterIndexed { i, _ -> i != extraIndex })
+        val shifted = pickupPoints.mapNotNull { point ->
+            when {
+                point == index -> null
+                point > index -> point - 1
+                else -> point
+            }
+        }.toSet()
+        return copy(extraPoints = extraPoints.filterIndexed { i, _ -> i != extraIndex }, pickupPoints = shifted)
     }
 
     companion object {

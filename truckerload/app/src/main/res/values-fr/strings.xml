@@ -1963,4 +1963,7 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="add_load_pickup_time">Heure de chargement</string>
     <string name="add_load_delivery_time">Heure de livraison</string>
     <string name="add_load_time_window_hint">08:00-12:00</string>
+    <string name="add_load_stop_pu">CHARG</string>
+    <string name="add_load_stop_del">LIVR</string>
+    <string name="add_load_stop_type_toggle">Arrêt %1$s : chargement ou livraison</string>
 </resources>

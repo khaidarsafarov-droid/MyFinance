@@ -137,6 +137,7 @@ class AddLoadViewModel @Inject constructor(
     fun setManualPoint(index: Int, value: String) = updateManual { it.withPoint(index, value) }
     fun addManualPoint() = updateManual { it.addPoint() }
     fun removeManualPoint(index: Int) = updateManual { it.removePoint(index) }
+    fun toggleManualPointType(index: Int) = updateManual { it.toggleType(index) }
 
     fun importDocument(uri: Uri, mimeType: String?) {
         if (_uiState.value.isExtractingDocument) return
