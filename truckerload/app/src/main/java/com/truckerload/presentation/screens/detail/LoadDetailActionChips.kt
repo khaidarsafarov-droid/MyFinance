@@ -58,12 +58,12 @@ internal fun LoadDetailActionChips(
                 onDispute = { showDispute = !showDispute },
                 onCancel = onCancelLoad,
             )
-        } else if (load.isDispute || load.hadDispute) {
+        } else if (load.isDispute) {
             // GB-137 area 2 #3: a cancelled load can still carry an open dispute (e.g. unpaid TONU).
             DisputeChip(load = load, onClick = { showDispute = !showDispute })
         }
     }
-    if (showDispute && (!load.isCancelled || load.isDispute || load.hadDispute)) {
+    if (showDispute && (!load.isCancelled || load.isDispute)) {
         BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
             DisputeSection(
                 load = load,

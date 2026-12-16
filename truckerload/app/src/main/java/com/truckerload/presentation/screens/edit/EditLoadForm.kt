@@ -83,6 +83,13 @@ object EditLoadForm {
     )
 
     /** GB-137 area 1 #6: blank keeps the stored date; anything else must be a real ISO day (YYYY-MM-DD). */
+    /** Save error for a form that [apply] refused: a broken date, otherwise a bad number. */
+    fun invalidMessageRes(loadDate: String): Int = if (loadDateOk(loadDate)) {
+        com.truckerload.R.string.edit_load_invalid_number
+    } else {
+        com.truckerload.R.string.edit_load_date_invalid
+    }
+
     fun loadDateOk(text: String): Boolean {
         val trimmed = text.trim()
         return trimmed.isEmpty() || runCatching { java.time.LocalDate.parse(trimmed) }.isSuccess

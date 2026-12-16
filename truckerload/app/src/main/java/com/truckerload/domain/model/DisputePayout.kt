@@ -50,21 +50,7 @@ object DisputePayout {
             }
             return next.copy(disputeAmountApplied = false)
         }
-        if (previous.disputeAmountApplied) {
-            // GB-137 area 2 #1: the applied amount changed or "Add to load" was turned off after
-            // completion. Take the old amount back out first, then add the new one if still wanted.
-            val prevAmount = previous.disputeAmount ?: Money.ZERO
-            val nextAmount = next.disputeAmount ?: Money.ZERO
-            if (next.disputeApplyToLoad && nextAmount == prevAmount) {
-                return next.copy(disputeAmountApplied = true)
-            }
-            val base = (next.totalRate - prevAmount).coerceAtLeast(Money.ZERO)
-            return if (next.disputeApplyToLoad && nextAmount.isPositive()) {
-                next.copy(totalRate = base + nextAmount, disputeAmountApplied = true)
-            } else {
-                next.copy(totalRate = base, disputeAmountApplied = false)
-            }
-        }
+        if (previous.disputeAmountApplied) return resettleApplied(previous, next)
         val amount = next.disputeAmount ?: Money.ZERO
         if (!next.disputeApplyToLoad || !amount.isPositive()) {
             return next.copy(disputeAmountApplied = false)
@@ -73,5 +59,23 @@ object DisputePayout {
             totalRate = next.totalRate + amount,
             disputeAmountApplied = true,
         )
+    }
+
+    /**
+     * GB-137 area 2 #1: the dispute amount was already added to the rate. If the amount changed or
+     * "Add to load" was turned off, take the old amount back out first, then add the new one if wanted.
+     */
+    private fun resettleApplied(previous: Load, next: Load): Load {
+        val prevAmount = previous.disputeAmount ?: Money.ZERO
+        val nextAmount = next.disputeAmount ?: Money.ZERO
+        if (next.disputeApplyToLoad && nextAmount == prevAmount) {
+            return next.copy(disputeAmountApplied = true)
+        }
+        val base = (next.totalRate - prevAmount).coerceAtLeast(Money.ZERO)
+        return if (next.disputeApplyToLoad && nextAmount.isPositive()) {
+            next.copy(totalRate = base + nextAmount, disputeAmountApplied = true)
+        } else {
+            next.copy(totalRate = base, disputeAmountApplied = false)
+        }
     }
 }

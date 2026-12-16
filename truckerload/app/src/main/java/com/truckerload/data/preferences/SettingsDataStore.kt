@@ -136,11 +136,11 @@ class SettingsDataStore(context: Context) {
     }
 
     val quietHoursStart: Flow<Int> = appContext.settingsDataStore.data.map { prefs ->
-        quietMinutes(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, QuietHours.DEFAULT_START_HOUR)
+        quietMinutes(prefs, start = true)
     }
 
     val quietHoursEnd: Flow<Int> = appContext.settingsDataStore.data.map { prefs ->
-        quietMinutes(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, QuietHours.DEFAULT_END_HOUR)
+        quietMinutes(prefs, start = false)
     }
 
     val notifyMissingWeek: Flow<Boolean> = appContext.settingsDataStore.data.map { prefs ->
@@ -184,8 +184,8 @@ class SettingsDataStore(context: Context) {
         dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: false,
         reduceMotion = prefs[KEY_REDUCE_MOTION] ?: false,
         quietHoursEnabled = accountScopedBool(prefs, "quiet_hours_enabled", KEY_QUIET_HOURS_ENABLED, false),
-        quietHoursStart = quietMinutes(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, QuietHours.DEFAULT_START_HOUR),
-        quietHoursEnd = quietMinutes(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, QuietHours.DEFAULT_END_HOUR),
+        quietHoursStart = quietMinutes(prefs, start = true),
+        quietHoursEnd = quietMinutes(prefs, start = false),
         notifyMissingWeek = accountScopedBool(prefs, "notify_missing_week", KEY_NOTIFY_MISSING_WEEK, true),
         notifyMaintenance = accountScopedBool(prefs, "notify_maintenance", KEY_NOTIFY_MAINTENANCE, true),
         loadWeekStartDay = WeekStartDay.fromCalendarDay(
@@ -222,15 +222,17 @@ class SettingsDataStore(context: Context) {
         return prefs[legacy] ?: default
     }
 
-    /**
-     * Quiet-hours bound in minutes. Exact minute keys win; otherwise the legacy key (clock hours in old
-     * builds) is converted once with [QuietHours.fromLegacyStorage].
-     */
-    private fun quietMinutes(prefs: Preferences, legacyBase: String, legacy: Preferences.Key<Int>, defaultHour: Int): Int {
-        val minuteBase = if (legacyBase == "quiet_hours_start") QUIET_START_MINUTES else QUIET_END_MINUTES
+    /** Quiet-hours bound in minutes: exact minute keys win, else the legacy hour key is converted once. */
+    private fun quietMinutes(prefs: Preferences, start: Boolean): Int {
         val account = accountPart()
-        prefs[intKey(minuteBase, account)]?.let { return QuietHours.normalize(it) }
-        return QuietHours.fromLegacyStorage(accountScopedInt(prefs, legacyBase, legacy, defaultHour))
+        val exact = prefs[intKey(if (start) QUIET_START_MINUTES else QUIET_END_MINUTES, account)]
+        if (exact != null) return QuietHours.normalize(exact)
+        val legacy = if (start) {
+            accountScopedInt(prefs, "quiet_hours_start", KEY_QUIET_HOURS_START, QuietHours.DEFAULT_START_HOUR)
+        } else {
+            accountScopedInt(prefs, "quiet_hours_end", KEY_QUIET_HOURS_END, QuietHours.DEFAULT_END_HOUR)
+        }
+        return QuietHours.fromLegacyStorage(legacy)
     }
 
     private fun accountScopedInt(
