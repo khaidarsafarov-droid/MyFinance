@@ -975,7 +975,7 @@
     <string name="settings_backup_share_title">Compartir respaldo</string>
     <string name="backup_restore_confirm_title">¿Restaurar desde archivo?</string>
     <string name="backup_restore_confirm_action">Restaurar</string>
-    <string name="backup_restore_preview_body">Este archivo tiene %1$d cargas, %2$d pagos y %3$d registros de combustible. Restaurar reemplaza el diario en este teléfono. Se eliminarán las fotos y los escaneos vinculados a cargas quitadas.</string>
+    <string name="backup_restore_preview_body">Este archivo tiene %1$d cargas, %2$d pagos y %3$d registros de combustible. Restaurar reemplaza el diario en este teléfono. Las fotos y los escaneos de las cargas reemplazadas se quedan en la galería, sin vincular.</string>
     <string name="settings_theme_title">Tema</string>
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Claro</string>
@@ -1205,7 +1205,7 @@
     <string name="settings_telegram_unpair">Desvincular chat</string>
     <string name="settings_telegram_paired">Vinculado a tu chat de Telegram</string>
     <string name="backup_restore_wrong_account">Este respaldo pertenece a otra cuenta y no se restaurará.</string>
-    <string name="backup_restore_unbound_account">Esta copia no está vinculada a una cuenta. Restaurarla reemplaza el diario de este dispositivo.</string>
+    <string name="backup_restore_unbound_account">Esta copia se hizo en otro dispositivo o en una versión anterior de la app. Restaurarla reemplaza el diario de este dispositivo.</string>
     <string name="backup_restore_unbound_confirm">Reemplazar diario</string>
     <string name="backup_restore_too_large">El archivo es demasiado grande para restaurarlo en el dispositivo.</string>
     <string name="sync_unpaired_replayed">Se importaron %1$d mensaje(s) guardados antes de vincular este chat.</string>
@@ -1965,4 +1965,5 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="sync_replace_expired">Esta pregunta caducó. Envía el documento de nuevo.</string>
     <string name="sync_paycheck_save_anyway">Guardar de todos modos</string>
     <string name="sync_edited_message_hint">✏️ No aplico ediciones a un mensaje ya enviado. Envía de nuevo la carga o el documento corregido como un mensaje nuevo.</string>
+    <string name="backup_restore_generic_failure">No se pudo leer esta copia. Inténtalo de nuevo o elige otro archivo.</string>
 </resources>

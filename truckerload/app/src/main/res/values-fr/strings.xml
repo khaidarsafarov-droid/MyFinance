@@ -968,7 +968,7 @@
     <string name="settings_backup_share_title">Partager la sauvegarde</string>
     <string name="backup_restore_confirm_title">Restaurer depuis un fichier ?</string>
     <string name="backup_restore_confirm_action">Restaurer</string>
-    <string name="backup_restore_preview_body">Ce fichier contient %1$d chargements, %2$d chèques de paie et %3$d relevés de carburant. La restauration remplace le journal sur ce téléphone. Les photos et numérisations liées aux chargements retirés seront supprimées.</string>
+    <string name="backup_restore_preview_body">Ce fichier contient %1$d chargements, %2$d chèques de paie et %3$d relevés de carburant. La restauration remplace le journal sur ce téléphone. Les photos et numérisations des chargements remplacés restent dans la galerie, non liées.</string>
     <string name="settings_theme_title">Thème</string>
     <string name="settings_theme_system">Système</string>
     <string name="settings_theme_light">Clair</string>
@@ -1198,7 +1198,7 @@
     <string name="settings_telegram_unpair">Dissocier la discussion</string>
     <string name="settings_telegram_paired">Associé à votre discussion Telegram</string>
     <string name="backup_restore_wrong_account">Cette sauvegarde appartient à un autre compte et ne sera pas restaurée.</string>
-    <string name="backup_restore_unbound_account">Cette sauvegarde n\'est pas liée à un compte. La restaurer remplace le journal de cet appareil.</string>
+    <string name="backup_restore_unbound_account">Cette sauvegarde vient d\'un autre appareil ou d\'une ancienne version de l\'app. La restaurer remplace le journal de cet appareil.</string>
     <string name="backup_restore_unbound_confirm">Remplacer le journal</string>
     <string name="backup_restore_too_large">Cette sauvegarde est trop volumineuse pour être restaurée sur l\'appareil.</string>
     <string name="sync_unpaired_replayed">%1$d message(s) importé(s), enregistrés avant l’association de cette discussion.</string>
@@ -1958,4 +1958,5 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="sync_replace_expired">Cette question a expiré. Renvoyez le document.</string>
     <string name="sync_paycheck_save_anyway">Enregistrer quand même</string>
     <string name="sync_edited_message_hint">✏️ Je n’applique pas les modifications d’un message déjà envoyé. Renvoyez le chargement ou le document corrigé dans un nouveau message.</string>
+    <string name="backup_restore_generic_failure">Impossible de lire cette sauvegarde. Réessayez ou choisissez un autre fichier.</string>
 </resources>
