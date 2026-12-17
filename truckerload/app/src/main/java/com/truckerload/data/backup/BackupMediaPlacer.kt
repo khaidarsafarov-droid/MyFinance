@@ -45,16 +45,11 @@ object BackupMediaPlacer {
                 if (file.second) created += file.first
                 row.copy(fileName = file.first.name, filePath = file.first.absolutePath)
             }
+            val shared = SharedMaintenance(visitPaths = backup.maintenancePhotos.orEmpty().map { it.path }.toSet())
             val maintenance = backup.maintenanceArchive.map { row ->
-                placeMaintenanceRow(row, contents, targets, created)
+                placeMaintenanceRow(row, contents, targets, created, shared)
             }
-            val visitPhotos = backup.maintenancePhotos?.map { row ->
-                val staged = contents.maintenanceVisitPhotos["mp${row.id}"] ?: return@map row
-                val name = File(row.path).name.ifBlank { "mp${row.id}.jpg" }
-                val file = settle(staged, targets.photosDir, name)
-                if (file.second) created += file.first
-                row.copy(path = file.first.absolutePath)
-            }
+            val visitPhotos = placeVisitPhotos(backup, contents, targets, created, shared)
             val expenses = backup.miscExpenses?.map { row ->
                 val staged = contents.expensePhotos["e${row.id}"] ?: return@map row
                 val original = FinanceDates.receiptName(row.receiptFileName, row.receiptPhotoPath)
@@ -102,18 +97,44 @@ object BackupMediaPlacer {
         contents: BackupArchive.Contents,
         targets: Targets,
         created: MutableList<File>,
+        shared: SharedMaintenance,
     ): BackupMaintenanceArchive {
         val paths = MaintenancePhotoPaths.split(row.photoPath)
         if (paths.isEmpty()) return row
         val placed = paths.mapIndexed { index, path ->
             val entryId = BackupArchive.maintenanceEntryId(row.id, index)
-            val staged = contents.maintenancePhotos[entryId] ?: return@mapIndexed path
+            val staged = contents.maintenancePhotos[entryId] ?: return@mapIndexed shared.placedByPath[path] ?: path
             val name = File(path).name.ifBlank { "$entryId.jpg" }
             val file = settle(staged, targets.photosDir, name)
             if (file.second) created += file.first
-            file.first.absolutePath
+            file.first.absolutePath.also { shared.placedByPath[path] = it }
         }
-        return row.copy(photoPath = MaintenancePhotoPaths.join(placed))
+        // Photos that also have a visit-photo row live there only, so the restored visit does not show them twice.
+        val kept = placed.filterIndexed { index, _ -> paths[index] !in shared.visitPaths }
+        return row.copy(photoPath = MaintenancePhotoPaths.join(kept))
+    }
+
+    /** Visit-photo rows: their own zip entry, else the file already placed for a maintenance row. */
+    private fun placeVisitPhotos(
+        backup: BackupData,
+        contents: BackupArchive.Contents,
+        targets: Targets,
+        created: MutableList<File>,
+        shared: SharedMaintenance,
+    ): List<BackupMaintenancePhoto>? {
+        return backup.maintenancePhotos?.map { row ->
+            val staged = contents.maintenanceVisitPhotos["mp${row.id}"]
+                ?: return@map shared.placedByPath[row.path]?.let { row.copy(path = it) } ?: row
+            val name = File(row.path).name.ifBlank { "mp${row.id}.jpg" }
+            val file = settle(staged, targets.photosDir, name)
+            if (file.second) created += file.first
+            row.copy(path = file.first.absolutePath)
+        }
+    }
+
+    /** Placement shared by all maintenance rows of one restore (GB-137 area 5 #6). */
+    private class SharedMaintenance(val visitPaths: Set<String>) {
+        val placedByPath = HashMap<String, String>()
     }
 
     /** Removes files this restore created (used when the journal write fails). */

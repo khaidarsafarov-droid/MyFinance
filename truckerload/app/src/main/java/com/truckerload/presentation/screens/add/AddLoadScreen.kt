@@ -206,20 +206,6 @@ fun AddLoadScreen(
         )
     }
 
-    if (uiState.existingTripId != null) {
-        AddLoadExistingTripDialog(
-            onConfirm = {
-                viewModel.confirmExistingTripUpdate(
-                    saveErrorFormatter = { msg ->
-                        resources.getString(R.string.common_save_error, msg)
-                    },
-                    onOptimisticInsert = onOptimisticInsert,
-                )
-            },
-            onDismiss = viewModel::dismissExistingTrip,
-        )
-    }
-
     uiState.confirmIncomplete?.let { pending ->
         AddLoadConfirmIncompleteDialog(
             completeness = pending,
@@ -314,6 +300,9 @@ fun AddLoadScreen(
                         onDate = viewModel::setManualDate,
                         onRate = viewModel::setManualRate,
                         onMiles = viewModel::setManualMiles,
+                        onDeadhead = viewModel::setManualDeadhead,
+                        onBooking = viewModel::setManualBooking,
+                        onTogglePointType = viewModel::toggleManualPointType,
                         onPointChange = viewModel::setManualPoint,
                         onAddPoint = viewModel::addManualPoint,
                         onRemovePoint = viewModel::removeManualPoint,
@@ -352,6 +341,9 @@ fun AddLoadScreen(
                             onDate = viewModel::setManualDate,
                             onRate = viewModel::setManualRate,
                             onMiles = viewModel::setManualMiles,
+                            onDeadhead = viewModel::setManualDeadhead,
+                            onBooking = viewModel::setManualBooking,
+                            onTogglePointType = viewModel::toggleManualPointType,
                             onPointChange = viewModel::setManualPoint,
                             onAddPoint = viewModel::addManualPoint,
                             onRemovePoint = viewModel::removeManualPoint,
@@ -395,7 +387,8 @@ fun AddLoadScreen(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            uiState.error?.let {
+            // The Manual tab already shows this message in its paste banner (GB-137 area 1 #13).
+            uiState.error?.takeIf { uiState.mode != AddLoadInputMode.MANUAL }?.let {
                 Text(it, color = tc.AccentExpense, modifier = Modifier.padding(top = 8.dp))
             }
         }

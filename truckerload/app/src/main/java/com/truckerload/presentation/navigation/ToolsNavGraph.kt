@@ -153,6 +153,7 @@ fun NavGraphBuilder.toolsNavGraph(
             onOpenLanguage = { navController.navigate(Routes.LANGUAGE_SETTINGS) },
             onOpenUnits = { navController.navigate(Routes.DISTANCE_UNITS) },
             motionSettled = motionSettled,
+            onOpenAbout = { navController.navigate(Routes.ABOUT) { launchSingleTop = true } },
         )
     }
     composable(

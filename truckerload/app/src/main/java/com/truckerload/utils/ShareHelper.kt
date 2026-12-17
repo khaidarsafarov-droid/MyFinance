@@ -25,6 +25,11 @@ class ShareHelper(private val context: Context) {
         shareFiles(files, "application/pdf", com.truckerload.R.string.send_to)
     }
 
+    /** One packet of mixed photos and PDFs (GB-137 area 2 #7). */
+    fun shareDocuments(files: List<File>) {
+        shareFiles(files, "*/*", com.truckerload.R.string.send_to)
+    }
+
     private fun shareFile(file: File, mimeType: String, chooserTitleRes: Int) {
         shareFiles(listOf(file), mimeType, chooserTitleRes)
     }

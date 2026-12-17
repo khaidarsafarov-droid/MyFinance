@@ -70,6 +70,18 @@ object LoadExporter {
         }
     }
 
+    /** Straight to the share sheet (mail, Drive, Telegram), like iOS's CSV export (5#13). */
+    fun shareExport(context: Context, file: File) {
+        val host = context.findActivity() ?: context.applicationContext
+        if (!file.exists()) {
+            Toast.makeText(host, host.getString(R.string.export_open_failed), Toast.LENGTH_LONG).show()
+            return
+        }
+        val app = host.applicationContext
+        val uri = FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", file)
+        shareExportOrToast(host, uri, mimeForExport(file), file.name)
+    }
+
     internal fun mimeForExport(file: File): String = when (file.extension.lowercase(Locale.US)) {
         "csv" -> "text/csv"
         "txt" -> "text/plain"

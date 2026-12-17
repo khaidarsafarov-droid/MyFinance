@@ -30,7 +30,6 @@ import com.truckerload.presentation.components.navigateToMainRoute
 import com.truckerload.presentation.components.shouldShowPhoneBottomBar
 import com.truckerload.presentation.components.topLevelExitTransition
 import com.truckerload.presentation.components.topLevelPopEnterTransition
-import com.truckerload.presentation.screens.auth.ProfileSetupScreen
 import com.truckerload.presentation.screens.home.HomeScreen
 import com.truckerload.presentation.theme.ProvideLoadSharedElementScopes
 import com.truckerload.presentation.theme.mainTabEnter
@@ -66,13 +65,7 @@ fun NavGraph(
 
     val needsSetup by gate.needsSetup.collectAsStateWithLifecycle()
     val needsTelegramOnboarding by gate.needsTelegramOnboarding.collectAsStateWithLifecycle()
-    if (needsSetup == true) {
-        ProfileSetupScreen(
-            onCompleted = { gate.onSetupCompleted() },
-        )
-        return
-    }
-    if (needsSetup == null || needsTelegramOnboarding == null) {
+    if (needsSetup != false || needsTelegramOnboarding == null) {
         // Lightweight placeholder instead of a blank frame (reads as a freeze).
         Box(
             modifier = Modifier.fillMaxSize(),

@@ -17,11 +17,11 @@ import com.truckerload.R
 import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.StopType
 import com.truckerload.presentation.icons.AppIcons
-import com.truckerload.presentation.screens.detail.addressRepeatsCityLine
 import com.truckerload.presentation.screens.detail.isDuplicateStopCode
 import com.truckerload.presentation.screens.detail.stopCityLine
 import com.truckerload.presentation.screens.detail.stopDisplayOrUnspecified
 import com.truckerload.presentation.screens.detail.stopScheduleLine
+import com.truckerload.presentation.screens.detail.stopStreetLine
 
 @Composable
 fun StopTimeline(stops: List<Stop>, modifier: Modifier = Modifier) {
@@ -56,6 +56,7 @@ private fun StopTimelineEntry(stop: Stop, unspecified: String) {
             style = MaterialTheme.typography.labelMedium,
         )
         StopAddressLines(stop = stop, unspecified = unspecified)
+        StopActionsRow(stop)
     }
 }
 
@@ -94,11 +95,11 @@ private fun StopScheduleLine(stop: Stop, unspecified: String) {
 @Composable
 private fun StopAddressLines(stop: Stop, unspecified: String) {
     val cityLine = stopCityLine(stop.city, stop.state, stop.zip, unspecified)
-    if (!addressRepeatsCityLine(stop.fullAddress, cityLine)) {
-        Text(
-            stopDisplayOrUnspecified(stop.fullAddress, unspecified),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+    val street = stopStreetLine(stop.fullAddress, cityLine)
+    if (street != null) {
+        Text(street, style = MaterialTheme.typography.bodyMedium)
+    } else if (stop.fullAddress.isBlank()) {
+        Text(stopDisplayOrUnspecified(stop.fullAddress, unspecified), style = MaterialTheme.typography.bodyMedium)
     }
     Text(
         cityLine,

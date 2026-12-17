@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +24,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.components.DashboardPremiumTag
@@ -41,7 +41,7 @@ internal data class GoalPremiumUi(val unlocked: Boolean = true, val onOpen: () -
 /** The one entitlement check the goal tab uses: the shared Premium status for [PremiumFeature.WEEKLY_GOAL]. */
 @Composable
 internal fun rememberGoalPremium(onOpen: () -> Unit): GoalPremiumUi {
-    val status by rememberPremiumAccess().status.collectAsState()
+    val status by rememberPremiumAccess().status.collectAsStateWithLifecycle()
     return GoalPremiumUi(unlocked = status.allows(PremiumFeature.WEEKLY_GOAL), onOpen = onOpen)
 }
 

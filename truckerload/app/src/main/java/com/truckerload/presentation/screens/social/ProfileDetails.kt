@@ -20,13 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
-import com.truckerload.domain.geo.CountryCatalog
+import com.truckerload.domain.geo.UsStates
 import com.truckerload.domain.social.DriverStatus
 import com.truckerload.domain.social.EnhancedDriverProfile
 import com.truckerload.domain.social.TruckType
@@ -43,6 +43,11 @@ private val TileShape = RoundedCornerShape(20.dp)
 @Composable
 internal fun ProfileTotals(loads: Int, miles: Int) {
     val distanceUnit by DisplayUnits.current.collectAsStateWithLifecycle()
+    val distanceCaption = if (distanceUnit.isMetric) {
+        R.plurals.profile_miles_caption_km_plural
+    } else {
+        R.plurals.profile_miles_caption_plural
+    }
     ProfileSectionHeader(stringResource(R.string.profile_totals_title))
     Row(
         modifier = Modifier
@@ -53,15 +58,13 @@ internal fun ProfileTotals(loads: Int, miles: Int) {
         TotalTile(
             icon = AppIcons.LocalShipping,
             value = MoneyFormat.formatNumber(loads.toDouble()),
-            caption = stringResource(R.string.profile_loads_caption),
+            caption = pluralStringResource(R.plurals.profile_loads_caption_plural, loads),
             modifier = Modifier.weight(1f),
         )
         TotalTile(
             icon = AppIcons.Route,
             value = MoneyFormat.formatDistanceNumber(miles.toDouble()),
-            caption = stringResource(
-                if (distanceUnit.isMetric) R.string.profile_miles_caption_km else R.string.profile_miles_caption,
-            ),
+            caption = pluralStringResource(distanceCaption, miles),
             modifier = Modifier.weight(1f),
         )
     }
@@ -148,10 +151,7 @@ private fun truckLine(profile: EnhancedDriverProfile): String {
 
 @Composable
 private fun placeLine(profile: EnhancedDriverProfile): String {
-    val russian = LocalLocale.current.platformLocale.language.equals("ru", ignoreCase = true)
-    val country = CountryCatalog.byIso2(profile.homeState)
-        ?.let { "${it.displayName(russian)} (${it.iso2})" }
-        ?: profile.homeState
+    val country = UsStates.label(profile.homeState)
     val status = if (profile.status == DriverStatus.OFFLINE) {
         ""
     } else {
@@ -164,14 +164,11 @@ private fun placeLine(profile: EnhancedDriverProfile): String {
 private fun TerritoryBody(profile: EnhancedDriverProfile) {
     val brand = LocalBrandPalette.current
     val distanceUnit by DisplayUnits.current.collectAsStateWithLifecycle()
-    val russian = LocalLocale.current.platformLocale.language.equals("ru", ignoreCase = true)
-    val country = CountryCatalog.byIso2(profile.homeState)
-        ?.let { "${it.displayName(russian)} (${it.iso2})" }
-        ?: profile.homeState
+    val country = UsStates.label(profile.homeState)
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
         if (country.isNotBlank() && profile.preferredRoutes.isNotEmpty()) {
             Text(
-                text = "${stringResource(R.string.home_country)}: $country",
+                text = "${stringResource(R.string.profile_home_state)}: $country",
                 color = brand.textPrimary,
                 style = MaterialTheme.typography.bodyMedium,
             )
