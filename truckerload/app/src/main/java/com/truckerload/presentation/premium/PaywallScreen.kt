@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -166,35 +167,38 @@ private fun PaywallScroll(
     textColor: androidx.compose.ui.graphics.Color,
     mutedColor: androidx.compose.ui.graphics.Color,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .verticalScroll(rememberScrollState()),
-    ) {
-        com.truckerload.presentation.components.DashboardHero(
-            title = stringResource(R.string.premium_title),
-            showBack = true,
-            onBack = onBack,
+    // Wide tablets: the paywall stays in a centered column instead of stretching to 1280 dp (8#8).
+    Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = PaywallMaxWidth)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
         ) {
-            PaywallHeroCopy(headline, full, offer, planQuote, timeline)
-        }
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (lead != null) {
-                Text(stringResource(lead), style = MaterialTheme.typography.bodyLarge, color = textColor)
+            com.truckerload.presentation.components.DashboardHero(
+                title = stringResource(R.string.premium_title),
+                showBack = true,
+                onBack = onBack,
+            ) {
+                PaywallHeroCopy(headline, full, offer, planQuote, timeline)
             }
-            if (full && timeline != null) PaywallTimelineBlock(timeline, zeroPrice)
-            // Benefits show on every paywall, even while the price loads or fails (6#6).
-            PaywallBullets(feature)
-            if (full) {
-                Text(
-                    stringResource(R.string.paywall_privacy_line),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = mutedColor,
-                )
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (lead != null) {
+                    Text(stringResource(lead), style = MaterialTheme.typography.bodyLarge, color = textColor)
+                }
+                if (full && timeline != null) PaywallTimelineBlock(timeline, zeroPrice)
+                // Benefits show on every paywall, even while the price loads or fails (6#6).
+                PaywallBullets(feature)
+                if (full) {
+                    Text(
+                        stringResource(R.string.paywall_privacy_line),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = mutedColor,
+                    )
+                }
+                // The header arrow is the only way back; no second "Back" in the scroll (6#9).
+                PremiumPlanPicker(quote = offer.quote, selected = selected, onSelect = onSelect)
             }
-            // The header arrow is the only way back; no second "Back" in the scroll (6#9).
-            PremiumPlanPicker(quote = offer.quote, selected = selected, onSelect = onSelect)
         }
     }
 }
@@ -259,30 +263,40 @@ private fun fullSubhead(loaded: Boolean, timeline: PaywallTimeline?): String? =
 @Composable
 private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, background: Color) {
     val brand = LocalBrandPalette.current
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .background(background)
-            .drawBehind { drawLine(brand.cardBorder, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
-            // Union avoids stacking the nav bar and keyboard insets when the keyboard is open.
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .drawBehind { drawLine(brand.cardBorder, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) },
+        contentAlignment = Alignment.TopCenter,
     ) {
-        if (offer.failed) {
-            PaywallPriceRetry(onRetry = offer::retry)
-        } else {
-            PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer, plan = plan)
+        Column(
+            modifier = Modifier
+                .widthIn(max = PaywallMaxWidth)
+                .fillMaxWidth()
+                // Union avoids stacking the nav bar and keyboard insets when the keyboard is open.
+                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (offer.failed) {
+                PaywallPriceRetry(onRetry = offer::retry)
+            } else {
+                PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer, plan = plan)
+            }
+            Text(
+                premiumTermsText(plan, offer),
+                style = MaterialTheme.typography.labelSmall,
+                color = brand.textSecondary,
+            )
+            PaywallLegalLinks()
+            PremiumRestoreButton()
         }
-        Text(
-            premiumTermsText(plan, offer),
-            style = MaterialTheme.typography.labelSmall,
-            color = brand.textSecondary,
-        )
-        PaywallLegalLinks()
-        PremiumRestoreButton()
     }
 }
+
+/** Max width of the paywall column on wide tablets (8#8). */
+private val PaywallMaxWidth = 600.dp
 
 /** Price failed or timed out: say so and offer one tap to ask Play again (6#8). */
 @Composable

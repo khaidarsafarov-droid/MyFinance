@@ -186,20 +186,7 @@ private fun AnalyticsScreenBody(
                     if (view.isEmpty) {
                         MyNumbersEmptyCard()
                     } else {
-                        MyNumbersHero(view)
-                        MyNumbersKpiGrid(view)
-                        MyNumbersPaychecksCard(view)
-                        MyNumbersChartCard(
-                            view = view,
-                            mode = if (view.showNet) uiState.chartMode else ChartMode.GROSS,
-                            selectedIndex = uiState.selectedBucketIndex,
-                            selectedLoads = uiState.selectedBucketLoads,
-                            onMode = viewModel::setChartMode,
-                            onSelect = viewModel::selectBucket,
-                            onLoadClick = onLoadClick,
-                        )
-                        MyNumbersRoutesCard(view, uiState.loads, uiState.routeSort, viewModel::setRouteSort)
-                        MyNumbersWeekdayCard(view, uiState.weekdayMode, viewModel::setWeekdayMode)
+                        AnalyticsCardsGrid(view, uiState, viewModel, onLoadClick)
                     }
                     uiState.error?.let { err ->
                         Text(
