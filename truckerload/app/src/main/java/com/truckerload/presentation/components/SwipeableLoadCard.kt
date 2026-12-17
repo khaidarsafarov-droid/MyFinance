@@ -65,10 +65,10 @@ fun SwipeableLoadCard(
     val highlighted = shareHighlighted || paneSelected
     val cardBorder = BorderStroke(
         width = when {
-                shareHighlighted -> 2.dp
-                paneSelected -> 1.5.dp
-                else -> 1.dp
-            },
+            shareHighlighted -> 2.dp
+            paneSelected -> 1.5.dp
+            else -> 1.dp
+        },
         color = if (highlighted) brand.goldStart else brand.cardBorder,
     )
 
