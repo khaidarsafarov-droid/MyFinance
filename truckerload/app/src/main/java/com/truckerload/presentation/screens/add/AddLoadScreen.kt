@@ -334,7 +334,9 @@ fun AddLoadScreen(
                             onDocumentPicked = viewModel::importDocument,
                         )
                         AddLoadDocumentFailure(
-                            visible = uiState.rawText.isBlank() && !uiState.isExtractingDocument && uiState.error != null,
+                            visible = uiState.rawText.isBlank() &&
+                                !uiState.isExtractingDocument &&
+                                uiState.error != null,
                             onEnterManually = { viewModel.setMode(AddLoadInputMode.MANUAL) },
                         )
                         if (uiState.rawText.isNotBlank() && !uiState.isExtractingDocument) {

@@ -162,7 +162,9 @@ fun LoadDetailScreen(
                             onCamera = { onCamera(l.id, l.tripId, l.date) },
                             onScanner = { onScanner(l.id, l.tripId, l.date) },
                             onScanClick = { scan -> onScanClick(scan.id) },
-                            onImportFile = { uri, mime -> viewModel.importDocument(uri, mime, importDone, importFailed) },
+                            onImportFile = { uri, mime ->
+                                viewModel.importDocument(uri, mime, importDone, importFailed)
+                            },
                             onCancelLoad = {
                                 cancelDialogAt = System.currentTimeMillis()
                                 showCancelDialog = true
