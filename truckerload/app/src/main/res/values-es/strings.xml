@@ -945,7 +945,7 @@
     <string name="settings_green_threshold_error">Ingresa un número para el umbral verde</string>
     <string name="settings_rpm_threshold_negative">Los umbrales no pueden ser negativos</string>
     <string name="settings_rpm_threshold_order">El umbral rojo no puede ser mayor que el verde</string>
-    <string name="settings_data_title">Exportar y respaldar</string>
+    <string name="settings_data_title">Archivo de copia</string>
     <string name="export_csv">Exportar a CSV</string>
     <string name="settings_sound_title">Sonidos</string>
     <string name="settings_vibration_title">Vibración</string>
@@ -975,7 +975,7 @@
     <string name="settings_backup_share_title">Compartir respaldo</string>
     <string name="backup_restore_confirm_title">¿Restaurar desde archivo?</string>
     <string name="backup_restore_confirm_action">Restaurar</string>
-    <string name="backup_restore_preview_body">Este archivo tiene %1$d cargas, %2$d pagos y %3$d registros de combustible. Restaurar reemplaza el diario en este teléfono. Se eliminarán las fotos y los escaneos vinculados a cargas quitadas.</string>
+    <string name="backup_restore_preview_body">Este archivo tiene %1$d cargas, %2$d pagos y %3$d registros de combustible. Restaurar reemplaza el diario en este teléfono. Las fotos y los escaneos de las cargas reemplazadas se quedan en la galería, sin vincular.</string>
     <string name="settings_theme_title">Tema</string>
     <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Claro</string>
@@ -1203,7 +1203,7 @@
     <string name="settings_telegram_unpair">Desvincular chat</string>
     <string name="settings_telegram_paired">Vinculado a tu chat de Telegram</string>
     <string name="backup_restore_wrong_account">Este respaldo pertenece a otra cuenta y no se restaurará.</string>
-    <string name="backup_restore_unbound_account">Esta copia no está vinculada a una cuenta. Restaurarla reemplaza el diario de este dispositivo.</string>
+    <string name="backup_restore_unbound_account">Esta copia se hizo en otro dispositivo o en una versión anterior de la app. Restaurarla reemplaza el diario de este dispositivo.</string>
     <string name="backup_restore_unbound_confirm">Reemplazar diario</string>
     <string name="backup_restore_too_large">El archivo es demasiado grande para restaurarlo en el dispositivo.</string>
     <string name="sync_unpaired_replayed">Se importaron %1$d mensaje(s) guardados antes de vincular este chat.</string>
@@ -1988,4 +1988,8 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="profile_home_state_unset">Sin indicar</string>
     <string name="settings_language_system">Idioma del sistema</string>
     <string name="settings_language_system_desc">Igual que el teléfono</string>
+    <string name="backup_restore_generic_failure">No se pudo leer esta copia. Inténtalo de nuevo o elige otro archivo.</string>
+    <string name="backup_restore_preview_date">Copia del %1$s</string>
+    <string name="backup_restore_preview_media">Incluye fotos y escaneos.</string>
+    <string name="backup_restore_local_newer">Este teléfono tiene cambios más recientes que esta copia. Al restaurar se perderán.</string>
 </resources>

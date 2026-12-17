@@ -955,7 +955,7 @@
     <string name="settings_green_threshold_error">Введите число для зелёного порога</string>
     <string name="settings_rpm_threshold_negative">Пороги не могут быть отрицательными</string>
     <string name="settings_rpm_threshold_order">Красный порог не может быть больше зелёного</string>
-    <string name="settings_data_title">Экспорт и копии</string>
+    <string name="settings_data_title">Файл резервной копии</string>
     <string name="export_csv">Экспортировать в CSV</string>
     <string name="settings_sound_title">Звуки</string>
     <string name="settings_vibration_title">Вибрация</string>
@@ -985,7 +985,7 @@
     <string name="settings_backup_share_title">Поделиться бэкапом</string>
     <string name="backup_restore_confirm_title">Восстановить из файла?</string>
     <string name="backup_restore_confirm_action">Восстановить</string>
-    <string name="backup_restore_preview_body">В файле %1$d грузов, %2$d зарплат и %3$d записей о топливе. Восстановление заменит журнал на этом телефоне. Фото и сканы, привязанные к удалённым грузам, будут удалены.</string>
+    <string name="backup_restore_preview_body">В файле %1$d грузов, %2$d зарплат и %3$d записей о топливе. Восстановление заменит журнал на этом телефоне. Фото и сканы заменённых грузов останутся в галерее, без привязки к грузу.</string>
     <string name="settings_theme_title">Тема оформления</string>
     <string name="settings_theme_system">Системная</string>
     <string name="settings_theme_light">Светлая</string>
@@ -1213,7 +1213,7 @@
     <string name="settings_telegram_unpair">Отвязать чат</string>
     <string name="settings_telegram_paired">Привязан к вашему чату в Telegram</string>
     <string name="backup_restore_wrong_account">Резервная копия принадлежит другому аккаунту и не будет восстановлена.</string>
-    <string name="backup_restore_unbound_account">В этой копии нет привязки к аккаунту. Восстановление заменит журнал на этом устройстве.</string>
+    <string name="backup_restore_unbound_account">Эта копия сделана на другом устройстве или в старой версии приложения. Восстановление заменит журнал на этом устройстве.</string>
     <string name="backup_restore_unbound_confirm">Заменить журнал</string>
     <string name="backup_restore_too_large">Файл слишком большой для восстановления на устройстве.</string>
     <string name="sync_unpaired_replayed">Импортировано сообщений, сохранённых до привязки чата: %1$d.</string>
@@ -2013,4 +2013,8 @@
     <string name="profile_home_state_unset">Не указан</string>
     <string name="settings_language_system">Системный язык</string>
     <string name="settings_language_system_desc">Как в телефоне</string>
+    <string name="backup_restore_generic_failure">Не удалось прочитать копию. Попробуйте ещё раз или выберите другой файл.</string>
+    <string name="backup_restore_preview_date">Копия от %1$s</string>
+    <string name="backup_restore_preview_media">С фото и сканами.</string>
+    <string name="backup_restore_local_newer">На этом телефоне есть изменения новее этой копии. После восстановления они пропадут.</string>
 </resources>

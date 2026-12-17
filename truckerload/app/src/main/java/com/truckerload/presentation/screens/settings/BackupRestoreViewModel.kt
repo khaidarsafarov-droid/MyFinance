@@ -12,6 +12,8 @@ import com.truckerload.data.backup.BackupArchive
 import com.truckerload.data.backup.BackupRestoreErrors
 import com.truckerload.data.backup.BackupRestoreException
 import com.truckerload.data.backup.BackupRestorePreview
+import com.truckerload.data.local.AppDatabase
+import com.truckerload.data.preferences.AuthStore
 import com.truckerload.utils.BackupService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -39,7 +41,7 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
         data class Ready(val path: String, val preview: BackupRestorePreview) : Prompt
         data class Unbound(val path: String, val preview: BackupRestorePreview) : Prompt
         data object Running : Prompt
-        data class Finished(val message: String) : Prompt
+        data class Finished(val message: String, val isError: Boolean = false) : Prompt
     }
 
     private val _prompt = MutableStateFlow<Prompt>(Prompt.Idle)
@@ -52,7 +54,9 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
             val staged = withContext(Dispatchers.IO) { stage(uri) }
             _prompt.value = staged.fold(
                 onSuccess = { file -> readyOrFinished(file) },
-                onFailure = { error -> Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error)) },
+                onFailure = { error ->
+                    Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error), isError = true)
+                },
             )
         }
     }
@@ -70,6 +74,11 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
             else -> null
         }
         if (path == null || preview == null) return
+        if (preview.unbound && !allowUnbound) {
+            // Ask before unpacking: otherwise the zip is unpacked, rolled back and unpacked again (5#17).
+            _prompt.value = Prompt.Unbound(path, preview)
+            return
+        }
         viewModelScope.launch {
             _prompt.value = Prompt.Running
             val result = withContext(Dispatchers.IO) {
@@ -89,7 +98,7 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
                         Prompt.Unbound(path, preview)
                     } else {
                         File(path).delete()
-                        Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
+                        Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error), isError = true)
                     }
                 },
             )
@@ -115,13 +124,23 @@ class BackupRestoreViewModel @Inject constructor(@ApplicationContext private val
         }
     }
 
-    private fun readyOrFinished(file: File): Prompt = BackupService.peekFile(file).fold(
-        onSuccess = { preview -> Prompt.Ready(file.absolutePath, preview) },
+    private suspend fun readyOrFinished(file: File): Prompt = BackupService.peekFile(file).fold(
+        onSuccess = { preview -> Prompt.Ready(file.absolutePath, withLocalFacts(preview)) },
         onFailure = { error ->
             file.delete()
-            Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error))
+            Prompt.Finished(BackupRestoreErrors.userMessage(appContext, error), isError = true)
         },
     )
+
+    /** Foreign account and "journal here is newer" are checked before anything is unpacked. */
+    private suspend fun withLocalFacts(preview: BackupRestorePreview) = withContext(Dispatchers.IO) {
+        val activeId = AuthStore(appContext).currentUserIdOrNull()
+        val foreign = !preview.accountId.isNullOrBlank() && !activeId.isNullOrBlank() && preview.accountId != activeId
+        val newest = runCatching { AppDatabase.getInstanceForActiveUser(appContext)?.loadDao()?.newestUpdatedAt() }
+            .getOrNull()
+        val localNewer = newest != null && preview.exportedAtMillis > 0 && newest > preview.exportedAtMillis
+        preview.copy(unbound = preview.unbound || foreign, localNewer = localNewer)
+    }
 
     private fun stage(uri: Uri): Result<File> = runCatching {
         val staged = File(appContext.cacheDir, "pending-restore.bin")

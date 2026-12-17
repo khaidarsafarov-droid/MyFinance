@@ -1,6 +1,8 @@
 @file:Suppress("ktlint")
 
 package com.truckerload.utils
+import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.database.sqlite.SQLiteException
 import java.io.IOException
 
@@ -49,6 +51,7 @@ object BackupService {
 
     private const val PREFS = "backup_companion"
     private const val DEFAULT_KEEP_COUNT = 5
+    private const val COMPANION_KEEP_COUNT = 5
     private const val TAG = "BackupRestore"
     private const val AUTO_BACKUP_DEBOUNCE_MS = 45_000L
     /** Cap a user-picked restore so a huge file cannot exhaust the only device copy. */
@@ -256,11 +259,18 @@ object BackupService {
             putExtra(Intent.EXTRA_TITLE, appContext.getString(R.string.settings_backup_share_title))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            clipData = ClipData.newRawUri(appContext.getString(R.string.settings_backup_share_title), uri)
         }
-        appContext.startActivity(
-            Intent.createChooser(intent, appContext.getString(R.string.settings_backup_share_title))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        val chooser = Intent.createChooser(intent, appContext.getString(R.string.settings_backup_share_title)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            clipData = intent.clipData
+        }
+        try {
+            appContext.startActivity(chooser)
+        } catch (_: ActivityNotFoundException) {
+            Log.w(TAG, "no app can receive the backup file")
+        }
     }
 
     fun shareNoteText(context: Context, visibleText: String) {
@@ -413,6 +423,17 @@ object BackupService {
         companionPrefs(context, userId).edit {
             putString(txtFileName, companion.absolutePath)
         }
+        pruneCompanionBackups(context, userId, dir)
+    }
+
+    /** Manual backups each leave a companion copy; keep only the newest few (5#16). */
+    private fun pruneCompanionBackups(context: Context, userId: String, dir: File) {
+        val stale = tlbFiles(dir).sortedByDescending { it.lastModified() }.drop(COMPANION_KEEP_COUNT)
+        if (stale.isEmpty()) return
+        val gone = stale.filter { runCatching { it.delete() }.getOrDefault(false) }.map { it.absolutePath }.toSet()
+        val prefs = companionPrefs(context, userId)
+        val keys = prefs.all.filterValues { it is String && it in gone }.keys
+        if (keys.isNotEmpty()) prefs.edit { keys.forEach(::remove) }
     }
 
     private fun companionPrefs(context: Context, userId: String) =
@@ -460,7 +481,8 @@ object BackupService {
         val activeUserId = AuthStore(app).currentUserIdOrNull()
         if (backup.accountId.isNullOrBlank()) {
             if (!allowUnboundAccount) return Result.failure(BackupRestoreException.UnboundAccount())
-        } else if (!activeUserId.isNullOrBlank() && backup.accountId != activeUserId) {
+        } else if (!allowUnboundAccount && !activeUserId.isNullOrBlank() && backup.accountId != activeUserId) {
+            // Another install's id (e.g. iOS local_dev): the driver confirms it like an unbound file (5#10).
             return Result.failure(BackupRestoreException.WrongAccount())
         }
         val snapshot = try {
