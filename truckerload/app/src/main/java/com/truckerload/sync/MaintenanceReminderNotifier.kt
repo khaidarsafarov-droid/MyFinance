@@ -25,6 +25,7 @@ object MaintenanceReminderNotifier {
 
     const val CHANNEL_ID = "truckerload_maintenance_alarm"
     private const val NOTIFY_BASE = 8_000
+    private const val GOLD = 0xFFD6BC85.toInt()
 
     /** PendingIntent slot for the "Done" action that opens the app (1–4 are the scheduler's). */
     private const val DONE_OPEN_SLOT = 5
@@ -44,7 +45,13 @@ object MaintenanceReminderNotifier {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         val existing = manager.getNotificationChannel(CHANNEL_ID)
-        if (existing != null) return
+        if (existing != null) {
+            // Re-posting a channel updates its name and description after a language change (7#14).
+            existing.name = context.getString(R.string.maintenance_reminder_channel_name)
+            existing.description = context.getString(R.string.maintenance_reminder_channel_desc)
+            manager.createNotificationChannel(existing)
+            return
+        }
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -78,19 +85,7 @@ object MaintenanceReminderNotifier {
             open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        // "Done" opens the Maintenance screen with the service sheet (odometer, cost, photos),
-        // so the notification records a service the same way the in-app button does.
-        val doneOpen = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(MainActivity.EXTRA_ROUTE, Routes.MAINTENANCE)
-            putExtra(MainActivity.EXTRA_MAINTENANCE_DONE_TASK, taskId)
-        }
-        val done = PendingIntent.getActivity(
-            context,
-            MaintenanceAlarmScheduler.requestCode(userId, taskId, DONE_OPEN_SLOT),
-            doneOpen,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val done = doneIntent(context, userId, taskId)
         val snooze = MaintenanceAlarmScheduler.actionIntent(
             context,
             MaintenanceAlarmScheduler.ACTION_SNOOZE,
@@ -98,7 +93,8 @@ object MaintenanceReminderNotifier {
             taskId,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_stat_truckorig)
+            .setColor(GOLD)
             .setContentTitle(context.getString(R.string.notify_maintenance_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -124,6 +120,23 @@ object MaintenanceReminderNotifier {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return false
         manager.notify(notifyId(userId, taskId), notification)
         return true
+    }
+
+    private fun doneIntent(context: Context, userId: String, taskId: Long): PendingIntent {
+        // "Done" opens the Maintenance screen with the service sheet (odometer, cost, photos),
+        // so the notification records a service the same way the in-app button does.
+        val doneOpen = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_ROUTE, Routes.MAINTENANCE)
+            putExtra(MainActivity.EXTRA_MAINTENANCE_DONE_TASK, taskId)
+            putExtra(MainActivity.EXTRA_NOTIFICATION_ID, notifyId(userId, taskId))
+        }
+        return PendingIntent.getActivity(
+            context,
+            MaintenanceAlarmScheduler.requestCode(userId, taskId, DONE_OPEN_SLOT),
+            doneOpen,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     fun cancel(context: Context, userId: String, taskId: Long) {

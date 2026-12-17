@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.truckerload.R
+import com.truckerload.domain.goal.LoadYieldCalculator
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.presentation.components.formatJournalDate
@@ -52,13 +53,15 @@ internal fun LoadDetailSummary(
             stringResource(R.string.rpm_per_mile_format),
         )
     }
-    val duration = if (load.durationDays > 0) {
+    // An unfinished load without stop times would show a made-up "1 day" and a full-rate pace.
+    val measured = LoadYieldCalculator.hasMeasuredDuration(load)
+    val duration = if (load.durationDays > 0 && measured) {
         val days = ceil(load.durationDays).toInt().coerceAtLeast(1)
         pluralStringResource(R.plurals.load_card_duration_days, days, days)
     } else {
         "—"
     }
-    val pace = if (load.pace.isPositive() && !load.isCancelled) {
+    val pace = if (load.pace.isPositive() && !load.isCancelled && measured) {
         val decimals = if (load.pace.cents % 100L == 0L) 0 else 2
         stringResource(
             R.string.load_card_per_day,

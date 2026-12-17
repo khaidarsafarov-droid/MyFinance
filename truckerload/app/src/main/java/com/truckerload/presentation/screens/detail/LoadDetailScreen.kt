@@ -64,8 +64,11 @@ fun LoadDetailScreen(
     val linkedPhotos by viewModel.linkedPhotos.collectAsStateWithLifecycle()
     val linkedScans by viewModel.linkedScans.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val deliveredMessage = stringResource(R.string.load_detail_marked_delivered)
     val deleteFailed = stringResource(R.string.load_delete_failed)
     val saveErrorEmpty = stringResource(R.string.common_save_error, "")
+    val importDone = stringResource(R.string.load_detail_import_done)
+    val importFailed = stringResource(R.string.load_detail_import_failed)
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
     var showCancelDialog by rememberSaveable { mutableStateOf(false) }
     var cancelDialogAt by rememberSaveable { mutableStateOf(0L) }
@@ -143,13 +146,20 @@ fun LoadDetailScreen(
                     photos = linkedPhotos,
                     scans = linkedScans,
                     onEditMiles = onEditMiles,
-                    onEditFinish = onEditFinish,
+                    onEditFinish = {
+                        if (l.actualFinishDate.isNullOrBlank()) {
+                            viewModel.completeNow(deliveredMessage, saveErrorEmpty)
+                        } else {
+                            onEditFinish()
+                        }
+                    },
                     onSaveDeadhead = { miles -> viewModel.setDeadheadMiles(miles, saveErrorEmpty) },
                     onDisputeChanged = { updated -> viewModel.updateDispute(updated, saveErrorEmpty) },
                     onPhotoClick = onPhotoClick,
                     onCamera = { onCamera(l.id, l.tripId, l.date) },
                     onScanner = { onScanner(l.id, l.tripId, l.date) },
                     onScanClick = { scan -> onScanClick(scan.id) },
+                    onImportFile = { uri, mime -> viewModel.importDocument(uri, mime, importDone, importFailed) },
                     onCancelLoad = {
                         cancelDialogAt = System.currentTimeMillis()
                         showCancelDialog = true

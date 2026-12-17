@@ -38,10 +38,7 @@ import com.truckerload.presentation.utils.buttonTap
 import com.truckerload.utils.RuntimePermissionSnapshot
 
 @Composable
-fun PrivacySettingsSection(
-    modifier: Modifier = Modifier,
-    onOpenPrivacy: () -> Unit = {},
-) {
+fun PrivacySettingsSection(modifier: Modifier = Modifier, onOpenPrivacy: () -> Unit = {}, showOpenRow: Boolean = true) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -71,44 +68,47 @@ fun PrivacySettingsSection(
         title = stringResource(R.string.settings_privacy_title),
         modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .buttonTap(onClick = onOpenPrivacy)
-                .padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        // The full Privacy screen shows this section without the row that leads to itself.
+        if (showOpenRow) {
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .buttonTap(onClick = onOpenPrivacy)
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.weight(1f),
             ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        AppIcons.Lock,
+                        contentDescription = null,
+                        tint = tc.AccentPrimary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.privacy_screen_title),
+                            color = tc.TextPrimary,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.privacy_settings_row_subtitle),
+                            color = tc.TextSecondary,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
                 Icon(
-                    AppIcons.Lock,
+                    AppIcons.ChevronRight,
                     contentDescription = null,
-                    tint = tc.AccentPrimary,
+                    tint = tc.TextSecondary,
                     modifier = Modifier.size(20.dp),
                 )
-                Column {
-                    Text(
-                        text = stringResource(R.string.privacy_screen_title),
-                        color = tc.TextPrimary,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        text = stringResource(R.string.privacy_settings_row_subtitle),
-                        color = tc.TextSecondary,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
             }
-            Icon(
-                AppIcons.ChevronRight,
-                contentDescription = null,
-                tint = tc.TextSecondary,
-                modifier = Modifier.size(20.dp),
-            )
         }
 
         PrivacyPermissionRow(

@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.truckerload.R
+import com.truckerload.data.backup.BackupRestoreErrors
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.utils.BackupService
@@ -75,7 +76,7 @@ fun AutoRestoreDialog(loadRepository: LoadRepository) {
             }
             val error = result.exceptionOrNull()?.let { e ->
                 Log.e(TAG, "Restore failed: ${e.message}", e)
-                context.getString(R.string.auto_restore_failed, e.message.orEmpty())
+                context.getString(R.string.auto_restore_failed, BackupRestoreErrors.userMessage(context, e))
             }
             apply(AutoRestoreFlow.onRestoreFinished(error))
         }

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CameraAlt
@@ -61,6 +62,7 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
@@ -87,7 +89,7 @@ object AppIcons {
     val ArrowForward = Icons.AutoMirrored.Filled.ArrowForward
     val Assignment = Icons.AutoMirrored.Filled.List
     val AttachFile = Icons.Filled.Add
-    val Backup = Icons.Filled.Refresh
+    val Backup = Icons.Filled.SaveAlt
     val BarChart = Icons.AutoMirrored.Filled.List
     val BrightnessAuto = Icons.Filled.BrightnessAuto
     val Build = Icons.Filled.Build
@@ -104,6 +106,7 @@ object AppIcons {
     val Cloud = Icons.Filled.Share
     val CloudUpload = Icons.Filled.Share
     val ContentPaste = Icons.Filled.Add
+    val Bedtime = Icons.Filled.Bedtime
     val DarkMode = Icons.Filled.DarkMode
     val DateRange = Icons.Filled.DateRange
     val Delete = Icons.Filled.Delete

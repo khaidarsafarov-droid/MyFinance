@@ -1,7 +1,10 @@
 package com.truckerload.utils
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.content.FileProvider
 import com.truckerload.R
 import com.truckerload.domain.tax.AccountantExportSection
@@ -52,14 +55,18 @@ object AccountantExportShare {
                 context.getString(R.string.tax_send_share_body, file.name),
             )
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            // Some share targets only honour the grant through ClipData (5#18).
+            clipData = ClipData.newRawUri(file.name, uri)
         }
-        context.startActivity(
-            Intent.createChooser(
-                intent,
-                context.getString(R.string.tax_send_chooser_title),
-            ).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
-        )
+        val chooser = Intent.createChooser(intent, context.getString(R.string.tax_send_chooser_title)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            clipData = intent.clipData
+        }
+        try {
+            context.startActivity(chooser)
+        } catch (_: ActivityNotFoundException) {
+            Log.w("AccountantExportShare", "no app can receive the workbook")
+        }
     }
 }

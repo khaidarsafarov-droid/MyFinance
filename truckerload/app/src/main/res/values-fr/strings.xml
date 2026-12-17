@@ -81,7 +81,7 @@
 
     <string name="first_run_title">Quel est votre nom ?</string>
     <string name="first_run_skip">Passer</string>
-    <string name="first_run_name_required">Entrez votre prénom</string>
+    <string name="first_run_name_required">Saisissez votre prénom ou votre nom</string>
     <string name="home_brand_title">TruckoRig</string>
     <string name="tablet_detail_empty_title">Sélectionnez un chargement</string>
     <string name="tablet_detail_empty_body">Appuyez sur un chargement dans la liste pour voir le détail</string>
@@ -845,7 +845,7 @@
     <string name="settings_motion_subtitle">Transitions plus courtes</string>
     <string name="settings_sound_subtitle">À l\'ajout et à l\'objectif</string>
     <string name="settings_vibration_subtitle">Brève vibration</string>
-    <string name="settings_notify_missing_subtitle">Lorsqu\'une semaine n\'a aucun chargement</string>
+    <string name="settings_notify_missing_subtitle">Si la semaine dernière n\'a ni paie ni gazole</string>
     <string name="settings_notify_maint_subtitle">Entretien et remplacements</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play n\'a pas pu ouvrir l\'abonnement. Connectez-vous au Play Store et réessayez.</string>
@@ -938,7 +938,7 @@
     <string name="settings_green_threshold_error">Entrez un nombre pour le seuil vert</string>
     <string name="settings_rpm_threshold_negative">Les seuils ne peuvent pas être négatifs</string>
     <string name="settings_rpm_threshold_order">Le seuil rouge ne peut pas dépasser le vert</string>
-    <string name="settings_data_title">Exportation et sauvegarde</string>
+    <string name="settings_data_title">Fichier de sauvegarde</string>
     <string name="export_csv">Exporter en CSV</string>
     <string name="settings_sound_title">Sons</string>
     <string name="settings_vibration_title">Vibration</string>
@@ -968,7 +968,7 @@
     <string name="settings_backup_share_title">Partager la sauvegarde</string>
     <string name="backup_restore_confirm_title">Restaurer depuis un fichier ?</string>
     <string name="backup_restore_confirm_action">Restaurer</string>
-    <string name="backup_restore_preview_body">Ce fichier contient %1$d chargements, %2$d chèques de paie et %3$d relevés de carburant. La restauration remplace le journal sur ce téléphone. Les photos et numérisations liées aux chargements retirés seront supprimées.</string>
+    <string name="backup_restore_preview_body">Ce fichier contient %1$d chargements, %2$d chèques de paie et %3$d relevés de carburant. La restauration remplace le journal sur ce téléphone. Les photos et numérisations des chargements remplacés restent dans la galerie, non liées.</string>
     <string name="settings_theme_title">Thème</string>
     <string name="settings_theme_system">Système</string>
     <string name="settings_theme_light">Clair</string>
@@ -1077,8 +1077,6 @@
     <string name="first_run_subtitle">Uniquement pour vos rapports sur ce téléphone. Modifiable plus tard.</string>
     <string name="telegram_onboarding_premium_title">Le bot est inclus dans Premium</string>
     <string name="telegram_onboarding_premium_body">Le journal des chargements est gratuit. L’import depuis Telegram nécessite TruckoRig Premium : abonnez-vous maintenant ou plus tard.</string>
-    <string name="telegram_onboarding_premium_trial">Google Play vous offre un essai gratuit, puis %1$s/mois. Résiliable à tout moment.</string>
-    <string name="telegram_onboarding_premium_price">Abonnement : %1$s/mois via Google Play. Résiliable à tout moment.</string>
     <string name="telegram_onboarding_later">Plus tard</string>
     <string name="settings_telegram_paste">Coller</string>
     <string name="telegram_onboarding_pair_title">Clé enregistrée. Plus qu’une étape</string>
@@ -1181,7 +1179,6 @@
     <string name="notify_add_diesel_title">Ajouter le diesel</string>
     <string name="notify_missing_week_body">Aucune donnée pour la semaine %1$d</string>
     <string name="notify_channel_missing_name">Données manquantes</string>
-    <string name="notify_channel_alerts_name">Rappels</string>
 
     <string name="sync_processing">Message reçu. Lecture en cours.</string>
     <string name="sync_maintenance_receipt_in_app">Ajoutez les reçus d\'entretien dans l\'appli, sur l\'écran Entretien.</string>
@@ -1198,7 +1195,7 @@
     <string name="settings_telegram_unpair">Dissocier la discussion</string>
     <string name="settings_telegram_paired">Associé à votre discussion Telegram</string>
     <string name="backup_restore_wrong_account">Cette sauvegarde appartient à un autre compte et ne sera pas restaurée.</string>
-    <string name="backup_restore_unbound_account">Cette sauvegarde n\'est pas liée à un compte. La restaurer remplace le journal de cet appareil.</string>
+    <string name="backup_restore_unbound_account">Cette sauvegarde vient d\'un autre appareil ou d\'une ancienne version de l\'app. La restaurer remplace le journal de cet appareil.</string>
     <string name="backup_restore_unbound_confirm">Remplacer le journal</string>
     <string name="backup_restore_too_large">Cette sauvegarde est trop volumineuse pour être restaurée sur l\'appareil.</string>
     <string name="sync_unpaired_replayed">%1$d message(s) importé(s), enregistrés avant l’association de cette discussion.</string>
@@ -1357,16 +1354,9 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="profile_name_section_hint">Inscrits dans les fichiers que vous partagez depuis Mes chiffres.</string>
     <string name="profile_name_saved">Nom enregistré</string>
     <string name="profile_name_required">Entrez un prénom ou un nom</string>
-    <string name="profile_setup_title">Configuration du profil</string>
-    <string name="profile_setup_next">Suivant</string>
     <string name="profile_setup_name_required">Entrez votre nom</string>
     <string name="profile_setup_phone_required">Entrez votre numéro de téléphone</string>
     <string name="profile_setup_country_required">Sélectionnez votre pays</string>
-    <string name="reg_step_basic">Nom et type d\'activité</string>
-    <string name="reg_role_label">Type d\'activité</string>
-    <string name="reg_role_owner">Propriétaire-exploitant</string>
-    <string name="reg_role_hired">Chauffeur salarié</string>
-    <string name="reg_role_dispatcher">Répartiteur</string>
     <string name="permission_rationale_continue">Continuer</string>
     <string name="permission_rationale_not_now">Pas maintenant</string>
     <string name="settings_delete_account_title">Supprimer toutes les données</string>
@@ -1383,10 +1373,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="biometric_unlock_failed">Non reconnu. Réessayez</string>
     <string name="biometric_unlock_no_screen_lock">Le verrouillage d’écran est désactivé. Activez un code ou l’empreinte dans les réglages du téléphone, ou connectez-vous avec votre mot de passe.</string>
     <string name="biometric_unlock_sign_in_password">Se connecter avec le mot de passe</string>
-    <string name="biometric_opt_in_title">Déverrouillage rapide</string>
-    <string name="biometric_opt_in_message">Utiliser l\'empreinte ou le déverrouillage facial pour déverrouiller l\'application après la connexion ?</string>
-    <string name="biometric_opt_in_enable">Activer</string>
-    <string name="biometric_opt_in_skip">Pas maintenant</string>
     <string name="settings_privacy_data_title">Vos données</string>
     <string name="settings_privacy_data_loads">Les chargements, les chèques de paie et le diesel sont stockés localement sur votre appareil.</string>
     <string name="privacy_screen_title">Confidentialité</string>
@@ -1414,8 +1400,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="profile_empty_title">Aucun chargement pour l\'instant</string>
     <string name="profile_empty_hint">Ajoutez le premier chargement — le revenu, les miles et le RPM apparaîtront ici.</string>
     <string name="profile_totals_title">Totaux à vie</string>
-    <string name="profile_loads_caption">chargements</string>
-    <string name="profile_miles_caption">miles</string>
     <string name="profile_account_title">Compte</string>
     <string name="profile_name_missing">Non défini</string>
     <string name="profile_name_add">Ajouter</string>
@@ -1432,7 +1416,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="social_reputation_short">rép.</string>
     <string name="experience_years">années d\'expérience</string>
     <string name="about_me">À propos de moi</string>
-    <string name="social_display_name">Nom</string>
     <string name="social_favorite_routes">Trajets favoris</string>
     <string name="social_territory">Territoire</string>
     <string name="social_max_radius">Rayon</string>
@@ -1476,9 +1459,7 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="equipment_cargo_van">Fourgonnette</string>
     <string name="equipment_car_hauler">Porte-autos</string>
     <string name="equipment_other">Autre</string>
-    <string name="notification_permission_rationale">TruckerLoad peut vous prévenir pour la paie, le diesel et l\'entretien. Autorisez les notifications à l\'étape suivante.</string>
-    <string name="notification_permission_not_now">Pas maintenant</string>
-    <string name="notification_permission_continue">Continuer</string>
+    <string name="notification_permission_rationale">TruckoRig peut vous prévenir pour la paie, le diesel et l\'entretien. Autorisez les notifications à l\'étape suivante.</string>
     <string name="notification_permission_rationale_title">Restez informé</string>
     <!-- Premiers pas, objectif, contraste -->
     <string name="ux_activation_title">Configuration rapide</string>
@@ -1587,7 +1568,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="rpm_legend_red_km">Faible : sous \$%1$.2f par kilomètre</string>
     <string name="rpm_legend_yellow_km">OK : \$%1$.2f–\$%2$.2f par kilomètre</string>
     <string name="rpm_legend_green_km">Bon : plus de \$%1$.2f par kilomètre</string>
-    <string name="profile_miles_caption_km">kilomètres</string>
     <string name="sync_stats_km">📊 Statistiques :\nChargements au total : %1$d\nCette semaine : %2$d\nBrut hebdomadaire : $%3$s\nKilomètres hebdomadaires : %4$s</string>
     <string name="sync_restore_manual_added_km">✅ Chargement n° %1$s ajouté : %2$.0f km pour $%3$s</string>
     <string name="workbook_col_distance_km">km</string>
@@ -1723,7 +1703,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
         <item quantity="other">%d chargements</item>
     </plurals>
     <string name="improve_mail_topic">Objet :</string>
-    <string name="profile_setup_save_failed">Impossible d\'enregistrer le profil.</string>
     <string name="settings_week_start_recalc_title">Changer le début de la semaine ?</string>
     <string name="settings_week_start_recalc_body">Les numéros de semaine du journal, du diesel et des chèques de paie seront recalculés.</string>
     <string name="settings_week_start_recalc_confirm">Changer</string>
@@ -1958,4 +1937,54 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="sync_replace_expired">Cette question a expiré. Renvoyez le document.</string>
     <string name="sync_paycheck_save_anyway">Enregistrer quand même</string>
     <string name="sync_edited_message_hint">✏️ Je n’applique pas les modifications d’un message déjà envoyé. Renvoyez le chargement ou le document corrigé dans un nouveau message.</string>
+    <string name="add_load_review_flags">Vérifiez les champs signalés avant d\'enregistrer.</string>
+    <string name="add_load_broker">Courtier</string>
+    <string name="add_load_pickup_time">Heure de chargement</string>
+    <string name="add_load_delivery_time">Heure de livraison</string>
+    <string name="add_load_time_window_hint">08:00–12:00</string>
+    <string name="add_load_stop_pu">CHARG</string>
+    <string name="add_load_stop_del">LIVR</string>
+    <string name="add_load_stop_type_toggle">Arrêt %1$s : chargement ou livraison</string>
+    <string name="edit_load_middle_stops">Arrêts intermédiaires</string>
+    <string name="edit_load_stop_address">Adresse (arrêt %1$d)</string>
+    <string name="db_startup_recover_confirm_title">Récupérer le journal ?</string>
+    <string name="db_startup_recover_confirm_body">Remplacer le journal qui n\'a pas pu s\'ouvrir par la copie de sauvegarde trouvée sur ce téléphone ?</string>
+    <string name="premium_restore_checking">Vérification de Google Play…</string>
+    <string name="premium_restore_active">Premium restauré. Merci pour votre soutien !</string>
+    <string name="premium_restore_not_found">Aucun abonnement actif trouvé pour ce compte Google.</string>
+    <string name="premium_restore_offline">Impossible de joindre Google Play. Vérifiez la connexion et réessayez.</string>
+    <string name="edit_load_date_invalid">Saisissez la date du chargement au format AAAA-MM-JJ ou choisissez-la dans le calendrier.</string>
+    <string name="edit_load_trip_id_taken">Le Trip ID %1$s est déjà dans le journal. Ouvrez ce chargement pour le modifier.</string>
+    <string name="edit_load_pick_date">Choisir la date du chargement</string>
+    <string name="load_detail_media_empty">Rien n\'est encore joint à ce chargement.</string>
+    <string name="load_detail_marked_delivered">Marqué livré. Touchez Livré pour changer l\'heure.</string>
+    <string name="load_penalties">Pénalités</string>
+    <string name="load_net_after_penalties">Net après pénalités</string>
+    <string name="edit_penalty_reason">Motif de la pénalité</string>
+    <string name="edit_penalty_amount">Montant de la pénalité</string>
+    <string name="edit_penalty_add">Ajouter une pénalité</string>
+    <string name="edit_penalty_remove">Supprimer la pénalité %1$s</string>
+    <string name="stop_navigate">Itinéraire</string>
+    <string name="stop_copy">Copier</string>
+    <string name="stop_copied">Arrêt copié</string>
+    <string name="stop_no_maps_app">Aucune app de cartes</string>
+    <string name="load_detail_import_file">Fichier / PDF</string>
+    <string name="load_detail_share_packet">Envoyer le dossier</string>
+    <string name="load_detail_packet_empty">Aucun document à envoyer</string>
+    <string name="load_detail_import_done">Fichier joint</string>
+    <string name="load_detail_import_failed">Impossible de joindre le fichier</string>
+    <string name="biometric_unlock_action">Déverrouiller</string>
+    <string name="premium_price_unavailable">Prix indisponible</string>
+    <string name="telegram_onboarding_skip_hint_subscribed">Vous pourrez connecter le bot plus tard dans Réglages → Bot Telegram.</string>
+    <string name="settings_row_about">À propos, guide et mentions légales</string>
+    <string name="settings_row_about_subtitle">Avis, guide, confidentialité, conditions</string>
+    <string name="profile_home_state">État de résidence</string>
+    <string name="profile_home_state_unset">Non défini</string>
+    <string name="settings_language_system">Langue du système</string>
+    <string name="settings_language_system_desc">Comme le téléphone</string>
+    <string name="backup_restore_generic_failure">Impossible de lire cette sauvegarde. Réessayez ou choisissez un autre fichier.</string>
+    <string name="backup_restore_preview_date">Sauvegarde du %1$s</string>
+    <string name="backup_restore_preview_media">Avec photos et numérisations.</string>
+    <string name="backup_restore_local_newer">Ce téléphone a des modifications plus récentes que cette sauvegarde. La restauration les effacera.</string>
+    <string name="load_alarm_snooze_15">Reporter de 15 min</string>
 </resources>

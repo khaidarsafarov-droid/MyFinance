@@ -12,7 +12,7 @@ class CsvExporterTest {
 
     @Test
     fun `header matches export contract`() {
-        assertEquals("date,route,income,miles,rpm", CsvExporter.CSV_HEADER)
+        assertEquals("trip_id,date,point_a,point_b,total_rate,total_miles,rpm,stops,week,year", CsvExporter.CSV_HEADER)
     }
 
     @Test
@@ -67,12 +67,7 @@ class CsvExporterTest {
         )
 
         val row = CsvExporter.formatLoadCsvRow(load)
-        assertTrue(row.startsWith("2026-06-10,"))
-        assertTrue(row.contains("Hopewell Junction, NY"))
-        assertTrue(row.contains("Garner, NC"))
-        assertTrue(row.contains("2460.00"))
-        assertTrue(row.contains("1000"))
-        assertTrue(row.endsWith("2.46"))
+        assertEquals("T-1,2026-06-10,\"Hopewell Junction, NY\",\"Garner, NC\",2460.00,1000.00,2.46,2,24,2026", row)
     }
 
     @Test
@@ -127,9 +122,15 @@ class CsvExporterTest {
         )
         val row = CsvExporter.formatLoadCsvRow(load)
         // Quotes in city are doubled; commas keep the field quoted.
-        assertTrue(row.contains("\"\""))
-        assertTrue(row.startsWith("2026-06-11,\""))
+        assertTrue(row.startsWith("T-2,2026-06-11,\""))
         assertTrue(row.contains("500.00"))
-        assertTrue(row.contains("Hopewell \"\"Junction\"\""))
+        assertTrue(row.contains("\"Hopewell \"\"Junction\"\", NY\""))
+    }
+
+    @Test
+    fun fileStartsWithBomAndHeaderAndUsesDatedName() {
+        val text = CsvExporter.csvText(emptyList())
+        assertEquals("\uFEFF" + CsvExporter.CSV_HEADER + "\n", text)
+        assertEquals("TruckoRig-loads-2026-12-16.csv", CsvExporter.fileName(java.time.LocalDate.of(2026, 12, 16)))
     }
 }

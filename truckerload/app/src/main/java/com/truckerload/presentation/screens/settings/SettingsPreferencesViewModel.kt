@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.truckerload.data.preferences.AppLanguage
 import com.truckerload.data.preferences.AppThemeMode
 import com.truckerload.data.preferences.SettingsDataStore
+import com.truckerload.data.preferences.clearLanguage
 import com.truckerload.data.repository.WeekStartRebind
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.DistanceUnit
@@ -121,10 +122,12 @@ class SettingsPreferencesViewModel @Inject constructor(
 
     fun setLanguage(code: String) {
         viewModelScope.launch {
-            settings.saveLanguage(AppLanguage.fromTag(code))
+            val followSystem = AppLanguageManager.isSystemCode(code)
+            if (followSystem) settings.clearLanguage() else settings.saveLanguage(AppLanguage.fromTag(code))
             AppLanguageManager.setLanguage(code)
             val explicit = settings.getExplicitDistanceUnitOnce()
-            DisplayUnits.install(DistanceUnitPolicy.resolve(explicit, code))
+            val resolved = if (followSystem) AppLanguageManager.getCurrentLanguageCode() else code
+            DisplayUnits.install(DistanceUnitPolicy.resolve(explicit, resolved))
             WidgetRefresh.refreshAndUpdateAsync(appContext)
         }
     }

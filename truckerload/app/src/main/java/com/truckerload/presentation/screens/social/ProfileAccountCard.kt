@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.screens.settings.SettingsLaunch
 import com.truckerload.utils.AnalyticsOwnerName
 
 @Composable
@@ -37,7 +38,10 @@ internal fun ProfileAccountCard(
             icon = AppIcons.Backup,
             title = stringResource(R.string.settings_row_backup),
             subtitle = stringResource(R.string.settings_row_backup_subtitle),
-            onClick = onOpenSettings,
+            onClick = {
+                SettingsLaunch.requestBackup()
+                onOpenSettings()
+            },
         )
         ProfileNavRow(
             icon = AppIcons.WorkspacePremium,

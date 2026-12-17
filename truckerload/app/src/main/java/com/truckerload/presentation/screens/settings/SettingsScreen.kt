@@ -31,8 +31,8 @@ import com.truckerload.R
 import com.truckerload.domain.notifications.QuietHours
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.domain.units.DisplayUnits
-import com.truckerload.domain.units.DistanceUnitPolicy
 import com.truckerload.domain.units.MeasurementUnits
+import com.truckerload.domain.week.WeekStartDay
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
@@ -55,6 +55,7 @@ fun SettingsScreen(
     onOpenLanguage: () -> Unit = {},
     onOpenUnits: () -> Unit = {},
     motionSettled: Boolean = true,
+    onOpenAbout: () -> Unit = {},
 ) {
     val settingsViewModel: SettingsViewModel = hiltViewModel()
     val settings by settingsViewModel.settingsSnapshot.collectAsStateWithLifecycle()
@@ -78,7 +79,7 @@ fun SettingsScreen(
     val brandPage = com.truckerload.presentation.theme.LocalBrandPalette.current.page
     val page = if (LocalOledDarkEnabled.current) SoftUiColors.BackgroundOled else brandPage
 
-    var detail by remember { mutableStateOf<SettingsDetail?>(null) }
+    var detail by remember { mutableStateOf(SettingsLaunch.takeInitialDetail()) }
     var paywallFor by remember { mutableStateOf<PremiumFeature?>(null) }
     val telegramChatId by settingsViewModel.telegramChatId.collectAsStateWithLifecycle()
     val telegramHasToken by settingsViewModel.telegramHasToken.collectAsStateWithLifecycle()
@@ -101,33 +102,35 @@ fun SettingsScreen(
         if (motionSettled) cardsShown = true
     }
 
-    val languageValue = AppLanguageManager.getSupportedLanguages()
-        .firstOrNull { it.code == AppLanguageManager.getCurrentLanguageCode() }
-        ?.nativeName
-        ?: stringResource(R.string.settings_language_en)
+    val languageValue = if (AppLanguageManager.isFollowingSystem()) {
+        stringResource(R.string.settings_language_system)
+    } else {
+        AppLanguageManager.getSupportedLanguages()
+            .firstOrNull { it.code == AppLanguageManager.getCurrentLanguageCode() }
+            ?.nativeName
+            ?: stringResource(R.string.settings_language_en)
+    }
+    // One source of truth: the same unit the RPM row uses (4#17).
     val unitsValue = stringResource(
-        if (
-            DistanceUnitPolicy.resolve(
-                settings.explicitDistanceUnit,
-                AppLanguageManager.getCurrentLanguageCode(),
-            ).isMetric
-        ) {
-            R.string.settings_units_kilometers
-        } else {
-            R.string.settings_units_miles
-        },
+        if (distanceUnit.isMetric) R.string.settings_units_kilometers else R.string.settings_units_miles,
     )
-    val weekValue = remember(locale, loadWeekStartDay) {
-        DateFormatSymbols(locale).shortWeekdays
-            .getOrNull(loadWeekStartDay.calendarDay)
+    // Both days when loads and diesel start the week differently, like iOS ("Mon / Sun").
+    val weekValue = remember(locale, loadWeekStartDay, dieselWeekStartDay) {
+        val names = DateFormatSymbols(locale).shortWeekdays
+        fun day(start: WeekStartDay): String = names.getOrNull(start.calendarDay)
             .orEmpty()
             .replace(".", "")
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+        if (loadWeekStartDay == dieselWeekStartDay) {
+            day(loadWeekStartDay)
+        } else {
+            day(loadWeekStartDay) + " / " + day(dieselWeekStartDay)
+        }
     }
     val context = LocalContext.current
     val is24Hour = DateFormat.is24HourFormat(context)
     val quietClock: (Int) -> String = { stored ->
-        LoadAlarmTimeFormat.formatMinutes(QuietHours.toMinutes(stored), is24Hour, locale)
+        LoadAlarmTimeFormat.formatMinutes(QuietHours.normalize(stored), is24Hour, locale)
     }
     val quietValue = if (quietHoursEnabled) {
         stringResource(
@@ -217,7 +220,8 @@ fun SettingsScreen(
                             onRpm = { detail = SettingsDetail.RPM },
                             onTelegram = { openPremium(PremiumFeature.TELEGRAM, SettingsDetail.TELEGRAM) },
                             onQuiet = { detail = SettingsDetail.QUIET },
-                            onPrivacy = { detail = SettingsDetail.PRIVACY },
+                            onPrivacy = onOpenPrivacy,
+                            onAbout = onOpenAbout,
                         )
                     }
                 }

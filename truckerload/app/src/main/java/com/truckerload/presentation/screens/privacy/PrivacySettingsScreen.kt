@@ -22,6 +22,7 @@ import com.truckerload.R
 import com.truckerload.presentation.premium.PRIVACY_URL
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.verticalContentScroll
+import com.truckerload.presentation.screens.settings.PrivacySettingsSection
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.presentation.utils.useNavigationRail
 
@@ -49,6 +50,8 @@ fun PrivacySettingsScreen(
                 .padding(horizontal = adaptiveHorizontalPadding(), vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Permission statuses live here now, so Settings opens this screen in one tap (4#18).
+            PrivacySettingsSection(showOpenRow = false)
             PrivacyTrustCard(
                 icon = AppIcons.Lock,
                 title = stringResource(R.string.privacy_card_loads_title),

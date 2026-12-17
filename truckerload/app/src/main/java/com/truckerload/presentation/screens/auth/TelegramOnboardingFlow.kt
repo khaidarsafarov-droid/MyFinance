@@ -39,31 +39,10 @@ internal object TelegramOnboardingFlow {
     /** How long the first-run step waits for Play before it offers Retry. */
     const val PLAY_PRICE_TIMEOUT_MS = 12_000L
 
-    /** Play monthly free phase (P7D). iOS uses the same length. */
-    const val MONTHLY_TRIAL_DAYS = 7
-
-    /** Play yearly free phase (P14D). iOS uses the same length. */
-    const val YEARLY_TRIAL_DAYS = 14
-
     fun step(premiumUnlocked: Boolean, tokenSaved: Boolean): TelegramOnboardingStep = when {
         tokenSaved -> TelegramOnboardingStep.PAIR
         !premiumUnlocked -> TelegramOnboardingStep.PREMIUM
         else -> TelegramOnboardingStep.TOKEN
-    }
-
-    /**
-     * Price line under the Premium note. The free month is named only when the Play offer
-     * really starts with one (a user who already used the trial gets the paid plan only).
-     * Null while Play has not returned a price.
-     */
-    @StringRes
-    fun premiumNoteRes(quote: PremiumOfferQuote?): Int? {
-        if (quote == null || quote.formattedPrice.isNullOrBlank()) return null
-        return if (quote.includesFreeMonth) {
-            R.string.telegram_onboarding_premium_trial
-        } else {
-            R.string.telegram_onboarding_premium_price
-        }
     }
 
     fun premiumLoad(quote: PremiumOfferQuote?, failed: Boolean): TelegramPremiumLoad = when {

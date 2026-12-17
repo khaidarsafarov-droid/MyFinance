@@ -195,6 +195,9 @@ class TruckerLoadApp : Application(), Configuration.Provider {
         refreshLoadReportingWeeks()
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
+                com.truckerload.presentation.auth.BiometricSession.onForeground(
+                    android.os.SystemClock.elapsedRealtime(),
+                )
                 backgroundPollHandOff?.cancel()
                 backgroundPollHandOff = null
                 if (authStore.sessionKnown.value) {
@@ -213,6 +216,9 @@ class TruckerLoadApp : Application(), Configuration.Provider {
             }
 
             override fun onStop(owner: LifecycleOwner) {
+                com.truckerload.presentation.auth.BiometricSession.onBackground(
+                    android.os.SystemClock.elapsedRealtime(),
+                )
                 // Keep the long-poll for a grace period. The driver often leaves this app to
                 // send a text or a file in Telegram; stopping at once dropped those updates.
                 // After the grace period WorkManager polls instead, so Doze can batch it.

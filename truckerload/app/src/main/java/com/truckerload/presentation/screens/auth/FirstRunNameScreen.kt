@@ -32,12 +32,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.data.preferences.LocalDeviceOnboarding
 import com.truckerload.presentation.components.AppBrandLogo
 import com.truckerload.presentation.components.FillViewportScrollColumn
-import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.components.TlButton as Button
 
 @Composable
 fun FirstRunNameScreen(viewModel: FirstRunViewModel = hiltViewModel()) {
@@ -138,7 +139,7 @@ private fun FirstRunNameError(resId: Int?) {
 
 @Composable
 private fun FirstRunNameActions(uiState: FirstRunUiState, focusManager: FocusManager, viewModel: FirstRunViewModel) {
-    val canSave = uiState.givenName.isNotBlank() && !uiState.isSaving
+    val canSave = LocalDeviceOnboarding.namesAreValid(uiState.givenName, uiState.familyName) && !uiState.isSaving
     Spacer(modifier = Modifier.height(height = 24.dp))
     Button(
         onClick = {

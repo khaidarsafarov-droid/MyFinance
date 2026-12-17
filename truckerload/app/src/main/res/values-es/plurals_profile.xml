@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Caption under the big number tile: the number is drawn separately, so no %d here. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <plurals name="profile_loads_caption_plural" tools:ignore="ImpliedQuantity">
+        <item quantity="one">carga</item>
+        <item quantity="many">cargas</item>
+        <item quantity="other">cargas</item>
+    </plurals>
+    <plurals name="profile_miles_caption_plural" tools:ignore="ImpliedQuantity">
+        <item quantity="one">milla</item>
+        <item quantity="many">millas</item>
+        <item quantity="other">millas</item>
+    </plurals>
+    <plurals name="profile_miles_caption_km_plural" tools:ignore="ImpliedQuantity">
+        <item quantity="one">kilómetro</item>
+        <item quantity="many">kilómetros</item>
+        <item quantity="other">kilómetros</item>
+    </plurals>
+</resources>

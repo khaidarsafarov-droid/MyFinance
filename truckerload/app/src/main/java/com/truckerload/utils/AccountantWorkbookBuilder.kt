@@ -264,9 +264,10 @@ object AccountantWorkbookBuilder {
             .sortedBy { it.date }
             .map { load ->
                 val metrics = load.withRouteMetrics()
-                val miles = metrics.totalMiles
+                // Same miles and RPM as the CSV: deadhead counted, typos sanitized, TONU at 0 (5#18).
+                val miles = LoadExportMath.drivenMiles(metrics)
                 val rate = metrics.totalRate
-                val rpm = if (miles > 0) rate.cents / 100.0 / miles else 0.0
+                val rpm = LoadExportMath.ratePerMile(metrics, miles)
                 val shownMiles = if (input.metric) MeasurementUnits.displayDistance(miles, true) else miles
                 val shownRpm = if (input.metric) MeasurementUnits.displayRatePerDistance(rpm, true) else rpm
                 val days = PerDiemCalculator.uniqueOnDutyDates(listOf(load), input.year).size
@@ -280,7 +281,17 @@ object AccountantWorkbookBuilder {
                     integerCell(days),
                 )
             }
-        return worksheet(l.loadsSheet, listOf(header) + body, headerRow = true)
+        val totalMiles = input.loads.sumOf { LoadExportMath.drivenMiles(it.withRouteMetrics()) }
+        val total = listOf(
+            text(l.total),
+            blank(),
+            blank(),
+            moneyCell(input.loads.map { it.totalRate }.sum()),
+            milesCell(if (input.metric) MeasurementUnits.displayDistance(totalMiles, true) else totalMiles),
+            blank(),
+            blank(),
+        )
+        return worksheet(l.loadsSheet, listOf(header) + body + listOf(total), headerRow = true)
     }
 
     private fun dieselSheet(input: Input): WorkbookSheet {

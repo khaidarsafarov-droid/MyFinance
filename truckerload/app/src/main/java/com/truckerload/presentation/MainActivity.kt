@@ -2,17 +2,13 @@
 
 package com.truckerload.presentation
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.os.Trace
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -28,13 +24,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.data.local.DbState
 import com.truckerload.data.preferences.AppThemeMode
-import com.truckerload.data.preferences.AuthProvider
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.domain.week.WeekStartRuntime
@@ -50,6 +45,8 @@ import com.truckerload.presentation.components.LegacyAbsorbDialog
 import com.truckerload.sync.SessionTeardown
 import com.truckerload.presentation.navigation.AuthNavHost
 import com.truckerload.presentation.navigation.NavGraph
+import com.truckerload.presentation.navigation.OnboardingGateViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.truckerload.presentation.startup.DatabaseStartupFailed
 import com.truckerload.presentation.startup.DatabaseStartupLoading
 import com.truckerload.presentation.theme.TruckerLoadTheme
@@ -92,7 +89,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         handleIncomingIntent(intent)
         WidgetDataUpdater.updateWidgetData(applicationContext)
-        requestNotificationPermissionIfNeeded()
         enableEdgeToEdge()
         FeedbackManager.init(applicationContext)
 
@@ -129,9 +125,13 @@ class MainActivity : AppCompatActivity() {
                         }
                         session = deps
                         TelegramBotPoller.stopForLogout(applicationContext)
-                        val tokenStore = TelegramTokenStore(applicationContext, activeUserId)
-                        tokenStore.bootstrapFromBuildConfigIfEmpty()
-                        if (tokenStore.hasToken()) {
+                        // GB-137 area 3 #12: SecurePreferences reads stay off the main thread.
+                        val hasToken = withContext(Dispatchers.IO) {
+                            val tokenStore = TelegramTokenStore(applicationContext, activeUserId)
+                            tokenStore.bootstrapFromBuildConfigIfEmpty()
+                            tokenStore.hasToken()
+                        }
+                        if (hasToken) {
                             TelegramBotPoller.start(applicationContext)
                         }
                         sessionReady = true
@@ -219,9 +219,18 @@ class MainActivity : AppCompatActivity() {
                                     val biometricStore = remember {
                                         com.truckerload.data.preferences.BiometricUnlockStore(applicationContext)
                                     }
-                                    val gateEnabled = authStore.authProvider() ==
-                                        AuthProvider.EMAIL &&
-                                        biometricStore.isEnabled()
+                                    // GB-137 area 3 #1: App Lock applies to local accounts too, not only email.
+                                    val lockChanges by com.truckerload.data.preferences.BiometricUnlockStore.changes
+                                        .collectAsStateWithLifecycle()
+                                    val gateEnabled = remember(lockChanges) { biometricStore.isEnabled() }
+                                    // GB-137 area 4 #2: keep income and loads out of the Recents preview.
+                                    LaunchedEffect(gateEnabled) {
+                                        if (gateEnabled) {
+                                            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                                        } else {
+                                            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                                        }
+                                    }
                                     com.truckerload.presentation.auth.BiometricUnlockGate(
                                         enabled = gateEnabled,
                                         onSignInWithPassword = {
@@ -244,12 +253,18 @@ class MainActivity : AppCompatActivity() {
                                                 onDeepLinkHandled = { deepLinkRoute = null },
                                             )
                                         }
-                                        AutoRestoreDialog(loadRepository = deps.loadRepository)
-                                        LegacyAbsorbDialog(
-                                            onSessionRebuilt = { rebuilt ->
-                                                session = rebuilt
-                                            },
-                                        )
+                                        // GB-137 area 3 #9: restore prompts wait until the first-run gates are done.
+                                        val gate: OnboardingGateViewModel = hiltViewModel()
+                                        val setupPending by gate.needsSetup.collectAsStateWithLifecycle()
+                                        val tgPending by gate.needsTelegramOnboarding.collectAsStateWithLifecycle()
+                                        if (setupPending == false && tgPending == false) {
+                                            AutoRestoreDialog(loadRepository = deps.loadRepository)
+                                            LegacyAbsorbDialog(
+                                                onSessionRebuilt = { rebuilt ->
+                                                    session = rebuilt
+                                                },
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -280,6 +295,10 @@ class MainActivity : AppCompatActivity() {
         if (doneTask > 0L) {
             com.truckerload.presentation.screens.maintenance.MaintenanceDoneRequests.request(doneTask)
             intent.removeExtra(EXTRA_MAINTENANCE_DONE_TASK)
+            // Action buttons don't auto-cancel; clear the reminder from the shade (7#13).
+            val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, 0)
+            if (notificationId != 0) NotificationManagerCompat.from(this).cancel(notificationId)
+            intent.removeExtra(EXTRA_NOTIFICATION_ID)
         }
         applySanitizedRoute(intent.getStringExtra(EXTRA_ROUTE))
         intent.dataString
@@ -296,27 +315,6 @@ class MainActivity : AppCompatActivity() {
         if (WidgetDeepLink.isJournalThisWeekToken(raw)) {
             WidgetDeepLink.markOpenJournalThisWeek(this)
         }
-    }
-
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val granted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == PackageManager.PERMISSION_GRANTED
-        if (granted) return
-        AlertDialog.Builder(this)
-            .setTitle(R.string.notification_permission_rationale_title)
-            .setMessage(R.string.notification_permission_rationale)
-            .setPositiveButton(R.string.notification_permission_continue) { _, _ ->
-                requestPermissions(
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    REQ_POST_NOTIFICATIONS,
-                )
-            }
-            .setNegativeButton(R.string.notification_permission_not_now, null)
-            .setCancelable(true)
-            .show()
     }
 
     /**
@@ -350,8 +348,8 @@ class MainActivity : AppCompatActivity() {
 
         /** Reminder id whose "Done" sheet opens on the Maintenance screen (notification action). */
         const val EXTRA_MAINTENANCE_DONE_TASK = "truckerload.maintenance.done_task"
+        const val EXTRA_NOTIFICATION_ID = "truckerload.notification_id"
         const val ROUTE_ADD_LOAD = "add_load"
         const val ROUTE_JOURNAL_THIS_WEEK = WidgetDeepLink.ROUTE_JOURNAL_THIS_WEEK
-        private const val REQ_POST_NOTIFICATIONS = 1001
     }
 }

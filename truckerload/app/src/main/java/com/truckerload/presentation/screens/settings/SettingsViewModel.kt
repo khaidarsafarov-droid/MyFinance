@@ -113,6 +113,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun shareExport(file: File, host: Context = appContext) {
+        LoadExporter.shareExport(host, file)
+    }
+
     fun openExportsFolder(file: File, host: Context = appContext) {
         LoadExporter.openExportsFolder(host, file)
     }

@@ -27,6 +27,10 @@ import java.util.Locale
 /** Fires a high-priority notification when a scheduled load pickup alarm triggers. */
 class LoadAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
+        if (intent?.action == ACTION_SNOOZE) {
+            snooze(context.applicationContext, intent)
+            return
+        }
         if (intent?.action != LoadAlarmScheduler.ACTION_LOAD_ALARM) return
         val app = context.applicationContext
         val loadId = intent.getStringExtra(LoadAlarmScheduler.EXTRA_LOAD_ID).orEmpty()
@@ -42,17 +46,32 @@ class LoadAlarmReceiver : BroadcastReceiver() {
         )
     }
 
+    /** "Snooze 15 min" from the pickup alarm: clear it and ring again in 15 minutes (7#19). */
+    private fun snooze(app: Context, intent: Intent) {
+        val loadId = intent.getStringExtra(LoadAlarmScheduler.EXTRA_LOAD_ID).orEmpty()
+        val tripId = intent.getStringExtra(LoadAlarmScheduler.EXTRA_TRIP_ID).orEmpty()
+        val pickupMillis = intent.getLongExtra(LoadAlarmScheduler.EXTRA_PICKUP_MILLIS, 0L)
+        app.getSystemService(NotificationManager::class.java)?.cancel(notifyId(loadId))
+        val at = System.currentTimeMillis() + SNOOZE_MILLIS
+        LoadAlarmScheduler.schedule(app, LoadAlarmStore.Entry(loadId, tripId, at, pickupMillis))
+    }
+
     companion object {
         const val CHANNEL_ID = "truckerload_load_alarms_v2"
+        private const val ACTION_SNOOZE = "com.truckorig.action.LOAD_PICKUP_ALARM_SNOOZE"
+        private const val SNOOZE_MILLIS = 15 * 60_000L
         private const val LEGACY_CHANNEL_ID = "truckerload_load_alarms"
         private const val NOTIFY_BASE = 4200
         private const val NOTIFY_SLOT = 0x0FFF
         private const val TAG = "LoadAlarm"
 
-        fun show(context: Context, entry: LoadAlarmStore.Entry, urgent: Boolean): Boolean =
-            runCatching { post(context, entry, urgent) }
+        // With notifications off the alarm stays stored instead of counting as delivered (7#13).
+        fun show(context: Context, entry: LoadAlarmStore.Entry, urgent: Boolean): Boolean {
+            if (!MissingWeekNotifications.canPost(context)) return false
+            return runCatching { post(context, entry, urgent) }
                 .onFailure { error -> Log.w(TAG, "notification not posted", error) }
                 .getOrDefault(false)
+        }
 
         internal fun formatPickupLabel(
             pickupMillis: Long,
@@ -78,6 +97,12 @@ class LoadAlarmReceiver : BroadcastReceiver() {
                 .setSound(alarmSound())
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent(context, entry.loadId))
+                .also { builder ->
+                    if (entry.pickupMillis - System.currentTimeMillis() > SNOOZE_MILLIS) {
+                        val label = context.getString(R.string.load_alarm_snooze_15)
+                        builder.addAction(0, label, snoozeIntent(context, entry))
+                    }
+                }
                 .build()
             val manager = context.getSystemService(NotificationManager::class.java) ?: return false
             manager.notify(notifyId(entry.loadId), notification)
@@ -129,12 +154,33 @@ class LoadAlarmReceiver : BroadcastReceiver() {
             )
         }
 
+        private fun snoozeIntent(context: Context, entry: LoadAlarmStore.Entry): PendingIntent {
+            val intent = Intent(context, LoadAlarmReceiver::class.java).apply {
+                action = ACTION_SNOOZE
+                putExtra(LoadAlarmScheduler.EXTRA_LOAD_ID, entry.loadId)
+                putExtra(LoadAlarmScheduler.EXTRA_TRIP_ID, entry.tripId)
+                putExtra(LoadAlarmScheduler.EXTRA_PICKUP_MILLIS, entry.pickupMillis)
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                notifyId(entry.loadId),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+
         private fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val manager = context.getSystemService(NotificationManager::class.java) ?: return
             manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+            val existing = manager.getNotificationChannel(CHANNEL_ID)
+            if (existing == null) {
                 createAlarmChannel(context, manager)
+            } else {
+                // Keeps the channel name in the current app language (7#14).
+                existing.name = context.getString(R.string.load_alarm_channel_name)
+                existing.description = context.getString(R.string.load_alarm_channel_desc)
+                manager.createNotificationChannel(existing)
             }
         }
 
