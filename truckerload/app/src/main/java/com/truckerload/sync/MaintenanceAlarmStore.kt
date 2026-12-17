@@ -1,6 +1,7 @@
 package com.truckerload.sync
 
 import android.content.Context
+import androidx.core.content.edit
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.FireState
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.Occurrence
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.QuietWindow
@@ -62,13 +63,7 @@ class MaintenanceAlarmStore(context: Context) {
     fun writeQuietWindow(quiet: QuietWindow) {
         val root = root()
         val current = root.optJSONObject(KEY_QUIET)
-        if (current != null &&
-            current.optBoolean("enabled") == quiet.enabled &&
-            current.optInt("startMinutes", -1) == quiet.startMinutes &&
-            current.optInt("endMinutes", -1) == quiet.endMinutes
-        ) {
-            return
-        }
+        if (current != null && readQuietWindow() == quiet) return
         root.put(
             KEY_QUIET,
             JSONObject()
@@ -76,7 +71,7 @@ class MaintenanceAlarmStore(context: Context) {
                 .put("startMinutes", quiet.startMinutes)
                 .put("endMinutes", quiet.endMinutes),
         )
-        prefs.edit().putString(KEY_ROOT, root.toString()).apply()
+        prefs.edit { putString(KEY_ROOT, root.toString()) }
     }
 
     fun isFlagSet(key: String): Boolean = prefs.getBoolean(key, false)
