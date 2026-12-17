@@ -77,7 +77,7 @@ internal fun SettingsStylePreview(model: SettingsPremiumHeroModel, dark: Boolean
 @Composable
 private fun SettingsActiveLightPreview() {
     SettingsStylePreview(
-        model = SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, "$2.99"),
+        model = SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, "$4.99"),
         dark = false,
     )
 }
@@ -86,7 +86,7 @@ private fun SettingsActiveLightPreview() {
 @Composable
 private fun SettingsInactiveLightPreview() {
     SettingsStylePreview(
-        model = SettingsPremiumHeroModel(SettingsPremiumPhase.FREE_MONTH, "$2.99"),
+        model = SettingsPremiumHeroModel(SettingsPremiumPhase.FREE_MONTH, "$4.99"),
         dark = false,
     )
 }
@@ -95,7 +95,7 @@ private fun SettingsInactiveLightPreview() {
 @Composable
 private fun SettingsActiveDarkPreview() {
     SettingsStylePreview(
-        model = SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, "$2.99"),
+        model = SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, "$4.99"),
         dark = true,
     )
 }

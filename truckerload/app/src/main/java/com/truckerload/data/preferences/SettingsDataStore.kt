@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+internal val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "truckerload_settings",
     corruptionHandler = replaceCorruptedPreferences,
 )
@@ -36,7 +36,7 @@ private const val PAIRING_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 private const val PAIRING_CODE_LENGTH = 8
 private val KEY_TELEGRAM_UPDATE_OFFSET = longPreferencesKey("telegram_last_update_offset")
 private val KEY_THEME_MODE = intPreferencesKey("app_theme_mode")
-private val KEY_LANGUAGE = intPreferencesKey("app_language")
+internal val KEY_LANGUAGE = intPreferencesKey("app_language")
 private val KEY_PARSER_AUTO_UPDATE = booleanPreferencesKey("parser_auto_update")
 private val KEY_PARSER_PRICE_THRESHOLD = floatPreferencesKey("parser_price_threshold_percent")
 private val KEY_REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
@@ -55,11 +55,11 @@ private val KEY_DISTANCE_UNIT = stringPreferencesKey("distance_unit")
 
 class SettingsDataStore(context: Context) {
 
-    private val appContext = context.applicationContext
+    internal val appContext = context.applicationContext
 
     companion object {
-        private const val SYNC_PREFS_NAME = "truckerload_settings_sync"
-        private const val KEY_LANGUAGE_TAG = "app_language_tag"
+        internal const val SYNC_PREFS_NAME = "truckerload_settings_sync"
+        internal const val KEY_LANGUAGE_TAG = "app_language_tag"
 
         fun readLegacyLanguageTag(context: Context): String? {
             return context.applicationContext

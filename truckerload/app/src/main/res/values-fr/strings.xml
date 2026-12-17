@@ -1401,8 +1401,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="profile_empty_title">Aucun chargement pour l\'instant</string>
     <string name="profile_empty_hint">Ajoutez le premier chargement — le revenu, les miles et le RPM apparaîtront ici.</string>
     <string name="profile_totals_title">Totaux à vie</string>
-    <string name="profile_loads_caption">chargements</string>
-    <string name="profile_miles_caption">miles</string>
     <string name="profile_account_title">Compte</string>
     <string name="profile_name_missing">Non défini</string>
     <string name="profile_name_add">Ajouter</string>
@@ -1569,7 +1567,6 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="rpm_legend_red_km">Faible : sous \$%1$.2f par kilomètre</string>
     <string name="rpm_legend_yellow_km">OK : \$%1$.2f–\$%2$.2f par kilomètre</string>
     <string name="rpm_legend_green_km">Bon : plus de \$%1$.2f par kilomètre</string>
-    <string name="profile_miles_caption_km">kilomètres</string>
     <string name="sync_stats_km">📊 Statistiques :\nChargements au total : %1$d\nCette semaine : %2$d\nBrut hebdomadaire : $%3$s\nKilomètres hebdomadaires : %4$s</string>
     <string name="sync_restore_manual_added_km">✅ Chargement n° %1$s ajouté : %2$.0f km pour $%3$s</string>
     <string name="workbook_col_distance_km">km</string>
@@ -1978,4 +1975,10 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="biometric_unlock_action">Déverrouiller</string>
     <string name="premium_price_unavailable">Prix indisponible</string>
     <string name="telegram_onboarding_skip_hint_subscribed">Vous pourrez connecter le bot plus tard dans Réglages → Bot Telegram.</string>
+    <string name="settings_row_about">À propos, guide et mentions légales</string>
+    <string name="settings_row_about_subtitle">Avis, guide, confidentialité, conditions</string>
+    <string name="profile_home_state">État de résidence</string>
+    <string name="profile_home_state_unset">Non défini</string>
+    <string name="settings_language_system">Langue du système</string>
+    <string name="settings_language_system_desc">Comme le téléphone</string>
 </resources>

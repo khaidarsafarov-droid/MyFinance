@@ -4,11 +4,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
-data class LanguageItem(
-    val code: String,
-    val nativeName: String,
-    val flagEmoji: String,
-)
+data class LanguageItem(val code: String, val nativeName: String)
 
 /**
  * Per-app language via AndroidX [AppCompatDelegate.setApplicationLocales].
@@ -18,11 +14,14 @@ object AppLanguageManager {
 
     const val DEFAULT_LANGUAGE_CODE = "en"
 
+    /** "Follow the phone" choice; same tag iOS writes ("system"). */
+    const val SYSTEM_CODE = "system"
+
     private val supported = listOf(
-        LanguageItem(code = "en", nativeName = "English", flagEmoji = "🇺🇸"),
-        LanguageItem(code = "ru", nativeName = "Русский", flagEmoji = "🇷🇺"),
-        LanguageItem(code = "es", nativeName = "Español", flagEmoji = "🇪🇸"),
-        LanguageItem(code = "fr", nativeName = "Français", flagEmoji = "🇨🇦"),
+        LanguageItem(code = "en", nativeName = "English"),
+        LanguageItem(code = "ru", nativeName = "Русский"),
+        LanguageItem(code = "es", nativeName = "Español"),
+        LanguageItem(code = "fr", nativeName = "Français"),
     )
 
     private val supportedCodes = supported.map { it.code }.toSet()
@@ -42,9 +41,18 @@ object AppLanguageManager {
         )
     }
 
+    /** True when no in-app language is set, so the app follows the phone's language. */
+    fun isFollowingSystem(): Boolean = AppCompatDelegate.getApplicationLocales().isEmpty
+
+    fun isSystemCode(code: String): Boolean = code.trim().equals(SYSTEM_CODE, ignoreCase = true)
+
     fun setLanguage(code: String) {
-        val resolved = canonicalize(code)
         val current = AppCompatDelegate.getApplicationLocales()
+        if (isSystemCode(code)) {
+            if (!current.isEmpty) AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+            return
+        }
+        val resolved = canonicalize(code)
         if (!current.isEmpty && current[0]?.language == resolved) return
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(resolved))
     }
@@ -80,7 +88,7 @@ object AppLanguageManager {
     fun migrateLegacyIfNeeded(storedTag: String?) {
         if (!AppCompatDelegate.getApplicationLocales().isEmpty) return
         val tag = storedTag?.trim().orEmpty()
-        if (tag.isEmpty()) return
+        if (tag.isEmpty() || isSystemCode(tag)) return
         setLanguage(tag)
     }
 }

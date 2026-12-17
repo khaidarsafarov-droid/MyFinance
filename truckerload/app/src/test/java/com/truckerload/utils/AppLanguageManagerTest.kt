@@ -23,8 +23,14 @@ class AppLanguageManagerTest {
         assertEquals("Русский", byCode.getValue("ru").nativeName)
         assertEquals("Español", byCode.getValue("es").nativeName)
         assertEquals("Français", byCode.getValue("fr").nativeName)
-        assertEquals("🇨🇦", byCode.getValue("fr").flagEmoji)
-        assertEquals("🇺🇸", byCode.getValue("en").flagEmoji)
+    }
+
+    @Test
+    fun systemCode_isRecognizedAndNotAListedLanguage() {
+        assertTrue(AppLanguageManager.isSystemCode("system"))
+        assertTrue(AppLanguageManager.isSystemCode(" System "))
+        assertFalse(AppLanguageManager.isSystemCode("en"))
+        assertFalse(AppLanguageManager.getSupportedLanguages().any { it.code == AppLanguageManager.SYSTEM_CODE })
     }
 
     @Test

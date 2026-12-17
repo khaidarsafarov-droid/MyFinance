@@ -1408,8 +1408,6 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="profile_empty_title">Aún no hay cargas</string>
     <string name="profile_empty_hint">Añade la primera carga — aquí verás ingresos, millas y RPM.</string>
     <string name="profile_totals_title">Totales de siempre</string>
-    <string name="profile_loads_caption">cargas</string>
-    <string name="profile_miles_caption">millas</string>
     <string name="profile_account_title">Cuenta</string>
     <string name="profile_name_missing">Sin indicar</string>
     <string name="profile_name_add">Añadir</string>
@@ -1576,7 +1574,6 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="rpm_legend_red_km">Bajo: menos de \$%1$.2f por kilómetro</string>
     <string name="rpm_legend_yellow_km">Aceptable: \$%1$.2f–\$%2$.2f por kilómetro</string>
     <string name="rpm_legend_green_km">Bueno: más de \$%1$.2f por kilómetro</string>
-    <string name="profile_miles_caption_km">kilómetros</string>
     <string name="sync_stats_km">📊 Estadísticas:\nCargas totales: %1$d\nEsta semana: %2$d\nBruto semanal: $%3$s\nKilómetros semanales: %4$s</string>
     <string name="sync_restore_manual_added_km">✅ Carga #%1$s añadida: %2$.0f km por $%3$s</string>
     <string name="workbook_col_distance_km">km</string>
@@ -1985,4 +1982,10 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="biometric_unlock_action">Desbloquear</string>
     <string name="premium_price_unavailable">Precio no disponible</string>
     <string name="telegram_onboarding_skip_hint_subscribed">Puedes conectar el bot más tarde en Ajustes → Bot de Telegram.</string>
+    <string name="settings_row_about">Acerca de, guía y avisos legales</string>
+    <string name="settings_row_about_subtitle">Comentarios, guía, privacidad, términos</string>
+    <string name="profile_home_state">Estado de residencia</string>
+    <string name="profile_home_state_unset">Sin indicar</string>
+    <string name="settings_language_system">Idioma del sistema</string>
+    <string name="settings_language_system_desc">Igual que el teléfono</string>
 </resources>

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CameraAlt
@@ -104,6 +105,7 @@ object AppIcons {
     val Cloud = Icons.Filled.Share
     val CloudUpload = Icons.Filled.Share
     val ContentPaste = Icons.Filled.Add
+    val Bedtime = Icons.Filled.Bedtime
     val DarkMode = Icons.Filled.DarkMode
     val DateRange = Icons.Filled.DateRange
     val Delete = Icons.Filled.Delete

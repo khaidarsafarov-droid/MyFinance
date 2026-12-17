@@ -2737,12 +2737,7 @@
         <error line="18" column="5" source="standard:function-signature" />
         <error line="18" column="35" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/truckerload/presentation/screens/settings/LanguageSettingsSection.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="26" column="5" source="standard:function-signature" />
-        <error line="27" column="5" source="standard:function-signature" />
-        <error line="27" column="35" source="standard:function-signature" />
-    </file>
+    
     <file name="src/main/java/com/truckerload/presentation/screens/settings/PrivacySettingsSection.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="42" column="5" source="standard:function-signature" />
@@ -2804,16 +2799,16 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/social/ProfileDetails.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="69" column="5" source="standard:function-signature" />
-        <error line="70" column="5" source="standard:function-signature" />
-        <error line="71" column="5" source="standard:function-signature" />
         <error line="72" column="5" source="standard:function-signature" />
-        <error line="72" column="35" source="standard:function-signature" />
+        <error line="73" column="5" source="standard:function-signature" />
+        <error line="74" column="5" source="standard:function-signature" />
+        <error line="75" column="5" source="standard:function-signature" />
+        <error line="75" column="35" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/social/ProfileHeroState.kt">
-        <error line="22" column="5" source="standard:class-signature" />
         <error line="23" column="5" source="standard:class-signature" />
-        <error line="23" column="24" source="standard:class-signature" />
+        <error line="24" column="5" source="standard:class-signature" />
+        <error line="24" column="24" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/social/ProfilePreview.kt">
         <error line="21" column="5" source="standard:function-signature" />

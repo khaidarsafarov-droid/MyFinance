@@ -132,7 +132,8 @@ private fun DeleteBackupStepDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.settings_delete_backup_step_message), color = tc.TextSecondary)
-                OutlinedButton(enabled = !busy, onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) {
+                // The safe step is the bright gold one; moving on to delete is secondary (4#6).
+                Button(enabled = !busy, onClick = onBackupNow, modifier = Modifier.fillMaxWidth()) {
                     if (busy) {
                         CircularProgressIndicator(modifier = Modifier.size(size = 18.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(width = 8.dp))
@@ -148,7 +149,7 @@ private fun DeleteBackupStepDialog(
             }
         },
         confirmButton = {
-            Button(enabled = !busy, onClick = onContinue) {
+            OutlinedButton(enabled = !busy, onClick = onContinue) {
                 Text(stringResource(R.string.settings_delete_backup_step_continue))
             }
         },

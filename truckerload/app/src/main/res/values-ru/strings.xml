@@ -1418,8 +1418,6 @@
     <string name="profile_empty_title">Пока нет грузов</string>
     <string name="profile_empty_hint">Добавьте первый груз — здесь появятся доход, мили и RPM.</string>
     <string name="profile_totals_title">Итоги за всё время</string>
-    <string name="profile_loads_caption">грузов</string>
-    <string name="profile_miles_caption">миль</string>
     <string name="profile_account_title">Аккаунт</string>
     <string name="profile_name_missing">Не указано</string>
     <string name="profile_name_add">Добавить</string>
@@ -1586,7 +1584,6 @@
     <string name="rpm_legend_red_km">Низкий: меньше \$%1$.2f за километр</string>
     <string name="rpm_legend_yellow_km">Норма: \$%1$.2f–\$%2$.2f за километр</string>
     <string name="rpm_legend_green_km">Хороший: больше \$%1$.2f за километр</string>
-    <string name="profile_miles_caption_km">километры</string>
     <string name="sync_stats_km">📊 Статистика:\nВсего грузов: %1$d\nНа этой неделе: %2$d\nВаловой за неделю: $%3$s\nКилометры за неделю: %4$s</string>
     <string name="sync_restore_manual_added_km">✅ Груз #%1$s добавлен: %2$.0f км за $%3$s</string>
     <string name="workbook_col_distance_km">Км</string>
@@ -2010,4 +2007,10 @@
     <string name="biometric_unlock_action">Разблокировать</string>
     <string name="premium_price_unavailable">Цена недоступна</string>
     <string name="telegram_onboarding_skip_hint_subscribed">Подключить бота можно позже в «Настройки → Telegram-бот».</string>
+    <string name="settings_row_about">О приложении, гид и документы</string>
+    <string name="settings_row_about_subtitle">Отзыв, руководство, конфиденциальность, условия</string>
+    <string name="profile_home_state">Домашний штат</string>
+    <string name="profile_home_state_unset">Не указан</string>
+    <string name="settings_language_system">Системный язык</string>
+    <string name="settings_language_system_desc">Как в телефоне</string>
 </resources>
