@@ -20,6 +20,5 @@ internal object PlayPurchaseEntitlement {
     /** Back-off for re-trying a failed acknowledge while the app is running. */
     val ACK_RETRY_DELAYS_MS: List<Long> = listOf(FIRST_RETRY_MS, SECOND_RETRY_MS, THIRD_RETRY_MS, LAST_RETRY_MS)
 
-    fun isActive(purchaseStates: List<Int>): Boolean =
-        purchaseStates.any { it == Purchase.PurchaseState.PURCHASED }
+    fun isActive(purchaseStates: List<Int>): Boolean = purchaseStates.any { it == Purchase.PurchaseState.PURCHASED }
 }

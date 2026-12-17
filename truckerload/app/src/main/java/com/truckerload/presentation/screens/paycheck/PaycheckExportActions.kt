@@ -20,12 +20,11 @@ internal suspend fun exportCsv(context: Context, rows: List<Paycheck>): Boolean 
 }
 
 /** False when writing the file or opening the share sheet failed; the caller shows a message. */
-internal suspend fun exportPdf(context: Context, rows: List<Paycheck>, periodTitle: String): Boolean =
-    safeExport("pdf") {
-        if (rows.isEmpty()) return@safeExport
-        val file = PaycheckExportShare.writePdf(context, periodTitle, pdfLines(context, rows))
-        PaycheckExportShare.share(context, file, "application/pdf")
-    }
+internal suspend fun exportPdf(context: Context, rows: List<Paycheck>, periodTitle: String): Boolean = safeExport("pdf") {
+    if (rows.isEmpty()) return@safeExport
+    val file = PaycheckExportShare.writePdf(context, periodTitle, pdfLines(context, rows))
+    PaycheckExportShare.share(context, file, "application/pdf")
+}
 
 /** Disk full, revoked storage or no app to share with must not crash the journal. */
 @Suppress("TooGenericExceptionCaught")

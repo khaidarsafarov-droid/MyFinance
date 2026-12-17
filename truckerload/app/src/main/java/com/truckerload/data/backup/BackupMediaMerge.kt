@@ -13,12 +13,7 @@ import com.truckerload.domain.model.DocTag
  */
 internal object BackupMediaMerge {
 
-    fun photo(
-        existing: PhotoEntity,
-        backup: BackupPhoto,
-        restoredLoadIds: Set<String>,
-        repairPath: Boolean,
-    ): PhotoEntity {
+    fun photo(existing: PhotoEntity, backup: BackupPhoto, restoredLoadIds: Set<String>, repairPath: Boolean): PhotoEntity {
         var row = existing
         if (repairPath) row = row.copy(fileName = backup.fileName, filePath = backup.filePath)
         if (row.docTag == null) DocTag.normalize(backup.docTag)?.let { row = row.copy(docTag = it) }
@@ -26,12 +21,7 @@ internal object BackupMediaMerge {
         return row
     }
 
-    fun scan(
-        existing: ScanEntity,
-        backup: BackupScan,
-        restoredLoadIds: Set<String>,
-        repairPath: Boolean,
-    ): ScanEntity {
+    fun scan(existing: ScanEntity, backup: BackupScan, restoredLoadIds: Set<String>, repairPath: Boolean): ScanEntity {
         var row = existing
         if (repairPath) row = row.copy(fileName = backup.fileName, filePath = backup.filePath)
         if (row.docTag == null) DocTag.normalize(backup.docTag)?.let { row = row.copy(docTag = it) }

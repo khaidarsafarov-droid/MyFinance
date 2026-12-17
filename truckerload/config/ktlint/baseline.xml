@@ -35,10 +35,10 @@
     <file name="src/main/java/com/truckerload/data/backup/BackupRoomApplier.kt">
         <error line="77" column="9" source="standard:function-signature" />
         <error line="77" column="38" source="standard:function-signature" />
-        <error line="155" column="58" source="standard:function-signature" />
-        <error line="164" column="43" source="standard:wrapping" />
-        <error line="166" column="13" source="standard:wrapping" />
-        <error line="176" column="57" source="standard:function-signature" />
+        <error line="154" column="58" source="standard:function-signature" />
+        <error line="163" column="43" source="standard:wrapping" />
+        <error line="165" column="13" source="standard:wrapping" />
+        <error line="175" column="57" source="standard:function-signature" />
         <error line="74" column="9" source="standard:function-signature" />
         <error line="75" column="9" source="standard:function-signature" />
         <error line="76" column="9" source="standard:function-signature" />
@@ -136,8 +136,8 @@
         <error line="96" column="38" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/LegacyDatabaseAbsorb.kt">
-        <error line="23" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="138" column="66" source="standard:function-signature" />
+        <error line="24" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="176" column="66" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/LoadMapper.kt">
         <error line="3" column="1" source="standard:import-ordering" />
