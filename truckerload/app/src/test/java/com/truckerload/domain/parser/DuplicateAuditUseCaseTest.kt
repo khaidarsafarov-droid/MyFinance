@@ -198,42 +198,36 @@ class DuplicateAuditUseCaseTest {
         assertEquals(setOf(1), deleted)
     }
 
-    private fun diesel(
-        id: Int,
-        rawText: String,
-        fillDate: String,
-        gallons: Double?,
-        addedAt: Long = 100L,
-    ) = com.truckerload.domain.model.Diesel(
-        id = id,
-        weekNumber = 24,
-        year = 2026,
-        weekLabel = "W24",
-        weekStartDate = "2026-06-09",
-        weekEndDate = "2026-06-15",
-        totalAmount = Money.fromDollars(400.0),
-        gallons = gallons,
-        pricePerGallon = null,
-        location = "Pilot",
-        rawExtractedText = rawText,
-        sourceFileName = null,
-        addedAt = addedAt,
-        fillDate = fillDate,
-    )
-
-    private fun paycheck(id: Int, addedAt: Long) =
-        com.truckerload.domain.model.Paycheck(
+    private fun diesel(id: Int, rawText: String, fillDate: String, gallons: Double?, addedAt: Long = 100L) =
+        com.truckerload.domain.model.Diesel(
             id = id,
             weekNumber = 24,
             year = 2026,
             weekLabel = "W24",
             weekStartDate = "2026-06-09",
             weekEndDate = "2026-06-15",
-            driverName = "Test",
-            grossAmount = Money.fromDollars(3000.0),
-            netAmount = Money.fromDollars(2500.0),
-            rawExtractedText = "settlement",
+            totalAmount = Money.fromDollars(400.0),
+            gallons = gallons,
+            pricePerGallon = null,
+            location = "Pilot",
+            rawExtractedText = rawText,
             sourceFileName = null,
             addedAt = addedAt,
+            fillDate = fillDate,
         )
+
+    private fun paycheck(id: Int, addedAt: Long) = com.truckerload.domain.model.Paycheck(
+        id = id,
+        weekNumber = 24,
+        year = 2026,
+        weekLabel = "W24",
+        weekStartDate = "2026-06-09",
+        weekEndDate = "2026-06-15",
+        driverName = "Test",
+        grossAmount = Money.fromDollars(3000.0),
+        netAmount = Money.fromDollars(2500.0),
+        rawExtractedText = "settlement",
+        sourceFileName = null,
+        addedAt = addedAt,
+    )
 }
