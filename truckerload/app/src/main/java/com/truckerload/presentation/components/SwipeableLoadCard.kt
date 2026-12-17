@@ -26,9 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -64,7 +64,11 @@ fun SwipeableLoadCard(
     val paneSelected = card.id.isNotBlank() && card.id == LocalSelectedLoadId.current
     val highlighted = shareHighlighted || paneSelected
     val cardBorder = BorderStroke(
-        width = if (shareHighlighted) 2.dp else if (paneSelected) 1.5.dp else 1.dp,
+        width = when {
+                shareHighlighted -> 2.dp
+                paneSelected -> 1.5.dp
+                else -> 1.dp
+            },
         color = if (highlighted) brand.goldStart else brand.cardBorder,
     )
 

@@ -40,8 +40,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.units.DisplayUnits
-import com.truckerload.presentation.components.LocalSelectedLoadId
 import com.truckerload.presentation.components.LoadCardModel
+import com.truckerload.presentation.components.LocalSelectedLoadId
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.components.rememberLoadCards
 import com.truckerload.presentation.icons.AppIcons
