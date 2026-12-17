@@ -22,7 +22,7 @@ hilt = "2.60.1"
 # 1.4.0 requires compileSdk 37, which this project now uses.
 androidxHilt = "1.4.0"
 paging = "3.3.6"
-work = "2.10.5"
+work = "2.12.0"
 desugar = "2.1.4"
 appcompat = "1.7.1"
 material = "1.12.0"
