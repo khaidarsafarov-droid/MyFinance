@@ -142,37 +142,38 @@ fun LoadDetailScreen(
                 )
 
                 else -> {
-                    val raw = uiState.load ?: return@Scaffold
-                    val l = remember(raw) { raw.withRouteMetrics() }
-                    LoadDetailLoadedContent(
-                        load = l,
-                        photos = linkedPhotos,
-                        scans = linkedScans,
-                        onEditMiles = onEditMiles,
-                        onEditFinish = {
-                            if (l.actualFinishDate.isNullOrBlank()) {
-                                viewModel.completeNow(deliveredMessage, saveErrorEmpty)
-                            } else {
-                                onEditFinish()
-                            }
-                        },
-                        onSaveDeadhead = { miles -> viewModel.setDeadheadMiles(miles, saveErrorEmpty) },
-                        onDisputeChanged = { updated -> viewModel.updateDispute(updated, saveErrorEmpty) },
-                        onPhotoClick = onPhotoClick,
-                        onCamera = { onCamera(l.id, l.tripId, l.date) },
-                        onScanner = { onScanner(l.id, l.tripId, l.date) },
-                        onScanClick = { scan -> onScanClick(scan.id) },
-                        onImportFile = { uri, mime -> viewModel.importDocument(uri, mime, importDone, importFailed) },
-                        onCancelLoad = {
-                            cancelDialogAt = System.currentTimeMillis()
-                            showCancelDialog = true
-                        },
-                        onRestoreLoad = { showRestoreConfirm = true },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(padding)
-                            .imePadding(),
-                    )
+                    uiState.load?.let { raw ->
+                        val l = remember(raw) { raw.withRouteMetrics() }
+                        LoadDetailLoadedContent(
+                            load = l,
+                            photos = linkedPhotos,
+                            scans = linkedScans,
+                            onEditMiles = onEditMiles,
+                            onEditFinish = {
+                                if (l.actualFinishDate.isNullOrBlank()) {
+                                    viewModel.completeNow(deliveredMessage, saveErrorEmpty)
+                                } else {
+                                    onEditFinish()
+                                }
+                            },
+                            onSaveDeadhead = { miles -> viewModel.setDeadheadMiles(miles, saveErrorEmpty) },
+                            onDisputeChanged = { updated -> viewModel.updateDispute(updated, saveErrorEmpty) },
+                            onPhotoClick = onPhotoClick,
+                            onCamera = { onCamera(l.id, l.tripId, l.date) },
+                            onScanner = { onScanner(l.id, l.tripId, l.date) },
+                            onScanClick = { scan -> onScanClick(scan.id) },
+                            onImportFile = { uri, mime -> viewModel.importDocument(uri, mime, importDone, importFailed) },
+                            onCancelLoad = {
+                                cancelDialogAt = System.currentTimeMillis()
+                                showCancelDialog = true
+                            },
+                            onRestoreLoad = { showRestoreConfirm = true },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(padding)
+                                .imePadding(),
+                        )
+                    }
                 }
             }
         }
