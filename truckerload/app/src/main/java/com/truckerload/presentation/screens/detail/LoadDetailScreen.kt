@@ -42,6 +42,8 @@ import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.theme.focusAfterNavigate
+import com.truckerload.presentation.utils.TabletCenteredContent
+import com.truckerload.presentation.utils.TabletDetailMaxWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,52 +126,57 @@ fun LoadDetailScreen(
             }
         },
     ) { padding ->
-        when {
-            uiState.loadError != null -> ScreenLoadError(
-                onRetry = viewModel::refresh,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-            )
-
-            uiState.isLoading || uiState.load == null -> LoadDetailSkeleton(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-            )
-
-            else -> {
-                val raw = uiState.load ?: return@Scaffold
-                val l = remember(raw) { raw.withRouteMetrics() }
-                LoadDetailLoadedContent(
-                    load = l,
-                    photos = linkedPhotos,
-                    scans = linkedScans,
-                    onEditMiles = onEditMiles,
-                    onEditFinish = {
-                        if (l.actualFinishDate.isNullOrBlank()) {
-                            viewModel.completeNow(deliveredMessage, saveErrorEmpty)
-                        } else {
-                            onEditFinish()
-                        }
-                    },
-                    onSaveDeadhead = { miles -> viewModel.setDeadheadMiles(miles, saveErrorEmpty) },
-                    onDisputeChanged = { updated -> viewModel.updateDispute(updated, saveErrorEmpty) },
-                    onPhotoClick = onPhotoClick,
-                    onCamera = { onCamera(l.id, l.tripId, l.date) },
-                    onScanner = { onScanner(l.id, l.tripId, l.date) },
-                    onScanClick = { scan -> onScanClick(scan.id) },
-                    onImportFile = { uri, mime -> viewModel.importDocument(uri, mime, importDone, importFailed) },
-                    onCancelLoad = {
-                        cancelDialogAt = System.currentTimeMillis()
-                        showCancelDialog = true
-                    },
-                    onRestoreLoad = { showRestoreConfirm = true },
+        TabletCenteredContent(maxWidth = TabletDetailMaxWidth) {
+            when {
+                uiState.loadError != null -> ScreenLoadError(
+                    onRetry = viewModel::refresh,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(padding)
-                        .imePadding(),
+                        .padding(padding),
                 )
+
+                uiState.isLoading || uiState.load == null -> LoadDetailSkeleton(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                )
+
+                else -> {
+                    uiState.load?.let { raw ->
+                        val l = remember(raw) { raw.withRouteMetrics() }
+                        LoadDetailLoadedContent(
+                            load = l,
+                            photos = linkedPhotos,
+                            scans = linkedScans,
+                            onEditMiles = onEditMiles,
+                            onEditFinish = {
+                                if (l.actualFinishDate.isNullOrBlank()) {
+                                    viewModel.completeNow(deliveredMessage, saveErrorEmpty)
+                                } else {
+                                    onEditFinish()
+                                }
+                            },
+                            onSaveDeadhead = { miles -> viewModel.setDeadheadMiles(miles, saveErrorEmpty) },
+                            onDisputeChanged = { updated -> viewModel.updateDispute(updated, saveErrorEmpty) },
+                            onPhotoClick = onPhotoClick,
+                            onCamera = { onCamera(l.id, l.tripId, l.date) },
+                            onScanner = { onScanner(l.id, l.tripId, l.date) },
+                            onScanClick = { scan -> onScanClick(scan.id) },
+                            onImportFile = { uri, mime ->
+                                viewModel.importDocument(uri, mime, importDone, importFailed)
+                            },
+                            onCancelLoad = {
+                                cancelDialogAt = System.currentTimeMillis()
+                                showCancelDialog = true
+                            },
+                            onRestoreLoad = { showRestoreConfirm = true },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(padding)
+                                .imePadding(),
+                        )
+                    }
+                }
             }
         }
     }

@@ -39,6 +39,8 @@ import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalOledDarkEnabled
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.SoftUiColors
+import com.truckerload.presentation.utils.TabletCenteredContent
+import com.truckerload.presentation.utils.TabletFormMaxWidth
 import com.truckerload.presentation.utils.buttonTap
 import java.util.Calendar
 import com.truckerload.presentation.components.TlButton as Button
@@ -80,30 +82,34 @@ fun JournalEntryScaffold(
         },
         bottomBar = {
             OneUiBottomActionBar {
-                Button(
-                    onClick = onSave,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    enabled = saveEnabled,
-                ) {
-                    Text(stringResource(R.string.common_save))
-                }
-                errorMessage?.let {
-                    Text(it, color = tc.Danger, modifier = Modifier.padding(top = 8.dp))
+                TabletCenteredContent(maxWidth = TabletFormMaxWidth) {
+                    Button(
+                        onClick = onSave,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        enabled = saveEnabled,
+                    ) {
+                        Text(stringResource(R.string.common_save))
+                    }
+                    errorMessage?.let {
+                        Text(it, color = tc.Danger, modifier = Modifier.padding(top = 8.dp))
+                    }
                 }
             }
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalContentScroll()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
+        TabletCenteredContent(maxWidth = TabletFormMaxWidth) {
+            Column(
+                modifier = Modifier
+                    .padding(padding)
+                    .fillMaxSize()
+                    .verticalContentScroll()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = content,
+            )
+        }
     }
 }
 

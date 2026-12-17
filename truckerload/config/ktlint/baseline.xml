@@ -2075,10 +2075,10 @@
     </file>
     <file name="src/main/java/com/truckerload/presentation/navigation/LoadsNavGraph.kt">
         <error line="3" column="1" source="standard:import-ordering" />
+        <error line="36" column="5" source="standard:function-signature" />
+        <error line="37" column="5" source="standard:function-signature" />
         <error line="38" column="5" source="standard:function-signature" />
-        <error line="39" column="5" source="standard:function-signature" />
-        <error line="40" column="5" source="standard:function-signature" />
-        <error line="40" column="50" source="standard:function-signature" />
+        <error line="38" column="50" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/premium/Day7SurveyBanner.kt">
         <error line="49" column="5" source="standard:function-signature" />

@@ -56,6 +56,8 @@ import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.focusAfterNavigate
+import com.truckerload.presentation.utils.TabletCenteredContent
+import com.truckerload.presentation.utils.TabletFormMaxWidth
 import com.truckerload.utils.FieldErrors
 import com.truckerload.utils.formatDateTimeForDisplay
 import com.truckerload.presentation.components.TlButton as Button
@@ -152,190 +154,194 @@ fun EditLoadScreen(
         bottomBar = {
             if (!uiState.isLoading && uiState.original != null) {
                 OneUiBottomActionBar {
-                    Button(
-                        onClick = saveEdits,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        enabled = !uiState.isSaving,
-                    ) {
-                        Text(
-                            if (uiState.isSaving) {
-                                stringResource(R.string.add_load_saving)
-                            } else {
-                                stringResource(R.string.edit_load_save_changes)
-                            },
-                        )
-                    }
-                    uiState.saveError?.let { err ->
-                        Text(err, color = tc.AccentExpense, modifier = Modifier.padding(top = 8.dp))
+                    TabletCenteredContent(maxWidth = TabletFormMaxWidth) {
+                        Button(
+                            onClick = saveEdits,
+                            modifier = Modifier.fillMaxWidth().height(52.dp),
+                            enabled = !uiState.isSaving,
+                        ) {
+                            Text(
+                                if (uiState.isSaving) {
+                                    stringResource(R.string.add_load_saving)
+                                } else {
+                                    stringResource(R.string.edit_load_save_changes)
+                                },
+                            )
+                        }
+                        uiState.saveError?.let { err ->
+                            Text(err, color = tc.AccentExpense, modifier = Modifier.padding(top = 8.dp))
+                        }
                     }
                 }
             }
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .imePadding()
-                .verticalScroll(scrollState)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            uiState.loadError?.let { err ->
-                Text(err, color = tc.AccentExpense, modifier = Modifier.padding(bottom = 16.dp))
-            }
-            if (uiState.isLoading) {
-                EditLoadSkeleton(modifier = Modifier.fillMaxWidth())
-            }
-            uiState.original?.let { l ->
-                Text(
-                    stringResource(R.string.edit_load_added_at, formatDateTimeForDisplay(l.parsedAt)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tc.TextSecondary,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-            }
-            if (!uiState.isLoading && uiState.original != null) {
-                BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        val fieldColors = AppTextFieldDefaults.outlined()
-                        OutlinedTextField(
-                            value = uiState.tripId,
-                            onValueChange = viewModel::setTripId,
-                            label = { Text(stringResource(R.string.edit_load_trip_id)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            keyboardOptions = formKeyboard(KeyboardType.Text),
-                            keyboardActions = formKeyboardActions(),
-                            shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
-                            colors = fieldColors,
-                        )
-                        // Finish date+time first when opened from «Когда закончили груз?»
-                        if (uiState.focusFinish) {
-                            FinishDateField(
-                                value = uiState.finishDate,
-                                lastDelDate = uiState.lastDelDate,
-                                onValueChange = viewModel::setFinishDate,
-                                onDatePicked = viewModel::setFinishDatePart,
-                                onTimePicked = viewModel::setFinishTime,
-                                fieldColors = fieldColors,
-                                modifier = Modifier.fillMaxWidth(),
-                                focusRequester = finishFocusRequester,
-                            )
-                        }
-                        EditLoadDateField(
-                            value = uiState.loadDate,
-                            onValueChange = viewModel::setLoadDate,
-                            fieldColors = fieldColors,
-                        )
-                        if (!uiState.focusFinish) {
-                            FinishDateField(
-                                value = uiState.finishDate,
-                                lastDelDate = uiState.lastDelDate,
-                                onValueChange = viewModel::setFinishDate,
-                                onDatePicked = viewModel::setFinishDatePart,
-                                onTimePicked = viewModel::setFinishTime,
-                                fieldColors = fieldColors,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                        OutlinedTextField(
-                            value = uiState.totalRate,
-                            onValueChange = viewModel::setTotalRate,
-                            label = { Text(stringResource(R.string.edit_load_total_rate)) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(rateFocus)
-                                .blurGate(rateGate),
-                            isError = showRate != null,
-                            supportingText = errorSupport(showRate),
-                            singleLine = true,
-                            keyboardOptions = formKeyboard(KeyboardType.Decimal),
-                            keyboardActions = formKeyboardActions(),
-                            shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
-                            colors = fieldColors,
-                        )
-                        OutlinedTextField(
-                            value = uiState.totalMiles,
-                            onValueChange = viewModel::setTotalMiles,
-                            label = {
-                                Text(
-                                    stringResource(
-                                        if (com.truckerload.domain.units.DisplayUnits.isMetric) {
-                                            R.string.edit_load_total_miles_km
-                                        } else {
-                                            R.string.edit_load_total_miles
-                                        },
-                                    ),
-                                )
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(milesFocus)
-                                .blurGate(milesGate),
-                            isError = showMiles != null,
-                            supportingText = errorSupport(showMiles),
-                            singleLine = true,
-                            keyboardOptions = formKeyboard(KeyboardType.Decimal),
-                            keyboardActions = formKeyboardActions(),
-                            shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
-                            colors = fieldColors,
-                        )
-                        DeadheadField(uiState.deadhead, viewModel::setDeadhead, fieldColors)
-                        BookingFields(uiState.booking, viewModel::setBooking, fieldColors)
-                        EditStopsSection(uiState.stops, viewModel::setStops, fieldColors)
-                        OutlinedTextField(
-                            value = uiState.pointA,
-                            onValueChange = viewModel::setPointA,
-                            label = { Text(stringResource(R.string.edit_load_point_a)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            keyboardOptions = formKeyboard(KeyboardType.Text),
-                            keyboardActions = formKeyboardActions(),
-                            shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
-                            colors = fieldColors,
-                        )
-                        OutlinedTextField(
-                            value = uiState.pointB,
-                            onValueChange = viewModel::setPointB,
-                            label = { Text(stringResource(R.string.edit_load_point_b)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            keyboardOptions = formKeyboard(KeyboardType.Text, done = true),
-                            keyboardActions = formKeyboardActions(
-                                onDone = { if (rateError == null && milesError == null) saveEdits() },
-                            ),
-                            shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
-                            colors = fieldColors,
-                        )
-                        EquipmentTypeChipRow(
-                            selected = uiState.equipmentType,
-                            onSelect = viewModel::setEquipmentType,
-                        )
-                    }
+        TabletCenteredContent(maxWidth = TabletFormMaxWidth) {
+            Column(
+                modifier = Modifier
+                    .padding(padding)
+                    .imePadding()
+                    .verticalScroll(scrollState)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                uiState.loadError?.let { err ->
+                    Text(err, color = tc.AccentExpense, modifier = Modifier.padding(bottom = 16.dp))
                 }
-                uiState.disputeLoad?.let { dispute ->
+                if (uiState.isLoading) {
+                    EditLoadSkeleton(modifier = Modifier.fillMaxWidth())
+                }
+                uiState.original?.let { l ->
+                    Text(
+                        stringResource(R.string.edit_load_added_at, formatDateTimeForDisplay(l.parsedAt)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tc.TextSecondary,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
+                if (!uiState.isLoading && uiState.original != null) {
                     BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                        DisputeSection(
-                            load = dispute,
-                            onDisputeChanged = viewModel::setDisputeLoad,
+                        Column(
                             modifier = Modifier.padding(12.dp),
-                        )
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            val fieldColors = AppTextFieldDefaults.outlined()
+                            OutlinedTextField(
+                                value = uiState.tripId,
+                                onValueChange = viewModel::setTripId,
+                                label = { Text(stringResource(R.string.edit_load_trip_id)) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                keyboardOptions = formKeyboard(KeyboardType.Text),
+                                keyboardActions = formKeyboardActions(),
+                                shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
+                                colors = fieldColors,
+                            )
+                            // Finish date+time first when opened from «Когда закончили груз?»
+                            if (uiState.focusFinish) {
+                                FinishDateField(
+                                    value = uiState.finishDate,
+                                    lastDelDate = uiState.lastDelDate,
+                                    onValueChange = viewModel::setFinishDate,
+                                    onDatePicked = viewModel::setFinishDatePart,
+                                    onTimePicked = viewModel::setFinishTime,
+                                    fieldColors = fieldColors,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    focusRequester = finishFocusRequester,
+                                )
+                            }
+                            EditLoadDateField(
+                                value = uiState.loadDate,
+                                onValueChange = viewModel::setLoadDate,
+                                fieldColors = fieldColors,
+                            )
+                            if (!uiState.focusFinish) {
+                                FinishDateField(
+                                    value = uiState.finishDate,
+                                    lastDelDate = uiState.lastDelDate,
+                                    onValueChange = viewModel::setFinishDate,
+                                    onDatePicked = viewModel::setFinishDatePart,
+                                    onTimePicked = viewModel::setFinishTime,
+                                    fieldColors = fieldColors,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            OutlinedTextField(
+                                value = uiState.totalRate,
+                                onValueChange = viewModel::setTotalRate,
+                                label = { Text(stringResource(R.string.edit_load_total_rate)) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(rateFocus)
+                                    .blurGate(rateGate),
+                                isError = showRate != null,
+                                supportingText = errorSupport(showRate),
+                                singleLine = true,
+                                keyboardOptions = formKeyboard(KeyboardType.Decimal),
+                                keyboardActions = formKeyboardActions(),
+                                shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
+                                colors = fieldColors,
+                            )
+                            OutlinedTextField(
+                                value = uiState.totalMiles,
+                                onValueChange = viewModel::setTotalMiles,
+                                label = {
+                                    Text(
+                                        stringResource(
+                                            if (com.truckerload.domain.units.DisplayUnits.isMetric) {
+                                                R.string.edit_load_total_miles_km
+                                            } else {
+                                                R.string.edit_load_total_miles
+                                            },
+                                        ),
+                                    )
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(milesFocus)
+                                    .blurGate(milesGate),
+                                isError = showMiles != null,
+                                supportingText = errorSupport(showMiles),
+                                singleLine = true,
+                                keyboardOptions = formKeyboard(KeyboardType.Decimal),
+                                keyboardActions = formKeyboardActions(),
+                                shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
+                                colors = fieldColors,
+                            )
+                            DeadheadField(uiState.deadhead, viewModel::setDeadhead, fieldColors)
+                            BookingFields(uiState.booking, viewModel::setBooking, fieldColors)
+                            EditStopsSection(uiState.stops, viewModel::setStops, fieldColors)
+                            OutlinedTextField(
+                                value = uiState.pointA,
+                                onValueChange = viewModel::setPointA,
+                                label = { Text(stringResource(R.string.edit_load_point_a)) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                keyboardOptions = formKeyboard(KeyboardType.Text),
+                                keyboardActions = formKeyboardActions(),
+                                shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
+                                colors = fieldColors,
+                            )
+                            OutlinedTextField(
+                                value = uiState.pointB,
+                                onValueChange = viewModel::setPointB,
+                                label = { Text(stringResource(R.string.edit_load_point_b)) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                keyboardOptions = formKeyboard(KeyboardType.Text, done = true),
+                                keyboardActions = formKeyboardActions(
+                                    onDone = { if (rateError == null && milesError == null) saveEdits() },
+                                ),
+                                shape = RoundedCornerShape(BentoGlassTheme.CellRadius),
+                                colors = fieldColors,
+                            )
+                            EquipmentTypeChipRow(
+                                selected = uiState.equipmentType,
+                                onSelect = viewModel::setEquipmentType,
+                            )
+                        }
                     }
-                }
-                uiState.original?.let { original ->
-                    BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
-                        EditPenaltiesSection(
-                            list = uiState.penalties,
-                            id = original.id,
-                            onEdit = viewModel::setPenalties,
-                            colors = AppTextFieldDefaults.outlined(),
-                        )
+                    uiState.disputeLoad?.let { dispute ->
+                        BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+                            DisputeSection(
+                                load = dispute,
+                                onDisputeChanged = viewModel::setDisputeLoad,
+                                modifier = Modifier.padding(12.dp),
+                            )
+                        }
                     }
+                    uiState.original?.let { original ->
+                        BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
+                            EditPenaltiesSection(
+                                list = uiState.penalties,
+                                id = original.id,
+                                onEdit = viewModel::setPenalties,
+                                colors = AppTextFieldDefaults.outlined(),
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
-                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }
