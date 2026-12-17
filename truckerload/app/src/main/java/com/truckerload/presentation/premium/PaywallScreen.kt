@@ -78,7 +78,7 @@ fun PremiumGate(
 
         // Locked Premium with a journal: the driver's own numbers stay on screen, blurred and inert.
         // An empty journal has nothing to blur and gets the plain paywall.
-        blurTeaser && loads != 0 -> PremiumBlurTeaser(feature = feature, onBack = onBack, content = content)
+        blurTeaser && loads != 0 -> PremiumBlurTeaser(feature, loads = loads, onBack = onBack, content = content)
 
         else -> PaywallScreen(feature = feature, onBack = onBack)
     }
@@ -184,7 +184,8 @@ private fun PaywallScroll(
                 Text(stringResource(lead), style = MaterialTheme.typography.bodyLarge, color = textColor)
             }
             if (full && timeline != null) PaywallTimelineBlock(timeline, zeroPrice)
-            if (!full) PaywallBullets(feature)
+            // Benefits show on every paywall, even while the price loads or fails (6#6).
+            PaywallBullets(feature)
             if (full) {
                 Text(
                     stringResource(R.string.paywall_privacy_line),
@@ -192,10 +193,8 @@ private fun PaywallScroll(
                     color = mutedColor,
                 )
             }
+            // The header arrow is the only way back; no second "Back" in the scroll (6#9).
             PremiumPlanPicker(quote = offer.quote, selected = selected, onSelect = onSelect)
-            TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.common_back))
-            }
         }
     }
 }
@@ -270,7 +269,11 @@ private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, backgro
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer, plan = plan)
+        if (offer.failed) {
+            PaywallPriceRetry(onRetry = offer::retry)
+        } else {
+            PremiumPurchaseButton(modifier = Modifier.fillMaxWidth(), offer = offer, plan = plan)
+        }
         Text(
             premiumTermsText(plan, offer),
             style = MaterialTheme.typography.labelSmall,
@@ -278,6 +281,19 @@ private fun PaywallFooter(offer: PremiumOfferUiState, plan: PremiumPlan, backgro
         )
         PaywallLegalLinks()
         PremiumRestoreButton()
+    }
+}
+
+/** Price failed or timed out: say so and offer one tap to ask Play again (6#8). */
+@Composable
+private fun PaywallPriceRetry(onRetry: () -> Unit) {
+    Text(
+        text = stringResource(R.string.settings_premium_price_unavailable),
+        style = MaterialTheme.typography.bodyMedium,
+        color = LocalBrandPalette.current.textSecondary,
+    )
+    TlButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.settings_premium_retry))
     }
 }
 

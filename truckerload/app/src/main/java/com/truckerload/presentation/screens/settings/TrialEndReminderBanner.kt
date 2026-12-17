@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,9 +35,12 @@ import com.truckerload.R
 import com.truckerload.data.premium.TrialReminderStore
 import com.truckerload.domain.premium.PremiumOfferPrice
 import com.truckerload.domain.premium.TrialReminderPolicy
+import com.truckerload.domain.premium.TrialReminderState
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalBrandPalette
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
 /**
@@ -51,17 +55,21 @@ internal fun TrialEndReminderBanner(onManage: () -> Unit) {
     val subscribed by access.isSubscribed.collectAsStateWithLifecycle()
     val store = remember { TrialReminderStore(context) }
     var revision by remember { mutableIntStateOf(0) }
-    val state = remember(subscribed, revision) { store.read().state }
+    // SharedPreferences are read off the main thread so the settings hero never stalls (6#12).
+    val state by produceState<TrialReminderState?>(null, subscribed, revision) {
+        value = withContext(Dispatchers.IO) { store.read().state }
+    }
+    val current = state ?: return
     val decision = TrialReminderPolicy.decide(
         premiumActive = subscribed,
-        state = state,
+        state = current,
         nowMillis = System.currentTimeMillis(),
     )
     if (!decision.showBanner) return
 
     val brand = LocalBrandPalette.current
-    val price = PremiumOfferPrice.fromPlay(state.formattedPrice)
-    val date = TrialReminderPolicy.endDate(state.trialEndMillis, locale, ZoneId.systemDefault())
+    val price = PremiumOfferPrice.fromPlay(current.formattedPrice)
+    val date = TrialReminderPolicy.endDate(current.trialEndMillis, locale, ZoneId.systemDefault())
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -85,7 +93,7 @@ internal fun TrialEndReminderBanner(onManage: () -> Unit) {
             )
             IconButton(
                 onClick = {
-                    store.dismissBanner(state.purchaseToken)
+                    store.dismissBanner(current.purchaseToken)
                     revision += 1
                 },
             ) {
