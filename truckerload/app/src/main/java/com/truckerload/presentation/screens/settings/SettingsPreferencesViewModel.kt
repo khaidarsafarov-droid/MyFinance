@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.truckerload.data.preferences.AppLanguage
 import com.truckerload.data.preferences.AppThemeMode
 import com.truckerload.data.preferences.SettingsDataStore
+import com.truckerload.data.preferences.clearLanguage
 import com.truckerload.data.repository.WeekStartRebind
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.DistanceUnit
