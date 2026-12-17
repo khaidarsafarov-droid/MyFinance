@@ -26,6 +26,8 @@ data class PhotoEntity(
     val cloudMediaId: String? = null,
     val cloudSyncStatus: String = CLOUD_LOCAL,
     val cloudUpdatedAt: Long = 0,
+    /** Document type: BOL, RATE_CON, LUMPER, SCALE, RECEIPT or OTHER (2#7). Null = not tagged. */
+    val docTag: String? = null,
 ) {
     companion object {
         const val CLOUD_LOCAL = "LOCAL"

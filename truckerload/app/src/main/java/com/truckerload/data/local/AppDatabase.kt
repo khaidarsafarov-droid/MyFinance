@@ -78,7 +78,7 @@ import com.truckerload.data.local.entities.UserAccountEntity
         TaxProfileEntity::class,
         TaxPaymentEntity::class,
     ],
-    version = 52,
+    version = 53,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
