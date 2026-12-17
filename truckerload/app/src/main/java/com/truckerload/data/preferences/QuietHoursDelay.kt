@@ -10,8 +10,8 @@ private const val MILLIS_PER_MINUTE = 60_000L
  * hours are off, cover the whole day, or are not active right now (7#9).
  */
 fun quietMinutesLeft(nowMinutes: Int, startStored: Int, endStored: Int, enabled: Boolean): Int? {
-    val start = QuietHours.toMinutes(startStored)
-    val end = QuietHours.toMinutes(endStored)
+    val start = QuietHours.normalize(startStored)
+    val end = QuietHours.normalize(endStored)
     val inside = when {
         !enabled || start == end -> false
         start < end -> nowMinutes in start until end

@@ -8,10 +8,10 @@ class QuietHoursDelayTest {
 
     @Test
     fun overnightWindow_waitsUntilItEnds() {
-        // 22:00–07:00, now 01:00 -> six hours left.
-        assertEquals(360, quietMinutesLeft(nowMinutes = 60, startStored = 22, endStored = 7, enabled = true))
+        // 22:00–07:00 stored as minutes, now 01:00 -> six hours left.
+        assertEquals(360, quietMinutesLeft(nowMinutes = 60, startStored = 1320, endStored = 420, enabled = true))
         // Just after midnight still counts as quiet (00:10).
-        assertEquals(410, quietMinutesLeft(nowMinutes = 10, startStored = 22, endStored = 7, enabled = true))
+        assertEquals(410, quietMinutesLeft(nowMinutes = 10, startStored = 1320, endStored = 420, enabled = true))
     }
 
     @Test
@@ -23,8 +23,8 @@ class QuietHoursDelayTest {
 
     @Test
     fun offOrOutside_postsNow() {
-        assertNull(quietMinutesLeft(nowMinutes = 60, startStored = 22, endStored = 7, enabled = false))
-        assertNull(quietMinutesLeft(nowMinutes = 720, startStored = 22, endStored = 7, enabled = true))
-        assertNull(quietMinutesLeft(nowMinutes = 720, startStored = 8, endStored = 8, enabled = true))
+        assertNull(quietMinutesLeft(nowMinutes = 60, startStored = 1320, endStored = 420, enabled = false))
+        assertNull(quietMinutesLeft(nowMinutes = 720, startStored = 1320, endStored = 420, enabled = true))
+        assertNull(quietMinutesLeft(nowMinutes = 720, startStored = 480, endStored = 480, enabled = true))
     }
 }
