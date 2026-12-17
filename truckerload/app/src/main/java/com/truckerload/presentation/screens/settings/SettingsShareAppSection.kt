@@ -1,6 +1,5 @@
 package com.truckerload.presentation.screens.settings
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -13,6 +12,7 @@ import com.truckerload.utils.AppStoreLinkShare
 internal fun SettingsShareAppSection() {
     val context = LocalContext.current
     val resources = LocalResources.current
+    val showMessage = LocalSettingsMessage.current
     SettingsNavRow(
         icon = AppIcons.Share,
         title = stringResource(R.string.settings_share_app_title),
@@ -20,11 +20,7 @@ internal fun SettingsShareAppSection() {
         onClick = {
             val ok = AppStoreLinkShare.share(context)
             if (!ok) {
-                Toast.makeText(
-                    context,
-                    resources.getString(R.string.settings_share_app_unavailable),
-                    Toast.LENGTH_LONG,
-                ).show()
+                showMessage(resources.getString(R.string.settings_share_app_unavailable))
             }
         },
     )

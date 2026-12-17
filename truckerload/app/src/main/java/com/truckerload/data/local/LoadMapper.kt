@@ -53,6 +53,9 @@ fun LoadEntity.toDomain(stops: List<StopEntity> = emptyList(), penalties: List<P
         originalMiles = originalMiles,
         pickupDate = pickupDate,
         rateConFileName = rateConFileName,
+        broker = broker,
+        pickupWindow = pickupWindow,
+        deliveryWindow = deliveryWindow,
     )
 
 fun Load.toEntity(): LoadEntity {
@@ -97,6 +100,9 @@ fun Load.toEntity(): LoadEntity {
         originalMiles = metrics.originalMiles,
         pickupDate = metrics.pickupDate,
         rateConFileName = metrics.rateConFileName,
+        broker = metrics.broker,
+        pickupWindow = metrics.pickupWindow,
+        deliveryWindow = metrics.deliveryWindow,
     )
 }
 

@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,10 +30,14 @@ import com.truckerload.R
 import com.truckerload.data.preferences.AuthProvider
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.data.preferences.BiometricUnlockStore
+import com.truckerload.presentation.components.AppBrandLogo
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.TruckColorPalette
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlTextButton as TextButton
@@ -49,8 +56,35 @@ fun canUseBiometricUnlock(context: Context): Boolean {
  * removing the device PIN, pattern, password, or biometrics turns app lock off.
  */
 object BiometricSession {
+    /** Same grace as iOS: a quick trip to a file picker or share sheet does not relock. */
+    const val RELOCK_GRACE_MILLIS: Long = 2 * 60 * 1000L
+
     @Volatile
     var unlockedThisProcess: Boolean = false
+
+    @Volatile
+    private var backgroundedAt: Long = 0L
+
+    private val relockCount = MutableStateFlow(0)
+
+    /** Bumps every time the app relocks after sitting in the background; the gate re-reads its state. */
+    val relocks: StateFlow<Int> = relockCount.asStateFlow()
+
+    fun onBackground(nowMillis: Long) {
+        backgroundedAt = nowMillis
+    }
+
+    fun onForeground(nowMillis: Long) {
+        val since = backgroundedAt
+        backgroundedAt = 0L
+        if (unlockedThisProcess && shouldRelock(since, nowMillis)) {
+            unlockedThisProcess = false
+            relockCount.value = relockCount.value + 1
+        }
+    }
+
+    internal fun shouldRelock(backgroundedAtMillis: Long, nowMillis: Long): Boolean =
+        backgroundedAtMillis > 0L && nowMillis - backgroundedAtMillis >= RELOCK_GRACE_MILLIS
 }
 
 /**
@@ -92,7 +126,8 @@ internal fun shouldClearAppLock(status: Int): Boolean = status == BiometricManag
  */
 @Composable
 fun BiometricUnlockGate(enabled: Boolean, onSignInWithPassword: (() -> Unit)? = null, body: @Composable () -> Unit) {
-    var unlocked by remember { mutableStateOf(BiometricSession.unlockedThisProcess) }
+    val relock by BiometricSession.relocks.collectAsState()
+    var unlocked by remember(relock) { mutableStateOf(BiometricSession.unlockedThisProcess) }
     val context = LocalContext.current
     val provider = remember(context) { AuthStore(context).authProvider() }
     var released by remember(context) { mutableStateOf(shouldClearAppLock(credentialStatus(context))) }
@@ -205,6 +240,7 @@ private fun LockedCopy(error: String?, show: Boolean, retry: () -> Unit, signIn:
         verticalArrangement = Arrangement.spacedBy(space = 16.dp),
         modifier = Modifier.padding(all = 24.dp),
     ) {
+        AppBrandLogo(size = 72.dp)
         Text(
             text = stringResource(R.string.biometric_unlock_title),
             style = MaterialTheme.typography.titleLarge,
@@ -218,8 +254,10 @@ private fun LockedCopy(error: String?, show: Boolean, retry: () -> Unit, signIn:
         error?.let {
             Text(text = it, color = tc.AccentExpense, style = MaterialTheme.typography.bodySmall)
         }
-        Button(onClick = retry) {
-            Text(stringResource(R.string.biometric_unlock_retry))
+        // GB-137 area 3 #14: full-width 56dp button; "Try again" only after a failed attempt.
+        Button(onClick = retry, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            val label = if (error == null) R.string.biometric_unlock_action else R.string.biometric_unlock_retry
+            Text(stringResource(label))
         }
         if (show) {
             TextButton(onClick = signIn) {

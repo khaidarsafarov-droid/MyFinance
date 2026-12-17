@@ -42,6 +42,7 @@ internal fun SettingsBody(
     onQuiet: () -> Unit,
     onPrivacy: () -> Unit,
     modifier: Modifier = Modifier,
+    onAbout: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsSectionHeader(stringResource(R.string.settings_section_data))
@@ -144,6 +145,13 @@ internal fun SettingsBody(
 
         SettingsSectionHeader(stringResource(R.string.settings_section_about))
         SettingsCard {
+            // GB-137 area 4 #15: same About set as iOS (feedback, guide, privacy policy and terms live there).
+            SettingsNavRow(
+                icon = AppIcons.Info,
+                title = stringResource(R.string.settings_row_about),
+                subtitle = stringResource(R.string.settings_row_about_subtitle),
+                onClick = onAbout,
+            )
             SettingsShareAppSection()
             SettingsInfoRow(
                 icon = AppIcons.Info,

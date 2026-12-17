@@ -12,9 +12,10 @@ import com.truckerload.data.preferences.UserProfileStore
 import com.truckerload.data.repository.LoadRepository
 import com.truckerload.di.UserScope
 import com.truckerload.domain.geo.CountryCatalog
-import com.truckerload.domain.social.PlaceholderProfileAbout
+import com.truckerload.domain.geo.UsStates
 import com.truckerload.domain.social.DriverProfile
 import com.truckerload.domain.social.EnhancedDriverProfile
+import com.truckerload.domain.social.PlaceholderProfileAbout
 import com.truckerload.domain.social.SocialResult
 import com.truckerload.domain.social.toLegacyProfile
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +33,7 @@ class ProfileRepositoryImpl(
 ) : ProfileRepository {
 
     override suspend fun syncIdentityFromUserProfile() {
+        migrateHomeState()
         val user = userProfileStore.profile.value ?: return
         val existing = profileDao.getProfile() ?: DriverProfileEntity()
         val loginName = user.displayName.takeIf { it.isNotBlank() && it != user.email }.orEmpty()
@@ -68,7 +70,7 @@ class ProfileRepositoryImpl(
         val nameOk = !entity?.displayName.isNullOrBlank() &&
             entity?.displayName !in setOf("Водитель", "Driver", "User")
         val phoneOk = !entity?.phoneNumber.isNullOrBlank()
-        val countryOk = CountryCatalog.byIso2(entity?.homeState) != null
+        val countryOk = UsStates.isValid(entity?.homeState)
         return !(nameOk && phoneOk && countryOk)
     }
 
@@ -78,7 +80,7 @@ class ProfileRepositoryImpl(
         val nameOk = entity.displayName.isNotBlank() &&
             entity.displayName !in setOf("Водитель", "Driver", "User")
         val phoneOk = !entity.phoneNumber.isNullOrBlank()
-        val countryOk = CountryCatalog.byIso2(entity.homeState) != null
+        val countryOk = UsStates.isValid(entity.homeState)
         if (nameOk && phoneOk && countryOk) {
             userProfileStore.setSetupComplete(true)
         }
@@ -110,7 +112,7 @@ class ProfileRepositoryImpl(
             existing.copy(
                 displayName = name,
                 phoneNumber = phone,
-                homeState = country,
+                homeState = UsStates.normalize(country),
                 truckType = truckType.trim().ifBlank { existing.truckType },
                 dateOfBirthEpochDay = dateOfBirthEpochDay ?: existing.dateOfBirthEpochDay,
                 licenseClass = licenseClass.trim().ifBlank { existing.licenseClass },
@@ -150,6 +152,17 @@ class ProfileRepositoryImpl(
         userProfileStore.setSetupComplete(true)
         SocialResult.Success(Unit)
     }.getOrElse { SocialResult.Error(socialError(appContext, R.string.social_error_save_profile, it), it) }
+
+    override suspend fun updateHomeState(code: String) {
+        val existing = profileDao.getProfile() ?: DriverProfileEntity()
+        profileDao.upsert(existing.copy(homeState = UsStates.normalize(code)))
+    }
+
+    override suspend fun migrateHomeState() {
+        val existing = profileDao.getProfile() ?: return
+        val normalized = UsStates.normalize(existing.homeState)
+        if (normalized != existing.homeState) profileDao.upsert(existing.copy(homeState = normalized))
+    }
 
     override suspend fun updateOwnName(givenName: String, familyName: String) {
         val given = givenName.trim()

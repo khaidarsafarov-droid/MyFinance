@@ -50,7 +50,7 @@ class TelegramOnboardingScreenshotTest {
     fun nameScreen() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         AuthStore.ignoreBootstrapForTests = true
-        val viewModel = FirstRunViewModel(AuthStore(context), UserProfileStore(context))
+        val viewModel = FirstRunViewModel(AuthStore(context), UserProfileStore(context), context)
         capture("onboarding_01_name.png") { FirstRunNameScreen(viewModel = viewModel) }
     }
 

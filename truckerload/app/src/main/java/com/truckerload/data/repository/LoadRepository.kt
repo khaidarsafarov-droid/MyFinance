@@ -427,6 +427,7 @@ class LoadRepository(
                 actualFinishDate = normalized.actualFinishDate,
             )
             writeCancellation(normalized)
+            with(normalized) { loadDao.updateBookingDetails(id, broker, pickupWindow, deliveryWindow) }
             stopDao.deleteByLoadId(normalized.id)
             penaltyDao.deleteByLoadId(normalized.id)
             if (normalized.stops.isNotEmpty()) {

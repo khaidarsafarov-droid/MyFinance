@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.text.format.DateFormat
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +43,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.truckerload.R
 import com.truckerload.domain.notifications.QuietHours
-import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.midnightTimePickerColors
 import com.truckerload.presentation.utils.openAppNotificationSettings
@@ -70,12 +68,13 @@ fun NotificationSettingsSection(notifyMissingWeek: Boolean, notifyMaintenance: B
             checked = notifyMaintenance,
             onCheckedChange = prefs::setNotifyMaintenance,
         )
-        TlTextButton(onClick = openNotifications) {
-            Text(
-                text = stringResource(R.string.settings_open_system_notifications),
-                color = LocalTruckColors.current.AccentPrimary,
-            )
-        }
+        // Same row grid as the switches above, not a loose text button (4#19).
+        SettingsNavRow(
+            icon = com.truckerload.presentation.icons.AppIcons.OpenInNew,
+            title = stringResource(R.string.settings_open_system_notifications),
+            subtitle = null,
+            onClick = openNotifications,
+        )
     }
 }
 
@@ -106,7 +105,7 @@ internal fun QuietHoursEditor(quietHoursEnabled: Boolean, quietHoursStart: Int, 
             QuietHoursNotificationsOffWarning(onOpen = openNotifications)
         }
         SettingsSwitchRow(
-            icon = com.truckerload.presentation.icons.AppIcons.Schedule,
+            icon = com.truckerload.presentation.icons.AppIcons.Bedtime,
             title = stringResource(R.string.settings_quiet_hours_title),
             subtitle = stringResource(R.string.settings_quiet_hours_desc),
             checked = quietHoursEnabled,
@@ -144,13 +143,14 @@ private fun QuietHoursNotificationsOffWarning(onOpen: () -> Unit) {
 private fun rememberOpenNotificationSettings(): () -> Unit {
     val context = LocalContext.current
     val failed = stringResource(R.string.settings_open_system_notifications_failed)
+    val showMessage = LocalSettingsMessage.current
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
         if (!granted || !enabled) {
             if (!openAppNotificationSettings(context)) {
-                Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+                showMessage(failed)
             }
         }
     }
@@ -161,7 +161,7 @@ private fun rememberOpenNotificationSettings(): () -> Unit {
         ) {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else if (!openAppNotificationSettings(context)) {
-            Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+            showMessage(failed)
         }
     }
 }
@@ -183,7 +183,7 @@ private fun QuietTimeRow(label: String, stored: Int, onChange: (Int) -> Unit) {
     val is24Hour = DateFormat.is24HourFormat(context)
     val locale = LocalLocale.current.platformLocale
     var showPicker by remember { mutableStateOf(false) }
-    val minutes = QuietHours.toMinutes(stored)
+    val minutes = QuietHours.normalize(stored)
     val clock = LoadAlarmTimeFormat.formatMinutes(minutes, is24Hour, locale)
     Row(
         modifier = Modifier
