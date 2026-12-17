@@ -199,7 +199,7 @@
     <string name="home_cd_search">Rechercher</string>
     <string name="home_cd_bot_active">Bot Telegram actif</string>
     <string name="home_cd_bot_inactive">Bot Telegram inactif</string>
-    <string name="connectivity_offline_banner">Hors ligne — toutes vos données sont sur ce téléphone</string>
+    <string name="connectivity_offline_banner">Hors ligne — toutes vos données sont sur cet appareil</string>
     <string name="nav_profile">Profil</string>
     <string name="nav_more">Plus</string>
     <string name="nav_profile_due_badge">Profil, %1$d entretiens à faire</string>

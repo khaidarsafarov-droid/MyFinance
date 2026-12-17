@@ -40,7 +40,9 @@ import com.truckerload.presentation.screens.expenses.periodTitle
 import com.truckerload.presentation.theme.BentoGlassScreenBackground
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.focusAfterNavigate
+import com.truckerload.presentation.utils.TabletDashboardMaxWidth
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
+import com.truckerload.presentation.utils.centeredContentWidth
 import com.truckerload.presentation.utils.useNavigationRail
 import com.truckerload.utils.AnalyticsExportShare
 
@@ -154,7 +156,9 @@ private fun AnalyticsScreenBody(
                         .focusAfterNavigate(key = "analytics", enabled = !uiState.isLoading)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = adaptiveHorizontalPadding(), vertical = 8.dp)
-                        .navigationBarsPadding(),
+                        .navigationBarsPadding()
+                        // Wide tablets: cards stay in a centered column instead of 1280 dp rows (8#8).
+                        .centeredContentWidth(TabletDashboardMaxWidth),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     var yearMenu by remember { mutableStateOf(false) }

@@ -36,6 +36,8 @@ import com.truckerload.presentation.theme.BrandPalettes
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.theme.UiDimens
+import com.truckerload.presentation.utils.TabletListMaxWidth
+import com.truckerload.presentation.utils.centeredContentWidth
 
 private const val HERO_WASH_ALPHA = 0.16f
 private const val HERO_GRID_ALPHA = 0.12f
@@ -63,7 +65,9 @@ internal fun SettingsPremiumHero(
             .fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
             .background(Brush.horizontalGradient(listOf(brand.heroStart, brand.heroEnd)))
-            .padding(bottom = 20.dp),
+            .padding(bottom = 20.dp)
+            // Gradient stays edge to edge; the copy and buttons line up with the cards below (8#7).
+            .centeredContentWidth(TabletListMaxWidth),
     ) {
         Row(
             modifier = Modifier

@@ -75,9 +75,8 @@ internal fun isRailDestinationSelected(currentRoute: String?, targetRoute: Strin
             currentRoute.startsWith("load_detail") ||
             currentRoute.startsWith("edit_load") ||
             currentRoute == Routes.ADD_LOAD
-        Routes.STATS -> currentRoute == Routes.STATS ||
-            currentRoute == Routes.ANALYTICS ||
-            currentRoute == Routes.MAP
+        // Analytics and Map have their own sidebar rows, so Stats lights up only for itself (8#12).
+        Routes.STATS -> currentRoute == Routes.STATS
         Routes.PROFILE -> currentRoute == Routes.PROFILE
         else -> currentRoute == targetRoute
     }

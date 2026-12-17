@@ -102,6 +102,8 @@ fun JournalListDetailHost(navController: NavHostController) {
                         val homeViewModel: HomeViewModel? = homeEntry?.let { hiltViewModel(it) }
                         LoadDetailScreen(
                             loadId = loadId,
+                            // Right pane of the split: the list stays on screen, so no back arrow (8#10).
+                            showBack = false,
                             onBack = {
                                 detailNavController.popBackStack(PANE_EMPTY, inclusive = false)
                             },

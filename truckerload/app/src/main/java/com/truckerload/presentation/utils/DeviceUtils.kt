@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -252,8 +253,28 @@ fun adaptiveContentPadding(base: PaddingValues): PaddingValues {
 /** Max width for single-column forms (add/edit) on tablets; keeps fields readable. */
 val TabletFormMaxWidth: Dp = 720.dp
 
-/** Max width for single-column detail pages on tablets. */
-val TabletDetailMaxWidth: Dp = 960.dp
+/** Max width for single-column detail pages on tablets; 960 dp made lines too long to read (8#16). */
+val TabletDetailMaxWidth: Dp = 800.dp
+
+/** Max width for two-column dashboards (analytics) on tablets. */
+val TabletDashboardMaxWidth: Dp = 1120.dp
+
+/**
+ * Keeps the background full-bleed but lays the children out in a centered column no wider
+ * than [maxWidth] (8#7, 8#8). Narrower screens, phones included, are unchanged.
+ */
+fun Modifier.centeredContentWidth(maxWidth: Dp): Modifier = layout { measurable, constraints ->
+    val limit = maxWidth.roundToPx()
+    if (!constraints.hasBoundedWidth || constraints.maxWidth <= limit) {
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    } else {
+        val narrow = constraints.copy(minWidth = minOf(constraints.minWidth, limit), maxWidth = limit)
+        val inner = measurable.measure(narrow)
+        val width = constraints.maxWidth
+        layout(width, inner.height) { inner.place((width - inner.width) / 2, 0) }
+    }
+}
 
 /**
  * Centers a phone-style single-column screen on tablets so forms and detail pages

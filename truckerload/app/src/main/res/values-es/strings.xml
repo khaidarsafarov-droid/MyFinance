@@ -198,7 +198,7 @@
     <string name="home_cd_search">Buscar</string>
     <string name="home_cd_bot_active">Bot de Telegram activo</string>
     <string name="home_cd_bot_inactive">Bot de Telegram inactivo</string>
-    <string name="connectivity_offline_banner">Sin conexión: todos tus datos están en este teléfono</string>
+    <string name="connectivity_offline_banner">Sin conexión: todos tus datos están en este dispositivo</string>
     <string name="nav_profile">Perfil</string>
     <string name="nav_more">Más</string>
     <string name="nav_profile_due_badge">Perfil, %1$d mantenimientos vencidos</string>
