@@ -197,7 +197,8 @@ interface LoadDao {
             disputeAmount = :disputeAmount,
             disputeApplyToLoad = :disputeApplyToLoad,
             disputeAmountApplied = :disputeAmountApplied,
-            actualFinishDate = :actualFinishDate
+            actualFinishDate = :actualFinishDate,
+            equipmentType = :equipmentType
         WHERE id = :loadId
         """
     )
@@ -231,6 +232,7 @@ interface LoadDao {
         disputeApplyToLoad: Boolean,
         disputeAmountApplied: Boolean,
         actualFinishDate: String?,
+        equipmentType: String?,
     )
 
     /**

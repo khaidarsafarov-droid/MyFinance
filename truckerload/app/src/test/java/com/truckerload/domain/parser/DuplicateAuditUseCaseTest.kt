@@ -170,6 +170,57 @@ class DuplicateAuditUseCaseTest {
         zip = if (type == StopType.PU) "12533" else "27529",
     )
 
+    @Test
+    fun `manual diesel entries without raw text are not treated as duplicates`() {
+        val first = diesel(id = 1, rawText = "", fillDate = "2026-06-10", gallons = 100.0)
+        val second = diesel(id = 2, rawText = "", fillDate = "2026-06-10", gallons = 100.0)
+
+        val deleted = useCase.findDuplicateDieselIds(listOf(first, second))
+
+        assertTrue(deleted.isEmpty())
+    }
+
+    @Test
+    fun `diesel receipts with different date or gallons are kept`() {
+        val first = diesel(id = 1, rawText = "pilot receipt", fillDate = "2026-06-10", gallons = 100.0)
+        val diffDate = diesel(id = 2, rawText = "pilot receipt", fillDate = "2026-06-11", gallons = 100.0)
+        val diffGallons = diesel(id = 3, rawText = "pilot receipt", fillDate = "2026-06-10", gallons = 105.0)
+        val exactDup = diesel(
+            id = 4,
+            rawText = "pilot receipt",
+            fillDate = "2026-06-10",
+            gallons = 100.0,
+            addedAt = 200L,
+        )
+
+        val deleted = useCase.findDuplicateDieselIds(listOf(first, diffDate, diffGallons, exactDup))
+
+        assertEquals(setOf(1), deleted)
+    }
+
+    private fun diesel(
+        id: Int,
+        rawText: String,
+        fillDate: String,
+        gallons: Double?,
+        addedAt: Long = 100L,
+    ) = com.truckerload.domain.model.Diesel(
+        id = id,
+        weekNumber = 24,
+        year = 2026,
+        weekLabel = "W24",
+        weekStartDate = "2026-06-09",
+        weekEndDate = "2026-06-15",
+        totalAmount = Money.fromDollars(400.0),
+        gallons = gallons,
+        pricePerGallon = null,
+        location = "Pilot",
+        rawExtractedText = rawText,
+        sourceFileName = null,
+        addedAt = addedAt,
+        fillDate = fillDate,
+    )
+
     private fun paycheck(id: Int, addedAt: Long) =
         com.truckerload.domain.model.Paycheck(
             id = id,

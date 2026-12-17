@@ -100,6 +100,15 @@ internal class ShareOnceStore(context: Context) {
             putString(KEY_DONE, next.joinToString("\n"))
             remove(KEY_PICKER)
             remove(KEY_PICKER_KEY)
+            remove(KEY_PICKER_SELECTED)
+        }
+    }
+
+    fun clearPicker() {
+        prefs.edit {
+            remove(KEY_PICKER)
+            remove(KEY_PICKER_KEY)
+            remove(KEY_PICKER_SELECTED)
         }
     }
 

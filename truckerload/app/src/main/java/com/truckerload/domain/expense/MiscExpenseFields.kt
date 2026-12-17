@@ -20,10 +20,7 @@ object MiscExpenseFields {
     /** Amount > 0 and <= 999,999.99; `.` or `,` as the decimal mark. */
     @Suppress("ReturnCount")
     fun parseAmount(raw: String): Double? {
-        val normalized = raw.trim().removePrefix("$").let { text ->
-            if (text.count { it == ',' } == 1 && !text.contains('.')) text.replace(',', '.') else text
-        }
-        val value = DecimalInput.parse(normalized) ?: return null
+        val value = DecimalInput.parse(raw) ?: return null
         if (value <= 0.0) return null
         if (Math.round(value * CENTS) > MAX_AMOUNT_CENTS) return null
         return value

@@ -425,6 +425,7 @@ class LoadRepository(
                 disputeApplyToLoad = normalized.disputeApplyToLoad,
                 disputeAmountApplied = normalized.disputeAmountApplied,
                 actualFinishDate = normalized.actualFinishDate,
+                equipmentType = normalized.equipmentType?.name,
             )
             writeCancellation(normalized)
             with(normalized) { loadDao.updateBookingDetails(id, broker, pickupWindow, deliveryWindow) }

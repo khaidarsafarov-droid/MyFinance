@@ -256,6 +256,7 @@ class AddLoadViewModel @Inject constructor(
         rememberRaw(prepared.text)
         val fallbackDate = _uiState.value.manual.date.ifBlank { todayIso() }
         val fields = ManualLoadFields.fromDraft(prepared.draft, fallbackDate)
+            .copy(booking = BookingText.fromReview(prepared.review))
         _uiState.update {
             it.copy(
                 rawText = prepared.text,

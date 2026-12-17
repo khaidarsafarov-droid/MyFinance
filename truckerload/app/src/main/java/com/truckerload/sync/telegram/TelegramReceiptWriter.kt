@@ -25,7 +25,7 @@ class TelegramReceiptWriter(
     ): String {
         val ingest = TelegramJournalIngest(paycheckRepository, dieselRepository)
         return when (kind) {
-            ReceiptKind.PAYCHECK -> savePaycheck(preview, ingest, prefs, chatId)
+            ReceiptKind.PAYCHECK -> savePaycheck(preview, ingest, chatId)
             ReceiptKind.DIESEL, ReceiptKind.DEF -> {
                 val reply = saveFuel(kind, preview, ingest, prefs)
                 discardPaycheckFile(preview)
@@ -41,7 +41,6 @@ class TelegramReceiptWriter(
     private suspend fun savePaycheck(
         preview: ReceiptPreview,
         ingest: TelegramJournalIngest,
-        prefs: SharedPreferences,
         chatId: String,
     ): String {
         val amount = preview.amount ?: run {
@@ -70,7 +69,10 @@ class TelegramReceiptWriter(
                     chatId = chatId,
                     weekNumber = outcome.weekNumber,
                     pending = PendingPaycheck.fromPreview(preview, amount),
-                    prefs = prefs,
+                    prefs = context.getSharedPreferences(
+                        "telegram_replace_confirm",
+                        Context.MODE_PRIVATE,
+                    ),
                 )
                 ""
             }

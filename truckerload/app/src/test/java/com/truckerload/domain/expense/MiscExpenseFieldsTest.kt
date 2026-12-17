@@ -16,6 +16,8 @@ class MiscExpenseFieldsTest {
     @Test
     fun parseAmount_acceptsCommaAndDollar() {
         assertEquals(25.5, MiscExpenseFields.parseAmount("25,50")!!, 0.001)
+        assertEquals(1200.0, MiscExpenseFields.parseAmount("1,200")!!, 0.001)
+        assertEquals(1200.0, MiscExpenseFields.parseAmount("$1,200")!!, 0.001)
         assertEquals(80.0, MiscExpenseFields.parseAmount("$ 80")!!, 0.001)
         assertNull(MiscExpenseFields.parseAmount("0"))
         assertNull(MiscExpenseFields.parseAmount("abc"))

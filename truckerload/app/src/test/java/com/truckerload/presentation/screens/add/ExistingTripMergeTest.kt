@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.add
 
+import com.truckerload.domain.model.EquipmentType
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.model.Stop
 import com.truckerload.domain.model.StopType
@@ -35,6 +36,26 @@ class ExistingTripMergeTest {
         assertEquals("2026-06-12", merged.actualFinishDate)
         assertEquals(true, merged.isDispute)
         assertEquals("row-1", merged.stops.single().loadId)
+    }
+
+    @Test
+    fun updatePreservesBookingEquipmentAndDeadheadWhenIncomingOmitsThem() {
+        val existing = load(id = "row-1", finish = null, dispute = false).copy(
+            broker = "TQL",
+            pickupWindow = "08:00-10:00",
+            deliveryWindow = "14:00-16:00",
+            equipmentType = EquipmentType.REEFER,
+            deadheadMiles = 45.0,
+        )
+        val incoming = load(id = "draft", finish = null, dispute = false)
+
+        val merged = mergeExistingTripLoad(existing, incoming)
+
+        assertEquals("TQL", merged.broker)
+        assertEquals("08:00-10:00", merged.pickupWindow)
+        assertEquals("14:00-16:00", merged.deliveryWindow)
+        assertEquals(EquipmentType.REEFER, merged.equipmentType)
+        assertEquals(45.0, merged.deadheadMiles, 0.01)
     }
 
     @Test

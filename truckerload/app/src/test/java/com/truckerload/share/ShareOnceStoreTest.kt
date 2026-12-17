@@ -38,5 +38,9 @@ class ShareOnceStoreTest {
         assertEquals("fuel.xlsx", store.picker("share-2")?.first?.single()?.displayName)
         store.markDone("share-2")
         assertNull(store.picker("share-2"))
+        store.savePicker("share-3", listOf(file), null)
+        store.clearPicker()
+        assertNull(store.picker("share-3"))
+        assertFalse(store.isDone("share-3"))
     }
 }

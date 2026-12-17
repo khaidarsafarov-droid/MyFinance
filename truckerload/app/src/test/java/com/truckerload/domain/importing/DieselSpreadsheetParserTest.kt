@@ -396,4 +396,11 @@ class DieselSpreadsheetParserTest {
         assertEquals(2, result.fills.size)
         assertNull(result.fills[0].productLabel)
     }
+
+    @Test
+    fun parseDateCell_supportsYearFirstSlashAndDotDates() {
+        assertEquals("2026-08-17", DieselSpreadsheetParser.parseDateCell("2026/08/17"))
+        assertEquals("2026-08-17", DieselSpreadsheetParser.parseDateCell("2026.08.17"))
+        assertEquals("2026-08-17", DieselSpreadsheetParser.parseDateCell("08/17/2026"))
+    }
 }

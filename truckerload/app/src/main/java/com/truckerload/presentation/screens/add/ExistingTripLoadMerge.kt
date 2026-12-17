@@ -18,5 +18,11 @@ internal fun mergeExistingTripLoad(existing: Load, incoming: Load): Load = incom
     disputeApplyToLoad = existing.disputeApplyToLoad,
     disputeAmountApplied = existing.disputeAmountApplied,
     penalties = existing.penalties,
+    broker = incoming.broker?.takeIf { it.isNotBlank() } ?: existing.broker,
+    pickupWindow = incoming.pickupWindow?.takeIf { it.isNotBlank() } ?: existing.pickupWindow,
+    deliveryWindow = incoming.deliveryWindow?.takeIf { it.isNotBlank() } ?: existing.deliveryWindow,
+    equipmentType = incoming.equipmentType ?: existing.equipmentType,
+    deadheadMiles = if (incoming.deadheadMiles > 0.0) incoming.deadheadMiles else existing.deadheadMiles,
+    pickupDate = incoming.pickupDate ?: existing.pickupDate,
     stops = incoming.stops.map { stop -> stop.copy(loadId = existing.id) },
 )
