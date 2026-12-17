@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.auth
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -26,8 +28,11 @@ import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.components.TlOutlinedButton
+import com.truckerload.presentation.premium.PaywallLegalLinks
 import com.truckerload.presentation.premium.PremiumOfferUiState
 import com.truckerload.presentation.premium.PremiumPurchaseButton
+import com.truckerload.presentation.premium.PremiumRestoreButton
+import com.truckerload.presentation.premium.premiumTermsText
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.premium.rememberPremiumPlan
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -77,7 +82,8 @@ private fun PremiumStepBody(quote: PremiumOfferQuote?, failed: Boolean, onRetry:
         style = MaterialTheme.typography.bodyMedium,
         color = tc.TextPrimary,
     )
-    PremiumPlanToggle(quote = quote, selected = plan, onSelect = { plan = it })
+    val failed = status == TelegramPremiumLoad.FAILED
+    PlanToggle(quote = quote, failed = failed, plan = plan, pick = { plan = it })
     PremiumCta(status = status, offer = offer, plan = plan, retry = onRetry)
     TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.telegram_onboarding_later), color = tc.TextSecondary)
@@ -90,20 +96,22 @@ private fun PremiumStepBody(quote: PremiumOfferQuote?, failed: Boolean, onRetry:
 }
 
 @Composable
-private fun PremiumPlanToggle(quote: PremiumOfferQuote?, selected: PremiumPlan, onSelect: (PremiumPlan) -> Unit) {
+private fun PlanToggle(quote: PremiumOfferQuote?, failed: Boolean, plan: PremiumPlan, pick: (PremiumPlan) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(space = 8.dp)) {
         PremiumPlanCard(
             plan = PremiumPlan.MONTHLY,
             quote = quote,
-            selected = selected == PremiumPlan.MONTHLY,
-            onClick = { onSelect(PremiumPlan.MONTHLY) },
+            failed = failed,
+            selected = plan == PremiumPlan.MONTHLY,
+            onClick = { pick(PremiumPlan.MONTHLY) },
             modifier = Modifier.weight(1f),
         )
         PremiumPlanCard(
             plan = PremiumPlan.YEARLY,
             quote = quote,
-            selected = selected == PremiumPlan.YEARLY,
-            onClick = { onSelect(PremiumPlan.YEARLY) },
+            failed = failed,
+            selected = plan == PremiumPlan.YEARLY,
+            onClick = { pick(PremiumPlan.YEARLY) },
             modifier = Modifier.weight(1f),
         )
     }
@@ -113,6 +121,7 @@ private fun PremiumPlanToggle(quote: PremiumOfferQuote?, selected: PremiumPlan, 
 private fun PremiumPlanCard(
     plan: PremiumPlan,
     quote: PremiumOfferQuote?,
+    failed: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -121,7 +130,8 @@ private fun PremiumPlanCard(
     val price = if (playPrice != null) {
         stringResource(TelegramOnboardingFlow.priceWithPeriodRes(plan), playPrice)
     } else {
-        stringResource(R.string.premium_price_loading)
+        // GB-137 area 3 #10: after a Play error the cards stop saying "Loading" next to Retry.
+        stringResource(if (failed) R.string.premium_price_unavailable else R.string.premium_price_loading)
     }
     val trial = TelegramOnboardingFlow.trialDays(quote?.plan(plan))
     val savings = savingsLabel(plan, quote, catalog = false)
@@ -173,7 +183,10 @@ private fun savingsLabel(plan: PremiumPlan, quote: PremiumOfferQuote?, catalog: 
 private fun PremiumCta(status: TelegramPremiumLoad, offer: PremiumOfferUiState, plan: PremiumPlan, retry: () -> Unit) {
     when (status) {
         TelegramPremiumLoad.LOADING -> {
-            CircularProgressIndicator(color = LocalBrandPalette.current.primary)
+            // GB-137 area 3 #16: centred under the plan cards instead of hugging the left edge.
+            Box(modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = LocalBrandPalette.current.primary)
+            }
         }
 
         TelegramPremiumLoad.FAILED -> {
@@ -190,14 +203,22 @@ private fun PremiumCta(status: TelegramPremiumLoad, offer: PremiumOfferUiState, 
         }
 
         TelegramPremiumLoad.READY -> {
+            // GB-137 area 6 #2: Play subscription rules. The CTA shows the real trial/price, with the
+            // auto-renew terms, Terms and Privacy, and Restore on the same screen as the buy button.
             PremiumPurchaseButton(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 offer = offer,
                 plan = plan,
-                label = stringResource(R.string.p0_01_premium_subscribe),
+            )
+            Text(
+                text = premiumTermsText(plan, offer),
+                style = MaterialTheme.typography.labelSmall,
+                color = LocalTruckColors.current.TextSecondary,
             )
         }
     }
+    PaywallLegalLinks()
+    PremiumRestoreButton()
 }
 
 private fun playOffer(quote: PremiumOfferQuote?): PremiumOfferUiState = PremiumOfferUiState().also {

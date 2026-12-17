@@ -117,7 +117,8 @@ internal fun TelegramPairingPrompt(
 ) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
-    code?.let { pairingCode ->
+    // GB-137 area 3 #11: offline, the hint must not point at a Start button that is not there.
+    code?.takeIf { lookup != BotLookup.FAILED }?.let { pairingCode ->
         Text(
             text = stringResource(R.string.settings_telegram_pair_hint, pairingCode),
             style = MaterialTheme.typography.bodySmall,
@@ -147,7 +148,7 @@ internal fun TelegramPairingPrompt(
             )
             OutlinedButton(
                 onClick = onRetry,
-                modifier = Modifier.fillMaxWidth().height(44.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
             ) {
                 Text(stringResource(R.string.empty_retry))
             }

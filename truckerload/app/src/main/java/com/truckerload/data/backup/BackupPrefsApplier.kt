@@ -10,12 +10,13 @@ import com.truckerload.data.preferences.RateMapPrefsStore
 import com.truckerload.data.preferences.RpmThresholdsStore
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.WeeklyProfitGoalStore
+import com.truckerload.data.repository.WeekStartRebind
 import com.truckerload.domain.model.EquipmentType
+import com.truckerload.domain.notifications.QuietHours
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.DistanceUnit
 import com.truckerload.domain.units.DistanceUnitPolicy
 import com.truckerload.domain.week.WeekStartDay
-import com.truckerload.data.repository.WeekStartRebind
 import com.truckerload.domain.week.WeekStartRuntime
 import com.truckerload.utils.AppLanguageManager
 
@@ -48,8 +49,9 @@ object BackupPrefsApplier {
         settings.parserAutoUpdate?.let { store.saveParserAutoUpdate(it) }
         settings.parserPriceThresholdPercent?.let { store.saveParserPriceThreshold(it) }
         settings.quietHoursEnabled?.let { store.saveQuietHoursEnabled(it) }
-        settings.quietHoursStart?.let { store.saveQuietHoursStart(it) }
-        settings.quietHoursEnd?.let { store.saveQuietHoursEnd(it) }
+        // Backups from iOS carry clock hours (0..23); Android backups carry minutes.
+        settings.quietHoursStart?.let { store.saveQuietHoursStart(QuietHours.fromLegacyStorage(it)) }
+        settings.quietHoursEnd?.let { store.saveQuietHoursEnd(QuietHours.fromLegacyStorage(it)) }
         settings.notifyMissingWeek?.let { store.saveNotifyMissingWeek(it) }
         settings.notifyMaintenance?.let { store.saveNotifyMaintenance(it) }
         settings.lastEquipmentType?.let { name ->

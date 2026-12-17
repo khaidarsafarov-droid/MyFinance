@@ -1,6 +1,5 @@
 package com.truckerload.presentation.screens.settings
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -37,7 +35,6 @@ import com.truckerload.presentation.components.TlButton as Button
 @Composable
 internal fun SettingsRpmForm(modifier: Modifier = Modifier) {
     val store: RpmThresholdsViewModel = hiltViewModel()
-    val context = LocalContext.current
     val resources = LocalResources.current
     val semantic = LocalSemanticColors.current
     val thresholds by store.thresholds.collectAsStateWithLifecycle()
@@ -48,6 +45,8 @@ internal fun SettingsRpmForm(modifier: Modifier = Modifier) {
         mutableStateOf(rateFieldText(thresholds.targetProfit))
     }
     var error by remember { mutableStateOf<String?>(null) }
+    // Inline "Saved" instead of a Toast: this form lives in a sheet above the snackbar (4#16).
+    var saved by remember { mutableStateOf(false) }
     val fieldColors = AppTextFieldDefaults.outlined()
 
     Column(
@@ -69,6 +68,7 @@ internal fun SettingsRpmForm(modifier: Modifier = Modifier) {
                 onValueChange = {
                     minInput = it
                     error = null
+                    saved = false
                 },
                 label = {
                     Text(
@@ -92,6 +92,7 @@ internal fun SettingsRpmForm(modifier: Modifier = Modifier) {
                 onValueChange = {
                     targetInput = it
                     error = null
+                    saved = false
                 },
                 label = {
                     Text(
@@ -109,6 +110,13 @@ internal fun SettingsRpmForm(modifier: Modifier = Modifier) {
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 colors = fieldColors,
+            )
+        }
+        if (saved && error == null) {
+            Text(
+                text = stringResource(R.string.settings_saved_toast),
+                color = semantic.success,
+                style = MaterialTheme.typography.bodySmall,
             )
         }
         error?.let { err ->
@@ -130,11 +138,7 @@ internal fun SettingsRpmForm(modifier: Modifier = Modifier) {
                     else -> store.save(storedRate(min), storedRate(target))
                         .onSuccess {
                             error = null
-                            Toast.makeText(
-                                context,
-                                resources.getString(R.string.settings_saved_toast),
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            saved = true
                         }
                         .onFailure { error = it.message }
                 }

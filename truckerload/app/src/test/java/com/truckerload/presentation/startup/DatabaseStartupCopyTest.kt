@@ -42,7 +42,7 @@ class DatabaseStartupCopyTest {
     }
 
     private fun mentionsRetry(text: String): Boolean {
-        val needles = listOf("Retry", "Try again", "Повторить", "Reintentar", "Réessayer")
+        val needles = listOf("Retry", "Try again", "Повторить", "Reintentar", "Intentar de nuevo", "Réessayer")
         return needles.any { text.contains(it, ignoreCase = true) }
     }
 

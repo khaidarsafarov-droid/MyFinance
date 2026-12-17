@@ -76,4 +76,10 @@ data class LoadEntity(
     val pickupDate: String? = null,
     /** Rate confirmation file name in the scans folder; null = none attached. */
     val rateConFileName: String? = null,
+    /** Broker or shipper name (v52). */
+    val broker: String? = null,
+    /** Pickup appointment "HH:mm" or window "HH:mm-HH:mm" (v52). */
+    val pickupWindow: String? = null,
+    /** Delivery appointment "HH:mm" or window "HH:mm-HH:mm" (v52). */
+    val deliveryWindow: String? = null,
 )

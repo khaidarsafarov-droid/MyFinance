@@ -79,21 +79,7 @@ class RegistrationService(
                 phone = phoneNumber?.takeIf { it.isNotBlank() } ?: existing?.phone,
             ),
         )
-        val pro = professional.getOwn(userId)
-        professional.upsertOwn(
-            (pro ?: DriverProfessionalProfile(
-                userId = userId,
-                role = role,
-                companyName = null,
-                cdlNumber = null,
-                cdlDocumentUrl = null,
-                vehicleType = "",
-                primaryRegion = "",
-                dispatcherUserId = null,
-                skipped = false,
-                updatedAt = now,
-            )).copy(role = role, updatedAt = now),
-        )
+        saveRole(role, now)
         val current = userProfileStore.profile.value
         val parts = name.split(" ", limit = 2)
         userProfileStore.saveProfile(
@@ -119,4 +105,28 @@ class RegistrationService(
         return Result.success(Unit)
     }
 
+    /** GB-137 area 3 #17: an old sign-up that never finished is completed without a screen. */
+    suspend fun completeLegacySilently() {
+        if (professional.getOwn(userId) == null) saveRole(DriverRole.OWNER_OPERATOR, nowMillis())
+        userProfileStore.setSetupComplete(true)
+        progressStore.save(progress().copy(credentialsComplete = true, basicComplete = true))
+    }
+
+    private suspend fun saveRole(role: DriverRole, now: Long) {
+        val pro = professional.getOwn(userId)
+        professional.upsertOwn(
+            (pro ?: DriverProfessionalProfile(
+                userId = userId,
+                role = role,
+                companyName = null,
+                cdlNumber = null,
+                cdlDocumentUrl = null,
+                vehicleType = "",
+                primaryRegion = "",
+                dispatcherUserId = null,
+                skipped = false,
+                updatedAt = now,
+            )).copy(role = role, updatedAt = now),
+        )
+    }
 }

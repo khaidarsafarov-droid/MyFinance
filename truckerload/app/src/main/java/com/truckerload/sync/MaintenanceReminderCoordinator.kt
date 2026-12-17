@@ -152,8 +152,8 @@ object MaintenanceReminderCoordinator {
         val quiet = runBlocking {
             QuietWindow(
                 enabled = settings.getQuietHoursEnabledOnce(),
-                startHour = settings.getQuietHoursStartOnce(),
-                endHour = settings.getQuietHoursEndOnce(),
+                startMinutes = settings.getQuietHoursStartOnce(),
+                endMinutes = settings.getQuietHoursEndOnce(),
             )
         }
         val store = MaintenanceAlarmStore(app)

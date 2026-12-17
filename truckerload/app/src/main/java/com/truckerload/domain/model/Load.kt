@@ -57,6 +57,12 @@ data class Load(
     val pickupDate: String? = null,
     /** Rate confirmation file name; null = none. */
     val rateConFileName: String? = null,
+    /** Broker or shipper name; null = not entered (GB-137 area 1 #12). */
+    val broker: String? = null,
+    /** Pickup appointment "HH:mm" or window "HH:mm-HH:mm"; null = not entered. */
+    val pickupWindow: String? = null,
+    /** Delivery appointment "HH:mm" or window "HH:mm-HH:mm"; null = not entered. */
+    val deliveryWindow: String? = null,
 ) {
     val isActiveDispute: Boolean get() = isDispute && !disputeCompleted
     val hadDispute: Boolean get() = isDispute && disputeCompleted

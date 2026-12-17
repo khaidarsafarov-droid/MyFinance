@@ -3,6 +3,7 @@ package com.truckerload.presentation.screens.social
 import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.presentation.components.RpmTier
 import com.truckerload.presentation.components.rpmTier
+import com.truckerload.presentation.screens.settings.SettingsPremiumState
 import java.util.Locale
 
 enum class ProfileRpmChip {
@@ -55,7 +56,12 @@ object ProfileHeroState {
         if (!offerLoaded) return ProfilePremiumModel(ProfilePremiumPhase.UNKNOWN, null)
         val price = quote?.formattedPrice?.takeIf { it.isNotBlank() }
             ?: return ProfilePremiumModel(ProfilePremiumPhase.UNKNOWN, null)
-        val phase = if (quote.includesFreeMonth) ProfilePremiumPhase.FREE_MONTH else ProfilePremiumPhase.PAID
+        // Same trial rule as Settings: free-month flag or a Play trial period (4#16).
+        val phase = if (SettingsPremiumState.hasStoreTrial(quote)) {
+            ProfilePremiumPhase.FREE_MONTH
+        } else {
+            ProfilePremiumPhase.PAID
+        }
         return ProfilePremiumModel(phase, price)
     }
 

@@ -279,9 +279,10 @@ class AccountantWorkbookBuilderTest {
         )
         assertTrue(rows[0].all { it.type == "String" && it.style == null })
         val metrics = input.loads.single().withRouteMetrics()
-        val miles = metrics.totalMiles
+        val miles = metrics.totalMiles + metrics.deadheadMiles.coerceAtLeast(0.0)
         val rpm = metrics.totalRate.cents / 100.0 / miles
         val days = PerDiemCalculator.uniqueOnDutyDates(input.loads, input.year).size
+        assertEquals("ИТОГО", rows.last()[0].value)
         assertEquals(
             listOf(
                 date("2026-06-01"),
