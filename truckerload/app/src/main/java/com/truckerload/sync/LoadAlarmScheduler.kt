@@ -92,7 +92,10 @@ object LoadAlarmScheduler {
     private fun retainRearm(app: Context, entry: LoadAlarmStore.Entry, now: Long): LoadAlarmStore.Entry? {
         val valid = LoadAlarmPlanner.isValidAlarmTime(entry.triggerAtMillis, entry.pickupMillis, now)
         if (!valid) return null
-        arm(app, entry)
+        // GB-137 area 7 #16: if exact alarms were revoked, keep the row so the grant broadcast re-arms it.
+        if (arm(app, entry) != ArmResult.ARMED) {
+            Log.w(TAG, "pickup alarm " + entry.loadId + " not re-armed (exact alarms unavailable); kept for retry")
+        }
         return entry
     }
 

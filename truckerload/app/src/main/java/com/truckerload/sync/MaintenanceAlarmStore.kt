@@ -1,8 +1,10 @@
 package com.truckerload.sync
 
 import android.content.Context
+import androidx.core.content.edit
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.FireState
 import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.Occurrence
+import com.truckerload.domain.maintenance.MaintenanceReminderPlanner.QuietWindow
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -42,6 +44,34 @@ class MaintenanceAlarmStore(context: Context) {
             user.optJSONArray("alarms")?.toAlarms()?.forEach { out += userId to it }
         }
         return out
+    }
+
+    /**
+     * GB-137 area 7 #16: quiet hours copied on every sync, so a Snooze tapped before the first
+     * unlock (Direct Boot) still respects them. Empty (disabled) window until the first sync.
+     */
+    fun readQuietWindow(): QuietWindow {
+        val quiet = root().optJSONObject(KEY_QUIET) ?: return QuietWindow()
+        val default = QuietWindow()
+        return QuietWindow(
+            enabled = quiet.optBoolean("enabled", default.enabled),
+            startMinutes = quiet.optInt("startMinutes", default.startMinutes),
+            endMinutes = quiet.optInt("endMinutes", default.endMinutes),
+        )
+    }
+
+    fun writeQuietWindow(quiet: QuietWindow) {
+        val root = root()
+        val current = root.optJSONObject(KEY_QUIET)
+        if (current != null && readQuietWindow() == quiet) return
+        root.put(
+            KEY_QUIET,
+            JSONObject()
+                .put("enabled", quiet.enabled)
+                .put("startMinutes", quiet.startMinutes)
+                .put("endMinutes", quiet.endMinutes),
+        )
+        prefs.edit { putString(KEY_ROOT, root.toString()) }
     }
 
     fun isFlagSet(key: String): Boolean = prefs.getBoolean(key, false)
@@ -160,5 +190,6 @@ class MaintenanceAlarmStore(context: Context) {
         const val FLAG_BATTERY_PROMPT = "battery_prompt_shown"
         const val FLAG_NOTIF_ASKED = "notification_permission_asked"
         private const val KEY_ROOT = "root"
+        private const val KEY_QUIET = "quiet_window"
     }
 }

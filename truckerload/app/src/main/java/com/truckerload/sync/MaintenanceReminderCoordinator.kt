@@ -157,6 +157,7 @@ object MaintenanceReminderCoordinator {
             )
         }
         val store = MaintenanceAlarmStore(app)
+        store.writeQuietWindow(quiet)
         val saved = store.read(userId)
         if (!notificationsOn) {
             cancelAlarms(app, userId, saved.alarms)
@@ -299,7 +300,7 @@ object MaintenanceReminderCoordinator {
             state,
             System.currentTimeMillis(),
             zone,
-            QuietWindow(),
+            store.readQuietWindow(),
         )
         val until = snoozed.snoozeUntilMillis ?: return
         val previous = saved.alarms.find { it.taskId == taskId }
