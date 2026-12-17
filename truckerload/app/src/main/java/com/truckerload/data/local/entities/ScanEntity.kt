@@ -29,6 +29,8 @@ data class ScanEntity(
     /** What this scan is attached to: load, diesel, paycheck, maintenance or expense. Null = unlinked. */
     val linkedEntityType: String? = null,
     val linkedEntityId: String? = null,
+    /** Document type: BOL, RATE_CON, LUMPER, SCALE, RECEIPT or OTHER (2#7). Null = not tagged. */
+    val docTag: String? = null,
 ) {
     companion object {
         const val CLOUD_LOCAL = "LOCAL"

@@ -8,6 +8,7 @@ import com.truckerload.data.local.entities.ScanEntity
 import com.truckerload.domain.finance.ExpenseCategory
 import com.truckerload.domain.finance.FinanceDates
 import com.truckerload.domain.finance.ReimbStatus
+import com.truckerload.domain.model.DocTag
 import java.time.ZoneId
 
 /**
@@ -109,6 +110,8 @@ data class BackupPhoto(
     val zipCode: String = "",
     val timestamp: Long = 0,
     val loadId: String? = null,
+    /** Null in backups made before document tags (2#7). */
+    val docTag: String? = null,
 ) {
     fun toEntity(loadIdOverride: String? = loadId) = PhotoEntity(
         id = id,
@@ -121,6 +124,7 @@ data class BackupPhoto(
         zipCode = zipCode,
         timestamp = timestamp,
         loadId = loadIdOverride,
+        docTag = DocTag.normalize(docTag),
     )
 
     companion object {
@@ -135,6 +139,7 @@ data class BackupPhoto(
             zipCode = row.zipCode,
             timestamp = row.timestamp,
             loadId = row.loadId,
+            docTag = row.docTag,
         )
     }
 }
@@ -153,6 +158,8 @@ data class BackupScan(
     /** Null in backups that predate scan links. */
     val linkedEntityType: String? = null,
     val linkedEntityId: String? = null,
+    /** Null in backups made before document tags (2#7). */
+    val docTag: String? = null,
 ) {
     fun toEntity(loadIdOverride: String? = loadId) = ScanEntity(
         id = id,
@@ -166,6 +173,7 @@ data class BackupScan(
         category = category,
         linkedEntityType = linkedEntityType,
         linkedEntityId = linkedEntityId,
+        docTag = DocTag.normalize(docTag),
     )
 
     companion object {
@@ -181,6 +189,7 @@ data class BackupScan(
             category = row.category,
             linkedEntityType = row.linkedEntityType,
             linkedEntityId = row.linkedEntityId,
+            docTag = row.docTag,
         )
     }
 }

@@ -79,6 +79,7 @@ val ALL_ROOM_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_49_50,
     MIGRATION_50_51,
     MIGRATION_51_52,
+    MIGRATION_52_53,
 )
 
 /** Forward path from the first supported schema (v6) to current. */
