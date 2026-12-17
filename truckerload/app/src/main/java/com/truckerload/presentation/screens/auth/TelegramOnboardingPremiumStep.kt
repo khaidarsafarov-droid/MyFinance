@@ -37,6 +37,7 @@ import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.premium.rememberPremiumPlan
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
@@ -49,7 +50,11 @@ internal fun TelegramOnboardingPremiumStep(onLater: () -> Unit) {
         failed = false
         quote = null
         val loaded = withTimeoutOrNull(TelegramOnboardingFlow.PLAY_PRICE_TIMEOUT_MS) {
-            runCatching { access.loadOffer() }.getOrNull()
+            // GB-137 area 6 #13: never swallow cancellation, so leaving the step does not mark the price as failed.
+            val result = runCatching { access.loadOffer() }
+            val error = result.exceptionOrNull()
+            if (error is CancellationException) throw error
+            result.getOrNull()
         }
         if (TelegramOnboardingFlow.hasPlayPrice(loaded)) {
             quote = loaded
