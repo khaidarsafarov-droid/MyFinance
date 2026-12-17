@@ -56,8 +56,8 @@ import com.truckerload.R
 import com.truckerload.data.preferences.RpmThresholds
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.model.Load
-import com.truckerload.presentation.components.LocalJournalSplitList
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
+import com.truckerload.presentation.components.LocalJournalSplitList
 import com.truckerload.presentation.components.OneUiLargeTitleHeader
 import com.truckerload.presentation.components.StatsCardSkeleton
 import com.truckerload.presentation.components.rememberLoadCards
