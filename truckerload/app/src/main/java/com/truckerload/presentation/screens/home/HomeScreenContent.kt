@@ -57,6 +57,7 @@ import com.truckerload.data.preferences.RpmThresholds
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.model.Load
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
+import com.truckerload.presentation.components.LocalJournalSplitList
 import com.truckerload.presentation.components.OneUiLargeTitleHeader
 import com.truckerload.presentation.components.StatsCardSkeleton
 import com.truckerload.presentation.components.rememberLoadCards
@@ -165,7 +166,9 @@ internal fun HomeScreenContent(
         )
     }
 
-    if (tabletChrome) {
+    // 8#11: in the two-pane split the list pane shows the full journal list, not the reduced dashboard.
+    val splitList = LocalJournalSplitList.current
+    if (tabletChrome && !splitList) {
         val totals = periodTotals ?: periodSummary?.totals
             ?: com.truckerload.domain.filter.LoadFilterUseCase.Totals(0, com.truckerload.domain.money.Money.ZERO, 0.0)
         val tabletRecentLoads = if (paging != null) {
@@ -221,7 +224,7 @@ internal fun HomeScreenContent(
     val pullToRefreshEnabled by remember {
         derivedStateOf { !listState.canScrollBackward }
     }
-    val loadColumns = adaptiveLoadColumns()
+    val loadColumns = if (splitList) 1 else adaptiveLoadColumns()
     val reduceMotion = LocalReduceMotion.current
     val gridRows = remember(listItems, loadColumns) {
         buildHomeGridRows(listItems, loadColumns)

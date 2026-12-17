@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.truckerload.presentation.components.ListDetailEmptyPane
 import com.truckerload.presentation.components.ListDetailLayout
+import com.truckerload.presentation.components.LocalJournalSplitList
 import com.truckerload.presentation.components.LocalSelectedLoadId
 import com.truckerload.presentation.screens.detail.LoadDetailScreen
 import com.truckerload.presentation.screens.home.HomeScreen
@@ -55,7 +56,10 @@ fun JournalListDetailHost(navController: NavHostController) {
     ) {
         ListDetailLayout(
             listContent = {
-                CompositionLocalProvider(LocalSelectedLoadId provides selectedLoadId) {
+                CompositionLocalProvider(
+                    LocalSelectedLoadId provides selectedLoadId,
+                    LocalJournalSplitList provides true,
+                ) {
                     HomeScreen(
                         onLoadClick = { loadId ->
                             detailNavController.navigate(Routes.loadDetail(loadId)) {
