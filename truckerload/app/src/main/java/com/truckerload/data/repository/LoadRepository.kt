@@ -425,10 +425,9 @@ class LoadRepository(
                 disputeApplyToLoad = normalized.disputeApplyToLoad,
                 disputeAmountApplied = normalized.disputeAmountApplied,
                 actualFinishDate = normalized.actualFinishDate,
-                equipmentType = normalized.equipmentType?.name,
             )
             writeCancellation(normalized)
-            with(normalized) { loadDao.updateBookingDetails(id, broker, pickupWindow, deliveryWindow) }
+            writeBookingDetails(normalized)
             stopDao.deleteByLoadId(normalized.id)
             penaltyDao.deleteByLoadId(normalized.id)
             if (normalized.stops.isNotEmpty()) {
@@ -445,6 +444,9 @@ class LoadRepository(
     private suspend fun writeCancellation(load: Load) {
         with(load) { loadDao.updateCancellation(id, isCancelled, cancelledAt, originalRate?.cents, originalMiles) }
     }
+
+    private suspend fun writeBookingDetails(load: Load) =
+        with(load) { loadDao.updateBookingDetails(id, broker, pickupWindow, deliveryWindow, equipmentType?.name) }
 
     suspend fun deleteLoad(loadId: String) {
         val existing = runCatching { getLoadById(loadId) }.getOrNull()

@@ -164,15 +164,14 @@ object XlsxWorkbookReader {
 
     /** Declares unbound prefixes such as `x:c` so a strict parser can read spreadsheet XML. */
     private fun bindPrefixes(xml: String): String {
-        val match = FIRST_TAG.find(xml) ?: return xml
-        val rootEnd = xml.indexOf('>', startIndex = match.range.first)
-        if (rootEnd < 0) return xml
+        val match = FIRST_TAG.find(xml)
+        val rootEnd = match?.let { xml.indexOf('>', startIndex = it.range.first) } ?: -1
+        if (match == null || rootEnd < 0) return xml
         val rootTag = xml.substring(match.range.first, rootEnd + 1)
         val declared = XMLNS_DECL.findAll(rootTag).map { it.groupValues[1] }.toSet()
         val unbound = TAG_PREFIX.findAll(xml).map { it.groupValues[1] }.toSet() - declared
-        if (unbound.isEmpty()) return xml
         val decls = unbound.joinToString(" ") { """xmlns:$it="urn:xlsx:$it"""" }
-        return xml.replaceRange(match.range, "<${match.groupValues[1]} $decls")
+        return if (decls.isEmpty()) xml else xml.replaceRange(match.range, "<${match.groupValues[1]} $decls")
     }
 
     private fun Element.attr(local: String): String = getAttribute(local)

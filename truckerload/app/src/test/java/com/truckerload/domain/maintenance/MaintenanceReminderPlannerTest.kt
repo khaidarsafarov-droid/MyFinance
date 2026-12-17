@@ -318,9 +318,10 @@ class MaintenanceReminderPlannerTest {
         val today = java.time.LocalDate.of(2026, 9, 15)
         val (rolled, _) = MaintenanceReminderPlanner.afterDone(
             task = task,
+            state = MaintenanceReminderPlanner.FireState(),
             today = today,
-            nowMillis = 1_789_000_000_000L,
             estimatedOdometer = 112_000.0,
+            nowMillis = 1_789_000_000_000L,
         )
         assertEquals(0L, rolled.snoozeMiles)
         assertEquals("2026-12-14", rolled.dueDate)
