@@ -164,11 +164,14 @@ object XlsxWorkbookReader {
 
     /** Declares unbound prefixes such as `x:c` so a strict parser can read spreadsheet XML. */
     private fun bindPrefixes(xml: String): String {
-        val prefixes = TAG_PREFIX.findAll(xml).map { it.groupValues[1] }.toSet()
         val match = FIRST_TAG.find(xml)
-        if (prefixes.isEmpty() || match == null) return xml
-        val decls = prefixes.joinToString(" ") { """xmlns:$it="urn:xlsx:$it"""" }
-        return xml.replaceRange(match.range, "<${match.groupValues[1]} $decls")
+        val rootEnd = match?.let { xml.indexOf('>', startIndex = it.range.first) } ?: -1
+        if (match == null || rootEnd < 0) return xml
+        val rootTag = xml.substring(match.range.first, rootEnd + 1)
+        val declared = XMLNS_DECL.findAll(rootTag).map { it.groupValues[1] }.toSet()
+        val unbound = TAG_PREFIX.findAll(xml).map { it.groupValues[1] }.toSet() - declared
+        val decls = unbound.joinToString(" ") { """xmlns:$it="urn:xlsx:$it"""" }
+        return if (decls.isEmpty()) xml else xml.replaceRange(match.range, "<${match.groupValues[1]} $decls")
     }
 
     private fun Element.attr(local: String): String = getAttribute(local)
@@ -224,4 +227,5 @@ object XlsxWorkbookReader {
 
     private val TAG_PREFIX = Regex("""</?([A-Za-z_][\w.-]*):""")
     private val FIRST_TAG = Regex("""<(?![!?])([A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?)""")
+    private val XMLNS_DECL = Regex("""\bxmlns:([A-Za-z_][\w.-]*)\s*=""")
 }

@@ -163,9 +163,15 @@ interface LoadDao {
 
     @Query(
         "UPDATE loads SET broker = :broker, pickupWindow = :pickupWindow, " +
-            "deliveryWindow = :deliveryWindow WHERE id = :loadId",
+            "deliveryWindow = :deliveryWindow, equipmentType = :equipmentType WHERE id = :loadId",
     )
-    suspend fun updateBookingDetails(loadId: String, broker: String?, pickupWindow: String?, deliveryWindow: String?)
+    suspend fun updateBookingDetails(
+        loadId: String,
+        broker: String?,
+        pickupWindow: String?,
+        deliveryWindow: String?,
+        equipmentType: String?,
+    )
 
     @Query(
         """

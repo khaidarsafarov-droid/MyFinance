@@ -162,14 +162,20 @@ class DuplicateAuditUseCase(
         return "${origin.uppercase(Locale.US)}|${destination.uppercase(Locale.US)}|${load.date}"
     }
 
-    private fun dieselFingerprint(entry: Diesel): String =
-        listOf(
+    private fun dieselFingerprint(entry: Diesel): String {
+        val raw = entry.rawExtractedText.trim().lowercase(Locale.US)
+        if (raw.isEmpty()) return "unique:${entry.id}"
+        val gallons = entry.gallons?.let { String.format(Locale.US, "%.3f", it) }.orEmpty()
+        return listOf(
             entry.weekNumber.toString(),
             entry.year.toString(),
-            entry.rawExtractedText.trim().lowercase(Locale.US),
+            entry.businessDate,
+            gallons,
+            raw,
             entry.totalAmount.formatPlain(),
             entry.location.orEmpty().trim().lowercase(Locale.US),
         ).joinToString("|")
+    }
 
     private fun areDuplicateLoads(keeper: Load, candidate: Load): Boolean {
         if (keeper.id == candidate.id) return false

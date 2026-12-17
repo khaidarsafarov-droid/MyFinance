@@ -19,8 +19,8 @@ object DieselSpreadsheetParser {
 
     private val FILE_NAME =
         Regex("""(?i)^(.+?)_(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})(?:\.xlsx)+$""")
-    private val ISO_DATE = Regex("""(\d{4})-(\d{2})-(\d{2})""")
-    private val US_DATE = Regex("""(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})""")
+    private val ISO_DATE = Regex("""(?<!\d)(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?!\d)""")
+    private val US_DATE = Regex("""(?<!\d)(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})(?!\d)""")
 
     /** Excel 1900 date system: serial 1 is 1900-01-01, so day 0 is 1899-12-30. */
     private val EXCEL_EPOCH: LocalDate = LocalDate.of(1899, 12, 30)

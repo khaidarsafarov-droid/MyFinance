@@ -211,9 +211,9 @@ class ShareReceiverActivity : AppCompatActivity() {
         val (destination, files) = plan
         val store = ShareOnceStore(this)
         store.saveHandoff(destination, files)
+        store.clearPicker()
         pickerVisible = false
         pickerFiles = emptyList()
-        rememberDone()
         openRoute(ShareImportCatalog.routeToken(destination))
     }
 

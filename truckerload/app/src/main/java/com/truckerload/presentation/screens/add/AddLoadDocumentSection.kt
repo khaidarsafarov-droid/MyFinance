@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,22 +48,21 @@ fun AddLoadDocumentSection(
 ) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
-    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
-    var pendingCameraFile by remember { mutableStateOf<File?>(null) }
+    var pendingCameraPath by rememberSaveable { mutableStateOf<String?>(null) }
     var ocrExpanded by remember(extractedText, documentName) { mutableStateOf(false) }
     var cameraDenied by remember { mutableStateOf(false) }
 
     val takePictureLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture(),
     ) { success ->
-        val uri = pendingCameraUri
-        pendingCameraUri = null
-        if (success && uri != null) {
+        val file = pendingCameraPath?.let(::File)
+        pendingCameraPath = null
+        if (success && file != null && file.exists()) {
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             onDocumentPicked(uri, "image/jpeg")
         } else {
-            pendingCameraFile?.delete()
+            file?.delete()
         }
-        pendingCameraFile = null
     }
 
     val fileLauncher = rememberLauncherForActivityResult(
@@ -77,9 +77,8 @@ fun AddLoadDocumentSection(
     fun launchCamera() {
         val dir = File(context.cacheDir, "camera").apply { mkdirs() }
         val file = File.createTempFile("load_photo_", ".jpg", dir)
-        pendingCameraFile = file
+        pendingCameraPath = file.absolutePath
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        pendingCameraUri = uri
         takePictureLauncher.launch(uri)
     }
 

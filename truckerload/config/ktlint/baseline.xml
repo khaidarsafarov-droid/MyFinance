@@ -205,25 +205,25 @@
         <error line="144" column="12" source="standard:argument-list-wrapping" />
         <error line="144" column="140" source="standard:max-line-length" />
         <error line="144" column="201" source="standard:argument-list-wrapping" />
-        <error line="202" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="265" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="305" column="9" source="standard:function-signature" />
-        <error line="306" column="9" source="standard:function-signature" />
-        <error line="307" column="9" source="standard:function-signature" />
-        <error line="308" column="9" source="standard:function-signature" />
-        <error line="308" column="25" source="standard:function-signature" />
-        <error line="342" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="361" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="378" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="393" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="413" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="426" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="437" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="449" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="458" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="470" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="482" column="12" source="standard:trailing-comma-on-call-site" />
-        <error line="497" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="208" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="271" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="311" column="9" source="standard:function-signature" />
+        <error line="312" column="9" source="standard:function-signature" />
+        <error line="313" column="9" source="standard:function-signature" />
+        <error line="314" column="9" source="standard:function-signature" />
+        <error line="314" column="25" source="standard:function-signature" />
+        <error line="348" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="367" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="384" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="399" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="419" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="432" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="443" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="455" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="464" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="476" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="488" column="12" source="standard:trailing-comma-on-call-site" />
+        <error line="503" column="12" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/truckerload/data/local/dao/MediaSyncQueueDao.kt">
         <error line="42" column="9" source="standard:function-signature" />
@@ -668,11 +668,11 @@
         <error line="350" column="9" source="standard:function-signature" />
         <error line="351" column="9" source="standard:function-signature" />
         <error line="351" column="40" source="standard:function-signature" />
-        <error line="529" column="9" source="standard:function-signature" />
-        <error line="530" column="9" source="standard:function-signature" />
-        <error line="531" column="9" source="standard:function-signature" />
-        <error line="531" column="38" source="standard:function-signature" />
-        <error line="532" column="26" source="standard:function-signature" />
+        <error line="532" column="9" source="standard:function-signature" />
+        <error line="533" column="9" source="standard:function-signature" />
+        <error line="534" column="9" source="standard:function-signature" />
+        <error line="534" column="38" source="standard:function-signature" />
+        <error line="535" column="26" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/data/repository/LoadRepositorySync.kt">
         <error line="17" column="5" source="standard:class-signature" />
@@ -3274,13 +3274,10 @@
         <error line="16" column="46" source="standard:class-signature" />
         <error line="29" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="34" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="42" column="9" source="standard:function-signature" />
-        <error line="44" column="9" source="standard:function-signature" />
-        <error line="44" column="39" source="standard:function-signature" />
-        <error line="67" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="77" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="113" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="115" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="62" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="72" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="108" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="110" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
     <file name="src/main/java/com/truckerload/sync/telegram/TelegramStateMachine.kt">
         <error line="10" column="5" source="standard:class-signature" />

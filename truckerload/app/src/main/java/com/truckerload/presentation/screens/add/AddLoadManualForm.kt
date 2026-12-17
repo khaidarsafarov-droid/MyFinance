@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.data.preferences.RpmThresholds
 import com.truckerload.domain.model.EquipmentType
+import com.truckerload.domain.model.StopType
 import com.truckerload.domain.parser.LoadField
 import com.truckerload.presentation.components.RpmTier
 import com.truckerload.presentation.components.blurGate
@@ -554,23 +555,28 @@ internal fun applyPastedPreview(viewModel: AddLoadViewModel, load: com.truckerlo
             },
         )
     }
+    viewModel.setManualBooking(BookingText.of(load))
     load.equipmentType?.let(viewModel::setEquipmentType)
     while (viewModel.uiState.value.manual.extraPoints.isNotEmpty()) {
         viewModel.removeManualPoint(ManualLoadFields.MIN_ROUTE_POINTS)
     }
-    val addresses = load.stops.map { stop ->
-        stop.fullAddress.ifBlank {
+    val stops = load.stops.mapNotNull { stop ->
+        val addr = stop.fullAddress.ifBlank {
             listOf(stop.city, stop.state).filter { it.isNotBlank() }.joinToString(", ")
         }
-    }.filter { it.isNotBlank() }.ifEmpty {
-        listOf(load.pointA, load.pointB).filter { it.isNotBlank() }
+        addr.takeIf { it.isNotBlank() }?.let { it to stop.type }
+    }.ifEmpty {
+        listOf(load.pointA to StopType.PU, load.pointB to StopType.DEL).filter { it.first.isNotBlank() }
     }
-    viewModel.setManualPoint(0, addresses.getOrElse(0) { "" })
-    viewModel.setManualPoint(1, addresses.getOrElse(1) { "" })
-    addresses.drop(2).forEach { address ->
+    viewModel.setManualPoint(0, stops.getOrElse(0) { "" to StopType.PU }.first)
+    viewModel.setManualPoint(1, stops.getOrElse(1) { "" to StopType.DEL }.first)
+    stops.drop(2).forEach { (address, _) ->
         viewModel.addManualPoint()
         val index = viewModel.uiState.value.manual.allPoints().lastIndex
         viewModel.setManualPoint(index, address)
+    }
+    stops.forEachIndexed { index, (_, type) ->
+        if (viewModel.uiState.value.manual.typeAt(index) != type) viewModel.toggleManualPointType(index)
     }
 }
 

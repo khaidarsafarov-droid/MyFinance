@@ -308,6 +308,26 @@ class MaintenanceReminderPlannerTest {
         repeatIntervalDays = repeatDays,
     )
 
+    @Test
+    fun afterDone_milesBranchResetsSnoozeMilesAndAdvancesDueDate() {
+        val task = milesTask().copy(
+            dueDate = "2026-09-10",
+            repeatIntervalDays = 90,
+            snoozeMiles = 500L,
+        )
+        val today = java.time.LocalDate.of(2026, 9, 15)
+        val (rolled, _) = MaintenanceReminderPlanner.afterDone(
+            task = task,
+            state = MaintenanceReminderPlanner.FireState(),
+            today = today,
+            estimatedOdometer = 112_000.0,
+            nowMillis = 1_789_000_000_000L,
+        )
+        assertEquals(0L, rolled.snoozeMiles)
+        assertEquals("2026-12-14", rolled.dueDate)
+        assertEquals(112_000.0, rolled.odometerAtStart!!, 0.01)
+    }
+
     private fun milesTask() = MaintenanceTask(
         id = 7L,
         title = "Oil change",
