@@ -21,6 +21,15 @@ object QuietHours {
         else -> normalize(stored)
     }
 
+    /**
+     * Backup restore: the exact minute key when the file has it (so 00:01–00:23 stays minutes),
+     * otherwise the legacy value through [fromLegacyStorage]. Null when the file has neither.
+     */
+    fun fromBackup(exactMinutes: Int?, legacyValue: Int?): Int? {
+        if (exactMinutes != null) return normalize(exactMinutes)
+        return legacyValue?.let(::fromLegacyStorage)
+    }
+
     fun normalize(minutes: Int): Int = minutes.coerceIn(0, MINUTES_IN_DAY - 1)
 
     /** All three arguments are minutes from midnight; no hour heuristic is applied. */

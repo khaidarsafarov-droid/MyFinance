@@ -31,6 +31,14 @@ object BackupPrefsApplier {
         RateMapPrefsStore(app, userId).update { prefs.toPrefs() }
     }
 
+    /** Exact minute keys win; only files without them fall back to the 0..23-hour heuristic. */
+    private suspend fun applyQuietHours(store: SettingsDataStore, settings: BackupAppSettings) {
+        QuietHours.fromBackup(settings.quietHoursStartMinutes, settings.quietHoursStart)
+            ?.let { store.saveQuietHoursStart(it) }
+        QuietHours.fromBackup(settings.quietHoursEndMinutes, settings.quietHoursEnd)
+            ?.let { store.saveQuietHoursEnd(it) }
+    }
+
     suspend fun apply(context: Context, settings: BackupAppSettings?) {
         if (settings == null) return
         val app = context.applicationContext
@@ -49,9 +57,7 @@ object BackupPrefsApplier {
         settings.parserAutoUpdate?.let { store.saveParserAutoUpdate(it) }
         settings.parserPriceThresholdPercent?.let { store.saveParserPriceThreshold(it) }
         settings.quietHoursEnabled?.let { store.saveQuietHoursEnabled(it) }
-        // Backups from iOS carry clock hours (0..23); Android backups carry minutes.
-        settings.quietHoursStart?.let { store.saveQuietHoursStart(QuietHours.fromLegacyStorage(it)) }
-        settings.quietHoursEnd?.let { store.saveQuietHoursEnd(QuietHours.fromLegacyStorage(it)) }
+        applyQuietHours(store, settings)
         settings.notifyMissingWeek?.let { store.saveNotifyMissingWeek(it) }
         settings.notifyMaintenance?.let { store.saveNotifyMaintenance(it) }
         settings.lastEquipmentType?.let { name ->

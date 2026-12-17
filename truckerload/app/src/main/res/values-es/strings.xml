@@ -1720,6 +1720,7 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="paycheck_export_title">Exportar pagos</string>
     <string name="paycheck_export_csv">CSV para el contador</string>
     <string name="paycheck_export_pdf">Resumen en PDF</string>
+    <string name="paycheck_export_failed">No se pudieron exportar los cheques de pago. Inténtalo de nuevo.</string>
     <string name="paycheck_pdf_net">Neto: %1$s</string>
     <string name="paycheck_empty_period">No hay pagos en este período</string>
     <string name="paycheck_duplicate_title">Ya hay un pago para esta semana</string>

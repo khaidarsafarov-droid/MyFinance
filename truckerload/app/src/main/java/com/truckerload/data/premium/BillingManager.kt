@@ -27,7 +27,9 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,6 +67,9 @@ class BillingManager(context: Context) {
         },
     )
     private val connectLock = Mutex()
+
+    @Volatile
+    private var ackRetryJob: Job? = null
 
     private val _isSubscribed = MutableStateFlow(cache.readFresh())
 
@@ -213,7 +218,8 @@ class BillingManager(context: Context) {
 
     /**
      * PURCHASED по нашему product id. Триал Play тоже приходит как PURCHASED.
-     * Неподтверждённая покупка не открывает Premium: Google отзывает её через 3 дня.
+     * PURCHASED открывает Premium сразу, даже если подтверждение не прошло (нет сети):
+     * Google даёт 3 дня на acknowledge, поэтому неудачное подтверждение повторяется в фоне.
      */
     private suspend fun applyPurchases(purchases: List<Purchase>): Boolean {
         val ours = purchases.filter { it.productsList.any { it.productId == PremiumPolicy.PLAY_PRODUCT_ID } }
@@ -229,8 +235,8 @@ class BillingManager(context: Context) {
                 ackFailed = true
             }
         }
-        val alreadyAcked = purchased.any { it.isAcknowledged }
-        val active = alreadyAcked || (purchased.isNotEmpty() && !ackFailed)
+        if (ackFailed) scheduleAckRetry()
+        val active = PlayPurchaseEntitlement.isActive(purchased.map { it.purchaseState })
         if (active) {
             val renews = purchased.any { it.isAutoRenewing }
             cache.saveAutoRenews(renews)
@@ -264,6 +270,19 @@ class BillingManager(context: Context) {
     }
 
     private fun activityCanBill(activity: Activity): Boolean = !activity.isFinishing && !activity.isDestroyed
+
+    /** Background retries for acks that failed (e.g. no network). Play revokes unacked buys after 3 days. */
+    private fun scheduleAckRetry() {
+        if (ackRetryJob?.isActive == true) return
+        ackRetryJob = scope.launch {
+            for (waitMs in PlayPurchaseEntitlement.ACK_RETRY_DELAYS_MS) {
+                delay(waitMs)
+                if (cache.pendingAcks().isEmpty()) return@launch
+                if (connect()) retryPendingAcks()
+                if (cache.pendingAcks().isEmpty()) return@launch
+            }
+        }
+    }
 
     private suspend fun retryPendingAcks() {
         for (token in cache.pendingAcks()) {

@@ -92,6 +92,10 @@ fun PaycheckJournalScreen(
         val snackbarHostState = remember { SnackbarHostState() }
         val scope = rememberCoroutineScope()
         val fileOpenFailed = stringResource(R.string.paycheck_file_open_failed)
+        val exportFailed = stringResource(R.string.paycheck_export_failed)
+        val showExportError: suspend (Boolean) -> Unit = { ok ->
+            if (!ok) snackbarHostState.showSnackbar(exportFailed)
+        }
         val openFile: FileOpener = { path, name ->
             if (!PaycheckSourceFiles.open(context, path, name)) {
                 scope.launch { snackbarHostState.showSnackbar(fileOpenFailed) }
@@ -118,8 +122,10 @@ fun PaycheckJournalScreen(
                 )
                 ExportAction(
                     enabled = ui.rows.isNotEmpty(),
-                    onCsv = { scope.launch { exportCsv(context, viewModel.exportRows()) } },
-                    onPdf = { scope.launch { exportPdf(context, viewModel.exportRows(), periodTitle) } },
+                    onCsv = { scope.launch { showExportError(exportCsv(context, viewModel.exportRows())) } },
+                    onPdf = {
+                        scope.launch { showExportError(exportPdf(context, viewModel.exportRows(), periodTitle)) }
+                    },
                 )
             },
         ) { padding ->

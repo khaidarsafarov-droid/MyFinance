@@ -16,8 +16,12 @@ data class BackupAppSettings(
     val parserAutoUpdate: Boolean? = null,
     val parserPriceThresholdPercent: Double? = null,
     val quietHoursEnabled: Boolean? = null,
+    /** Legacy key: iOS and old Android files hold clock hours 0..23 here; read via [quietHoursStartMinutes] first. */
     val quietHoursStart: Int? = null,
     val quietHoursEnd: Int? = null,
+    /** Exact minutes from midnight (0..1439). Null in files made before this key existed. */
+    val quietHoursStartMinutes: Int? = null,
+    val quietHoursEndMinutes: Int? = null,
     val notifyMissingWeek: Boolean? = null,
     val notifyMaintenance: Boolean? = null,
     val lastEquipmentType: String? = null,

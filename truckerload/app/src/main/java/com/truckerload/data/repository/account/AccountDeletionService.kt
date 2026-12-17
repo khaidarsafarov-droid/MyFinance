@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.preferences.AuthStore
+import com.truckerload.data.preferences.BiometricUnlockStore
 import com.truckerload.data.preferences.ConsentStore
 import com.truckerload.data.preferences.RegistrationProgressStore
 import com.truckerload.data.preferences.TelegramTokenStore
@@ -52,6 +53,9 @@ class AccountDeletionService(
         val activityManager = context.getSystemService(ActivityManager::class.java)
         if (activityManager?.clearApplicationUserData() == true) return
         TelegramTokenStore(context, userId).clearToken()
+        // The process keeps running on this path: turn App Lock off now (iOS parity), and the
+        // store's change signal makes the open activity drop the lock without a restart.
+        runCatching { BiometricUnlockStore(context).clear() }
         deleteMediaFiles()
         AppDatabase.closeCurrent()
         context.applicationContext.deleteDatabase(AppDatabase.databaseNameFor(userId))

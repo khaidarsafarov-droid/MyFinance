@@ -508,59 +508,40 @@ object BackupService {
         }
         return catchingNullPointer(app, db, snapshot) {
             try {
-            BackupRoomApplier.applyFullReplace(db, backup)
-            backup.loads.forEach { load ->
-                DeletedLoadLedger.allowAgain(app, load.id, load.tripId)
-            }
-            BackupRoomApplier.pruneOrphanMedia(db)
-            BackupPrefsApplier.apply(app, backup.appSettings)
-            BackupPrefsApplier.applyRateMap(app, backup.rateMapPrefs)
-            runCatching { MaintenanceReminderCoordinator.syncBlocking(app) }
-            Result.success(backup)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: SQLiteException) {
-            Log.e(TAG, "restore failed, rolling back journal: ${e.javaClass.simpleName}")
-            runCatching {
-                BackupRoomApplier.applyFullReplace(db, snapshot)
-                BackupPrefsApplier.apply(app, snapshot.appSettings)
-                MaintenanceReminderCoordinator.syncBlocking(app)
-            }.onFailure { rollback ->
-                if (rollback is CancellationException) throw rollback
-                Log.e(TAG, "restore rollback failed: ${rollback.javaClass.simpleName}")
-            }
-            Result.failure(e)
-        
-        } catch (e: IOException) {
-            Log.e(TAG, "restore failed, rolling back journal: ${e.javaClass.simpleName}")
-            runCatching {
-                BackupRoomApplier.applyFullReplace(db, snapshot)
-                BackupPrefsApplier.apply(app, snapshot.appSettings)
-                MaintenanceReminderCoordinator.syncBlocking(app)
-            }.onFailure { rollback ->
-                if (rollback is CancellationException) throw rollback
-                Log.e(TAG, "restore rollback failed: ${rollback.javaClass.simpleName}")
-            }
-            Result.failure(e)
-        
-        } catch (e: IllegalArgumentException) {
-            Log.e(TAG, "restore failed, rolling back journal: ${e.javaClass.simpleName}")
-            runCatching {
-                BackupRoomApplier.applyFullReplace(db, snapshot)
-                BackupPrefsApplier.apply(app, snapshot.appSettings)
-                MaintenanceReminderCoordinator.syncBlocking(app)
-            }.onFailure { rollback ->
-                if (rollback is CancellationException) throw rollback
-                Log.e(TAG, "restore rollback failed: ${rollback.javaClass.simpleName}")
-            }
-            Result.failure(e)
-        
-        } catch (e: IllegalStateException) {
-            Log.e(TAG, "restore failed, rolling back journal: ${e.javaClass.simpleName}")
-            rollbackJournal(app, db, snapshot)
-            Result.failure(e)
+                BackupRoomApplier.applyFullReplace(db, backup)
+                backup.loads.forEach { load ->
+                    DeletedLoadLedger.allowAgain(app, load.id, load.tripId)
+                }
+                BackupPrefsApplier.apply(app, backup.appSettings)
+                BackupPrefsApplier.applyRateMap(app, backup.rateMapPrefs)
+                // Unlink orphan media only once the journal and prefs are written: a failure above
+                // rolls back without having cleared any photo links first.
+                BackupRoomApplier.pruneOrphanMedia(db)
+                runCatching { MaintenanceReminderCoordinator.syncBlocking(app) }
+                Result.success(backup)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SQLiteException) {
+                rollbackAfterFailure(app, db, snapshot, e)
+            } catch (e: IOException) {
+                rollbackAfterFailure(app, db, snapshot, e)
+            } catch (e: IllegalArgumentException) {
+                rollbackAfterFailure(app, db, snapshot, e)
+            } catch (e: IllegalStateException) {
+                rollbackAfterFailure(app, db, snapshot, e)
             }
         }
+    }
+
+    private suspend fun rollbackAfterFailure(
+        app: Context,
+        db: AppDatabase,
+        snapshot: BackupData,
+        error: Exception,
+    ): Result<BackupData> {
+        Log.e(TAG, "restore failed, rolling back journal: ${error.javaClass.simpleName}")
+        rollbackJournal(app, db, snapshot)
+        return Result.failure(error)
     }
 
     @Suppress("TooGenericExceptionCaught")
@@ -579,8 +560,10 @@ object BackupService {
 
     private suspend fun rollbackJournal(app: Context, db: AppDatabase, snapshot: BackupData) {
         runCatching {
+            // The snapshot's own photo/scan links come back through applyFullReplace (BackupMediaMerge).
             BackupRoomApplier.applyFullReplace(db, snapshot)
             BackupPrefsApplier.apply(app, snapshot.appSettings)
+            BackupPrefsApplier.applyRateMap(app, snapshot.rateMapPrefs)
             MaintenanceReminderCoordinator.syncBlocking(app)
         }.onFailure { rollback ->
             if (rollback is CancellationException) throw rollback

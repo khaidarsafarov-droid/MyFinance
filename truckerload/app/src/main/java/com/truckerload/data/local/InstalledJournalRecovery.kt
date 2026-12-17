@@ -205,7 +205,7 @@ object InstalledJournalRecovery {
         }
     }
 
-    private fun copyWrap(context: Context, sourceName: String, targetName: String) {
+    internal fun copyWrap(context: Context, sourceName: String, targetName: String) {
         if (sourceName == targetName) return
         val dir = File(context.filesDir, "room-passphrases")
         val sourceWrap = File(dir, "$sourceName.wrap")
