@@ -1,6 +1,7 @@
 package com.truckerload.presentation.screens.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,11 +41,13 @@ import com.truckerload.R
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.presentation.components.LoadCardModel
+import com.truckerload.presentation.components.LocalSelectedLoadId
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.components.rememberLoadCards
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.settings.RpmThresholdsViewModel
 import com.truckerload.presentation.theme.AppTypography
+import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalSemantics
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.SoftUiElevation
@@ -236,6 +242,9 @@ internal fun SoftRecentCard(
 internal fun SoftLoadRow(card: LoadCardModel, onClick: () -> Unit) {
     val tc = LocalTruckColors.current
     val cs = MaterialTheme.colorScheme
+    // 8#10: the load open in the right pane of the two-pane journal.
+    val paneSelected = card.id.isNotBlank() && card.id == LocalSelectedLoadId.current
+    val brand = LocalBrandPalette.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -246,7 +255,14 @@ internal fun SoftLoadRow(card: LoadCardModel, onClick: () -> Unit) {
                 spotColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
             )
             .clip(SoftUiShapes.Card)
-            .background(cs.surface)
+            .background(if (paneSelected) brand.goldStart.copy(alpha = 0.10f).compositeOver(cs.surface) else cs.surface)
+            .then(
+                if (paneSelected) {
+                    Modifier.border(1.5.dp, brand.goldStart, SoftUiShapes.Card).semantics { selected = true }
+                } else {
+                    Modifier
+                },
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
