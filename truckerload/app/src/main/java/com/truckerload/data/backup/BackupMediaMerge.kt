@@ -13,19 +13,19 @@ import com.truckerload.domain.model.DocTag
  */
 internal object BackupMediaMerge {
 
-    fun photo(existing: PhotoEntity, backup: BackupPhoto, restoredLoadIds: Set<String>, repairPath: Boolean): PhotoEntity {
-        var row = existing
+    fun photo(local: PhotoEntity, backup: BackupPhoto, restored: Set<String>, repairPath: Boolean): PhotoEntity {
+        var row = local
         if (repairPath) row = row.copy(fileName = backup.fileName, filePath = backup.filePath)
         if (row.docTag == null) DocTag.normalize(backup.docTag)?.let { row = row.copy(docTag = it) }
-        restoredLink(row.loadId, backup.loadId, restoredLoadIds)?.let { row = row.copy(loadId = it) }
+        restoredLink(row.loadId, backup.loadId, restored)?.let { row = row.copy(loadId = it) }
         return row
     }
 
-    fun scan(existing: ScanEntity, backup: BackupScan, restoredLoadIds: Set<String>, repairPath: Boolean): ScanEntity {
-        var row = existing
+    fun scan(local: ScanEntity, backup: BackupScan, restored: Set<String>, repairPath: Boolean): ScanEntity {
+        var row = local
         if (repairPath) row = row.copy(fileName = backup.fileName, filePath = backup.filePath)
         if (row.docTag == null) DocTag.normalize(backup.docTag)?.let { row = row.copy(docTag = it) }
-        restoredLink(row.loadId, backup.loadId, restoredLoadIds)?.let { row = row.copy(loadId = it) }
+        restoredLink(row.loadId, backup.loadId, restored)?.let { row = row.copy(loadId = it) }
         // A scan linked on the other phone (or before a reinstall) gets the file's link; a local link stays.
         if (row.linkedEntityType == null && backup.linkedEntityType != null) {
             row = row.copy(linkedEntityType = backup.linkedEntityType, linkedEntityId = backup.linkedEntityId)
