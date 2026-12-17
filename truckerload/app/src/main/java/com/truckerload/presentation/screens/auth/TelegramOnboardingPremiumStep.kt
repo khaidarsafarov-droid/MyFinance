@@ -88,7 +88,10 @@ private fun PremiumStepBody(quote: PremiumOfferQuote?, failed: Boolean, onRetry:
         color = tc.TextPrimary,
     )
     val failed = status == TelegramPremiumLoad.FAILED
-    PlanToggle(quote = quote, failed = failed, plan = plan, pick = { plan = it })
+    // GB-137 area 6 #13: after a Play error hide the plan cards; the error text and Retry stay below.
+    if (!failed) {
+        PlanToggle(quote = quote, failed = failed, plan = plan, pick = { plan = it })
+    }
     PremiumCta(status = status, offer = offer, plan = plan, retry = onRetry)
     TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.telegram_onboarding_later), color = tc.TextSecondary)
