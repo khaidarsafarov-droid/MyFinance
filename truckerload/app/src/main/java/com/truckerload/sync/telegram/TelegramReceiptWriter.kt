@@ -38,11 +38,7 @@ class TelegramReceiptWriter(
         }
     }
 
-    private suspend fun savePaycheck(
-        preview: ReceiptPreview,
-        ingest: TelegramJournalIngest,
-        chatId: String,
-    ): String {
+    private suspend fun savePaycheck(preview: ReceiptPreview, ingest: TelegramJournalIngest, chatId: String): String {
         val amount = preview.amount ?: run {
             discardPaycheckFile(preview)
             return context.getString(R.string.sync_paycheck_not_found)
@@ -69,10 +65,7 @@ class TelegramReceiptWriter(
                     chatId = chatId,
                     weekNumber = outcome.weekNumber,
                     pending = PendingPaycheck.fromPreview(preview, amount),
-                    prefs = context.getSharedPreferences(
-                        "telegram_replace_confirm",
-                        Context.MODE_PRIVATE,
-                    ),
+                    prefs = context.getSharedPreferences("telegram_replace_confirm", Context.MODE_PRIVATE),
                 )
                 ""
             }
