@@ -3,6 +3,7 @@ package com.truckerload.presentation.navigation
 import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -14,6 +15,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.truckerload.presentation.components.ListDetailEmptyPane
 import com.truckerload.presentation.components.ListDetailLayout
+import com.truckerload.presentation.components.LocalJournalSplitList
 import com.truckerload.presentation.screens.detail.LoadDetailScreen
 import com.truckerload.presentation.screens.home.HomeScreen
 import com.truckerload.presentation.screens.home.HomeViewModel
@@ -45,34 +47,36 @@ fun JournalListDetailHost(navController: NavHostController) {
     ) {
         ListDetailLayout(
             listContent = {
-                HomeScreen(
-                    onLoadClick = { loadId ->
-                        detailNavController.navigate(Routes.loadDetail(loadId)) {
-                            popUpTo(PANE_EMPTY) { inclusive = false }
-                            launchSingleTop = true
-                        }
-                    },
-                    onAddLoad = { navController.navigate(Routes.ADD_LOAD) },
-                    onStats = { navController.navigate(Routes.ANALYTICS) },
-                    onWeeklyGoal = { navController.navigate(Routes.STATS) },
-                    onSettings = { navController.navigate(Routes.SETTINGS) },
-                    onAddDiesel = { navController.navigate(Routes.ADD_DIESEL) { launchSingleTop = true } },
-                    onOpenDiesel = { navController.navigate(Routes.DIESEL) },
-                    onOpenPaycheck = { navController.navigate(Routes.PAYCHECK) },
-                    onOpenExpense = { navController.navigate(Routes.MISC_EXPENSES) },
-                    onOpenScanner = { navController.navigate(Routes.SCANNER) },
-                    onAvatar = { navController.navigate(Routes.PROFILE) },
-                    onLoadCamera = { loadId, tripId, loadDate ->
-                        navController.navigate(Routes.cameraForLoad(loadId, tripId, loadDate))
-                    },
-                    onLoadScan = { loadId, tripId, loadDate ->
-                        navController.navigate(Routes.scannerForLoad(loadId, tripId, loadDate))
-                    },
-                    onOpenPrivacy = { navController.navigate(Routes.PRIVACY_SETTINGS) },
-                    onOpenPaywall = {
-                        navController.navigate(Routes.PAYWALL) { launchSingleTop = true }
-                    },
-                )
+                CompositionLocalProvider(LocalJournalSplitList provides true) {
+                    HomeScreen(
+                        onLoadClick = { loadId ->
+                            detailNavController.navigate(Routes.loadDetail(loadId)) {
+                                popUpTo(PANE_EMPTY) { inclusive = false }
+                                launchSingleTop = true
+                            }
+                        },
+                        onAddLoad = { navController.navigate(Routes.ADD_LOAD) },
+                        onStats = { navController.navigate(Routes.ANALYTICS) },
+                        onWeeklyGoal = { navController.navigate(Routes.STATS) },
+                        onSettings = { navController.navigate(Routes.SETTINGS) },
+                        onAddDiesel = { navController.navigate(Routes.ADD_DIESEL) { launchSingleTop = true } },
+                        onOpenDiesel = { navController.navigate(Routes.DIESEL) },
+                        onOpenPaycheck = { navController.navigate(Routes.PAYCHECK) },
+                        onOpenExpense = { navController.navigate(Routes.MISC_EXPENSES) },
+                        onOpenScanner = { navController.navigate(Routes.SCANNER) },
+                        onAvatar = { navController.navigate(Routes.PROFILE) },
+                        onLoadCamera = { loadId, tripId, loadDate ->
+                            navController.navigate(Routes.cameraForLoad(loadId, tripId, loadDate))
+                        },
+                        onLoadScan = { loadId, tripId, loadDate ->
+                            navController.navigate(Routes.scannerForLoad(loadId, tripId, loadDate))
+                        },
+                        onOpenPrivacy = { navController.navigate(Routes.PRIVACY_SETTINGS) },
+                        onOpenPaywall = {
+                            navController.navigate(Routes.PAYWALL) { launchSingleTop = true }
+                        },
+                    )
+                }
             },
             detailContent = {
                 NavHost(
