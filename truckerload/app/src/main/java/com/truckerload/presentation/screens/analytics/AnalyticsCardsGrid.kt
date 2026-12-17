@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.truckerload.domain.model.Load
 import com.truckerload.domain.finance.MyNumbersView
+import com.truckerload.domain.model.Load
 import com.truckerload.presentation.utils.useTwoPaneLayout
 
 /**
