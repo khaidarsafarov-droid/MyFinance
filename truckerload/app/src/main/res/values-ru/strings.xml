@@ -858,7 +858,7 @@
     <string name="settings_motion_subtitle">Короче переходы</string>
     <string name="settings_sound_subtitle">При добавлении и у цели</string>
     <string name="settings_vibration_subtitle">Короткий отклик</string>
-    <string name="settings_notify_missing_subtitle">Если неделя без грузов</string>
+    <string name="settings_notify_missing_subtitle">Если за прошлую неделю нет зарплаты или дизеля</string>
     <string name="settings_notify_maint_subtitle">Сервис и замены</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play не открыл подписку. Войдите в Play Store и попробуйте ещё раз.</string>
@@ -1196,7 +1196,6 @@
     <string name="notify_add_diesel_title">Добавьте дизель</string>
     <string name="notify_missing_week_body">Нет данных за неделю %1$d</string>
     <string name="notify_channel_missing_name">Отсутствующие данные</string>
-    <string name="notify_channel_alerts_name">Напоминания</string>
 
     <string name="sync_processing">Сообщение получил. Сейчас читаю.</string>
     <string name="sync_maintenance_receipt_in_app">Чеки ТО добавляйте в приложении, на экране «ТО».</string>
@@ -1477,6 +1476,8 @@
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Другое</string>
+    <string name="notification_permission_rationale">TruckoRig может присылать уведомления о зарплате, дизеле и ТО. На следующем шаге разрешите уведомления.</string>
+    <string name="notification_permission_rationale_title">Будьте в курсе</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
     <string name="ux_activation_title">Быстрая настройка</string>
     <string name="ux_activation_progress">%1$d из %2$d</string>
@@ -2017,4 +2018,5 @@
     <string name="backup_restore_preview_date">Копия от %1$s</string>
     <string name="backup_restore_preview_media">С фото и сканами.</string>
     <string name="backup_restore_local_newer">На этом телефоне есть изменения новее этой копии. После восстановления они пропадут.</string>
+    <string name="load_alarm_snooze_15">Отложить на 15 мин</string>
 </resources>

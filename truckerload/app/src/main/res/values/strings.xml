@@ -844,7 +844,7 @@
     <string name="settings_motion_subtitle">Shorter transitions</string>
     <string name="settings_sound_subtitle">On add and at the goal</string>
     <string name="settings_vibration_subtitle">Short haptic tap</string>
-    <string name="settings_notify_missing_subtitle">When a week has no loads</string>
+    <string name="settings_notify_missing_subtitle">When last week has no paycheck or diesel</string>
     <string name="settings_notify_maint_subtitle">Service and replacements</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play could not open the subscription. Sign in to the Play Store and try again.</string>
@@ -1176,7 +1176,6 @@
     <string name="notify_add_diesel_title">Add diesel</string>
     <string name="notify_missing_week_body">No data for week %1$d</string>
     <string name="notify_channel_missing_name">Missing data</string>
-    <string name="notify_channel_alerts_name">Reminders</string>
 
     <string name="sync_processing">Got your message. Reading it now.</string>
     <string name="sync_maintenance_receipt_in_app">Add maintenance receipts in the app, on the Maintenance screen.</string>
@@ -1457,6 +1456,8 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="equipment_cargo_van">Cargo Van</string>
     <string name="equipment_car_hauler">Car Hauler</string>
     <string name="equipment_other">Other</string>
+    <string name="notification_permission_rationale">TruckoRig can notify you about paychecks, diesel, and maintenance. Allow notifications in the next step.</string>
+    <string name="notification_permission_rationale_title">Stay up to date</string>
     <!-- UX psychology: smart defaults, goal gradient, reciprocity, IKEA, loss aversion, contrast -->
     <string name="ux_activation_title">Quick setup</string>
     <string name="ux_activation_progress">%1$d of %2$d</string>
@@ -1971,4 +1972,5 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="backup_restore_preview_date">Backup from %1$s</string>
     <string name="backup_restore_preview_media">Includes photos and scans.</string>
     <string name="backup_restore_local_newer">This phone has changes newer than this backup. Restoring will lose them.</string>
+    <string name="load_alarm_snooze_15">Snooze 15 min</string>
 </resources>

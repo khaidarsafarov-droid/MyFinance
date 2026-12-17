@@ -845,7 +845,7 @@
     <string name="settings_motion_subtitle">Transitions plus courtes</string>
     <string name="settings_sound_subtitle">À l\'ajout et à l\'objectif</string>
     <string name="settings_vibration_subtitle">Brève vibration</string>
-    <string name="settings_notify_missing_subtitle">Lorsqu\'une semaine n\'a aucun chargement</string>
+    <string name="settings_notify_missing_subtitle">Si la semaine dernière n\'a ni paie ni gazole</string>
     <string name="settings_notify_maint_subtitle">Entretien et remplacements</string>
     <string name="settings_version_subtitle">TruckoRig</string>
     <string name="premium_purchase_unavailable">Google Play n\'a pas pu ouvrir l\'abonnement. Connectez-vous au Play Store et réessayez.</string>
@@ -1179,7 +1179,6 @@
     <string name="notify_add_diesel_title">Ajouter le diesel</string>
     <string name="notify_missing_week_body">Aucune donnée pour la semaine %1$d</string>
     <string name="notify_channel_missing_name">Données manquantes</string>
-    <string name="notify_channel_alerts_name">Rappels</string>
 
     <string name="sync_processing">Message reçu. Lecture en cours.</string>
     <string name="sync_maintenance_receipt_in_app">Ajoutez les reçus d\'entretien dans l\'appli, sur l\'écran Entretien.</string>
@@ -1460,6 +1459,8 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="equipment_cargo_van">Fourgonnette</string>
     <string name="equipment_car_hauler">Porte-autos</string>
     <string name="equipment_other">Autre</string>
+    <string name="notification_permission_rationale">TruckoRig peut vous prévenir pour la paie, le diesel et l\'entretien. Autorisez les notifications à l\'étape suivante.</string>
+    <string name="notification_permission_rationale_title">Restez informé</string>
     <!-- Premiers pas, objectif, contraste -->
     <string name="ux_activation_title">Configuration rapide</string>
     <string name="ux_activation_progress">%1$d sur %2$d</string>
@@ -1985,4 +1986,5 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="backup_restore_preview_date">Sauvegarde du %1$s</string>
     <string name="backup_restore_preview_media">Avec photos et numérisations.</string>
     <string name="backup_restore_local_newer">Ce téléphone a des modifications plus récentes que cette sauvegarde. La restauration les effacera.</string>
+    <string name="load_alarm_snooze_15">Reporter de 15 min</string>
 </resources>

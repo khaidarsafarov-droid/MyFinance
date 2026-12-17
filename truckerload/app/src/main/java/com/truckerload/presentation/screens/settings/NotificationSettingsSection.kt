@@ -41,8 +41,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.data.preferences.GoalPlanPrefs
 import com.truckerload.domain.notifications.QuietHours
+import com.truckerload.presentation.notifications.rememberNotificationPermissionAsk
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.midnightTimePickerColors
 import com.truckerload.presentation.utils.openAppNotificationSettings
@@ -53,13 +56,31 @@ fun NotificationSettingsSection(notifyMissingWeek: Boolean, notifyMaintenance: B
     val prefs: SettingsPreferencesViewModel = hiltViewModel()
 
     val openNotifications = rememberOpenNotificationSettings()
+    val askNotifications = rememberNotificationPermissionAsk()
+    val context = LocalContext.current
+    val goalPrefs = remember { GoalPlanPrefs(context) }
+    val goalNudges by goalPrefs.nudgesEnabled.collectAsStateWithLifecycle()
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsSwitchRow(
             icon = com.truckerload.presentation.icons.AppIcons.Notifications,
             title = stringResource(R.string.settings_notify_missing_week),
             subtitle = stringResource(R.string.settings_notify_missing_subtitle),
             checked = notifyMissingWeek,
-            onCheckedChange = prefs::setNotifyMissingWeek,
+            onCheckedChange = { on ->
+                prefs.setNotifyMissingWeek(on)
+                if (on) askNotifications()
+            },
+        )
+        // Goal pushes live with the other reminders, not only in the goal form (7#12).
+        SettingsSwitchRow(
+            icon = com.truckerload.presentation.icons.AppIcons.Flag,
+            title = stringResource(R.string.goal_nudge_toggle),
+            subtitle = stringResource(R.string.goal_nudge_toggle_hint),
+            checked = goalNudges,
+            onCheckedChange = { on ->
+                goalPrefs.setNudgesEnabled(on)
+                if (on) askNotifications()
+            },
         )
         SettingsSwitchRow(
             icon = com.truckerload.presentation.icons.AppIcons.Build,

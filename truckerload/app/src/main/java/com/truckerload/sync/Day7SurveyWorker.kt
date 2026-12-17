@@ -21,6 +21,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.truckerload.R
+import com.truckerload.data.preferences.SettingsDataStore
+import com.truckerload.data.preferences.quietDelayMillis
 import com.truckerload.data.premium.Day7SurveyStore
 import com.truckerload.data.premium.PremiumAccess
 import com.truckerload.domain.premium.Day7SurveyPolicy
@@ -40,6 +42,7 @@ import java.util.concurrent.TimeUnit
 class Day7SurveyWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
+    private val settingsDataStore: SettingsDataStore,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -49,7 +52,14 @@ class Day7SurveyWorker @AssistedInject constructor(
         val premium = PremiumAccess.get(applicationContext).isUnlocked()
         val permitted = Day7SurveyNotifications.canPost(applicationContext)
         val before = store.read()
-        if (Day7SurveyPolicy.shouldShow(before, now, premium, ZoneId.systemDefault()) && permitted) {
+        val due = Day7SurveyPolicy.shouldShow(before, now, premium, ZoneId.systemDefault()) && permitted
+        val quietDelay = if (due) settingsDataStore.quietDelayMillis() else null
+        if (quietDelay != null) {
+            // Quiet hours: check again when they end instead of waking the driver (7#9).
+            Day7SurveyScheduler.enqueue(applicationContext, quietDelay, ExistingWorkPolicy.APPEND_OR_REPLACE)
+            return Result.success()
+        }
+        if (due) {
             if (store.claimDisplay(now, premiumActive = premium)) {
                 Day7SurveyNotifications.notify(applicationContext)
             }

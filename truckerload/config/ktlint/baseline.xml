@@ -541,12 +541,12 @@
         <error line="267" column="33" source="standard:class-signature" />
 </file>
     <file name="src/main/java/com/truckerload/data/premium/TrialEndReminderWorker.kt">
-        <error line="38" column="5" source="standard:class-signature" />
-        <error line="39" column="5" source="standard:class-signature" />
-        <error line="39" column="40" source="standard:class-signature" />
         <error line="40" column="5" source="standard:class-signature" />
-            <error line="40" column="40" source="standard:class-signature" />
         <error line="41" column="5" source="standard:class-signature" />
+        <error line="41" column="40" source="standard:class-signature" />
+        <error line="42" column="5" source="standard:class-signature" />
+            <error line="42" column="40" source="standard:class-signature" />
+        <error line="44" column="5" source="standard:class-signature" />
 </file>
     <file name="src/main/java/com/truckerload/data/premium/TrialReminderStore.kt">
         <error line="76" column="54" source="standard:function-signature" />
@@ -2164,12 +2164,12 @@
         <error line="115" column="18" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadAlarmDialogs.kt">
-        <error line="64" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="88" column="5" source="standard:function-signature" />
-        <error line="89" column="5" source="standard:function-signature" />
+        <error line="66" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="90" column="5" source="standard:function-signature" />
         <error line="91" column="5" source="standard:function-signature" />
-        <error line="91" column="27" source="standard:function-signature" />
+        <error line="92" column="5" source="standard:function-signature" />
+        <error line="93" column="5" source="standard:function-signature" />
+        <error line="93" column="27" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/presentation/screens/add/AddLoadHistoryTip.kt">
         <error line="62" column="5" source="standard:function-signature" />
@@ -3027,7 +3027,7 @@
         <error line="76" column="9" source="standard:wrapping" />
     </file>
     <file name="src/main/java/com/truckerload/sync/MaintenanceReminderNotifier.kt">
-        <error line="40" column="42" source="standard:function-signature" />
+        <error line="41" column="42" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/truckerload/sync/MaintenanceReminderSafetyWorker.kt">
         <error line="16" column="5" source="standard:class-signature" />

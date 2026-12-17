@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.data.local.DatabaseStartup
@@ -294,6 +295,10 @@ class MainActivity : AppCompatActivity() {
         if (doneTask > 0L) {
             com.truckerload.presentation.screens.maintenance.MaintenanceDoneRequests.request(doneTask)
             intent.removeExtra(EXTRA_MAINTENANCE_DONE_TASK)
+            // Action buttons don't auto-cancel; clear the reminder from the shade (7#13).
+            val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, 0)
+            if (notificationId != 0) NotificationManagerCompat.from(this).cancel(notificationId)
+            intent.removeExtra(EXTRA_NOTIFICATION_ID)
         }
         applySanitizedRoute(intent.getStringExtra(EXTRA_ROUTE))
         intent.dataString
@@ -343,6 +348,7 @@ class MainActivity : AppCompatActivity() {
 
         /** Reminder id whose "Done" sheet opens on the Maintenance screen (notification action). */
         const val EXTRA_MAINTENANCE_DONE_TASK = "truckerload.maintenance.done_task"
+        const val EXTRA_NOTIFICATION_ID = "truckerload.notification_id"
         const val ROUTE_ADD_LOAD = "add_load"
         const val ROUTE_JOURNAL_THIS_WEEK = WidgetDeepLink.ROUTE_JOURNAL_THIS_WEEK
     }
