@@ -60,6 +60,8 @@ import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.addLoadSharedBounds
+import com.truckerload.presentation.utils.TabletCenteredContent
+import com.truckerload.presentation.utils.TabletFormMaxWidth
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.contentUri
 import com.truckerload.sync.LoadAlarmScheduleResult
@@ -245,96 +247,58 @@ fun AddLoadScreen(
         },
         bottomBar = {
             OneUiBottomActionBar {
-                val saveEnabled = addLoadSaveEnabled(
-                    mode = uiState.mode,
-                    isSaving = uiState.isSaving,
-                    isExtractingDocument = uiState.isExtractingDocument,
-                    rawText = uiState.rawText,
-                )
-                val confirmed = uiState.savedLoad != null
-                Button(
-                    onClick = { if (!confirmed) saveCurrent() },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    enabled = saveEnabled || confirmed,
-                ) {
-                    SaveConfirmLabel(
-                        confirmed = confirmed,
-                        motion = motion,
-                        label = if (uiState.isSaving) {
-                            stringResource(R.string.add_load_saving)
-                        } else {
-                            stringResource(R.string.add_load_save_load)
-                        },
+                TabletCenteredContent(maxWidth = TabletFormMaxWidth) {
+                    val saveEnabled = addLoadSaveEnabled(
+                        mode = uiState.mode,
+                        isSaving = uiState.isSaving,
+                        isExtractingDocument = uiState.isExtractingDocument,
+                        rawText = uiState.rawText,
                     )
+                    val confirmed = uiState.savedLoad != null
+                    Button(
+                        onClick = { if (!confirmed) saveCurrent() },
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        enabled = saveEnabled || confirmed,
+                    ) {
+                        SaveConfirmLabel(
+                            confirmed = confirmed,
+                            motion = motion,
+                            label = if (uiState.isSaving) {
+                                stringResource(R.string.add_load_saving)
+                            } else {
+                                stringResource(R.string.add_load_save_load)
+                            },
+                        )
+                    }
                 }
             }
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(BentoGlassTheme.ScreenBackground)
-                .padding(padding)
-                .verticalContentScroll()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            AddLoadModeSelector(
-                selected = uiState.mode,
-                onSelect = viewModel::setMode,
-            )
-            when (uiState.mode) {
-                AddLoadInputMode.PASTE -> PasteLoadCard(
-                    rawText = uiState.rawText,
-                    onRawText = viewModel::setRawText,
-                    onSubmit = saveCurrent,
-                    onPaste = { pasteFromClipboard() },
-                    isParsing = uiState.isParsingPreview,
+        TabletCenteredContent(maxWidth = TabletFormMaxWidth) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(BentoGlassTheme.ScreenBackground)
+                    .padding(padding)
+                    .verticalContentScroll()
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AddLoadModeSelector(
+                    selected = uiState.mode,
+                    onSelect = viewModel::setMode,
                 )
-
-                AddLoadInputMode.MANUAL -> {
-                    uiState.completeness?.let { AddLoadReviewCard(completeness = it, review = uiState.review) }
-                    AddLoadManualForm(
-                        fields = uiState.manual,
-                        onTripId = viewModel::setManualTripId,
-                        onDate = viewModel::setManualDate,
-                        onRate = viewModel::setManualRate,
-                        onMiles = viewModel::setManualMiles,
-                        onDeadhead = viewModel::setManualDeadhead,
-                        onBooking = viewModel::setManualBooking,
-                        onTogglePointType = viewModel::toggleManualPointType,
-                        onPointChange = viewModel::setManualPoint,
-                        onAddPoint = viewModel::addManualPoint,
-                        onRemovePoint = viewModel::removeManualPoint,
-                        showFieldErrors = uiState.showFieldErrors,
-                        fieldErrorNonce = uiState.fieldErrorNonce,
-                        highlightMissing = uiState.completeness?.isComplete == false,
-                        checkFields = uiState.review?.lowConfidence.orEmpty(),
+                when (uiState.mode) {
+                    AddLoadInputMode.PASTE -> PasteLoadCard(
+                        rawText = uiState.rawText,
+                        onRawText = viewModel::setRawText,
                         onSubmit = saveCurrent,
-                        equipment = uiState.equipmentType,
-                        onEquipment = viewModel::setEquipmentType,
-                        showPasteBanner = true,
                         onPaste = { pasteFromClipboard() },
-                        isPasting = uiState.isParsingPreview,
-                        pasteError = uiState.previewHint ?: uiState.error,
-                        onOpenDocuments = { viewModel.setMode(AddLoadInputMode.DOCUMENT) },
+                        isParsing = uiState.isParsingPreview,
                     )
-                }
 
-                AddLoadInputMode.DOCUMENT -> {
-                    AddLoadDocumentSection(
-                        extractedText = uiState.rawText,
-                        documentName = uiState.documentName,
-                        isExtracting = uiState.isExtractingDocument,
-                        onDocumentPicked = viewModel::importDocument,
-                    )
-                    AddLoadDocumentFailure(
-                        visible = uiState.rawText.isBlank() && !uiState.isExtractingDocument && uiState.error != null,
-                        onEnterManually = { viewModel.setMode(AddLoadInputMode.MANUAL) },
-                    )
-                    if (uiState.rawText.isNotBlank() && !uiState.isExtractingDocument) {
+                    AddLoadInputMode.MANUAL -> {
                         uiState.completeness?.let { AddLoadReviewCard(completeness = it, review = uiState.review) }
-                        if (uiState.pickupOnlyDate) AddLoadPickupOnlyNotice()
                         AddLoadManualForm(
                             fields = uiState.manual,
                             onTripId = viewModel::setManualTripId,
@@ -347,7 +311,6 @@ fun AddLoadScreen(
                             onPointChange = viewModel::setManualPoint,
                             onAddPoint = viewModel::addManualPoint,
                             onRemovePoint = viewModel::removeManualPoint,
-                            hintRes = R.string.add_load_document_fields_hint,
                             showFieldErrors = uiState.showFieldErrors,
                             fieldErrorNonce = uiState.fieldErrorNonce,
                             highlightMissing = uiState.completeness?.isComplete == false,
@@ -355,41 +318,84 @@ fun AddLoadScreen(
                             onSubmit = saveCurrent,
                             equipment = uiState.equipmentType,
                             onEquipment = viewModel::setEquipmentType,
+                            showPasteBanner = true,
+                            onPaste = { pasteFromClipboard() },
+                            isPasting = uiState.isParsingPreview,
+                            pasteError = uiState.previewHint ?: uiState.error,
+                            onOpenDocuments = { viewModel.setMode(AddLoadInputMode.DOCUMENT) },
                         )
                     }
+
+                    AddLoadInputMode.DOCUMENT -> {
+                        AddLoadDocumentSection(
+                            extractedText = uiState.rawText,
+                            documentName = uiState.documentName,
+                            isExtracting = uiState.isExtractingDocument,
+                            onDocumentPicked = viewModel::importDocument,
+                        )
+                        AddLoadDocumentFailure(
+                            visible = uiState.rawText.isBlank() && !uiState.isExtractingDocument && uiState.error != null,
+                            onEnterManually = { viewModel.setMode(AddLoadInputMode.MANUAL) },
+                        )
+                        if (uiState.rawText.isNotBlank() && !uiState.isExtractingDocument) {
+                            uiState.completeness?.let { AddLoadReviewCard(completeness = it, review = uiState.review) }
+                            if (uiState.pickupOnlyDate) AddLoadPickupOnlyNotice()
+                            AddLoadManualForm(
+                                fields = uiState.manual,
+                                onTripId = viewModel::setManualTripId,
+                                onDate = viewModel::setManualDate,
+                                onRate = viewModel::setManualRate,
+                                onMiles = viewModel::setManualMiles,
+                                onDeadhead = viewModel::setManualDeadhead,
+                                onBooking = viewModel::setManualBooking,
+                                onTogglePointType = viewModel::toggleManualPointType,
+                                onPointChange = viewModel::setManualPoint,
+                                onAddPoint = viewModel::addManualPoint,
+                                onRemovePoint = viewModel::removeManualPoint,
+                                hintRes = R.string.add_load_document_fields_hint,
+                                showFieldErrors = uiState.showFieldErrors,
+                                fieldErrorNonce = uiState.fieldErrorNonce,
+                                highlightMissing = uiState.completeness?.isComplete == false,
+                                checkFields = uiState.review?.lowConfidence.orEmpty(),
+                                onSubmit = saveCurrent,
+                                equipment = uiState.equipmentType,
+                                onEquipment = viewModel::setEquipmentType,
+                            )
+                        }
+                    }
                 }
-            }
-            if (uiState.mode == AddLoadInputMode.PASTE) {
-                LoadParsePreviewCard(
-                    preview = uiState.previewLoad,
-                    isParsing = uiState.isParsingPreview,
-                    parseHint = uiState.previewHint,
+                if (uiState.mode == AddLoadInputMode.PASTE) {
+                    LoadParsePreviewCard(
+                        preview = uiState.previewLoad,
+                        isParsing = uiState.isParsingPreview,
+                        parseHint = uiState.previewHint,
+                    )
+                }
+                val showHistoryTip = shouldShowAddLoadHistoryTip(
+                    uiState.mode,
+                    uiState.rawText,
+                    uiState.isExtractingDocument,
                 )
-            }
-            val showHistoryTip = shouldShowAddLoadHistoryTip(
-                uiState.mode,
-                uiState.rawText,
-                uiState.isExtractingDocument,
-            )
-            if (showHistoryTip) {
-                AddLoadHistoryTip()
-            } else if (uiState.mode != AddLoadInputMode.PASTE) {
-                Text(
-                    stringResource(
-                        when (uiState.mode) {
-                            AddLoadInputMode.MANUAL -> R.string.add_load_hint_manual
-                            AddLoadInputMode.DOCUMENT -> R.string.add_load_hint_document
-                            AddLoadInputMode.PASTE -> R.string.add_load_hint_paste
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = tc.TextSecondary,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-            // The Manual tab already shows this message in its paste banner (GB-137 area 1 #13).
-            uiState.error?.takeIf { uiState.mode != AddLoadInputMode.MANUAL }?.let {
-                Text(it, color = tc.AccentExpense, modifier = Modifier.padding(top = 8.dp))
+                if (showHistoryTip) {
+                    AddLoadHistoryTip()
+                } else if (uiState.mode != AddLoadInputMode.PASTE) {
+                    Text(
+                        stringResource(
+                            when (uiState.mode) {
+                                AddLoadInputMode.MANUAL -> R.string.add_load_hint_manual
+                                AddLoadInputMode.DOCUMENT -> R.string.add_load_hint_document
+                                AddLoadInputMode.PASTE -> R.string.add_load_hint_paste
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tc.TextSecondary,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+                // The Manual tab already shows this message in its paste banner (GB-137 area 1 #13).
+                uiState.error?.takeIf { uiState.mode != AddLoadInputMode.MANUAL }?.let {
+                    Text(it, color = tc.AccentExpense, modifier = Modifier.padding(top = 8.dp))
+                }
             }
         }
     }
