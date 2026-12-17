@@ -1734,6 +1734,7 @@
     <string name="paycheck_export_title">Экспорт выплат</string>
     <string name="paycheck_export_csv">CSV для бухгалтера</string>
     <string name="paycheck_export_pdf">PDF-сводка</string>
+    <string name="paycheck_export_failed">Не удалось экспортировать пейчеки. Попробуйте ещё раз.</string>
     <string name="paycheck_pdf_net">Чистыми: %1$s</string>
     <string name="paycheck_empty_period">За этот период выплат нет</string>
     <string name="paycheck_duplicate_title">Выплата за эту неделю уже есть</string>

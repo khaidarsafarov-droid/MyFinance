@@ -49,9 +49,11 @@ object BackupPrefsApplier {
         settings.parserAutoUpdate?.let { store.saveParserAutoUpdate(it) }
         settings.parserPriceThresholdPercent?.let { store.saveParserPriceThreshold(it) }
         settings.quietHoursEnabled?.let { store.saveQuietHoursEnabled(it) }
-        // Backups from iOS carry clock hours (0..23); Android backups carry minutes.
-        settings.quietHoursStart?.let { store.saveQuietHoursStart(QuietHours.fromLegacyStorage(it)) }
-        settings.quietHoursEnd?.let { store.saveQuietHoursEnd(QuietHours.fromLegacyStorage(it)) }
+        // Exact minute keys win; only files without them fall back to the 0..23-hour heuristic.
+        QuietHours.fromBackup(settings.quietHoursStartMinutes, settings.quietHoursStart)
+            ?.let { store.saveQuietHoursStart(it) }
+        QuietHours.fromBackup(settings.quietHoursEndMinutes, settings.quietHoursEnd)
+            ?.let { store.saveQuietHoursEnd(it) }
         settings.notifyMissingWeek?.let { store.saveNotifyMissingWeek(it) }
         settings.notifyMaintenance?.let { store.saveNotifyMaintenance(it) }
         settings.lastEquipmentType?.let { name ->

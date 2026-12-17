@@ -146,6 +146,12 @@ object BackupDataCodec {
             for (key in NESTED_LISTS) {
                 if (!load.has(key)) load.add(key, JsonArray())
             }
+            // Load has no no-arg constructor, so Gson (with or without R8) skips Kotlin defaults and
+            // leaves a missing String null. Older files and iOS may omit these; give them the default.
+            for (key in LOAD_EMPTY_STRING_KEYS) {
+                val value = load.get(key)
+                if (value == null || value.isJsonNull) load.addProperty(key, "")
+            }
         }
     }
 
@@ -226,6 +232,7 @@ object BackupDataCodec {
         "maintenanceArchive",
     )
     private val NESTED_LISTS = listOf("stops", "penalties")
+    private val LOAD_EMPTY_STRING_KEYS = listOf("route", "firstPuCityState", "lastDelCityState")
 
     fun stripUtf8Bom(bytes: ByteArray): ByteArray {
         if (bytes.size >= 3 &&

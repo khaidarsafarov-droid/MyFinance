@@ -5,6 +5,7 @@ import android.util.Log
 import com.truckerload.data.preferences.AccountIds
 import com.truckerload.data.preferences.AuthStore
 import com.truckerload.utils.CrashReporting
+import java.io.File
 
 /**
  * Cross-account local DB absorb requires explicit user consent.
@@ -22,6 +23,8 @@ object LegacyDatabaseAbsorb {
     private const val KEY_ABSORB_DECLINED = "legacy_db_absorb_declined"
     /** Pre-multi-account single Room file. Copy only after [acceptAndCopy]. */
     const val LEGACY_SINGLE_FILE = "truckerload_db"
+    private const val STAGING_SUFFIX = ".absorb-staging"
+    private val JOURNAL_SIDECARS = listOf("-wal", "-shm", "-journal")
 
     /**
      * Called from [AppDatabase.getInstance]: detect a candidate and mark pending —
@@ -77,16 +80,13 @@ object LegacyDatabaseAbsorb {
         if (meta.getString(KEY_PENDING_USER, null) != userId) return false
 
         AppDatabase.closeCurrent()
-        val target = app.getDatabasePath(AppDatabase.databaseNameFor(userId))
-        if (target.exists()) {
-            DatabaseFileCopy.deleteDbTree(target)
-        }
+        val targetName = AppDatabase.databaseNameFor(userId)
         val source = sourceFile(app, sourceId)
         if (!source.exists()) {
             decline(app, userId)
             return false
         }
-        val result = DatabaseFileCopy.copyWithSidecars(source, target)
+        val result = runCatching { copyJournal(app, source, targetName) }
         if (result.isFailure) {
             val error = result.exceptionOrNull()
                 ?: IllegalStateException("absorb_previous failed")
@@ -104,6 +104,44 @@ object LegacyDatabaseAbsorb {
             .apply()
         Log.i(TAG, "Absorb accepted: $sourceId → $userId")
         return true
+    }
+
+    /**
+     * Byte copy plus the `.wrap` key, like [InstalledJournalRecovery]. Not
+     * [DatabaseFileCopy.copyWithSidecars]: that helper opens the copy with platform SQLite and
+     * deletes it when the journal is SQLCipher. The copy is staged first, so a failed copy
+     * leaves the current target untouched.
+     */
+    @Suppress("TooGenericExceptionCaught")
+    internal fun copyJournal(context: Context, source: File, targetName: String) {
+        val target = context.getDatabasePath(targetName)
+        val staging = File(target.path + STAGING_SUFFIX)
+        DatabaseFileCopy.deleteDbTree(staging)
+        target.parentFile?.mkdirs()
+        try {
+            source.copyTo(staging, overwrite = true)
+            JOURNAL_SIDECARS.forEach { suffix ->
+                val side = File(source.path + suffix)
+                if (side.exists()) side.copyTo(File(staging.path + suffix), overwrite = true)
+            }
+            check(staging.length() == source.length()) { "short copy of ${source.name}" }
+        } catch (error: Throwable) {
+            DatabaseFileCopy.deleteDbTree(staging)
+            throw error
+        }
+        DatabaseFileCopy.deleteDbTree(target)
+        moveInto(staging, target)
+        JOURNAL_SIDECARS.forEach { suffix ->
+            val side = File(staging.path + suffix)
+            if (side.exists()) moveInto(side, File(target.path + suffix))
+        }
+        InstalledJournalRecovery.copyWrap(context, source.name, targetName)
+    }
+
+    private fun moveInto(from: File, to: File) {
+        if (from.renameTo(to)) return
+        from.copyTo(to, overwrite = true)
+        from.delete()
     }
 
     fun decline(context: Context, userId: String) {

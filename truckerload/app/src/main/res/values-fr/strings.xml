@@ -1713,6 +1713,7 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="paycheck_export_title">Exporter les paies</string>
     <string name="paycheck_export_csv">CSV pour le comptable</string>
     <string name="paycheck_export_pdf">Résumé PDF</string>
+    <string name="paycheck_export_failed">Impossible d’exporter les fiches de paie. Réessayez.</string>
     <string name="paycheck_pdf_net">Net : %1$s</string>
     <string name="paycheck_empty_period">Aucune paie sur cette période</string>
     <string name="paycheck_duplicate_title">Une paie existe déjà pour cette semaine</string>

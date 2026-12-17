@@ -9,17 +9,34 @@ import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.utils.PaycheckExportShare
 import com.truckerload.utils.formatDateForDisplay
 import com.truckerload.utils.formatUsOrderWeekRange
+import com.truckerload.utils.logFailure
+import kotlinx.coroutines.CancellationException
 
-internal suspend fun exportCsv(context: Context, rows: List<Paycheck>) {
-    if (rows.isEmpty()) return
+/** False when writing the file or opening the share sheet failed; the caller shows a message. */
+internal suspend fun exportCsv(context: Context, rows: List<Paycheck>): Boolean = safeExport("csv") {
+    if (rows.isEmpty()) return@safeExport
     val file = PaycheckExportShare.writeCsv(context, rows)
     PaycheckExportShare.share(context, file, "text/csv")
 }
 
-internal suspend fun exportPdf(context: Context, rows: List<Paycheck>, periodTitle: String) {
-    if (rows.isEmpty()) return
-    val file = PaycheckExportShare.writePdf(context, periodTitle, pdfLines(context, rows))
-    PaycheckExportShare.share(context, file, "application/pdf")
+/** False when writing the file or opening the share sheet failed; the caller shows a message. */
+internal suspend fun exportPdf(context: Context, rows: List<Paycheck>, periodTitle: String): Boolean =
+    safeExport("pdf") {
+        if (rows.isEmpty()) return@safeExport
+        val file = PaycheckExportShare.writePdf(context, periodTitle, pdfLines(context, rows))
+        PaycheckExportShare.share(context, file, "application/pdf")
+    }
+
+/** Disk full, revoked storage or no app to share with must not crash the journal. */
+@Suppress("TooGenericExceptionCaught")
+internal suspend fun safeExport(kind: String, block: suspend () -> Unit): Boolean = try {
+    block()
+    true
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    logFailure("PaycheckExport", "Paycheck $kind export failed", e)
+    false
 }
 
 /** Totals first, then one line per paycheck, oldest first. */

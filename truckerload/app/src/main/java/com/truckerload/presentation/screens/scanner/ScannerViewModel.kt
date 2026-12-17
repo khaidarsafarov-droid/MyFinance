@@ -19,6 +19,7 @@ import com.truckerload.utils.OcrResult
 import com.truckerload.utils.PDFGenerator
 import com.truckerload.utils.SavedScanFile
 import com.truckerload.utils.StorageHelper
+import com.truckerload.utils.logFailure
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -139,6 +140,7 @@ class ScannerViewModel @Inject constructor(
         )
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private fun processScan(save: (Long) -> SavedScanFile, recognize: suspend () -> OcrResult) {
         if (_uiState.value.isProcessing) return
         viewModelScope.launch {
@@ -170,14 +172,13 @@ class ScannerViewModel @Inject constructor(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: SQLiteException) {
+            } catch (e: Exception) {
+                // Revoked URI access (SecurityException), ML Kit / Play services failures, disk and DB errors.
+                logFailure("ScannerViewModel", "Scan processing failed", e)
                 onScanFailed()
-            } catch (_: IOException) {
-                onScanFailed()
-            } catch (_: IllegalArgumentException) {
-                onScanFailed()
-            } catch (_: IllegalStateException) {
-                onScanFailed()
+            } finally {
+                // Cancellation or any path above must never leave the spinner stuck.
+                if (_uiState.value.isProcessing) _uiState.update { it.copy(isProcessing = false) }
             }
         }
     }

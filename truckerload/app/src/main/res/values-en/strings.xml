@@ -1706,6 +1706,7 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="paycheck_export_title">Export paychecks</string>
     <string name="paycheck_export_csv">CSV for accountant</string>
     <string name="paycheck_export_pdf">PDF summary</string>
+    <string name="paycheck_export_failed">Could not export paychecks. Please try again.</string>
     <string name="paycheck_pdf_net">Net: %1$s</string>
     <string name="paycheck_empty_period">No paychecks in this period</string>
     <string name="paycheck_duplicate_title">Paycheck for this week already exists</string>

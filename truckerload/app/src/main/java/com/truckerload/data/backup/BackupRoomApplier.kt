@@ -94,10 +94,14 @@ object BackupRoomApplier {
             if (photo.id.isBlank()) return@forEach
             val existing = db.photoDao().getById(photo.id)
             if (existing != null) {
-                // Keep the row; only repair a path whose file is gone when the backup brought one.
-                if (repairsPath(existing.filePath, photo.filePath)) {
-                    db.photoDao().insert(existing.copy(fileName = photo.fileName, filePath = photo.filePath))
-                }
+                // Keep the row; fill only what is missing locally (dead path, tag, cleared load link).
+                val merged = BackupMediaMerge.photo(
+                    existing,
+                    photo,
+                    restoredLoadIds,
+                    repairsPath(existing.filePath, photo.filePath),
+                )
+                if (merged != existing) db.photoDao().insert(merged)
                 return@forEach
             }
             val link = photo.loadId?.takeIf { it in restoredLoadIds }
@@ -107,18 +111,13 @@ object BackupRoomApplier {
             if (scan.id.isBlank()) return@forEach
             val existing = db.scanDao().getById(scan.id)
             if (existing != null) {
-                val repaired = if (repairsPath(existing.filePath, scan.filePath)) {
-                    existing.copy(fileName = scan.fileName, filePath = scan.filePath)
-                } else {
-                    existing
-                }
-                // A scan linked on the other phone (or before a reinstall) gets the file's link; a local link stays.
-                val linked = if (existing.linkedEntityType == null && scan.linkedEntityType != null) {
-                    repaired.copy(linkedEntityType = scan.linkedEntityType, linkedEntityId = scan.linkedEntityId)
-                } else {
-                    repaired
-                }
-                if (linked != existing) db.scanDao().insert(linked)
+                val merged = BackupMediaMerge.scan(
+                    existing,
+                    scan,
+                    restoredLoadIds,
+                    repairsPath(existing.filePath, scan.filePath),
+                )
+                if (merged != existing) db.scanDao().insert(merged)
                 return@forEach
             }
             val link = scan.loadId?.takeIf { it in restoredLoadIds }
