@@ -3,8 +3,8 @@ package com.truckerload.sync.telegram
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.room.Room
-import com.truckerload.data.local.AppDatabase
 import com.truckerload.R
+import com.truckerload.data.local.AppDatabase
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.remote.TelegramUpdate
 import com.truckerload.data.repository.DieselRepository
