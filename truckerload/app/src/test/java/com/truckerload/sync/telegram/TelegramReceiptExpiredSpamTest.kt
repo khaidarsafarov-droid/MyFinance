@@ -15,7 +15,11 @@ import com.truckerload.domain.ingest.ReceiptPreview
 import com.truckerload.domain.parser.LoadDraftFields
 import com.truckerload.domain.parser.MessageParseService
 import com.truckerload.sync.TelegramChatRestore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -54,6 +58,11 @@ class TelegramReceiptExpiredSpamTest {
 
     @Before
     fun setUp() {
+        // Robolectric runs the test body on the main thread, and send() blocks it in
+        // runBlocking. Saving a load now awaits WidgetRefresh.refreshAndUpdate, which hops to
+        // Dispatchers.Main; with the real main dispatcher that hop waits for the blocked main
+        // thread forever and the whole unit-test run hangs until the CI timeout.
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         context = RuntimeEnvironment.getApplication()
         prefs = context.getSharedPreferences("receipt-expired-spam", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
@@ -70,6 +79,7 @@ class TelegramReceiptExpiredSpamTest {
     @org.junit.After
     fun tearDown() {
         db.close()
+        Dispatchers.resetMain()
     }
 
     @Test
