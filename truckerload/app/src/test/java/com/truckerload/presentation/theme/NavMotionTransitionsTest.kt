@@ -1,8 +1,10 @@
 package com.truckerload.presentation.theme
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class NavMotionTransitionsTest {
 
@@ -10,16 +12,22 @@ class NavMotionTransitionsTest {
     fun pageMotion_isOneClockInThePixelBand() {
         assertTrue(MotionPushDurationMs in 250..300)
         assertTrue(MotionTabDurationMs in 200..300)
-        val src = java.io.File("src/main/java/com/truckerload/presentation/theme/Animations.kt").let { primary ->
-            listOf(primary, java.io.File("app/src/main/java/com/truckerload/presentation/theme/Animations.kt"), java.io.File("truckerload/app/src/main/java/com/truckerload/presentation/theme/Animations.kt"))
-                .firstOrNull { it.isFile }
-                ?.readText()
-                ?: error("Animations.kt missing")
-        }
+        val src = animationsSource()
         // A shorter fade than the slide parks the page when that fade ends.
-        assertTrue(!src.contains("tween(200"))
+        assertFalse(src.contains("tween(200"))
         // The old accelerate curve stays flat, then jumps.
-        assertTrue(!src.contains("0.8f, 0.15f"))
+        assertFalse(src.contains("0.8f, 0.15f"))
+    }
+
+    private fun animationsSource(): String {
+        val relative = "com/truckerload/presentation/theme/Animations.kt"
+        val candidates = listOf(
+            File("src/main/java/$relative"),
+            File("app/src/main/java/$relative"),
+            File("truckerload/app/src/main/java/$relative"),
+        )
+        return candidates.firstOrNull(File::isFile)?.readText()
+            ?: error("Animations.kt missing")
     }
 
     @Test

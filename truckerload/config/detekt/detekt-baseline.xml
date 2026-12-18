@@ -1718,8 +1718,8 @@
     <ID>TooGenericExceptionCaught:InstalledJournalRecovery.kt$InstalledJournalRecovery$error: Throwable</ID>
     <ID>TooGenericExceptionCaught:MaintenanceReminderReceiver.kt$MaintenanceReminderReceiver$error: Exception</ID>
     <ID>TooGenericExceptionCaught:ShareReceiverActivity.kt$ShareReceiverActivity$error: Exception</ID>
-    <ID>TopLevelPropertyNaming:Animations.kt$/** Fade-through for top-level tabs. */ const val MotionTabDurationMs = 250</ID>
-    <ID>TopLevelPropertyNaming:Animations.kt$/** Shared-axis push / pop. Material 3 emphasized duration band is 300–350ms. */ const val MotionPushDurationMs = 320</ID>
+    <ID>TopLevelPropertyNaming:Animations.kt$/** * One clock for the slide and the fade. Predictive back seeks this spec; * a shorter fade used to finish halfway and park the returning page. * 280ms sits in the Pixel / Material shared-axis band (250–300). */ const val MotionPushDurationMs = 280</ID>
+    <ID>TopLevelPropertyNaming:Animations.kt$/** Fade-through for top-level tabs. Same length in and out, no gap. */ const val MotionTabDurationMs = 250</ID>
     <ID>UnusedParameter:AddLoadScreen.kt$onRevertOptimistic: ((String) -&gt; Unit)? = null</ID>
     <ID>UnusedParameter:AiRepository.kt$AiRepository$imageBytes: ByteArray</ID>
     <ID>UnusedParameter:AiRepository.kt$AiRepository$mimeType: String</ID>
