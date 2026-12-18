@@ -119,8 +119,7 @@ object InboundDocumentResolver {
     // NeedsReview means a complete load was recognized with unusual values (RPM,
     // swapped dates, low rate confidence). The bot saves those right away instead
     // of holding them behind the "Yes / Edit" review prompt.
-    private fun blocksAutoSave(outcome: ParseOutcome?): Boolean =
-        outcome is ParseOutcome.Incomplete ||
+    private fun blocksAutoSave(outcome: ParseOutcome?): Boolean = outcome is ParseOutcome.Incomplete ||
         outcome is ParseOutcome.Rejected ||
         outcome is ParseOutcome.Unrecognized
 
