@@ -100,11 +100,9 @@ class MainActivity : AppCompatActivity() {
             val userId by authStore.userId.collectAsStateWithLifecycle()
             val dbState by DatabaseStartup.state.collectAsStateWithLifecycle()
 
-            LaunchedEffect(dbState, sessionKnown, isLoggedIn, userId) {
-                if (dbState !is DbState.Ready) {
-                    sessionReady = false
-                    return@LaunchedEffect
-                }
+            // Session setup overlaps the SQLCipher open. Waiting for [DbState.Ready]
+            // first left a second spinner after the journal was already open.
+            LaunchedEffect(sessionKnown, isLoggedIn, userId) {
                 if (!sessionKnown) {
                     sessionReady = false
                     return@LaunchedEffect

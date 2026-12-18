@@ -7,6 +7,22 @@ import org.junit.Test
 class NavMotionTransitionsTest {
 
     @Test
+    fun pageMotion_isOneClockInThePixelBand() {
+        assertTrue(MotionPushDurationMs in 250..300)
+        assertTrue(MotionTabDurationMs in 200..300)
+        val src = java.io.File("src/main/java/com/truckerload/presentation/theme/Animations.kt").let { primary ->
+            listOf(primary, java.io.File("app/src/main/java/com/truckerload/presentation/theme/Animations.kt"), java.io.File("truckerload/app/src/main/java/com/truckerload/presentation/theme/Animations.kt"))
+                .firstOrNull { it.isFile }
+                ?.readText()
+                ?: error("Animations.kt missing")
+        }
+        // A shorter fade than the slide parks the page when that fade ends.
+        assertTrue(!src.contains("tween(200"))
+        // The old accelerate curve stays flat, then jumps.
+        assertTrue(!src.contains("0.8f, 0.15f"))
+    }
+
+    @Test
     fun forwardAndPop_areDistinctWhenMotionEnabled() {
         val enter = navForwardEnter(reduceMotion = false)
         val exit = navForwardExit(reduceMotion = false)

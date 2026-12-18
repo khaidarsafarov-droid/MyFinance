@@ -18,7 +18,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,17 +32,17 @@ import com.truckerload.presentation.components.AdaptiveAlertDialog
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.components.TlOutlinedButton
 import com.truckerload.presentation.components.TlTextButton
-import com.truckerload.presentation.theme.BrandPalettes
 import com.truckerload.presentation.theme.LocalBrandPalette
 
 /**
- * Midnight & Gold cold start. Shown until [com.truckerload.data.local.DatabaseStartup]
+ * Cold start, using the same light or Midnight & Gold palette as Home.
+ * Shown until [com.truckerload.data.local.DatabaseStartup]
  * leaves Loading, and again when the journal open fails.
  * The column scrolls so a large font cannot push Retry or Recover off the screen.
  */
 @Composable
 fun DatabaseStartupLoading() {
-    MidnightColumn {
+    StartupColumn {
         CircularProgressIndicator(color = LocalBrandPalette.current.primary)
         Spacer(modifier = Modifier.height(height = 24.dp))
         Text(
@@ -56,7 +55,7 @@ fun DatabaseStartupLoading() {
 
 @Composable
 fun DatabaseStartupFailed(recoverable: Boolean, onRetry: () -> Unit, onRecover: () -> Unit) {
-    MidnightColumn {
+    StartupColumn {
         Text(
             text = stringResource(R.string.db_startup_failed_title),
             color = LocalBrandPalette.current.textPrimary,
@@ -117,21 +116,19 @@ private fun StartupActions(recoverable: Boolean, onRetry: () -> Unit, onRecover:
 }
 
 @Composable
-private fun MidnightColumn(content: @Composable ColumnScope.() -> Unit) {
-    CompositionLocalProvider(LocalBrandPalette provides BrandPalettes.Dark) {
-        val brand = LocalBrandPalette.current
-        BoxWithConstraints(modifier = Modifier.fillMaxSize().background(brand.page)) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = maxHeight)
-                    .verticalScroll(rememberScrollState())
-                    .padding(all = 32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                content = content,
-            )
-        }
+private fun StartupColumn(content: @Composable ColumnScope.() -> Unit) {
+    val brand = LocalBrandPalette.current
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(brand.page)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = maxHeight)
+                .verticalScroll(rememberScrollState())
+                .padding(all = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            content = content,
+        )
     }
 }
 

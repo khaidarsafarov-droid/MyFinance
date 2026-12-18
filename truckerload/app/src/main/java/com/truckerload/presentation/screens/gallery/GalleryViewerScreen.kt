@@ -51,7 +51,6 @@ import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
-import com.truckerload.presentation.theme.SoftUiColors
 
 @Composable
 @Suppress("LongMethod")
@@ -245,7 +244,7 @@ internal fun GalleryViewerContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(SoftUiColors.BackgroundDark),
+                .background(brand.page),
             userScrollEnabled = scale <= 1.02f,
             key = { items[it].id },
         ) { index ->
@@ -312,7 +311,7 @@ private fun ZoomableGalleryPage(item: GalleryMediaRef, scale: Float, offset: Off
         } else {
             Text(
                 text = stringResource(R.string.photo_file_missing),
-                color = SoftUiColors.TextPrimaryDark,
+                color = LocalBrandPalette.current.textPrimary,
                 modifier = Modifier.padding(24.dp),
             )
         }

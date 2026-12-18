@@ -56,9 +56,6 @@ class LoadFilterUseCase {
             LoadFilter.YESTERDAY -> list.filter { getYesterdayDate() in getLoadDateRange(it) }
             LoadFilter.TODAY -> list.filter { todayDate() in getLoadDateRange(it) }
 
-            // Not cancelled and not marked delivered (no actual finish date).
-            LoadFilter.NOT_DELIVERED -> list.filter { !it.isCancelled && it.actualFinishDate.isNullOrBlank() }
-
             LoadFilter.THIS_WEEK -> {
                 val (week, year) = getCurrentWeekNumberAndYear()
                 list.filter { isLoadInWeek(it, week, year) }

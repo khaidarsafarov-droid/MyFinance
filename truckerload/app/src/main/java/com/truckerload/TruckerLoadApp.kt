@@ -119,7 +119,8 @@ class TruckerLoadApp : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         enableMainThreadStrictMode()
-        PdfBox.init(this)
+        // Glyph lists are only needed for a PDF export. Loading them here blocked the first frame.
+        appScope.launch(Dispatchers.IO) { PdfBox.init(this@TruckerLoadApp) }
         if (DirectBoot.isUserUnlocked(this)) {
             startAfterUnlock()
         }
@@ -161,10 +162,21 @@ class TruckerLoadApp : Application(), Configuration.Provider {
             // this read on that dispatcher crashes the next runTest.
             applyStartupChromeOnCaller()
         } else {
+            // Theme and per-app language recreate the activity if applied after it exists.
+            // Read them once, on a worker, before the first activity is created.
+            applyThemeAndLanguageBeforeFirstActivity()
             appScope.launch(Dispatchers.IO) {
                 authStore.awaitReady()
-                val chrome = readStartupChrome()
-                withContext(Dispatchers.Main) { chrome.applyOnCaller() }
+                WeekStartRuntime.install(
+                    settingsDataStore.getLoadWeekStartDayOnce(),
+                    settingsDataStore.getDieselWeekStartDayOnce(),
+                )
+                val unit = settingsDataStore.getExplicitDistanceUnitOnce()
+                val language = settingsDataStore.getExplicitLanguageOnce()?.tag
+                    ?: SettingsDataStore.readLegacyLanguageTag(this@TruckerLoadApp)
+                withContext(Dispatchers.Main) {
+                    DisplayUnits.install(DistanceUnitPolicy.resolve(unit, language))
+                }
             }
         }
         DynamicColors.applyToActivitiesIfAvailable(this)
@@ -244,20 +256,21 @@ class TruckerLoadApp : Application(), Configuration.Provider {
         MaintenanceReminderCoordinator.enqueue(this)
     }
 
-    private suspend fun readStartupChrome(): StartupChrome {
-        WeekStartRuntime.install(
-            settingsDataStore.getLoadWeekStartDayOnce(),
-            settingsDataStore.getDieselWeekStartDayOnce(),
-        )
-        val explicitLanguage = settingsDataStore.getExplicitLanguageOnce()
-        val legacyTag = SettingsDataStore.readLegacyLanguageTag(this)
-        val themeMode = runCatching { settingsDataStore.getThemeModeOnce() }
-            .getOrDefault(AppThemeMode.SYSTEM)
-        return StartupChrome(
-            languageTag = explicitLanguage?.tag ?: legacyTag,
-            themeMode = themeMode,
-            explicitDistanceUnit = settingsDataStore.getExplicitDistanceUnitOnce(),
-        )
+    /**
+     * Saved Light/Dark and per-app language recreate every activity when applied
+     * after [MainActivity] exists. Read them before the first activity starts.
+     * Week-start stays off this path: it is account-scoped and opens [AuthStore].
+     */
+    private fun applyThemeAndLanguageBeforeFirstActivity() {
+        val chrome = runBlocking(Dispatchers.IO) {
+            val explicitLanguage = settingsDataStore.getExplicitLanguageOnce()
+            val legacyTag = SettingsDataStore.readLegacyLanguageTag(this@TruckerLoadApp)
+            val themeMode = runCatching { settingsDataStore.getThemeModeOnce() }
+                .getOrDefault(AppThemeMode.SYSTEM)
+            themeMode to (explicitLanguage?.tag ?: legacyTag)
+        }
+        AppLanguageManager.migrateLegacyIfNeeded(chrome.second)
+        ThemeManager.apply(chrome.first)
     }
 
     /**

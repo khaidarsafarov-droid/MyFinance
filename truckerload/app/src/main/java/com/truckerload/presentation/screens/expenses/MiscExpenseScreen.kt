@@ -49,7 +49,6 @@ import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
-import com.truckerload.presentation.screens.paycheck.PaycheckMidnightTheme
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.share.ShareHandoffEffect
@@ -67,54 +66,52 @@ private const val UNDO_WINDOW_MS = 6_000L
 
 @Composable
 fun MiscExpenseScreen(onBack: () -> Unit) {
-    PaycheckMidnightTheme {
-        val context = LocalContext.current
-        val viewModel: MiscExpenseViewModel = hiltViewModel()
-        val ui by viewModel.uiState.collectAsStateWithLifecycle()
-        val snackbarHostState = remember { SnackbarHostState() }
-        ExpenseHandoffEffect(viewModel)
-        UndoDeleteEffect(viewModel, snackbarHostState)
-        ExpenseSheets(ui, viewModel)
-        SoftAppPageScaffold(
-            title = stringResource(R.string.misc_expense_title),
-            useDashboardHero = true,
-            showBack = true,
-            onBack = onBack,
-            showPhoneMenu = false,
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            actions = {
-                if (ui.hasAny) {
-                    SoftActionChip(
-                        icon = AppIcons.Search,
-                        contentDescription = stringResource(R.string.paycheck_search_action),
-                        onClick = viewModel::toggleSearch,
-                    )
-                }
-                ExpenseShareMenu(ui)
-            },
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = viewModel::openNew,
-                    containerColor = LocalTruckColors.current.AccentPrimary,
-                    contentColor = LocalTruckColors.current.OnAccent,
-                    modifier = Modifier.size(UiDimens.FabSize),
-                ) {
-                    Icon(AppIcons.Add, contentDescription = stringResource(R.string.misc_expense_add))
-                }
-            },
-        ) { padding ->
-            val phase = com.truckerload.presentation.theme.rememberHeldScreenPhase(ui.phase)
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+    val context = LocalContext.current
+    val viewModel: MiscExpenseViewModel = hiltViewModel()
+    val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    ExpenseHandoffEffect(viewModel)
+    UndoDeleteEffect(viewModel, snackbarHostState)
+    ExpenseSheets(ui, viewModel)
+    SoftAppPageScaffold(
+        title = stringResource(R.string.misc_expense_title),
+        useDashboardHero = true,
+        showBack = true,
+        onBack = onBack,
+        showPhoneMenu = false,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        actions = {
+            if (ui.hasAny) {
+                SoftActionChip(
+                    icon = AppIcons.Search,
+                    contentDescription = stringResource(R.string.paycheck_search_action),
+                    onClick = viewModel::toggleSearch,
+                )
+            }
+            ExpenseShareMenu(ui)
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = viewModel::openNew,
+                containerColor = LocalTruckColors.current.AccentPrimary,
+                contentColor = LocalTruckColors.current.OnAccent,
+                modifier = Modifier.size(UiDimens.FabSize),
             ) {
-                when (phase) {
-                    ScreenPhase.Loading -> item(contentType = "status") { ScreenLoading() }
-                    ScreenPhase.Error -> item(contentType = "status") { ScreenLoadError(onRetry = viewModel::retry) }
-                    ScreenPhase.Empty -> if (!ui.hasAny) noExpensesYet(viewModel) else content(ui, viewModel)
-                    ScreenPhase.Content -> content(ui, viewModel)
-                }
+                Icon(AppIcons.Add, contentDescription = stringResource(R.string.misc_expense_add))
+            }
+        },
+    ) { padding ->
+        val phase = com.truckerload.presentation.theme.rememberHeldScreenPhase(ui.phase)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            when (phase) {
+                ScreenPhase.Loading -> item(contentType = "status") { ScreenLoading() }
+                ScreenPhase.Error -> item(contentType = "status") { ScreenLoadError(onRetry = viewModel::retry) }
+                ScreenPhase.Empty -> if (!ui.hasAny) noExpensesYet(viewModel) else content(ui, viewModel)
+                ScreenPhase.Content -> content(ui, viewModel)
             }
         }
     }

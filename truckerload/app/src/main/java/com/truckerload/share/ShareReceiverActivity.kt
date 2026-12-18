@@ -6,14 +6,20 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.truckerload.BuildConfig
 import com.truckerload.data.local.DatabaseStartup
 import com.truckerload.data.preferences.AccountIds
+import com.truckerload.data.preferences.AppThemeMode
 import com.truckerload.data.preferences.AuthStore
+import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.share.PrefsShareImportIndex
 import com.truckerload.di.UserComponentManager
 import com.truckerload.domain.share.ShareImportCatalog
@@ -56,7 +62,7 @@ class ShareReceiverActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TruckerLoadTheme(darkTheme = true) {
+            ShareReceiverTheme {
                 if (pickerVisible) {
                     ShareTypePickerScreen(
                         rows = pickerRows,
@@ -84,6 +90,26 @@ class ShareReceiverActivity : AppCompatActivity() {
         }
         deliveryKey = ShareIntentReader.deliveryKey(intent)
         if (!resume(savedInstanceState)) consume(intent)
+    }
+
+    @Composable
+    private fun ShareReceiverTheme(content: @Composable () -> Unit) {
+        val settingsStore = remember { SettingsDataStore(applicationContext) }
+        val appTheme by settingsStore.themeMode.collectAsStateWithLifecycle(
+            initialValue = AppThemeMode.SYSTEM,
+        )
+        val oledDark by settingsStore.oledDark.collectAsStateWithLifecycle(initialValue = false)
+        val darkTheme = when (appTheme) {
+            AppThemeMode.DARK -> true
+            AppThemeMode.LIGHT -> false
+            AppThemeMode.SYSTEM -> isSystemInDarkTheme()
+        }
+        TruckerLoadTheme(
+            darkTheme = darkTheme,
+            themeMode = appTheme,
+            oledDark = oledDark,
+            content = content,
+        )
     }
 
     private fun resume(saved: Bundle?): Boolean {
