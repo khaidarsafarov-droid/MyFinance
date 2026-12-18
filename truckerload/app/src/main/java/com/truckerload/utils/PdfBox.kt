@@ -8,7 +8,14 @@ import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
  * The Application calls [init] once; plain JVM tests fall back to the classpath.
  */
 object PdfBox {
+    private val lock = Any()
+
     fun init(context: Context) {
-        if (!PDFBoxResourceLoader.isReady()) PDFBoxResourceLoader.init(context.applicationContext ?: context)
+        if (PDFBoxResourceLoader.isReady()) return
+        synchronized(lock) {
+            if (!PDFBoxResourceLoader.isReady()) {
+                PDFBoxResourceLoader.init(context.applicationContext ?: context)
+            }
+        }
     }
 }

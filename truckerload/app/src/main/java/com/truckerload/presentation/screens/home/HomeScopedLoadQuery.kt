@@ -69,8 +69,6 @@ internal object HomeScopedLoadQuery {
 
         LoadFilter.TODAY -> loadRepository.getLoadsOverlappingDay(todayIso())
 
-        LoadFilter.NOT_DELIVERED -> loadRepository.watchLoads()
-
         LoadFilter.CALENDAR_DATE -> {
             val date = selectedDate
             if (date.isNullOrBlank()) {

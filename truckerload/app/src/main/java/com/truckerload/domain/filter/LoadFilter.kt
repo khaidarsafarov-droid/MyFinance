@@ -10,6 +10,5 @@ enum class LoadFilter {
     CALENDAR_DATE,
     DISPUTE,
     TODAY,
-    NOT_DELIVERED,
     DATE_RANGE,
 }

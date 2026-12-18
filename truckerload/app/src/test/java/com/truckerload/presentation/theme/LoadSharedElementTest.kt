@@ -27,7 +27,7 @@ class LoadSharedElementTest {
 
     @Test
     fun sharedBounds_usesLoadCardRadiusAndMotionPushDuration() {
-        assertEquals(320, MotionPushDurationMs)
+        assertEquals(280, MotionPushDurationMs)
         val source = readMainSource("com/truckerload/presentation/theme/LoadSharedElement.kt")
         assertTrue(source.contains("RoundedCornerShape(22.dp)"))
         assertTrue(source.contains("MotionPushDurationMs"))

@@ -1904,9 +1904,7 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="home_welcome_paste">Pegar desde Amazon Relay</string>
     <string name="home_quick_scan">Escanear</string>
     <string name="home_filter_today">Hoy</string>
-    <string name="home_filter_not_delivered">Sin entregar</string>
     <string name="home_empty_today">No hay cargas hoy</string>
-    <string name="home_empty_not_delivered">No hay cargas sin entregar</string>
     <string name="home_filter_clear_custom">Quitar filtro de fecha</string>
     <string name="home_checklist_dismiss">Ocultar configuración rápida</string>
     <string name="home_checklist_banner_next">Configuración rápida · %1$s · Siguiente: %2$s</string>

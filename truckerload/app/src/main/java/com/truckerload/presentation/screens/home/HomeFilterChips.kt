@@ -70,9 +70,6 @@ internal fun HomeFilterChips(
             Chip(stringResource(R.string.home_filter_dispute), filter == LoadFilter.DISPUTE) {
                 onFilterSelected(LoadFilter.DISPUTE)
             }
-            Chip(stringResource(R.string.home_filter_not_delivered), filter == LoadFilter.NOT_DELIVERED) {
-                onFilterSelected(LoadFilter.NOT_DELIVERED)
-            }
             if (custom) {
                 val label = if (filter == LoadFilter.CALENDAR_DATE) {
                     uiState.selectedDateLabel

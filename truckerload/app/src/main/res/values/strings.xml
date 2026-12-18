@@ -1883,9 +1883,7 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="home_welcome_paste">Paste from Amazon Relay</string>
     <string name="home_quick_scan">Scan</string>
     <string name="home_filter_today">Today</string>
-    <string name="home_filter_not_delivered">Not delivered</string>
     <string name="home_empty_today">No loads today</string>
-    <string name="home_empty_not_delivered">No undelivered loads</string>
     <string name="home_filter_clear_custom">Clear date filter</string>
     <string name="home_checklist_dismiss">Hide quick setup</string>
     <string name="home_checklist_banner_next">Quick setup · %1$s · Next: %2$s</string>

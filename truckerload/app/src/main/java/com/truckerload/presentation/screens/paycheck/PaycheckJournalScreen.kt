@@ -28,7 +28,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,19 +54,11 @@ import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppTextFieldDefaults
-import com.truckerload.presentation.theme.BrandPalettes
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalOledDarkEnabled
-import com.truckerload.presentation.theme.LocalSemanticColors
 import com.truckerload.presentation.theme.LocalTruckColors
-import com.truckerload.presentation.theme.SemanticColors
-import com.truckerload.presentation.theme.Shapes
 import com.truckerload.presentation.theme.SoftUiColors
-import com.truckerload.presentation.theme.Typography
-import com.truckerload.presentation.theme.forestDarkColorScheme
-import com.truckerload.presentation.theme.overlayOledIfNeeded
 import com.truckerload.presentation.theme.rememberHeldScreenPhase
-import com.truckerload.presentation.theme.truckPaletteFrom
 import com.truckerload.utils.PaycheckSourceFiles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -85,52 +76,50 @@ fun PaycheckJournalScreen(
     onAdd: () -> Unit,
     onAddForWeek: (weekNumber: Int, year: Int) -> Unit = { _, _ -> onAdd() },
 ) {
-    PaycheckMidnightTheme {
-        val context = LocalContext.current
-        val viewModel: PaycheckJournalViewModel = hiltViewModel()
-        val ui by viewModel.uiState.collectAsStateWithLifecycle()
-        val snackbarHostState = remember { SnackbarHostState() }
-        val scope = rememberCoroutineScope()
-        val fileOpenFailed = stringResource(R.string.paycheck_file_open_failed)
-        val exportFailed = stringResource(R.string.paycheck_export_failed)
-        val showExportError: suspend (Boolean) -> Unit = { ok ->
-            if (!ok) snackbarHostState.showSnackbar(exportFailed)
+    val context = LocalContext.current
+    val viewModel: PaycheckJournalViewModel = hiltViewModel()
+    val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val fileOpenFailed = stringResource(R.string.paycheck_file_open_failed)
+    val exportFailed = stringResource(R.string.paycheck_export_failed)
+    val showExportError: suspend (Boolean) -> Unit = { ok ->
+        if (!ok) snackbarHostState.showSnackbar(exportFailed)
+    }
+    val openFile: FileOpener = { path, name ->
+        if (!PaycheckSourceFiles.open(context, path, name)) {
+            scope.launch { snackbarHostState.showSnackbar(fileOpenFailed) }
         }
-        val openFile: FileOpener = { path, name ->
-            if (!PaycheckSourceFiles.open(context, path, name)) {
-                scope.launch { snackbarHostState.showSnackbar(fileOpenFailed) }
-            }
-        }
-        UndoDeleteSnackbarEffect(viewModel, snackbarHostState)
-        JournalSheets(ui, viewModel, openFile)
+    }
+    UndoDeleteSnackbarEffect(viewModel, snackbarHostState)
+    JournalSheets(ui, viewModel, openFile)
 
-        val periodTitle = paycheckPeriodTitle(ui.selection)
-        SoftAppPageScaffold(
-            modifier = Modifier.fillMaxSize(),
-            title = stringResource(R.string.paycheck_title),
-            useDashboardHero = true,
-            showBack = true,
-            onBack = onBack,
-            showPhoneMenu = false,
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            floatingActionButton = { AddFab(onAdd) },
-            actions = {
-                SoftActionChip(
-                    icon = AppIcons.Search,
-                    contentDescription = stringResource(R.string.paycheck_search_action),
-                    onClick = viewModel::toggleSearch,
-                )
-                ExportAction(
-                    enabled = ui.rows.isNotEmpty(),
-                    onCsv = { scope.launch { showExportError(exportCsv(context, viewModel.exportRows())) } },
-                    onPdf = {
-                        scope.launch { showExportError(exportPdf(context, viewModel.exportRows(), periodTitle)) }
-                    },
-                )
-            },
-        ) { padding ->
-            JournalList(ui, periodTitle, padding, viewModel, onAdd, onAddForWeek)
-        }
+    val periodTitle = paycheckPeriodTitle(ui.selection)
+    SoftAppPageScaffold(
+        modifier = Modifier.fillMaxSize(),
+        title = stringResource(R.string.paycheck_title),
+        useDashboardHero = true,
+        showBack = true,
+        onBack = onBack,
+        showPhoneMenu = false,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = { AddFab(onAdd) },
+        actions = {
+            SoftActionChip(
+                icon = AppIcons.Search,
+                contentDescription = stringResource(R.string.paycheck_search_action),
+                onClick = viewModel::toggleSearch,
+            )
+            ExportAction(
+                enabled = ui.rows.isNotEmpty(),
+                onCsv = { scope.launch { showExportError(exportCsv(context, viewModel.exportRows())) } },
+                onPdf = {
+                    scope.launch { showExportError(exportPdf(context, viewModel.exportRows(), periodTitle)) }
+                },
+            )
+        },
+    ) { padding ->
+        JournalList(ui, periodTitle, padding, viewModel, onAdd, onAddForWeek)
     }
 }
 
@@ -366,18 +355,4 @@ private fun DeleteConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
             TlTextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
     )
-}
-
-@Composable
-internal fun PaycheckMidnightTheme(content: @Composable () -> Unit) {
-    val oled = LocalOledDarkEnabled.current
-    val scheme = remember(oled) { overlayOledIfNeeded(forestDarkColorScheme(), oled) }
-    val trucks = remember(scheme) { truckPaletteFrom(scheme, SemanticColors.Dark) }
-    CompositionLocalProvider(
-        LocalTruckColors provides trucks,
-        LocalBrandPalette provides BrandPalettes.Dark,
-        LocalSemanticColors provides SemanticColors.Dark,
-    ) {
-        MaterialTheme(colorScheme = scheme, typography = Typography, shapes = Shapes, content = content)
-    }
 }

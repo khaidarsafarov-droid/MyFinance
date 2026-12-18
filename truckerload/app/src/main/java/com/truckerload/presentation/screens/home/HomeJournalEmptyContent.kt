@@ -41,7 +41,6 @@ internal fun HomeJournalEmptyContent(
         LoadFilter.THIS_MONTH -> stringResource(R.string.home_empty_this_month)
         LoadFilter.DISPUTE -> stringResource(R.string.home_empty_dispute)
         LoadFilter.TODAY -> stringResource(R.string.home_empty_today)
-        LoadFilter.NOT_DELIVERED -> stringResource(R.string.home_empty_not_delivered)
         LoadFilter.DATE_RANGE -> stringResource(R.string.home_empty_date_range)
     }
     val body = if (filter == LoadFilter.THIS_WEEK || filter == LoadFilter.ALL) {
