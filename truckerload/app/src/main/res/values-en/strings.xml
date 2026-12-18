@@ -1256,8 +1256,6 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="sync_receipt_load_parse_failed">Could not build a load from this file. Send a rate confirmation or text with Rate / Miles / addresses.</string>
     <string name="sync_load_missing_fields">📦 Looks like a load, but these are missing: %1$s.\nSend a file with those fields, or add the load in the app where you can fill them in.</string>
     <string name="sync_load_found_ask">📦 Found: %1$s\nStill missing: %2$s\nReply with the missing piece, or add the load in the app.</string>
-    <string name="sync_load_review_yes">Yes</string>
-    <string name="sync_load_review_edit">Edit</string>
     <string name="sync_load_typo_again">Didn\'t catch that. Send the missing %1$s again, or /cancel.</string>
     <string name="sync_parse_unrecognized">❓ Could not read this as a load. Send a clear screenshot or the load as text, or enter it manually in the app.</string>
     <string name="sync_load_undo_done">Removed the last load this chat saved: %1$s</string>

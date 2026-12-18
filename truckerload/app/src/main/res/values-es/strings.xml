@@ -1266,8 +1266,6 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="sync_receipt_load_parse_failed">No se pudo armar una carga con este archivo. Envía una confirmación de tarifa o texto con Rate / Miles / direcciones.</string>
     <string name="sync_load_missing_fields">📦 Parece una carga, pero falta esto: %1$s.\nEnvía un archivo con esos campos o agrega la carga en la app, donde puedes completarlos.</string>
     <string name="sync_load_found_ask">📦 Encontré: %1$s\nTodavía falta: %2$s\nResponde con el dato que falta o agrega la carga en la app.</string>
-    <string name="sync_load_review_yes">Sí</string>
-    <string name="sync_load_review_edit">Editar</string>
     <string name="sync_load_typo_again">No lo entendí. Envía de nuevo el dato que falta (%1$s) o /cancel.</string>
     <string name="sync_parse_unrecognized">❓ No se pudo leer esto como una carga. Envía una captura nítida o el texto de la carga, o introdúcela a mano en la app.</string>
     <string name="sync_load_undo_done">Quité la última carga que guardó este chat: %1$s</string>

@@ -9,7 +9,6 @@ import com.truckerload.data.repository.LoadRepository
 import com.truckerload.domain.ingest.InboundDocumentResolver
 import com.truckerload.domain.ingest.ReceiptKind
 import com.truckerload.domain.ingest.ReceiptPreview
-import com.truckerload.domain.ingest.ReceiptPreviewFormatter
 import com.truckerload.domain.model.Load
 import com.truckerload.domain.parser.BrokerRateTemplateEngine
 import com.truckerload.domain.parser.IncompleteLoadFill
@@ -21,11 +20,10 @@ import com.truckerload.domain.parser.LoadParsingEngine
 import com.truckerload.domain.parser.MessageParseService
 import com.truckerload.domain.parser.ParseInput
 import com.truckerload.domain.parser.ParseOutcome
-import com.truckerload.domain.parser.ReviewFlag
 import com.truckerload.utils.PaycheckSourceFiles
 
 /**
- * Routes a [ParseOutcome] for Telegram: auto-save, review, incomplete fill, or hint.
+ * Routes a [ParseOutcome] for Telegram: auto-save, incomplete fill, receipt confirmation, or hint.
  */
 internal class TelegramLoadOutcomeHandler(
     private val context: Context,
@@ -82,9 +80,29 @@ internal class TelegramLoadOutcomeHandler(
         )
         if (decision.autoSaveLoads) {
             autoSaveOrAskParts(pending, decision, loadRepository)
+        } else if (recognizedLoadToSave(outcome, decision, parsedLoads)) {
+            // A recognized load is saved right away: no "Yes / Edit" review prompt and no
+            // "Is this a load, diesel, DEF, or paycheck?" type question.
+            autoSaveOrAskParts(pending, decision.copy(loads = parsedLoads), loadRepository)
         } else {
-            routeNonReady(pending, outcome, decision, parsedLoads, referenceMillis)
+            routeNonReady(pending, outcome, decision, referenceMillis)
         }
+    }
+
+    /**
+     * True when the parser built complete loads and the document reads as a load,
+     * but the resolver did not auto-save it (for example the quality gate flagged
+     * an unusual RPM or swapped dates, or the receipt scores were close).
+     */
+    private fun recognizedLoadToSave(
+        outcome: ParseOutcome,
+        decision: InboundDocumentResolver.Decision,
+        parsedLoads: List<Load>,
+    ): Boolean = when {
+        parsedLoads.isEmpty() -> false
+        outcome is ParseOutcome.NeedsReview -> true
+        outcome is ParseOutcome.Ready -> decision.preview.kind == ReceiptKind.LOAD
+        else -> false
     }
 
     private suspend fun autoSaveOrAskParts(
@@ -121,13 +139,9 @@ internal class TelegramLoadOutcomeHandler(
         pending: PendingIngest,
         outcome: ParseOutcome,
         decision: InboundDocumentResolver.Decision,
-        parsedLoads: List<Load>,
         referenceMillis: Long,
     ) {
         when {
-            outcome is ParseOutcome.NeedsReview && parsedLoads.isNotEmpty() ->
-                askLoadReview(pending, outcome)
-
             outcome is ParseOutcome.Unrecognized || outcome is ParseOutcome.Rejected ->
                 if (isConfirmableReceipt(decision.preview.kind)) {
                     askConfirmation(
@@ -221,37 +235,6 @@ internal class TelegramLoadOutcomeHandler(
                 ),
             )
         }
-    }
-
-    private suspend fun askLoadReview(pending: PendingIngest, outcome: ParseOutcome.NeedsReview) {
-        TelegramIncompleteLoadStore(pending.prefs).save(
-            pending.chatId,
-            outcome.draft,
-            pending.text,
-            pending.messageDateSeconds,
-        )
-        PaycheckSourceFiles.delete(context, pending.sourceFilePath)
-        val flags = outcome.review.flags.joinToString("\n") { flag ->
-            context.getString(reviewFlagLabel(flag))
-        }
-        val summary = IncompleteLoadFill.foundSummary(outcome.draft)
-        val body = listOf(summary, flags).filter { it.isNotBlank() }.joinToString("\n")
-        apiClient.sendHtml(
-            chatId = pending.chatId,
-            html = context.getString(R.string.p0_sync_load_needs_review, ReceiptPreviewFormatter.escape(body)),
-            replyMarkup = TelegramReceiptKeyboard.loadReview(
-                yes = context.getString(R.string.sync_load_review_yes),
-                edit = context.getString(R.string.sync_load_review_edit),
-            ),
-        )
-    }
-
-    private fun reviewFlagLabel(flag: ReviewFlag): Int = when (flag) {
-        ReviewFlag.RPM_LOW -> R.string.add_load_review_flag_rpm_low
-        ReviewFlag.RPM_HIGH -> R.string.add_load_review_flag_rpm_high
-        ReviewFlag.REVISED -> R.string.add_load_review_flag_revised
-        ReviewFlag.PICKUP_AFTER_DELIVERY -> R.string.add_load_review_flag_pickup_after_delivery
-        ReviewFlag.STOP_ORDER -> R.string.add_load_review_flag_stop_order
     }
 
     @Suppress("MaxLineLength")

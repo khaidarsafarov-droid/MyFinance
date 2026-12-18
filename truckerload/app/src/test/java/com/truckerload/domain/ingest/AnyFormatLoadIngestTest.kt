@@ -1,7 +1,10 @@
 package com.truckerload.domain.ingest
 
 import com.truckerload.domain.parser.LoadField
+import com.truckerload.domain.parser.LoadParsingEngine
 import com.truckerload.domain.parser.MessageParseService
+import com.truckerload.domain.parser.ParseInput
+import com.truckerload.domain.parser.ParseOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -140,6 +143,29 @@ class AnyFormatLoadIngestTest {
         assertTrue(decision.autoSaveLoads)
         assertEquals(1, decision.loads.size)
         assertEquals(Money.fromDollars(2100.50), decision.loads.first().totalRate)
+    }
+
+    @Test
+    fun botAutoSavesRecognizedLoadWithUnusualRpm() {
+        val text = """
+            Trip ID: T-99887766
+            Total Rate: $100.00
+            Total Loaded Miles: 2000
+            Pu-address: Chicago, IL 60601
+            Del-address: Los Angeles, CA 90001
+        """.trimIndent()
+        val outcome = LoadParsingEngine.parseDetailed(ParseInput.PlainText(text))
+        assertTrue("quality gate still flags the unusual RPM", outcome is ParseOutcome.NeedsReview)
+        val loads = (outcome as ParseOutcome.NeedsReview).loads
+        val decision = InboundDocumentResolver.resolve(
+            InboundDocumentResolver.Request(
+                text = text,
+                referenceMillis = REF,
+                priorParse = InboundDocumentResolver.PriorParse(loads, outcome),
+            ),
+        )
+        assertTrue("a recognized load is saved without the Yes / Edit review prompt", decision.autoSaveLoads)
+        assertEquals(1, decision.loads.size)
     }
 
     @Test
