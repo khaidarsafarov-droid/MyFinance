@@ -85,7 +85,7 @@ internal class TelegramLoadOutcomeHandler(
             // "Is this a load, diesel, DEF, or paycheck?" type question.
             autoSaveOrAskParts(pending, decision.copy(loads = parsedLoads), loadRepository)
         } else {
-            routeNonReady(pending, outcome, decision, parsedLoads, referenceMillis)
+            routeNonReady(pending, outcome, decision, referenceMillis)
         }
     }
 
@@ -139,7 +139,6 @@ internal class TelegramLoadOutcomeHandler(
         pending: PendingIngest,
         outcome: ParseOutcome,
         decision: InboundDocumentResolver.Decision,
-        parsedLoads: List<Load>,
         referenceMillis: Long,
     ) {
         when {
