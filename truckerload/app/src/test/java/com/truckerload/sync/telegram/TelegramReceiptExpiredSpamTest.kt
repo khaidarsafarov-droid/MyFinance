@@ -2,6 +2,8 @@ package com.truckerload.sync.telegram
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.room.Room
+import com.truckerload.data.local.AppDatabase
 import com.truckerload.R
 import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.remote.TelegramUpdate
@@ -15,17 +17,18 @@ import com.truckerload.domain.parser.MessageParseService
 import com.truckerload.sync.TelegramChatRestore
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
-import org.mockito.kotlin.verifyNoInteractions
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -44,7 +47,8 @@ class TelegramReceiptExpiredSpamTest {
     private lateinit var apiClient: TelegramApiClient
     private lateinit var dispatcher: TelegramUpdateDispatcher
     private val chatRestore: TelegramChatRestore = mock()
-    private val loads: LoadRepository = mock()
+    private lateinit var db: AppDatabase
+    private lateinit var loads: LoadRepository
     private val paychecks: PaycheckRepository = mock()
     private val diesel: DieselRepository = mock()
 
@@ -55,19 +59,35 @@ class TelegramReceiptExpiredSpamTest {
         prefs.edit().clear().commit()
         runBlocking { SettingsDataStore(context).clearTelegramChatId() }
         runBlocking { SettingsDataStore(context).saveTelegramChatId(CHAT_ID) }
+        db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        loads = LoadRepository(db)
         apiClient = mock()
         dispatcher = TelegramUpdateDispatcher(context, apiClient, TelegramMessageParser(context))
     }
 
+    @org.junit.After
+    fun tearDown() {
+        db.close()
+    }
+
     @Test
-    fun sameRateConUpdateIsReviewedOnceAndDoesNotSaveOrExpire() {
+    fun sameRateConUpdateIsSavedOnceWithoutReviewPromptOrExpiry() {
         val update = text(UPDATE_ID, NEEDS_REVIEW)
         repeat(PASSES) { send(update) }
         runBlocking {
-            verify(apiClient, times(1)).sendHtml(eq(CHAT), any(), anyOrNull())
+            // A recognized load with an unusual RPM is saved right away, not held
+            // behind the "Yes / Edit" review keyboard.
+            verify(apiClient, never()).sendHtml(eq(CHAT), any(), anyOrNull())
+            val replies = argumentCaptor<String>()
+            verify(apiClient, times(1)).sendWithMenu(eq(CHAT), replies.capture())
+            assertTrue(replies.firstValue.contains(addedTrip()))
             verify(apiClient, never()).sendWithMenu(any(), eq(expired()))
         }
-        verifyNoInteractions(loads)
+        runBlocking {
+            assertEquals(1, loads.getAllLoadsOnce().count { it.tripId == "T-99887766" })
+        }
     }
 
     @Test
@@ -131,6 +151,8 @@ class TelegramReceiptExpiredSpamTest {
     }
 
     private fun expired(): String = context.getString(R.string.sync_receipt_expired)
+
+    private fun addedTrip(): String = context.getString(R.string.load_added, "T-99887766")
 
     private fun text(updateId: Long, body: String) = TelegramUpdate(
         updateId = updateId,
