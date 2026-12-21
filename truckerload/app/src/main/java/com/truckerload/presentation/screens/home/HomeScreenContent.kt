@@ -62,6 +62,9 @@ import com.truckerload.presentation.components.OneUiLargeTitleHeader
 import com.truckerload.presentation.components.StatsCardSkeleton
 import com.truckerload.presentation.components.rememberLoadCards
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.rememberEntranceWindow
+import com.truckerload.presentation.motion.searchResultsReveal
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.theme.BentoGlassScreenBackground
 import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -116,6 +119,7 @@ internal fun HomeScreenContent(
     val compactCards = HomeCompactMode.enabled
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val playEntrance = rememberEntranceWindow(searchQuery)
     val swipeSettleGeneration by viewModel.swipeSettleGeneration.collectAsStateWithLifecycle()
     val deleteError by viewModel.deleteError.collectAsStateWithLifecycle()
     val tabletChrome = com.truckerload.presentation.utils.useNavigationRail()
@@ -245,7 +249,8 @@ internal fun HomeScreenContent(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(paddingValues)
+                    .searchResultsReveal(searchQuery),
                 contentPadding = PaddingValues(start = 0.dp, top = 0.dp, end = 0.dp, bottom = HomeBottomClearance),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -367,7 +372,8 @@ internal fun HomeScreenContent(
                             onLoadCamera = onLoadCamera,
                             onLoadScan = onLoadScan,
                             compact = compactCards,
-                            modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
+                            modifier = (if (reduceMotion) Modifier else Modifier.animateItem())
+                                .staggeredEntrance(rowIndex, playEntrance),
                         )
                     }
                 } else {
@@ -403,7 +409,7 @@ internal fun HomeScreenContent(
                                 }
                             }
                         },
-                    ) { _, row ->
+                    ) { rowIndex, row ->
                         when (row) {
                             is HomeGridRow.FullWidth -> when (val item = row.item) {
                                 is HomeListItem.YearHeader -> YearSectionHeader(section = item.section)
@@ -423,7 +429,8 @@ internal fun HomeScreenContent(
                                     onLoadCamera = onLoadCamera,
                                     onLoadScan = onLoadScan,
                                     compact = compactCards,
-                                    modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
+                                    modifier = (if (reduceMotion) Modifier else Modifier.animateItem())
+                                        .staggeredEntrance(rowIndex, playEntrance),
                                 )
                             }
 
@@ -436,7 +443,8 @@ internal fun HomeScreenContent(
                                 onLoadCamera = onLoadCamera,
                                 onLoadScan = onLoadScan,
                                 compact = compactCards,
-                                modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
+                                modifier = (if (reduceMotion) Modifier else Modifier.animateItem())
+                                    .staggeredEntrance(rowIndex, playEntrance),
                             )
                         }
                     }

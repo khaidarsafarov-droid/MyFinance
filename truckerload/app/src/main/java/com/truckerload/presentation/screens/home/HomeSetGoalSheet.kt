@@ -7,7 +7,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.presentation.components.TlModalBottomSheet
 import com.truckerload.presentation.theme.LocalTruckColors
 
 /** Parses a typed weekly goal; null when it is not a positive amount. */
@@ -35,7 +35,7 @@ internal fun HomeSetGoalSheet(onSave: (Double) -> Unit, onDismiss: () -> Unit) {
     val tc = LocalTruckColors.current
     var text by remember { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = tc.CardBackground) {
+    TlModalBottomSheet(onDismissRequest = onDismiss, containerColor = tc.CardBackground) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
             Text(
                 text = stringResource(R.string.home_set_goal_sheet_title),

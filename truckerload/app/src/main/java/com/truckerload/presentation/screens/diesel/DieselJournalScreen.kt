@@ -59,6 +59,9 @@ import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.screens.add.JournalWeekSelectorRow
+import com.truckerload.presentation.components.LocalWinCelebration
+import com.truckerload.presentation.motion.rememberEntranceWindow
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.MoneyFormat
@@ -85,6 +88,7 @@ fun DieselJournalScreen(
     }
     val importState by importViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val celebration = LocalWinCelebration.current
     var showDatePicker by remember { mutableStateOf(false) }
 
     val fileLauncher = rememberLauncherForActivityResult(
@@ -104,6 +108,7 @@ fun DieselJournalScreen(
             is DieselImportUiState.Success -> {
                 snackbarHostState.showSnackbar(state.message)
                 importViewModel.dismiss()
+                celebration.play()
             }
             else -> Unit
         }
@@ -169,6 +174,7 @@ fun DieselJournalScreen(
         },
     ) { padding ->
         val phase = rememberHeldScreenPhase(ui.phase)
+        val playEntrance = rememberEntranceWindow(ui.weekNumber)
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -269,11 +275,16 @@ fun DieselJournalScreen(
                         },
                     )
                 }
-                ScreenPhase.Content -> items(ui.entries, key = { it.id }, contentType = { "fill" }) { fill ->
+                ScreenPhase.Content -> items(
+                    count = ui.entries.size,
+                    key = { ui.entries[it].id },
+                    contentType = { "fill" },
+                ) { index ->
+                    val fill = ui.entries[index]
                     DieselFillCard(
                         diesel = fill,
                         onClick = { onEditDiesel(fill.id) },
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier.animateItem().staggeredEntrance(index, playEntrance),
                     )
                 }
             }

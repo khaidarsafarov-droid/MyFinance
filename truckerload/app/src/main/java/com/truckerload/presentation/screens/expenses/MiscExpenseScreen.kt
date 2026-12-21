@@ -47,6 +47,9 @@ import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.SoftActionChip
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.rememberEntranceWindow
+import com.truckerload.presentation.motion.searchResultsReveal
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -102,16 +105,17 @@ fun MiscExpenseScreen(onBack: () -> Unit) {
         },
     ) { padding ->
         val phase = com.truckerload.presentation.theme.rememberHeldScreenPhase(ui.phase)
+        val playEntrance = rememberEntranceWindow(ui.filter)
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).searchResultsReveal(ui.filter.query),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             when (phase) {
                 ScreenPhase.Loading -> item(contentType = "status") { ScreenLoading() }
                 ScreenPhase.Error -> item(contentType = "status") { ScreenLoadError(onRetry = viewModel::retry) }
-                ScreenPhase.Empty -> if (!ui.hasAny) noExpensesYet(viewModel) else content(ui, viewModel)
-                ScreenPhase.Content -> content(ui, viewModel)
+                ScreenPhase.Empty -> if (!ui.hasAny) noExpensesYet(viewModel) else content(ui, viewModel, playEntrance)
+                ScreenPhase.Content -> content(ui, viewModel, playEntrance)
             }
         }
     }
@@ -130,7 +134,7 @@ private fun LazyListScope.noExpensesYet(viewModel: MiscExpenseViewModel) {
     }
 }
 
-private fun LazyListScope.content(ui: MiscExpenseUiState, viewModel: MiscExpenseViewModel) {
+private fun LazyListScope.content(ui: MiscExpenseUiState, viewModel: MiscExpenseViewModel, playEntrance: Boolean) {
     val window = ui.window ?: return
     item(contentType = "period") {
         ExpensePeriodBar(ui.filter, window, viewModel::selectPeriod, viewModel::stepPeriod)
@@ -156,7 +160,8 @@ private fun LazyListScope.content(ui: MiscExpenseUiState, viewModel: MiscExpense
         }
         return
     }
-    items(ui.rows, key = { it.id }, contentType = { "expense" }) { expense ->
+    items(ui.rows.size, key = { ui.rows[it].id }, contentType = { "expense" }) { index ->
+        val expense = ui.rows[index]
         val receipt = remember(expense.receiptFileName) {
             ExpenseReceiptUi(viewModel.receiptPath(expense), viewModel.receiptOnDisk(expense))
         }
@@ -169,7 +174,7 @@ private fun LazyListScope.content(ui: MiscExpenseUiState, viewModel: MiscExpense
             onViewReceipt = viewModel::openViewer,
             onReattach = { viewModel.openExisting(expense) },
             onRemoveReceipt = { viewModel.removeMissingReceipt(expense) },
-            modifier = Modifier.animateItem(),
+            modifier = Modifier.animateItem().staggeredEntrance(index, playEntrance),
         )
     }
 }

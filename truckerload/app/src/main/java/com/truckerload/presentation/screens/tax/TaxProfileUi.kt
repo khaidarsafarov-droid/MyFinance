@@ -20,10 +20,10 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.truckerload.presentation.components.TlModalBottomSheet
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import com.truckerload.presentation.theme.TlSwitch
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -105,7 +105,7 @@ internal fun TaxProfileSheet(
     extraContent: @Composable ColumnScope.() -> Unit = {},
 ) {
     val tc = LocalTruckColors.current
-    ModalBottomSheet(
+    TlModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -237,7 +237,7 @@ internal fun MissingGrossBanner(count: Int, netCents: Long, allowNet: Boolean, o
                     color = tc.TextPrimary,
                     modifier = Modifier.weight(1f),
                 )
-                Switch(checked = allowNet, onCheckedChange = onAllowNet)
+                TlSwitch(checked = allowNet, onToggle = onAllowNet)
             }
             if (!allowNet) {
                 Text(

@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,15 +15,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,9 +45,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -350,48 +344,6 @@ internal fun GalleryScreenContent(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GalleryTabRow(tab: GalleryKind, onTab: (GalleryKind) -> Unit, photoCount: Int?, scanCount: Int?) {
-    val brand = LocalBrandPalette.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectableGroup()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        GalleryKind.entries.forEach { kind ->
-            val selected = kind == tab
-            val name = stringResource(
-                if (kind == GalleryKind.PHOTOS) R.string.gallery_tab_photos else R.string.gallery_tab_scans,
-            )
-            val count = if (kind == GalleryKind.PHOTOS) photoCount else scanCount
-            val label = if (count != null) "$name ($count)" else name
-            Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .selectable(selected = selected, role = Role.Tab, onClick = { onTab(kind) }),
-                shape = RoundedCornerShape(50),
-                color = if (selected) brand.primary else brand.card,
-                contentColor = if (selected) brand.onPrimary else brand.textPrimary,
-                border = BorderStroke(1.dp, if (selected) brand.primary else brand.cardBorder),
-            ) {
-                Text(
-                    text = label,
-                    color = if (selected) brand.onPrimary else brand.textPrimary,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                )
             }
         }
     }

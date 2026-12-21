@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +36,8 @@ import com.truckerload.domain.share.SharedFileFormat
 import com.truckerload.presentation.components.CameraPermissionDeniedPanel
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.verticalContentScroll
+import com.truckerload.presentation.motion.rememberEntranceWindow
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.contentUri
 import com.truckerload.utils.MaintenancePhotoStore
@@ -136,31 +139,38 @@ fun MaintenanceScreen(onBack: () -> Unit) {
                 )
             }
             MaintenanceReminderHost(taskSaved = viewModel.taskSaved)
-            MaintenanceSummaryRow(
-                activeProgress = uiState.activeProgress,
-                archive = uiState.archive,
-                photos = uiState.visitPhotos,
-                onUpdateOdometer = viewModel::openOdometer,
-            )
-            MaintenanceTasksSection(
-                activeProgress = uiState.activeProgress,
-                onAddTask = { viewModel.openAddTask() },
-                onQuickAdd = { quick -> viewModel.openAddTask(quick, quickTitles.getValue(quick)) },
-                onCompleteTask = viewModel::openDone,
-                onEditTask = viewModel::openEditTask,
-                onSnoozeTask = viewModel::snoozeTask,
-                onDeleteTask = viewModel::requestDeleteTask,
-            )
-            MaintenanceArchiveSection(
-                archive = uiState.archive,
-                photos = uiState.visitPhotos,
-                filter = uiState.historyFilter,
-                onFilter = viewModel::setHistoryFilter,
-                onAddArchive = viewModel::openAddArchive,
-                onOpenVisit = viewModel::openVisitDetail,
-                onEditVisit = viewModel::openEditVisit,
-                onDeleteVisit = viewModel::requestDeleteVisit,
-            )
+            val playEntrance = rememberEntranceWindow()
+            Box(Modifier.staggeredEntrance(0, playEntrance)) {
+                MaintenanceSummaryRow(
+                    activeProgress = uiState.activeProgress,
+                    archive = uiState.archive,
+                    photos = uiState.visitPhotos,
+                    onUpdateOdometer = viewModel::openOdometer,
+                )
+            }
+            Box(Modifier.staggeredEntrance(1, playEntrance)) {
+                MaintenanceTasksSection(
+                    activeProgress = uiState.activeProgress,
+                    onAddTask = { viewModel.openAddTask() },
+                    onQuickAdd = { quick -> viewModel.openAddTask(quick, quickTitles.getValue(quick)) },
+                    onCompleteTask = viewModel::openDone,
+                    onEditTask = viewModel::openEditTask,
+                    onSnoozeTask = viewModel::snoozeTask,
+                    onDeleteTask = viewModel::requestDeleteTask,
+                )
+            }
+            Box(Modifier.staggeredEntrance(2, playEntrance)) {
+                MaintenanceArchiveSection(
+                    archive = uiState.archive,
+                    photos = uiState.visitPhotos,
+                    filter = uiState.historyFilter,
+                    onFilter = viewModel::setHistoryFilter,
+                    onAddArchive = viewModel::openAddArchive,
+                    onOpenVisit = viewModel::openVisitDetail,
+                    onEditVisit = viewModel::openEditVisit,
+                    onDeleteVisit = viewModel::requestDeleteVisit,
+                )
+            }
             if (uiState.photoFailed) {
                 Text(
                     text = stringResource(R.string.maintenance_photo_failed),

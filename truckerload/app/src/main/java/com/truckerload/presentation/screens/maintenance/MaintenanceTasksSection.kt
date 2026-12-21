@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +35,7 @@ import com.truckerload.R
 import com.truckerload.domain.maintenance.MaintenanceDueRules
 import com.truckerload.domain.model.MaintenanceDueState
 import com.truckerload.domain.model.MaintenanceProgress
+import com.truckerload.presentation.components.OriginAnchoredMenu
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.BentoGlassCard
@@ -258,7 +258,7 @@ internal fun ReminderMenu(onEdit: () -> Unit, onSnooze: (() -> Unit)?, onDelete:
                 tint = tc.TextSecondary,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        OriginAnchoredMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.common_edit)) },
                 leadingIcon = { Icon(AppIcons.Edit, contentDescription = null) },

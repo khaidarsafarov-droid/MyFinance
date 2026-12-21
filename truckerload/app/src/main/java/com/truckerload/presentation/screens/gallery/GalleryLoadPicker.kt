@@ -13,7 +13,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -34,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.presentation.components.TlModalBottomSheet
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -63,7 +63,7 @@ internal fun GalleryLoadPickerSheet(
     val picks = remember(items, loads, query, onlyWithMedia, locale, excludeKey) {
         GalleryCatalog.loadPicks(items, loads, query, onlyWithMedia, locale, excludeKey)
     }
-    ModalBottomSheet(
+    TlModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = LocalBrandPalette.current.card,

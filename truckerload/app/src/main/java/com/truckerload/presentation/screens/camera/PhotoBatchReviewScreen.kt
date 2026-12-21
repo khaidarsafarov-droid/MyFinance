@@ -1,7 +1,5 @@
 package com.truckerload.presentation.screens.camera
 
-import com.truckerload.presentation.icons.AppIcons
-
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,11 +50,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.truckerload.R
-import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
+import com.truckerload.presentation.components.SwipeDownDismiss
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalSemantics
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.rememberDecodedBitmap
+import com.truckerload.presentation.components.TlButton as Button
+import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -210,10 +210,7 @@ fun PhotoBatchReviewScreen(
 }
 
 @Composable
-private fun FullscreenPhotoDialog(
-    photo: CapturedPhoto,
-    onDismiss: () -> Unit,
-) {
+private fun FullscreenPhotoDialog(photo: CapturedPhoto, onDismiss: () -> Unit) {
     val bitmap = rememberDecodedBitmap(photo.file.absolutePath)
     Dialog(
         onDismissRequest = onDismiss,
@@ -222,42 +219,44 @@ private fun FullscreenPhotoDialog(
             decorFitsSystemWindows = false,
         ),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(LocalSemantics.current.mediaScrim)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDismiss,
-                )
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-        ) {
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = stringResource(R.string.camera_photo_preview),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(8.dp)
-                        .align(Alignment.Center),
-                )
-            }
-            IconButton(
-                onClick = onDismiss,
+        SwipeDownDismiss(onDismiss = onDismiss) { backdropAlpha ->
+            Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(12.dp)
-                    .clip(CircleShape)
-                    .background(LocalSemantics.current.mediaScrim.copy(alpha = 0.45f)),
+                    .fillMaxSize()
+                    .background(LocalSemantics.current.mediaScrim.copy(alpha = backdropAlpha))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDismiss,
+                    )
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
             ) {
-                Icon(
-                    AppIcons.Close,
-                    contentDescription = stringResource(R.string.common_close),
-                    tint = LocalSemantics.current.onMedia,
-                )
+                if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap,
+                        contentDescription = stringResource(R.string.camera_photo_preview),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp)
+                            .align(Alignment.Center),
+                    )
+                }
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .clip(CircleShape)
+                        .background(LocalSemantics.current.mediaScrim.copy(alpha = 0.45f)),
+                ) {
+                    Icon(
+                        AppIcons.Close,
+                        contentDescription = stringResource(R.string.common_close),
+                        tint = LocalSemantics.current.onMedia,
+                    )
+                }
             }
         }
     }

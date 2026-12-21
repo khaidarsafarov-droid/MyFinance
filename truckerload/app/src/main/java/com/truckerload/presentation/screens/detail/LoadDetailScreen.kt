@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,6 +33,7 @@ import com.truckerload.R
 import com.truckerload.domain.model.withRouteMetrics
 import com.truckerload.presentation.components.DashboardHero
 import com.truckerload.presentation.components.LoadDetailSkeleton
+import com.truckerload.presentation.components.OriginAnchoredMenu
 import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.privacy.PrivacyTrustBadge
@@ -243,7 +243,7 @@ private fun LoadDetailOverflowMenu(onDelete: () -> Unit) {
                 tint = onHero,
             )
         }
-        DropdownMenu(
+        OriginAnchoredMenu(
             expanded = open,
             onDismissRequest = { open = false },
             containerColor = BentoGlassTheme.ScreenBackground,

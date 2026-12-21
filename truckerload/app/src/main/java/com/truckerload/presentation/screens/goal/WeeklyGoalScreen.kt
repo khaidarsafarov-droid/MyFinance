@@ -2,6 +2,7 @@ package com.truckerload.presentation.screens.goal
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,8 +31,11 @@ import com.truckerload.domain.goal.GoalViewMode
 import com.truckerload.domain.goal.PaceStatus
 import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.domain.premium.PremiumFeature
+import com.truckerload.presentation.components.LocalWinCelebration
 import com.truckerload.presentation.components.WeeklyGoalSkeleton
 import com.truckerload.presentation.components.verticalContentScroll
+import com.truckerload.presentation.motion.rememberEntranceWindow
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.focusAfterNavigate
@@ -118,6 +122,7 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
 @Composable
 private fun GoalCelebrationEffect(motionSettled: Boolean, progress: WeeklyGoalProgress?, viewingCurrentWeek: Boolean) {
     val context = LocalContext.current
+    val celebration = LocalWinCelebration.current
     LaunchedEffect(
         motionSettled,
         viewingCurrentWeek,
@@ -144,6 +149,7 @@ private fun GoalCelebrationEffect(motionSettled: Boolean, progress: WeeklyGoalPr
                 current.targetAmount.cents / 100.0,
             )
             FeedbackManager.onGoalReached()
+            celebration.play()
         }
     }
 }
@@ -185,48 +191,57 @@ internal fun WeeklyGoalContent(
         basis.mode == GoalViewMode.AFTER_ALL_COSTS -> GoalNetMath.onBasis(progress, basis.weekNet)
         else -> progress
     }
+    val playEntrance = rememberEntranceWindow(progress.weekNumber)
     val hero: @Composable () -> Unit = {
-        GoalHeroCard(
-            progress = headerProgress,
-            isEditingGoal = isEditingGoal,
-            goalInput = goalInput,
-            goalError = goalError,
-            isSavingGoal = isSavingGoal,
-            suggestedGoals = suggestedGoals,
-            onStartEdit = onStartEdit,
-            onGoalInputChange = onGoalInputChange,
-            onSaveGoal = onSaveGoal,
-            onCancelEdit = onCancelEdit,
-            onSuggestedGoal = onSuggestedGoal,
-            motionSettled = motionSettled,
-            lastWeekGross = lastWeekGross,
-            onQuickGoal = onQuickGoal,
-            basis = GoalHeroBasis(
-                basis = basis,
-                grossProgress = progress,
-                onModeChange = onModeChange,
-                fixedCostsInput = fixedCostsInput,
-                onFixedCostsChange = onFixedCostsChange,
-                onNudgesChange = onNudgesChange,
-                premium = premium.unlocked,
-                onOpenPaywall = premium.onOpen,
-            ),
-            streakWeeks = if (premium.unlocked) GoalPlanTools.streak(tools.history) else 0,
-            paging = paging,
-        )
+        Box(Modifier.staggeredEntrance(0, playEntrance)) {
+            GoalHeroCard(
+                progress = headerProgress,
+                isEditingGoal = isEditingGoal,
+                goalInput = goalInput,
+                goalError = goalError,
+                isSavingGoal = isSavingGoal,
+                suggestedGoals = suggestedGoals,
+                onStartEdit = onStartEdit,
+                onGoalInputChange = onGoalInputChange,
+                onSaveGoal = onSaveGoal,
+                onCancelEdit = onCancelEdit,
+                onSuggestedGoal = onSuggestedGoal,
+                motionSettled = motionSettled,
+                lastWeekGross = lastWeekGross,
+                onQuickGoal = onQuickGoal,
+                basis = GoalHeroBasis(
+                    basis = basis,
+                    grossProgress = progress,
+                    onModeChange = onModeChange,
+                    fixedCostsInput = fixedCostsInput,
+                    onFixedCostsChange = onFixedCostsChange,
+                    onNudgesChange = onNudgesChange,
+                    premium = premium.unlocked,
+                    onOpenPaywall = premium.onOpen,
+                ),
+                streakWeeks = if (premium.unlocked) GoalPlanTools.streak(tools.history) else 0,
+                paging = paging,
+            )
+        }
     }
     val plan: @Composable () -> Unit = {
-        WeeklyGoalDayPlanCard(
-            progress = progress,
-            dayPlan = dayPlan,
-            motionSettled = motionSettled,
-            tools = tools,
-            onToggleOffDay = onToggleOffDay,
-            viewingCurrentWeek = paging.viewingCurrentWeek,
-        )
+        Box(Modifier.staggeredEntrance(1, playEntrance)) {
+            WeeklyGoalDayPlanCard(
+                progress = progress,
+                dayPlan = dayPlan,
+                motionSettled = motionSettled,
+                tools = tools,
+                onToggleOffDay = onToggleOffDay,
+                viewingCurrentWeek = paging.viewingCurrentWeek,
+            )
+        }
     }
     val gross = progress.currentGross
-    val historyCard: @Composable () -> Unit = { GoalHistoryCard(history = tools.history, currentGross = gross) }
+    val historyCard: @Composable () -> Unit = {
+        Box(Modifier.staggeredEntrance(2, playEntrance)) {
+            GoalHistoryCard(history = tools.history, currentGross = gross)
+        }
+    }
     GoalColumns(
         sections = GoalSections(
             hero = hero,

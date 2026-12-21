@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -31,10 +30,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
 import com.truckerload.domain.expense.ExpenseFilter
 import com.truckerload.presentation.components.AnalyticsSkeleton
+import com.truckerload.presentation.components.OriginAnchoredMenu
 import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.SoftActionChip
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.rememberEntranceWindow
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.screens.expenses.ExpensePeriodBar
 import com.truckerload.presentation.screens.expenses.periodTitle
 import com.truckerload.presentation.theme.BentoGlassScreenBackground
@@ -171,7 +173,7 @@ private fun AnalyticsScreenBody(
                             kinds = NUMBERS_PERIODS,
                             onTitleClick = { yearMenu = uiState.years.isNotEmpty() },
                         )
-                        DropdownMenu(expanded = yearMenu, onDismissRequest = { yearMenu = false }) {
+                        OriginAnchoredMenu(expanded = yearMenu, onDismissRequest = { yearMenu = false }) {
                             uiState.years.forEach { year ->
                                 DropdownMenuItem(
                                     text = { Text(year.toString()) },
@@ -183,10 +185,13 @@ private fun AnalyticsScreenBody(
                             }
                         }
                     }
+                    val playEntrance = rememberEntranceWindow(uiState.kind)
                     if (view.isEmpty) {
                         MyNumbersEmptyCard()
                     } else {
-                        AnalyticsCardsGrid(view, uiState, viewModel, onLoadClick)
+                        Box(Modifier.staggeredEntrance(0, playEntrance)) {
+                            AnalyticsCardsGrid(view, uiState, viewModel, onLoadClick)
+                        }
                     }
                     uiState.error?.let { err ->
                         Text(
