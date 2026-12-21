@@ -62,6 +62,8 @@ import com.truckerload.presentation.components.OneUiLargeTitleHeader
 import com.truckerload.presentation.components.StatsCardSkeleton
 import com.truckerload.presentation.components.rememberLoadCards
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.progressiveReveal
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.theme.BentoGlassScreenBackground
 import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -367,7 +369,9 @@ internal fun HomeScreenContent(
                             onLoadCamera = onLoadCamera,
                             onLoadScan = onLoadScan,
                             compact = compactCards,
-                            modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
+                            modifier = (if (reduceMotion) Modifier else Modifier.animateItem())
+                                .staggeredEntrance(rowIndex, "home_page_$rowIndex")
+                                .progressiveReveal("${uiState.filter}_$searchQuery"),
                         )
                     }
                 } else {
@@ -403,7 +407,7 @@ internal fun HomeScreenContent(
                                 }
                             }
                         },
-                    ) { _, row ->
+                    ) { index, row ->
                         when (row) {
                             is HomeGridRow.FullWidth -> when (val item = row.item) {
                                 is HomeListItem.YearHeader -> YearSectionHeader(section = item.section)
@@ -423,7 +427,9 @@ internal fun HomeScreenContent(
                                     onLoadCamera = onLoadCamera,
                                     onLoadScan = onLoadScan,
                                     compact = compactCards,
-                                    modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
+                                    modifier = (if (reduceMotion) Modifier else Modifier.animateItem())
+                                        .staggeredEntrance(index, item.load.id)
+                                        .progressiveReveal("${uiState.filter}_$searchQuery"),
                                 )
                             }
 
@@ -436,7 +442,9 @@ internal fun HomeScreenContent(
                                 onLoadCamera = onLoadCamera,
                                 onLoadScan = onLoadScan,
                                 compact = compactCards,
-                                modifier = if (reduceMotion) Modifier else Modifier.animateItem(),
+                                modifier = (if (reduceMotion) Modifier else Modifier.animateItem())
+                                    .staggeredEntrance(index, row.loads.joinToString("_") { it.id })
+                                    .progressiveReveal("${uiState.filter}_$searchQuery"),
                             )
                         }
                     }

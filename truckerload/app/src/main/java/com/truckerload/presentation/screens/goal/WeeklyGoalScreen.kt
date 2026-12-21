@@ -2,6 +2,7 @@ package com.truckerload.presentation.screens.goal
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +33,8 @@ import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.components.WeeklyGoalSkeleton
 import com.truckerload.presentation.components.verticalContentScroll
+import com.truckerload.presentation.motion.LocalCelebration
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.focusAfterNavigate
@@ -118,6 +121,7 @@ fun WeeklyGoalScreen(motionSettled: Boolean = true) {
 @Composable
 private fun GoalCelebrationEffect(motionSettled: Boolean, progress: WeeklyGoalProgress?, viewingCurrentWeek: Boolean) {
     val context = LocalContext.current
+    val celebration = LocalCelebration.current
     LaunchedEffect(
         motionSettled,
         viewingCurrentWeek,
@@ -144,6 +148,7 @@ private fun GoalCelebrationEffect(motionSettled: Boolean, progress: WeeklyGoalPr
                 current.targetAmount.cents / 100.0,
             )
             FeedbackManager.onGoalReached()
+            celebration.play()
         }
     }
 }
@@ -259,26 +264,26 @@ private fun GoalColumns(sections: GoalSections, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column(modifier = Modifier.weight(1f).verticalContentScroll()) {
-                sections.hero()
+                Box(Modifier.staggeredEntrance(0, "goal-hero")) { sections.hero() }
                 Spacer(Modifier.height(16.dp))
                 sections.loadNeed()
-                sections.history()
+                Box(Modifier.staggeredEntrance(2, "goal-history")) { sections.history() }
                 Spacer(Modifier.height(bottomGap))
             }
             Column(modifier = Modifier.weight(1f).verticalContentScroll()) {
-                sections.plan()
+                Box(Modifier.staggeredEntrance(1, "goal-plan")) { sections.plan() }
                 Spacer(Modifier.height(bottomGap))
             }
         }
         return
     }
     Column(modifier = modifier.background(brand.page).verticalContentScroll()) {
-        sections.hero()
+        Box(Modifier.staggeredEntrance(0, "goal-hero")) { sections.hero() }
         Spacer(Modifier.height(16.dp))
         sections.loadNeed()
-        sections.plan()
+        Box(Modifier.staggeredEntrance(1, "goal-plan")) { sections.plan() }
         Spacer(Modifier.height(16.dp))
-        sections.history()
+        Box(Modifier.staggeredEntrance(2, "goal-history")) { sections.history() }
         Spacer(Modifier.height(bottomGap))
     }
 }

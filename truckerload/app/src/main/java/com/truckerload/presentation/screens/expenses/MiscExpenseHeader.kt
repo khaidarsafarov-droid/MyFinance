@@ -32,6 +32,7 @@ import com.truckerload.domain.finance.ExpenseCategory
 import com.truckerload.domain.finance.ExpenseSummary
 import com.truckerload.domain.finance.PeriodKind
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.ElasticPillSelector
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.BentoGlassCard
@@ -50,19 +51,11 @@ fun ExpensePeriodBar(
 ) {
     val tc = LocalTruckColors.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            kinds.forEach { kind ->
-                FilterChip(
-                    selected = kind == filter.kind,
-                    onClick = { onSelect(kind) },
-                    label = { Text(stringResource(kind.pillRes())) },
-                    colors = goldChipColors(),
-                )
-            }
-        }
+        ElasticPillSelector(
+            labels = kinds.map { stringResource(it.pillRes()) },
+            selectedIndex = kinds.indexOf(filter.kind).coerceAtLeast(0),
+            onSelect = { index -> kinds.getOrNull(index)?.let(onSelect) },
+        )
         if (filter.kind != PeriodKind.ALL) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { onStep(-1) }) {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -30,6 +29,7 @@ import com.truckerload.presentation.components.TlOutlinedButton
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.components.errorSupport
 import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.motion.DepthModalBottomSheet
 import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -58,7 +58,7 @@ fun PaycheckEditorSheet(
             onConfirm = controller::setDepositDay,
         )
     }
-    ModalBottomSheet(
+    DepthModalBottomSheet(
         onDismissRequest = controller::dismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = tc.CardBackground,

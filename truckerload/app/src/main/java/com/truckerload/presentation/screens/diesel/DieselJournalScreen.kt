@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -59,6 +59,8 @@ import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.screens.add.JournalWeekSelectorRow
+import com.truckerload.presentation.motion.LocalCelebration
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.MoneyFormat
@@ -95,6 +97,7 @@ fun DieselJournalScreen(
         }
     }
 
+    val celebration = LocalCelebration.current
     LaunchedEffect(importState) {
         when (val state = importState) {
             is DieselImportUiState.Error -> {
@@ -102,6 +105,7 @@ fun DieselJournalScreen(
                 importViewModel.dismiss()
             }
             is DieselImportUiState.Success -> {
+                celebration.play()
                 snackbarHostState.showSnackbar(state.message)
                 importViewModel.dismiss()
             }
@@ -269,11 +273,17 @@ fun DieselJournalScreen(
                         },
                     )
                 }
-                ScreenPhase.Content -> items(ui.entries, key = { it.id }, contentType = { "fill" }) { fill ->
+                ScreenPhase.Content -> itemsIndexed(
+                    ui.entries,
+                    key = { _, fill -> fill.id },
+                    contentType = { _, _ -> "fill" },
+                ) { index, fill ->
                     DieselFillCard(
                         diesel = fill,
                         onClick = { onEditDiesel(fill.id) },
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier
+                            .animateItem()
+                            .staggeredEntrance(index, fill.id),
                     )
                 }
             }

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -56,6 +55,7 @@ import com.truckerload.domain.goal.WeeklyGoalProgress
 import com.truckerload.domain.money.Money
 import com.truckerload.presentation.components.LocalOpenDrawer
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.ElasticPillSelector
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.UiDimens
@@ -253,37 +253,21 @@ internal fun GoalProgressHero(
 @Composable
 private fun GoalBasisToggle(mode: GoalViewMode, onModeChange: (GoalViewMode) -> Unit, modifier: Modifier = Modifier) {
     val brand = LocalBrandPalette.current
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(percent = 50))
-            .background(Color.White.copy(alpha = 0.12f))
-            .padding(3.dp),
-    ) {
-        listOf(
-            GoalViewMode.GROSS to R.string.goal_basis_gross,
-            GoalViewMode.AFTER_DIESEL to R.string.goal_basis_after_diesel,
-            GoalViewMode.AFTER_ALL_COSTS to R.string.goal_basis_after_all_costs,
-        ).forEach { (option, label) ->
-            val selected = option == mode
-            Box(
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(percent = 50))
-                    .background(if (selected) brand.goldStart else Color.Transparent)
-                    .selectable(selected = selected, role = Role.Tab, onClick = { onModeChange(option) })
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(label),
-                    color = if (selected) brand.goldOnGold else brand.heroText,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
+    val options = listOf(
+        GoalViewMode.GROSS to R.string.goal_basis_gross,
+        GoalViewMode.AFTER_DIESEL to R.string.goal_basis_after_diesel,
+        GoalViewMode.AFTER_ALL_COSTS to R.string.goal_basis_after_all_costs,
+    )
+    ElasticPillSelector(
+        labels = options.map { stringResource(it.second) },
+        selectedIndex = options.indexOfFirst { it.first == mode }.coerceAtLeast(0),
+        onSelect = { index -> options.getOrNull(index)?.first?.let(onModeChange) },
+        modifier = modifier,
+        trackColor = Color.White.copy(alpha = 0.12f),
+        pillColor = brand.goldStart,
+        selectedLabelColor = brand.goldOnGold,
+        unselectedLabelColor = brand.heroText,
+    )
 }
 
 @Composable

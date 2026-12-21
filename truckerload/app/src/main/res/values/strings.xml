@@ -10,6 +10,7 @@
     <string name="a11y_next_week">Next week</string>
     <string name="a11y_previous_year">Previous year</string>
     <string name="a11y_next_year">Next year</string>
+    <string name="a11y_celebration">Done</string>
     <string name="empty_add_first_load">Add first load</string>
     <string name="empty_log_diesel">Log diesel</string>
     <string name="empty_add_paycheck">Add paycheck</string>

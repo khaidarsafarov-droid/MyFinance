@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.truckerload.data.preferences.AppThemeMode
+import com.truckerload.presentation.motion.CelebrationHost
+import com.truckerload.presentation.motion.OverlayDepthHost
 
 /** Kit light scheme — purple chrome, near-black body text for AA. */
 internal fun forestLightColorScheme(): ColorScheme = lightColorScheme(
@@ -146,8 +148,11 @@ fun TruckerLoadTheme(
             colorScheme = colorScheme,
             typography = Typography,
             shapes = Shapes,
-            content = content,
-        )
+        ) {
+            OverlayDepthHost {
+                CelebrationHost(content = content)
+            }
+        }
     }
 }
 

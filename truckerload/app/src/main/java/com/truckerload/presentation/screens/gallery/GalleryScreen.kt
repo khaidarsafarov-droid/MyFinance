@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +23,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +64,7 @@ import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.ElasticPillSelector
 import com.truckerload.presentation.screens.scanner.labelRes
 import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.AppTextFieldDefaults
@@ -357,44 +355,20 @@ internal fun GalleryScreenContent(
 
 @Composable
 private fun GalleryTabRow(tab: GalleryKind, onTab: (GalleryKind) -> Unit, photoCount: Int?, scanCount: Int?) {
-    val brand = LocalBrandPalette.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectableGroup()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        GalleryKind.entries.forEach { kind ->
-            val selected = kind == tab
-            val name = stringResource(
-                if (kind == GalleryKind.PHOTOS) R.string.gallery_tab_photos else R.string.gallery_tab_scans,
-            )
-            val count = if (kind == GalleryKind.PHOTOS) photoCount else scanCount
-            val label = if (count != null) "$name ($count)" else name
-            Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .selectable(selected = selected, role = Role.Tab, onClick = { onTab(kind) }),
-                shape = RoundedCornerShape(50),
-                color = if (selected) brand.primary else brand.card,
-                contentColor = if (selected) brand.onPrimary else brand.textPrimary,
-                border = BorderStroke(1.dp, if (selected) brand.primary else brand.cardBorder),
-            ) {
-                Text(
-                    text = label,
-                    color = if (selected) brand.onPrimary else brand.textPrimary,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                )
-            }
-        }
+    val kinds = GalleryKind.entries
+    val labels = kinds.map { kind ->
+        val name = stringResource(
+            if (kind == GalleryKind.PHOTOS) R.string.gallery_tab_photos else R.string.gallery_tab_scans,
+        )
+        val count = if (kind == GalleryKind.PHOTOS) photoCount else scanCount
+        if (count != null) "$name ($count)" else name
     }
+    ElasticPillSelector(
+        labels = labels,
+        selectedIndex = kinds.indexOf(tab).coerceAtLeast(0),
+        onSelect = { index -> kinds.getOrNull(index)?.let(onTab) },
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)

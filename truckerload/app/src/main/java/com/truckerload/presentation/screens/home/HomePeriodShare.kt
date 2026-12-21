@@ -180,10 +180,10 @@ private fun PeriodReportFormatDialog(
                         color = tc.TextPrimary,
                         modifier = Modifier.weight(1f),
                     )
-                    androidx.compose.material3.Switch(
+                    com.truckerload.presentation.motion.AppSwitch(
                         checked = includeMaintenance,
-                        onCheckedChange = onIncludeMaintenance,
                         enabled = !preparing,
+                        onCheckedChange = onIncludeMaintenance,
                     )
                 }
                 TextButton(

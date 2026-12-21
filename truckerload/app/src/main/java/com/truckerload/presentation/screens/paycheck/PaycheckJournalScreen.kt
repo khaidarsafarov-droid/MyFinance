@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -321,7 +320,7 @@ private fun ExportAction(enabled: Boolean, onCsv: () -> Unit, onPdf: () -> Unit)
             contentDescription = stringResource(R.string.paycheck_export_title),
             onClick = { if (enabled) open = true },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        com.truckerload.presentation.motion.OriginAnchoredMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.paycheck_export_csv)) },
                 onClick = {

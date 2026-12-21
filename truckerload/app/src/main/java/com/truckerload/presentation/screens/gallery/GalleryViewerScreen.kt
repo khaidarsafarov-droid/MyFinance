@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.gallery
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -7,17 +8,15 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import com.truckerload.presentation.theme.SoftUiShapes
-import androidx.compose.ui.draw.clip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +27,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -37,7 +37,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.Image
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
@@ -47,10 +46,12 @@ import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.SoftAppPageScaffold
-import com.truckerload.presentation.components.TlTextButton as TextButton
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.SwipeDownDismissBox
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.theme.SoftUiShapes
+import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @Composable
 @Suppress("LongMethod")
@@ -207,67 +208,69 @@ internal fun GalleryViewerContent(
     val current = items[page]
     var scale by remember(page) { mutableStateOf(1f) }
     var offset by remember(page) { mutableStateOf(Offset.Zero) }
-    SoftAppPageScaffold(
-        title = title,
-        subtitle = stringResource(R.string.gallery_page, page + 1, items.size),
-        useDashboardHero = true,
-        showBack = true,
-        onBack = onBack,
-        showPhoneMenu = false,
-        actions = {
-            if (isPdfPath(current.filePath)) {
-                val context = LocalContext.current
-                IconButton(onClick = { openGalleryPdf(context, current.filePath) }) {
-                    Icon(
-                        AppIcons.OpenInNew,
-                        contentDescription = stringResource(R.string.gallery_open_pdf),
-                        tint = brand.heroText,
-                    )
-                }
-            }
-            IconButton(onClick = { onShare(current) }) {
-                Icon(AppIcons.Share, contentDescription = stringResource(R.string.share), tint = brand.heroText)
-            }
-            IconButton(onClick = { onDelete(current) }) {
-                Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = brand.heroText)
-            }
-            if (onMove != null || onDocumentType != null) {
-                GalleryViewerMoreMenu(
-                    onMove = onMove?.let { move -> { move(current) } },
-                    onDocumentType = onDocumentType?.let { type -> { type(current) } },
-                )
-            }
-        },
-    ) { padding ->
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(brand.page),
-            userScrollEnabled = scale <= 1.02f,
-            key = { items[it].id },
-        ) { index ->
-            val item = items[index]
-            val active = index == page
-            ZoomableGalleryPage(
-                item = item,
-                scale = if (active) scale else 1f,
-                offset = if (active) offset else Offset.Zero,
-                onTransform = { zoom, pan ->
-                    if (!active) return@ZoomableGalleryPage
-                    val next = (scale * zoom).coerceIn(1f, 5f)
-                    scale = next
-                    offset = if (next <= 1.02f) {
-                        Offset.Zero
-                    } else {
-                        Offset(
-                            x = (offset.x + pan.x).coerceIn(-4000f, 4000f),
-                            y = (offset.y + pan.y).coerceIn(-4000f, 4000f),
+    SwipeDownDismissBox(onDismiss = onBack, enabled = scale <= 1.02f) {
+        SoftAppPageScaffold(
+            title = title,
+            subtitle = stringResource(R.string.gallery_page, page + 1, items.size),
+            useDashboardHero = true,
+            showBack = true,
+            onBack = onBack,
+            showPhoneMenu = false,
+            actions = {
+                if (isPdfPath(current.filePath)) {
+                    val context = LocalContext.current
+                    IconButton(onClick = { openGalleryPdf(context, current.filePath) }) {
+                        Icon(
+                            AppIcons.OpenInNew,
+                            contentDescription = stringResource(R.string.gallery_open_pdf),
+                            tint = brand.heroText,
                         )
                     }
-                },
-            )
+                }
+                IconButton(onClick = { onShare(current) }) {
+                    Icon(AppIcons.Share, contentDescription = stringResource(R.string.share), tint = brand.heroText)
+                }
+                IconButton(onClick = { onDelete(current) }) {
+                    Icon(AppIcons.Delete, contentDescription = stringResource(R.string.common_delete), tint = brand.heroText)
+                }
+                if (onMove != null || onDocumentType != null) {
+                    GalleryViewerMoreMenu(
+                        onMove = onMove?.let { move -> { move(current) } },
+                        onDocumentType = onDocumentType?.let { type -> { type(current) } },
+                    )
+                }
+            },
+        ) { padding ->
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .background(brand.page),
+                userScrollEnabled = scale <= 1.02f,
+                key = { items[it].id },
+            ) { index ->
+                val item = items[index]
+                val active = index == page
+                ZoomableGalleryPage(
+                    item = item,
+                    scale = if (active) scale else 1f,
+                    offset = if (active) offset else Offset.Zero,
+                    onTransform = { zoom, pan ->
+                        if (!active) return@ZoomableGalleryPage
+                        val next = (scale * zoom).coerceIn(1f, 5f)
+                        scale = next
+                        offset = if (next <= 1.02f) {
+                            Offset.Zero
+                        } else {
+                            Offset(
+                                x = (offset.x + pan.x).coerceIn(-4000f, 4000f),
+                                y = (offset.y + pan.y).coerceIn(-4000f, 4000f),
+                            )
+                        }
+                    },
+                )
+            }
         }
     }
 }

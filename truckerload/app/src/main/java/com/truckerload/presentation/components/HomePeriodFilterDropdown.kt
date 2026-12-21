@@ -167,7 +167,7 @@ fun HomePeriodFilterDropdown(
                     leadingIcon = {
                         IconButton(
                             onClick = onOpenCalendar,
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(48.dp),
                         ) {
                             Icon(
                                 AppIcons.CalendarMonth,

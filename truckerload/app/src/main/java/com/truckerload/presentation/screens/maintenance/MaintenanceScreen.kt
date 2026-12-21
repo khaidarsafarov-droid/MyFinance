@@ -35,6 +35,7 @@ import com.truckerload.domain.share.SharedFileFormat
 import com.truckerload.presentation.components.CameraPermissionDeniedPanel
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.verticalContentScroll
+import com.truckerload.presentation.motion.LocalCelebration
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.contentUri
 import com.truckerload.utils.MaintenancePhotoStore
@@ -66,6 +67,10 @@ fun MaintenanceScreen(onBack: () -> Unit) {
     val doneRequest by MaintenanceDoneRequests.requests.collectAsStateWithLifecycle()
     LaunchedEffect(doneRequest) { doneRequest?.let(viewModel::openDone) }
     val quickTitles = QuickReminder.entries.associateWith { quickTitle(it) }
+    val celebration = LocalCelebration.current
+    LaunchedEffect(viewModel) {
+        viewModel.doneSaved.collect { celebration.play() }
+    }
 
     var pendingCameraPath by rememberSaveable { mutableStateOf<String?>(null) }
     val takePictureLauncher = rememberLauncherForActivityResult(

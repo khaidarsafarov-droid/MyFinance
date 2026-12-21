@@ -269,13 +269,13 @@ fun staggeredListEnter(index: Int, reduceMotion: Boolean = false) =
         fadeIn(
             animationSpec = tween(
                 180,
-                delayMillis = (index * 20).coerceAtMost(120),
+                delayMillis = com.truckerload.presentation.motion.MotionTokens.staggerDelayMs(index, false),
                 easing = EaseOutCubic,
             ),
         ) + scaleIn(
             animationSpec = tween(
                 180,
-                delayMillis = (index * 20).coerceAtMost(120),
+                delayMillis = com.truckerload.presentation.motion.MotionTokens.staggerDelayMs(index, false),
                 easing = EaseOutCubic,
             ),
             initialScale = 0.98f,

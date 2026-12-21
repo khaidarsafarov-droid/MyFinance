@@ -117,6 +117,9 @@ class MaintenanceViewModel @Inject constructor(
     private val _taskSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val taskSaved: SharedFlow<Unit> = _taskSaved.asSharedFlow()
 
+    private val _doneSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val doneSaved: SharedFlow<Unit> = _doneSaved.asSharedFlow()
+
     private val data = combine(
         repository.watchActiveProgress(),
         repository.watchTasks(),
@@ -250,6 +253,7 @@ class MaintenanceViewModel @Inject constructor(
                 .onSuccess {
                     _formState.update { it.copy(isSaving = false, doneDraft = null) }
                     cancelNotification(task.id)
+                    _doneSaved.tryEmit(Unit)
                 }
                 .onFailure { e -> failSave(e) }
         }
