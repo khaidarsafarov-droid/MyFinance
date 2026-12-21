@@ -96,6 +96,8 @@ internal fun LoadDetailPacketActions(
 private fun LoadDetailSharePdfButton(load: Load) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val tripLabel = load.tripId.ifBlank { load.id }
+    val pdfTitle = stringResource(R.string.pdf_load_detail_title, tripLabel)
     val pdfFailed = stringResource(R.string.load_detail_pdf_failed)
     var buildingPdf by remember { mutableStateOf(false) }
     var previewPdf by remember { mutableStateOf<PdfPreviewRequest?>(null) }
@@ -125,10 +127,9 @@ private fun LoadDetailSharePdfButton(load: Load) {
                 if (file == null) {
                     Toast.makeText(context, pdfFailed, Toast.LENGTH_SHORT).show()
                 } else {
-                    val tripLabel = load.tripId.ifBlank { load.id }
                     previewPdf = PdfPreviewRequest(
                         file = file,
-                        title = context.getString(R.string.pdf_load_detail_title, tripLabel),
+                        title = pdfTitle,
                         subject = file.nameWithoutExtension,
                     )
                 }

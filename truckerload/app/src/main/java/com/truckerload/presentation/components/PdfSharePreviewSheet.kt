@@ -74,6 +74,7 @@ fun PdfSharePreviewSheet(
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     val failedMessage = stringResource(R.string.pdf_preview_share_failed)
+    val defaultChooser = stringResource(R.string.pdf_preview_share)
     val session = remember(request.file.absolutePath) { PdfRenderSession.open(request.file) }
 
     DisposableEffect(session) {
@@ -114,9 +115,7 @@ fun PdfSharePreviewSheet(
                                     file = request.file,
                                     subject = request.subject,
                                     body = request.body,
-                                    chooserTitle = request.chooserTitle.ifBlank {
-                                        context.getString(R.string.pdf_preview_share)
-                                    },
+                                    chooserTitle = request.chooserTitle.ifBlank { defaultChooser },
                                 )
                             }
                         }.onFailure {

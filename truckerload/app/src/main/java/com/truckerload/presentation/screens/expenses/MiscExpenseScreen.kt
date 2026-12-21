@@ -237,6 +237,7 @@ private fun ExpenseShareMenu(ui: MiscExpenseUiState) {
     var paywall by remember { mutableStateOf(false) }
     var previewPdf by remember { mutableStateOf<PdfPreviewRequest?>(null) }
     val periodLabel = ui.window?.let { periodTitle(ui.filter.kind, it) }.orEmpty()
+    val expenseTitle = stringResource(R.string.misc_expense_title)
     previewPdf?.let { request ->
         PdfSharePreviewSheet(
             request = request,
@@ -275,7 +276,7 @@ private fun ExpenseShareMenu(ui: MiscExpenseUiState) {
                             if (file != null) {
                                 previewPdf = PdfPreviewRequest(
                                     file = file,
-                                    title = context.getString(R.string.misc_expense_title),
+                                    title = expenseTitle,
                                     subject = file.nameWithoutExtension,
                                 )
                             }

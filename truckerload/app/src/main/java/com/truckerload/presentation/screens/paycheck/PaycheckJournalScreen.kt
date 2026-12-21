@@ -73,6 +73,7 @@ private const val UNDO_WINDOW_MS = 5_000L
 /** Opens a stored paycheck file by path and display name. */
 private typealias FileOpener = (path: String?, name: String?) -> Unit
 
+@Suppress("LongMethod")
 @Composable
 fun PaycheckJournalScreen(
     onBack: () -> Unit,
@@ -98,6 +99,7 @@ fun PaycheckJournalScreen(
     JournalSheets(ui, viewModel, openFile)
 
     val periodTitle = paycheckPeriodTitle(ui.selection)
+    val paycheckTitle = stringResource(R.string.paycheck_title)
     var previewPdf by remember { mutableStateOf<PdfPreviewRequest?>(null) }
     previewPdf?.let { request ->
         PdfSharePreviewSheet(
@@ -132,7 +134,7 @@ fun PaycheckJournalScreen(
                         } else {
                             previewPdf = PdfPreviewRequest(
                                 file = file,
-                                title = context.getString(R.string.paycheck_title),
+                                title = paycheckTitle,
                                 subject = file.nameWithoutExtension,
                             )
                         }

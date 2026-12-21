@@ -134,10 +134,9 @@ object RemainingScreenCatalog {
                     year = 2026,
                     exporting = false,
                     onDismiss = { open = false },
-                    onSend = {
-                        sent = it
+                    onSend = { sections, _ -> sent = sections
                         open = false
-                    },
+                     },
                 )
             }
         }
@@ -298,31 +297,3 @@ object RemainingScreenCatalog {
         preferred: androidx.compose.ui.test.SemanticsMatcher,
         fallback: androidx.compose.ui.test.SemanticsMatcher,
     ) {
-        waitUntil(8_000) {
-            onAllNodes(preferred).fetchSemanticsNodes().isNotEmpty() ||
-                onAllNodes(fallback).fetchSemanticsNodes().isNotEmpty()
-        }
-        val nodes = if (onAllNodes(preferred).fetchSemanticsNodes().isNotEmpty()) {
-            onAllNodes(preferred)
-        } else {
-            onAllNodes(fallback)
-        }
-        runCatching { nodes.onFirst().performScrollTo() }
-        nodes.onFirst().performClick()
-    }
-
-    private fun saveShot(rule: ComposeContentTestRule, name: String) {
-        if (!File("src/main/AndroidManifest.xml").isFile) return
-        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
-        writePng(bitmap, File("build/reports/qa-screens"), name)
-        writePng(bitmap, File("../docs/qa/screens"), name)
-    }
-
-    private fun writePng(bitmap: Bitmap, dir: File, name: String) {
-        dir.mkdirs()
-        FileOutputStream(File(dir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
-
-    private fun str(id: Int, vararg args: Any): String =
-        ApplicationProvider.getApplicationContext<android.content.Context>().getString(id, *args)
-}

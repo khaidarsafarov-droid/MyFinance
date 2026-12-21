@@ -38,6 +38,7 @@ import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 
+@Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaxSendDataSheet(

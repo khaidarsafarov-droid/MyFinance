@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -67,16 +68,19 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
     var showPaymentSheet by remember { mutableStateOf(false) }
     var showPerDiemSheet by remember { mutableStateOf(false) }
     var previewPdf by remember { mutableStateOf<PdfPreviewRequest?>(null) }
+    val resources = LocalResources.current
+    val taxSendTitle = stringResource(R.string.tax_send_title)
+    val taxChooserTitle = stringResource(R.string.tax_send_chooser_title)
 
     LaunchedEffect(uiState.shareReady) {
         val file = uiState.shareReady ?: return@LaunchedEffect
         if (file.extension.equals("pdf", ignoreCase = true)) {
             previewPdf = PdfPreviewRequest(
                 file = file,
-                title = context.getString(R.string.tax_send_title),
+                title = taxSendTitle,
                 subject = file.nameWithoutExtension,
-                body = context.getString(R.string.tax_send_share_body, file.name),
-                chooserTitle = context.getString(R.string.tax_send_chooser_title),
+                body = resources.getString(R.string.tax_send_share_body, file.name),
+                chooserTitle = taxChooserTitle,
             )
         } else {
             runCatching { AccountantExportShare.shareWorkbook(context, file) }

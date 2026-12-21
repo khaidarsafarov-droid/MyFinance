@@ -135,7 +135,8 @@ object TaxAccountantPdfMapper {
             }
             if (AccountantExportSection.PER_DIEM in resolved) {
                 add(PdfMetaRow(l.perDiemDays, totals.perDiemDays.toString()))
-                add(PdfMetaRow(l.perDiemDeductible, MoneyFormat.formatCurrency(totals.perDiemDeductibleCents / CENTS, 2)))
+                val perDiemValue = MoneyFormat.formatCurrency(totals.perDiemDeductibleCents / CENTS, 2)
+                add(PdfMetaRow(l.perDiemDeductible, perDiemValue))
             }
             if (AccountantExportSection.MAINTENANCE in resolved) {
                 add(PdfMetaRow(l.maintCount, input.maintenance.size.toString()))
