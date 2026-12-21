@@ -11,8 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.presentation.components.ElasticPillSelector
 import com.truckerload.presentation.components.LoadCalendarWithDots
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -94,15 +93,12 @@ internal fun HomeCalendarDialog(
                     R.string.home_calendar_tab_week,
                     R.string.home_calendar_tab_range,
                 )
-                TabRow(selectedTabIndex = tab, containerColor = tc.CardBackground) {
-                    tabs.forEachIndexed { index, res ->
-                        Tab(
-                            selected = tab == index,
-                            onClick = { tab = index },
-                            text = { Text(stringResource(res), maxLines = 1) },
-                        )
-                    }
-                }
+                ElasticPillSelector(
+                    labels = tabs.map { stringResource(it) },
+                    selectedIndex = tab,
+                    onSelect = { tab = it },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 if (tab == TAB_RANGE) {
                     Text(
                         text = when {

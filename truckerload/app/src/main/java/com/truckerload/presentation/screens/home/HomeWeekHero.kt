@@ -50,6 +50,7 @@ import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.goal.WeeklyGoalCalculator
 import com.truckerload.domain.money.Money
 import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.presentation.components.LocalWinCelebration
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalReduceMotion
@@ -237,11 +238,13 @@ internal fun HomeWeekHero(
 private fun GoalReachedHaptic(percent: Float, week: Int, year: Int, goal: Double) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
+    val celebration = LocalWinCelebration.current
     LaunchedEffect(percent >= 100f, week, year, goal) {
         if (percent < 100f) return@LaunchedEffect
         if (GoalCelebrationStore.wasRingHapticSent(context, week, year, goal)) return@LaunchedEffect
         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
         GoalCelebrationStore.markRingHaptic(context, week, year, goal)
+        celebration.play()
     }
 }
 

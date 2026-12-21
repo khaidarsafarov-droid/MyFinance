@@ -29,43 +29,46 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.truckerload.R
+import com.truckerload.presentation.components.SwipeDownDismiss
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.utils.ShareHelper
 import java.io.File
 
-/** Full-screen receipt with pinch-zoom and "Share photo" (free). */
+/** Full-screen receipt with pinch-zoom, swipe-down dismiss, and "Share photo" (free). */
 @Composable
 fun MiscExpenseReceiptViewer(path: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-            AsyncImage(
-                model = File(path),
-                contentDescription = stringResource(R.string.expense_view_receipt),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectTransformGestures { _, pan, zoom, _ ->
-                            scale = (scale * zoom).coerceIn(MIN_SCALE, MAX_SCALE)
-                            offset = if (scale == MIN_SCALE) Offset.Zero else offset + pan
+        SwipeDownDismiss(onDismiss = onDismiss, enabled = scale <= MIN_SCALE + 0.02f) { backdropAlpha ->
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = backdropAlpha))) {
+                AsyncImage(
+                    model = File(path),
+                    contentDescription = stringResource(R.string.expense_view_receipt),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) {
+                            detectTransformGestures { _, pan, zoom, _ ->
+                                scale = (scale * zoom).coerceIn(MIN_SCALE, MAX_SCALE)
+                                offset = if (scale == MIN_SCALE) Offset.Zero else offset + pan
+                            }
                         }
+                        .graphicsLayer(
+                            scaleX = scale,
+                            scaleY = scale,
+                            translationX = offset.x,
+                            translationY = offset.y,
+                        ),
+                )
+                Row(modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) {
+                    IconButton(onClick = { ShareHelper(context).sharePhoto(File(path)) }) {
+                        Icon(AppIcons.Share, stringResource(R.string.misc_expense_receipt_share), tint = Color.White)
                     }
-                    .graphicsLayer(
-                        scaleX = scale,
-                        scaleY = scale,
-                        translationX = offset.x,
-                        translationY = offset.y,
-                    ),
-            )
-            Row(modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) {
-                IconButton(onClick = { ShareHelper(context).sharePhoto(File(path)) }) {
-                    Icon(AppIcons.Share, stringResource(R.string.misc_expense_receipt_share), tint = Color.White)
-                }
-                IconButton(onClick = onDismiss) {
-                    Icon(AppIcons.Close, stringResource(R.string.common_close), tint = Color.White)
+                    IconButton(onClick = onDismiss) {
+                        Icon(AppIcons.Close, stringResource(R.string.common_close), tint = Color.White)
+                    }
                 }
             }
         }

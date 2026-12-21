@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.model.ScanDocumentCategory
+import com.truckerload.presentation.components.OriginAnchoredMenu
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.screens.scanner.labelRes
 import com.truckerload.presentation.theme.LocalBrandPalette
@@ -44,7 +44,7 @@ internal fun GalleryViewerMoreMenu(onMove: (() -> Unit)?, onDocumentType: (() ->
             tint = LocalBrandPalette.current.heroText,
         )
     }
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+    OriginAnchoredMenu(expanded = open, onDismissRequest = { open = false }) {
         if (onMove != null) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.gallery_move_to_load)) },

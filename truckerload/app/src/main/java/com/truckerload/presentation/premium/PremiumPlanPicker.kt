@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +40,7 @@ import com.truckerload.domain.premium.TrialPeriod
 import com.truckerload.domain.premium.TrialPeriodUnit
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
+import com.truckerload.presentation.theme.pressScale
 
 /** Selected plan survives rotation. Yearly until the driver picks monthly. */
 @Composable
@@ -142,6 +142,8 @@ private fun PlanCard(
     Column(
         modifier = modifier
             .heightIn(min = 88.dp)
+            .annualPlanGlow(yearly)
+            .pressScale()
             .clip(shape)
             .background(brand.card)
             .border(border, shape)
@@ -164,20 +166,13 @@ private fun PlanCard(
             price = priceText,
             perMonth = perMonth,
             trial = plan.freeTrialPeriod,
-            badge = badge,
         )
+        badge?.let { AnimatedSavingsBadge(it) }
     }
 }
 
 @Composable
-private fun PlanCardCopy(
-    yearly: Boolean,
-    priceRes: Int,
-    price: String?,
-    perMonth: String?,
-    trial: String?,
-    badge: String?,
-) {
+private fun PlanCardCopy(yearly: Boolean, priceRes: Int, price: String?, perMonth: String?, trial: String?) {
     val brand = LocalBrandPalette.current
     Text(
         text = stringResource(if (yearly) R.string.premium_plan_yearly else R.string.premium_plan_monthly),
@@ -206,18 +201,6 @@ private fun PlanCardCopy(
             stringResource(R.string.premium_plan_trial, it),
             color = brand.textSecondary,
             style = MaterialTheme.typography.bodySmall,
-        )
-    }
-    badge?.let {
-        Text(
-            text = it,
-            color = brand.goldOnGold,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd)))
-                .padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }
 }

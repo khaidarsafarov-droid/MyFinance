@@ -17,7 +17,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,9 +33,9 @@ import com.truckerload.presentation.components.DashboardPremiumTag
 import com.truckerload.presentation.components.formKeyboard
 import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.icons.AppIcons
-import com.truckerload.presentation.theme.AppSwitchDefaults
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalBrandPalette
+import com.truckerload.presentation.theme.TlSwitch
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.presentation.components.TlButton as Button
@@ -265,11 +264,10 @@ private fun NudgeSwitchRow(toggle: GoalNudgeToggle, enabled: Boolean) {
             )
         }
         Spacer(Modifier.width(12.dp))
-        Switch(
+        TlSwitch(
             checked = toggle.on,
-            onCheckedChange = null,
+            onToggle = null,
             enabled = enabled,
-            colors = AppSwitchDefaults.colors(),
         )
     }
 }

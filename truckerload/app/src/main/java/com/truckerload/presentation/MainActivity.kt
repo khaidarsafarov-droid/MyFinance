@@ -246,10 +246,14 @@ class MainActivity : AppCompatActivity() {
                                     ) {
                                         // Reset Nav/ViewModel stores when the account changes.
                                         key(deps.userId) {
-                                            NavGraph(
-                                                deepLinkRoute = deepLinkRoute,
-                                                onDeepLinkHandled = { deepLinkRoute = null },
-                                            )
+                                            com.truckerload.presentation.components.OverlayDepthHost {
+                                                com.truckerload.presentation.components.WinCelebrationHost {
+                                                    NavGraph(
+                                                        deepLinkRoute = deepLinkRoute,
+                                                        onDeepLinkHandled = { deepLinkRoute = null },
+                                                    )
+                                                }
+                                            }
                                         }
                                         // GB-137 area 3 #9: restore prompts wait until the first-run gates are done.
                                         val gate: OnboardingGateViewModel = hiltViewModel()

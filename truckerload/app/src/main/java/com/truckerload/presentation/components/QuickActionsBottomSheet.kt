@@ -1,7 +1,5 @@
 package com.truckerload.presentation.components
 
-import com.truckerload.presentation.icons.AppIcons
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -26,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import com.truckerload.presentation.components.TlModalBottomSheet
+import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.utils.FeedbackManager
@@ -42,7 +41,7 @@ fun QuickActionsBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val tc = LocalTruckColors.current
 
-    ModalBottomSheet(
+    TlModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -102,11 +101,7 @@ fun QuickActionsBottomSheet(
 }
 
 @Composable
-private fun QuickActionRow(
-    icon: ImageVector,
-    title: String,
-    onClick: () -> Unit,
-) {
+private fun QuickActionRow(icon: ImageVector, title: String, onClick: () -> Unit) {
     val tc = LocalTruckColors.current
     Row(
         modifier = Modifier
