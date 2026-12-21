@@ -88,7 +88,7 @@ fun AnalyticsShareDialog(
                     color = tc.TextSecondary,
                     modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
                 )
-                Button(
+                OutlinedButton(
                     onClick = { onPick(AnalyticsShareFormat.CSV, given, family) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -98,6 +98,20 @@ fun AnalyticsShareDialog(
                 }
                 Text(
                     text = stringResource(R.string.analytics_share_as_csv_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tc.TextSecondary,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
+                )
+                Button(
+                    onClick = { onPick(AnalyticsShareFormat.PDF, given, family) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.analytics_share_as_pdf))
+                }
+                Text(
+                    text = stringResource(R.string.analytics_share_as_pdf_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = tc.TextSecondary,
                     modifier = Modifier.padding(top = 4.dp),

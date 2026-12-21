@@ -46,7 +46,10 @@ import com.truckerload.presentation.utils.TabletDashboardMaxWidth
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.presentation.utils.centeredContentWidth
 import com.truckerload.presentation.utils.useNavigationRail
+import com.truckerload.presentation.components.PdfPreviewRequest
+import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.utils.AnalyticsExportShare
+import com.truckerload.utils.AnalyticsShareFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,20 +64,38 @@ fun AnalyticsScreen(
     val viewModel: AnalyticsViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showShareDialog by remember { mutableStateOf(false) }
+    var previewPdf by remember { mutableStateOf<AnalyticsShareReady?>(null) }
     val periodLabel = uiState.view?.let { periodTitle(it.kind, it.window) }.orEmpty()
 
     LaunchedEffect(uiState.shareReady) {
         val ready = uiState.shareReady ?: return@LaunchedEffect
-        runCatching {
-            AnalyticsExportShare.shareReport(context, ready.file, ready.format, ready.caption)
-        }.onFailure {
-            android.widget.Toast.makeText(
-                context,
-                context.getString(R.string.analytics_share_failed),
-                android.widget.Toast.LENGTH_LONG,
-            ).show()
+        if (ready.format == AnalyticsShareFormat.PDF) {
+            previewPdf = ready
+        } else {
+            runCatching {
+                AnalyticsExportShare.shareReport(context, ready.file, ready.format, ready.caption)
+            }.onFailure {
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(R.string.analytics_share_failed),
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
         }
         viewModel.clearShareReady()
+    }
+    previewPdf?.let { ready ->
+        PdfSharePreviewSheet(
+            request = PdfPreviewRequest(
+                file = ready.file,
+                title = stringResource(R.string.analytics_title),
+                subject = ready.file.nameWithoutExtension,
+                body = ready.caption,
+                chooserTitle = stringResource(R.string.analytics_share_chooser),
+            ),
+            onDismiss = { previewPdf = null },
+            onShare = { AnalyticsExportShare.shareReport(context, ready.file, ready.format, ready.caption) },
+        )
     }
 
     LaunchedEffect(uiState.error, uiState.view) {

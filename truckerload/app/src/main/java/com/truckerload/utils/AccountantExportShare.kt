@@ -8,6 +8,9 @@ import android.util.Log
 import androidx.core.content.FileProvider
 import com.truckerload.R
 import com.truckerload.domain.tax.AccountantExportSection
+import com.truckerload.utils.pdf.PdfBoxEngine
+import com.truckerload.utils.pdf.PdfShareFiles
+import com.truckerload.utils.pdf.TaxAccountantPdfMapper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -15,7 +18,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Writes and shares accountant workbooks via the system share sheet (Telegram, WhatsApp, email, …). */
+enum class AccountantExportFormat {
+    EXCEL,
+    PDF,
+}
+
+/** Writes and shares accountant workbooks and PDF reports via the system share sheet. */
 object AccountantExportShare {
 
     private const val EXPORTS_SUBDIR = "exports"
@@ -39,7 +47,31 @@ object AccountantExportShare {
         File(dir, name).apply { writeBytes(bytes) }
     }
 
+    suspend fun writePdf(
+        context: Context,
+        input: AccountantWorkbookBuilder.Input,
+        sections: Set<AccountantExportSection>,
+    ): File = withContext(Dispatchers.IO) {
+        val spec = TaxAccountantPdfMapper.build(context, input, sections)
+        val bytes = PdfBoxEngine.render(context, spec)
+        val label = AccountantWorkbookBuilder.fileLabel(sections)
+        PdfShareFiles.writePreviewPdf(
+            context = context,
+            fileBaseName = "${BrandConstants.FILE_PREFIX}_Tax_${input.year}_$label",
+            bytes = bytes,
+        )
+    }
+
     fun shareWorkbook(context: Context, file: File) {
+        val mime = if (file.extension.equals("pdf", ignoreCase = true)) {
+            PdfShareFiles.MIME_PDF
+        } else {
+            MIME_EXCEL
+        }
+        shareFile(context, file, mime)
+    }
+
+    fun shareFile(context: Context, file: File, mime: String) {
         if (!file.exists()) return
         val uri = FileProvider.getUriForFile(
             context,
@@ -47,7 +79,7 @@ object AccountantExportShare {
             file,
         )
         val intent = Intent(Intent.ACTION_SEND).apply {
-            type = MIME_EXCEL
+            type = mime
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_SUBJECT, file.nameWithoutExtension)
             putExtra(

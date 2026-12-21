@@ -31,6 +31,7 @@ import com.truckerload.domain.tax.TaxResult
 import com.truckerload.domain.tax.TaxSettings
 import com.truckerload.domain.tax.YearShifts
 import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.utils.AccountantExportFormat
 import com.truckerload.utils.AccountantExportShare
 import com.truckerload.utils.AccountantWorkbookBuilder
 import com.truckerload.utils.runCatchingCancellable
@@ -300,13 +301,16 @@ class TaxTrackerViewModel @Inject constructor(
     /**
      * Builds the workbook on a coroutine that survives rotation, then emits [TaxTrackerUiState.shareReady] once.
      */
-    fun sendWorkbook(sections: Set<AccountantExportSection>) {
+    fun sendWorkbook(
+        sections: Set<AccountantExportSection>,
+        format: AccountantExportFormat = AccountantExportFormat.EXCEL,
+    ) {
         if (_uiState.value.isExporting) return
         viewModelScope.launch {
             _uiState.update {
                 it.copy(isExporting = true, exportMessage = null, errorMessage = null, shareReady = null)
             }
-            val outcome = runCatchingCancellable { exportWorkbook(sections) }
+            val outcome = runCatchingCancellable { exportWorkbook(sections, format) }
             if (!isActive) {
                 _uiState.update { it.copy(isExporting = false) }
                 return@launch
@@ -339,11 +343,17 @@ class TaxTrackerViewModel @Inject constructor(
         _uiState.update { it.copy(shareReady = null) }
     }
 
-    private suspend fun exportWorkbook(sections: Set<AccountantExportSection>): File? {
+    private suspend fun exportWorkbook(
+        sections: Set<AccountantExportSection>,
+        format: AccountantExportFormat,
+    ): File? {
         val input = prepareWorkbookInput(sections)
         if (TaxExportSelection.isEmpty(input, sections)) return null
         return withContext(Dispatchers.IO) {
-            AccountantExportShare.writeWorkbook(appContext, input, sections)
+            when (format) {
+                AccountantExportFormat.EXCEL -> AccountantExportShare.writeWorkbook(appContext, input, sections)
+                AccountantExportFormat.PDF -> AccountantExportShare.writePdf(appContext, input, sections)
+            }
         }
     }
 

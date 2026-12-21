@@ -60,6 +60,7 @@ data class NetExportLabels(
 enum class AnalyticsShareFormat {
     TEXT,
     CSV,
+    PDF,
 }
 
 /** Human-readable text and spreadsheet bodies for the My numbers share sheet. */

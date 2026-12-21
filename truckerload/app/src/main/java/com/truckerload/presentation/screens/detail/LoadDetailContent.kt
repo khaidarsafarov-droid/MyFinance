@@ -77,7 +77,7 @@ internal fun LoadDetailLoadedContent(
             onScanner = onScanner,
             onScanClick = onScanClick,
         )
-        LoadDetailPacketActions(photos = photos, scans = scans, onImportFile = onImportFile)
+        LoadDetailPacketActions(load = load, photos = photos, scans = scans, onImportFile = onImportFile)
         LoadDetailRawMessageCard(rawMessage = load.rawMessage, loadId = load.id)
     }
 }
@@ -118,7 +118,3 @@ private fun LoadDetailRawMessageCard(rawMessage: String, loadId: String) {
                 }
             }
         }
-    }
-}
-
-private const val RAW_MESSAGE_PREVIEW_CHARS = 500

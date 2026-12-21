@@ -8,7 +8,11 @@ import com.truckerload.data.preferences.SettingsDataStore
 import com.truckerload.data.preferences.SettingsScreenSnapshot
 import com.truckerload.data.preferences.TelegramTokenStore
 import com.truckerload.data.repository.LoadRepository
+import com.truckerload.utils.BrandConstants
 import com.truckerload.utils.CsvExporter
+import com.truckerload.utils.pdf.AllLoadsPdfMapper
+import com.truckerload.utils.pdf.PdfBoxEngine
+import com.truckerload.utils.pdf.PdfShareFiles
 import com.truckerload.utils.LoadExporter
 import com.truckerload.utils.SoundManager
 import com.truckerload.utils.VibrationManager
@@ -75,6 +79,40 @@ class SettingsViewModel @Inject constructor(
                 val file = withContext(Dispatchers.IO) {
                     val loads = loadRepository.getAll()
                     if (loads.isEmpty()) null else CsvExporter.exportAllLoads(appContext, loads)
+                }
+                _exportState.value = if (file == null) {
+                    ExportState.Error(ERROR_NO_LOADS)
+                } else {
+                    ExportState.Success(file)
+                }
+            } catch (e: SQLiteException) {
+                _exportState.value = ExportState.Error(e.message.orEmpty().ifBlank { ERROR_GENERIC })
+            } catch (e: IOException) {
+                _exportState.value = ExportState.Error(e.message.orEmpty().ifBlank { ERROR_GENERIC })
+            } catch (e: IllegalArgumentException) {
+                _exportState.value = ExportState.Error(e.message.orEmpty().ifBlank { ERROR_GENERIC })
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IllegalStateException) {
+                _exportState.value = ExportState.Error(e.message.orEmpty().ifBlank { ERROR_GENERIC })
+            }
+        }
+    }
+
+    fun exportPdf() {
+        if (_exportState.value is ExportState.Loading) return
+        viewModelScope.launch {
+            _exportState.value = ExportState.Loading
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    val loads = loadRepository.getAll()
+                    if (loads.isEmpty()) {
+                        null
+                    } else {
+                        val spec = AllLoadsPdfMapper.build(appContext, loads)
+                        val bytes = PdfBoxEngine.render(appContext, spec)
+                        PdfShareFiles.writePreviewPdf(appContext, "${BrandConstants.FILE_PREFIX}_Loads", bytes)
+                    }
                 }
                 _exportState.value = if (file == null) {
                     ExportState.Error(ERROR_NO_LOADS)

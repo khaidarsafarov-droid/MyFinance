@@ -43,6 +43,8 @@ internal fun SettingsBody(
     onPrivacy: () -> Unit,
     modifier: Modifier = Modifier,
     onAbout: () -> Unit = {},
+    pdfSubtitle: String = "",
+    onPdf: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsSectionHeader(stringResource(R.string.settings_section_data))
@@ -59,6 +61,13 @@ internal fun SettingsBody(
                 subtitle = csvSubtitle,
                 mark = csvMark,
                 onClick = onCsv,
+            )
+            SettingsNavRow(
+                icon = AppIcons.Share,
+                title = stringResource(R.string.export_pdf),
+                subtitle = pdfSubtitle.ifBlank { stringResource(R.string.settings_row_pdf_subtitle) },
+                mark = csvMark,
+                onClick = onPdf,
             )
             AutoBackupSettingsRow()
         }
@@ -148,19 +157,3 @@ internal fun SettingsBody(
             // GB-137 area 4 #15: same About set as iOS (feedback, guide, privacy policy and terms live there).
             SettingsNavRow(
                 icon = AppIcons.Info,
-                title = stringResource(R.string.settings_row_about),
-                subtitle = stringResource(R.string.settings_row_about_subtitle),
-                onClick = onAbout,
-            )
-            SettingsShareAppSection()
-            SettingsInfoRow(
-                icon = AppIcons.Info,
-                title = stringResource(R.string.settings_row_version),
-                subtitle = stringResource(R.string.settings_version_subtitle),
-                value = BuildConfig.VERSION_NAME,
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        DeleteAccountSection()
-    }
-}

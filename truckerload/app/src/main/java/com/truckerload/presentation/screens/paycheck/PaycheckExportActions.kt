@@ -11,6 +11,7 @@ import com.truckerload.utils.formatDateForDisplay
 import com.truckerload.utils.formatUsOrderWeekRange
 import com.truckerload.utils.logFailure
 import kotlinx.coroutines.CancellationException
+import java.io.File
 
 /** False when writing the file or opening the share sheet failed; the caller shows a message. */
 internal suspend fun exportCsv(context: Context, rows: List<Paycheck>): Boolean = safeExport("csv") {
@@ -19,11 +20,25 @@ internal suspend fun exportCsv(context: Context, rows: List<Paycheck>): Boolean 
     PaycheckExportShare.share(context, file, "text/csv")
 }
 
+/** Builds the formatted paycheck PDF for in-app preview, or returns null on failure. */
+@Suppress("TooGenericExceptionCaught")
+internal suspend fun preparePdf(context: Context, rows: List<Paycheck>, periodTitle: String): File? {
+    if (rows.isEmpty()) return null
+    return try {
+        PaycheckExportShare.writeReportPdf(context, rows, periodTitle)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logFailure("PaycheckExport", "Paycheck pdf export failed", e)
+        null
+    }
+}
+
 /** False when writing the file or opening the share sheet failed; the caller shows a message. */
 internal suspend fun exportPdf(context: Context, rows: List<Paycheck>, periodTitle: String): Boolean {
     return safeExport("pdf") {
         if (rows.isEmpty()) return@safeExport
-        val file = PaycheckExportShare.writePdf(context, periodTitle, pdfLines(context, rows))
+        val file = PaycheckExportShare.writeReportPdf(context, rows, periodTitle)
         PaycheckExportShare.share(context, file, "application/pdf")
     }
 }

@@ -9,6 +9,9 @@ import androidx.core.content.FileProvider
 import com.truckerload.R
 import com.truckerload.domain.model.Paycheck
 import com.truckerload.domain.paycheck.PaycheckCsv
+import com.truckerload.utils.pdf.PaycheckPdfMapper
+import com.truckerload.utils.pdf.PdfBoxEngine
+import com.truckerload.utils.pdf.PdfShareFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -27,7 +30,22 @@ object PaycheckExportShare {
         return withContext(Dispatchers.IO) { exportFile(context, "csv").apply { writeText(csv, Charsets.UTF_8) } }
     }
 
-    /** A plain one-column text PDF: totals, then one line per paycheck. */
+    /** Builds a formatted US Letter Midnight & Gold paycheck PDF via [PdfBoxEngine]. */
+    suspend fun writeReportPdf(
+        context: Context,
+        rows: List<Paycheck>,
+        periodTitle: String,
+    ): File = withContext(Dispatchers.IO) {
+        val spec = PaycheckPdfMapper.build(context, rows, periodTitle)
+        val bytes = PdfBoxEngine.render(context, spec)
+        PdfShareFiles.writePreviewPdf(
+            context = context,
+            fileBaseName = "${BrandConstants.FILE_PREFIX}_Paychecks",
+            bytes = bytes,
+        )
+    }
+
+    /** Legacy one-column text PDF kept for compatibility. */
     suspend fun writePdf(context: Context, title: String, lines: List<String>): File = withContext(Dispatchers.IO) {
         val file = exportFile(context, "pdf")
         val document = PdfDocument()

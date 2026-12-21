@@ -14,7 +14,10 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.truckerload.R
+import com.truckerload.presentation.components.PdfPreviewRequest
+import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.utils.pdf.PdfShareFiles
 import java.io.File
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
@@ -49,6 +52,18 @@ internal fun SettingsCsvExportResult(settingsViewModel: SettingsViewModel) {
     }
 
     val file = exported ?: return
+    if (file.extension.equals("pdf", ignoreCase = true)) {
+        PdfSharePreviewSheet(
+            request = PdfPreviewRequest(
+                file = file,
+                title = stringResource(R.string.pdf_all_loads_title),
+                subject = file.nameWithoutExtension,
+            ),
+            onDismiss = { exported = null },
+            onShare = { PdfShareFiles.sharePdf(context, file, subject = file.nameWithoutExtension) },
+        )
+        return
+    }
     AlertDialog(
         onDismissRequest = { exported = null },
         title = { Text(stringResource(R.string.export_actions_title), color = tc.TextPrimary) },

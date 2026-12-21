@@ -57,6 +57,8 @@ import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.SmartImportBanner
 import com.truckerload.share.contentUri
+import com.truckerload.presentation.components.PdfPreviewRequest
+import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.utils.MiscExpenseExporter
 import com.truckerload.utils.MiscExpenseReceiptStore
 import kotlinx.coroutines.CancellationException
@@ -232,6 +234,15 @@ private fun ExpenseShareMenu(ui: MiscExpenseUiState) {
     val unlocked = premium.allows(PremiumFeature.EXPENSE_EXPORT)
     var open by remember { mutableStateOf(false) }
     var paywall by remember { mutableStateOf(false) }
+    var previewPdf by remember { mutableStateOf<PdfPreviewRequest?>(null) }
+    val periodLabel = ui.window?.let { periodTitle(ui.filter.kind, it) }.orEmpty()
+    previewPdf?.let { request ->
+        PdfSharePreviewSheet(
+            request = request,
+            onDismiss = { previewPdf = null },
+            onShare = { MiscExpenseExporter.shareFile(context, request.file, "application/pdf") },
+        )
+    }
     val summaryText = expenseSummaryText(ui)
     if (paywall) PremiumPaywallOverlay(PremiumFeature.EXPENSE_EXPORT, onDismiss = { paywall = false })
     Box {
@@ -250,6 +261,27 @@ private fun ExpenseShareMenu(ui: MiscExpenseUiState) {
                     MiscExpenseExporter.shareText(context, summaryText)
                 },
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.expense_share_pdf)) },
+                trailingIcon = { if (!unlocked) Icon(AppIcons.Lock, contentDescription = null) },
+                onClick = {
+                    open = false
+                    if (!unlocked) {
+                        paywall = true
+                    } else {
+                        scope.launch {
+                            val file = exportPdfFile(context, ui, periodLabel)
+                            if (file != null) {
+                                previewPdf = PdfPreviewRequest(
+                                    file = file,
+                                    title = context.getString(R.string.misc_expense_title),
+                                    subject = file.nameWithoutExtension,
+                                )
+                            }
+                        }
+                    }
+                },
+            )
             listOf(false, true).forEach { zip ->
                 DropdownMenuItem(
                     text = { Text(stringResource(if (zip) R.string.expense_share_zip else R.string.expense_share_csv)) },
@@ -266,6 +298,24 @@ private fun ExpenseShareMenu(ui: MiscExpenseUiState) {
             }
         }
     }
+}
+
+private suspend fun exportPdfFile(context: Context, ui: MiscExpenseUiState, periodLabel: String): java.io.File? {
+    val window = ui.window ?: return null
+    return runCatching {
+        MiscExpenseExporter.writePdfFile(
+            context = context,
+            expenses = ui.rows,
+            summary = ui.summary,
+            loadRefs = ui.loadRefs,
+            periodTitle = periodLabel,
+            kind = ui.filter.kind,
+            window = window,
+        )
+    }.onFailure { error ->
+        if (error is CancellationException) throw error
+        toast(context, R.string.misc_expense_send_error)
+    }.getOrNull()
 }
 
 private suspend fun exportFile(context: Context, ui: MiscExpenseUiState, zip: Boolean) {
