@@ -18,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -40,6 +39,7 @@ import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.components.errorSupport
 import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.motion.DepthModalBottomSheet
 import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -67,7 +67,7 @@ fun MiscExpenseEditorSheet(
     var showDatePicker by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val isEdit = editor.id > 0
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = tc.CardBackground) {
+    DepthModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = tc.CardBackground) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

@@ -53,6 +53,7 @@ import com.truckerload.presentation.components.formKeyboardActions
 import com.truckerload.presentation.components.rememberFormBack
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.LocalCelebration
 import com.truckerload.presentation.motion.SAVE_CONFIRM_HOLD_MS
 import com.truckerload.presentation.motion.rememberMotionEnabled
 import com.truckerload.presentation.notifications.rememberNotificationPermissionAsk
@@ -144,9 +145,11 @@ fun AddLoadScreen(
         applyPastedPreview(viewModel, preview)
     }
     val haptic = LocalHapticFeedback.current
+    val celebration = LocalCelebration.current
     LaunchedEffect(uiState.savedLoad?.id, uiState.alarmPrompt != null) {
         if (uiState.savedLoad == null) return@LaunchedEffect
         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+        celebration.play()
         if (uiState.alarmPrompt != null) {
             sawAlarm = true
             return@LaunchedEffect

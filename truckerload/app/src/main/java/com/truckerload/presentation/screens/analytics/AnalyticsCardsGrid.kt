@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.truckerload.domain.finance.MyNumbersView
 import com.truckerload.domain.model.Load
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.utils.useTwoPaneLayout
 
 /**
@@ -25,7 +26,7 @@ internal fun AnalyticsCardsGrid(
     viewModel: AnalyticsViewModel,
     onLoadClick: (String) -> Unit,
 ) {
-    MyNumbersHero(view)
+    Box(Modifier.staggeredEntrance(0, "analytics-hero-${view.hashCode()}")) { MyNumbersHero(view) }
     val chart: @Composable () -> Unit = {
         MyNumbersChartCard(
             view = view,
@@ -44,12 +45,14 @@ internal fun AnalyticsCardsGrid(
         AnalyticsCardRow(left = { MyNumbersKpiGrid(view) }, right = { MyNumbersPaychecksCard(view) })
         AnalyticsCardRow(left = chart, right = routes)
     } else {
-        MyNumbersKpiGrid(view)
-        MyNumbersPaychecksCard(view)
-        chart()
-        routes()
+        Box(Modifier.staggeredEntrance(STAGGER_KPI, "analytics-kpi")) { MyNumbersKpiGrid(view) }
+        Box(Modifier.staggeredEntrance(STAGGER_PAY, "analytics-pay")) { MyNumbersPaychecksCard(view) }
+        Box(Modifier.staggeredEntrance(STAGGER_CHART, "analytics-chart")) { chart() }
+        Box(Modifier.staggeredEntrance(STAGGER_ROUTES, "analytics-routes")) { routes() }
     }
-    MyNumbersWeekdayCard(view, uiState.weekdayMode, viewModel::setWeekdayMode)
+    Box(Modifier.staggeredEntrance(STAGGER_WEEKDAY, "analytics-weekday")) {
+        MyNumbersWeekdayCard(view, uiState.weekdayMode, viewModel::setWeekdayMode)
+    }
 }
 
 @Composable
@@ -62,3 +65,9 @@ private fun AnalyticsCardRow(left: @Composable () -> Unit, right: @Composable ()
         Box(modifier = Modifier.weight(1f).fillMaxHeight()) { right() }
     }
 }
+
+private const val STAGGER_KPI = 1
+private const val STAGGER_PAY = 2
+private const val STAGGER_CHART = 3
+private const val STAGGER_ROUTES = 4
+private const val STAGGER_WEEKDAY = 5

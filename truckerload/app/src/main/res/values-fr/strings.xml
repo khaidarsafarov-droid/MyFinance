@@ -11,6 +11,7 @@
     <string name="a11y_next_week">Semaine suivante</string>
     <string name="a11y_previous_year">Année précédente</string>
     <string name="a11y_next_year">Année suivante</string>
+    <string name="a11y_celebration">Terminé</string>
     <string name="empty_add_first_load">Ajouter le premier chargement</string>
     <string name="empty_log_diesel">Enregistrer le diesel</string>
     <string name="empty_add_paycheck">Ajouter la paie</string>

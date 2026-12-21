@@ -86,7 +86,7 @@ internal fun HomeFilterChips(
                         Icon(AppIcons.Close, contentDescription = stringResource(R.string.home_filter_clear_custom))
                     },
                     colors = chipColors(),
-                    modifier = Modifier.heightIn(min = 40.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
         }
@@ -114,6 +114,6 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
         onClick = onClick,
         label = { Text(label) },
         colors = chipColors(),
-        modifier = Modifier.heightIn(min = 40.dp),
+        modifier = Modifier.heightIn(min = 48.dp),
     )
 }

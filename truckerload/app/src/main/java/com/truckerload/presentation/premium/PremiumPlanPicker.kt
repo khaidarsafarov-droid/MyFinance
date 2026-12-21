@@ -1,5 +1,8 @@
 package com.truckerload.presentation.premium
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,13 +21,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
@@ -41,11 +49,12 @@ import com.truckerload.domain.premium.TrialPeriod
 import com.truckerload.domain.premium.TrialPeriodUnit
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalBrandPalette
+import com.truckerload.presentation.theme.LocalReduceMotion
+import com.truckerload.presentation.theme.pressScale
 
 /** Selected plan survives rotation. Yearly until the driver picks monthly. */
 @Composable
-fun rememberPremiumPlan(initial: PremiumPlan = PremiumPlan.YEARLY): MutableState<PremiumPlan> =
-    rememberSaveable { mutableStateOf(initial) }
+fun rememberPremiumPlan(initial: PremiumPlan = PremiumPlan.YEARLY) = rememberSaveable { mutableStateOf(initial) }
 
 /**
  * Monthly / yearly choice. Drawn only when Play returned the yearly base plan; otherwise
@@ -134,14 +143,26 @@ private fun PlanCard(
     val yearly = plan.plan == PremiumPlan.YEARLY
     val priceRes = if (yearly) R.string.premium_plan_price_year else R.string.premium_plan_price_month
     val shape = RoundedCornerShape(16.dp)
-    val border = if (selected) {
-        BorderStroke(2.dp, Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd)))
-    } else {
-        BorderStroke(1.dp, brand.cardBorder)
+    val border = when {
+        yearly || selected -> BorderStroke(2.dp, Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd)))
+        else -> BorderStroke(1.dp, brand.cardBorder)
     }
     Column(
         modifier = modifier
             .heightIn(min = 88.dp)
+            .pressScale()
+            .then(
+                if (yearly) {
+                    Modifier.drawBehind {
+                        drawRoundRect(
+                            color = brand.goldStart.copy(alpha = if (selected) 0.28f else 0.16f),
+                            cornerRadius = CornerRadius(18.dp.toPx()),
+                        )
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .clip(shape)
             .background(brand.card)
             .border(border, shape)
@@ -159,25 +180,19 @@ private fun PlanCard(
             )
         }
         PlanCardCopy(
-            yearly = yearly,
-            priceRes = priceRes,
-            price = priceText,
-            perMonth = perMonth,
-            trial = plan.freeTrialPeriod,
-            badge = badge,
+            PlanCopyBits(yearly, priceRes, priceText, perMonth, plan.freeTrialPeriod, badge),
         )
     }
 }
 
 @Composable
-private fun PlanCardCopy(
-    yearly: Boolean,
-    priceRes: Int,
-    price: String?,
-    perMonth: String?,
-    trial: String?,
-    badge: String?,
-) {
+private fun PlanCardCopy(copy: PlanCopyBits) {
+    val yearly = copy.yearly
+    val priceRes = copy.priceRes
+    val price = copy.price
+    val perMonth = copy.perMonth
+    val trial = copy.trial
+    val badge = copy.badge
     val brand = LocalBrandPalette.current
     Text(
         text = stringResource(if (yearly) R.string.premium_plan_yearly else R.string.premium_plan_monthly),
@@ -208,18 +223,38 @@ private fun PlanCardCopy(
             style = MaterialTheme.typography.bodySmall,
         )
     }
-    badge?.let {
-        Text(
-            text = it,
-            color = brand.goldOnGold,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd)))
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-        )
+    badge?.let { SavingsBadge(it) }
+}
+
+@Composable
+private fun SavingsBadge(text: String) {
+    val brand = LocalBrandPalette.current
+    val reduceMotion = LocalReduceMotion.current
+    val badgeScale = remember { Animatable(if (reduceMotion) 1f else BADGE_START) }
+    LaunchedEffect(reduceMotion) {
+        if (reduceMotion) {
+            badgeScale.snapTo(1f)
+        } else {
+            badgeScale.animateTo(
+                1f,
+                spring(dampingRatio = BADGE_DAMPING, stiffness = BADGE_STIFFNESS),
+            )
+        }
     }
+    Text(
+        text = text,
+        color = brand.goldOnGold,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .graphicsLayer {
+                scaleX = badgeScale.value
+                scaleY = badgeScale.value
+            }
+            .clip(CircleShape)
+            .background(Brush.horizontalGradient(listOf(brand.goldStart, brand.goldEnd)))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 }
 
 /** "14 days", "1 month"... from Play's ISO period; null when Play sent no trial. */
@@ -235,4 +270,16 @@ internal fun trialLabel(isoPeriod: String?): String? {
     return pluralStringResource(res, period.count, period.count)
 }
 
+private data class PlanCopyBits(
+    val yearly: Boolean,
+    val priceRes: Int,
+    val price: String?,
+    val perMonth: String?,
+    val trial: String?,
+    val badge: String?,
+)
+
 private const val STACKED_FONT_SCALE = 1.25f
+private const val BADGE_DAMPING = 0.55f
+private const val BADGE_STIFFNESS = 380f
+private const val BADGE_START = 0.82f

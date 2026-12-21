@@ -18,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.DepthModalBottomSheet
 import com.truckerload.presentation.theme.LocalBrandPalette
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.BrandConstants
@@ -148,7 +148,7 @@ internal fun OpenSourceLicensesSheet(onDismiss: () -> Unit) {
             resources.openRawResource(R.raw.open_source_licenses).bufferedReader(Charsets.UTF_8).use { it.readText() }
         }.getOrNull()
     }
-    ModalBottomSheet(
+    DepthModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = LocalBrandPalette.current.card,

@@ -23,6 +23,7 @@ import com.truckerload.domain.model.Diesel
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.theme.pressScale
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.utils.formatDateForDisplay
 
@@ -40,6 +41,7 @@ fun DieselFillCard(
             .then(
                 if (onClick != null) {
                     Modifier
+                        .pressScale()
                         .minimumInteractiveComponentSize()
                         .clickable(role = Role.Button, onClick = onClick)
                 } else {

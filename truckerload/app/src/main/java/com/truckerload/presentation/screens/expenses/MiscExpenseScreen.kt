@@ -12,8 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -47,6 +46,9 @@ import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.SoftActionChip
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.OriginAnchoredMenu
+import com.truckerload.presentation.motion.progressiveReveal
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -156,7 +158,7 @@ private fun LazyListScope.content(ui: MiscExpenseUiState, viewModel: MiscExpense
         }
         return
     }
-    items(ui.rows, key = { it.id }, contentType = { "expense" }) { expense ->
+    itemsIndexed(ui.rows, key = { _, expense -> expense.id }, contentType = { _, _ -> "expense" }) { index, expense ->
         val receipt = remember(expense.receiptFileName) {
             ExpenseReceiptUi(viewModel.receiptPath(expense), viewModel.receiptOnDisk(expense))
         }
@@ -169,7 +171,10 @@ private fun LazyListScope.content(ui: MiscExpenseUiState, viewModel: MiscExpense
             onViewReceipt = viewModel::openViewer,
             onReattach = { viewModel.openExisting(expense) },
             onRemoveReceipt = { viewModel.removeMissingReceipt(expense) },
-            modifier = Modifier.animateItem(),
+            modifier = Modifier
+                .animateItem()
+                .staggeredEntrance(index, expense.id)
+                .progressiveReveal("${ui.filter.kind}_${ui.filter.query}_${ui.filter.category}"),
         )
     }
 }
@@ -235,7 +240,7 @@ private fun ExpenseShareMenu(ui: MiscExpenseUiState) {
                 if (ui.rows.isEmpty()) toast(context, R.string.misc_expense_send_empty) else open = true
             },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        OriginAnchoredMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.expense_share_text)) },
                 onClick = {

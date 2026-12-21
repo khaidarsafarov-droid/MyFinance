@@ -37,6 +37,8 @@ import com.truckerload.R
 import com.truckerload.domain.model.MaintenanceVisitPhoto
 import com.truckerload.presentation.components.OverlayCloseButton
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.ReportOverlayDepth
+import com.truckerload.presentation.motion.SwipeDownDismissBox
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
 import com.truckerload.utils.utcDatePickerMillisToDateString
@@ -47,11 +49,7 @@ import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButto
 import com.truckerload.presentation.components.TlTextButton as TextButton
 
 @Composable
-internal fun PhotoSourceDialog(
-    onDismiss: () -> Unit,
-    onCamera: () -> Unit,
-    onGallery: () -> Unit,
-) {
+internal fun PhotoSourceDialog(onDismiss: () -> Unit, onCamera: () -> Unit, onGallery: () -> Unit) {
     val tc = LocalTruckColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -98,6 +96,7 @@ internal fun MaintenancePhotoViewer(
     if (photos.isEmpty()) return
     val start = photos.indexOfFirst { it.path == startPath }.coerceAtLeast(0)
     val pagerState = rememberPagerState(initialPage = start, pageCount = { photos.size })
+    ReportOverlayDepth()
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -105,41 +104,43 @@ internal fun MaintenancePhotoViewer(
             decorFitsSystemWindows = false,
         ),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-                .padding(8.dp),
-        ) {
-            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
-                AsyncImage(
-                    model = File(photos[page].path),
-                    contentDescription = stringResource(R.string.maintenance_photo_thumb, page + 1),
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Fit,
+        SwipeDownDismissBox(onDismiss = onDismiss) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = it))
+                    .padding(8.dp),
+            ) {
+                HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                    AsyncImage(
+                        model = File(photos[page].path),
+                        contentDescription = stringResource(R.string.maintenance_photo_thumb, page + 1),
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit,
+                    )
+                }
+                OverlayCloseButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.align(Alignment.TopEnd),
+                )
+                Text(
+                    text = stringResource(
+                        R.string.maintenance_photo_counter,
+                        pagerState.currentPage + 1,
+                        photos.size,
+                    ),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
+                        .padding(12.dp),
+                )
+                ViewerDeleteButton(
+                    onClick = { photos.getOrNull(pagerState.currentPage)?.let(onDelete) },
+                    modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
-            OverlayCloseButton(
-                onClick = onDismiss,
-                modifier = Modifier.align(Alignment.TopEnd),
-            )
-            Text(
-                text = stringResource(
-                    R.string.maintenance_photo_counter,
-                    pagerState.currentPage + 1,
-                    photos.size,
-                ),
-                color = Color.White,
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .statusBarsPadding()
-                    .padding(12.dp),
-            )
-            ViewerDeleteButton(
-                onClick = { photos.getOrNull(pagerState.currentPage)?.let(onDelete) },
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
         }
     }
 }
@@ -164,11 +165,7 @@ private fun ViewerDeleteButton(onClick: () -> Unit, modifier: Modifier = Modifie
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun IsoDatePickerDialog(
-    initial: String,
-    onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
-) {
+internal fun IsoDatePickerDialog(initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     val tc = LocalTruckColors.current
     val initialMillis = isoDatePickerInitialMillis(initial)
     val state = rememberDatePickerState(initialSelectedDateMillis = initialMillis)

@@ -1,15 +1,11 @@
 package com.truckerload.presentation.screens.paycheck
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +24,7 @@ import com.truckerload.domain.paycheck.PaycheckPeriodSelection
 import com.truckerload.domain.paycheck.PaycheckSummary
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.ElasticPillSelector
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -40,26 +37,12 @@ import java.time.format.DateTimeFormatter
 /** YTD / Month / Quarter / Week / All. */
 @Composable
 fun PaycheckPeriodTabs(selected: PaycheckPeriod, onSelect: (PaycheckPeriod) -> Unit) {
-    val tc = LocalTruckColors.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        PaycheckPeriod.entries.forEach { period ->
-            FilterChip(
-                selected = period == selected,
-                onClick = { onSelect(period) },
-                label = { Text(stringResource(periodTabLabel(period))) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = tc.AccentPrimary,
-                    selectedLabelColor = tc.OnAccent,
-                    labelColor = tc.TextSecondary,
-                ),
-            )
-        }
-    }
+    val periods = PaycheckPeriod.entries
+    ElasticPillSelector(
+        labels = periods.map { stringResource(periodTabLabel(it)) },
+        selectedIndex = periods.indexOf(selected).coerceAtLeast(0),
+        onSelect = { index -> periods.getOrNull(index)?.let(onSelect) },
+    )
 }
 
 private fun periodTabLabel(period: PaycheckPeriod): Int = when (period) {

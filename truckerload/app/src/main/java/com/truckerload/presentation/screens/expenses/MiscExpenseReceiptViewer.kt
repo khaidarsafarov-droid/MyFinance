@@ -30,6 +30,8 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.ReportOverlayDepth
+import com.truckerload.presentation.motion.SwipeDownDismissBox
 import com.truckerload.utils.ShareHelper
 import java.io.File
 
@@ -39,33 +41,36 @@ fun MiscExpenseReceiptViewer(path: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
+    ReportOverlayDepth()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-            AsyncImage(
-                model = File(path),
-                contentDescription = stringResource(R.string.expense_view_receipt),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectTransformGestures { _, pan, zoom, _ ->
-                            scale = (scale * zoom).coerceIn(MIN_SCALE, MAX_SCALE)
-                            offset = if (scale == MIN_SCALE) Offset.Zero else offset + pan
+        SwipeDownDismissBox(onDismiss = onDismiss, enabled = scale <= MIN_SCALE) {
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = it))) {
+                AsyncImage(
+                    model = File(path),
+                    contentDescription = stringResource(R.string.expense_view_receipt),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) {
+                            detectTransformGestures { _, pan, zoom, _ ->
+                                scale = (scale * zoom).coerceIn(MIN_SCALE, MAX_SCALE)
+                                offset = if (scale == MIN_SCALE) Offset.Zero else offset + pan
+                            }
                         }
+                        .graphicsLayer(
+                            scaleX = scale,
+                            scaleY = scale,
+                            translationX = offset.x,
+                            translationY = offset.y,
+                        ),
+                )
+                Row(modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) {
+                    IconButton(onClick = { ShareHelper(context).sharePhoto(File(path)) }) {
+                        Icon(AppIcons.Share, stringResource(R.string.misc_expense_receipt_share), tint = Color.White)
                     }
-                    .graphicsLayer(
-                        scaleX = scale,
-                        scaleY = scale,
-                        translationX = offset.x,
-                        translationY = offset.y,
-                    ),
-            )
-            Row(modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) {
-                IconButton(onClick = { ShareHelper(context).sharePhoto(File(path)) }) {
-                    Icon(AppIcons.Share, stringResource(R.string.misc_expense_receipt_share), tint = Color.White)
-                }
-                IconButton(onClick = onDismiss) {
-                    Icon(AppIcons.Close, stringResource(R.string.common_close), tint = Color.White)
+                    IconButton(onClick = onDismiss) {
+                        Icon(AppIcons.Close, stringResource(R.string.common_close), tint = Color.White)
+                    }
                 }
             }
         }

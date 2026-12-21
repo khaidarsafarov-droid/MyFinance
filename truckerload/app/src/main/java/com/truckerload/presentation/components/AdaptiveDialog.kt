@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.truckerload.presentation.motion.ReportOverlayDepth
 import com.truckerload.presentation.theme.UiDimens
 
 /**
@@ -32,6 +33,7 @@ fun AdaptiveAlertDialog(
         usePlatformDefaultWidth = false,
     ),
 ) {
+    ReportOverlayDepth()
     AlertDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier.widthIn(min = 280.dp, max = UiDimens.DialogMaxWidth),

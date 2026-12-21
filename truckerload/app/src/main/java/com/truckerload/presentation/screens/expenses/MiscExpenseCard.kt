@@ -38,6 +38,7 @@ import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.AppTypography
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.theme.pressScale
 import com.truckerload.presentation.utils.MoneyFormat
 import java.io.File
 
@@ -98,6 +99,7 @@ private fun MiscExpenseCard(
     BentoGlassCard(
         modifier = Modifier
             .fillMaxWidth()
+            .pressScale()
             .minimumInteractiveComponentSize()
             .clickable(role = Role.Button, onClick = onClick),
     ) {

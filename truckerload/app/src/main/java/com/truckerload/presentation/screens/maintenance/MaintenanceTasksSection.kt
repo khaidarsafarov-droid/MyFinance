@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -37,6 +37,8 @@ import com.truckerload.domain.maintenance.MaintenanceDueRules
 import com.truckerload.domain.model.MaintenanceDueState
 import com.truckerload.domain.model.MaintenanceProgress
 import com.truckerload.presentation.icons.AppIcons
+import com.truckerload.presentation.motion.OriginAnchoredMenu
+import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -59,24 +61,22 @@ fun MaintenanceTasksSection(
         EmptyReminders(onAddTask = onAddTask, onQuickAdd = onQuickAdd)
         return
     }
-    activeProgress.sortedWith(MaintenanceDueRules.urgencyOrder).forEach { progress ->
+    activeProgress.sortedWith(MaintenanceDueRules.urgencyOrder).forEachIndexed { index, progress ->
         val id = progress.task.id
-        ActiveTaskCard(
-            progress = progress,
-            onComplete = { onCompleteTask(id) },
-            onEdit = { onEditTask(id) },
-            onSnooze = { onSnoozeTask(id) },
-            onDelete = { onDeleteTask(id) },
-        )
+        Box(Modifier.staggeredEntrance(index, id)) {
+            ActiveTaskCard(
+                progress = progress,
+                onComplete = { onCompleteTask(id) },
+                onEdit = { onEditTask(id) },
+                onSnooze = { onSnoozeTask(id) },
+                onDelete = { onDeleteTask(id) },
+            )
+        }
     }
 }
 
 @Composable
-internal fun SectionHeader(
-    title: String,
-    onAdd: () -> Unit,
-    addIcon: androidx.compose.ui.graphics.vector.ImageVector = AppIcons.Add,
-) {
+internal fun SectionHeader(title: String, onAdd: () -> Unit, addIcon: ImageVector = AppIcons.Add) {
     val tc = LocalTruckColors.current
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -258,7 +258,7 @@ internal fun ReminderMenu(onEdit: () -> Unit, onSnooze: (() -> Unit)?, onDelete:
                 tint = tc.TextSecondary,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        OriginAnchoredMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.common_edit)) },
                 leadingIcon = { Icon(AppIcons.Edit, contentDescription = null) },
