@@ -28,7 +28,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK platform 37.0
         # defaults.run.working-directory is truckerload; resolve from the repo root.
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/install-android-sdk-37.sh"
@@ -56,7 +56,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK platform 37.0
         # defaults.run.working-directory is truckerload; resolve from the repo root.
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/install-android-sdk-37.sh"
@@ -83,7 +83,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK platform 37.0
         # defaults.run.working-directory is truckerload; resolve from the repo root.
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/install-android-sdk-37.sh"
@@ -100,7 +100,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK platform 37.0
         # defaults.run.working-directory is truckerload; resolve from the repo root.
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/install-android-sdk-37.sh"
@@ -128,7 +128,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK platform 37.0
         # defaults.run.working-directory is truckerload; resolve from the repo root.
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/install-android-sdk-37.sh"
@@ -154,7 +154,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK platform 37.0
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/install-android-sdk-37.sh"
       - name: Run ktlint and detekt (type resolution)
@@ -180,7 +180,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK platform 37.0
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/install-android-sdk-37.sh"
       - name: Verify coverage floors
@@ -210,7 +210,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK platform 37.0
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/install-android-sdk-37.sh"
       - name: Assemble release APK and App Bundle
@@ -249,7 +249,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Install Android SDK platform 37.0
         run: bash "${GITHUB_WORKSPACE}/.github/scripts/install-android-sdk-37.sh"
       - name: Enable KVM
