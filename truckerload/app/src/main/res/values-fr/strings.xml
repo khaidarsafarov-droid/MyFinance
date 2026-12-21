@@ -748,6 +748,7 @@
     <string name="paywall_short_export">Excel, CSV et PDF à partager.</string>
     <string name="paywall_short_photo">Photos avec la date, la ville, l\'État, le ZIP et le GPS.</string>
     <string name="paywall_short_scan">Numérisez les rate cons et les BOL et gardez chaque document au même endroit.</string>
+    <string name="paywall_short_smart_import">Prévisualisez le fichier, puis remplissez le journal correspondant.</string>
     <string name="paywall_timeline_today">Aujourd\'hui</string>
     <string name="paywall_timeline_today_body">Accès complet</string>
     <string name="paywall_timeline_day">Jour %1$d</string>
@@ -857,6 +858,7 @@
     <string name="premium_locked_scanner">Le numériseur fait partie de Premium.</string>
     <string name="premium_locked_camera">Le tampon GPS et l\'heure sur les photos font partie de Premium. Les photos simples sont gratuites.</string>
     <string name="premium_locked_export">Les rapports CSV et PDF font partie de Premium. Le résumé texte reste gratuit.</string>
+    <string name="premium_locked_smart_import">Le remplissage intelligent fait partie de Premium après 3 utilisations gratuites par mois. L’aperçu reste gratuit.</string>
     <string name="premium_teaser_open">Ouvrir Premium</string>
     <string name="premium_locked_free_note">Chargements, diesel, paies, photos et sauvegarde restent gratuits pour toujours.</string>
     <plurals name="premium_teaser_counted">
@@ -1644,6 +1646,26 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="share_type_unsupported_title">Impossible d\'ouvrir ce fichier</string>
     <string name="share_type_unsupported_body">TruckoRig ouvre un classeur Excel (.xlsx ou .xls), un CSV ou un PDF. Rien n\'a été ajouté.</string>
     <string name="share_type_rate_confirmation">Confirmation de tarif</string>
+    <string name="smart_preview_title">Aperçu</string>
+    <string name="smart_preview_autofill">Remplir auto</string>
+    <string name="smart_preview_change">Modifier</string>
+    <string name="smart_preview_detected">Détecté : %1$s</string>
+    <string name="smart_preview_quota">Remplissages gratuits restants ce mois-ci : %1$d/%2$d</string>
+    <string name="smart_preview_low_confidence">Le type de fichier n’est pas clair. Le remplissage vous demandera de choisir un journal.</string>
+    <string name="smart_preview_duplicate">Ce fichier ressemble à une fiche déjà dans TruckoRig. Rien n’est enregistré tant que vous n’appuyez pas sur Enregistrer.</string>
+    <string name="smart_preview_pdf_corrupt">Ce PDF est endommagé et ne peut pas s’afficher. Vous pouvez encore l’enregistrer dans Autre.</string>
+    <string name="smart_preview_pdf_password">Ce PDF est protégé par mot de passe et ne peut pas s’afficher. Vous pouvez encore l’enregistrer dans Autre.</string>
+    <string name="smart_preview_save_other">Enregistrer dans Autre</string>
+    <plurals name="smart_preview_page_count">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="smart_preview_pdf_page">Page PDF %1$d</string>
+    <string name="smart_preview_image">Image partagée</string>
+    <string name="smart_preview_empty">Aucun texte n’a pu être lu dans ce fichier.</string>
+    <string name="smart_banner_detected">Détecté : %1$s</string>
+    <string name="smart_banner_change_title">Choisir un journal</string>
+    <string name="smart_picker_looks_like">On dirait %1$s</string>
     <string name="share_load_added">Chargement ajouté</string>
     <string name="share_load_added_missing">Chargement ajouté. Complétez : %1$s.</string>
     <plurals name="share_loads_added">

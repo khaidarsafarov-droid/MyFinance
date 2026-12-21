@@ -11,6 +11,8 @@ import org.json.JSONObject
 
 internal data class SharePickerRow(val type: ShareImportType, val enabled: Boolean)
 
+internal data class ShareBannerMeta(val type: ShareImportType, val files: List<ShareKeptFile>)
+
 internal object SharePickerRows {
     fun rows(files: List<ShareKeptFile>): List<SharePickerRow> = ShareImportCatalog.pickerOrder.map { type ->
         SharePickerRow(type = type, enabled = files.any { ShareImportCatalog.accepts(type, it.format) })
@@ -128,17 +130,38 @@ internal class ShareOnceStore(context: Context) {
         return files.takeIf { it.isNotEmpty() }?.let { it to selected }
     }
 
-    fun saveHandoff(destination: ShareImportDestination, files: List<ShareKeptFile>) {
+    fun saveHandoff(destination: ShareImportDestination, files: List<ShareKeptFile>, type: ShareImportType? = null) {
         val json = JSONObject()
             .put("destination", destination.name)
             .put("files", ShareKeptFileCodec.encode(files))
-        prefs.edit { putString(KEY_HANDOFF, json.toString()) }
+        prefs.edit {
+            putString(KEY_HANDOFF, json.toString())
+            if (type != null) {
+                putString(KEY_BANNER_TYPE, type.name)
+                putString(KEY_BANNER_FILES, ShareKeptFileCodec.encode(files))
+            }
+        }
     }
 
     fun takeHandoff(destination: ShareImportDestination): List<ShareKeptFile>? {
         val json = handoffJson(destination) ?: return null
         prefs.edit { remove(KEY_HANDOFF) }
         return ShareKeptFileCodec.decode(json.optString("files")).takeIf { it.isNotEmpty() }
+    }
+
+    fun peekBanner(): ShareBannerMeta? {
+        val type = prefs.getString(KEY_BANNER_TYPE, null)
+            ?.let { runCatching { ShareImportType.valueOf(it) }.getOrNull() }
+            ?: return null
+        val files = ShareKeptFileCodec.decode(prefs.getString(KEY_BANNER_FILES, null))
+        return files.takeIf { it.isNotEmpty() }?.let { ShareBannerMeta(type, it) }
+    }
+
+    fun clearBanner() {
+        prefs.edit {
+            remove(KEY_BANNER_TYPE)
+            remove(KEY_BANNER_FILES)
+        }
     }
 
     private fun handoffJson(destination: ShareImportDestination): JSONObject? {
@@ -158,6 +181,8 @@ internal class ShareOnceStore(context: Context) {
         const val KEY_PICKER_KEY = "picker_key"
         const val KEY_PICKER_SELECTED = "picker_selected"
         const val KEY_HANDOFF = "handoff"
+        const val KEY_BANNER_TYPE = "banner_type"
+        const val KEY_BANNER_FILES = "banner_files"
         const val MAX_DONE = 40
     }
 }

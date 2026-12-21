@@ -52,6 +52,7 @@ import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.SmartImportBanner
 import com.truckerload.share.contentUri
 import com.truckerload.utils.MiscExpenseExporter
 import com.truckerload.utils.MiscExpenseReceiptStore
@@ -107,6 +108,7 @@ fun MiscExpenseScreen(onBack: () -> Unit) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            item(contentType = "smart-import") { SmartImportBanner() }
             when (phase) {
                 ScreenPhase.Loading -> item(contentType = "status") { ScreenLoading() }
                 ScreenPhase.Error -> item(contentType = "status") { ScreenLoadError(onRetry = viewModel::retry) }

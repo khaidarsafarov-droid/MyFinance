@@ -87,7 +87,7 @@ object ShareImportCatalog {
 
         ShareImportType.EXPENSES,
         ShareImportType.MAINTENANCE,
-        -> photoFormats
+        -> receiptFormats
 
         ShareImportType.TRUCK,
         ShareImportType.OTHER,
@@ -160,7 +160,6 @@ object ShareImportCatalog {
         SharedFileFormat.IMAGE,
         SharedFileFormat.TEXT,
     )
-    private val photoFormats = setOf(SharedFileFormat.IMAGE)
     private val receiptFormats = setOf(
         SharedFileFormat.CSV,
         SharedFileFormat.PDF,

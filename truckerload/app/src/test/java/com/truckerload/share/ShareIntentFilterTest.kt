@@ -37,6 +37,8 @@ class ShareIntentFilterTest {
         assertTrue(resolves(Intent.ACTION_VIEW, "application/pdf"))
         assertTrue(resolves(Intent.ACTION_SEND, "application/pdf"))
         assertTrue(resolves(Intent.ACTION_SEND_MULTIPLE, "application/pdf"))
+        assertTrue(resolves(Intent.ACTION_VIEW, "text/plain"))
+        assertTrue(resolves(Intent.ACTION_VIEW, "image/jpeg"))
     }
 
     private fun resolves(action: String, mime: String): Boolean {

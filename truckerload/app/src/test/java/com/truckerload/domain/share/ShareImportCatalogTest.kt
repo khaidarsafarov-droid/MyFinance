@@ -110,11 +110,11 @@ class ShareImportCatalogTest {
         assertFalse(ShareImportCatalog.accepts(ShareImportType.RATE_CONFIRMATION, SharedFileFormat.CSV))
 
         assertTrue(ShareImportCatalog.accepts(ShareImportType.EXPENSES, SharedFileFormat.IMAGE))
-        assertFalse(ShareImportCatalog.accepts(ShareImportType.EXPENSES, SharedFileFormat.PDF))
+        assertTrue(ShareImportCatalog.accepts(ShareImportType.EXPENSES, SharedFileFormat.PDF))
         assertFalse(ShareImportCatalog.accepts(ShareImportType.EXPENSES, SharedFileFormat.XLSX))
 
         assertTrue(ShareImportCatalog.accepts(ShareImportType.MAINTENANCE, SharedFileFormat.IMAGE))
-        assertFalse(ShareImportCatalog.accepts(ShareImportType.MAINTENANCE, SharedFileFormat.PDF))
+        assertTrue(ShareImportCatalog.accepts(ShareImportType.MAINTENANCE, SharedFileFormat.PDF))
 
         assertTrue(ShareImportCatalog.accepts(ShareImportType.PAYCHECK, SharedFileFormat.PDF))
         assertTrue(ShareImportCatalog.accepts(ShareImportType.PAYCHECK, SharedFileFormat.XLSX))
@@ -213,7 +213,10 @@ class ShareImportCatalogTest {
         val plan = ShareHandoffPlan.plan(ShareImportType.DIESEL, files)
         assertEquals(ShareImportDestination.DIESEL_SPREADSHEET, plan?.first)
         assertEquals(listOf("fuel.xlsx"), plan?.second?.map { it.displayName })
-        assertNull(ShareHandoffPlan.plan(ShareImportType.EXPENSES, files))
+        assertEquals(
+            ShareImportDestination.MISC_EXPENSES,
+            ShareHandoffPlan.plan(ShareImportType.EXPENSES, files)?.first,
+        )
         val photo = ShareHandoffPlan.plan(
             ShareImportType.EXPENSES,
             listOf(kept(SharedFileFormat.IMAGE, "park.jpg")),

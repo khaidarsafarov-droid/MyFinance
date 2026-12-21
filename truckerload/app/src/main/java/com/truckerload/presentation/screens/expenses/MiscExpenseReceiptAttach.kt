@@ -43,6 +43,8 @@ import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import com.truckerload.R
 import com.truckerload.presentation.components.CameraPermissionDeniedPanel
+import com.truckerload.presentation.components.PdfFirstPageThumb
+import com.truckerload.presentation.components.isPdfAttachment
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -218,16 +220,26 @@ fun MiscExpenseReceiptAttachSection(
 
         val path = receiptPhotoPath
         if (!path.isNullOrBlank() && receiptOnDisk) {
+            val previewMod = Modifier
+                .fillMaxWidth()
+                .height(140.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .let { m -> if (onView != null) m.clickable { onView(path) } else m }
+            if (isPdfAttachment(path)) {
+                PdfFirstPageThumb(
+                    path = path,
+                    contentDescription = stringResource(R.string.misc_expense_receipt_attached),
+                    modifier = previewMod,
+                    contentScale = ContentScale.Fit,
+                )
+            } else {
             AsyncImage(
                 model = File(path),
                 contentDescription = stringResource(R.string.misc_expense_receipt_attached),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(140.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .let { m -> if (onView != null) m.clickable { onView(path) } else m },
+                modifier = previewMod,
             )
+            }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = File(path).name.ifBlank {

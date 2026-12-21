@@ -35,6 +35,7 @@ internal fun ShareTypePickerScreen(
     selected: ShareImportType?,
     fileLabel: String,
     showXlsHint: Boolean,
+    looksLike: ShareImportType? = null,
     onSelect: (ShareImportType) -> Unit,
     onImport: () -> Unit,
     onCancel: () -> Unit,
@@ -46,7 +47,7 @@ internal fun ShareTypePickerScreen(
             .padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        PickerIntro(fileLabel = fileLabel, showXlsHint = showXlsHint)
+        PickerIntro(fileLabel = fileLabel, showXlsHint = showXlsHint, looksLike = looksLike)
         Spacer(modifier = Modifier.height(12.dp))
         rows.forEach { row ->
             TypeRow(row = row, selected = selected == row.type, onSelect = onSelect)
@@ -57,7 +58,7 @@ internal fun ShareTypePickerScreen(
 }
 
 @Composable
-private fun PickerIntro(fileLabel: String, showXlsHint: Boolean) {
+private fun PickerIntro(fileLabel: String, showXlsHint: Boolean, looksLike: ShareImportType?) {
     Text(
         text = stringResource(R.string.share_type_picker_title),
         style = MaterialTheme.typography.headlineSmall,
@@ -84,6 +85,17 @@ private fun PickerIntro(fileLabel: String, showXlsHint: Boolean) {
             text = stringResource(R.string.share_type_xls_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (looksLike != null) {
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(
+                R.string.smart_picker_looks_like,
+                stringResource(shareTypeLabelRes(looksLike)),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
         )
     }
 }

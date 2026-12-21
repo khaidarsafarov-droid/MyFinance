@@ -93,7 +93,9 @@ object MiscExpenseReceiptStore {
 
     private fun guessExtension(context: Context, uri: Uri): String {
         val mime = context.contentResolver.getType(uri)?.lowercase().orEmpty()
+        val name = uri.lastPathSegment.orEmpty().lowercase()
         return when {
+            mime.contains("pdf") || name.endsWith(".pdf") -> "pdf"
             mime.contains("png") -> "png"
             mime.contains("webp") -> "webp"
             mime.contains("heic") || mime.contains("heif") -> "jpg"

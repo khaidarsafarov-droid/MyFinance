@@ -13,6 +13,9 @@ enum class PremiumFeature {
 
     /** Other-expenses CSV / receipt ZIP; mapped to the existing [EXPORT] entitlement. */
     EXPENSE_EXPORT,
+
+    /** Smart Auto-fill after a shared or opened file is previewed. */
+    SMART_FILE_IMPORT,
 }
 
 data class PremiumStatus(val subscribed: Boolean, val unlocked: Boolean) {

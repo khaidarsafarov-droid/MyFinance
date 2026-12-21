@@ -20,7 +20,10 @@ object MaintenancePhotoStore {
     fun persistFromUri(context: Context, source: Uri): String? {
         val app = context.applicationContext
         return runCatching {
-            val dest = File(dir(app), "visit_${UUID.randomUUID()}.${extensionFor(app.contentResolver.getType(source))}")
+            val dest = File(
+                dir(app),
+                "visit_${UUID.randomUUID()}.${extensionFor(app.contentResolver.getType(source), source)}",
+            )
             val opened = app.contentResolver.openInputStream(source)?.use { input ->
                 dest.outputStream().use { output -> input.copyTo(output) }
                 true
@@ -44,9 +47,11 @@ object MaintenancePhotoStore {
         }
     }
 
-    internal fun extensionFor(mime: String?): String {
+    internal fun extensionFor(mime: String?, uri: android.net.Uri? = null): String {
         val m = mime?.lowercase().orEmpty()
+        val name = uri?.lastPathSegment.orEmpty().lowercase()
         return when {
+            m.contains("pdf") || name.endsWith(".pdf") -> "pdf"
             m.contains("png") -> "png"
             m.contains("webp") -> "webp"
             else -> "jpg"

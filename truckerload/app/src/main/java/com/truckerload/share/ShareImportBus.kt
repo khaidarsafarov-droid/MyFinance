@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
 
 internal enum class ShareNoticeKind { ADDED, ALREADY }
 
+internal data class ShareAddedLoad(val loadId: String, val tripId: String, val missing: List<LoadField>)
+
 internal data class ShareImportNotice(
     val loads: List<ShareAddedLoad>,
     val kind: ShareNoticeKind,
