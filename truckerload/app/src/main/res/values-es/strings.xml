@@ -1657,13 +1657,16 @@ Responde en unos segundos con TruckoRig abierto. Con la app cerrada, el teléfon
     <string name="smart_preview_autofill">Autocompletar</string>
     <string name="smart_preview_change">Cambiar</string>
     <string name="smart_preview_detected">Detectado: %1$s</string>
-    <string name="smart_preview_quota">Quedan %1$d/%2$d gratis este mes</string>
+    <string name="smart_preview_quota">Autocompletados gratis este mes: %1$d/%2$d</string>
     <string name="smart_preview_low_confidence">No está claro qué es este archivo. Autocompletar te pedirá elegir un diario.</string>
     <string name="smart_preview_duplicate">Este archivo parece un registro que ya está en TruckoRig. No se guarda nada hasta que pulses Guardar.</string>
     <string name="smart_preview_pdf_corrupt">Este PDF está dañado y no se puede mostrar. Aún puedes guardarlo en Otro.</string>
     <string name="smart_preview_pdf_password">Este PDF tiene contraseña y no se puede mostrar. Aún puedes guardarlo en Otro.</string>
     <string name="smart_preview_save_other">Guardar en Otro</string>
-    <string name="smart_preview_page_count">%1$d páginas</string>
+    <plurals name="smart_preview_page_count">
+        <item quantity="one">%1$d página</item>
+        <item quantity="other">%1$d páginas</item>
+    </plurals>
     <string name="smart_preview_pdf_page">Página PDF %1$d</string>
     <string name="smart_preview_image">Imagen compartida</string>
     <string name="smart_preview_empty">No se pudo leer texto de este archivo.</string>

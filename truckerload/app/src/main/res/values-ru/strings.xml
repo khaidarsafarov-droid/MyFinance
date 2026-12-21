@@ -1667,13 +1667,18 @@
     <string name="smart_preview_autofill">Автозаполнить</string>
     <string name="smart_preview_change">Изменить</string>
     <string name="smart_preview_detected">Определено: %1$s</string>
-    <string name="smart_preview_quota">Осталось %1$d/%2$d бесплатных в этом месяце</string>
+    <string name="smart_preview_quota">Бесплатных автозаполнений в этом месяце: %1$d/%2$d</string>
     <string name="smart_preview_low_confidence">Неясно, что это за файл. Автозаполнение попросит выбрать журнал.</string>
     <string name="smart_preview_duplicate">Похоже, такая запись уже есть в TruckoRig. Ничего не сохранится, пока вы не нажмёте Сохранить.</string>
     <string name="smart_preview_pdf_corrupt">Этот PDF повреждён и не открывается. Можно сохранить его в Другое.</string>
     <string name="smart_preview_pdf_password">Этот PDF защищён паролем и не открывается. Можно сохранить его в Другое.</string>
     <string name="smart_preview_save_other">Сохранить в Другое</string>
-    <string name="smart_preview_page_count">%1$d стр.</string>
+    <plurals name="smart_preview_page_count">
+        <item quantity="one">%1$d стр.</item>
+        <item quantity="few">%1$d стр.</item>
+        <item quantity="many">%1$d стр.</item>
+        <item quantity="other">%1$d стр.</item>
+    </plurals>
     <string name="smart_preview_pdf_page">Страница PDF %1$d</string>
     <string name="smart_preview_image">Отправленное фото</string>
     <string name="smart_preview_empty">Не удалось прочитать текст из этого файла.</string>

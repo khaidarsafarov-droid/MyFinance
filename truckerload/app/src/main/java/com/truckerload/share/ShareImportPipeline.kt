@@ -17,6 +17,7 @@ import com.truckerload.domain.share.SmartFilePreviewFault
 import com.truckerload.domain.share.SmartFileVerdict
 import com.truckerload.utils.LoadDocumentTextExtractor
 import java.io.File
+import java.io.InputStream
 
 internal data class ShareKeptFile(
     val path: String,
@@ -198,7 +199,7 @@ internal class ShareImportPipeline(
 
 internal fun pdfFault(file: File, format: SharedFileFormat): SmartFilePreviewFault? {
     if (format != SharedFileFormat.PDF || !file.isFile) return null
-    val header = runCatching { file.inputStream().use { it.readNBytes(PDF_HEADER_BYTES) } }
+    val header = runCatching { file.inputStream().use { readHeader(it) } }
         .getOrDefault(ByteArray(0))
     val magicOk = header.size >= PDF_MAGIC_BYTES &&
         String(header, Charsets.US_ASCII).startsWith("%PDF")
@@ -236,6 +237,12 @@ internal fun pageCount(file: File, format: SharedFileFormat): Int {
             PdfRenderer(descriptor).use { renderer -> renderer.pageCount.coerceAtLeast(0) }
         }
     }.getOrDefault(0)
+}
+
+private fun readHeader(input: InputStream): ByteArray {
+    val header = ByteArray(PDF_HEADER_BYTES)
+    val read = input.read(header)
+    return if (read <= 0) ByteArray(0) else header.copyOf(read)
 }
 
 private const val PDF_HEADER_BYTES = 8

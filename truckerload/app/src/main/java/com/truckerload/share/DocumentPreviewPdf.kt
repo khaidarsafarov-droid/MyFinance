@@ -17,8 +17,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
 import com.truckerload.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,7 +32,11 @@ internal fun DocumentPreviewPdf(path: String, pageCount: Int, modifier: Modifier
     val pages = (0 until pageCount.coerceAtLeast(0)).toList()
     Column(modifier = modifier) {
         Text(
-            text = stringResource(R.string.smart_preview_page_count, pageCount.coerceAtLeast(0)),
+            text = pluralStringResource(
+                R.plurals.smart_preview_page_count,
+                pageCount.coerceAtLeast(0),
+                pageCount.coerceAtLeast(0),
+            ),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(bottom = 8.dp),
@@ -85,7 +91,7 @@ private fun scalePdfPage(page: PdfRenderer.Page, maxEdgePx: Int): Bitmap {
     val scale = maxEdgePx.toFloat() / longEdge.toFloat()
     val width = (page.width * scale).toInt().coerceAtLeast(1)
     val height = (page.height * scale).toInt().coerceAtLeast(1)
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(width, height)
     bitmap.eraseColor(android.graphics.Color.WHITE)
     page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
     return bitmap

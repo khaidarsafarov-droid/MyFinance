@@ -1650,13 +1650,16 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="smart_preview_autofill">Remplir auto</string>
     <string name="smart_preview_change">Modifier</string>
     <string name="smart_preview_detected">Détecté : %1$s</string>
-    <string name="smart_preview_quota">%1$d/%2$d gratuits restants ce mois-ci</string>
+    <string name="smart_preview_quota">Remplissages gratuits restants ce mois-ci : %1$d/%2$d</string>
     <string name="smart_preview_low_confidence">Le type de fichier n’est pas clair. Le remplissage vous demandera de choisir un journal.</string>
     <string name="smart_preview_duplicate">Ce fichier ressemble à une fiche déjà dans TruckoRig. Rien n’est enregistré tant que vous n’appuyez pas sur Enregistrer.</string>
     <string name="smart_preview_pdf_corrupt">Ce PDF est endommagé et ne peut pas s’afficher. Vous pouvez encore l’enregistrer dans Autre.</string>
     <string name="smart_preview_pdf_password">Ce PDF est protégé par mot de passe et ne peut pas s’afficher. Vous pouvez encore l’enregistrer dans Autre.</string>
     <string name="smart_preview_save_other">Enregistrer dans Autre</string>
-    <string name="smart_preview_page_count">%1$d pages</string>
+    <plurals name="smart_preview_page_count">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
     <string name="smart_preview_pdf_page">Page PDF %1$d</string>
     <string name="smart_preview_image">Image partagée</string>
     <string name="smart_preview_empty">Aucun texte n’a pu être lu dans ce fichier.</string>
