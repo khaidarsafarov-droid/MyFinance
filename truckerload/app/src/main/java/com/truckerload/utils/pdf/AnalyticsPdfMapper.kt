@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package com.truckerload.utils.pdf
 
 import com.truckerload.data.repository.AnalyticsDashboard
@@ -95,10 +97,7 @@ object AnalyticsPdfMapper {
                 ),
             )
         }
-        return PdfSection.KeyValue(
-            title = labels.netSection.ifBlank { n.net },
-            rows = rows,
-        )
+        return PdfSection.KeyValue(title = labels.netSection.ifBlank { n.net }, rows = rows)
     }
 
     private fun financeSection(
@@ -128,7 +127,13 @@ object AnalyticsPdfMapper {
         labels: AnalyticsExportLabels,
     ): PdfSection.Table = PdfSection.Table(
         title = labels.weeklySection,
-        headers = listOf(labels.weekColumn, labels.yearColumn, labels.amountColumn, labels.milesColumn, labels.loadsColumn),
+        headers = listOf(
+            labels.weekColumn,
+            labels.yearColumn,
+            labels.amountColumn,
+            labels.milesColumn,
+            labels.loadsColumn,
+        ),
         weights = listOf(1.6f, 1.0f, 1.6f, 1.6f, 1.0f),
         alignments = listOf(PdfAlign.LEFT, PdfAlign.RIGHT, PdfAlign.RIGHT, PdfAlign.RIGHT, PdfAlign.RIGHT),
         rows = dashboard.weeks.map { week ->
@@ -148,7 +153,13 @@ object AnalyticsPdfMapper {
         labels: AnalyticsExportLabels,
     ): PdfSection.Table = PdfSection.Table(
         title = labels.routesSection,
-        headers = listOf(labels.routeColumn, labels.amountColumn, labels.milesColumn, labels.rpmColumn, labels.loadsColumn),
+        headers = listOf(
+            labels.routeColumn,
+            labels.amountColumn,
+            labels.milesColumn,
+            labels.rpmColumn,
+            labels.loadsColumn,
+        ),
         weights = listOf(2.8f, 1.4f, 1.4f, 1.3f, 0.9f),
         alignments = listOf(PdfAlign.LEFT, PdfAlign.RIGHT, PdfAlign.RIGHT, PdfAlign.RIGHT, PdfAlign.RIGHT),
         rows = dashboard.routes.map { route ->
@@ -172,11 +183,7 @@ object AnalyticsPdfMapper {
         weights = listOf(2.0f, 2.0f, 1.2f),
         alignments = listOf(PdfAlign.LEFT, PdfAlign.RIGHT, PdfAlign.RIGHT),
         rows = dashboard.daily.map { day ->
-            listOf(
-                day.dayLabel,
-                MoneyFormat.formatCurrency(day.gross),
-                day.loadCount.toString(),
-            )
+            listOf(day.dayLabel, MoneyFormat.formatCurrency(day.gross), day.loadCount.toString())
         },
         emptyText = labels.empty,
     )

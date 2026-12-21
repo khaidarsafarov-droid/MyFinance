@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package com.truckerload.utils.pdf
 
 import android.content.Context
@@ -41,8 +43,20 @@ object PaycheckPdfMapper {
                 add(PdfMetaRow(context.getString(R.string.pdf_col_net_per_mile), MoneyFormat.formatRpm(it)))
             }
         }
+        return PdfReportSpec(
+            title = context.getString(R.string.paycheck_title),
+            subtitle = periodTitle,
+            generatedAt = generatedDate,
+            metadata = extraMeta,
+            kpiCards = kpis,
+            sections = listOf(paychecksTable(context, rows)),
+            footer = context.getString(R.string.pdf_footer_local_only),
+        )
+    }
+
+    private fun paychecksTable(context: Context, rows: List<Paycheck>): PdfSection.Table {
         val sorted = rows.sortedWith(compareBy<Paycheck> { it.weekStartDate }.thenBy { it.payDateMillis })
-        val table = PdfSection.Table(
+        return PdfSection.Table(
             title = context.getString(R.string.paycheck_title),
             headers = listOf(
                 context.getString(R.string.pdf_col_week),
@@ -75,15 +89,6 @@ object PaycheckPdfMapper {
                 )
             },
             emptyText = context.getString(R.string.pdf_empty_section),
-        )
-        return PdfReportSpec(
-            title = context.getString(R.string.paycheck_title),
-            subtitle = periodTitle,
-            generatedAt = generatedDate,
-            metadata = extraMeta,
-            kpiCards = kpis,
-            sections = listOf(table),
-            footer = context.getString(R.string.pdf_footer_local_only),
         )
     }
 }

@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package com.truckerload.utils.pdf
 
 import android.content.Context
@@ -5,13 +7,13 @@ import com.truckerload.R
 import com.truckerload.domain.finance.ReimbStatus
 import com.truckerload.domain.model.withRouteMetrics
 import com.truckerload.domain.tax.AccountantExportSection
+import com.truckerload.domain.tax.PerDiemCalculator
 import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.utils.AccountantWorkbookBuilder
 import com.truckerload.utils.AccountantWorkbookLabels
 import com.truckerload.utils.BrandConstants
 import com.truckerload.utils.LoadExportMath
-import com.truckerload.utils.PerDiemCalculator
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -36,64 +38,7 @@ object TaxAccountantPdfMapper {
         val input = AccountantWorkbookLabels.apply(context, rawInput)
         val labels = input.labels
         val resolved = AccountantWorkbookBuilder.resolveSections(sections)
-
-        val loadsGrossCents = input.loads.sumOf { it.totalRate.cents }
-        val dieselTotalCents = input.diesel.sumOf { it.totalAmount.cents }
-        val perDiemTotals = PerDiemCalculator.totals(input.perDiemDates)
-        val maintTotalCents = input.maintenance.sumOf { it.amount.cents }
-        val miscOperatingCents = input.miscExpenses
-            .filter { it.reimbStatus == ReimbStatus.NONE }
-            .sumOf { it.amount.cents }
-
-        val kpis = buildList {
-            add(PdfKpi(labels.gross, MoneyFormat.formatCurrency(input.grossIncome, 2)))
-            input.estimatedTaxCents?.let {
-                add(PdfKpi(labels.estimatedTax, MoneyFormat.formatCurrency(it / CENTS, 2)))
-            }
-            if (AccountantExportSection.DIESEL in resolved) {
-                add(PdfKpi(labels.dieselSheet, MoneyFormat.formatCurrency(dieselTotalCents / CENTS, 2)))
-            }
-            if (AccountantExportSection.PER_DIEM in resolved) {
-                add(PdfKpi(labels.perDiemSheet, MoneyFormat.formatCurrency(perDiemTotals.deductibleCents / CENTS, 2)))
-            }
-        }
-
-        val summaryRows = buildSummaryRows(
-            input = input,
-            resolved = resolved,
-            loadsGrossCents = loadsGrossCents,
-            dieselTotalCents = dieselTotalCents,
-            perDiemDays = perDiemTotals.days,
-            perDiemDeductibleCents = perDiemTotals.deductibleCents,
-            maintTotalCents = maintTotalCents,
-            miscOperatingCents = miscOperatingCents,
-        )
-
-        val pdfSections = buildList<PdfSection> {
-            add(PdfSection.KeyValue(title = labels.summarySheet, rows = summaryRows))
-            if (input.reconciliationNote.isNotBlank()) {
-                add(PdfSection.Text("${labels.reconciliation}: ${input.reconciliationNote}", muted = true))
-            }
-            if (AccountantExportSection.LOADS in resolved) {
-                add(loadsTable(input))
-            }
-            if (AccountantExportSection.DIESEL in resolved) {
-                add(dieselTable(input))
-            }
-            if (AccountantExportSection.PER_DIEM in resolved) {
-                add(perDiemTable(input))
-            }
-            if (AccountantExportSection.MAINTENANCE in resolved) {
-                add(maintenanceTable(input))
-            }
-            if (AccountantExportSection.OTHER_EXPENSES in resolved) {
-                add(miscTable(input))
-            }
-            if (input.payments.isNotEmpty()) {
-                add(paymentsTable(input))
-            }
-        }
-
+        val totals = computeTotals(input)
         val title = runCatching {
             String.format(Locale.getDefault(), labels.title, BrandConstants.DISPLAY_NAME)
         }.getOrDefault("${BrandConstants.DISPLAY_NAME} — Tax ${input.year}")
@@ -102,22 +47,79 @@ object TaxAccountantPdfMapper {
             title = title,
             subtitle = "${labels.year}: ${input.year}",
             generatedAt = generatedDate,
-            kpiCards = kpis,
-            sections = pdfSections,
+            kpiCards = buildKpis(input, resolved, totals),
+            sections = buildSections(input, resolved, totals),
             footer = context.getString(R.string.pdf_footer_local_only),
         )
     }
 
-    @Suppress("LongParameterList")
+    private data class TaxTotals(
+        val loadsGrossCents: Long,
+        val dieselTotalCents: Long,
+        val perDiemDays: Int,
+        val perDiemDeductibleCents: Long,
+        val maintTotalCents: Long,
+        val miscOperatingCents: Long,
+    )
+
+    private fun computeTotals(input: AccountantWorkbookBuilder.Input): TaxTotals {
+        val perDiem = PerDiemCalculator.totals(input.perDiemDates)
+        return TaxTotals(
+            loadsGrossCents = input.loads.sumOf { it.totalRate.cents },
+            dieselTotalCents = input.diesel.sumOf { it.totalAmount.cents },
+            perDiemDays = perDiem.days,
+            perDiemDeductibleCents = perDiem.deductibleCents,
+            maintTotalCents = input.maintenance.sumOf { it.amount.cents },
+            miscOperatingCents = input.miscExpenses
+                .filter { it.reimbStatus == ReimbStatus.NONE }
+                .sumOf { it.amount.cents },
+        )
+    }
+
+    private fun buildKpis(
+        input: AccountantWorkbookBuilder.Input,
+        resolved: Set<AccountantExportSection>,
+        totals: TaxTotals,
+    ): List<PdfKpi> {
+        val labels = input.labels
+        return buildList {
+            add(PdfKpi(labels.gross, MoneyFormat.formatCurrency(input.grossIncome, 2)))
+            input.estimatedTaxCents?.let {
+                add(PdfKpi(labels.estimatedTax, MoneyFormat.formatCurrency(it / CENTS, 2)))
+            }
+            if (AccountantExportSection.DIESEL in resolved) {
+                add(PdfKpi(labels.dieselSheet, MoneyFormat.formatCurrency(totals.dieselTotalCents / CENTS, 2)))
+            }
+            if (AccountantExportSection.PER_DIEM in resolved) {
+                add(PdfKpi(labels.perDiemSheet, MoneyFormat.formatCurrency(totals.perDiemDeductibleCents / CENTS, 2)))
+            }
+        }
+    }
+
+    private fun buildSections(
+        input: AccountantWorkbookBuilder.Input,
+        resolved: Set<AccountantExportSection>,
+        totals: TaxTotals,
+    ): List<PdfSection> {
+        val labels = input.labels
+        return buildList {
+            add(PdfSection.KeyValue(title = labels.summarySheet, rows = buildSummaryRows(input, resolved, totals)))
+            input.reconciliationNote?.takeIf { it.isNotBlank() }?.let { note ->
+                add(PdfSection.Text("${labels.reconciliation}: $note", muted = true))
+            }
+            if (AccountantExportSection.LOADS in resolved) add(loadsTable(input))
+            if (AccountantExportSection.DIESEL in resolved) add(dieselTable(input))
+            if (AccountantExportSection.PER_DIEM in resolved) add(perDiemTable(input))
+            if (AccountantExportSection.MAINTENANCE in resolved) add(maintenanceTable(input))
+            if (AccountantExportSection.OTHER_EXPENSES in resolved) add(miscTable(input))
+            if (input.payments.isNotEmpty()) add(paymentsTable(input))
+        }
+    }
+
     private fun buildSummaryRows(
         input: AccountantWorkbookBuilder.Input,
         resolved: Set<AccountantExportSection>,
-        loadsGrossCents: Long,
-        dieselTotalCents: Long,
-        perDiemDays: Int,
-        perDiemDeductibleCents: Long,
-        maintTotalCents: Long,
-        miscOperatingCents: Long,
+        totals: TaxTotals,
     ): List<PdfMetaRow> {
         val l = input.labels
         return buildList {
@@ -125,23 +127,23 @@ object TaxAccountantPdfMapper {
             add(PdfMetaRow(l.gross, MoneyFormat.formatCurrency(input.grossIncome, 2)))
             if (AccountantExportSection.LOADS in resolved) {
                 add(PdfMetaRow(l.loadsCount, input.loads.size.toString()))
-                add(PdfMetaRow(l.loadsTotal, MoneyFormat.formatCurrency(loadsGrossCents / CENTS, 2)))
+                add(PdfMetaRow(l.loadsTotal, MoneyFormat.formatCurrency(totals.loadsGrossCents / CENTS, 2)))
             }
             if (AccountantExportSection.DIESEL in resolved) {
                 add(PdfMetaRow(l.dieselCount, input.diesel.size.toString()))
-                add(PdfMetaRow(l.dieselTotal, MoneyFormat.formatCurrency(dieselTotalCents / CENTS, 2)))
+                add(PdfMetaRow(l.dieselTotal, MoneyFormat.formatCurrency(totals.dieselTotalCents / CENTS, 2)))
             }
             if (AccountantExportSection.PER_DIEM in resolved) {
-                add(PdfMetaRow(l.perDiemDays, perDiemDays.toString()))
-                add(PdfMetaRow(l.perDiemDeductible, MoneyFormat.formatCurrency(perDiemDeductibleCents / CENTS, 2)))
+                add(PdfMetaRow(l.perDiemDays, totals.perDiemDays.toString()))
+                add(PdfMetaRow(l.perDiemDeductible, MoneyFormat.formatCurrency(totals.perDiemDeductibleCents / CENTS, 2)))
             }
             if (AccountantExportSection.MAINTENANCE in resolved) {
                 add(PdfMetaRow(l.maintCount, input.maintenance.size.toString()))
-                add(PdfMetaRow(l.maintTotal, MoneyFormat.formatCurrency(maintTotalCents / CENTS, 2)))
+                add(PdfMetaRow(l.maintTotal, MoneyFormat.formatCurrency(totals.maintTotalCents / CENTS, 2)))
             }
             if (AccountantExportSection.OTHER_EXPENSES in resolved) {
                 add(PdfMetaRow(l.miscCount, input.miscExpenses.size.toString()))
-                add(PdfMetaRow(l.miscTotal, MoneyFormat.formatCurrency(miscOperatingCents / CENTS, 2)))
+                add(PdfMetaRow(l.miscTotal, MoneyFormat.formatCurrency(totals.miscOperatingCents / CENTS, 2)))
             }
             if (input.payments.isNotEmpty()) {
                 val paidCents = input.payments.sumOf { it.amountCents }
@@ -171,7 +173,14 @@ object TaxAccountantPdfMapper {
             title = l.loadsSheet,
             headers = listOf(l.colDate, l.colTripId, l.colRoute, input.distanceHeader, l.colRate, l.colRpm),
             weights = listOf(1.2f, 1.3f, 2.8f, 1.0f, 1.2f, 1.0f),
-            alignments = listOf(PdfAlign.LEFT, PdfAlign.LEFT, PdfAlign.LEFT, PdfAlign.RIGHT, PdfAlign.RIGHT, PdfAlign.RIGHT),
+            alignments = listOf(
+                PdfAlign.LEFT,
+                PdfAlign.LEFT,
+                PdfAlign.LEFT,
+                PdfAlign.RIGHT,
+                PdfAlign.RIGHT,
+                PdfAlign.RIGHT,
+            ),
             rows = rows,
         )
     }
@@ -183,7 +192,7 @@ object TaxAccountantPdfMapper {
                 String.format(Locale.US, "%.1f", MeasurementUnits.displayVolume(g, input.metric))
             } ?: DASH
             val price = d.pricePerGallon?.let { p ->
-                val shown = MeasurementUnits.displayPricePerVolume(p.mills / MILLS, input.metric)
+                val shown = MeasurementUnits.displayPricePerVolume(p.thousandths / MILLS, input.metric)
                 String.format(Locale.US, "$%.2f", shown)
             } ?: DASH
             listOf(

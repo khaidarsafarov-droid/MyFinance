@@ -57,7 +57,7 @@ import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.share.ShareHandoffEffect
 import com.truckerload.share.SmartImportBanner
 import com.truckerload.share.contentUri
-import com.truckerload.presentation.components.PdfPreviewRequest
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.utils.MiscExpenseExporter
 import com.truckerload.utils.MiscExpenseReceiptStore
@@ -226,6 +226,7 @@ private fun UndoDeleteEffect(viewModel: MiscExpenseViewModel, snackbarHostState:
 }
 
 /** Text summary is free; CSV and receipt ZIP need the existing Premium (lock + paywall). */
+@Suppress("LongMethod")
 @Composable
 private fun ExpenseShareMenu(ui: MiscExpenseUiState) {
     val context = LocalContext.current

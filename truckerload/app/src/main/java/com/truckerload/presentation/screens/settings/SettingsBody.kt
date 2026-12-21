@@ -157,3 +157,19 @@ internal fun SettingsBody(
             // GB-137 area 4 #15: same About set as iOS (feedback, guide, privacy policy and terms live there).
             SettingsNavRow(
                 icon = AppIcons.Info,
+                title = stringResource(R.string.settings_row_about),
+                subtitle = stringResource(R.string.settings_row_about_subtitle),
+                onClick = onAbout,
+            )
+            SettingsShareAppSection()
+            SettingsInfoRow(
+                icon = AppIcons.Info,
+                title = stringResource(R.string.settings_row_version),
+                subtitle = stringResource(R.string.settings_version_subtitle),
+                value = BuildConfig.VERSION_NAME,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        DeleteAccountSection()
+    }
+}

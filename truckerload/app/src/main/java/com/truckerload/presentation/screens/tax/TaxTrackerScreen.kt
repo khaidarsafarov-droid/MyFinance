@@ -47,9 +47,9 @@ import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.FinanceCockpitColors
 import com.truckerload.presentation.theme.LocalTruckColors
-import com.truckerload.presentation.components.PdfPreviewRequest
 import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.utils.AccountantExportShare
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -398,3 +398,55 @@ private fun TaxYearSelector(
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(onClick = { onYearChange(year - 1) }) {
+            Text("‹ ${year - 1}", color = tc.TextPrimary)
+        }
+        Text(
+            text = year.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            color = tc.TextPrimary,
+        )
+        TextButton(
+            onClick = { onYearChange(year + 1) },
+            enabled = year < current,
+        ) {
+            Text("${year + 1} ›", color = if (year < current) tc.TextPrimary else tc.TextLabel)
+        }
+    }
+}
+
+@Composable
+private fun TaxDeductionLine(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = LocalTruckColors.current.AccentExpense)
+}
+
+/** Schedule C profit → minus half SE tax and the standard deduction → taxable income (audit G3-17). */
+@Composable
+private fun TaxableIncomeSteps(uiState: TaxTrackerUiState) {
+    val tc = LocalTruckColors.current
+    val r = uiState.result ?: return
+    Text(
+        stringResource(R.string.tax_net_profit, money(r.scheduleCProfitCents)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = tc.TextSecondary,
+    )
+    TaxDeductionLine(stringResource(R.string.tax_half_se_deduction, money(r.halfSeDeductionCents)))
+    TaxDeductionLine(
+        stringResource(
+            R.string.tax_standard_deduction,
+            stringResource(uiState.filingStatus.label()),
+            r.tableYear,
+            money(r.standardDeductionCents),
+        ),
+    )
+    if (r.tableYear != uiState.year && !r.usesLatestTable) {
+        Text(
+            stringResource(R.string.tax_table_year_note, uiState.year, r.tableYear),
+            style = MaterialTheme.typography.labelSmall,
+            color = tc.TextLabel,
+        )
+    }
+    Spacer(Modifier.height(8.dp))
+}

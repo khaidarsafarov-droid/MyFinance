@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package com.truckerload.utils.pdf
 
 import android.content.Context
@@ -87,16 +89,17 @@ object PdfBoxEngine {
         while (i < normalized.length) {
             val cp = normalized.codePointAt(i)
             val charCount = Character.charCount(cp)
-            if (cp in 0x20..0xFFFF && cp != 0xFE0F && cp != 0xFE0E && cp != 0x200D) {
+            if (isPrintableBmp(cp)) {
                 val ch = String(Character.toChars(cp))
-                if (canEncode(font, ch)) {
-                    out.append(ch)
-                }
+                if (canEncode(font, ch)) out.append(ch)
             }
             i += charCount
         }
         return out.toString().replace(Regex(" {2,}"), " ").trim()
     }
+
+    private fun isPrintableBmp(cp: Int): Boolean =
+        cp in 0x20..0xFFFF && cp != 0xFE0F && cp != 0xFE0E && cp != 0x200D
 
     private fun canEncode(font: PDFont, text: String): Boolean = runCatching {
         font.encode(text)
@@ -107,7 +110,6 @@ object PdfBoxEngine {
         val text = sanitize(raw, font)
         if (text.isEmpty() || maxWidth <= 4f) return listOf(text)
         val words = text.split(' ').filter { it.isNotEmpty() }
-        if (words.isEmpty()) return listOf("")
         val lines = mutableListOf<String>()
         var current = ""
         for (word in words) {
@@ -149,19 +151,21 @@ object PdfBoxEngine {
 
     private fun drawHeader(c: PdfCanvas, spec: PdfReportSpec) {
         c.ensureRoom(48f)
-        c.drawText(BrandConstants.DISPLAY_NAME, MARGIN_X, c.y - 10f, c.bold, 10f, gold)
+        c.drawText(BrandConstants.DISPLAY_NAME, MARGIN_X, c.y - 10f, TextStyle(c.bold, 10f, gold))
         spec.generatedAt?.takeIf { it.isNotBlank() }?.let { gen ->
-            c.drawAligned(gen, MARGIN_X, CONTENT_W, c.y - 10f, c.regular, 8.5f, muted, PdfAlign.RIGHT)
+            val style = TextStyle(c.regular, 8.5f, muted)
+            c.drawAligned(gen, TextBox(MARGIN_X, CONTENT_W, c.y - 10f, PdfAlign.RIGHT), style)
         }
         c.y -= 16f
-        val titleLines = wrapText(spec.title, c.bold, 16f, CONTENT_W)
-        titleLines.forEach { line ->
-            c.drawText(line, MARGIN_X, c.y - 14f, c.bold, 16f, midnight)
+        val titleStyle = TextStyle(c.bold, 16f, midnight)
+        wrapText(spec.title, c.bold, 16f, CONTENT_W).forEach { line ->
+            c.drawText(line, MARGIN_X, c.y - 14f, titleStyle)
             c.y -= 19f
         }
+        val subStyle = TextStyle(c.regular, 9.5f, muted)
         spec.subtitle?.takeIf { it.isNotBlank() }?.let { sub ->
             wrapText(sub, c.regular, 9.5f, CONTENT_W).forEach { line ->
-                c.drawText(line, MARGIN_X, c.y - 9f, c.regular, 9.5f, muted)
+                c.drawText(line, MARGIN_X, c.y - 9f, subStyle)
                 c.y -= 13f
             }
         }
@@ -174,13 +178,15 @@ object PdfBoxEngine {
         if (rows.isEmpty()) return
         val labelW = 135f
         val valueW = CONTENT_W - labelW
+        val labelStyle = TextStyle(c.bold, 9f, muted)
+        val valueStyle = TextStyle(c.regular, 9f, ink)
         rows.forEach { row ->
             val valueLines = wrapText(row.value, c.regular, 9f, valueW)
             val rowH = max(13f, valueLines.size * 12f + 2f)
             c.ensureRoom(rowH)
-            c.drawText(sanitize(row.label, c.bold), MARGIN_X, c.y - 9f, c.bold, 9f, muted)
+            c.drawText(sanitize(row.label, c.bold), MARGIN_X, c.y - 9f, labelStyle)
             valueLines.forEachIndexed { idx, line ->
-                c.drawText(line, MARGIN_X + labelW, c.y - 9f - idx * 12f, c.regular, 9f, ink)
+                c.drawText(line, MARGIN_X + labelW, c.y - 9f - idx * 12f, valueStyle)
             }
             c.y -= rowH
         }
@@ -189,6 +195,8 @@ object PdfBoxEngine {
 
     private fun drawKpis(c: PdfCanvas, kpis: List<PdfKpi>) {
         if (kpis.isEmpty()) return
+        val labelStyle = TextStyle(c.regular, 7.5f, muted)
+        val valueStyle = TextStyle(c.bold, 11f, midnight)
         kpis.chunked(4).forEach { row ->
             c.ensureRoom(KPI_HEIGHT + 8f)
             val count = row.size
@@ -196,13 +204,14 @@ object PdfBoxEngine {
             val topY = c.y
             row.forEachIndexed { idx, kpi ->
                 val x = MARGIN_X + idx * (cardW + KPI_GAP)
-                c.fillRect(x, topY - KPI_HEIGHT, cardW, KPI_HEIGHT, kpiBg)
-                c.strokeRect(x, topY - KPI_HEIGHT, cardW, KPI_HEIGHT, borderColor, 0.6f)
-                c.fillRect(x, topY - 2.5f, cardW, 2.5f, gold)
+                val box = PdfRect(x, topY - KPI_HEIGHT, cardW, KPI_HEIGHT)
+                c.fillRect(box, kpiBg)
+                c.strokeRect(box, borderColor, 0.6f)
+                c.fillRect(PdfRect(x, topY - 2.5f, cardW, 2.5f), gold)
                 val label = wrapText(kpi.label, c.regular, 7.5f, cardW - 10f).firstOrNull().orEmpty()
                 val value = wrapText(kpi.value, c.bold, 11f, cardW - 10f).firstOrNull().orEmpty()
-                c.drawText(label, x + 5f, topY - 14f, c.regular, 7.5f, muted)
-                c.drawText(value, x + 5f, topY - 30f, c.bold, 11f, midnight)
+                c.drawText(label, x + 5f, topY - 14f, labelStyle)
+                c.drawText(value, x + 5f, topY - 30f, valueStyle)
             }
             c.y = topY - KPI_HEIGHT - 8f
         }
@@ -219,7 +228,7 @@ object PdfBoxEngine {
 
     private fun drawSectionTitle(c: PdfCanvas, title: String) {
         c.ensureRoom(24f)
-        c.drawText(sanitize(title, c.bold), MARGIN_X, c.y - 11f, c.bold, 11f, midnight)
+        c.drawText(sanitize(title, c.bold), MARGIN_X, c.y - 11f, TextStyle(c.bold, 11f, midnight))
         c.y -= 15f
         c.hLine(MARGIN_X, MARGIN_X + CONTENT_W, c.y, borderColor, 0.7f)
         c.y -= 6f
@@ -233,9 +242,10 @@ object PdfBoxEngine {
     private fun drawTextSection(c: PdfCanvas, section: PdfSection.Text) {
         val color = if (section.muted) muted else ink
         val size = if (section.muted) 8.5f else 9.5f
+        val style = TextStyle(c.regular, size, color)
         wrapText(section.content, c.regular, size, CONTENT_W).forEach { line ->
             c.ensureRoom(13f)
-            c.drawText(line, MARGIN_X, c.y - 9f, c.regular, size, color)
+            c.drawText(line, MARGIN_X, c.y - 9f, style)
             c.y -= 13f
         }
         c.y -= 6f
@@ -250,6 +260,7 @@ object PdfBoxEngine {
         }
         val colWidths = resolveColumnWidths(table.weights, table.headers.size)
         val alignments = table.alignments
+        val cellStyle = TextStyle(c.regular, 8f, ink)
         drawTableHeader(c, table.headers, colWidths, alignments)
         table.rows.forEachIndexed { idx, row ->
             val wrapped = row.mapIndexed { col, cell ->
@@ -264,7 +275,7 @@ object PdfBoxEngine {
             }
             val topY = c.y
             if (idx % 2 == 1) {
-                c.fillRect(MARGIN_X, topY - rowH, CONTENT_W, rowH, stripeBg)
+                c.fillRect(PdfRect(MARGIN_X, topY - rowH, CONTENT_W, rowH), stripeBg)
             }
             var x = MARGIN_X
             wrapped.forEachIndexed { col, lines ->
@@ -272,7 +283,8 @@ object PdfBoxEngine {
                 val align = alignments.getOrElse(col) { PdfAlign.LEFT }
                 lines.forEachIndexed { lineIdx, line ->
                     val baseline = topY - CELL_PAD_Y - 7.5f - lineIdx * 10.5f
-                    c.drawAligned(line, x + CELL_PAD_X, w - CELL_PAD_X * 2f, baseline, c.regular, 8f, ink, align)
+                    val box = TextBox(x + CELL_PAD_X, w - CELL_PAD_X * 2f, baseline, align)
+                    c.drawAligned(line, box, cellStyle)
                 }
                 x += w
             }
@@ -296,14 +308,16 @@ object PdfBoxEngine {
         val headerH = maxLines * 10.5f + CELL_PAD_Y * 2f
         c.ensureRoom(headerH + 18f)
         val topY = c.y
-        c.fillRect(MARGIN_X, topY - headerH, CONTENT_W, headerH, headerBg)
+        val headerStyle = TextStyle(c.bold, 8f, midnight)
+        c.fillRect(PdfRect(MARGIN_X, topY - headerH, CONTENT_W, headerH), headerBg)
         var x = MARGIN_X
         wrapped.forEachIndexed { col, lines ->
             val w = colWidths.getOrElse(col) { 60f }
             val align = alignments.getOrElse(col) { PdfAlign.LEFT }
             lines.forEachIndexed { lineIdx, line ->
                 val baseline = topY - CELL_PAD_Y - 7.5f - lineIdx * 10.5f
-                c.drawAligned(line, x + CELL_PAD_X, w - CELL_PAD_X * 2f, baseline, c.bold, 8f, midnight, align)
+                val box = TextBox(x + CELL_PAD_X, w - CELL_PAD_X * 2f, baseline, align)
+                c.drawAligned(line, box, headerStyle)
             }
             x += w
         }
@@ -351,6 +365,9 @@ object PdfBoxEngine {
     }
 
     private data class Rgb(val r: Int, val g: Int, val b: Int)
+    private data class TextStyle(val font: PDFont, val size: Float, val color: Rgb)
+    private data class TextBox(val x: Float, val width: Float, val baselineY: Float, val align: PdfAlign)
+    private data class PdfRect(val x: Float, val bottomY: Float, val width: Float, val height: Float)
 
     private class PdfCanvas(
         private val doc: PDDocument,
@@ -376,47 +393,38 @@ object PdfBoxEngine {
             if (y - needed < MARGIN_BOTTOM) newPage()
         }
 
-        fun drawText(text: String, x: Float, baselineY: Float, font: PDFont, size: Float, color: Rgb) {
+        fun drawText(text: String, x: Float, baselineY: Float, style: TextStyle) {
             if (text.isEmpty()) return
             val s = requireNotNull(stream)
-            s.setNonStrokingColor(color.r, color.g, color.b)
+            s.setNonStrokingColor(style.color.r, style.color.g, style.color.b)
             s.beginText()
-            s.setFont(font, size)
+            s.setFont(style.font, style.size)
             s.newLineAtOffset(x, baselineY)
             s.showText(text)
             s.endText()
         }
 
-        fun drawAligned(
-            text: String,
-            x: Float,
-            width: Float,
-            baselineY: Float,
-            font: PDFont,
-            size: Float,
-            color: Rgb,
-            align: PdfAlign,
-        ) {
-            val startX = if (align == PdfAlign.RIGHT) {
-                (x + width - textWidth(font, size, text)).coerceAtLeast(x)
+        fun drawAligned(text: String, box: TextBox, style: TextStyle) {
+            val startX = if (box.align == PdfAlign.RIGHT) {
+                (box.x + box.width - textWidth(style.font, style.size, text)).coerceAtLeast(box.x)
             } else {
-                x
+                box.x
             }
-            drawText(text, startX, baselineY, font, size, color)
+            drawText(text, startX, box.baselineY, style)
         }
 
-        fun fillRect(x: Float, bottomY: Float, width: Float, height: Float, color: Rgb) {
+        fun fillRect(rect: PdfRect, color: Rgb) {
             val s = requireNotNull(stream)
             s.setNonStrokingColor(color.r, color.g, color.b)
-            s.addRect(x, bottomY, width, height)
+            s.addRect(rect.x, rect.bottomY, rect.width, rect.height)
             s.fill()
         }
 
-        fun strokeRect(x: Float, bottomY: Float, width: Float, height: Float, color: Rgb, widthPx: Float) {
+        fun strokeRect(rect: PdfRect, color: Rgb, widthPx: Float) {
             val s = requireNotNull(stream)
             s.setStrokingColor(color.r, color.g, color.b)
             s.setLineWidth(widthPx)
-            s.addRect(x, bottomY, width, height)
+            s.addRect(rect.x, rect.bottomY, rect.width, rect.height)
             s.stroke()
         }
 

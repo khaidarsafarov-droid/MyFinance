@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package com.truckerload.utils.pdf
 
 import android.content.Context
@@ -25,23 +27,38 @@ object AllLoadsPdfMapper {
         loads: List<Load>,
         generatedDate: String = LocalDate.now().format(dateFmt),
     ): PdfReportSpec {
-        val sorted = loads.sortedByDescending { it.date.ifBlank { "0000-00-00" } }
-        val metrics = sorted.map { it.withRouteMetrics() }
+        val metrics = loads
+            .sortedByDescending { it.date.ifBlank { "0000-00-00" } }
+            .map { it.withRouteMetrics() }
         val totalGrossCents = metrics.sumOf { it.totalRate.cents }
         val totalMiles = metrics.sumOf { LoadExportMath.drivenMiles(it) }
         val avgRpm = if (totalMiles > 0.0) (totalGrossCents / CENTS) / totalMiles else 0.0
         val metric = DisplayUnits.isMetric
+        val distHeader = context.getString(
+            if (metric) R.string.workbook_col_distance_km else R.string.workbook_col_distance,
+        )
 
         val kpis = listOf(
             PdfKpi(context.getString(R.string.pdf_col_loads), metrics.size.toString()),
             PdfKpi(context.getString(R.string.pdf_col_gross), MoneyFormat.formatCurrency(totalGrossCents / CENTS, 2)),
-            PdfKpi(
-                context.getString(if (metric) R.string.workbook_col_distance_km else R.string.workbook_col_distance),
-                MoneyFormat.formatMiles(totalMiles),
-            ),
+            PdfKpi(distHeader, MoneyFormat.formatMiles(totalMiles)),
             PdfKpi(context.getString(R.string.pdf_col_rpm), MoneyFormat.formatRpm(avgRpm)),
         )
+        return PdfReportSpec(
+            title = context.getString(R.string.pdf_all_loads_title),
+            subtitle = context.getString(R.string.pdf_all_loads_subtitle, metrics.size),
+            generatedAt = generatedDate,
+            kpiCards = kpis,
+            sections = listOf(loadsTable(context, metrics, distHeader)),
+            footer = context.getString(R.string.pdf_footer_local_only),
+        )
+    }
 
+    private fun loadsTable(
+        context: Context,
+        metrics: List<Load>,
+        distHeader: String,
+    ): PdfSection.Table {
         val rows = metrics.map { m ->
             val miles = LoadExportMath.drivenMiles(m)
             val displayDist = MeasurementUnits.displayDistance(miles)
@@ -58,15 +75,14 @@ object AllLoadsPdfMapper {
                 statusLabel(context, m),
             )
         }
-
-        val table = PdfSection.Table(
+        return PdfSection.Table(
             title = context.getString(R.string.pdf_all_loads_title),
             headers = listOf(
                 context.getString(R.string.pdf_col_date),
                 context.getString(R.string.pdf_col_trip_id),
                 context.getString(R.string.pdf_col_route),
                 context.getString(R.string.pdf_col_equipment),
-                context.getString(if (metric) R.string.workbook_col_distance_km else R.string.workbook_col_distance),
+                distHeader,
                 context.getString(R.string.pdf_col_gross),
                 context.getString(R.string.pdf_col_rpm),
                 context.getString(R.string.pdf_col_status),
@@ -84,15 +100,6 @@ object AllLoadsPdfMapper {
             ),
             rows = rows,
             emptyText = context.getString(R.string.no_loads_to_export),
-        )
-
-        return PdfReportSpec(
-            title = context.getString(R.string.pdf_all_loads_title),
-            subtitle = context.getString(R.string.pdf_all_loads_subtitle, metrics.size),
-            generatedAt = generatedDate,
-            kpiCards = kpis,
-            sections = listOf(table),
-            footer = context.getString(R.string.pdf_footer_local_only),
         )
     }
 

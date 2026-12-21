@@ -118,3 +118,7 @@ private fun LoadDetailRawMessageCard(rawMessage: String, loadId: String) {
                 }
             }
         }
+    }
+}
+
+private const val RAW_MESSAGE_PREVIEW_CHARS = 500

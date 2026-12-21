@@ -244,3 +244,25 @@ private fun SectionCheckRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = UiDimens.TouchTarget)
+            .clickable(
+                enabled = enabled,
+                role = Role.Checkbox,
+                onClick = { onCheckedChange(!checked) },
+            )
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (enabled) tc.TextPrimary else tc.TextLabel,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}

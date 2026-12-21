@@ -35,7 +35,7 @@ import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.utils.PeriodReportFormat
-import com.truckerload.presentation.components.PdfPreviewRequest
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.utils.PeriodReportReady
 import com.truckerload.utils.PeriodReportShare
@@ -45,6 +45,7 @@ import com.truckerload.presentation.components.TlTextButton as TextButton
  * One share icon. The dialog offers PDF or plain text, then the system share sheet
  * sends the period already selected on Home.
  */
+@Suppress("LongMethod")
 @Composable
 internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): () -> Unit {
     val viewModel: PeriodReportViewModel = hiltViewModel()

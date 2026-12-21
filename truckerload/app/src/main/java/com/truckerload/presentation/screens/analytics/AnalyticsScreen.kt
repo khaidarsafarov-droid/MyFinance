@@ -46,7 +46,7 @@ import com.truckerload.presentation.utils.TabletDashboardMaxWidth
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.presentation.utils.centeredContentWidth
 import com.truckerload.presentation.utils.useNavigationRail
-import com.truckerload.presentation.components.PdfPreviewRequest
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.utils.AnalyticsExportShare
 import com.truckerload.utils.AnalyticsShareFormat

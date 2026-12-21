@@ -201,7 +201,7 @@ class PdfReportAllScreensTest {
                     weekEndDate = "2026-12-07",
                     totalAmount = Money.fromCents(41_000L),
                     gallons = 110.0,
-                    pricePerGallon = UnitPrice.fromMills(3727L),
+                    pricePerGallon = UnitPrice(3727L),
                     location = "Pilot Gary, IN",
                     rawExtractedText = "",
                     sourceFileName = null,

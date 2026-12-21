@@ -1,5 +1,7 @@
 package com.truckerload.utils.pdf
 
+import java.io.File
+
 /** Horizontal alignment inside a PDF table cell. */
 enum class PdfAlign {
     LEFT,
@@ -16,6 +18,15 @@ data class PdfMetaRow(
 data class PdfKpi(
     val label: String,
     val value: String,
+)
+
+/** Payload for opening PdfSharePreviewSheet before invoking the system share sheet. */
+data class PdfPreviewRequest(
+    val file: File,
+    val title: String,
+    val subject: String = title,
+    val body: String = "",
+    val chooserTitle: String = "",
 )
 
 /** Declarative document block rendered in order by [PdfBoxEngine]. */

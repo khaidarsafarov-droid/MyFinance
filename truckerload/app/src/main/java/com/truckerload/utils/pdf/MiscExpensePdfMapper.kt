@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package com.truckerload.utils.pdf
 
 import android.content.Context
@@ -18,6 +20,7 @@ object MiscExpensePdfMapper {
     private const val DASH = "—"
     private val dateFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US)
 
+    @Suppress("LongParameterList")
     fun build(
         context: Context,
         rows: List<MiscExpense>,
@@ -26,24 +29,46 @@ object MiscExpensePdfMapper {
         periodTitle: String,
         generatedDate: String = LocalDate.now().format(dateFmt),
     ): PdfReportSpec {
-        val myCost = summary?.myCostCents ?: rows.filter { it.reimbStatus == ReimbStatus.NONE }.sumOf { it.amount.cents }
-        val pending = summary?.pendingCents ?: rows.filter { it.reimbStatus == ReimbStatus.PENDING }.sumOf { it.amount.cents }
-        val reimbursed = summary?.reimbursedCents ?: rows.filter { it.reimbStatus == ReimbStatus.REIMBURSED }.sumOf { it.amount.cents }
+        val myCost = summary?.myCostCents
+            ?: rows.filter { it.reimbStatus == ReimbStatus.NONE }.sumOf { it.amount.cents }
+        val pending = summary?.pendingCents
+            ?: rows.filter { it.reimbStatus == ReimbStatus.PENDING }.sumOf { it.amount.cents }
+        val reimbursed = summary?.reimbursedCents
+            ?: rows.filter { it.reimbStatus == ReimbStatus.REIMBURSED }.sumOf { it.amount.cents }
         val totalLogged = summary?.totalLoggedCents ?: rows.sumOf { it.amount.cents }
         val count = summary?.entryCount ?: rows.size
 
         val kpis = listOf(
             PdfKpi(context.getString(R.string.pdf_expense_my_cost), MoneyFormat.formatCurrency(myCost / CENTS, 2)),
             PdfKpi(context.getString(R.string.pdf_expense_pending), MoneyFormat.formatCurrency(pending / CENTS, 2)),
-            PdfKpi(context.getString(R.string.pdf_expense_reimbursed), MoneyFormat.formatCurrency(reimbursed / CENTS, 2)),
+            PdfKpi(
+                context.getString(R.string.pdf_expense_reimbursed),
+                MoneyFormat.formatCurrency(reimbursed / CENTS, 2),
+            ),
             PdfKpi(context.getString(R.string.pdf_expense_total), MoneyFormat.formatCurrency(totalLogged / CENTS, 2)),
         )
         val metadata = listOf(
             PdfMetaRow(context.getString(R.string.pdf_meta_period), periodTitle),
             PdfMetaRow(context.getString(R.string.pdf_col_count), count.toString()),
         )
+        return PdfReportSpec(
+            title = context.getString(R.string.misc_expense_title),
+            subtitle = periodTitle,
+            generatedAt = generatedDate,
+            metadata = metadata,
+            kpiCards = kpis,
+            sections = listOf(expensesTable(context, rows, loadRefs)),
+            footer = context.getString(R.string.pdf_footer_local_only),
+        )
+    }
+
+    private fun expensesTable(
+        context: Context,
+        rows: List<MiscExpense>,
+        loadRefs: Map<String, String>,
+    ): PdfSection.Table {
         val sorted = rows.sortedWith(compareByDescending<MiscExpense> { it.date }.thenByDescending { it.createdAt })
-        val table = PdfSection.Table(
+        return PdfSection.Table(
             title = context.getString(R.string.misc_expense_title),
             headers = listOf(
                 context.getString(R.string.pdf_col_date),
@@ -73,15 +98,6 @@ object MiscExpensePdfMapper {
                 )
             },
             emptyText = context.getString(R.string.pdf_empty_section),
-        )
-        return PdfReportSpec(
-            title = context.getString(R.string.misc_expense_title),
-            subtitle = periodTitle,
-            generatedAt = generatedDate,
-            metadata = metadata,
-            kpiCards = kpis,
-            sections = listOf(table),
-            footer = context.getString(R.string.pdf_footer_local_only),
         )
     }
 

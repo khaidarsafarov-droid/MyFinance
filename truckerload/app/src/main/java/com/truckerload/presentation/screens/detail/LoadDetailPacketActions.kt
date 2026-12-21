@@ -27,7 +27,6 @@ import com.truckerload.R
 import com.truckerload.data.local.entities.PhotoEntity
 import com.truckerload.data.local.entities.ScanEntity
 import com.truckerload.domain.model.Load
-import com.truckerload.presentation.components.PdfPreviewRequest
 import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.presentation.components.TlOutlinedButton
 import com.truckerload.presentation.icons.AppIcons
@@ -35,6 +34,7 @@ import com.truckerload.utils.BrandConstants
 import com.truckerload.utils.ShareHelper
 import com.truckerload.utils.pdf.LoadDetailPdfMapper
 import com.truckerload.utils.pdf.PdfBoxEngine
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import com.truckerload.utils.pdf.PdfShareFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,22 +61,11 @@ internal fun LoadDetailPacketActions(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportFile(uri, context.contentResolver.getType(uri))
     }
     val paths = sharePacketPaths(photos, scans)
     val nothing = stringResource(R.string.load_detail_packet_empty)
-    val pdfFailed = stringResource(R.string.load_detail_pdf_failed)
-    var buildingPdf by remember { mutableStateOf(false) }
-    var previewPdf by remember { mutableStateOf<PdfPreviewRequest?>(null) }
-
-    previewPdf?.let { request ->
-        PdfSharePreviewSheet(
-            request = request,
-            onDismiss = { previewPdf = null },
-        )
-    }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -99,45 +88,60 @@ internal fun LoadDetailPacketActions(
                 Text(stringResource(R.string.load_detail_share_packet), modifier = Modifier.padding(start = 8.dp))
             }
         }
-        TlOutlinedButton(
-            onClick = {
-                if (buildingPdf) return@TlOutlinedButton
-                buildingPdf = true
-                scope.launch {
-                    val file = runCatching {
-                        withContext(Dispatchers.IO) {
-                            val spec = LoadDetailPdfMapper.build(context, load)
-                            val bytes = PdfBoxEngine.render(context, spec)
-                            val idSlug = load.tripId.ifBlank { load.id }
-                            PdfShareFiles.writePreviewPdf(
-                                context = context,
-                                fileBaseName = "${BrandConstants.FILE_PREFIX}_Load_$idSlug",
-                                bytes = bytes,
-                            )
-                        }
-                    }.getOrNull()
-                    buildingPdf = false
-                    if (file == null) {
-                        Toast.makeText(context, pdfFailed, Toast.LENGTH_SHORT).show()
-                    } else {
-                        val tripLabel = load.tripId.ifBlank { load.id }
-                        previewPdf = PdfPreviewRequest(
-                            file = file,
-                            title = context.getString(R.string.pdf_load_detail_title, tripLabel),
-                            subject = file.nameWithoutExtension,
+        LoadDetailSharePdfButton(load = load)
+    }
+}
+
+@Composable
+private fun LoadDetailSharePdfButton(load: Load) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pdfFailed = stringResource(R.string.load_detail_pdf_failed)
+    var buildingPdf by remember { mutableStateOf(false) }
+    var previewPdf by remember { mutableStateOf<PdfPreviewRequest?>(null) }
+
+    previewPdf?.let { request ->
+        PdfSharePreviewSheet(request = request, onDismiss = { previewPdf = null })
+    }
+
+    TlOutlinedButton(
+        onClick = {
+            if (buildingPdf) return@TlOutlinedButton
+            buildingPdf = true
+            scope.launch {
+                val file = runCatching {
+                    withContext(Dispatchers.IO) {
+                        val spec = LoadDetailPdfMapper.build(context, load)
+                        val bytes = PdfBoxEngine.render(context, spec)
+                        val idSlug = load.tripId.ifBlank { load.id }
+                        PdfShareFiles.writePreviewPdf(
+                            context = context,
+                            fileBaseName = "${BrandConstants.FILE_PREFIX}_Load_$idSlug",
+                            bytes = bytes,
                         )
                     }
+                }.getOrNull()
+                buildingPdf = false
+                if (file == null) {
+                    Toast.makeText(context, pdfFailed, Toast.LENGTH_SHORT).show()
+                } else {
+                    val tripLabel = load.tripId.ifBlank { load.id }
+                    previewPdf = PdfPreviewRequest(
+                        file = file,
+                        title = context.getString(R.string.pdf_load_detail_title, tripLabel),
+                        subject = file.nameWithoutExtension,
+                    )
                 }
-            },
-            enabled = !buildingPdf,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            if (buildingPdf) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-            } else {
-                Icon(AppIcons.Share, contentDescription = null, modifier = Modifier.size(18.dp))
             }
-            Text(stringResource(R.string.load_detail_share_pdf), modifier = Modifier.padding(start = 8.dp))
+        },
+        enabled = !buildingPdf,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        if (buildingPdf) {
+            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(AppIcons.Share, contentDescription = null, modifier = Modifier.size(18.dp))
         }
+        Text(stringResource(R.string.load_detail_share_pdf), modifier = Modifier.padding(start = 8.dp))
     }
 }

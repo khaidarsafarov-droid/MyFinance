@@ -52,6 +52,7 @@ import androidx.core.graphics.createBitmap
 import com.truckerload.R
 import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import com.truckerload.utils.pdf.PdfShareFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -59,15 +60,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.max
-
-/** Payload for opening [PdfSharePreviewSheet] before invoking the system share sheet. */
-data class PdfPreviewRequest(
-    val file: File,
-    val title: String,
-    val subject: String = title,
-    val body: String = "",
-    val chooserTitle: String = "",
-)
 
 /**
  * Unified full-screen in-app PDF preview modal used across all 7 TruckoRig report screens.

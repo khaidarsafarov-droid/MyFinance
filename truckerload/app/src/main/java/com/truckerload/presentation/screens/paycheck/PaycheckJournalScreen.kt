@@ -59,10 +59,10 @@ import com.truckerload.presentation.theme.LocalOledDarkEnabled
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.SoftUiColors
 import com.truckerload.presentation.theme.rememberHeldScreenPhase
-import com.truckerload.presentation.components.PdfPreviewRequest
 import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.utils.PaycheckExportShare
 import com.truckerload.utils.PaycheckSourceFiles
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -320,3 +320,61 @@ private fun JournalEmpty(ui: PaycheckJournalUiState, onAdd: () -> Unit, onClearS
             }
         },
     )
+}
+
+@Composable
+private fun AddFab(onAdd: () -> Unit) {
+    val tc = LocalTruckColors.current
+    ExtendedFloatingActionButton(
+        onClick = onAdd,
+        containerColor = tc.AccentPrimary,
+        contentColor = tc.OnAccent,
+        icon = { Icon(AppIcons.Add, contentDescription = null) },
+        text = { Text(stringResource(R.string.paycheck_add_fab)) },
+    )
+}
+
+@Composable
+private fun ExportAction(enabled: Boolean, onCsv: () -> Unit, onPdf: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        SoftActionChip(
+            icon = AppIcons.Share,
+            contentDescription = stringResource(R.string.paycheck_export_title),
+            onClick = { if (enabled) open = true },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.paycheck_export_csv)) },
+                onClick = {
+                    open = false
+                    onCsv()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.paycheck_export_pdf)) },
+                onClick = {
+                    open = false
+                    onPdf()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DeleteConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val tc = LocalTruckColors.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = tc.CardBackground,
+        title = { Text(stringResource(R.string.paycheck_delete_title), color = tc.TextPrimary) },
+        text = { Text(stringResource(R.string.paycheck_delete_message), color = tc.TextSecondary) },
+        confirmButton = {
+            TlTextButton(onClick = onConfirm) { Text(stringResource(R.string.common_delete), color = tc.AccentExpense) }
+        },
+        dismissButton = {
+            TlTextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    )
+}
