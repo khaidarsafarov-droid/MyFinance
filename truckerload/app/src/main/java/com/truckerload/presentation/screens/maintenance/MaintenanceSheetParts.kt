@@ -43,6 +43,8 @@ import coil.compose.AsyncImage
 import com.truckerload.R
 import com.truckerload.domain.units.DisplayUnits
 import com.truckerload.domain.units.MeasurementUnits
+import com.truckerload.presentation.components.PdfFirstPageThumb
+import com.truckerload.presentation.components.isPdfAttachment
 import com.truckerload.presentation.components.TlButton as Button
 import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 import com.truckerload.presentation.components.TlTextButton as TextButton
@@ -251,14 +253,23 @@ internal fun DraftPhotos(
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             itemsIndexed(paths, key = { _, path -> path }) { index, path ->
                 Box {
+                    val thumbMod = Modifier
+                        .size(72.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                    if (isPdfAttachment(path)) {
+                        PdfFirstPageThumb(
+                            path = path,
+                            contentDescription = stringResource(R.string.maintenance_photo_thumb, index + 1),
+                            modifier = thumbMod,
+                        )
+                    } else {
                     AsyncImage(
                         model = File(path),
                         contentDescription = stringResource(R.string.maintenance_photo_thumb, index + 1),
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(MaterialTheme.shapes.medium),
+                        modifier = thumbMod,
                         contentScale = ContentScale.Crop,
                     )
+                    }
                     IconButton(
                         onClick = { onRemovePhoto(path) },
                         modifier = Modifier.align(Alignment.TopEnd).size(28.dp),

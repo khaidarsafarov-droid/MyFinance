@@ -1,30 +1,22 @@
+@file:Suppress("MaxLineLength")
+
 package com.truckerload.share
 
 import android.content.Context
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.core.content.FileProvider
-import com.truckerload.data.local.DeletedLoadLedger
-import com.truckerload.data.repository.LoadRepository
-import com.truckerload.data.repository.ScanRepository
 import com.truckerload.domain.importing.DieselSpreadsheetParser
-import com.truckerload.domain.model.ScanDocumentCategory
-import com.truckerload.domain.parser.LoadField
-import com.truckerload.domain.share.ShareImportDecider
-import com.truckerload.domain.share.ShareImportDecision
 import com.truckerload.domain.share.ShareImportIndex
-import com.truckerload.domain.share.ShareImportType
 import com.truckerload.domain.share.SharePayloadPolicy
 import com.truckerload.domain.share.ShareTextBundle
-import com.truckerload.domain.share.ShareTypeDetection
 import com.truckerload.domain.share.SharedFileFormat
-import com.truckerload.utils.AttachmentNaming
+import com.truckerload.domain.share.SmartFileClassifier
+import com.truckerload.domain.share.SmartFileInput
+import com.truckerload.domain.share.SmartFilePreviewFault
+import com.truckerload.domain.share.SmartFileVerdict
 import com.truckerload.utils.LoadDocumentTextExtractor
-import com.truckerload.utils.MediaStorage
 import java.io.File
-import java.io.IOException
-
-internal data class ShareAddedLoad(val loadId: String, val tripId: String, val missing: List<LoadField>)
 
 internal data class ShareKeptFile(
     val path: String,
@@ -35,11 +27,8 @@ internal data class ShareKeptFile(
 )
 
 internal sealed class ShareOutcome {
-    data class Added(val loads: List<ShareAddedLoad>) : ShareOutcome()
-    data class Duplicate(val loadId: String) : ShareOutcome()
-
-    /** Not a confident load. The picker lists the real import types. */
-    data class ChooseType(val files: List<ShareKeptFile>, val preselect: ShareImportType?) : ShareOutcome()
+    /** Staged files ready for preview. Nothing has been written to the journal. */
+    data class Preview(val files: List<ShareKeptFile>, val verdict: SmartFileVerdict, val pageCount: Int) : ShareOutcome()
 
     data object TooLarge : ShareOutcome()
     data object Unreadable : ShareOutcome()
@@ -47,16 +36,14 @@ internal sealed class ShareOutcome {
 }
 
 /**
- * Copies the share, scores it, and either inserts a load or refuses it.
- * Text extraction reuses [LoadDocumentTextExtractor] (PDF text layer, then on-device OCR).
+ * Copies the share, extracts text, and classifies it for the preview screen.
+ * Never inserts a load or any other journal row.
  */
 internal class ShareImportPipeline(
     private val context: Context,
-    private val loadRepository: LoadRepository,
-    private val scanRepository: ScanRepository,
     private val index: ShareImportIndex,
-    private val decider: ShareImportDecider = ShareImportDecider(),
     private val extractor: LoadDocumentTextExtractor = LoadDocumentTextExtractor(context),
+    private val existingTripId: suspend (String) -> String? = { null },
 ) {
     private val inbox = ShareInbox(context)
 
@@ -70,47 +57,32 @@ internal class ShareImportPipeline(
                 else -> ShareOutcome.Unreadable
             }
         }
-        val decided = pieces.items.map { piece ->
-            piece to resolve(
-                decider.decide(
-                    text = piece.text,
-                    fileName = piece.label,
-                    fileHash = piece.hash,
-                    index = index,
-                ),
-            )
-        }
-        val accepted = decided.mapNotNull { (piece, decision) ->
-            (decision as? ShareImportDecision.Add)?.let { piece to it }
-        }
-        if (accepted.isNotEmpty()) {
-            return ShareOutcome.Added(saveGroups(accepted))
-        }
-        if (pieces.items.size > 1) {
-            val combined = combinedDecision(pieces.items)
-            if (combined is ShareImportDecision.Add) {
-                val saved = save(combined, pieces.items.mapNotNull { it.file }, pieces.items.map { it.hash })
-                return ShareOutcome.Added(listOf(saved))
-            }
-            if (combined is ShareImportDecision.Duplicate) {
-                return ShareOutcome.Duplicate(combined.existingLoadId)
-            }
-        }
-        val duplicate = decided.firstNotNullOfOrNull { it.second as? ShareImportDecision.Duplicate }
-        if (duplicate != null) return ShareOutcome.Duplicate(duplicate.existingLoadId)
-        return chooseType(pieces)
-    }
-
-    private fun chooseType(pieces: Collected): ShareOutcome {
-        val first = pieces.items.firstOrNull() ?: return ShareOutcome.Unreadable
-        val files = pieces.items.map { piece -> keep(piece) }
-        val preselect = ShareTypeDetection.preselect(
-            text = first.text,
-            name = first.label,
+        val files = pieces.items.map { keep(it) }
+        val first = files.first()
+        val combined = files.joinToString("\n\n") { it.text }
+        val hash = pieces.items.joinToString("|") { it.hash }
+        val fault = files.firstNotNullOfOrNull { pdfFault(File(it.path), it.format) }
+        val input = SmartFileInput(
+            text = combined.ifBlank { first.text },
+            fileName = first.displayName,
             format = first.format,
-            sheet = pieces.items.any { dieselSheet(it) },
+            fileHash = hash.ifBlank { pieces.items.first().hash },
+            dieselSheet = pieces.items.any { dieselSheet(it) },
+            previewFault = fault,
         )
-        return ShareOutcome.ChooseType(files, preselect)
+        val scored = SmartFileClassifier.classify(input, index = index)
+        val trip = com.truckerload.domain.share.ShareLoadClassifier.read(input.text, input.fileName).loadNumber
+        val tripHit = trip.takeIf { it.isNotBlank() }?.let { existingTripId(it) }
+        val verdict = if (scored.duplicate == null && tripHit != null) {
+            scored.copy(duplicate = com.truckerload.domain.share.SmartFileDuplicate(tripHit, "trip"))
+        } else {
+            scored
+        }
+        return ShareOutcome.Preview(
+            files = files,
+            verdict = verdict,
+            pageCount = pageCount(File(first.path), first.format),
+        )
     }
 
     private fun keep(piece: Piece): ShareKeptFile {
@@ -179,86 +151,21 @@ internal class ShareImportPipeline(
     }
 
     private suspend fun readCopied(copy: ShareCopy.Ok): String {
-        if (copy.mime == "text/plain") {
-            return runCatching { copy.file.readText().take(ShareTextBundle.BODY_CAP) }.getOrDefault("")
-        }
-        val uri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.fileprovider",
-            copy.file,
-        )
-        return extractor.extract(uri, copy.mime).getOrDefault("").take(ShareTextBundle.BODY_CAP)
-    }
-
-    private suspend fun combinedDecision(items: List<Piece>): ShareImportDecision {
-        val text = items.joinToString("\n\n") { it.text }
-        val hash = SharePayloadPolicy.sha256(
-            items.joinToString("|") { it.hash }.toByteArray(Charsets.UTF_8),
-        )
-        return resolve(
-            decider.decide(
-                text = text,
-                fileName = items.firstOrNull()?.label,
-                fileHash = hash,
-                index = index,
-            ),
-        )
-    }
-
-    private suspend fun resolve(decision: ShareImportDecision): ShareImportDecision {
-        if (decision !is ShareImportDecision.Add) return decision
-        val trip = decision.load.tripId.trim()
-        if (trip.isBlank() || trip.startsWith("M-")) return decision
-        val existing = loadRepository.getByTripId(trip) ?: return decision
-        return ShareImportDecision.Duplicate(existing.id)
-    }
-
-    private suspend fun saveGroups(accepted: List<Pair<Piece, ShareImportDecision.Add>>): List<ShareAddedLoad> {
-        val numbers = accepted.map { it.second.loadNumber }.filter { it.isNotBlank() }.distinct()
-        if (numbers.size <= 1) {
-            val best = accepted.minBy { it.second.missing.size }
-            return listOf(
-                save(
-                    added = best.second,
-                    files = accepted.mapNotNull { it.first.file },
-                    hashes = accepted.map { it.first.hash },
-                ),
-            )
-        }
-        return accepted.groupBy { it.second.loadNumber }.map { (_, group) ->
-            val best = group.minBy { it.second.missing.size }
-            save(best.second, group.mapNotNull { it.first.file }, group.map { it.first.hash })
+        val plain = copy.mime == "text/plain" ||
+            copy.format == SharedFileFormat.CSV ||
+            copy.format == SharedFileFormat.TEXT
+        return if (plain) {
+            runCatching { copy.file.readText().take(ShareTextBundle.BODY_CAP) }.getOrDefault("")
+        } else {
+            extractor.extract(fileUri(copy.file), copy.mime).getOrDefault("").take(ShareTextBundle.BODY_CAP)
         }
     }
 
-    private suspend fun save(added: ShareImportDecision.Add, files: List<File>, hashes: List<String>): ShareAddedLoad {
-        val draft = added.load
-        DeletedLoadLedger.allowAgain(context, draft.id, draft.tripId)
-        loadRepository.insertLoad(draft)
-        val saved = loadRepository.getLoadById(draft.id)
-            ?: loadRepository.getByTripId(draft.tripId)
-            ?: error("share_insert_missing")
-        val hashesToRemember = (hashes + added.fileHash).filter { it.isNotBlank() }.distinct()
-        hashesToRemember.forEach { hash ->
-            index.remember(saved.id, added.loadNumber, added.broker, hash)
-        }
-        val attachments = files.ifEmpty { listOf(writeText(draft.rawMessage)) }
-        attachments.forEachIndexed { index, file ->
-            val stored = copyToScans(saved.tripId, saved.date, file, index, extensionOf(file))
-            scanRepository.saveScan(
-                fileName = stored.name,
-                filePath = stored.absolutePath,
-                timestamp = System.currentTimeMillis(),
-                fileSizeBytes = stored.length(),
-                pageCount = pageCount(stored),
-                ocrText = draft.rawMessage.take(OCR_CAP),
-                loadId = saved.id,
-                category = ScanDocumentCategory.LOAD.name,
-            )
-            if (file.absolutePath.startsWith(context.cacheDir.absolutePath)) file.delete()
-        }
-        return ShareAddedLoad(saved.id, saved.tripId, added.missing)
-    }
+    private fun fileUri(file: File) = FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.fileprovider",
+        file,
+    )
 
     private fun writeText(text: String): File {
         val file = File(context.cacheDir, "share-inbox/note.txt")
@@ -267,47 +174,10 @@ internal class ShareImportPipeline(
         return file
     }
 
-    private fun copyToScans(tripId: String, date: String, source: File, index: Int, extension: String): File {
-        val scans = MediaStorage.scansDir(context)
-        val name = uniqueName(scans, tripId, date, index, extension)
-        val dest = File(scans, name)
-        source.copyTo(dest, overwrite = true)
-        return dest
-    }
-
-    private fun uniqueName(dir: File, tripId: String, date: String, index: Int, extension: String): String {
-        val stamped = AttachmentNaming.buildFileName(tripId, date, System.currentTimeMillis(), extension)
-        if (!File(dir, stamped).exists()) return stamped
-        val dot = stamped.lastIndexOf('.')
-        val base = if (dot > 0) stamped.substring(0, dot) else stamped
-        val ext = if (dot > 0) stamped.substring(dot) else ""
-        return "${base}_$index$ext"
-    }
-
-    private fun extensionOf(file: File): String {
-        val ext = file.extension.lowercase()
-        if (ext.isNotBlank() && ext != "bin") return ext
-        return "txt"
-    }
-
-    private fun pageCount(file: File): Int {
-        if (!file.name.endsWith(".pdf", ignoreCase = true)) return 1
-        val descriptor = runCatching {
-            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-        }.getOrNull() ?: return 1
-        return try {
-            PdfRenderer(descriptor).use { renderer -> renderer.pageCount.coerceAtLeast(1) }
-        } catch (error: IOException) {
-            runCatching { descriptor.close() }
-            1
-        }
-    }
-
-    private fun merge(shared: String, extracted: String): String {
-        if (shared.isBlank()) return extracted
-        if (extracted.isBlank()) return shared
-        if (extracted.contains(shared.take(80))) return extracted
-        return shared + "\n" + extracted
+    private fun merge(shared: String, extracted: String): String = when {
+        shared.isBlank() -> extracted
+        extracted.isBlank() || extracted.contains(shared.take(MERGE_PREFIX)) -> extracted
+        else -> shared + "\n" + extracted
     }
 
     private data class Piece(
@@ -322,6 +192,58 @@ internal class ShareImportPipeline(
     private data class Collected(val items: List<Piece>, val sawTooLarge: Boolean, val sawUnsupported: Boolean)
 
     private companion object {
-        const val OCR_CAP = 100_000
+        const val MERGE_PREFIX = 80
+    }
+}
+
+internal fun pdfFault(file: File, format: SharedFileFormat): SmartFilePreviewFault? {
+    if (format != SharedFileFormat.PDF || !file.isFile) return null
+    val header = runCatching { file.inputStream().use { it.readNBytes(PDF_HEADER_BYTES) } }
+        .getOrDefault(ByteArray(0))
+    val magicOk = header.size >= PDF_MAGIC_BYTES &&
+        String(header, Charsets.US_ASCII).startsWith("%PDF")
+    return if (!magicOk) SmartFilePreviewFault.CORRUPT else renderFault(file)
+}
+
+private fun renderFault(file: File): SmartFilePreviewFault? {
+    val descriptor = runCatching {
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    }.getOrNull()
+    return if (descriptor == null) {
+        SmartFilePreviewFault.CORRUPT
+    } else {
+        runCatching {
+            PdfRenderer(descriptor).use { renderer ->
+                if (renderer.pageCount <= 0) SmartFilePreviewFault.CORRUPT else null
+            }
+        }.getOrElse { error ->
+            runCatching { descriptor.close() }
+            passwordOrCorrupt(error)
+        }
+    }
+}
+
+private fun passwordOrCorrupt(error: Throwable): SmartFilePreviewFault {
+    val message = error.message.orEmpty().lowercase()
+    val locked = error is SecurityException || message.contains("password") || message.contains("encrypted")
+    return if (locked) SmartFilePreviewFault.PASSWORD else SmartFilePreviewFault.CORRUPT
+}
+
+internal fun pageCount(file: File, format: SharedFileFormat): Int {
+    if (format != SharedFileFormat.PDF || !file.isFile) return 1
+    return runCatching {
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+            PdfRenderer(descriptor).use { renderer -> renderer.pageCount.coerceAtLeast(0) }
+        }
+    }.getOrDefault(0)
+}
+
+private const val PDF_HEADER_BYTES = 8
+private const val PDF_MAGIC_BYTES = 4
+
+internal fun discardStagedFiles(files: List<ShareKeptFile>) {
+    files.forEach { kept ->
+        val file = File(kept.path)
+        if (file.isFile && file.absolutePath.contains("share-inbox")) file.delete()
     }
 }

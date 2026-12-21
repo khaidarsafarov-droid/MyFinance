@@ -98,10 +98,16 @@ object SettingsPremiumState {
 
     fun groupOf(feature: PremiumFeature): SettingsPremiumGroup = when (feature) {
         PremiumFeature.TELEGRAM -> SettingsPremiumGroup.TELEGRAM
+
         PremiumFeature.ANALYTICS -> SettingsPremiumGroup.ANALYTICS
+
         PremiumFeature.WEEKLY_GOAL -> SettingsPremiumGroup.GOAL
+
         PremiumFeature.MAP, PremiumFeature.TAX -> SettingsPremiumGroup.MAP_AND_TAX
-        PremiumFeature.SCANNER, PremiumFeature.CAMERA -> SettingsPremiumGroup.SCANNER_AND_CAMERA
+
+        PremiumFeature.SCANNER, PremiumFeature.CAMERA, PremiumFeature.SMART_FILE_IMPORT ->
+            SettingsPremiumGroup.SCANNER_AND_CAMERA
+
         PremiumFeature.EXPORT, PremiumFeature.EXPENSE_EXPORT -> SettingsPremiumGroup.EXPORT
     }
 

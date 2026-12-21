@@ -89,7 +89,7 @@ internal fun PaywallBullets(feature: PremiumFeature?, modifier: Modifier = Modif
     }
 }
 
-private enum class ShortBullet { WEEK, RATE, EXPORT, PHOTO, SCAN }
+private enum class ShortBullet { WEEK, RATE, EXPORT, PHOTO, SCAN, SMART }
 
 @Composable
 private fun shortBullets(feature: PremiumFeature?): List<Bullet> {
@@ -103,6 +103,7 @@ private fun shortBullets(feature: PremiumFeature?): List<Bullet> {
             ShortBullet.EXPORT -> Bullet(AppIcons.FileDownload, stringResource(R.string.paywall_short_export))
             ShortBullet.PHOTO -> Bullet(AppIcons.PhotoCamera, stringResource(R.string.paywall_short_photo))
             ShortBullet.SCAN -> Bullet(AppIcons.DocumentScanner, stringResource(R.string.paywall_short_scan))
+            ShortBullet.SMART -> Bullet(AppIcons.DocumentScanner, stringResource(R.string.paywall_short_smart_import))
         }
     }
 }
@@ -121,6 +122,7 @@ private fun leadBullet(feature: PremiumFeature?): ShortBullet? = when (feature) 
     PremiumFeature.CAMERA -> ShortBullet.PHOTO
     PremiumFeature.ANALYTICS, PremiumFeature.MAP -> ShortBullet.RATE
     PremiumFeature.WEEKLY_GOAL -> ShortBullet.WEEK
+    PremiumFeature.SMART_FILE_IMPORT -> ShortBullet.SMART
     PremiumFeature.TELEGRAM, null -> null
 }
 

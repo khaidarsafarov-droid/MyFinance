@@ -63,6 +63,7 @@ import com.truckerload.presentation.theme.addLoadSharedBounds
 import com.truckerload.presentation.utils.TabletCenteredContent
 import com.truckerload.presentation.utils.TabletFormMaxWidth
 import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.SmartImportBanner
 import com.truckerload.share.contentUri
 import com.truckerload.sync.LoadAlarmScheduleResult
 import kotlinx.coroutines.delay
@@ -284,6 +285,7 @@ fun AddLoadScreen(
                     .padding(horizontal = 24.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                SmartImportBanner()
                 AddLoadModeSelector(
                     selected = uiState.mode,
                     onSelect = viewModel::setMode,

@@ -46,6 +46,7 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.presentation.utils.buttonTap
 import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.SmartImportBanner
 import com.truckerload.share.ShareKeptFile
 import com.truckerload.share.contentUri
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
@@ -200,7 +201,9 @@ fun AddDieselScreen(
                 contentDescription = stringResource(R.string.screen_loading),
             )
             ScreenPhase.Error -> ScreenLoadError(onRetry = viewModel::retryEditLoad)
-            ScreenPhase.Empty, ScreenPhase.Content -> DieselEntryForm(
+            ScreenPhase.Empty, ScreenPhase.Content -> {
+                SmartImportBanner()
+                DieselEntryForm(
                 uiState = uiState,
                 duplicate = duplicate,
                 onOpenDate = {
@@ -214,7 +217,8 @@ fun AddDieselScreen(
                 onLocationChange = viewModel::setLocationText,
                 onImagePicked = viewModel::scanReceipt,
                 onSubmit = viewModel::openSaveDialog,
-            )
+                )
+            }
         }
     }
     }

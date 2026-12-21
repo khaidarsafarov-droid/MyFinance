@@ -36,6 +36,7 @@ import com.truckerload.presentation.components.CameraPermissionDeniedPanel
 import com.truckerload.presentation.components.SoftAppPageScaffold
 import com.truckerload.presentation.components.verticalContentScroll
 import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.SmartImportBanner
 import com.truckerload.share.contentUri
 import com.truckerload.utils.MaintenancePhotoStore
 import kotlinx.coroutines.Dispatchers
@@ -126,6 +127,7 @@ fun MaintenanceScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            SmartImportBanner()
             if (cameraDenied) {
                 CameraPermissionDeniedPanel(
                     onContinueWithoutPhoto = { cameraDenied = false },

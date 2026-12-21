@@ -10,6 +10,7 @@ import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
 import com.truckerload.domain.share.ShareImportDestination
 import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.SmartImportBanner
 import com.truckerload.share.contentUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -178,6 +179,7 @@ fun DieselJournalScreen(
         ) {
             item(contentType = "header") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SmartImportBanner()
                     JournalWeekSelectorRow(
                         weekNumber = ui.weekNumber,
                         weekLabel = ui.weekLabel,

@@ -55,6 +55,7 @@ import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.share.ShareHandoffEffect
+import com.truckerload.share.SmartImportBanner
 import com.truckerload.share.contentUri
 import com.truckerload.utils.FieldErrors
 import com.truckerload.utils.dateStringToUtcDatePickerMillis
@@ -173,6 +174,7 @@ fun AddPaycheckScreen(onSaved: () -> Unit, onBack: () -> Unit) {
         saveEnabled = !uiState.isSaving,
         errorMessage = uiState.error?.takeIf { !uiState.showSaveDialog },
     ) {
+        SmartImportBanner()
         BentoGlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp)) {
                 JournalWeekSelectorRow(
