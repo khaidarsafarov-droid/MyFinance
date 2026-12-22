@@ -5,8 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -113,10 +116,12 @@ private fun PlanChoices(yearly: PlanChoice, monthly: PlanChoice, selected: Premi
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) { cards(Modifier.fillMaxWidth()) }
     } else {
+        // Both plans take the taller card's height, top-aligned (GB-195).
         Row(
-            modifier = Modifier.fillMaxWidth().selectableGroup(),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) { cards(Modifier.weight(1f)) }
+            verticalAlignment = Alignment.Top,
+        ) { cards(Modifier.weight(1f).fillMaxHeight()) }
     }
 }
 
@@ -152,13 +157,23 @@ private fun PlanCard(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        if (selected) {
-            Icon(
-                AppIcons.CheckCircle,
-                contentDescription = null,
-                tint = brand.goldStart,
-                modifier = Modifier.size(20.dp).align(Alignment.End),
+        // The check sits on the title line, so picking a plan never pushes its text down (GB-195).
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(if (yearly) R.string.premium_plan_yearly else R.string.premium_plan_monthly),
+                color = brand.textPrimary,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
             )
+            if (selected) {
+                Icon(
+                    AppIcons.CheckCircle,
+                    contentDescription = null,
+                    tint = brand.goldStart,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
         PlanCardCopy(
             yearly = yearly,
@@ -174,12 +189,6 @@ private fun PlanCard(
 @Composable
 private fun PlanCardCopy(yearly: Boolean, priceRes: Int, price: String?, perMonth: String?, trial: String?) {
     val brand = LocalBrandPalette.current
-    Text(
-        text = stringResource(if (yearly) R.string.premium_plan_yearly else R.string.premium_plan_monthly),
-        color = brand.textPrimary,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-    )
     price?.let {
         Text(
             stringResource(priceRes, it),

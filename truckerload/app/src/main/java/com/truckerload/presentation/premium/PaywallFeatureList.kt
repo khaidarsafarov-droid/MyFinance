@@ -79,6 +79,26 @@ internal fun pricePillText(
     }
 }
 
+/**
+ * First-launch Premium offer: every paid tool, not only the Telegram bot (t740u).
+ * Same claims as the iOS onboarding Premium step.
+ */
+@Composable
+internal fun OnboardingPremiumFeatures(modifier: Modifier = Modifier) {
+    val lines = listOf(
+        AppIcons.Speed to R.string.paywall_short_rpm,
+        AppIcons.Flag to R.string.paywall_short_week,
+        AppIcons.PhotoCamera to R.string.paywall_short_photo,
+        AppIcons.DocumentScanner to R.string.paywall_short_scan,
+        AppIcons.Send to R.string.onboarding_premium_bullet_telegram,
+        AppIcons.Receipt to R.string.onboarding_premium_bullet_tax,
+        AppIcons.FileDownload to R.string.paywall_short_export,
+    )
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        lines.forEach { (icon, text) -> BulletRow(icon = icon, text = stringResource(text)) }
+    }
+}
+
 /** Short paywall. The locked tool's line is first: the week for Goal, export for Export. */
 @Composable
 internal fun PaywallBullets(feature: PremiumFeature?, modifier: Modifier = Modifier) {

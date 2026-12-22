@@ -1074,8 +1074,10 @@
     <string name="telegram_onboarding_save">Connect bot</string>
     <string name="telegram_onboarding_skip_hint">You can connect the bot later in Settings → Telegram bot. Requires Premium.</string>
     <string name="first_run_subtitle">Only for your reports on this phone. You can fill this in later.</string>
-    <string name="telegram_onboarding_premium_title">The bot is part of Premium</string>
-    <string name="telegram_onboarding_premium_body">The load journal is free. Telegram import needs TruckoRig Premium — subscribe now or later.</string>
+    <string name="telegram_onboarding_premium_title">Try TruckoRig Premium</string>
+    <string name="telegram_onboarding_premium_body">The load journal stays free. Premium unlocks these tools:</string>
+    <string name="onboarding_premium_bullet_telegram">Loads from your Telegram bot land in the journal.</string>
+    <string name="onboarding_premium_bullet_tax">Quarterly tax estimate and per diem from your loads.</string>
     <string name="telegram_onboarding_later">Later</string>
     <string name="settings_telegram_paste">Paste</string>
     <string name="telegram_onboarding_pair_title">Key saved. One last step</string>

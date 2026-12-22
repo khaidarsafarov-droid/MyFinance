@@ -741,7 +741,7 @@
     <string name="paywall_subhead_one_week">Testez-le sur 1 semaine complète de règlement.</string>
     <string name="paywall_subhead_days">Testez-le pendant %1$d jours.</string>
     <string name="paywall_subhead_paid">Le profit de la semaine, le plan du jour et les papiers que vous gardez.</string>
-    <string name="paywall_headline_short">Sachez chaque dollar qui vous reste.</string>
+    <string name="paywall_headline_short">Sachez exactement ce qui vous reste.</string>
     <string name="paywall_privacy_line">Votre journal reste sur ce téléphone.</string>
     <string name="paywall_short_rpm">Ajoutez un chargement et voyez $/mi tout de suite, avec l\'étiquette Good, OK ou Low.</string>
     <string name="paywall_short_week">Carte de la semaine, objectif hebdomadaire et plan du jour.</string>
@@ -1077,8 +1077,10 @@
     <string name="telegram_onboarding_save">Connecter le bot</string>
     <string name="telegram_onboarding_skip_hint">Vous pourrez connecter le bot plus tard dans Paramètres → Bot Telegram. Premium requis.</string>
     <string name="first_run_subtitle">Uniquement pour vos rapports sur ce téléphone. Modifiable plus tard.</string>
-    <string name="telegram_onboarding_premium_title">Le bot est inclus dans Premium</string>
-    <string name="telegram_onboarding_premium_body">Le journal des chargements est gratuit. L’import depuis Telegram nécessite TruckoRig Premium : abonnez-vous maintenant ou plus tard.</string>
+    <string name="telegram_onboarding_premium_title">Essayez TruckoRig Premium</string>
+    <string name="telegram_onboarding_premium_body">Le journal des chargements reste gratuit. Premium ouvre ces outils :</string>
+    <string name="onboarding_premium_bullet_telegram">Les chargements de votre bot Telegram arrivent dans le journal.</string>
+    <string name="onboarding_premium_bullet_tax">Estimation trimestrielle des impôts et per diem d’après vos chargements.</string>
     <string name="telegram_onboarding_later">Plus tard</string>
     <string name="settings_telegram_paste">Coller</string>
     <string name="telegram_onboarding_pair_title">Clé enregistrée. Plus qu’une étape</string>

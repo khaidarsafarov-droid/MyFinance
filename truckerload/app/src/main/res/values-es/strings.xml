@@ -1084,8 +1084,10 @@
     <string name="telegram_onboarding_save">Conectar bot</string>
     <string name="telegram_onboarding_skip_hint">Puedes conectar el bot después en Ajustes → Bot de Telegram. Requiere Premium.</string>
     <string name="first_run_subtitle">Solo para tus reportes en este teléfono. Puedes llenarlo después.</string>
-    <string name="telegram_onboarding_premium_title">El bot está incluido en Premium</string>
-    <string name="telegram_onboarding_premium_body">El diario de cargas es gratis. La importación desde Telegram requiere TruckoRig Premium: suscríbete ahora o más tarde.</string>
+    <string name="telegram_onboarding_premium_title">Prueba TruckoRig Premium</string>
+    <string name="telegram_onboarding_premium_body">El diario de cargas sigue gratis. Premium abre estas herramientas:</string>
+    <string name="onboarding_premium_bullet_telegram">Las cargas de tu bot de Telegram llegan al diario.</string>
+    <string name="onboarding_premium_bullet_tax">Estimación trimestral de impuestos y per diem según tus cargas.</string>
     <string name="telegram_onboarding_later">Más tarde</string>
     <string name="settings_telegram_paste">Pegar</string>
     <string name="telegram_onboarding_pair_title">Clave guardada. Falta un paso</string>
