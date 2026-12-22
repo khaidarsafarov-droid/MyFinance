@@ -22,7 +22,8 @@ class SettingsPremiumStateTest {
         assertEquals(SettingsPremiumPhase.ACTIVE, beforeLoad.phase)
         assertNull(beforeLoad.price)
         assertEquals(SettingsPremiumPhase.ACTIVE, withTrial.phase)
-        assertEquals("$2.99", withTrial.price)
+        // Active subscribers never see the catalog price: it may differ from what they are billed.
+        assertNull(withTrial.price)
     }
 
     @Test
@@ -46,6 +47,13 @@ class SettingsPremiumStateTest {
         val trial = SettingsPremiumState.hero(subscribed = false, offerLoaded = true, quote = freeMonth)
         assertEquals(SettingsPremiumPhase.FREE_MONTH, trial.phase)
         assertEquals("$2.99", trial.price)
+    }
+
+    @Test
+    fun hero_activeSubscriberOnLegacyPriceDoesNotShowTheNewCatalogPrice() {
+        val active = SettingsPremiumState.hero(subscribed = true, offerLoaded = true, quote = paid)
+        assertEquals(SettingsPremiumPhase.ACTIVE, active.phase)
+        assertNull(active.price)
     }
 
     @Test
