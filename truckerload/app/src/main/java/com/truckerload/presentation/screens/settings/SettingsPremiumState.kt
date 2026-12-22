@@ -57,7 +57,9 @@ object SettingsPremiumState {
     // price (for example $2.99 after the catalog moved to $4.99) would see the wrong amount,
     // so the active hero carries no price; the real renewal price is in Google Play's
     // "Manage subscription", which the hero's Manage button opens.
-    private fun activeHero(renews: Boolean) = SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, price = null, renews)
+    private fun activeHero(renews: Boolean): SettingsPremiumHeroModel {
+        return SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, price = null, renews)
+    }
 
     private fun inactiveHero(offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean) = run {
         val price = if (offerLoaded) priceText(quote) else null
