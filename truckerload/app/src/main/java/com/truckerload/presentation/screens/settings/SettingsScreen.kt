@@ -214,6 +214,20 @@ fun SettingsScreen(
                                     !exporting -> settingsViewModel.exportCsv()
                                 }
                             },
+                            pdfSubtitle = stringResource(
+                                if (exportState is SettingsViewModel.ExportState.Loading) {
+                                    R.string.exporting_loads
+                                } else {
+                                    R.string.settings_row_pdf_subtitle
+                                },
+                            ),
+                            onPdf = {
+                                val exporting = exportState is SettingsViewModel.ExportState.Loading
+                                when {
+                                    !premium.allows(PremiumFeature.EXPORT) -> paywallFor = PremiumFeature.EXPORT
+                                    !exporting -> settingsViewModel.exportPdf()
+                                }
+                            },
                             onLanguage = onOpenLanguage,
                             onUnits = onOpenUnits,
                             onWeek = { detail = SettingsDetail.WEEK },

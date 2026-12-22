@@ -29,21 +29,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.truckerload.domain.tax.AccountantExportSection
+import com.truckerload.utils.AccountantExportFormat
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.UiDimens
 
+@Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaxSendDataSheet(
     year: Int,
     exporting: Boolean,
     onDismiss: () -> Unit,
-    onSend: (Set<AccountantExportSection>) -> Unit,
+    onSend: (Set<AccountantExportSection>, AccountantExportFormat) -> Unit,
 ) {
     val tc = LocalTruckColors.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var format by remember { mutableStateOf(AccountantExportFormat.PDF) }
     var allTogether by remember { mutableStateOf(true) }
     var loads by remember { mutableStateOf(true) }
     var diesel by remember { mutableStateOf(true) }
@@ -100,6 +106,27 @@ fun TaxSendDataSheet(
                 color = tc.TextSecondary,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
+
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+            ) {
+                val options = listOf(
+                    AccountantExportFormat.PDF to stringResource(R.string.tax_send_format_pdf),
+                    AccountantExportFormat.EXCEL to stringResource(R.string.tax_send_format_excel),
+                )
+                options.forEachIndexed { index, (item, label) ->
+                    SegmentedButton(
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                        onClick = { if (!exporting) format = item },
+                        selected = format == item,
+                        enabled = !exporting,
+                    ) {
+                        Text(label)
+                    }
+                }
+            }
 
             Text(
                 text = stringResource(R.string.tax_send_what_label),
@@ -181,7 +208,7 @@ fun TaxSendDataSheet(
             )
 
             TlButton(
-                onClick = { onSend(selection) },
+                onClick = { onSend(selection, format) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = canSend && !exporting,
             ) {

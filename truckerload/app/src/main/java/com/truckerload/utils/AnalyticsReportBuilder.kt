@@ -60,15 +60,13 @@ data class NetExportLabels(
 enum class AnalyticsShareFormat {
     TEXT,
     CSV,
+    PDF,
 }
 
 /** Human-readable text and spreadsheet bodies for the My numbers share sheet. */
 object AnalyticsReportBuilder {
 
-    fun buildReadableText(
-        dashboard: AnalyticsDashboard,
-        labels: AnalyticsExportLabels,
-    ): String = buildString {
+    fun buildReadableText(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels): String = buildString {
         appendLine("${labels.appName} — ${labels.title}")
         appendLine(labels.periodLine)
         ownerLine(labels)?.let { appendLine(it) }
@@ -109,6 +107,10 @@ object AnalyticsReportBuilder {
         }
         appendLine()
 
+        appendReadableLists(dashboard, labels)
+    }
+
+    private fun StringBuilder.appendReadableLists(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels) {
         appendLine(labels.weeklySection)
         if (dashboard.weeks.isEmpty()) {
             appendLine(labels.empty)
@@ -147,10 +149,7 @@ object AnalyticsReportBuilder {
         }
     }
 
-    fun buildCsvContent(
-        dashboard: AnalyticsDashboard,
-        labels: AnalyticsExportLabels,
-    ): String = buildString {
+    fun buildCsvContent(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels): String = buildString {
         append('\uFEFF')
         appendLine("# ${labels.appName} — ${labels.title}")
         appendLine("# ${labels.periodLine}")
@@ -187,6 +186,10 @@ object AnalyticsReportBuilder {
         appendLine("${csv(labels.savings)},${money(f.dieselSavings)}")
         appendLine()
 
+        appendCsvLists(dashboard, labels)
+    }
+
+    private fun StringBuilder.appendCsvLists(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels) {
         appendLine(labels.weeklySection)
         appendLine(
             listOf(

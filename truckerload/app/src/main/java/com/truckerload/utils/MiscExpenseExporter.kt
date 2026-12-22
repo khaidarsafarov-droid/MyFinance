@@ -6,8 +6,12 @@ import androidx.core.content.FileProvider
 import com.truckerload.domain.finance.DateWindow
 import com.truckerload.domain.finance.ExpenseCsv
 import com.truckerload.domain.finance.ExpenseCsvRow
+import com.truckerload.domain.finance.ExpenseSummary
 import com.truckerload.domain.finance.PeriodKind
 import com.truckerload.domain.model.MiscExpense
+import com.truckerload.utils.pdf.MiscExpensePdfMapper
+import com.truckerload.utils.pdf.PdfBoxEngine
+import com.truckerload.utils.pdf.PdfShareFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -90,6 +94,23 @@ object MiscExpenseExporter {
             }
         }
         zip
+    }
+
+    @Suppress("LongParameterList")
+    suspend fun writePdfFile(
+        context: Context,
+        expenses: List<MiscExpense>,
+        summary: ExpenseSummary?,
+        loadRefs: Map<String, String>,
+        periodTitle: String,
+        kind: PeriodKind,
+        window: DateWindow,
+        today: LocalDate = LocalDate.now(),
+    ): File = withContext(Dispatchers.IO) {
+        val spec = MiscExpensePdfMapper.build(context, expenses, summary, loadRefs, periodTitle)
+        val bytes = PdfBoxEngine.render(context, spec)
+        val baseName = ExpenseCsv.fileName(kind, window, today).removeSuffix(".csv")
+        PdfShareFiles.writePreviewPdf(context, baseName, bytes)
     }
 
     fun shareFile(context: Context, file: File, mime: String) {

@@ -43,6 +43,8 @@ internal fun SettingsBody(
     onPrivacy: () -> Unit,
     modifier: Modifier = Modifier,
     onAbout: () -> Unit = {},
+    pdfSubtitle: String = "",
+    onPdf: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsSectionHeader(stringResource(R.string.settings_section_data))
@@ -59,6 +61,13 @@ internal fun SettingsBody(
                 subtitle = csvSubtitle,
                 mark = csvMark,
                 onClick = onCsv,
+            )
+            SettingsNavRow(
+                icon = AppIcons.Share,
+                title = stringResource(R.string.export_pdf),
+                subtitle = pdfSubtitle.ifBlank { stringResource(R.string.settings_row_pdf_subtitle) },
+                mark = csvMark,
+                onClick = onPdf,
             )
             AutoBackupSettingsRow()
         }

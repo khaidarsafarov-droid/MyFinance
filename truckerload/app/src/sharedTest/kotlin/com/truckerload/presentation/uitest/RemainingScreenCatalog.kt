@@ -134,8 +134,8 @@ object RemainingScreenCatalog {
                     year = 2026,
                     exporting = false,
                     onDismiss = { open = false },
-                    onSend = {
-                        sent = it
+                    onSend = { sections, _ ->
+                        sent = sections
                         open = false
                     },
                 )

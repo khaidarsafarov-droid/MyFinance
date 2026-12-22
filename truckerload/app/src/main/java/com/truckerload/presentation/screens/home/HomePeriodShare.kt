@@ -30,18 +30,22 @@ import com.truckerload.R
 import com.truckerload.domain.filter.LoadFilter
 import com.truckerload.domain.premium.PremiumFeature
 import com.truckerload.presentation.components.HomePeriodFilterDropdown
+import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.presentation.premium.PremiumPaywallOverlay
 import com.truckerload.presentation.premium.rememberPremiumAccess
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.utils.PeriodReportFormat
+import com.truckerload.utils.PeriodReportReady
 import com.truckerload.utils.PeriodReportShare
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import com.truckerload.presentation.components.TlTextButton as TextButton
 
 /**
  * One share icon. The dialog offers PDF or plain text, then the system share sheet
  * sends the period already selected on Home.
  */
+@Suppress("LongMethod")
 @Composable
 internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): () -> Unit {
     val viewModel: PeriodReportViewModel = hiltViewModel()
@@ -51,6 +55,7 @@ internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): ()
     val error by viewModel.error.collectAsStateWithLifecycle()
     val preparing by viewModel.preparing.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
+    var previewPdf by remember { mutableStateOf<PeriodReportReady?>(null) }
     var includeMaintenance by remember { mutableStateOf(true) }
     // Text summary is free; the PDF report is part of Premium export.
     val premium by rememberPremiumAccess().status.collectAsStateWithLifecycle()
@@ -63,11 +68,29 @@ internal fun rememberHomePeriodShare(state: HomeUiState, driverName: String): ()
     LaunchedEffect(ready) {
         val share = ready ?: return@LaunchedEffect
         open = false
-        runCatching { PeriodReportShare.share(context, share) }
-            .onFailure {
-                Toast.makeText(context, failedMessage, Toast.LENGTH_LONG).show()
-            }
+        if (share.mime == PeriodReportShare.MIME_PDF && share.file != null) {
+            previewPdf = share
+        } else {
+            runCatching { PeriodReportShare.share(context, share) }
+                .onFailure {
+                    Toast.makeText(context, failedMessage, Toast.LENGTH_LONG).show()
+                }
+        }
         viewModel.consumeShare()
+    }
+    previewPdf?.let { share ->
+        share.file?.let { file ->
+            PdfSharePreviewSheet(
+                request = PdfPreviewRequest(
+                    file = file,
+                    title = share.subject,
+                    subject = share.subject,
+                    body = share.body,
+                ),
+                onDismiss = { previewPdf = null },
+                onShare = { PeriodReportShare.share(context, share) },
+            )
+        }
     }
     LaunchedEffect(error) {
         val message = error ?: return@LaunchedEffect

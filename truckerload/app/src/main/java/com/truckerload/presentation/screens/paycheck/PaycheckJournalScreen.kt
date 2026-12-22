@@ -47,6 +47,7 @@ import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.EmptyStateButton
 import com.truckerload.presentation.components.EmptyStateSecondaryButton
+import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.SoftActionChip
@@ -59,7 +60,9 @@ import com.truckerload.presentation.theme.LocalOledDarkEnabled
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.SoftUiColors
 import com.truckerload.presentation.theme.rememberHeldScreenPhase
+import com.truckerload.utils.PaycheckExportShare
 import com.truckerload.utils.PaycheckSourceFiles
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -70,12 +73,12 @@ private const val UNDO_WINDOW_MS = 5_000L
 /** Opens a stored paycheck file by path and display name. */
 private typealias FileOpener = (path: String?, name: String?) -> Unit
 
+/** Adds a paycheck prefilled for the given ISO week and year. */
+private typealias AddForWeekAction = (weekNumber: Int, year: Int) -> Unit
+
+@Suppress("LongMethod")
 @Composable
-fun PaycheckJournalScreen(
-    onBack: () -> Unit,
-    onAdd: () -> Unit,
-    onAddForWeek: (weekNumber: Int, year: Int) -> Unit = { _, _ -> onAdd() },
-) {
+fun PaycheckJournalScreen(onBack: () -> Unit, onAdd: () -> Unit, onAddForWeek: AddForWeekAction = { _, _ -> onAdd() }) {
     val context = LocalContext.current
     val viewModel: PaycheckJournalViewModel = hiltViewModel()
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
@@ -95,6 +98,15 @@ fun PaycheckJournalScreen(
     JournalSheets(ui, viewModel, openFile)
 
     val periodTitle = paycheckPeriodTitle(ui.selection)
+    val paycheckTitle = stringResource(R.string.paycheck_title)
+    var previewPdf by remember { mutableStateOf<PdfPreviewRequest?>(null) }
+    previewPdf?.let { request ->
+        PdfSharePreviewSheet(
+            request = request,
+            onDismiss = { previewPdf = null },
+            onShare = { PaycheckExportShare.share(context, request.file, "application/pdf") },
+        )
+    }
     SoftAppPageScaffold(
         modifier = Modifier.fillMaxSize(),
         title = stringResource(R.string.paycheck_title),
@@ -114,7 +126,18 @@ fun PaycheckJournalScreen(
                 enabled = ui.rows.isNotEmpty(),
                 onCsv = { scope.launch { showExportError(exportCsv(context, viewModel.exportRows())) } },
                 onPdf = {
-                    scope.launch { showExportError(exportPdf(context, viewModel.exportRows(), periodTitle)) }
+                    scope.launch {
+                        val file = preparePdf(context, viewModel.exportRows(), periodTitle)
+                        if (file == null) {
+                            showExportError(false)
+                        } else {
+                            previewPdf = PdfPreviewRequest(
+                                file = file,
+                                title = paycheckTitle,
+                                subject = file.nameWithoutExtension,
+                            )
+                        }
+                    }
                 },
             )
         },

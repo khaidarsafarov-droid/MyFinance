@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -47,7 +48,9 @@ import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.BentoGlassTheme
 import com.truckerload.presentation.theme.FinanceCockpitColors
 import com.truckerload.presentation.theme.LocalTruckColors
+import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.utils.AccountantExportShare
+import com.truckerload.utils.pdf.PdfPreviewRequest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -64,12 +67,33 @@ fun TaxTrackerScreen(onBack: () -> Unit) {
     var showProfileSheet by remember { mutableStateOf(false) }
     var showPaymentSheet by remember { mutableStateOf(false) }
     var showPerDiemSheet by remember { mutableStateOf(false) }
+    var previewPdf by remember { mutableStateOf<PdfPreviewRequest?>(null) }
+    val resources = LocalResources.current
+    val taxSendTitle = stringResource(R.string.tax_send_title)
+    val taxChooserTitle = stringResource(R.string.tax_send_chooser_title)
 
     LaunchedEffect(uiState.shareReady) {
         val file = uiState.shareReady ?: return@LaunchedEffect
-        runCatching { AccountantExportShare.shareWorkbook(context, file) }
+        if (file.extension.equals("pdf", ignoreCase = true)) {
+            previewPdf = PdfPreviewRequest(
+                file = file,
+                title = taxSendTitle,
+                subject = file.nameWithoutExtension,
+                body = resources.getString(R.string.tax_send_share_body, file.name),
+                chooserTitle = taxChooserTitle,
+            )
+        } else {
+            runCatching { AccountantExportShare.shareWorkbook(context, file) }
+        }
         viewModel.consumeShareReady()
         showSendSheet = false
+    }
+    previewPdf?.let { request ->
+        PdfSharePreviewSheet(
+            request = request,
+            onDismiss = { previewPdf = null },
+            onShare = { AccountantExportShare.shareWorkbook(context, request.file) },
+        )
     }
 
     Scaffold(
