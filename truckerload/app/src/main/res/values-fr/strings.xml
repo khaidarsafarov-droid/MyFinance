@@ -1914,9 +1914,8 @@ Réponse en quelques secondes quand TruckoRig est ouvert. Quand l’app est ferm
     <string name="home_step_completed">Terminé</string>
     <string name="home_step_not_completed">Non terminé</string>
     <string name="home_welcome_title">Commencez votre journal de chargements</string>
-    <string name="home_welcome_body">Collez un trajet Amazon Relay ou ajoutez un chargement à la main pour suivre le tarif par mile et le net hebdomadaire.</string>
+    <string name="home_welcome_body">Ajoutez votre premier chargement pour suivre le tarif par mile et le net hebdomadaire.</string>
     <string name="home_welcome_add">+ Ajouter votre premier chargement</string>
-    <string name="home_welcome_paste">Coller depuis Amazon Relay</string>
     <string name="home_quick_scan">Scanner</string>
     <string name="home_filter_today">Aujourd\'hui</string>
     <string name="home_empty_today">Aucun chargement aujourd\'hui</string>

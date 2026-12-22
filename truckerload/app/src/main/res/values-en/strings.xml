@@ -1900,9 +1900,8 @@ Replies take a few seconds while TruckoRig is open. When the app is closed, back
     <string name="home_step_completed">Completed</string>
     <string name="home_step_not_completed">Not completed</string>
     <string name="home_welcome_title">Start your load journal</string>
-    <string name="home_welcome_body">Paste an Amazon Relay trip or add a load by hand to track rate per mile and weekly net.</string>
+    <string name="home_welcome_body">Add your first load to track rate per mile and weekly net.</string>
     <string name="home_welcome_add">+ Add your first load</string>
-    <string name="home_welcome_paste">Paste from Amazon Relay</string>
     <string name="home_quick_scan">Scan</string>
     <string name="home_filter_today">Today</string>
     <string name="home_empty_today">No loads today</string>
