@@ -48,12 +48,17 @@ enum class SettingsPremiumGroup {
 
 object SettingsPremiumState {
     fun hero(subscribed: Boolean, offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean = true) = when {
-        subscribed -> activeHero(quote, renews)
+        subscribed -> activeHero(renews)
         else -> inactiveHero(offerLoaded, quote, renews)
     }
 
-    private fun activeHero(quote: PremiumOfferQuote?, renews: Boolean) =
-        SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, priceText(quote), renews)
+    // Play Billing's on-device Purchase does not say what an existing subscriber is billed,
+    // and the catalog quote is only the price for new buyers. A subscriber kept on an older
+    // price (for example $2.99 after the catalog moved to $4.99) would see the wrong amount,
+    // so the active hero carries no price; the real renewal price is in Google Play's
+    // "Manage subscription", which the hero's Manage button opens.
+    private fun activeHero(renews: Boolean) =
+        SettingsPremiumHeroModel(SettingsPremiumPhase.ACTIVE, price = null, renews)
 
     private fun inactiveHero(offerLoaded: Boolean, quote: PremiumOfferQuote?, renews: Boolean) = run {
         val price = if (offerLoaded) priceText(quote) else null

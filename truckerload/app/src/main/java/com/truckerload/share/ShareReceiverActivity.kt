@@ -69,6 +69,8 @@ class ShareReceiverActivity : AppCompatActivity() {
     private var pickerFiles: List<ShareKeptFile> = emptyList()
     private var deliveryKey: String? = null
     private var importJob: Job? = null
+    private var autoFillRunning = false
+    private var resumeCheckRunning = false
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLocale.wrap(base))
@@ -273,6 +275,7 @@ class ShareReceiverActivity : AppCompatActivity() {
     }
 
     private fun showPreview(files: List<ShareKeptFile>, verdict: SmartFileVerdict, pageCount: Int) {
+        val generation = ++previewGeneration
         if (files.isEmpty()) {
             show(ShareReceiverMessage.UNREADABLE)
             return
@@ -284,12 +287,29 @@ class ShareReceiverActivity : AppCompatActivity() {
         pickerVisible = false
         checking = false
         message = null
-        remainingFree = quotaLabel()
+        remainingFree = null
+        // The billing cache opens off the main thread; read Premium only after it is loaded,
+        // otherwise a paying driver briefly sees the free-import counter.
+        lifecycleScope.launch {
+            val remaining = quotaLabel()
+            if (generation == previewGeneration && previewVisible) remainingFree = remaining
+        }
         deliveryKey?.let { key -> ShareOnceStore(this).savePicker(key, files, verdict.shareType) }
     }
 
-    private fun quotaLabel(): Int? {
-        val premium = PremiumAccess.get(this).status.value.unlocked
+    /** Bumped on every new preview so a late quota read cannot overwrite a newer preview. */
+    private var previewGeneration = 0
+
+    /**
+     * Premium after the cached Play answer is loaded. On the main thread
+     * [PremiumAccess.status] still says "locked" until the cache opens, so wait off the main
+     * thread, the same way CameraViewModel reads the proof-stamp entitlement.
+     */
+    private suspend fun premiumUnlocked(): Boolean =
+        withContext(Dispatchers.IO) { PremiumAccess.get(applicationContext).isUnlocked() }
+
+    private suspend fun quotaLabel(): Int? {
+        val premium = premiumUnlocked()
         val month = SmartFileQuota.monthKey(System.currentTimeMillis())
         return if (premium) {
             null
@@ -300,40 +320,60 @@ class ShareReceiverActivity : AppCompatActivity() {
 
     private fun onAutoFill() {
         val verdict = previewVerdict ?: return
-        val premium = PremiumAccess.get(this).status.value.unlocked
-        val store = PrefsSmartFileQuotaStore(this)
-        val month = SmartFileQuota.monthKey(System.currentTimeMillis())
-        when {
-            !SmartFileQuota.canAutoFill(store.used(month), premium) -> {
-                SharePendingStore(this).save(previewFiles, verdict, autoFillArmed = true)
-                paywallVisible = true
-            }
+        // Ignore a second tap while the first one still waits for the billing cache.
+        if (autoFillRunning) return
+        autoFillRunning = true
+        val generation = previewGeneration
+        lifecycleScope.launch {
+            try {
+                val premium = premiumUnlocked()
+                if (generation != previewGeneration || previewVerdict !== verdict) return@launch
+                val store = PrefsSmartFileQuotaStore(this@ShareReceiverActivity)
+                val month = SmartFileQuota.monthKey(System.currentTimeMillis())
+                val used = withContext(Dispatchers.IO) { store.used(month) }
+                when {
+                    !SmartFileQuota.canAutoFill(used, premium) -> {
+                        SharePendingStore(this@ShareReceiverActivity).save(previewFiles, verdict, autoFillArmed = true)
+                        paywallVisible = true
+                    }
 
-            else -> {
-                if (!premium) store.increment(month)
-                remainingFree = quotaLabel()
-                if (verdict.needsPicker) openPickerFromPreview() else handoff(verdict.shareType)
+                    else -> {
+                        if (!premium) withContext(Dispatchers.IO) { store.increment(month) }
+                        remainingFree = quotaLabel()
+                        if (verdict.needsPicker) openPickerFromPreview() else handoff(verdict.shareType)
+                    }
+                }
+            } finally {
+                autoFillRunning = false
             }
         }
     }
 
     private fun onPaywallClosed() {
         paywallVisible = false
-        val premium = PremiumAccess.get(this).status.value.unlocked
-        if (premium) {
-            resumeArmedAutoFill()
+        lifecycleScope.launch {
+            if (premiumUnlocked()) resumeArmedAutoFill()
         }
     }
 
     private fun resumePendingIfPremium() {
         val pending = SharePendingStore(this).load()
-        val ready = pending != null &&
-            pending.autoFillArmed &&
-            PremiumAccess.get(this).status.value.unlocked
-        if (ready) {
-            previewFiles = pending!!.files
-            previewVerdict = pending.verdict
-            resumeArmedAutoFill()
+        if (pending == null || !pending.autoFillArmed) return
+        // onCreate and onResume can both land here before the billing cache is loaded.
+        if (resumeCheckRunning) return
+        resumeCheckRunning = true
+        lifecycleScope.launch {
+            try {
+                if (!premiumUnlocked()) return@launch
+                // Re-read after the wait: the armed auto-fill may already have been resumed or cancelled.
+                val latest = SharePendingStore(this@ShareReceiverActivity).load() ?: return@launch
+                if (!latest.autoFillArmed) return@launch
+                previewFiles = latest.files
+                previewVerdict = latest.verdict
+                resumeArmedAutoFill()
+            } finally {
+                resumeCheckRunning = false
+            }
         }
     }
 
