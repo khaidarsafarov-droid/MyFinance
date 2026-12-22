@@ -7,14 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -22,9 +19,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -44,10 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
@@ -61,14 +52,12 @@ import com.truckerload.presentation.components.LocalJournalSplitList
 import com.truckerload.presentation.components.OneUiLargeTitleHeader
 import com.truckerload.presentation.components.StatsCardSkeleton
 import com.truckerload.presentation.components.rememberLoadCards
-import com.truckerload.presentation.icons.AppIcons
 import com.truckerload.presentation.motion.rememberEntranceWindow
 import com.truckerload.presentation.motion.searchResultsReveal
 import com.truckerload.presentation.motion.staggeredEntrance
 import com.truckerload.presentation.theme.BentoGlassScreenBackground
 import com.truckerload.presentation.theme.LocalReduceMotion
 import com.truckerload.presentation.theme.LocalTruckColors
-import com.truckerload.presentation.theme.UiDimens
 import com.truckerload.presentation.utils.adaptiveLoadColumns
 import com.truckerload.utils.AppTime
 import java.util.Calendar
@@ -462,65 +451,6 @@ internal fun HomeScreenContent(
                 modifier = Modifier.align(Alignment.TopCenter),
             )
         }
-    }
-}
-
-/** Compact one-row top bar (56 dp): [menu] TruckoRig + lock ... [search] [share]. */
-@Composable
-@Suppress("UnusedParameter")
-internal fun HomeScreenTopBar(
-    welcomeName: String = "",
-    weekLabel: String = "",
-    filter: LoadFilter = LoadFilter.THIS_WEEK,
-    openDrawer: () -> Unit,
-    onSearchToggle: () -> Unit,
-    onOpenPrivacy: () -> Unit = {},
-    onShare: () -> Unit = {},
-    onAvatar: () -> Unit = {},
-) {
-    val tc = LocalTruckColors.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(start = 4.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = openDrawer) {
-            Icon(
-                AppIcons.Menu,
-                contentDescription = stringResource(R.string.common_menu),
-                tint = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        Text(
-            text = stringResource(R.string.home_brand_title),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() },
-        )
-        IconButton(onClick = onOpenPrivacy) {
-            Icon(
-                AppIcons.Lock,
-                contentDescription = stringResource(R.string.privacy_badge_device_only),
-                tint = tc.AccentPrimary,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-        Spacer(Modifier.weight(1f))
-        IconButton(
-            onClick = onSearchToggle,
-            modifier = Modifier.size(UiDimens.ToolbarTouchTarget),
-        ) {
-            Icon(
-                AppIcons.Search,
-                contentDescription = stringResource(R.string.home_cd_search),
-                tint = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        HomePeriodShareButton(onClick = onShare)
     }
 }
 
