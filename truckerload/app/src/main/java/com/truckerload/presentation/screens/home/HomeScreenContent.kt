@@ -267,7 +267,7 @@ internal fun HomeScreenContent(
 
                 if (totalLoadCount == 0) {
                     item(key = "welcome", contentType = "welcome") {
-                        HomeWelcomeCard(onAddLoad = onAddLoad, onPasteRelay = onAddLoad)
+                        HomeWelcomeCard(onAddLoad = onAddLoad)
                     }
                 }
 

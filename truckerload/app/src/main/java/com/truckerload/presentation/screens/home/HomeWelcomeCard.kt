@@ -19,11 +19,10 @@ import com.truckerload.presentation.theme.BentoGlassCard
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.utils.adaptiveHorizontalPadding
 import com.truckerload.presentation.components.TlButton as Button
-import com.truckerload.presentation.components.TlOutlinedButton as OutlinedButton
 
 /** Shown instead of the empty "$0" summary while the journal has no loads at all. */
 @Composable
-internal fun HomeWelcomeCard(onAddLoad: () -> Unit, onPasteRelay: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HomeWelcomeCard(onAddLoad: () -> Unit, modifier: Modifier = Modifier) {
     val tc = LocalTruckColors.current
     BentoGlassCard(
         modifier = modifier
@@ -52,14 +51,6 @@ internal fun HomeWelcomeCard(onAddLoad: () -> Unit, onPasteRelay: () -> Unit, mo
                     .heightIn(min = 48.dp),
             ) {
                 Text(stringResource(R.string.home_welcome_add))
-            }
-            OutlinedButton(
-                onClick = onPasteRelay,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(R.string.home_welcome_paste))
             }
         }
     }
