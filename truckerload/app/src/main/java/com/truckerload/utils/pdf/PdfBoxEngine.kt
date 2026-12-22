@@ -98,8 +98,7 @@ object PdfBoxEngine {
         return out.toString().replace(Regex(" {2,}"), " ").trim()
     }
 
-    private fun isPrintableBmp(cp: Int): Boolean =
-        cp in 0x20..0xFFFF && cp != 0xFE0F && cp != 0xFE0E && cp != 0x200D
+    private fun isPrintableBmp(cp: Int): Boolean = cp in 0x20..0xFFFF && cp != 0xFE0F && cp != 0xFE0E && cp != 0x200D
 
     private fun canEncode(font: PDFont, text: String): Boolean = runCatching {
         font.encode(text)
@@ -294,12 +293,7 @@ object PdfBoxEngine {
         c.y -= 10f
     }
 
-    private fun drawTableHeader(
-        c: PdfCanvas,
-        headers: List<String>,
-        colWidths: List<Float>,
-        alignments: List<PdfAlign>,
-    ) {
+    private fun drawTableHeader(c: PdfCanvas, headers: List<String>, colWidths: List<Float>, aligns: List<PdfAlign>) {
         val wrapped = headers.mapIndexed { col, header ->
             val w = (colWidths.getOrElse(col) { 60f } - CELL_PAD_X * 2f).coerceAtLeast(10f)
             wrapText(header, c.bold, 8f, w)
@@ -313,7 +307,7 @@ object PdfBoxEngine {
         var x = MARGIN_X
         wrapped.forEachIndexed { col, lines ->
             val w = colWidths.getOrElse(col) { 60f }
-            val align = alignments.getOrElse(col) { PdfAlign.LEFT }
+            val align = aligns.getOrElse(col) { PdfAlign.LEFT }
             lines.forEachIndexed { lineIdx, line ->
                 val baseline = topY - CELL_PAD_Y - 7.5f - lineIdx * 10.5f
                 val box = TextBox(x + CELL_PAD_X, w - CELL_PAD_X * 2f, baseline, align)
@@ -369,11 +363,7 @@ object PdfBoxEngine {
     private data class TextBox(val x: Float, val width: Float, val baselineY: Float, val align: PdfAlign)
     private data class PdfRect(val x: Float, val bottomY: Float, val width: Float, val height: Float)
 
-    private class PdfCanvas(
-        private val doc: PDDocument,
-        val regular: PDFont,
-        val bold: PDFont,
-    ) {
+    private class PdfCanvas(private val doc: PDDocument, val regular: PDFont, val bold: PDFont) {
         var y: Float = PAGE_H - MARGIN_TOP
         private var stream: PDPageContentStream? = null
 

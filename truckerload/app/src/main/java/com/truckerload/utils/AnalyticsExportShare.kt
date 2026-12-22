@@ -54,12 +54,7 @@ object AnalyticsExportShare {
         File(dir, name).apply { writeText(body, Charsets.UTF_8) }
     }
 
-    fun shareReport(
-        context: Context,
-        file: File,
-        format: AnalyticsShareFormat,
-        caption: String,
-    ) {
+    fun shareReport(context: Context, file: File, format: AnalyticsShareFormat, caption: String) {
         if (!file.exists()) return
         val uri = FileProvider.getUriForFile(
             context,

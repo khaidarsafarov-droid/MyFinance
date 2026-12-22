@@ -22,11 +22,9 @@ object AllLoadsPdfMapper {
     private const val DASH = "—"
     private val dateFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US)
 
-    fun build(
-        context: Context,
-        loads: List<Load>,
-        generatedDate: String = LocalDate.now().format(dateFmt),
-    ): PdfReportSpec {
+    private fun today(): String = LocalDate.now().format(dateFmt)
+
+    fun build(context: Context, loads: List<Load>, generatedDate: String = today()): PdfReportSpec {
         val metrics = loads
             .sortedByDescending { it.date.ifBlank { "0000-00-00" } }
             .map { it.withRouteMetrics() }
@@ -54,11 +52,7 @@ object AllLoadsPdfMapper {
         )
     }
 
-    private fun loadsTable(
-        context: Context,
-        metrics: List<Load>,
-        distHeader: String,
-    ): PdfSection.Table {
+    private fun loadsTable(context: Context, metrics: List<Load>, distHeader: String): PdfSection.Table {
         val rows = metrics.map { m ->
             val miles = LoadExportMath.drivenMiles(m)
             val displayDist = MeasurementUnits.displayDistance(miles)

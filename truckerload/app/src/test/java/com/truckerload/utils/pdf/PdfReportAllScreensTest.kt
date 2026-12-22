@@ -304,11 +304,7 @@ class PdfReportAllScreensTest {
         assertTrue("Expected %PDF- header, got $header", header == "%PDF-")
     }
 
-    private fun sampleLoad(
-        id: String = "load-1",
-        tripId: String = "TRIP-100",
-        rateCents: Long = 240_000L,
-    ): Load = Load(
+    private fun sampleLoad(id: String = "load-1", tripId: String = "TRIP-100", rateCents: Long = 240_000L): Load = Load(
         id = id,
         tripId = tripId,
         date = "2026-12-10",

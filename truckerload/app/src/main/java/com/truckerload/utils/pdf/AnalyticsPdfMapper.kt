@@ -6,6 +6,7 @@ import com.truckerload.data.repository.AnalyticsDashboard
 import com.truckerload.domain.units.MeasurementUnits
 import com.truckerload.presentation.utils.MoneyFormat
 import com.truckerload.utils.AnalyticsExportLabels
+import com.truckerload.utils.pdf.PdfSection.Table
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -55,10 +56,7 @@ object AnalyticsPdfMapper {
         )
     }
 
-    private fun summarySection(
-        dashboard: AnalyticsDashboard,
-        labels: AnalyticsExportLabels,
-    ): PdfSection.KeyValue {
+    private fun summarySection(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels): PdfSection.KeyValue {
         val s = dashboard.summary
         val rows = buildList {
             add(PdfMetaRow(labels.avgPerLoad, MoneyFormat.formatCurrency(s.avgGrossPerLoad)))
@@ -69,10 +67,7 @@ object AnalyticsPdfMapper {
         return PdfSection.KeyValue(title = labels.summarySection, rows = rows)
     }
 
-    private fun netSection(
-        dashboard: AnalyticsDashboard,
-        labels: AnalyticsExportLabels,
-    ): PdfSection.KeyValue? {
+    private fun netSection(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels): PdfSection.KeyValue? {
         val t = dashboard.net ?: return null
         val k = dashboard.kpis
         val n = labels.netLabels
@@ -100,10 +95,7 @@ object AnalyticsPdfMapper {
         return PdfSection.KeyValue(title = labels.netSection.ifBlank { n.net }, rows = rows)
     }
 
-    private fun financeSection(
-        dashboard: AnalyticsDashboard,
-        labels: AnalyticsExportLabels,
-    ): PdfSection.KeyValue {
+    private fun financeSection(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels): PdfSection.KeyValue {
         val f = dashboard.finance
         val rows = buildList {
             add(PdfMetaRow(labels.paycheck, MoneyFormat.formatCurrency(f.paycheckTotal)))
@@ -122,10 +114,7 @@ object AnalyticsPdfMapper {
         return PdfSection.KeyValue(title = labels.financeSection, rows = rows)
     }
 
-    private fun weeklyTable(
-        dashboard: AnalyticsDashboard,
-        labels: AnalyticsExportLabels,
-    ): PdfSection.Table = PdfSection.Table(
+    private fun weeklyTable(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels): Table = Table(
         title = labels.weeklySection,
         headers = listOf(
             labels.weekColumn,
@@ -148,10 +137,7 @@ object AnalyticsPdfMapper {
         emptyText = labels.empty,
     )
 
-    private fun routesTable(
-        dashboard: AnalyticsDashboard,
-        labels: AnalyticsExportLabels,
-    ): PdfSection.Table = PdfSection.Table(
+    private fun routesTable(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels): Table = Table(
         title = labels.routesSection,
         headers = listOf(
             labels.routeColumn,
@@ -174,10 +160,7 @@ object AnalyticsPdfMapper {
         emptyText = labels.empty,
     )
 
-    private fun dailyTable(
-        dashboard: AnalyticsDashboard,
-        labels: AnalyticsExportLabels,
-    ): PdfSection.Table = PdfSection.Table(
+    private fun dailyTable(dashboard: AnalyticsDashboard, labels: AnalyticsExportLabels): Table = Table(
         title = labels.dailySection,
         headers = listOf(labels.dayColumn, labels.amountColumn, labels.loadsColumn),
         weights = listOf(2.0f, 2.0f, 1.2f),

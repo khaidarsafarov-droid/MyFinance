@@ -62,11 +62,7 @@ object MiscExpensePdfMapper {
         )
     }
 
-    private fun expensesTable(
-        context: Context,
-        rows: List<MiscExpense>,
-        loadRefs: Map<String, String>,
-    ): PdfSection.Table {
+    private fun expensesTable(context: Context, rows: List<MiscExpense>, refs: Map<String, String>): PdfSection.Table {
         val sorted = rows.sortedWith(compareByDescending<MiscExpense> { it.date }.thenByDescending { it.createdAt })
         return PdfSection.Table(
             title = context.getString(R.string.misc_expense_title),
@@ -93,7 +89,7 @@ object MiscExpensePdfMapper {
                     categoryLabel(context, item.category),
                     MoneyFormat.formatCurrency(item.amount, 2),
                     statusLabel(context, item.reimbStatus),
-                    item.loadId?.let { loadRefs[it] }?.takeIf { it.isNotBlank() } ?: DASH,
+                    item.loadId?.let { refs[it] }?.takeIf { it.isNotBlank() } ?: DASH,
                     item.description.trim().ifBlank { DASH },
                 )
             },

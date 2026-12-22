@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
 import com.truckerload.R
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDateTime
@@ -23,12 +23,9 @@ object PdfShareFiles {
     private const val PREVIEW_SUBDIR = "exports/pdf_preview"
     private const val STALE_AGE_MS = 3_600_000L
     private val stamp: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm", Locale.US)
+    private val unsafeSlugChars = Regex("[^A-Za-z0-9_-]+")
 
-    suspend fun writePreviewPdf(
-        context: Context,
-        fileBaseName: String,
-        bytes: ByteArray,
-    ): File = withContext(Dispatchers.IO) {
+    suspend fun writePreviewPdf(context: Context, fileBaseName: String, bytes: ByteArray): File = withContext(IO) {
         val dir = File(context.cacheDir, PREVIEW_SUBDIR).apply { mkdirs() }
         cleanStale(dir)
         val safeBase = slug(fileBaseName)
@@ -74,6 +71,5 @@ object PdfShareFiles {
         }
     }
 
-    private fun slug(raw: String): String =
-        raw.replace(Regex("[^A-Za-z0-9_-]+"), "_").trim('_').ifBlank { "TruckoRig_Report" }
+    private fun slug(raw: String): String = raw.replace(unsafeSlugChars, "_").trim('_').ifBlank { "TruckoRig_Report" }
 }

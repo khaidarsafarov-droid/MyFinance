@@ -66,11 +66,7 @@ import kotlin.math.max
  * Uses a single Mutex-synchronized [PdfRenderer] closed via [DisposableEffect] to avoid OOMs.
  */
 @Composable
-fun PdfSharePreviewSheet(
-    request: PdfPreviewRequest,
-    onDismiss: () -> Unit,
-    onShare: (() -> Unit)? = null,
-) {
+fun PdfSharePreviewSheet(request: PdfPreviewRequest, onDismiss: () -> Unit, onShare: (() -> Unit)? = null) {
     val context = LocalContext.current
     val tc = LocalTruckColors.current
     val failedMessage = stringResource(R.string.pdf_preview_share_failed)
@@ -129,11 +125,7 @@ fun PdfSharePreviewSheet(
 }
 
 @Composable
-private fun PreviewTopBar(
-    title: String,
-    pageCount: Int,
-    onDismiss: () -> Unit,
-) {
+private fun PreviewTopBar(title: String, pageCount: Int, onDismiss: () -> Unit) {
     val tc = LocalTruckColors.current
     Surface(
         color = tc.CardBackground,
@@ -182,10 +174,7 @@ private fun PreviewTopBar(
 }
 
 @Composable
-private fun PreviewPagesBody(
-    session: PdfRenderSession?,
-    modifier: Modifier = Modifier,
-) {
+private fun PreviewPagesBody(session: PdfRenderSession?, modifier: Modifier = Modifier) {
     val tc = LocalTruckColors.current
     if (session == null || session.pageCount <= 0) {
         Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -214,11 +203,7 @@ private fun PreviewPagesBody(
 }
 
 @Composable
-private fun PreviewPageCard(
-    session: PdfRenderSession,
-    pageIndex: Int,
-    totalPages: Int,
-) {
+private fun PreviewPageCard(session: PdfRenderSession, pageIndex: Int, totalPages: Int) {
     val tc = LocalTruckColors.current
     val bitmap by produceState<Bitmap?>(initialValue = null, session, pageIndex) {
         value = withContext(Dispatchers.IO) { session.renderPage(pageIndex) }
@@ -265,10 +250,7 @@ private fun PreviewPageCard(
 }
 
 @Composable
-private fun PreviewBottomBar(
-    enabled: Boolean,
-    onShare: () -> Unit,
-) {
+private fun PreviewBottomBar(enabled: Boolean, onShare: () -> Unit) {
     val tc = LocalTruckColors.current
     Surface(
         color = tc.CardBackground,
@@ -297,12 +279,10 @@ private fun PreviewBottomBar(
     }
 }
 
-private class PdfRenderSession(
-    private val descriptor: ParcelFileDescriptor,
-    private val renderer: PdfRenderer,
-) {
+private class PdfRenderSession(private val descriptor: ParcelFileDescriptor, private val renderer: PdfRenderer) {
     val pageCount: Int = renderer.pageCount
     private val mutex = Mutex()
+
     @Volatile
     private var closed = false
 

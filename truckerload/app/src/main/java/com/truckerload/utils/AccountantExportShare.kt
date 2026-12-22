@@ -7,16 +7,17 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.content.FileProvider
 import com.truckerload.R
-import com.truckerload.domain.tax.AccountantExportSection
+import com.truckerload.utils.AccountantWorkbookBuilder.Input
 import com.truckerload.utils.pdf.PdfBoxEngine
 import com.truckerload.utils.pdf.PdfShareFiles
 import com.truckerload.utils.pdf.TaxAccountantPdfMapper
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.truckerload.domain.tax.AccountantExportSection as Section
 
 enum class AccountantExportFormat {
     EXCEL,
@@ -32,11 +33,7 @@ object AccountantExportShare {
     /** Office Open XML workbook (.xlsx): Excel, Google Sheets, Numbers. */
     const val MIME_EXCEL = XlsxWriter.MIME
 
-    suspend fun writeWorkbook(
-        context: Context,
-        input: AccountantWorkbookBuilder.Input,
-        sections: Set<AccountantExportSection>,
-    ): File = withContext(Dispatchers.IO) {
+    suspend fun writeWorkbook(context: Context, input: Input, sections: Set<Section>): File = withContext(IO) {
         val localized = AccountantWorkbookLabels.apply(context, input)
         val bytes = AccountantWorkbookBuilder.buildXlsx(localized, sections)
         val label = AccountantWorkbookBuilder.fileLabel(sections)
@@ -47,11 +44,7 @@ object AccountantExportShare {
         File(dir, name).apply { writeBytes(bytes) }
     }
 
-    suspend fun writePdf(
-        context: Context,
-        input: AccountantWorkbookBuilder.Input,
-        sections: Set<AccountantExportSection>,
-    ): File = withContext(Dispatchers.IO) {
+    suspend fun writePdf(context: Context, input: Input, sections: Set<Section>): File = withContext(IO) {
         val spec = TaxAccountantPdfMapper.build(context, input, sections)
         val bytes = PdfBoxEngine.render(context, spec)
         val label = AccountantWorkbookBuilder.fileLabel(sections)

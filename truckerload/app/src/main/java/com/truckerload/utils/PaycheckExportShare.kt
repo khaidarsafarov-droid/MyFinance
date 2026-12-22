@@ -12,7 +12,7 @@ import com.truckerload.domain.paycheck.PaycheckCsv
 import com.truckerload.utils.pdf.PaycheckPdfMapper
 import com.truckerload.utils.pdf.PdfBoxEngine
 import com.truckerload.utils.pdf.PdfShareFiles
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
@@ -27,15 +27,11 @@ object PaycheckExportShare {
 
     suspend fun writeCsv(context: Context, rows: List<Paycheck>): File {
         val csv = PaycheckCsv.build(rows)
-        return withContext(Dispatchers.IO) { exportFile(context, "csv").apply { writeText(csv, Charsets.UTF_8) } }
+        return withContext(IO) { exportFile(context, "csv").apply { writeText(csv, Charsets.UTF_8) } }
     }
 
     /** Builds a formatted US Letter Midnight & Gold paycheck PDF via [PdfBoxEngine]. */
-    suspend fun writeReportPdf(
-        context: Context,
-        rows: List<Paycheck>,
-        periodTitle: String,
-    ): File = withContext(Dispatchers.IO) {
+    suspend fun writeReportPdf(context: Context, rows: List<Paycheck>, periodTitle: String): File = withContext(IO) {
         val spec = PaycheckPdfMapper.build(context, rows, periodTitle)
         val bytes = PdfBoxEngine.render(context, spec)
         PdfShareFiles.writePreviewPdf(
@@ -46,7 +42,7 @@ object PaycheckExportShare {
     }
 
     /** Legacy one-column text PDF kept for compatibility. */
-    suspend fun writePdf(context: Context, title: String, lines: List<String>): File = withContext(Dispatchers.IO) {
+    suspend fun writePdf(context: Context, title: String, lines: List<String>): File = withContext(IO) {
         val file = exportFile(context, "pdf")
         val document = PdfDocument()
         try {

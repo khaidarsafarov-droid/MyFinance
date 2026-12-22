@@ -47,6 +47,7 @@ import com.truckerload.presentation.ScreenPhase
 import com.truckerload.presentation.components.EmptyState
 import com.truckerload.presentation.components.EmptyStateButton
 import com.truckerload.presentation.components.EmptyStateSecondaryButton
+import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.presentation.components.ScreenLoadError
 import com.truckerload.presentation.components.ScreenLoading
 import com.truckerload.presentation.components.SoftActionChip
@@ -59,7 +60,6 @@ import com.truckerload.presentation.theme.LocalOledDarkEnabled
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.theme.SoftUiColors
 import com.truckerload.presentation.theme.rememberHeldScreenPhase
-import com.truckerload.presentation.components.PdfSharePreviewSheet
 import com.truckerload.utils.PaycheckExportShare
 import com.truckerload.utils.PaycheckSourceFiles
 import com.truckerload.utils.pdf.PdfPreviewRequest
@@ -73,13 +73,12 @@ private const val UNDO_WINDOW_MS = 5_000L
 /** Opens a stored paycheck file by path and display name. */
 private typealias FileOpener = (path: String?, name: String?) -> Unit
 
+/** Adds a paycheck prefilled for the given ISO week and year. */
+private typealias AddForWeekAction = (weekNumber: Int, year: Int) -> Unit
+
 @Suppress("LongMethod")
 @Composable
-fun PaycheckJournalScreen(
-    onBack: () -> Unit,
-    onAdd: () -> Unit,
-    onAddForWeek: (weekNumber: Int, year: Int) -> Unit = { _, _ -> onAdd() },
-) {
+fun PaycheckJournalScreen(onBack: () -> Unit, onAdd: () -> Unit, onAddForWeek: AddForWeekAction = { _, _ -> onAdd() }) {
     val context = LocalContext.current
     val viewModel: PaycheckJournalViewModel = hiltViewModel()
     val ui by viewModel.uiState.collectAsStateWithLifecycle()

@@ -18,11 +18,9 @@ object LoadDetailPdfMapper {
     private const val DASH = "—"
     private val dateFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US)
 
-    fun build(
-        context: Context,
-        rawLoad: Load,
-        generatedDate: String = LocalDate.now().format(dateFmt),
-    ): PdfReportSpec {
+    private fun today(): String = LocalDate.now().format(dateFmt)
+
+    fun build(context: Context, rawLoad: Load, generatedDate: String = today()): PdfReportSpec {
         val load = rawLoad.withRouteMetrics()
         val drivenMiles = LoadExportMath.drivenMiles(load)
         val rpm = LoadExportMath.ratePerMile(load, drivenMiles)
@@ -60,13 +58,8 @@ object LoadDetailPdfMapper {
         )
     }
 
-    private fun detailRows(
-        context: Context,
-        load: Load,
-        tripLabel: String,
-        route: String,
-    ): List<PdfMetaRow> = buildList {
-        add(PdfMetaRow(context.getString(R.string.pdf_col_trip_id), tripLabel))
+    private fun detailRows(context: Context, load: Load, trip: String, route: String): List<PdfMetaRow> = buildList {
+        add(PdfMetaRow(context.getString(R.string.pdf_col_trip_id), trip))
         add(PdfMetaRow(context.getString(R.string.pdf_col_date), load.date.ifBlank { DASH }))
         add(PdfMetaRow(context.getString(R.string.pdf_col_route), route))
         load.broker?.takeIf { it.isNotBlank() }?.let {
