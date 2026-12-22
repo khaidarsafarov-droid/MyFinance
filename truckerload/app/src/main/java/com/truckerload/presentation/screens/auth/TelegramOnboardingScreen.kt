@@ -90,7 +90,13 @@ internal fun TelegramOnboardingContent(
         containerColor = BentoGlassTheme.ScreenBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            DashboardHero(title = stringResource(R.string.telegram_onboarding_title))
+            // The Premium step sells every paid tool, so it is titled Premium, not the bot (t740u).
+            val heroTitle = if (step == TelegramOnboardingStep.PREMIUM) {
+                R.string.premium_title
+            } else {
+                R.string.telegram_onboarding_title
+            }
+            DashboardHero(title = stringResource(heroTitle))
         },
     ) { padding ->
         Column(
@@ -101,7 +107,7 @@ internal fun TelegramOnboardingContent(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (step != TelegramOnboardingStep.PAIR) {
+            if (step != TelegramOnboardingStep.PAIR && step != TelegramOnboardingStep.PREMIUM) {
                 Text(
                     text = stringResource(R.string.telegram_onboarding_subtitle),
                     style = MaterialTheme.typography.bodyLarge,

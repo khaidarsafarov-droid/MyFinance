@@ -72,7 +72,7 @@ class PremiumOfferCopyTest {
             "" to "Know every dollar you keep.",
             "ru" to "Знайте каждый доллар, который остаётся вам.",
             "es" to "Conoce cada dólar que te queda.",
-            "fr" to "Sachez chaque dollar qui vous reste.",
+            "fr" to "Sachez exactement ce qui vous reste.",
         )
         val scan = mapOf(
             "" to "Scan rate cons and BOLs and keep every document in one place.",

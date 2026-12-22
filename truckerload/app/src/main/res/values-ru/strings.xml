@@ -1094,8 +1094,10 @@
     <string name="telegram_onboarding_save">Подключить бота</string>
     <string name="telegram_onboarding_skip_hint">Подключить бота можно позже: Настройки → Telegram-бот. Нужен Premium.</string>
     <string name="first_run_subtitle">Только для ваших отчётов на этом телефоне. Можно заполнить позже.</string>
-    <string name="telegram_onboarding_premium_title">Бот входит в Premium</string>
-    <string name="telegram_onboarding_premium_body">Журнал грузов бесплатный. Импорт из Telegram работает с подпиской TruckoRig Premium — оформить её можно сейчас или позже.</string>
+    <string name="telegram_onboarding_premium_title">Попробуйте TruckoRig Premium</string>
+    <string name="telegram_onboarding_premium_body">Журнал грузов остаётся бесплатным. Premium открывает эти инструменты:</string>
+    <string name="onboarding_premium_bullet_telegram">Грузы из вашего Telegram-бота сразу попадают в журнал.</string>
+    <string name="onboarding_premium_bullet_tax">Оценка квартального налога и per diem по вашим грузам.</string>
     <string name="telegram_onboarding_later">Позже</string>
     <string name="settings_telegram_paste">Вставить</string>
     <string name="telegram_onboarding_pair_title">Ключ сохранён. Остался один шаг</string>

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +27,7 @@ import com.truckerload.domain.premium.PremiumOfferQuote
 import com.truckerload.domain.premium.PremiumPlan
 import com.truckerload.presentation.components.TlButton
 import com.truckerload.presentation.components.TlOutlinedButton
+import com.truckerload.presentation.premium.OnboardingPremiumFeatures
 import com.truckerload.presentation.premium.PaywallLegalLinks
 import com.truckerload.presentation.premium.PremiumOfferUiState
 import com.truckerload.presentation.premium.PremiumPurchaseButton
@@ -87,14 +87,17 @@ private fun PremiumStepBody(quote: PremiumOfferQuote?, failed: Boolean, onRetry:
         style = MaterialTheme.typography.bodyMedium,
         color = tc.TextPrimary,
     )
+    // Every paid tool, not only the Telegram bot (t740u).
+    OnboardingPremiumFeatures()
     val failed = status == TelegramPremiumLoad.FAILED
     // GB-137 area 6 #13: after a Play error hide the plan cards; the error text and Retry stay below.
     if (!failed) {
         PlanToggle(quote = quote, failed = failed, plan = plan, pick = { plan = it })
     }
     PremiumCta(status = status, offer = offer, plan = plan, retry = onRetry)
-    TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.telegram_onboarding_later), color = tc.TextSecondary)
+    // Real secondary button: outlined, tinted, 48 dp tall, so "Later" reads as tappable (t739u).
+    TlOutlinedButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.telegram_onboarding_later))
     }
     Text(
         text = stringResource(R.string.telegram_onboarding_skip_hint),
