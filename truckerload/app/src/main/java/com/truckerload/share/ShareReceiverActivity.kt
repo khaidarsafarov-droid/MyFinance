@@ -305,8 +305,9 @@ class ShareReceiverActivity : AppCompatActivity() {
      * [PremiumAccess.status] still says "locked" until the cache opens, so wait off the main
      * thread, the same way CameraViewModel reads the proof-stamp entitlement.
      */
-    private suspend fun premiumUnlocked(): Boolean =
-        withContext(Dispatchers.IO) { PremiumAccess.get(applicationContext).isUnlocked() }
+    private suspend fun premiumUnlocked(): Boolean = withContext(Dispatchers.IO) {
+        PremiumAccess.get(applicationContext).isUnlocked()
+    }
 
     private suspend fun quotaLabel(): Int? {
         val premium = premiumUnlocked()
