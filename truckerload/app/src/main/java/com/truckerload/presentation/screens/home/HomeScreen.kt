@@ -257,7 +257,8 @@ fun HomeScreen(
     val tabletChrome = com.truckerload.presentation.utils.useNavigationRail()
     // System Back closes an open journal search (and clears its text) instead of leaving the app.
     // On phones the field shows while expanded or while it still holds text; on tablets it is always shown.
-    val searchOpen = if (tabletChrome) searchQuery.isNotBlank() else uiState.isSearchExpanded || searchQuery.isNotBlank()
+    val searchOpen =
+        if (tabletChrome) searchQuery.isNotBlank() else uiState.isSearchExpanded || searchQuery.isNotBlank()
     BackHandler(enabled = searchOpen) {
         viewModel.setSearchQuery("")
         viewModel.setSearchExpanded(false)

@@ -7,7 +7,8 @@ package com.truckerload.presentation.screens.maintenance
 
 private const val SEP = "\u0000"
 
-private fun List<ArchiveLineDraft>.snapshot(): String = joinToString(SEP) { line -> line.description + SEP + line.amount }
+private fun List<ArchiveLineDraft>.snapshot(): String =
+    joinToString(SEP) { line -> line.description + SEP + line.amount }
 
 /** Add / edit reminder. */
 internal fun TaskDraft.formSnapshot(): String = listOf(
