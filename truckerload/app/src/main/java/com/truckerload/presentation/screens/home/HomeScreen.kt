@@ -1,5 +1,6 @@
 package com.truckerload.presentation.screens.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,6 +102,7 @@ fun HomeScreen(
     val viewModel: HomeViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val debouncedSearchQuery by viewModel.debouncedSearchQuery.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val filteredResult by viewModel.filteredLoadsAndTotals.collectAsStateWithLifecycle()
     val isInitialLoading by viewModel.isInitialLoading.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
@@ -253,6 +255,13 @@ fun HomeScreen(
     }
 
     val tabletChrome = com.truckerload.presentation.utils.useNavigationRail()
+    // System Back closes an open journal search (and clears its text) instead of leaving the app.
+    // On phones the field shows while expanded or while it still holds text; on tablets it is always shown.
+    val searchOpen = if (tabletChrome) searchQuery.isNotBlank() else uiState.isSearchExpanded || searchQuery.isNotBlank()
+    BackHandler(enabled = searchOpen) {
+        viewModel.setSearchQuery("")
+        viewModel.setSearchExpanded(false)
+    }
     val homeListScrolled = remember { mutableStateOf(false) }
     val onSharePeriod = rememberHomePeriodShare(uiState, welcomeName)
     val highlightedLoadIds = shareNotice?.loads?.map { it.loadId }?.toSet().orEmpty()

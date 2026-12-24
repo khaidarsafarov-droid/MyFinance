@@ -13,7 +13,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +29,8 @@ import com.truckerload.presentation.components.TlOutlinedButton
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.components.errorSupport
 import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.rememberSheetDiscardGuard
+import com.truckerload.presentation.components.rememberSnapshotDirty
 import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -58,9 +59,12 @@ fun PaycheckEditorSheet(
             onConfirm = controller::setDepositDay,
         )
     }
+    // Unsaved edits: swipe down, scrim tap, system Back and Cancel ask "Discard changes?" first.
+    val isDirty = rememberSnapshotDirty(editor.formSnapshot())
+    val guard = rememberSheetDiscardGuard(isDirty = isDirty, onDismiss = controller::dismiss)
     TlModalBottomSheet(
-        onDismissRequest = controller::dismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        onDismissRequest = guard::requestClose,
+        sheetState = guard.sheetState,
         containerColor = tc.CardBackground,
     ) {
         Column(
@@ -80,7 +84,7 @@ fun PaycheckEditorSheet(
                 Text(stringResource(R.string.paycheck_pay_date_value, formatDateForDisplay(editor.depositDate)))
             }
             EditorFile(editor, isSaving, onOpenFile, onAttachFile)
-            EditorButtons(isSaving, controller)
+            EditorButtons(isSaving, controller, onCancel = guard::requestClose)
         }
     }
 }
@@ -155,9 +159,9 @@ private fun EditorFile(editor: PaycheckEditorState, isSaving: Boolean, onOpen: (
 }
 
 @Composable
-private fun EditorButtons(isSaving: Boolean, controller: PaycheckEditorActions) {
+private fun EditorButtons(isSaving: Boolean, controller: PaycheckEditorActions, onCancel: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TlTextButton(onClick = controller::dismiss, enabled = !isSaving, modifier = Modifier.weight(1f)) {
+        TlTextButton(onClick = onCancel, enabled = !isSaving, modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.common_cancel))
         }
         TlButton(onClick = { controller.save() }, enabled = !isSaving, modifier = Modifier.weight(1f)) {
