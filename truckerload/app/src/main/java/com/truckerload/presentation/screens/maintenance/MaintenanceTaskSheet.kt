@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.truckerload.R
 import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.presentation.components.rememberSnapshotDirty
 import com.truckerload.presentation.theme.LocalTruckColors
 
 /**
@@ -25,7 +26,9 @@ internal fun TaskSheet(
 ) {
     val tc = LocalTruckColors.current
     val metric = DisplayUnits.isMetric
+    val isDirty = rememberSnapshotDirty(draft.formSnapshot())
     MaintenanceFormSheet(
+        isDirty = isDirty,
         title = stringResource(
             if (draft.isEditing) R.string.maintenance_edit_task_title else R.string.maintenance_add_task_title,
         ),

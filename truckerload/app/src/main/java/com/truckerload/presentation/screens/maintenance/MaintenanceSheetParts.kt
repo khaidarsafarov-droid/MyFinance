@@ -23,10 +23,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.truckerload.presentation.components.TlModalBottomSheet
+import com.truckerload.presentation.components.rememberSheetDiscardGuard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,13 +65,16 @@ internal fun MaintenanceFormSheet(
     onDismiss: () -> Unit,
     onSave: () -> Unit,
     saveLabel: String = stringResource(R.string.common_save),
+    /** True when the form differs from how it opened: closing then asks "Discard changes?" first. */
+    isDirty: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val tc = LocalTruckColors.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    // Swipe down, scrim tap, system Back and Cancel all go through the guard while [isDirty].
+    val guard = rememberSheetDiscardGuard(isDirty = isDirty, onDismiss = onDismiss)
     TlModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+        onDismissRequest = guard::requestClose,
+        sheetState = guard.sheetState,
         containerColor = tc.CardBackground,
     ) {
         Column(
@@ -97,7 +100,7 @@ internal fun MaintenanceFormSheet(
                 horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+                TextButton(onClick = guard::requestClose) { Text(stringResource(R.string.common_cancel)) }
                 Button(onClick = onSave, enabled = !isSaving) { Text(saveLabel) }
             }
         }

@@ -20,7 +20,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +39,8 @@ import com.truckerload.presentation.components.TlModalBottomSheet
 import com.truckerload.presentation.components.TlTextButton
 import com.truckerload.presentation.components.errorSupport
 import com.truckerload.presentation.components.formKeyboard
+import com.truckerload.presentation.components.rememberSheetDiscardGuard
+import com.truckerload.presentation.components.rememberSnapshotDirty
 import com.truckerload.presentation.screens.add.JournalDatePickerDialog
 import com.truckerload.presentation.theme.AppTextFieldDefaults
 import com.truckerload.presentation.theme.LocalTruckColors
@@ -65,9 +66,15 @@ fun MiscExpenseEditorSheet(
     val locale = LocalLocale.current.platformLocale
     val fieldColors = AppTextFieldDefaults.outlined()
     var showDatePicker by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val isEdit = editor.id > 0
-    TlModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = tc.CardBackground) {
+    // Unsaved edits: swipe down, scrim tap, system Back and Cancel ask "Discard changes?" first.
+    val isDirty = rememberSnapshotDirty(editor.formSnapshot())
+    val guard = rememberSheetDiscardGuard(isDirty = isDirty, onDismiss = onDismiss)
+    TlModalBottomSheet(
+        onDismissRequest = guard::requestClose,
+        sheetState = guard.sheetState,
+        containerColor = tc.CardBackground,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -180,7 +187,7 @@ fun MiscExpenseEditorSheet(
                         Text(stringResource(R.string.common_delete), color = tc.AccentExpense)
                     }
                 }
-                TlTextButton(onClick = onDismiss, enabled = !isSaving, modifier = Modifier.weight(1f)) {
+                TlTextButton(onClick = guard::requestClose, enabled = !isSaving, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.common_cancel))
                 }
                 TlButton(onClick = onSave, enabled = !isSaving) { Text(stringResource(R.string.common_save)) }

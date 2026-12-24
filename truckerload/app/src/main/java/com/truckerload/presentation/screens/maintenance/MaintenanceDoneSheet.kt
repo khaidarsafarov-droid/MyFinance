@@ -14,6 +14,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.truckerload.R
 import com.truckerload.domain.maintenance.MaintenanceActions
 import com.truckerload.domain.units.DisplayUnits
+import com.truckerload.presentation.components.rememberSnapshotDirty
 import com.truckerload.presentation.theme.LocalTruckColors
 import com.truckerload.presentation.components.TlTextButton as TextButton
 
@@ -37,7 +38,9 @@ internal fun DoneSheet(
     val metric = DisplayUnits.isMetric
     val entered = DistanceInput.toMiles(draft.odometer, metric)
     val warnings = MaintenanceActions.odometerWarnings(entered, draft.previousMiles, draft.estimateMiles)
+    val isDirty = rememberSnapshotDirty(draft.formSnapshot())
     MaintenanceFormSheet(
+        isDirty = isDirty,
         title = stringResource(R.string.maintenance_done_title, draft.title),
         isSaving = isSaving,
         onDismiss = onDismiss,
@@ -59,10 +62,12 @@ internal fun DoneSheet(
             supporting = draft.estimateMiles?.let { stringResource(R.string.maintenance_estimate, distanceText(it)) },
         )
         if (MaintenanceActions.OdometerWarning.BELOW_PREVIOUS in warnings) {
-            WarningText(stringResource(
-                R.string.maintenance_warn_below_previous,
-                distanceText(draft.previousMiles ?: 0L),
-            ))
+            WarningText(
+                stringResource(
+                    R.string.maintenance_warn_below_previous,
+                    distanceText(draft.previousMiles ?: 0L),
+                ),
+            )
         }
         if (MaintenanceActions.OdometerWarning.FAR_FROM_ESTIMATE in warnings) {
             WarningText(stringResource(R.string.maintenance_warn_far_from_estimate))
@@ -132,7 +137,9 @@ internal fun OdometerSheet(
     onSave: () -> Unit,
 ) {
     val tc = LocalTruckColors.current
+    val isDirty = rememberSnapshotDirty(draft.formSnapshot())
     MaintenanceFormSheet(
+        isDirty = isDirty,
         title = stringResource(R.string.maintenance_update_odometer),
         isSaving = isSaving,
         onDismiss = onDismiss,

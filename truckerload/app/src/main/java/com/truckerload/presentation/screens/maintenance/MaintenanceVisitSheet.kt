@@ -13,6 +13,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.truckerload.R
 import com.truckerload.domain.maintenance.MaintenanceCategory
+import com.truckerload.presentation.components.rememberSnapshotDirty
 import com.truckerload.presentation.theme.AppFilterChip
 import com.truckerload.presentation.theme.LocalTruckColors
 import java.util.Locale
@@ -30,7 +31,9 @@ internal fun VisitSheet(
     onRemovePhoto: (String) -> Unit,
 ) {
     val tc = LocalTruckColors.current
+    val isDirty = rememberSnapshotDirty(draft.formSnapshot())
     MaintenanceFormSheet(
+        isDirty = isDirty,
         title = stringResource(
             if (draft.isEditing) R.string.maintenance_edit_archive_title else R.string.maintenance_add_archive_title,
         ),
