@@ -17,7 +17,7 @@ Phone, 7", and 10" frames use the Midnight & Gold caption plate (`#1E2150` → `
 
 | Asset | Size | Format | Count |
 | --- | --- | --- | --- |
-| Phone screenshots | 1080×1920 (9:16) | 24-bit PNG, no alpha | 7 English, 8 Russian |
+| Phone screenshots | 1080×1920 (9:16) | 24-bit PNG, no alpha | 8 English, 8 Russian |
 | 10" tablet | 1920×1200 (16:9) | 24-bit PNG, no alpha | 1 |
 | 7" tablet | 1200×1920 | 24-bit PNG, no alpha | 1 |
 | Feature graphic | 1024×500 | 24-bit PNG, no alpha | 1 (required) |
@@ -33,7 +33,7 @@ Play Console → **Grow** → **Store presence** → **Main store listing**
 
 1. **App icon** — 512×512 32-bit PNG: `high-res-icon.png` (same plate as the adaptive launcher).
 2. **Feature graphic** — `feature-graphic-en.png`
-3. **Phone screenshots** (order matters; first is the store card) — `phone-en/01_dashboard.png` … `06_weekly_goal.png`, `07_analytics.png`
+3. **Phone screenshots** (order matters; first is the store card) — `phone-en/01_journal.png` … `08_offline_trial.png`
 4. **10" tablet screenshots** — `tablet-10-en/01_journal_landscape.png`
 5. **7" tablet screenshots** — `tablet-7-en/01_journal.png`
 
@@ -46,26 +46,20 @@ Same console page → language **Русский** (add a localized listing if it
 - Tablet 10": `tablet-10-ru/01_journal_landscape.png`
 - Tablet 7": `tablet-7-ru/01_journal.png`
 
-## English phone set
+## Phone set (English and Russian, 3D frames)
 
-1. Dashboard — week hero, load cards, shortcuts, bottom bar
-2. Home-screen widget — split header on a wallpaper, two sizes
-3. Location photo — trip photo with the app’s city, time, and GPS stamp
-4. Document scan — rate confirmation with the recognized text open
-5. Maintenance — mileage and date service reminders
-6. Weekly goal — remaining gross and the daily pace for the week
-7. Analytics — paycheck, diesel, and routes, with the Premium badge
+Current 3D phone screenshots, same order in `phone-en/` and `phone-ru/`:
 
-## Russian phone set
+1. `01_journal.png` — journal / main screen
+2. `02_weekly_goal.png` — weekly goal
+3. `03_broker_plan.png` — broker plan / adding a load
+4. `04_rate_map.png` — rate map by state
+5. `05_maintenance.png` — maintenance and service history
+6. `06_widget.png` — home-screen widget
+7. `07_gallery.png` — photos and BOL scans by trip
+8. `08_offline_trial.png` — offline use and free trial
 
-1. Journal — all data on the phone, any load type
-2. Home-screen widget — camera, scanner, diesel in one tap
-3. Add load — paste, manual, or photo (not Relay-only)
-4. Camera with GPS watermark
-5. File / document scanner
-6. Diesel quick-add with GPS location
-7. Weekly goal
-8. Telegram bot — forward a load, import HTML/text export, restore history
+These frames are pre-rendered 3D composites, not output of `render_screenshots.py`. Running the renderer for phone frames would overwrite them with the old caption-plate design.
 
 ## Notes
 

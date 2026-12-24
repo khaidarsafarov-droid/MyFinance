@@ -68,3 +68,5 @@ Glance `HudBody` (Dashboard HUD), не рисунок. Русские исход
 python3 store/google-play/install_captures.py /tmp/play-captures
 python3 scripts/build_play_store_assets.py
 ```
+
+> Старые скриншоты телефона из этой папки удалены. Актуальные скриншоты (3D, EN и RU) лежат в `truckerload/store/google-play/phone-en/` и `truckerload/store/google-play/phone-ru/`.

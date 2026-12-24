@@ -54,7 +54,7 @@ Confirm:
 | Full description | `…/full-description.txt` |
 | High-res icon | `store/google-play/high-res-icon.png` |
 | Feature graphic | `feature-graphic-en.png` / `feature-graphic-ru.png` |
-| Phone screenshots | `phone-en/` (7) · `phone-ru/` (8) · same English frames in `docs/play-store-screenshots-en/` |
+| Phone screenshots | `phone-en/` (8) · `phone-ru/` (8), 3D frames `01_journal.png` … `08_offline_trial.png` |
 | Tablet | `tablet-10-en/` · `tablet-10-ru/` |
 | What’s new | `RELEASE_NOTES_1.6.1.md` (user-facing section) |
 
