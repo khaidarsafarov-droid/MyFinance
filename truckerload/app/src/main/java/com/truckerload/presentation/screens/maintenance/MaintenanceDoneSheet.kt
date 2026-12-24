@@ -62,10 +62,12 @@ internal fun DoneSheet(
             supporting = draft.estimateMiles?.let { stringResource(R.string.maintenance_estimate, distanceText(it)) },
         )
         if (MaintenanceActions.OdometerWarning.BELOW_PREVIOUS in warnings) {
-            WarningText(stringResource(
-                R.string.maintenance_warn_below_previous,
-                distanceText(draft.previousMiles ?: 0L),
-            ))
+            WarningText(
+                stringResource(
+                    R.string.maintenance_warn_below_previous,
+                    distanceText(draft.previousMiles ?: 0L),
+                ),
+            )
         }
         if (MaintenanceActions.OdometerWarning.FAR_FROM_ESTIMATE in warnings) {
             WarningText(stringResource(R.string.maintenance_warn_far_from_estimate))
